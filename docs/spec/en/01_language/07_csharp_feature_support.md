@@ -37,7 +37,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `#pragma warning` and `#pragma checksum` in the file of a kernel | 2 | Supported |
 | `#region` / `#endregion` in a body that has a barrier | 1 | Broken: generated C# does not compile (#2492) |
 | `#error` | 1 | Not applicable: the directive stops every build of the file |
-| `extern alias` | 2 | Not probed: the test projects declare no aliased reference |
+| `extern alias` (`X::Type` of an extern alias) | 2 | Broken on the managed path: the name stays as written and the generated C# fails with CS0432 (alias not found), with no Curius diagnostic (probed with a generator test that references an aliased assembly). Tracked in #2621. Not probed on the native and CUDA paths |
 | The undocumented keywords for varargs and typed references | 1 | Not probed: undocumented keywords with no device meaning |
 | Comments, also ones that end in a backslash or hold `//` inside a string or a `char` | 1 | Supported |
 | Identifiers spelled with `\u` escapes (that name an ASCII identifier) and verbatim names (`@class`, `@int`) | 1 | Supported |
@@ -45,7 +45,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Names of C++ keywords and macros (`auto`, `register`, `signed`, `template`) and of CUDA types (`float2`, `dim3`, `int4`) for locals, parameters, structs and device functions | 1 | Supported |
 | Identifier that contains `__` | 1 | Not supported yet: [CURI0055](../03_bcl_api/diagnostics/CURI0055.md) (#916) |
 | `using` alias of a type or a static type (`using M = System.Math;`), `global::` qualifier, `namespace A.B` and `namespace A { namespace B { } }` | 1, 2 | Supported |
-| `::` alias qualifier (`Alias::Type`) | 2 | Broken: generated C# loses the alias (#2490) |
+| `::` alias qualifier of a `using` alias (`Alias::Type`), also of a generic type | 2 | Supported |
 | Attributes on a device function (`[MethodImpl]`, `[Obsolete]`, the `return:` target, a user-defined attribute) and a call to an `[Obsolete]` function | 1 | Supported |
 | `[module: ...]` attribute in the file of a kernel | 1 | Supported |
 | Kernel in a nested static class, kernel class split over two files (`partial`), `[GpuDeviceFunction]` in a separate static class | 1, 2 | Supported |
@@ -112,7 +112,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `char` arithmetic, comparison, `++` and casts | 1 | Supported |
 | `?:` with mixed operand types and nested, right-associative `?:` | 1 | Supported |
 | Precedence of `+ * - / % << & \| ^`; assignment as an operand (`(p = 3) + p`); chained assignment (`p = q = t`) | 1 | Supported |
-| `q-- - -q + - -q` (unary minus applied to unary minus) | 1 | Broken: the managed path prints `--q` and decrements twice (#2484) |
+| `q-- - -q + - -q`, `+ ++q`, `- --q` (a prefix operator next to an operand that begins with the same sign) | 1 | Supported |
 | Compound assignment on `int`, `byte`, `short`, `char`, `uint`, `long`, `double`; on an array element, with the index evaluated once | 1 | Supported |
 | Prefix and postfix `++` and `--` on `int`, `byte`, `char`, `float`, `long` | 1 | Supported |
 | Operands and arguments with side effects are evaluated left to right | 1 | Supported |
@@ -149,15 +149,16 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `Length` of an array parameter; `== null` and `!= null`; an index of type `uint`, `long`, `byte`, `char`, `short` | 1 | Supported |
 | `int[] x = { ... }`, `new int[N]` of a constant size, element writes and `Length` | 1 | Supported |
 | `int[] x = { ... }` kept across a barrier | 1 | Broken: generated C# does not compile (#2491) |
-| `new int[N]` of a constant size kept across a barrier | 1 | Broken: native CPU build stops with `#error CURI0001` (#1554) |
+| `new int[N]` of a constant size kept across a barrier | 1 | Not supported yet on the native CPU build: the build stops with `#error` naming [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#1554) |
 | `new int[n]` with a thread-dependent `n` | 1 | Not supported: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - a GPU thread stack cannot grow |
 | An array passed to a device function and changed there | 1 | Supported |
 | `Array.GetLength`, `LongLength`, `Rank`; rectangular arrays `int[,]` and `foreach` over them | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2515) |
 | `params` array parameter | 1 | Not supported: [CURI0034](../03_bcl_api/diagnostics/CURI0034.md) - the call creates a heap array |
 | `out` and `ref` parameters, early `return` in a `void` function with `out`, the same variable passed twice by `ref` | 1 | Supported |
 | Recursive and mutually recursive device functions | 1 | Supported |
-| Struct indexer (`this[int]`): get, set, get and set with `+=` | 1 | Broken: the native and CUDA builds fail, no diagnostic (#1033) |
-| Struct indexer with two parameters | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2531) |
+| Struct indexer (`this[int]`) of a struct of the same compilation: get, and set as an assignment statement (`s[i] = v;`) | 1 | Supported |
+| Struct indexer: `s[i] += v`, `s[i]++`, an assignment whose value is used, `ref` return, `params` or by-reference parameter, a parameter or result of a reference type (`string`, `object`, a class), an index that the assigned value reads or writes, a read whose indexes read or write the same variable as each other and as the receiver (`g[i++][i++, i]`), a struct that lies at an unaligned offset of a `[StructLayout(Pack = n)]` struct (also through a pointer, `p->Inner[i]`), an indexer of a struct from another assembly | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#1033) |
+| Struct indexer with two parameters, positional or named, with an optional parameter | 1 | Supported |
 
 ### Structs, properties and interfaces
 
@@ -210,7 +211,8 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | :--- | :--- | :--- |
 | `int?`: `HasValue`, `Value`, `??`, `GetValueOrDefault`, assignment of `null`, `== null`; `Nullable<int>` spelled out; `Nullable<S>` of a user struct; `int?` and `int?[]` as kernel parameters | 2 | Supported |
 | Lifted numeric conversions between `int?`, `long?`, `double?`; `??` chains | 2 | Supported |
-| Lifted operators on `int?` and `bool?`: `+ - * / %`, comparisons, `== !=` with a value, `&`, `\|`, `^`, `!`, unary `-` and `~`, `++`, `+=` | 2 | Broken: the native and CUDA builds fail, no diagnostic (#984) |
+| Lifted binary operators on `int?`, `short?`, `double?` and `bool?`: `+ - * / %`, `<< >>`, `& \| ^`, comparisons, `== !=` with a value or `null` (an arithmetic or shift operator, and a bitwise operator on integers, gives null when an operand is null; on `bool?`, `^` gives null when an operand is null, `false & null` is `false` and `true \| null` is `true`, and `&` and `\|` give null otherwise when an operand is null; `<`, `>`, `<=` and `>=` give false; `==` is true for two nulls and `!=` is true when exactly one operand is null; `int.MinValue / -1` gives `int.MinValue` on every path, as it does without the lifting) | 2 | Supported |
+| Lifted unary operators `!`, `-`, `~` and `++` / `--` (prefix and postfix) on `int?`, `short?`, `byte?` and `bool?`; compound assignment (`+=` and the others) on a `Nullable` variable | 2 | Supported (not as `++` or `+=` on a computed property: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) names the form) |
 | `int?.Value` on `null`, `(int)n` of a `null` | 2 | Broken: native CPU and CUDA do not throw (#718) |
 | Generic struct with fields and an object initializer, with a constructor, nested and with several type parameters | 2 | Supported |
 | Generic struct that declares a `static` field that device code does not use | 2 | Supported |
@@ -241,14 +243,14 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Object initializer on a struct: fields, property setters, nested (`In = { A = 1 }`), after a constructor call, in written order | 3 | Supported |
 | Object initializer on a class | 3 | Not supported: [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) - a class instance is a heap object |
 | Collection initializer on `List<T>` | 3 | Not supported: [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) - `List<T>` is a heap collection |
-| Collection initializer on a struct whose `Add` is an instance `[GpuDeviceFunction]`, also with several arguments | 3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2517) |
+| Collection initializer on a struct whose `Add` is an instance `[GpuDeviceFunction]`, also with several arguments | 3 | Supported (an `Add` without `[GpuDeviceFunction]` reports [CURI0107](../03_bcl_api/diagnostics/CURI0107.md) at the element) |
 | Collection initializer through an extension `Add`, `this ref` or by value (the by-value form adds to a copy, as in C#) | 6 | Supported |
 | Index initializer on a struct indexer (`new S { [0] = t }`) | 6 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2518) |
 | Expression lambda, statement lambda, lambda converted to a user-defined delegate type, `Action` / `Func` local called with call syntax | 3 | Supported |
-| Lambda that captures a local changed after the lambda is created, or changes a captured local | 3 | Supported (called after a barrier too) |
-| Lambda that captures a `foreach` variable or a local declared in a loop body (a new variable per iteration) | 3, 5 | Broken: a lambda called after its iteration has ended sees the last iteration on the native CPU path (called within its own iteration it gives the C# value), CUDA build fails, no diagnostic (#2482) |
-| Lambda that captures the `for` variable | 3 | Broken: CUDA build fails, no diagnostic (#2251) |
-| Lambda that outlives the block of its captured local | 3 | Broken: reads a dead reference on the native CPU path (#2482) |
+| Lambda that captures a local changed after the lambda is created, or changes a captured local | 3 | Supported (called after a barrier too) while the lambda stays inside the scope of the local; a lambda kept past that scope is [CURI0127](../03_bcl_api/diagnostics/CURI0127.md) when the local can change after the lambda is made |
+| Lambda that captures a `foreach` variable or a local declared in a loop body (a new variable per iteration) | 3, 5 | Supported for a lambda that is called in its iteration. One that is returned from the loop gets a copy of the variable when nothing writes it after the lambda is made, otherwise it is [CURI0127](../03_bcl_api/diagnostics/CURI0127.md). A function that returns two different lambdas, such as one from the loop and one after it, fails the native CPU build and the CUDA build with no diagnostic. Assigning the lambda to a delegate variable outside the loop is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md): each lambda has a type of its own on the device |
+| Lambda that captures the `for` variable | 3 | A lambda kept past the loop is [CURI0127](../03_bcl_api/diagnostics/CURI0127.md) on every path (the `for` variable changes after the lambda is made). A lambda that is not kept past the loop is still broken on CUDA: the CUDA build fails with no diagnostic (#2251) |
+| Lambda that outlives the block of its captured local | 3 | Supported for a lambda that a local function returns, when nothing writes the local after the lambda is made (the closure holds a copy), otherwise [CURI0127](../03_bcl_api/diagnostics/CURI0127.md). Assigning the lambda to a delegate variable outside the block is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). A state machine kernel that keeps the variable in its frame across a barrier is also CURI0127 unless both CPU barrier models are `Stack` |
 | `Func<A, R>` with a result type other than the argument type (`Func<int, long>`) | 3 | Broken: wrong result on the native CPU path (#2483) |
 | Lambda that returns a struct (`Func<int, Pair>`) | 3 | Broken: native CPU build fails, no diagnostic (#2483) |
 | Lambda passed to a device function with a `Func<>` parameter | 3 | Broken: CUDA build fails, no diagnostic (#2251) |
@@ -263,8 +265,8 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | `dynamic` | 4 | Not supported: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - dynamic dispatch |
 | Named arguments: reordered, with an omitted optional argument, evaluated in the written order | 4 | Supported |
 | Optional parameter with a literal default: negative `int`, `-0.0` (the sign is kept), `float`, `bool`, `char`, `int? = null`; also on a `[GpuKernel]`, with named arguments at the launcher | 4 | Supported |
-| Optional parameter whose default is an enum member, `long.MinValue`, a constant expression (`K * 2`) or `new T()` | 4 | Broken: build fails, no diagnostic (#2487) |
-| Optional parameter of a struct type with `= default` or `= default(T)` | 4 | Broken: internal compiler error CURI0048 (#2487) |
+| Optional parameter whose default is an enum member, `long.MinValue`, a constant expression (`K * 2`) or `new T()` | 4 | Supported |
+| Optional parameter of a struct type with `= default` or `= default(T)` | 4 | Supported |
 | Optional `string` parameter of a device function with a literal or `null` default | 4 | Supported |
 | Struct that implements a generic interface declared with `out T`; its method is called directly on the struct | 4 | Supported |
 | COM interop forms (omitted `ref`, indexed properties, embedded interop types) | 4 | Not applicable: a COM call cannot be made from device code |
@@ -275,11 +277,11 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | Interpolated string with a hole (`$"v{t}"`) | 6 | Not supported: [CURI0002](../03_bcl_api/diagnostics/CURI0002.md) - each one creates a new string |
 | `?.` and `?[]` on an array, on a kernel array parameter that is null or not, and on a `Nullable<struct>` field or property | 6 | Supported (a local array kept across a barrier: see the row on an `int[]` kept across a barrier) |
 | `int[]` from a collection expression (or `new[]`) kept across a barrier: `?.`, `?[]`, extension receiver, `a?[i] = v` (C# 14) | 6, 12, 14 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
-| `?.` call of an instance method on a `Nullable<struct>` | 6 | Broken: build fails, no diagnostic (#2486) |
+| `?.` call of an instance method on a `Nullable<struct>` (`s?.Method()`, also a method that changes the struct, which changes the copy) | 6 | Supported |
 | `?.` method call on `int?` (`x?.GetHashCode()`) | 6 | Not supported yet: [CURI0109](../03_bcl_api/diagnostics/CURI0109.md) (#2522) |
 | `f?.Invoke(x)` on a delegate local | 6 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2521) |
 | Expression-bodied method, `void` method, static method and get-only property | 6 | Supported |
-| Expression-bodied indexer of a struct | 6 | Broken: build fails, no diagnostic (#1033) |
+| Expression-bodied indexer of a struct | 6 | Supported |
 | Expression-bodied user-defined operator | 6 | Not supported yet: [CURI0060](../03_bcl_api/diagnostics/CURI0060.md) (#900) |
 | Auto-property initializer (`{ get; set; } = 5`, `{ get; } = 7`) and getter-only auto-property assigned in the constructor; `default(T)` runs no initializer | 6 | Supported |
 | Exception filter (`catch (E) when (c)`) and the `try` that holds it | 6 | Not supported: [CURI0038](../03_bcl_api/diagnostics/CURI0038.md) - CUDA device code has no exception unwinding (in a device function the `try` statement is reported as CURI0003) |
@@ -297,27 +299,31 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Tuple variable passed to a device function, returned from one, passed `ref` or `out` | 7.0 | Supported (not when an `out` variable is used after a barrier: see the `out var` rows below) |
 | Tuple as a struct field (element assignment) and as a kernel parameter | 7.0 | Supported |
 | Swap of locals `(a, b) = (b, a)` | 7.0 | Supported |
-| Tuple literal held in a local (`(int, int) p = (a, b)`, named, nested) or in a struct field initializer | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
-| Tuple literal as the argument or the return value of a device function | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
-| Tuple element names inferred from variables (`var p = (a, b); p.a`) | 7.1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
-| `==` and `!=` on tuple literals | 7.3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
-| `==` and `!=` on two tuple variables | 7.3 | Broken: native and CUDA builds fail, no diagnostic (#2298) |
-| Local array of tuples (`new (int, int)[3]`) | 7.0 | Broken: CPU dialect stops with a wrong message, CUDA builds (#2496) |
+| `var p = (a, y);` with a `Nullable` element, kept as it is | 7.0 | Supported |
+| Tuple literal held in a typed local (`(int, int) p = (a, b)`, `(long, long) w = (x, 2)`, named, nested) | 7.0 | Supported |
+| Tuple literal in a struct field initializer | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
+| Tuple literal as the return value of a device function (`(int, int) Pair(int x) => (x + 1, x * 2)`) | 7.0 | Supported |
+| Tuple literal as the argument of a device function | 7.0 | Supported |
+| Tuple element names inferred from variables (`var p = (a, b); p.a`) | 7.1 | Supported |
+| `==` and `!=` on tuples: literals, tuple variables, nested tuples, `Nullable` elements, `null` elements of a literal (`(a, 1) == (null, 1)`), elements of different types (every element is evaluated, left to right) | 7.3 | Supported |
+| `==` and `!=` on a `Nullable` tuple (`(int, int)?`), or on tuples with an element that has no `==` in device code (`string`, a struct, `nint`) | 7.3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
+| Local array of tuples (`new (int, int)[3]`) | 7.0 | Not supported yet when kept across a barrier on the native CPU build: the build stops with `#error` naming [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2496); CUDA builds |
 | Deconstruction declaration of a tuple literal (`var (a, b) = (x, y)`, typed, nested, with discards) | 7.0 | Supported (not when a variable is used after a barrier: see the next row) |
 | Deconstruction declaration whose variables are used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
 | Deconstruction assignment to existing locals, array elements, fields and a computed property | 7.0 | Supported |
-| Deconstruction of a value that is not a tuple literal (`Deconstruct` method, tuple variable, device function result), `foreach (var (a, b) in tuples)`, a deconstruction assignment whose value is used | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
+| Deconstruction of a tuple variable or of a tuple that a device function returns (`var (a, b) = p;`, `var (a, b) = Pair(x);`), also through an implicit user-defined conversion of an element and an explicit tuple conversion (`var (a, b) = ((long, long))p;`) | 7.0 | Supported |
+| Deconstruction of a value that is not a tuple (`Deconstruct` method), `foreach (var (a, b) in tuples)`, a deconstruction assignment whose value is used | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
 | Discards: `_ = expr`, `out _`, `(_, x) = ...` | 7.0 | Supported |
 | `is` with a declaration pattern (`v is int i`, `n is int v` on a `Nullable`, a struct type), negated, in `while`, `&&`, `\|\|` and `?:` | 7.0 | Supported (not when the pattern variable is used after a barrier: see the row below) |
 | `is null` on a `Nullable<T>` | 7.0 | Supported |
 | `is` with a constant written as a literal (`v is 0`, `v is -16`) | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
-| `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Broken: always true on the native and CUDA paths, no diagnostic (#2227) |
+| `is` with a constant written as a name (`v is K`, `c is Color.Blue`) | 7.0 | Supported (a comparison with the constant; the operand is evaluated once; a `string` operand is compared by value, so `null` and `""` differ; the `null` constant on a `string`, and an operand that is not a primitive, an enum, a string or a `Nullable<T>` of a primitive or an enum, are [CURI0003](../03_bcl_api/diagnostics/CURI0003.md)) |
 | `var` pattern (`v is var w`) | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
 | Type pattern on an `object` (`o is int i`) | 7.0 | Not supported: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - a boxed value is a heap object with a run-time type |
 | Pattern variable of an `is` expression used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
 | `switch` statement with constant cases and `default` | 7.0 | Supported |
 | `switch` statement with pattern labels that have a `when` clause (`case int i when ...`, `case 1 when ...`) | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
-| `switch` statement on a `Nullable<int>` with `case null` | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
+| `switch` statement on a `Nullable<int>` (or another integer, `char`, `bool` or enum) with `case null` and `goto case null`; on a `Nullable` of a struct, `float` or `double`, `case null` and `default` | 7.0 | Supported (not with a barrier in a section on the native CPU build: the build stops with `#error` naming [CURI0003](../03_bcl_api/diagnostics/CURI0003.md)) |
 | Pattern matching on a generic type parameter (`T v; v is int i`) | 7.1 | Not supported yet: [CURI0123](../03_bcl_api/diagnostics/CURI0123.md) (#2512) |
 | Local function: capturing, recursive, mutually recursive, declared after use, in a loop, with optional, `ref` and `out` parameters, converted to a delegate | 7.0 | Supported |
 | Generic local function | 7.0 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2514) |
@@ -341,7 +347,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Binary literals and digit separators | 7.0 | Supported |
 | Leading digit separator (`0b_1010`, `0x_FF`) | 7.2 | Supported |
 | Expression-bodied constructor, accessors and method of a struct | 7.0 | Supported |
-| Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Broken: native build fails, no diagnostic (#1033) |
+| Struct indexer whose accessors are expression-bodied (`get => ...`, `set => ...`) | 7.0 | Supported |
 | Expression-bodied finalizer | 7.0 | Not applicable: a class cannot be created in device code |
 | Generalized async return type (`async ValueTask<int>`) | 7.0 | Not supported: [CURI0004](../03_bcl_api/diagnostics/CURI0004.md) (a device function returns a value, not a resumable host task) and [CURI0046](../03_bcl_api/diagnostics/CURI0046.md) (the function is async), both at the method name |
 | Generalized async return type with its own `[AsyncMethodBuilder]`, in an `async` device function that has no `await` | 7.0 | Not supported yet: [CURI0046](../03_bcl_api/diagnostics/CURI0046.md) (#2588) - the builder would have to run, which needs generic device functions and calls through an interface constraint |
@@ -387,7 +393,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Positional pattern (`p is (0, var y)`) and tuple patterns (`(a, b) switch { (0, 0) => ... }`) | 8 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2509) |
 | `x is null`, `x is not null` on a `Nullable<int>` and on an array; `n is int m` on a nullable | 7, 8 | Supported |
 | Empty pattern without a designation: `n is { }`, `n is not { }`, `a is { }` | 8 | Supported |
-| Constant pattern written as a name: `c is Color.Green`, `v is Five` (enum member, `const` field) | 7 | Broken: always true on the native CPU and CUDA paths (#2227) |
+| Constant pattern written as a name: `c is Color.Green`, `v is Five` (enum member, `const` field) | 7 | Supported (a comparison with the constant) |
 | Relational, logical (`and`, `or`, `not`) and parenthesized patterns in `is`, also a literal constant combined with `not` or `or` | 9 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
 | Relational and logical pattern labels in a switch statement (`case < 0`, `case 1 or 2`, `case not 1`); a constant label and an enum label are supported | 9 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
 | `p is null` and `p is not null` on a pointer; `case null:` on a pointer | 8 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
@@ -395,7 +401,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Switch expression on a `const` field, on a `Nullable<int>` with a `null` arm, with a `throw` arm and with arms of different types | 8, 9 | Supported |
 | Switch expression arm with `when` | 8 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
 | Relational, logical (`or`, `and`, `not`) and type patterns in a switch expression arm | 9 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2508) |
-| `null` constant arm of a switch expression on a pointer | 8 | Broken: native and CUDA builds fail, no diagnostic (#2498) |
+| `null` constant arm of a switch expression on a pointer | 8 | Supported |
 | Switch expression and switch statement on a `string` | 8 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2510) |
 | `@$"..."` and `$@"..."` as a constant exception message | 8 | Supported |
 | `@$"..."` assigned to a `string` local | 8 | Not supported: [CURI0002](../03_bcl_api/diagnostics/CURI0002.md) - an interpolated string creates a new string |
@@ -507,7 +513,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Collection expression for `IEnumerable<int>`, `IReadOnlyCollection<int>` or `IReadOnlyList<int>` | 12 | Not supported yet: [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) - device code cannot represent an interface value |
 | Collection expression for `List<int>`, `IList<int>`, `ICollection<int>` or `HashSet<int>` | 12 | Not supported: [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) - device code cannot represent a class or an interface value |
 | Collection expression for a `[CollectionBuilder]` type | 12 | Supported (a builder that reaches a barrier: #1900) |
-| Collection expression for a struct with an `Add` method | 12 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#1984). Until this check, a wrong value without a diagnostic when the elements fit the fields or the collection was empty |
+| Collection expression for a struct with an `Add` method | 12 | Supported: the constructor runs, then each element is evaluated and `Add` is called for it, in the written order, as in C#; a spread over an array, a `Span<T>` or a `ReadOnlySpan<T>` calls `Add` for each item. A generic `Add`, one that reaches a barrier, a spread over another sequence and a `with(...)` element report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) at the element; an `Add` without `[GpuDeviceFunction]` reports [CURI0107](../03_bcl_api/diagnostics/CURI0107.md) |
 | `[InlineArray]` struct: indexing, struct elements, as a struct field | 12 | Supported |
 | `[InlineArray]` struct converted to `Span<T>` or `ReadOnlySpan<T>` | 12 | Broken: build fails, no diagnostic (#2502) |
 | `[InlineArray]` struct indexed from the end (`b[^1]`) or by a range | 12 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2511) |
@@ -515,7 +521,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | `params` array on a lambda | 12 | Not supported: [CURI0034](../03_bcl_api/diagnostics/CURI0034.md) - a `params` call creates a heap array |
 | `using` alias for a builtin, array, struct or nullable type | 12 | Supported |
 | `using` alias for a pointer type (`using unsafe P = int*;`) | 12 | Supported |
-| `using` alias for a tuple type | 12 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
+| `using` alias for a tuple type (`using IntPair = (int A, int B);`, a local of the alias type) | 12 | Supported |
 | Instance member through the type name in `nameof` (`nameof(S.Items.Length)`) | 12 | Supported |
 | `ref readonly` parameter of a device function (called with `ref` and `in`) and of a kernel | 12 | Supported |
 | `[Experimental]` on a device function or a struct used in device code | 12 | Broken: generated C# of the CPU dialect fails to compile (#2506) |
@@ -553,7 +559,7 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | Generic extension on `ReadOnlySpan<T>` called on an array | 14 | Not supported yet: [CURI0123](../03_bcl_api/diagnostics/CURI0123.md) (#2512) |
 | `nameof` of an unbound generic type (`nameof(List<>)`) | 14 | Supported |
 | Lambda parameter modifiers without a type: `(ref x)`, `(in x)`, `(x, out r)`, `(ref readonly x)` | 14 | Supported |
-| Lambda `(scoped s) => ...` (or `s => ...`) whose parameter is a `Span<T>` | 14 | Broken: CUDA build fails, no diagnostic (#2505) |
+| Lambda `(scoped s) => ...` (or `s => ...`) whose parameter is a `Span<T>` | 14 | Supported (the lambda parameter is written with its inferred type) |
 | Partial constructor in a struct | 14 | Supported |
 | Partial event in a struct, accessors without a delegate field, declared and not subscribed | 14 | Supported |
 | `+=` / `-=` on a partial event with accessors | 14 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - read as delegate combination (#2548) |

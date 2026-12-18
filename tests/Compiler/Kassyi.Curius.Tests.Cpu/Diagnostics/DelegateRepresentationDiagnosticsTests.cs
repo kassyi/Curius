@@ -96,7 +96,8 @@ public class DelegateRepresentationDiagnosticsTests
     }
 
     // The forms next to the reported ones: lambdas and method groups held once, static methods reassigned, merged and
-    // created, a delegate passed to a device function, a delegate compared with null
+    // created (also generic ones named without their class), a delegate passed to a device function, a delegate
+    // compared with null
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

@@ -26,7 +26,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             // Exported unless the project turns it off, as the generator reads it
             var exports = !(globalOptions.TryGetValue("build_property.CuriusExportDeviceCode", out var export) &&
                             string.Equals(export, "false", StringComparison.OrdinalIgnoreCase));
-            var bothOnStacks = CpuBarrierModels.Read(globalOptions).BothOnStacks;
+            var models = CpuBarrierModels.Read(globalOptions);
             // The launch limits of the target GPUs, resolved once per compilation from the MSBuild property
             globalOptions.TryGetValue("build_property.CuriusTargetArchitectures", out var architectures);
             var targetLimits = GpuArchitectureLimits.Resolve(architectures);
@@ -36,11 +36,12 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             // that several GPU methods write
             var reportedOutside = new ConcurrentDictionary<(string Id, Location Location), byte>();
             start.RegisterSyntaxNodeAction(
-                context => AnalyzeMethod(context, dialect, exports, targetLimits, bothOnStacks, reportedTypes,
+                context => AnalyzeMethod(context, dialect, exports, targetLimits, models, reportedTypes,
                     reportedOutside),
                 SyntaxKind.MethodDeclaration);
             // An operator or an accessor that is GPU code is a method of its type as well: that type is reopened too
-            start.RegisterSyntaxNodeAction(context => AnalyzeOtherMember(context, reportedTypes),
+            start.RegisterSyntaxNodeAction(
+                context => AnalyzeOtherMember(context, dialect, exports, targetLimits, models, reportedTypes),
                 SyntaxKind.OperatorDeclaration,
                 SyntaxKind.ConversionOperatorDeclaration,
                 SyntaxKind.GetAccessorDeclaration,
@@ -49,14 +50,14 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.AddAccessorDeclaration,
                 SyntaxKind.RemoveAccessorDeclaration);
             start.RegisterSyntaxNodeAction(
-                context => AnalyzeDestructor(context, dialect, exports, targetLimits, bothOnStacks),
+                context => AnalyzeDestructor(context, dialect, exports, targetLimits, models),
                 SyntaxKind.DestructorDeclaration);
         });
     }
 
     // A finalizer marked as GPU code is reported by its rule (GpuFinalizerRule); the generator does not emit it
     private static void AnalyzeDestructor(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
-        in TargetLimits targetLimits, bool bothOnStacks)
+        in TargetLimits targetLimits, CpuBarrierModels models)
     {
         var destructor = (DestructorDeclarationSyntax)context.Node;
         if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(destructor) is not { } symbol ||
@@ -66,7 +67,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         }
 
         var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic, dialect,
-            exports, targetLimits, bothOnStacks);
+            exports, targetLimits, models);
         using var walker = GpuKernelValidationWalker.Rent(validationContext);
         walker.Visit(destructor);
     }
@@ -76,8 +77,11 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     private static bool IsReopenedDeclaration(SyntaxNode? node) =>
         node is ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax;
 
-    // An operator or an accessor marked as GPU code: only the types that hold it must be partial
-    private static void AnalyzeOtherMember(SyntaxNodeAnalysisContext context,
+    // An operator or an accessor marked as GPU code: the types that hold it must be partial, and the lambdas of its
+    // body are emitted as those of a method, so their captures (CURI0127) and the stack arrays they keep (CURI0091) are
+    // checked as well
+    private static void AnalyzeOtherMember(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
+        in TargetLimits targetLimits, CpuBarrierModels models,
         ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes)
     {
         if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(context.Node) is { } symbol &&
@@ -85,6 +89,10 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
         {
             ReportNonPartialTypes(context, context.Node, symbol, reportedTypes);
             ReportInstanceAccessorOfExtensionBlock(context, symbol);
+            var validationContext = new ValidationContext(context.SemanticModel, symbol, context.ReportDiagnostic,
+                dialect, exports, targetLimits, models);
+            CapturedVariableOutlivesScopeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
+            StackArrayEscapeRule.Instance.AnalyzeMember(context.Node, ref validationContext);
         }
     }
 
@@ -144,7 +152,8 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     }
 
     private static void AnalyzeMethod(SyntaxNodeAnalysisContext context, ITranspilerDialect dialect, bool exports,
-        in TargetLimits targetLimits, bool bothOnStacks, ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes,
+        in TargetLimits targetLimits, CpuBarrierModels models,
+        ConcurrentDictionary<TypeDeclarationSyntax, byte> reportedTypes,
         ConcurrentDictionary<(string Id, Location Location), byte> reportedOutside)
     {
         var methodDeclaration = (MethodDeclarationSyntax)context.Node;
@@ -184,13 +193,13 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
 
         // Single-pass traversal of the AST to minimize time complexity and zero allocations
         var validationContext = new ValidationContext(context.SemanticModel, methodSymbol, diagnostics.Add, dialect,
-            exports, targetLimits, bothOnStacks);
+            exports, targetLimits, models);
         using (var walker = GpuKernelValidationWalker.Rent(validationContext))
         {
             walker.Visit(methodDeclaration);
         }
 
-        AddDeclarationFailures(methodDeclaration, methodSymbol, context.SemanticModel, diagnostics);
+        AddDeclarationFailures(methodDeclaration, methodSymbol, context.SemanticModel, dialect.IsCuda, diagnostics);
 
         // A rule and the transpiler, or the signature and the body, find the same construct: one diagnostic per ID and location
         var reported = new HashSet<(string Id, Location Location)>();
@@ -210,7 +219,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
     // (GenericDefinitions): one diagnostic at its name says so, instead of one for each use of a type parameter that
     // the transpiler meets
     private static void AddDeclarationFailures(MethodDeclarationSyntax declaration, IMethodSymbol method,
-        SemanticModel model, ImmutableArray<Diagnostic>.Builder diagnostics)
+        SemanticModel model, bool isCuda, ImmutableArray<Diagnostic>.Builder diagnostics)
     {
         if (AsyncDefinitions.IsLeftOut(method, model.Compilation))
         {
@@ -231,7 +240,7 @@ public class GpuKernelAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        TranspilerFailureCheck.AddFailures(declaration, method, model, diagnostics);
+        TranspilerFailureCheck.AddFailures(declaration, method, model, isCuda, diagnostics);
     }
 
     // A location in source that the declaration does not contain; a diagnostic without a location stays with its method

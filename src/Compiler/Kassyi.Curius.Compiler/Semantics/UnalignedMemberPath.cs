@@ -37,7 +37,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         {
             if (current is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
                 model.GetSymbol(access) is { } field && IsInstanceMember(field) &&
-                model.GetTypeSymbol(access.Expression) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
+                GetHolderType(access, field, model) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
             {
                 chain.Add((access.Expression, field, IsUnaligned(owner, field, dialect)));
                 current = access.Expression.UnwrapParentheses();
@@ -79,6 +79,51 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         return true;
     }
 
+    /// <summary>
+    /// Whether <paramref name="location"/> lies at an offset its alignment does not divide: <see cref="TryFind"/> finds a
+    /// path, or a link of its chain of fields selected through a pointer (<c>p-&gt;Inner</c>, <c>p-&gt;Inner.X</c>) is
+    /// such a field. A chain through a pointer is no path, as no aligned struct around it can be named, but its location
+    /// is unaligned all the same.
+    /// </summary>
+    public static bool LiesUnaligned(ExpressionSyntax location, SemanticModel model, ITranspilerDialect dialect)
+    {
+        if (TryFind(location, model, dialect, out _))
+        {
+            return true;
+        }
+
+        var current = location.UnwrapParentheses();
+        while (current is MemberAccessExpressionSyntax access && model.GetSymbol(access) is { } field &&
+               IsInstanceMember(field))
+        {
+            var holderType = GetHolderType(access, field, model);
+            var owner = access.IsKind(SyntaxKind.PointerMemberAccessExpression)
+                ? (holderType as IPointerTypeSymbol)?.PointedAtType
+                : holderType;
+            if (owner is not INamedTypeSymbol { TypeKind: TypeKind.Struct } ownerStruct)
+            {
+                return false;
+            }
+
+            if (IsUnaligned(ownerStruct, field, dialect))
+            {
+                return true;
+            }
+
+            current = access.Expression.UnwrapParentheses();
+        }
+
+        return false;
+    }
+
+    // [WHY] The value of a null-conditional access (q?.Inner.Twice on a Nullable) has no type in the model: the field
+    // tells its struct
+    private static ITypeSymbol? GetHolderType(MemberAccessExpressionSyntax access, ISymbol field,
+        SemanticModel model) =>
+        ConditionalReceiverValue.Is(access.Expression)
+            ? field.ContainingType
+            : model.GetTypeSymbol(access.Expression);
+
     // The effective alignment in the owner's layout (lowered by Pack, kept for a CUDA vector) against the natural
     // alignment of the field's type
     private static bool IsUnaligned(INamedTypeSymbol owner, ISymbol member, ITranspilerDialect dialect)
@@ -99,10 +144,12 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
     // A field or an auto-property of a struct: a member of its native layout, selected by name. A property with an
     // accessor of its own is a call, which a member name cannot express: the location is not a path. The accessor then
     // runs with the address of the struct as it lies, which is a misaligned address when the struct sits at an odd
-    // offset of a packed struct (the same as any member function called on such a struct)
+    // offset of a packed struct (the same as any member function called on such a struct). A ref field is not one
+    // either: the packing places the reference; where the struct it refers to lies is decided where the ref was taken,
+    // which may be an unaligned member as well (left to #877)
     private static bool IsInstanceMember(ISymbol symbol) => symbol switch
     {
-        IFieldSymbol { IsStatic: false, IsConst: false } => true,
+        IFieldSymbol { IsStatic: false, IsConst: false, RefKind: RefKind.None } => true,
         IPropertySymbol { IsStatic: false, IsIndexer: false } property => StructAbiMembers.IsAutoProperty(property),
         _ => false,
     };

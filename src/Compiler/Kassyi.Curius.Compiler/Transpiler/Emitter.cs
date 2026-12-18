@@ -23,6 +23,14 @@ public struct Emitter(
     public SourceWriter Writer = writer;
     public OverrideScopeStack LocalVariableOverrides = localVariableOverrides;
     public ITranspilerDialect Dialect { get; } = dialect;
+
+    /// <summary>
+    /// Whether a record of another assembly is checked for the CUDA dialect: the project's dialect, which is
+    /// <see cref="Dialect"/> except in the analyzer's run, which transpiles for CUDA on behalf of a project of either
+    /// dialect (<c>TranspilerFailureCheck</c>).
+    /// </summary>
+    internal bool ChecksImportsForCuda = dialect.IsCuda;
+
     /// <summary>
     /// The <c>#include</c> targets that the emitted code needs. A device code export replaces the set for a moment to
     /// learn what one struct definition needs (<c>StructTranspiler.WriteDefinitionPart</c>).
@@ -131,6 +139,9 @@ public struct Emitter(
         public int Using;
         public int StackAlloc;
         public int ReceiverCopy;
+
+        // The next number of a SharedMemory<T> storage (SharedMemoryCreationLift.AppendStorageName)
+        public int SharedMemoryStorage;
     }
 
     /// <summary>The packed counters of the method being transpiled.</summary>
@@ -185,6 +196,14 @@ public struct Emitter(
     internal ActiveMaskIterationPlan? ActiveMaskIterations;
 
     /// <summary>
+    /// The keys of the loops that hold the call of the macro (<c>Gpu.ForUnroll</c> and the like) whose body is being
+    /// emitted, outermost first: the body is written in place, so each read of the mask in it is keyed by these loops and
+    /// then by the loops of the body itself. Empty outside a macro body, and in a lambda or local function written in it
+    /// (it runs where it is called, not where it is made).
+    /// </summary>
+    internal ImmutableArray<IterationKey> ActiveMaskPrefixKeys = ImmutableArray<IterationKey>.Empty;
+
+    /// <summary>
     /// Whether the code being emitted can name <c>__curius_iteration_mask</c>: it is in a CUDA device function or local
     /// function that takes the hidden iteration mask (<see cref="IterationMaskParameters"/>), or in a lambda inside one.
     /// A kernel and a struct member have no such mask: every lane is theirs.
@@ -213,6 +232,12 @@ public struct Emitter(
     /// visiting the operand does not apply the conversion a second time (<c>UserDefinedConversionHelper</c>).
     /// </summary>
     public SyntaxNode? SuppressImplicitConversionNode;
+
+    /// <summary>
+    /// The expression syntax node whose implicit <c>operator true</c> call is currently being emitted, so that visiting
+    /// the operand does not apply the call a second time (<c>TruthOperatorInterceptor</c>).
+    /// </summary>
+    public SyntaxNode? SuppressTruthOperatorNode;
 
     public int SwitchIdCounter
     {
@@ -341,6 +366,16 @@ public struct Emitter(
     /// <c>Dispose</c> definitions (SortComparisonMembers.WriteDefinitions).
     /// </summary>
     public ImmutableArray<IMethodSymbol>.Builder SortComparisons { get; } = ImmutableArray.CreateBuilder<IMethodSymbol>();
+
+    /// <summary>
+    /// The <c>operator true</c> functions that a condition of the method calls and whose body no struct definition holds,
+    /// in the order of first use; each definition is emitted after the comparison members
+    /// (<see cref="StructTruthOperatorEmitter.WriteTestedDefinitions"/>).
+    /// </summary>
+    public ImmutableArray<IMethodSymbol>.Builder TestedTruthOperators { get; } = ImmutableArray.CreateBuilder<IMethodSymbol>();
+
+    /// <summary>How many times a condition called an operator of <see cref="TestedTruthOperators"/> (a use counts again).</summary>
+    public int TruthOperatorUses;
 
     public int CurrentSwitchId => ActiveSwitchIds.Count > 0 ? ActiveSwitchIds.Peek() : 0;
 

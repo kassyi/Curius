@@ -344,6 +344,264 @@ public static unsafe partial class StackArrayEscapeKernels
 
         output[0] = *outer + *other;
     }
+
+    [GpuDeviceFunction]
+    public static int* SamePointer(in int* x) => x;
+
+    // X21: a stack array that is kept through a reference to the pointer or to the span that points into it
+    [GpuKernel]
+    public static void VariableByReferenceKernel(int[] output)
+    {
+        int* outer = null;
+        Span<int> other = default;
+        int kept = 0;
+        {
+            int[] a = new int[4];
+            fixed (int* start = a)
+            {
+                int* p = start;
+                outer = SamePointer(in p);
+                // Not reported: an element is a value, and a pointer kept in the block of the array lives as long as it
+                kept = *SamePointer(in p);
+                int* inner = SamePointer(in p);
+                kept += inner[1];
+            }
+
+            Span<int> s = a;
+            ref Span<int> r = ref s;
+            other = r;
+        }
+
+        output[0] = outer[0] + other[0] + kept;
+    }
+
+    // X22: a reference to an element of a stack array that is returned through a ref local
+    [GpuDeviceFunction]
+    public static ref int RefLocalToElement()
+    {
+        int[] a = new int[4];
+        ref int r = ref a[0];
+        return ref r;
+    }
+
+    [GpuDeviceFunction]
+    public static void SumTo(int[] values, out int sum) => sum = values[0] + values[1];
+
+    [GpuDeviceFunction]
+    public static int* Advance(int* start, in int count) => start + count;
+
+    // X23: not reported: an int that a call with a stack array writes holds no reference to the array
+    [GpuDeviceFunction]
+    public static int* ValueFromCallWithStackArray(int* start)
+    {
+        int[] a = [1, 2];
+        SumTo(a, out int sum);
+        int* next = Advance(start, in sum);
+        return next;
+    }
+
+    // X24: not reported: the same for the address of the int
+    [GpuKernel]
+    public static void AddressOfValueFromCallWithStackArrayKernel(int[] output)
+    {
+        int sum;
+        int* kept = null;
+        {
+            int[] a = [1, 2];
+            SumTo(a, out sum);
+            kept = &sum;
+        }
+
+        output[0] = *kept;
+    }
+
+    [GpuDeviceFunction]
+    public static void StartOf(int* values, out int* start) => start = values;
+
+    // X25: a pointer into a stack array that a call hands back through an out variable
+    [GpuKernel]
+    public static void PointerFromOutVariableKernel(int[] output)
+    {
+        int* outer = null;
+        int* other = null;
+        {
+            int[] a = new int[4];
+            fixed (int* p = a)
+            {
+                StartOf(p, out int* start);
+                outer = start;
+                StartOf(p, out var next);
+                other = next;
+            }
+        }
+
+        output[0] = *outer + *other;
+    }
+
+    [GpuDeviceFunction]
+    public static int* AdvanceByPointer(int* start, int* count) => start + *count;
+
+    // X26: not reported: an int beside a pointer into the array holds no reference to the array
+    [GpuDeviceFunction]
+    public static int* CountBesidePointer(int* start, int form)
+    {
+        int[] a = [1, 2];
+        fixed (int* p = a)
+        {
+            EscapePointerHolder c = new EscapePointerHolder { Start = p, Count = 1 };
+            EscapePointerOuter nested = new EscapePointerOuter { Inner = c };
+            ref int n = ref c.Count;
+            ref EscapePointerHolder r = ref c;
+            return form switch
+            {
+                0 => Advance(start, in c.Count),
+                1 => AdvanceByPointer(start, &c.Count),
+                2 => Advance(start, in n),
+                3 => Advance(start, in r.Count),
+                _ => Advance(start, in nested.Inner.Count)
+            };
+        }
+    }
+
+    // Not reported: the same for the int of a value parameter that a local function reads
+    [GpuDeviceFunction]
+    public static int* CountOfParameter(int* start)
+    {
+        int* kept = start;
+        {
+            int[] a = [1, 2];
+            fixed (int* p = a)
+            {
+                Keep(new EscapePointerHolder { Start = p, Count = 1 });
+            }
+        }
+
+        return kept;
+
+        void Keep(EscapePointerHolder h) => kept = Advance(start, in h.Count);
+    }
+
+    [GpuDeviceFunction]
+    public static int* PointerTo(in int value)
+    {
+        fixed (int* p = &value)
+        {
+            return p;
+        }
+    }
+
+    // X27: an int of a struct that lives in the array, reached through a pointer, an element or a ref local
+    [GpuKernel]
+    public static void CountInsideArrayKernel(int[] output)
+    {
+        int* byPointer = null;
+        int* byElement = null;
+        int* byRefLocal = null;
+        {
+            EscapePointerHolder[] a = new EscapePointerHolder[2];
+            fixed (EscapePointerHolder* p = a)
+            {
+                byPointer = &p->Count;
+                byElement = PointerTo(in a[0].Count);
+                ref EscapePointerHolder r = ref a[1];
+                byRefLocal = PointerTo(in r.Count);
+            }
+        }
+
+        output[0] = *byPointer + *byElement + *byRefLocal;
+    }
+
+    [GpuDeviceFunction]
+    public static void StartDeep(int* values, out EscapeDeep1 deep)
+    {
+        deep = default;
+        deep.Next.Next.Next.Next.Start = values;
+    }
+
+    [GpuDeviceFunction]
+    public static int* ReadDeep(in EscapeDeep1 deep) => deep.Next.Next.Next.Next.Start;
+
+    // X28: a pointer five structs deep
+    [GpuDeviceFunction]
+    public static int* PointerInDeepStruct()
+    {
+        int[] a = new int[4];
+        fixed (int* p = a)
+        {
+            StartDeep(p, out EscapeDeep1 deep);
+            return ReadDeep(in deep);
+        }
+    }
+
+    // X29: a ref field refers to the element that it is set to
+    [GpuKernel]
+    public static void RefFieldKernel(int[] output)
+    {
+        int* outer = null;
+        {
+            int[] a = new int[4];
+            EscapeRefHolder holder = default;
+            holder.Value = ref a[0];
+            outer = PointerTo(in holder.Value);
+        }
+
+        output[0] = *outer;
+    }
+
+    // Not reported: an int of the struct that a conditional ref selects
+    [GpuDeviceFunction]
+    public static int* CountOfConditionalRef(int* start, int form)
+    {
+        int[] a = [1, 2];
+        fixed (int* p = a)
+        {
+            EscapePointerHolder c = new EscapePointerHolder { Start = p, Count = 1 };
+            EscapePointerHolder d = new EscapePointerHolder { Start = p, Count = 2 };
+            ref EscapePointerHolder r = ref (form == 0 ? ref c : ref d);
+            return Advance(start, in r.Count);
+        }
+    }
+}
+
+public unsafe struct EscapePointerHolder
+{
+    public int* Start;
+    public int Count;
+}
+
+public struct EscapePointerOuter
+{
+    public EscapePointerHolder Inner;
+}
+
+public struct EscapeDeep1
+{
+    public EscapeDeep2 Next;
+}
+
+public struct EscapeDeep2
+{
+    public EscapeDeep3 Next;
+}
+
+public struct EscapeDeep3
+{
+    public EscapeDeep4 Next;
+}
+
+public struct EscapeDeep4
+{
+    public EscapeDeep5 Next;
+}
+
+public unsafe struct EscapeDeep5
+{
+    public int* Start;
+}
+
+public ref struct EscapeRefHolder
+{
+    public ref int Value;
 }
 
 public ref struct EscapeSpanHolder

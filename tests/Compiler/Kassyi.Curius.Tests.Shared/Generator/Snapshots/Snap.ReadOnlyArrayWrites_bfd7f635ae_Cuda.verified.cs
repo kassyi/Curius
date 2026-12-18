@@ -259,7 +259,7 @@ handle.Free();
 }
 else
 {
-native.Fixed.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Fixed.Data = deviceArrays?.ShareEmptyArray(host.Fixed, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Fixed.Length = host.Fixed.Length;
 }
@@ -289,7 +289,7 @@ handle.Free();
 }
 else
 {
-native.Free.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Free.Data = deviceArrays?.ShareEmptyArray(host.Free, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Free.Length = host.Free.Length;
 }
@@ -461,6 +461,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
+else if (r is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(r, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.ReadOnlyWriteHolder __curius_native_1 = default;
 global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Marshal_ReadOnlyWriteHolder(ref h, ref __curius_native_1, __curius_device_arrays, hStream);
@@ -486,6 +487,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (o is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(o, __curius_proxy_2[0]);
 __curius_kernel_params[2] = __curius_proxy_2;
 __curius_kernel_params[3] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -812,6 +814,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
+else if (r is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(r, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.ReadOnlyWriteHolder __curius_native_1 = default;
 global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Marshal_ReadOnlyWriteHolder(ref h, ref __curius_native_1, __curius_device_arrays, hStream);
@@ -837,6 +840,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (o is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(o, __curius_proxy_2[0]);
 __curius_kernel_params[2] = __curius_proxy_2;
 __curius_kernel_params[3] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -1163,6 +1167,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_0[0] = __curius_d_0;
 }
+else if (r is not null) __curius_proxy_0[0] = __curius_device_arrays.ShareEmptyArray(r, __curius_proxy_0[0]);
 __curius_kernel_params[0] = __curius_proxy_0;
 global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.ReadOnlyWriteHolder __curius_native_1 = default;
 global::Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyArrayWriteKernels.AotContexts.Marshal_ReadOnlyWriteHolder(ref h, ref __curius_native_1, __curius_device_arrays, hStream);
@@ -1188,6 +1193,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (o is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(o, __curius_proxy_2[0]);
 __curius_kernel_params[2] = __curius_proxy_2;
 __curius_kernel_params[3] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(

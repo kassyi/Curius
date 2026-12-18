@@ -71,6 +71,68 @@ public class ArrayReferenceParametersTests
         Assert.True(ArrayReferenceParameters.IsPassedByValue(Parameter("TwoRead", "second")));
     }
 
+    // The caller may pass a field of the ref struct for data (K(ref s, ref s.Items)); a write that cannot reach that
+    // field leaves data the array it was, so data stays a value and the CUDA launch needs no slot
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("OtherFieldWritten")]
+    [InlineData("SiblingStructFieldWritten")]
+    [InlineData("TupleOtherFieldWritten")]
+    [InlineData("DeepNamedTupleOtherFieldWritten")]
+    [InlineData("EighthTupleOtherFieldWritten")]
+    [InlineData("SixteenthTupleOtherElementWritten")]
+    [InlineData("AutoPropertyOfHolderSet")]
+    [InlineData("ReadOnlyGetterOfHolderRead")]
+    [InlineData("PlainGettersOfHolderRead")]
+    [InlineData("PropertyOfSiblingSet")]
+    [InlineData("ArrayOfHolderRead")]
+    public void IsPassedByValue_WriteToAnotherFieldOfARefStruct_IsTrue(string kernel)
+    {
+        var data = Parameter(kernel, "data");
+
+        Assert.True(ArrayReferenceParameters.IsPassedByValue(data));
+        Assert.False(ArrayReferenceParameters.IsWritten(data));
+        Assert.Empty(ArrayReferenceParameters.GetStructFields(data));
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("PathFieldWritten", "Items")]
+    [InlineData("HolderOnPathWritten", "Second.Items")]
+    [InlineData("WholeStructWritten", "Items")]
+    [InlineData("MethodOfHolderCalled", "Items")]
+    [InlineData("PropertyOfHolderSet", "Items")]
+    [InlineData("PropertyOfNestedHolderSet", "Inner.Items")]
+    [InlineData("PropertyOfHolderDeconstructed", "Items")]
+    [InlineData("RefPropertyOfHolderSet", "Items")]
+    [InlineData("IndexerOfHolderSet", "Items")]
+    [InlineData("WritingGetterOfHolderRead", "Items")]
+    [InlineData("ExtensionPropertyOfHolderSet", "Items")]
+    [InlineData("HolderDeconstructed", "Items")]
+    [InlineData("HolderEnumerated", "Items")]
+    [InlineData("HolderEnumeratedIntoTuple", "Items")]
+    [InlineData("PointerToHolderTaken", "Items")]
+    [InlineData("GetterOfWritingGetterRead", "Items")]
+    [InlineData("PartialGetterOfGenericHolderRead", "Items")]
+    [InlineData("ExtensionThroughGetterOfHolderRead", "Items")]
+    [InlineData("TupleFieldWritten", "Item1")]
+    [InlineData("NestedTupleFieldWrittenMixed", "Item1.Item1")]
+    [InlineData("NestedTupleFieldWrittenMixedOther", "Item1.Item1")]
+    [InlineData("DeepFieldWritten", "N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.N.Items")]
+    [InlineData("EighthTupleFieldWrittenByName", "Rest.Item1.Item1")]
+    [InlineData("EighthTupleFieldWrittenByPosition", "Rest.Item1.Item1")]
+    [InlineData("EighthTupleRestWritten", "Rest.Item1.Item1")]
+    [InlineData("SixteenthTupleFieldWrittenThroughRest", "Rest.Rest.Item2.Item1")]
+    [InlineData("SixteenthTupleFieldWrittenByName", "Rest.Rest.Item2.Item1")]
+    public void IsWritten_WriteThatMayReachTheField_IsTrue(string kernel, string path)
+    {
+        var data = Parameter(kernel, "data");
+
+        Assert.True(ArrayReferenceParameters.IsWritten(data));
+        Assert.False(ArrayReferenceParameters.IsPassedByValue(data));
+        Assert.Contains((0, path), ArrayReferenceParameters.GetStructFields(data));
+    }
+
     private static IParameterSymbol Parameter(string kernel, string name)
     {
         var method = s_compilation.GetTypeByMetadataName("ArrayReferences.Kernels")

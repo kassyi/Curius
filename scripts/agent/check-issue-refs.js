@@ -13,7 +13,8 @@
 // Fails (exit 1) when a number does not exist, or when a closing keyword (Fixes / Closes / Resolves #n) names a pull
 // request or an issue that is already closed. In --hook mode the same failures deny the command; otherwise the table
 // is passed back to the agent as additional context, and the command goes on to the normal permission check.
-// The hook also denies a `gh issue create` with the `bug` label that has no `found-by:` label (foundByProblem).
+// The hook also denies a `gh issue create` with the `bug` label that has no `found-by:` label (foundByProblem),
+// and a command that closes an issue or a pull request without a comment that says why (closeReasonProblem).
 'use strict';
 
 const fs = require('fs');
@@ -259,13 +260,14 @@ function wrapperDialect(name) {
     return /^(bash|sh|zsh)$/.test(name) ? 'bash' : 'pwsh';
 }
 
-// The first problem `check` finds in a `gh issue create` of a command, else null. The command is read by the shell
+// The first problem `visit` finds in the commands of a command line, else null. The command line is read by the shell
 // reader of check-queued-command (continued lines, heredoc bodies and redirections) in the dialect of its tool; command
 // substitutions (url=$(gh issue create ...)) and the command string of a shell wrapper (bash -c "...") are read too.
-// `check` gets the directory the command runs in (after `cd <dir> &&`). The directory is scoped: a substitution, a
-// wrapper's command and a bash `( ... )` group start from the directory they begin in, and a cd inside them is
-// dropped when they end. The substitutions of a segment run before it, so a `cd "$(gh issue create ...)"` is read too.
-function firstIssueCreateProblem(command, dialect, check, cwd = '.') {
+// `visit` gets the words of one command and the directory it runs in (after `cd <dir> &&`). The directory is scoped: a
+// substitution, a wrapper's command and a bash `( ... )` group start from the directory they begin in, and a cd inside
+// them is dropped when they end. The substitutions of a segment run before it, so a `cd "$(gh issue create ...)"` is
+// read too.
+function firstCommandProblem(command, dialect, visit, cwd = '.') {
     const reader = shellReader.createReader(dialect);
     let dir = cwd;
     const groups = [];
@@ -286,19 +288,141 @@ function firstIssueCreateProblem(command, dialect, check, cwd = '.') {
             inner.push({ body: joined, dialect: wrapper });
         }
         for (const item of inner) {
-            const problem = firstIssueCreateProblem(item.body, item.dialect, check, dir);
+            const problem = firstCommandProblem(item.body, item.dialect, visit, dir);
             if (problem !== null) return problem;
         }
         if (name === 'cd' && raw.length === 2) {
             dir = path.resolve(dir, reader.argumentText(raw[1]));
         } else {
-            const parts = createArguments(raw.map(word => reader.argumentText(word)));
-            const problem = parts === null ? null : check(parts, dir);
+            const problem = visit(raw.map(word => reader.argumentText(word)), dir);
             if (problem !== null) return problem;
         }
         for (let k = 0; k < edges.closes && groups.length > 0; k++) dir = groups.pop();
     }
     return null;
+}
+
+// The first problem `check` finds in a `gh issue create` of a command line, else null.
+function firstIssueCreateProblem(command, dialect, check, cwd) {
+    return firstCommandProblem(command, dialect, (list, dir) => {
+        const parts = createArguments(list);
+        return parts === null ? null : check(parts, dir);
+    }, cwd);
+}
+
+// The body of a bash heredoc with a quoted delimiter (<<'EOF', <<\EOF), up to the line that is the delimiter alone:
+// text, also inside "$(cat <<'EOF' ... )"
+const quotedHeredoc = /(<<-?[ \t]*(?:(['"])([\w-]+)\2|\\([\w-]+))[^\n]*\n)[\s\S]*?(^\t*(?:\3\4)\r?$)/gm;
+// Programs that print or search their arguments, so a gh command among them does not run
+const textPrograms = /^(?:echo|printf|grep|rg|select-string|write-output|write-host)$/;
+// Programs that run the rest of their words as one command line
+const evalPrograms = /^(?:eval|iex|invoke-expression)$/;
+
+// The denial text when a command line closes an issue or a pull request without saying why, else null. The reason is a
+// closing comment (--comment), or --duplicate-of for an issue, which shows the other issue. --reason alone only sets a
+// state such as "completed" and does not count. A close before a reopen needs one too: test-execution.md forbids that
+// way to start CI. A close through gh api cannot carry a comment, so it is denied. Not seen: a body read with --input,
+// a script fed to a shell on its standard input, and Start-Process.
+function closeReasonProblem(command, dialect) {
+    if (!/\bgh\b/i.test(command) || !/\bclose/i.test(command)) return null;
+    const unexplained = [];
+    const visit = reader => list => {
+        for (const { words, text, textDialect } of commandsIn(list, reader)) {
+            if (text !== undefined) {
+                const inner = firstCommandProblem(text, textDialect, visit(shellReader.createReader(textDialect)));
+                if (inner !== null) return inner;
+                continue;
+            }
+            if (closesThroughApi(words)) {
+                return 'Do not close an issue or a pull request through gh api: it leaves no reason. '
+                    + 'Use gh issue close or gh pr close with --comment "<why>".';
+            }
+            const close = closeCommand(words);
+            if (close !== null && !close.explained) unexplained.push(`gh ${close.kind} close ${close.target}`);
+        }
+        return null;
+    };
+    const source = dialect === 'bash' ? command.replace(quotedHeredoc, '$1$5') : command;
+    const direct = firstCommandProblem(source, dialect, visit(shellReader.createReader(dialect)));
+    if (direct !== null) return direct;
+    if (unexplained.length === 0) return null;
+    return `Closing needs a reason: ${unexplained.join(', ')} has no --comment. `
+        + 'Add --comment "<why it is closed>": what replaces it (number and title) and why, or why it is not needed. '
+        + '--reason alone is not enough. If an earlier comment already says why, point to it in one line.';
+}
+
+// The gh commands in a word list, also behind words the shell reader does not take apart (xargs -I {} gh ..., a
+// PowerShell block { gh ... }, a function body, a leading redirection), and the command strings of a shell or an eval
+// found there. A quoted text is one word, so a gh command inside it is not found.
+function commandsIn(list, reader) {
+    const found = [];
+    for (let i = 0; i < list.length; i++) {
+        const words = [list[i].replace(/^[({]+/, ''), ...list.slice(i + 1)];
+        const name = shellReader.programName(words[0]);
+        if (textPrograms.test(name) && !words.slice(1).some(w => w.startsWith('('))) {
+            break; // PowerShell runs what stands in parentheses: echo (gh pr close 1)
+        } else if (name === 'gh') {
+            found.push({ words });
+        } else if (evalPrograms.test(name)) {
+            found.push({ text: words.slice(1).join(' '), textDialect: reader.dialect });
+            break;
+        } else if (i > 0 && /^(?:bash|sh|zsh|pwsh|powershell)$/.test(name)) {
+            // At i = 0 firstCommandProblem has read the command string already
+            const at = reader.shellCommandIndex(name, words);
+            if (at > 0 && at < words.length) found.push({ text: words[at], textDialect: wrapperDialect(name) });
+        }
+    }
+    return found;
+}
+
+// The words after gh without its repository flags, which may stand before or after the group (gh pr -R o/n close 1),
+// or null when the list is another program.
+function ghArguments(list) {
+    if (list.length === 0 || shellReader.programName(list[0]) !== 'gh') return null;
+    const skipRepo = at => {
+        let i = at;
+        while (i < list.length && /^(-R|--repo)(=.*|.+)?$/.test(list[i])) i += /^(-R|--repo)$/.test(list[i]) ? 2 : 1;
+        return i;
+    };
+    const group = skipRepo(1);
+    return [...list.slice(group, group + 1), ...list.slice(skipRepo(group + 1))];
+}
+
+// A gh issue|pr close: its kind, target and whether it says why; null for another command.
+function closeCommand(list) {
+    const args = ghArguments(list);
+    if (args === null || !['issue', 'pr'].includes(args[0]) || args[1] !== 'close') return null;
+    const result = { kind: args[0], target: '', explained: false };
+    for (let i = 2; i < args.length; i++) {
+        const w = args[i];
+        // -c v, -cv, -c=v, and -dc v (--delete-branch in the same word)
+        const short = /^-d?c(?:=?([\s\S]+))?$/.exec(w);
+        if (w === '--help' || w === '-h') {
+            return null;
+        } else if (w === '--comment' || w === '--duplicate-of' || (short !== null && short[1] === undefined)) {
+            result.explained = (args[++i] || '').trim() !== '';
+        } else if (short !== null || /^--(comment|duplicate-of)=/.test(w)) {
+            result.explained = (short !== null ? short[1] : w.slice(w.indexOf('=') + 1)).trim() !== '';
+        } else if (['-r', '--reason', '-R', '--repo'].includes(w)) {
+            i++;
+        } else if (!w.startsWith('-') && result.target === '') {
+            result.target = w;
+        }
+    }
+    return result;
+}
+
+// Whether a gh api call closes an issue or a pull request: state=closed sent to issues/<n> or pulls/<n> (a list such
+// as issues?state=closed only filters by it), or a GraphQL mutation that closes one.
+function closesThroughApi(list) {
+    const args = ghArguments(list);
+    if (args === null || args[0] !== 'api') return false;
+    if (args.includes('graphql')) {
+        return args.some(w => /\bclose(?:Issue|PullRequest)\s*\(/.test(w)
+            || /\bupdate(?:Issue|PullRequest)\s*\([\s\S]*\bstate\s*:\s*CLOSED\b/.test(w));
+    }
+    return args.some(w => /(?:^|\/)(?:issues|pulls)\/[^/?]+\/?$/.test(w))
+        && args.some(w => /^(?:-[fF]=?|--(?:raw-)?field=)?state=closed$/i.test(w));
 }
 
 // The denial text when a command contains a `gh issue create` with the `bug` label (any milestone, or none) and no
@@ -379,6 +503,19 @@ function commandDirectory(input, antigravity, processCwd) {
     return processCwd;
 }
 
+// The answer that denies a command.
+function denial(reason, antigravity) {
+    return antigravity
+        ? { decision: 'deny', reason }
+        : {
+            hookSpecificOutput: {
+                hookEventName: 'PreToolUse',
+                permissionDecision: 'deny',
+                permissionDecisionReason: reason,
+            },
+        };
+}
+
 // The hook's answer to one PreToolUse payload: the JSON to print, or null to print nothing (the command goes on to the
 // normal permission check). `env` holds what the self-test replaces: the repository, the lookup and the process cwd.
 function hookAnswer(input, env) {
@@ -386,9 +523,11 @@ function hookAnswer(input, env) {
     const command = antigravity
         ? String((input.toolCall.args && input.toolCall.args.CommandLine) || '')
         : (input.tool_input && typeof input.tool_input.command === 'string' ? input.tool_input.command : '');
-    if (!publishingCommand.test(command)) return null;
     // PowerShell reads ` as its escape, bash ; Antigravity's run_command runs PowerShell on Windows.
     const dialect = antigravity || input.tool_name === 'PowerShell' ? 'pwsh' : 'bash';
+    const noReason = closeReasonProblem(command, dialect);
+    if (noReason !== null) return denial(noReason, antigravity); // before the lookup, which fails when gh does
+    if (!publishingCommand.test(command)) return null;
     const foundBy = foundByProblem(command, dialect);
     const cwd = commandDirectory(input, antigravity, env.processCwd);
     const text = [command, ...referencedFiles(command, cwd)].join('\n');
@@ -400,18 +539,10 @@ function hookAnswer(input, env) {
     if (lines.length === 0 && problems.length === 0) return null;
     const table = lines.length > 0 ? `\nIssue / PR numbers in this command:\n${lines.join('\n')}` : '';
     const reason = `${problems.join('\n')}${table}\nFix the problem and run the command again.`;
-    if (antigravity) {
-        // An Antigravity "allow" would skip the permission prompt, so an allowed command gets no output.
-        return problems.length > 0 ? { decision: 'deny', reason } : null;
-    }
-    return problems.length > 0
-        ? {
-            hookSpecificOutput: {
-                hookEventName: 'PreToolUse',
-                permissionDecision: 'deny',
-                permissionDecisionReason: reason,
-            },
-        }
+    if (problems.length > 0) return denial(reason, antigravity);
+    // An Antigravity "allow" would skip the permission prompt, so an allowed command gets no output.
+    return antigravity
+        ? null
         : {
             hookSpecificOutput: {
                 hookEventName: 'PreToolUse',
@@ -720,6 +851,95 @@ function selfTest() {
         test('found-by: Antigravity denies a bug without a label', () => {
             const answer = hookAnswer(antigravity(`${issueCreate} --title x -l bug`), env);
             assert.strictEqual(answer && answer.decision, 'deny');
+        });
+        const closeDenied = (command, tool = 'Bash') => {
+            const output = (hook(command, tool) || {}).hookSpecificOutput || {};
+            return output.permissionDecision === 'deny'
+                && /Closing needs a reason|through gh api/.test(output.permissionDecisionReason);
+        };
+        test('close: an issue or a pull request without a comment is denied', () => {
+            for (const command of ['gh pr close 1', 'gh issue close 1', 'gh issue close 1 --reason completed',
+                'gh issue close 1 -r "not planned"', 'gh pr close 1 -d', 'gh pr close 1 --comment ""',
+                'gh pr close 1 -c " "', 'gh pr close 1 --comment', 'gh -R o/n pr close 1', 'gh pr close my-branch',
+                'for n in 1 1; do gh pr close $n; done', 'echo 1 | xargs gh pr close', 'bash -c "gh pr close 1"',
+                'gh pr create --title x --body y && gh pr close 1 >/dev/null', 'out=$(gh pr close 1)',
+                'gh issue close 1 --reason --comment', 'gh issue close 1 -r -cx', 'gh pr close 1 --comment=" "',
+                'gh pr close 1; echo --comment x']) {
+                assert.ok(closeDenied(command), command);
+            }
+            assert.ok(closeDenied('gh.exe pr close 1', 'PowerShell'));
+            assert.strictEqual(hookAnswer(antigravity('gh pr close 1'), env).decision, 'deny');
+        });
+        test('close: a comment or --duplicate-of gives the reason', () => {
+            for (const command of ['gh pr close 1 --comment "Replaced"', 'gh pr close 1 -c Replaced',
+                'gh pr close 1 -cReplaced', 'gh pr close 1 --comment=Replaced', 'gh pr close 1 -dc Replaced',
+                'gh pr close --comment "Replaced" 1', 'gh issue close 1 --reason completed --comment "$(cat x.md)"',
+                'gh issue close 1 --comment "$body"', 'gh issue close 1 --duplicate-of 1', 'gh pr close --help',
+                'gh pr close -h', 'gh pr close 1 -c=Replaced', 'gh issue close 1 --duplicate-of=1']) {
+                assert.ok(!closeDenied(command), command);
+            }
+        });
+        test('close: every close of a command line needs its own comment', () => {
+            assert.ok(closeDenied('gh pr close 1 --comment x && gh issue close 1'));
+            assert.ok(closeDenied('gh pr close 1 && gh issue close 1 --comment x'));
+        });
+        test('close: a reopen after the close is no reason', () => {
+            assert.ok(closeDenied('gh pr close 1 && gh pr reopen 1'));
+        });
+        test('close: the repository flag may stand on either side of the group', () => {
+            assert.ok(closeDenied('gh pr -R o/n close 1'));
+            assert.ok(closeDenied('gh issue --repo=o/n close 1'));
+            assert.ok(!closeDenied('gh pr -R o/n close 1 --comment x'));
+        });
+        test('close: a close behind xargs, in a block, a function or an eval is read', () => {
+            for (const command of ['echo 1 | xargs -I {} gh pr close {}', 'echo 1 | xargs -n1 -P 4 gh pr close',
+                "echo 1 | xargs -I {} bash -c 'gh pr close {}'", 'f() { gh pr close "$1"; }; f 1',
+                '>/dev/null gh pr close 1', 'eval "gh pr close 1"']) {
+                assert.ok(closeDenied(command), command);
+            }
+            for (const command of ['1,2 | ForEach-Object { gh pr close $_ }', '1,2 | % {gh pr close $_}',
+                'foreach ($n in 1,2) { gh pr close $n }', 'iex "gh pr close 1"']) {
+                assert.ok(closeDenied(command, 'PowerShell'), command);
+            }
+            assert.ok(!closeDenied('1,2 | % { gh pr close $_ --comment "why" }', 'PowerShell'));
+            assert.ok(!closeDenied('echo 1 | xargs -I {} gh pr close {} --comment why'));
+        });
+        test('close: the denial needs no repository and no lookup', () => {
+            const offline = { ...env, repo: null, lookUp: () => { throw new Error('offline'); } };
+            const payload = { cwd: os.tmpdir(), tool_name: 'Bash', tool_input: { command: 'gh pr close 1' } };
+            assert.strictEqual(hookAnswer(payload, offline).hookSpecificOutput.permissionDecision, 'deny');
+        });
+        test('close: closing through gh api is denied, reading closed items is not', () => {
+            assert.ok(closeDenied('gh api -X PATCH repos/o/n/issues/1 -f state=closed'));
+            assert.ok(closeDenied('gh api --method PATCH repos/o/n/pulls/1 --raw-field=state=closed'));
+            const mutation = 'mutation { closePullRequest(input: {}) { clientMutationId } }';
+            assert.ok(closeDenied(`gh api graphql -f query='${mutation}'`));
+            assert.ok(closeDenied(`gh api graphql -f query='${mutation.replace('PullRequest', 'Issue')}'`));
+            const update = 'mutation { updateIssue(input: {state: CLOSED}) { issue { id } } }';
+            assert.ok(closeDenied(`gh api graphql -f query='${update}'`));
+            assert.ok(closeDenied('gh api -X PATCH repos/o/n/issues/1/ -f state=closed'));
+            assert.strictEqual(hook('gh api -X PATCH repos/o/n/issues/1 -f state=open -f body=closed'), null);
+            assert.strictEqual(hook("gh api 'repos/o/n/issues?state=closed&per_page=100'"), null);
+            assert.strictEqual(hook('gh api -X GET repos/o/n/issues -f state=closed'), null);
+            assert.strictEqual(hook('gh api -X PATCH repos/o/n/milestones/1 -f state=closed'), null);
+            assert.strictEqual(hook('gh pr list --state closed'), null);
+        });
+        test('close: a text that quotes a close command is data', () => {
+            assert.ok(!closeDenied('gh issue comment 1 --body "run gh pr close 1"'));
+            assert.ok(!closeDenied("cat > x.md <<'EOF'\ngh pr close 1\nEOF"));
+            assert.ok(!closeDenied('echo gh pr close 1'));
+            const quoted = "\"$(cat <<'EOF'\nSee `gh pr close 1`; \"x\"\n```\ngh pr close 1\n```\nEOF\n)\"";
+            assert.ok(!closeDenied(`gh pr comment 1 --body ${quoted}`));
+            assert.ok(!closeDenied(`gh pr close 1 --comment ${quoted}`));
+            assert.ok(closeDenied(`gh pr comment 1 --body ${quoted} && gh pr close 1`));
+            assert.ok(closeDenied(`gh pr comment 1 --body ${quoted}\ngh pr close 1\ngh pr comment 1 --body ${quoted}`));
+            for (const [open, body] of [["<<'EOF'", '  EOF\nEOF marker: x'], ['<<\\EOF', 'x'], ['<<"EOF"', 'x']]) {
+                const text = `"$(cat ${open}\n${body}\n\`gh pr close 1\`\nEOF\n)"`;
+                assert.ok(!closeDenied(`gh pr comment 1 --body ${text}`), open);
+            }
+            assert.ok(!closeDenied('echo 1 | xargs -I {} echo gh pr close {}'));
+            assert.ok(closeDenied('echo (gh pr close 1)', 'PowerShell'));
+            assert.ok(closeDenied('eval "gh api -X PATCH repos/o/n/issues/1 -f state=closed"'));
         });
         let failed = 0;
         for (const { name, body } of cases) {

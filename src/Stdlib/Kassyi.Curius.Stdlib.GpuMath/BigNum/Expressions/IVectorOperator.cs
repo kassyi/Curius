@@ -34,6 +34,10 @@ internal interface IVectorOperator
     /// rejected request evaluates nothing.
     /// </summary>
     /// <param name="request">The request.</param>
+    /// <remarks>
+    /// Every implementation is a public method with <see cref="MethodImplOptions.NoInlining"/>, for the reason given at
+    /// <see cref="Apply"/>.
+    /// </remarks>
     void Enter(in VectorRequest request)
     {
     }
@@ -57,6 +61,11 @@ internal interface IVectorOperator
     /// <param name="first">The result of the first input; the default value when the inputs were not evaluated.</param>
     /// <param name="second">The result of the second input; the default value for a node with one input.</param>
     /// <returns>The result of the node.</returns>
+    /// <remarks>
+    /// Every implementation is a public method with <see cref="MethodImplOptions.NoInlining"/>: the frame of
+    /// <see cref="EvaluateDirect"/> stays on the stack for every level below the node, and a runtime that inlines this
+    /// method there, as the one that recompiles a hot recursion with its profile does, multiplies the stack of a level.
+    /// </remarks>
     VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second);
 

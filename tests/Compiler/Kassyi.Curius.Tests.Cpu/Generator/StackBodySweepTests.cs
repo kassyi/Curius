@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using Kassyi.Curius.Compiler;
 using Kassyi.Curius.Tests.Shared.Helpers;
@@ -23,16 +24,13 @@ public class StackBodySweepTests
     [Scenario(TestScenario.Boundary)]
     public void SharedFunctionsWithActiveMask_StackModel_StackFormsCompile()
     {
-        var (compilation, functions) =
-            WithActiveMaskInEveryFunction((CSharpCompilation)RoslynTestUtility.SharedCompilation);
+        var (output, generatedTrees, functions, exception) = RunWithStackModel();
         Assert.True(functions > 2000, $"only {functions} kernels and device functions got Warp.ActiveMask()");
-
-        var output = RunWithStackModel(compilation, out var exception);
         Assert.Null(exception);
 
         var stackForms = 0;
         var errors = new List<string>();
-        foreach (var tree in output.SyntaxTrees.Skip(compilation.SyntaxTrees.Length))
+        foreach (var tree in generatedTrees)
         {
             var forms = tree.GetRoot()
                 .DescendantNodes()
@@ -58,11 +56,16 @@ public class StackBodySweepTests
         Assert.True(errors.Count == 0, $"{errors.Count} errors in stack forms:\n" + string.Join("\n", errors.Take(40)));
     }
 
-    // The compilation the generator produces with the managed stack model, and the exception the generator threw. The
-    // driver stays inside this method: a Debug build keeps a local alive to the end of its method, and the driver holds
-    // about 280 MB of generator state that the error check over the output does not need.
-    private static Compilation RunWithStackModel(CSharpCompilation compilation, out Exception? exception)
+    // What the generator makes of the corpus with the managed stack model: the compilation with the generated trees,
+    // those trees, the number of functions that got Warp.ActiveMask(), and the exception the generator threw. The
+    // driver and the compilation it reads stay inside this method: a Debug build keeps a local alive to the end of its
+    // method, and the error check over the output needs neither the generator state (about 280 MB) nor the symbols and
+    // bodies that the generator bound in its input (about 250 MB).
+    private static (Compilation Output, ImmutableArray<SyntaxTree> GeneratedTrees, int Functions, Exception? Exception)
+        RunWithStackModel()
     {
+        var (compilation, functions) =
+            WithActiveMaskInEveryFunction((CSharpCompilation)RoslynTestUtility.SharedCompilation);
         var driver = CSharpGeneratorDriver.Create(
                 generators: [new GpuKernelGenerator().AsSourceGenerator()],
                 additionalTexts: null,
@@ -70,8 +73,8 @@ public class StackBodySweepTests
                 optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
                     new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" }))
             .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
-        exception = driver.GetRunResult().Results.Single().Exception;
-        return output;
+        return (output, [.. output.SyntaxTrees.Skip(compilation.SyntaxTrees.Length)], functions,
+            driver.GetRunResult().Results.Single().Exception);
     }
 
     // The compilation with global::Kassyi.Curius.Core.Warp.ActiveMask(); first in the block body of every kernel and

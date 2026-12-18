@@ -223,7 +223,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-if(!__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx->__curius_arg_temp_0,3u,false,2,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
+if(!__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx->__curius_arg_temp_0,3U,false,2,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=1;
 return;
@@ -602,7 +602,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-if(!__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx->__curius_arg_temp_0,3u,true,2,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
+if(!__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingCallArgumentKernels__PairSum(__curius_ctx->__curius_arg_temp_0,3U,true,2,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=1;
 return;

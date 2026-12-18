@@ -112,4 +112,19 @@ public class StructConstructorTests : TranspilerTestBase
             Assert.Equal(10 + i, output[i]);
         }
     }
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    public void ConstructorsTakingEachOther_ByValueAndByReference_RunBothConstructors()
+    {
+        var output = new int[Count];
+        StructConstructorKernels.LaunchConstructorsTakingEachOtherKernel(output, blockDimX: Count);
+
+        for (int i = 0; i < Count; i++)
+        {
+            int second = i * 5 + 2;
+            Assert.Equal(second * 1000 + second * 3 + 1, output[i]);
+        }
+    }
 }

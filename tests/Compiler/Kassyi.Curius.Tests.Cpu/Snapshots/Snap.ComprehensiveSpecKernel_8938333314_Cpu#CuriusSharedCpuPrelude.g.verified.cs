@@ -66,6 +66,15 @@ static_assert(__cplusplus >= 201703L, ""Curius: the generated C++ relies on the 
 #else
 #define __CURIUS_COLD
 #endif
+// The stack pointer of the caller, below its whole frame (large locals included), to compare with the low end of the
+// stack of the running GPU thread (__curius_ensure_stack), as RuntimeHelpers.EnsureSufficientExecutionStack compares the
+// stack pointer of its caller. Never inlined: the frame of this function starts just below the frame of its caller, and
+// its own frame address is that stack pointer. No local variable: GCC would keep it in memory
+#if defined(_MSC_VER)
+__noinline__ inline void* __curius_stack_pointer() noexcept { return _AddressOfReturnAddress(); }
+#elif defined(__GNUC__) || defined(__clang__)
+__noinline__ inline void* __curius_stack_pointer() noexcept { return __builtin_frame_address(0); }
+#endif
 #if defined(_MSC_VER)
 #define CURIUS_EXPORT_INLINE inline
 #elif defined(__GNUC__) || defined(__clang__)
@@ -104,6 +113,8 @@ struct dim3 { uint32_t x, y, z; };
 
 // Shared by the CUDA prelude (Prelude.cu) and the native CPU prelude (Types.hpp), so that the two define these types
 // once and cannot differ. The CPU prelude defines __device__ and __host__ as empty (Platform.hpp).
+#include <type_traits>
+
 template <typename T>
 struct System_Nullable {
 bool HasValue;
@@ -130,6 +141,74 @@ template <class T> __device__ __host__ inline const T* __curius_temp_address(con
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
+// A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
+// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy
+// assumes no alignment beyond what the compiler can prove for the address, which for a packed member is 1. T is given
+// explicitly and the source arrives as a const void*: a T* or T& to an address T's alignment does not divide is
+// undefined behavior, and would let the compiler assume that alignment for the memcpy.
+// The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
+// the T is copy-constructed from the buffer (aligned reads). Its padding bytes are not determined; a copy that is stored
+// back is __curius_unaligned_store_guard instead.
+template <class T> __device__ __host__ inline T __curius_unaligned_copy(const void* source) {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+alignas(T) unsigned char bytes[sizeof(T)];
+memcpy(bytes, source, sizeof(T));
+return T(*reinterpret_cast<const T*>(bytes));
+}
+// A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
+// (after, reached through __curius_value()), both filled by memcpy and never by a copy of a T, which may leave the padding
+// bytes undetermined. The store writes into target the bytes of after that differ from before: the bytes the call
+// changed, and no other. C# writes only the fields a call assigns, so a field that another thread writes meanwhile is
+// left to it. The store runs at the latest when the guard is destroyed, so a failed check that throws on a CPU path
+// (__curius_step_abort) still leaves the changes made before it, as C# does. A copy of the guard copies the arrays byte
+// by byte, so it holds the same bytes.
+template <class T> struct __curius_unaligned_store_guard {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+unsigned char* target;
+alignas(T) unsigned char before[sizeof(T)];
+alignas(T) unsigned char after[sizeof(T)];
+__device__ __host__ inline __curius_unaligned_store_guard(void* location) : target(static_cast<unsigned char*>(location)) {
+memcpy(before, location, sizeof(T));
+memcpy(after, before, sizeof(T));
+}
+__device__ __host__ inline T& __curius_value() { return *reinterpret_cast<T*>(after); }
+__device__ __host__ inline void __curius_store() {
+if (target == nullptr) {
+return;
+}
+for (unsigned int i = 0; i < sizeof(T); ++i) {
+if (after[i] != before[i]) {
+target[i] = after[i];
+}
+}
+target = nullptr;
+}
+__device__ __host__ inline ~__curius_unaligned_store_guard() { __curius_store(); }
+};
+
+// T is given explicitly and the location arrives as a void*, as for __curius_unaligned_copy. The caller converts the
+// address with static_cast, which cannot remove const: a const location stops the build here
+template <class T>
+__device__ __host__ inline __curius_unaligned_store_guard<T> __curius_unaligned_store_back(void* target) {
+static_assert(!std::is_const<T>::value, ""Curius: a const location is never stored back"");
+return __curius_unaligned_store_guard<T>(target);
+}
+
+// The C++ form of a C# SharedMemory<T>, in a struct field and in the frame of a state machine: the pointer to the
+// block's buffer, with the operators that read it as one
+template <typename T>
+struct Kassyi_Curius_Core_SharedMemory {
+T* data;
+// The length of the Span<T> that the C# SharedMemory<T> holds, which nothing reads here: it gives the wrapper the
+// size of the C# struct, so that a struct with a SharedMemory<T> field has the layout of its C# struct
+int length;
+// A const wrapper is a readonly handle (a field read through an in or readonly receiver): the handle cannot be
+// assigned, while the memory it points to stays writable, as the elements of a readonly C# SharedMemory<T> are
+__device__ inline T& operator[](int index) const { return data[index]; }
+// The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
+__device__ inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
+__device__ inline operator T*() const { return data; }
+};
 
 // T as a single name, so that __curius_type<unsigned char>() and __curius_type<int*>() are valid functional casts
 template <class T> using __curius_type = T;
@@ -452,17 +531,6 @@ inline CuriusArray<T> __curius_stackalloc_zero(T (&storage)[N]) {
 for (int i = 0; i < N; i++) { storage[i] = T{}; }
 return CuriusArray<T>(storage, N);
 }
-
-template <typename T>
-struct Kassyi_Curius_Core_SharedMemory {
-T* data;
-inline T& operator[](int index) { return data[index]; }
-inline const T& operator[](int index) const { return data[index]; }
-// The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
-inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
-inline operator T*() { return data; }
-inline operator const T*() const { return data; }
-};
 
 // --- System.Numerics.Vector2/3/4 constructors (both dialects) ---
 // The constructors whose parameters are not the components in order (#499): a splat sets every component, and the
@@ -1144,6 +1212,110 @@ __curius_trap(code, message);
 __curius_trap_site(code, site_id);
 }
 
+// --- The stack of the running GPU thread (a function that can call itself checks it, RecursionCycles) ---
+// C# fails a call that finds the stack exhausted (StackOverflowException, which a program cannot catch); Curius fails it with
+// InsufficientExecutionStackException from the place of the function, as RuntimeHelpers.EnsureSufficientExecutionStack
+// does, before the stack is gone.
+
+// The lowest address that the stack of the running GPU thread may reach before a call of a recursive device function
+// fails: the low end of the stack plus a margin for one more frame, its calls that do not recurse and the unwinding of
+// the failure (CoreCLR keeps 128 KiB for TryEnsureSufficientExecutionStack). 0 until the calling OS thread has asked; the
+// stack model sets it to the stack of each GPU thread it resumes (StackThreads.hpp)
+inline thread_local uintptr_t __curius_stack_floor = 0;
+
+// [WHY] The documented limit of what runs between two checks is 64 KiB; the margin is twice that. Raising the failure
+// takes stack of its own below the last frame: on Windows x64 the C++ throw dispatches through RaiseException and runs
+// the catch before the stack is unwound, and the OS keeps its own guard pages above the low end of the stack. With a
+// margin of 64 KiB, a frame of 40 KiB ended the process there instead of failing the call
+inline constexpr uintptr_t __curius_stack_margin_bytes = 128u * 1024u;
+
+inline uintptr_t __curius_stack_floor_of(uintptr_t low, uintptr_t high) noexcept
+{
+const uintptr_t half = (high - low) / 2;
+return low + (half < __curius_stack_margin_bytes ? half : __curius_stack_margin_bytes);
+}
+
+#if defined(_WIN32)
+extern ""C"" {
+__declspec(dllimport) void __stdcall GetCurrentThreadStackLimits(unsigned long long* low, unsigned long long* high);
+}
+#elif defined(__linux__)
+#include <pthread.h>
+#endif
+
+// The floor of the stack that the calling thread (or fiber) runs on; 1 (never reached, no check) when the platform does
+// not say where the stack is, and 0 when a Linux lookup fails, so that the next recursive call asks the OS again rather
+// than caching a floor that turns the check off for the rest of the thread's life
+inline uintptr_t __curius_os_stack_floor() noexcept
+{
+#if defined(_WIN32)
+unsigned long long low = 0;
+unsigned long long high = 0;
+GetCurrentThreadStackLimits(&low, &high);
+return high > low ? __curius_stack_floor_of(static_cast<uintptr_t>(low), static_cast<uintptr_t>(high)) : 1u;
+#elif defined(__linux__)
+pthread_attr_t attributes;
+if (pthread_getattr_np(pthread_self(), &attributes) != 0) {
+return 0u;
+}
+void* low = nullptr;
+size_t size = 0;
+const int result = pthread_attr_getstack(&attributes, &low, &size);
+pthread_attr_destroy(&attributes);
+if (result != 0 || size == 0) {
+return 0u;
+}
+const uintptr_t bottom = reinterpret_cast<uintptr_t>(low);
+return __curius_stack_floor_of(bottom, bottom + size);
+#else
+return 1u;
+#endif
+}
+
+[[noreturn]] __CURIUS_COLD inline void __curius_stack_exhausted(uint32_t site_id)
+{
+__curius_trap_site(CuriusErrorCode::InsufficientExecutionStack, site_id);
+}
+
+[[noreturn]] __CURIUS_COLD inline void __curius_stack_exhausted(const char* message)
+{
+__curius_trap(CuriusErrorCode::InsufficientExecutionStack, message);
+}
+
+// The first statement of a device function, struct member or local function that can call itself (RecursionCycles). The
+// site is the error site of the function (uint32_t) or a message that names it (const char*)
+template <typename TSite>
+inline void __curius_ensure_stack_check(TSite site)
+{
+uintptr_t floor = __curius_stack_floor;
+if (floor == 0) {
+floor = __curius_os_stack_floor();
+__curius_stack_floor = floor;
+}
+if (reinterpret_cast<uintptr_t>(__curius_stack_pointer()) < floor) {
+__curius_stack_exhausted(site);
+}
+}
+
+// [WHY] The check lives in a local that the function keeps until it returns, and its destructor runs after the
+// recursive call. Without that, GCC and Clang at -O2 turn the recursion of `n == 0 ? 0 : 1 + F(n - 1)` (a call in tail
+// position, or one followed only by an addition) into a loop: the stack never grows, the check never fails, and a
+// depth that C# overflows runs to the end. The empty volatile asm in the destructor is no instruction; it only keeps
+// the call from being the last thing the function does. MSVC does not make that transformation.
+struct __curius_stack_scope {
+template <typename TSite>
+explicit __curius_stack_scope(TSite site)
+{
+__curius_ensure_stack_check(site);
+}
+__curius_stack_scope(const __curius_stack_scope&) = delete;
+__curius_stack_scope& operator=(const __curius_stack_scope&) = delete;
+#if defined(__GNUC__) || defined(__clang__)
+~__curius_stack_scope() { __asm__ volatile("""" ::: ""memory""); }
+#endif
+};
+#define __curius_ensure_stack(site) __curius_stack_scope __curius_stack_scope_local(site)
+
 // The failure path of a using on the CPU. The transpiler writes the body of a using in a try, and its catch disposes
 // the resource as C# runs Dispose in a finally, then rethrows (UsingCpuEmitter):
 //   catch (...) { int o = __curius_using_enter(); try { r.__curius_dispose(); } catch (...) {
@@ -1160,6 +1332,26 @@ __CURIUS_COLD inline int __curius_using_enter() noexcept
 bool recorded = false;
 try {
 throw;
+} catch (const __curius_step_abort&) {
+recorded = true;
+} catch (...) {
+// Any other exception (std::bad_alloc) was not recorded as a failed check; the launcher records it
+}
+int outer = __curius_failure_replaces ? 1 : 0;
+__curius_failure_replaces = recorded && __curius_failure_reported;
+return outer;
+}
+
+// The same for a using of a function that can call itself (RecursionCycles): its catch only keeps the exception and
+// leaves, and the Dispose runs after it with the exception in pending (UsingCpuEmitter).
+// [WHY] MSVC runs the funclet of a catch below the frame that threw, and the throw inside it starts the next unwinding
+// lower still: a Dispose in the catch of every level of a recursion that has run out of stack would use more stack at each
+// level and end the process
+__CURIUS_COLD inline int __curius_using_enter(const std::exception_ptr& pending) noexcept
+{
+bool recorded = false;
+try {
+std::rethrow_exception(pending);
 } catch (const __curius_step_abort&) {
 recorded = true;
 } catch (...) {

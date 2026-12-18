@@ -29,7 +29,7 @@ inline int* __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFo
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad(int* __curius_id_0_memory, int __curius_id_1_index, int __curius_id_2_value);
 
 struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier;
-template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __curius_id_0_index, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __curius_ctx, TRoot* __curius_root, Kassyi_Curius_Core_SharedMemory<int>* __curius_result);
+template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __curius_id_0_index, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __curius_ctx, TRoot* __curius_root, int** __curius_result);
 
 inline int* __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__Identity(int* __curius_id_0_memory){
 return __curius_id_0_memory;
@@ -53,9 +53,9 @@ return __curius_id_0_memory[__curius_id_1_index];
 struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier {
 int __curius_state = 0;
 int __curius_id_0_index;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_1_memory;
+int* __curius_id_1_memory;
 };
-template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __curius_in___curius_id_0_index, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __curius_ctx, TRoot* __curius_root, Kassyi_Curius_Core_SharedMemory<int>* __curius_result){
+template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier(int __curius_in___curius_id_0_index, __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier* __curius_ctx, TRoot* __curius_root, int** __curius_result){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_root->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_root->__curius_yielded_for_block_barrier
@@ -1748,7 +1748,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_call_temp_0;
+int* __curius_call_temp_0;
 __curius_frame_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__FillAcrossBarrier __curius_call_frame_0;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__BarrierFunctionResultKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__BarrierFunctionResultKernel* __curius_ctx){
@@ -2083,7 +2083,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_s;
+int* __curius_id_2_s;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__CallResultAcrossBarrierKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__CallResultAcrossBarrierKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -3023,8 +3023,8 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_s;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_3_alias;
+int* __curius_id_2_s;
+int* __curius_id_3_alias;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__AliasAcrossBarrierKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__AliasAcrossBarrierKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

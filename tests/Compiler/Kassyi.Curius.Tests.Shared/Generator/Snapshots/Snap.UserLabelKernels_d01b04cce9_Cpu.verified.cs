@@ -3764,7 +3764,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-Kassyi_Curius_Core_SharedMemory<int> __curius_id_2_buffer;
+int* __curius_id_2_buffer;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__UserLabelKernels__LabeledBarrierKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__UserLabelKernels__LabeledBarrierKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state

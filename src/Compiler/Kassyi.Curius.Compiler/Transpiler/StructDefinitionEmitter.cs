@@ -101,13 +101,19 @@ internal static class StructDefinitionEmitter
     public static void WriteStandardStructDefinition(INamedTypeSymbol structSym, ref TranspileContext context,
         StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
+        // The stages that write the bodies; the declaration stage of a cycle leaves them to the definition stage
+        if (placement != StructBodyPlacement.Declaration)
+        {
+            ImportedStructMembers.FailUnusableBodyConversions(structSym, ref context);
+        }
+
         if (placement == StructBodyPlacement.Definition)
         {
             WriteDeferredBodies(structSym, ref context);
             return;
         }
 
-        WriteStructHeader(ref context, structSym);
+        WriteStructHeader(ref context, structSym, declareTruthOperators: true);
 
         using (context.Emitter.Writer.Scope())
         {
@@ -146,7 +152,7 @@ internal static class StructDefinitionEmitter
             .Append("#define ").AppendLine(guardName);
         foreach (var member in structSym.GetMembers())
         {
-            if (member is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property))
+            if (member is IPropertySymbol property && StructPropertyEmitter.HasAccessorFunctions(property))
             {
                 StructPropertyEmitter.WriteAccessors(property, ref context, StructBodyPlacement.Definition);
             }
@@ -176,7 +182,7 @@ internal static class StructDefinitionEmitter
                         ref hasDefaultConstructor, ref context);
                 }
             }
-            else if (member is IPropertySymbol property && StructAbiMembers.HasAccessorFunctions(property))
+            else if (member is IPropertySymbol property && StructPropertyEmitter.HasAccessorFunctions(property))
             {
                 StructPropertyEmitter.WriteAccessors(property, ref context, placement);
             }
@@ -193,7 +199,8 @@ internal static class StructDefinitionEmitter
         SortComparisonMembers.WriteDeclarations(structSym, ref context);
     }
 
-    private static void WriteStructHeader(ref TranspileContext context, INamedTypeSymbol structSym)
+    private static void WriteStructHeader(ref TranspileContext context, INamedTypeSymbol structSym,
+        bool declareTruthOperators = false)
     {
         var guardName = Backends.Cpp.CppNameFormatter.GetIncludeGuardName(
             structSym,
@@ -201,6 +208,12 @@ internal static class StructDefinitionEmitter
 
         context.Emitter.Writer.Append("#ifndef ").AppendLine(guardName)
             .Append("#define ").AppendLine(guardName);
+
+        // In front of the struct: its own members and the structs defined after it call the function
+        if (declareTruthOperators)
+        {
+            StructTruthOperatorEmitter.WriteTruthOperatorDeclarations(structSym, ref context);
+        }
 
         context.Emitter.Writer.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine();
     }

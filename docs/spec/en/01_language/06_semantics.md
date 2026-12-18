@@ -28,7 +28,7 @@ This page fixes which source wins in every combination. Every compiler rule and 
 | C# | GPU | Rule | Examples |
 | :--- | :--- | :--- | :--- |
 | Defines the result | Same result | No conflict | Ordinary arithmetic |
-| Defines the result | Undefined | **Follow C#** on the GPU and the CPU | Shift counts are masked; signed integer overflow wraps; integer division by zero and reading a null array (`Length`, an element, `foreach`) throw; an out-of-range index and `Nullable<T>.Value` on a null throw on the managed path only today (#718); operands are evaluated left to right |
+| Defines the result | Undefined | **Follow C#** on the GPU and the CPU | Where C# fails with `StackOverflowException`, Curius throws `InsufficientExecutionStackException` (a recursive device function on the CPU paths, as long as the stack used between two recursive calls stays within 64 KiB on the native path; past that the process can end, and on the managed path a cycle of struct members only and a function without a managed copy have no check, #733; a lambda that calls itself through a delegate variable has no check; the CUDA release build does not check its thread stack); shift counts are masked; signed integer overflow wraps; integer division by zero and reading a null array (`Length`, an element, `foreach`) throw; an out-of-range index and `Nullable<T>.Value` on a null throw on the managed path only today (#718); operands are evaluated left to right |
 | Defines the result | Defines a different result | **Follow the GPU**, except value contracts that C# fixes exactly, which follow C# | Math function accuracy, fused multiply-add, denormal handling follow the GPU; `Math.Round` rounding to even, comparisons and conversions follow C# (`uint` mixed with `int` is computed as `long`) |
 | Does not define it (Curius-specific APIs) | Defines the result | **Follow the GPU**; the CPU paths match it, even where the CPU would define something else | Warp shuffles, barriers |
 | Does not define it | Undefined | **Error** (§6.3) | A data race on the same memory, reading uninitialized shared memory, a barrier in divergent control flow |
@@ -117,6 +117,30 @@ If `Dispose` fails while guards unwind on CUDA, it does not replace the first fa
 
 A `using` can make a kernel larger. Kernels without a `using` are generated as before. A kernel with a `using` and a failing check grows in code size, because each guard's `Dispose` is copied into every failing check, and it may use more registers.
 
+### Members of Unaligned Structs
+
+A member called on a struct that lies at an offset its alignment does not divide (a struct field of a `[StructLayout(Pack = n)]` struct) runs on an aligned copy when nothing else can tell the copy from the struct. All of these must hold:
+
+- The member does not return by reference, does not return a pointer or a ref-like value, and does not pass one out through an `out` or `ref` parameter.
+- The member takes no address: `&`, `fixed`, `Unsafe`, `Gpu.CopyAsync*`, `Gpu.ConvertToSharedMemory`, `Gpu.LoadCachedGlobal`, `Gpu.StoreCachedGlobal`, or the `Gpu.MBarrier*` operations.
+- The member calls no delegate, no function pointer, no device function of another assembly and no computed accessor, constructor, operator or method of a struct of another assembly (whose bodies are not seen here; an auto-property of such a struct counts as its field).
+- The struct has no volatile field.
+- If the member writes memory, no argument or field of the struct may reach the struct's memory.
+- If the member writes memory and the struct lies in memory other threads can see (anything but a local of the calling thread), the member does not exchange data with other threads through it: an atomic (`Gpu.ReductionAdd` included), a fence, a barrier, a warp operation, `Volatile` or `Thread.MemoryBarrier`.
+
+A call that C# itself makes on a copy (a member that is not `readonly` called on a readonly variable) needs only the first four. The operations of the last condition count as writes themselves. For a property, the address condition looks only at the accessors the access calls: the getter of an assignment counts only in a compound assignment or a `++` / `--`. The exchange condition looks at both accessors in every access.
+
+A call that fails these conditions is made on the struct itself, which faults on CUDA. On native C++ it runs on the misaligned struct too, which C++ leaves undefined. An indexer of such a struct is not called on a copy: its use is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
+
+These uses are not covered yet. They access the misaligned memory directly, which faults on CUDA, and no diagnostic is reported:
+
+- A member called on an element of an inline array in a packed struct (`p.Items[1].Bump()`), or on the `.Value` of a nullable field of one (`p.Maybe!.Value.Twice`). `p.Maybe?.Twice` is covered, as is `q?.Inner.Twice` on a nullable packed struct `q`.
+- The copy that C# makes when a field of an `in` parameter is passed by value or read through a property (`Use(p.Inner)`, `p.Prop.Bump()` with `in p`).
+
+Remove the `Pack`, or order the fields so that the struct is aligned.
+
+The bytes the member changed are stored back when it returns, except on a copy that C# makes itself (a member that is not `readonly` called on a readonly variable), whose changes C# discards as well. When a check fails inside the member, the native CPU build and the managed path keep the changes it made before the check, as C# does, while the CUDA build does not store them back yet, as with the `Dispose` of a `using` around such a call.
+
 ## 6.4 The cost of following C#
 
 Some C# definitions cost time on the GPU: bounds checks and division-by-zero checks add a test to each access or division. By default, Curius follows C# and emits the check. The compiler removes the check where it can prove the access is in range, as the .NET JIT does for loop indices.
@@ -129,13 +153,13 @@ An integer `/` or `%` (and `/=`, `%=`) whose divisor may be `0` throws `DivideBy
 
 CUDA and the native CPU build test for `-1` before dividing. When the compiler cannot prove that the dividend is not `MinValue` or that the divisor is not `-1`, this `b == -1` branch adds one comparison before the division on the GPU. The branch sets the `MinValue / -1` result (`MinValue` and `0`). It is not an error check, and not a fourth check in §6.3.
 
-The managed path rewrites divisions that may reach that case to call a Curius helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`CURI0036`](../03_bcl_api/diagnostics/CURI0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
+The managed path rewrites divisions that may reach that case (the lifted `/` and `%` of `int?`, `long?`, and `nint?` included) to call a Curius helper, where the C# operator would throw `OverflowException`. It does this in kernels and device functions alike. A type that holds device functions must therefore be `partial` (`class` or `struct`, [`CURI0036`](../03_bcl_api/diagnostics/CURI0036.md)), because the rewritten copy is emitted into a partial declaration of its enclosing types.
 
 Plain C# (`KernelExecution.CSharp`) runs the user's C# as-is and throws `OverflowException`.
 
 Two compound-assignment forms keep the C# operator, so the managed path still throws `OverflowException` there. The first is a compound assignment (`/=`, `%=`) of an indexer whose receiver or argument writes, may throw, or reads what the right side writes (`g[k++] /= -1`); rewriting it would make the getter and setter evaluate that part twice. The second is a compound assignment of a value-type property whose receiver is not a variable, or of a property of a type parameter. A call that returns the value type by value (`MakeCell().P /= d`) is not a variable; a call that returns a `ref` is a variable and is rewritten.
 
-All other compound assignments are rewritten, including when the right side writes the target variable or property receiver: the target is located once and read before the right side.
+All other compound assignments are rewritten, lifted ones of `int?`, `long?`, and `nint?` included, also when the right side writes the target variable or property receiver: the target is located once and read before the right side.
 
 ```csharp
 int a = data[0];             // int.MinValue at run time
@@ -180,9 +204,9 @@ Removing remaining checks for speed is always explicit: you write a marker, in t
 Every Curius marker that weakens or turns off a default (a check, a stronger contract, or accuracy) follows one form: an overload of the API you already call, taking an enum argument whose value names what you give up. The default call keeps the full contract, and the overloads of the same name make the escape discoverable. For .NET APIs such as `MathF`, Curius provides the overload as a C# 14 static extension member on that type. For a whole declaration such as a kernel, the marker is an enum argument on its attribute.
 
 ```csharp
-// Planned form only: these overloads and enums do not exist yet (names show the pattern).
+// Planned form only: MathAccuracy and SharedMemoryLimit do not exist yet (names show the pattern).
 MathF.Exp(x, MathAccuracy.Fast);               // C# 14 static extension overload on a .NET type
-Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a Curius API
+Warp.ActiveMask(ActiveMaskScope.AnyIteration); // overload on a Curius API (exists)
 [GpuKernel(SharedMemoryLimit.Oversized)]       // enum argument on a declaration attribute
 ```
 
@@ -202,11 +226,11 @@ A form whose GPU result the CPU cannot reproduce exactly is not supported on the
 
 Where the GPU leaves a value unspecified within bounds, the CPU paths return one valid value within those bounds, just as they do for approximate math functions. `Warp.ActiveMask()` is such a value: the GPU returns the calling lane, no lane that has exited, and any subset of the other lanes on the same path (from Volta onward, it may return fewer).
 
-On the GPU, inside a loop, the returned mask holds only lanes in the same iteration of that loop. Curius compares the iteration counters of the lanes that execute the call together (`__match_any_sync`), which costs one warp instruction per call. It omits this outside loops and in loops without thread-dependent control flow.
+On the GPU, inside a loop, the returned mask holds only lanes in the same iteration of that loop. Curius compares the iteration counters of the lanes that execute the call together (`__match_any_sync`), which costs one warp instruction for each enclosing loop whose iteration it tells apart. It omits this outside loops and in loops without thread-dependent control flow. `Warp.ActiveMask(ActiveMaskScope.AnyIteration)` gives up the separation: it is the plain `__activemask()`, which may also hold lanes of other iterations of the loop and costs no `__match_any_sync`. The CPU paths return the value of `Warp.ActiveMask()` for it.
 
 The same holds across calls. When a loop calls a device function that reaches `Warp.ActiveMask()` (directly or through other device functions), the caller passes its iteration's lane mask as a hidden last argument. The callee narrows `Warp.ActiveMask()` to those lanes and to the iterations of its own loops. Each call site inside a loop that reaches `Warp.ActiveMask()` costs one additional `__match_any_sync`; other calls pass a constant or forward the caller's mask.
 
-A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. However, a loop written inside a local function or lambda is not separated by iteration, so calls inside that loop see lanes from whichever iterations meet there.
+A local function that reaches `Warp.ActiveMask()` receives its caller's iteration mask in the same way. A loop written inside a local function or lambda is separated by iteration like a loop in a kernel body: each call of the local function or lambda counts the iterations of its own loops. The same holds for the body of `Gpu.SyncGrid`, `Gpu.ForUnroll`, `Gpu.GridStrideLoop` and `Gpu.SingleThread`, and for a `Gpu.SyncGrid` body nested in another. A `Gpu.ForUnroll`, `Gpu.SingleThread` or `Gpu.SyncGrid` body written inside a loop also reads the iteration of that loop, because it runs where the macro is called. The remaining gap is a lambda that is invoked inside a loop of the code that holds it, including a lambda made in such a body. A read in it is narrowed to the iterations of the loops inside the lambda, and to the mask of the function that holds the lambda, but not to the iteration of the caller's loop that invokes it, so it can hold lanes of other iterations of that loop.
 
 The CPU paths return the classic value. That is the set of lanes that took the same path through thread-dependent branches since the warp last ran together ([Warp guide](../04_guides/01_warp_programming_guide.md)), and that are in the same pass of every enclosing loop the call can still return to. A pass is one trip from the start of the loop back to it.
 
