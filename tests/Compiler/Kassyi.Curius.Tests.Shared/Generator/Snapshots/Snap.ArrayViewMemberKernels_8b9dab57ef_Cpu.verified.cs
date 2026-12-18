@@ -55,7 +55,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(658733366u, "ArrayViewMemb
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(222084928u, "ArrayViewMemberKernels.cs", 18, 9, "MemorySliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1888845802u, "ArrayViewMemberKernels.cs", 19, 9, "MemorySliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1907498986u, "ArrayViewMemberKernels.cs", 26, 9, "SegmentSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1763188674u, "ArrayViewMemberKernels.cs", 26, 16, "SegmentSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(683210088u, "ArrayViewMemberKernels.cs", 27, 9, "SegmentSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1574137395u, "ArrayViewMemberKernels.cs", 27, 16, "SegmentSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(447193258u, "ArrayViewMemberKernels.cs", 28, 9, "SegmentSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(61531206u, "ArrayViewMemberKernels.cs", 35, 9, "ImmutableSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1555053147u, "ArrayViewMemberKernels.cs", 35, 16, "ImmutableSliceKernel", "Curius: a null array is read"),
@@ -428,8 +430,8 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_1_r, 0, 1907498986u)=__curius_id_0_seg.template CheckedSlice<CuriusErrorCode::InvalidOperation>(1)[0];
-__curius_array_at(__curius_id_1_r, 1, 683210088u)=__curius_id_0_seg.template CheckedSlice<CuriusErrorCode::InvalidOperation>(1,2)[1];
+__curius_array_at(__curius_id_1_r, 0, 1907498986u)=__curius_segment_at(__curius_id_0_seg.template CheckedSlice<CuriusErrorCode::InvalidOperation>(1), 0, 1763188674u);
+__curius_array_at(__curius_id_1_r, 1, 683210088u)=__curius_segment_at(__curius_id_0_seg.template CheckedSlice<CuriusErrorCode::InvalidOperation>(1,2), 1, 1574137395u);
 __curius_array_at(__curius_id_1_r, 2, 447193258u)=__curius_id_0_seg.template CheckedSlice<CuriusErrorCode::InvalidOperation>(2).length;
 __curius_state=-1;
 return;
