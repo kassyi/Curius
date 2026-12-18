@@ -17,6 +17,9 @@ namespace Kassyi.Curius.Tests.Shared.Tasks;
 [Scenario(TestScenario.HappyPath)]
 public class ClangClToolchainTests
 {
+    // Written out again: a change of the toolchain's constant must be a change here as well
+    private const string TargetFlags = "--no-default-config --target=x86_64-pc-windows-msvc -m64";
+
     static ClangClToolchainTests()
     {
         MSBuildLocatorSetup.EnsureRegistered();
@@ -59,12 +62,13 @@ public class ClangClToolchainTests
                      "/clang:-ffp-contract=off", "/clang:-fno-strict-aliasing", "/clang:-fno-finite-loops",
                      "/clang:-Werror=microsoft-goto",
                      "/clang:-Wno-braced-scalar-init", "/clang:-Wno-unused-value", "/clang:-Wno-switch-bool",
-                     "/clang:-Wno-parentheses", "/O2", "/openmp", "/EHs", "-m64"
+                     "/clang:-Wno-parentheses", "/O2", "/openmp", "/EHs"
                  })
         {
             Assert.Contains(flag, args, StringComparison.Ordinal);
         }
 
+        Assert.StartsWith(TargetFlags + " /c ", args, StringComparison.Ordinal);
         Assert.DoesNotContain("/Zc:preprocessor", args, StringComparison.Ordinal);
         Assert.DoesNotContain("/we4533", args, StringComparison.Ordinal);
         // The bare form is ignored by clang-cl; only the /clang: spelling reaches the compiler
@@ -87,8 +91,12 @@ public class ClangClToolchainTests
         Assert.Contains("/GS-", guard.Arguments, StringComparison.Ordinal);
         Assert.Contains("/EHs-", guard.Arguments, StringComparison.Ordinal);
         Assert.Contains("/DCURIUS_REQUIRED_LEVEL=3", guard.Arguments, StringComparison.Ordinal);
+        Assert.StartsWith(TargetFlags + " /c ", guard.Arguments, StringComparison.Ordinal);
+        // The guard runs before the CPU is known to support more than the baseline
         Assert.DoesNotContain("-march", guard.Arguments, StringComparison.Ordinal);
+        Assert.DoesNotContain("/arch", guard.Arguments, StringComparison.Ordinal);
         var link = Assert.Single(calls, c => c.Arguments.Contains("/LD", StringComparison.Ordinal));
+        Assert.StartsWith(TargetFlags + " /nologo /LD ", link.Arguments, StringComparison.Ordinal);
         Assert.Contains("-fuse-ld=link", link.Arguments, StringComparison.Ordinal);
         Assert.Contains("curius-cpu-guard-v3.obj", link.Arguments, StringComparison.Ordinal);
         Assert.Contains("/ENTRY:__curius_dll_entry", link.Arguments, StringComparison.Ordinal);
@@ -283,6 +291,7 @@ public class ClangClToolchainTests
     [InlineData("CL", "/DFOO=1")]
     [InlineData("_CL_", "/DFOO=1")]
     [InlineData("INCLUDE", @"X:\__dummy__\include")]
+    [InlineData("EXTERNAL_INCLUDE", @"X:\__dummy__\include")]
     [InlineData("CPATH", @"X:\__dummy__\include")]
     [InlineData("CPLUS_INCLUDE_PATH", @"X:\__dummy__\include")]
     [InlineData("CCC_OVERRIDE_OPTIONS", "+-DFOO=1")]

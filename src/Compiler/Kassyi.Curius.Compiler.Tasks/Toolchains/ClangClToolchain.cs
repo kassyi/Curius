@@ -126,13 +126,14 @@ public sealed class ClangClToolchain : INativeToolchain
             version = _version ??= ReadVersion(clangCl, env, cancellationToken);
         }
 
-        // clang-cl reads CL and _CL_ like cl.exe, INCLUDE to find the STL, CPATH and CPLUS_INCLUDE_PATH as more include
-        // folders like clang++, and CCC_OVERRIDE_OPTIONS to rewrite flags
+        // clang-cl reads CL and _CL_ like cl.exe, INCLUDE and EXTERNAL_INCLUDE to find headers, CPATH and CPLUS_INCLUDE_PATH as
+        // more include folders like clang++, and CCC_OVERRIDE_OPTIONS to rewrite flags
         return new CompilerIdentity(
             clangCl,
             version,
             NativeToolchainHelper.DescribeEnvironment(
-                env, "CL", "_CL_", "INCLUDE", "CPATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"));
+                env, "CL", "_CL_", "INCLUDE", "EXTERNAL_INCLUDE", "CPATH", "CPLUS_INCLUDE_PATH",
+                "CCC_OVERRIDE_OPTIONS"));
     }
 
     /// <inheritdoc />
@@ -216,7 +217,7 @@ public sealed class ClangClToolchain : INativeToolchain
 
         // link.exe, not lld-link (which the driver picks without a Visual Studio environment): the same tool and
         // defaults as the MSVC build, and nothing more to ship
-        var args = $"{X64TargetFlag} /nologo /LD /openmp -fuse-ld=link {objs} /Fe:\"{outputPath}\"{linkOptions}";
+        var args = $"{TargetFlags} /nologo /LD /openmp -fuse-ld=link {objs} /Fe:\"{outputPath}\"{linkOptions}";
         log.LogMessage(
             MessageImportance.Normal,
             $"Linking {objPaths.Count} C++ object(s) for {architecture}: {outputPath}");
@@ -373,10 +374,13 @@ public sealed class ClangClToolchain : INativeToolchain
         RenamedIdentifierLogger.LogRenamedIdentifiers(log, result.StandardOutput, result.StandardError);
     }
 
-    internal const string X64TargetFlag = "-m64";
+    // Every clang-cl command starts with these flags, so that neither the LLVM installation nor its configuration file
+    // chooses the target:
+    // - --no-default-config: clang-cl.cfg can change any flag, and its content is not part of the compile record
+    // - --target names x64 on an LLVM that targets another architecture by default, -m64 also after an -m32 in CL
+    internal const string TargetFlags = "--no-default-config --target=x86_64-pc-windows-msvc -m64";
 
     // Each flag and why (clang-cl maps the MSVC spelling; checked with clang-cl -###):
-    // - -m64 (X64TargetFlag): an LLVM can target 32-bit by default, which failed only at the link, without a reason
     // - /O2 is -O3 in clang-cl
     // - /clang:-ffp-contract=off keeps one rounding per C++ operation as MSVC does (clang-cl contracts a*b+c into an
     //   FMA by default, and the bare -ffp-contract=off is ignored by clang-cl)
@@ -388,7 +392,7 @@ public sealed class ClangClToolchain : INativeToolchain
     // - the four -Wno- flags silence the warnings of C# written forms the transpiler copies faithfully (a braced
     //   scalar, an unused expression value, a bool switch, C# operator precedence without parentheses)
     private const string CompileFlags =
-        X64TargetFlag + " /c /nologo /std:c++17 /O2 /openmp /EHs /bigobj " +
+        TargetFlags + " /c /nologo /std:c++17 /O2 /openmp /EHs /bigobj " +
         "/clang:-ffp-contract=off /clang:-fno-strict-aliasing /clang:-fno-finite-loops " +
         "/clang:-Werror=microsoft-goto " +
         "/clang:-Wno-braced-scalar-init /clang:-Wno-unused-value /clang:-Wno-switch-bool /clang:-Wno-parentheses";

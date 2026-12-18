@@ -71,7 +71,27 @@ public class MSBuildNativeCompilerTests : IDisposable
         result.Stdout.Should().Contain(message, Describe(result));
     }
 
-    private void WriteProject(string compiler, string instructionSet)
+    // The path reaches the compile task: the error names the only place that was searched
+    [SkippableFact]
+    [Platform(TestPlatform.Windows)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Build_ClangClPathWithoutACompiler_FailsWithThePath()
+    {
+        Skip.IfNot(OperatingSystem.IsWindows(), "clang-cl builds the native module on Windows only.");
+        WriteProject("ClangCl", "x86-64-v3", skipCpuCompilation: false);
+        var objDir = Path.Combine(_projectDir, "obj", "Debug", "net10.0");
+        Directory.CreateDirectory(objDir);
+        File.WriteAllText(Path.Combine(objDir, "Kernel.cpp"), "// kernel");
+        File.WriteAllLines(Path.Combine(objDir, "Kassyi.Curius.Kernels.artifacts"), ["Kernel.cpp"]);
+        var missing = Path.Combine(_projectDir, "missing", "clang-cl.exe");
+
+        var result = await BuildAsync($"-p:CuriusClangClPath={missing}");
+
+        result.Stdout.Should().Contain("CURI5007", Describe(result));
+        result.Stdout.Should().Contain(missing, Describe(result));
+    }
+
+    private void WriteProject(string compiler, string instructionSet, bool skipCpuCompilation = true)
     {
         var targetsPath = RepositoryPaths.Combine(
             "src", "Compiler", "Kassyi.Curius.Compiler", "build", "Kassyi.Curius.Compiler.targets"
@@ -89,18 +109,19 @@ public class MSBuildNativeCompilerTests : IDisposable
                 <CuriusNativeCompiler>{compiler}</CuriusNativeCompiler>
                 <CuriusNativeInstructionSet>{instructionSet}</CuriusNativeInstructionSet>
                 <CuriusSkipCudaCompilation>true</CuriusSkipCudaCompilation>
-                <CuriusSkipCpuCompilation>true</CuriusSkipCpuCompilation>
+                <CuriusSkipCpuCompilation>{(skipCpuCompilation ? "true" : "false")}</CuriusSkipCpuCompilation>
               </PropertyGroup>
               <Import Project="{targetsPath}" />
             </Project>
             """);
     }
 
-    private Task<BuildResult> BuildAsync() =>
+    private Task<BuildResult> BuildAsync(params string[] extraArguments) =>
         BuildProcessRunner.RunBuildAsync(
             _projectDir,
             "NativeCompiler.csproj",
-            new Dictionary<string, string?> { ["CURIUS_TEST_NO_CUDA"] = "1" }
+            new Dictionary<string, string?> { ["CURIUS_TEST_NO_CUDA"] = "1" },
+            extraArguments: extraArguments
         );
 
     private static string Describe(BuildResult result) =>

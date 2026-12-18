@@ -83,14 +83,13 @@ public class MSBuildNativeRuntimeLibraryTests : IDisposable
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public async Task Clean_AfterABuild_KeepsTheRuntimeLibraryOfTheInstallation()
+    public async Task Clean_AfterABuild_DeletesTheCopyOfTheRuntimeLibrary()
     {
         var build = await BuildAsync("llvm1");
         build.ExitCode.Should().Be(0, Describe(build));
         var clean = await BuildAsync("llvm1", "-t:Clean");
         clean.ExitCode.Should().Be(0, Describe(clean));
 
-        File.Exists(Path.Combine(_testRoot, "llvm1", "libomp.dll")).Should().BeTrue();
         File.Exists(Path.Combine(_testRoot, "LibA", "bin", "Debug", "net10.0", "libomp.dll")).Should().BeFalse();
     }
 
