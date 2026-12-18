@@ -32,7 +32,17 @@ internal static class ToolchainProbe
         string? toolset = ReadFile(toolsetFile)?.Trim();
         string? vsVersion = Run(vswhere, query + " -property catalog_productDisplayVersion");
         string vs = vsVersion is null ? string.Empty : $" (Visual Studio {FirstLine(vsVersion)}, via vswhere)";
-        return toolset is null ? $"MSVC {NotFound}{vs}" : $"MSVC {toolset}{vs}";
+        string msvc = toolset is null ? $"MSVC {NotFound}{vs}" : $"MSVC {toolset}{vs}";
+        return msvc + ClangCl();
+    }
+
+    // The clang-cl of CuriusNativeCompiler=ClangCl in its default place (ClangClLocator); empty when it is not there
+    private static string ClangCl()
+    {
+        string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+        string clangCl = Path.Combine(programFiles, "LLVM", "bin", "clang-cl.exe");
+        string? version = File.Exists(clangCl) ? Run(clangCl, "--version") : null;
+        return version is null ? string.Empty : $"; clang-cl {Clean(FirstLine(version))}";
     }
 
     internal static string LinuxCompilers()

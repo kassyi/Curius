@@ -385,6 +385,9 @@ The `GpuKernelGenerator` reads several MSBuild properties via `AnalyzerConfigOpt
 | `CuriusExportDeviceCode` | If `false`, the assembly writes no device code records for other assemblies and no managed state machines for them (§1.7) | `true` |
 | `CuriusNativeBarrierModel` | How the native CPU path executes kernels that reach block barriers or warp collectives: `StateMachine` or `Stack` (§1.5.5) | `StateMachine` |
 | `CuriusNativeStackBytes` | Per-GPU-thread reserved stack size in bytes when `CuriusNativeBarrierModel=Stack` (§1.5.5; integer multiple of `65536` from `131072` to `1073741824`) | `1048576` |
+| `CuriusNativeCompiler` | The compiler of the Windows native CPU module: `Msvc` or `ClangCl` (§1.5.6) | `Msvc` |
+| `CuriusNativeInstructionSet` | The x86-64 level the native module may assume: `x86-64`, `x86-64-v3` or `x86-64-v4` (§1.5.6) | `x86-64` (`x86-64-v3` with `ClangCl`) |
+| `CuriusClangClPath` | The full path of `clang-cl.exe` when `CuriusNativeCompiler=ClangCl` (§1.5.6) | empty (searched) |
 
 `CuriusEmitSource` embeds the constants `{Kernel}_Source` and the shared `Source` of the prelude and device code classes. A user who needs the whole translation unit concatenates the shared prelude, the shared device code and `{Kernel}_Source`.
 
@@ -473,6 +476,44 @@ A stack overflow ends only the thread that overflows. A GPU thread that hits its
 A device function that can call itself (`RecursionCycles.IsRecursive`: a cycle of constructed methods in the call graph, a struct member and a local function included) starts with `__curius_ensure_stack(<site>)`. On the native CPU path it compares the frame address with a per-thread floor, the low end of the stack plus a margin of at most 128 KiB (half the stack when that is less), and fails the thread with the same error code before the guard is reached. This also covers the state-machine model and plain loops, where the floor is that of the OS thread. The managed path calls `RuntimeHelpers.TryEnsureSufficientExecutionStack` in the managed copy of the function. The CUDA release prelude defines the function empty, so the release build has no extra instruction. The margin bounds what runs between two checks: the frame of the recursive function, the deepest chain of non-recursive functions it calls and the `Dispose` calls that run while the exception unwinds. Raising the exception takes stack of its own below the last frame (on Windows x64 the catch runs before the stack is unwound), so the documented limit for their sum is 64 KiB, half the margin. The C++ compiler can inline functions that call each other into one frame, so the frames of all functions of one cycle count together. GCC would also inline a recursive function into itself and put several levels into one frame; `GccClangToolchain` passes `--param=large-stack-frame-growth=0`, which stops inlining that makes a large frame larger. When their sum exceeds it (very large locals, or a call of a function with such a frame), the stack guard can be reached first: under the native stack model the guard fails the thread with the same exception, outside it (the OS thread of the state-machine model or a plain loop) the process can end, and for a function with such a frame that does not recurse itself the managed path can end the process as well. A recursive function with a `using` disposes its resources in a way that needs no stack at each level: the catch keeps the exception, the dispose runs outside the catch, and the exception is rethrown. A launch that fails with an illegal address gets a note naming the last kernel submitted to that CUDA context through its generated launcher that reaches such a function and its functions, whichever kernel faulted. Each context keeps its own note, the one written last when two threads launch into it at once. `GpuKernelLoader.DestroyContext` drops the note of its context and `GpuKernelLoader.Shutdown` drops every note. A note also keeps the ID of its context (`cuCtxGetId`), so a later context that gets the handle of a context that ended another way does not inherit its note. A launch captured into a CUDA graph is noted when it is captured, and a graph replay is not tracked. The note is given because the CUDA thread stack (`CU_LIMIT_STACK_SIZE` of the context, which the driver raises for a launch that needs more and does not lower again) is a likely cause.
 
 The stacks outlive the launch. When a launch ends, each OS thread keeps the stacks it used, up to 256 stacks and 256 MiB of reserved address space, and its next launch reuses them: the OS creates and deletes stacks one at a time for the whole process, so creating them for every launch stops the launch from scaling with threads. On Windows x64 a fiber whose stack has committed more than 64 KiB is not kept. On Linux the stacks that all threads keep take at most a quarter of `vm.max_map_count`. On Windows, and on Linux with Clang or `-fno-gnu-unique`, each native module has its own kept stacks and its own quarter; with the default GCC the kept stacks and their total are shared by all native modules, so the cap is per thread across modules, and a module with another stack size discards the stacks of the others. A thread frees its stacks when it ends.
+
+### 1.5.6 Native CPU Compiler on Windows (`CuriusNativeCompiler`, `CuriusNativeInstructionSet`)
+
+```xml
+<PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
+  <CuriusNativeCompiler>ClangCl</CuriusNativeCompiler>
+  <!-- only for machines with AVX-512 -->
+  <CuriusNativeInstructionSet>x86-64-v4</CuriusNativeInstructionSet>
+</PropertyGroup>
+```
+
+By default the Windows native CPU module is built with MSVC (`cl.exe`). `CuriusNativeCompiler=ClangCl` builds it with the LLVM `clang-cl.exe` instead, on top of the same Visual Studio environment (the MSVC STL, the C runtime and the Windows SDK) and linked with `link.exe`. The compiler does not change what a kernel computes: the generated C++ is the same, each C++ operation is rounded once (`-ffp-contract=off`, no FMA contraction), an endless loop is kept (`-fno-finite-loops`), and the checks of the generated code do not depend on the compiler. `CuriusValidateNativeCompiler` validates both values before `CoreCompile`.
+
+| `CuriusNativeCompiler` | `CuriusNativeInstructionSet` | Result |
+| :- | :- | :- |
+| `Msvc` (or empty) | empty, `x86-64` | the default build |
+| `Msvc` | `x86-64-v3`, `x86-64-v4` | error: the level needs `ClangCl` |
+| `ClangCl` | empty, `x86-64-v3` | built for x86-64-v3 (AVX2, FMA, BMI1, BMI2, LZCNT, MOVBE), CPU check on load |
+| `ClangCl` | `x86-64-v4` | built for x86-64-v4 (AVX-512 F, BW, CD, DQ, VL), CPU check on load |
+| `ClangCl` | `x86-64` | built for the baseline, no CPU check |
+| `ClangCl` with `CuriusMultiTarget` | any | error: clang-cl builds x64 only |
+| `ClangCl` with `CuriusNativeSanitizers` | any | error: build the sanitized variant with `Msvc` |
+
+A value that is not in the list (`Gcc`, `v2`) is an error on every operating system. A valid value is ignored on Linux and macOS, where the native module is always built by GCC or Clang: `CuriusNativeCompiler=ClangCl` there gives warning `CURI5009` and builds the default module, and `CuriusNativeInstructionSet` has no effect.
+
+`CuriusClangClPath` names `clang-cl.exe`; when it is set it is the only place searched. Otherwise the build looks in `%ProgramFiles%\LLVM\bin` (LLVM for Windows, `winget install LLVM.LLVM`), then in the "C++ Clang Compiler for Windows" component of Visual Studio. `PATH` is not searched. A usable install has `bin\clang-cl.exe`, `bin\libomp.dll` and `lib\libomp.lib`. The build does not read the configuration file of the installation (`clang-cl.cfg`), so the target and the flags do not depend on it. `CuriusNativeCompiler` and `CuriusNativeInstructionSet` are properties of the build, not arguments of an API: they give up no check and no result, so the opt-out form of the [semantics charter](../01_language/06_semantics.md) does not apply.
+
+| Code | Severity | Meaning |
+| :- | :- | :- |
+| `CURI5007` | error | `CuriusNativeCompiler=ClangCl`, but no usable clang-cl was found; the message lists each place probed and why it was rejected. Also when the installed Visual Studio needs a newer Clang (error `STL1000`): update LLVM |
+| `CURI5008` | warning | clang-cl needs Visual Studio (`vswhere.exe`, `vcvarsall.bat`), which was not found; native kernel compilation is skipped and execution falls back to the managed C# runner |
+| `CURI5009` | warning | `CuriusNativeCompiler=ClangCl` on a non-Windows build; the GCC/Clang toolchain is used |
+
+clang-cl uses LLVM's OpenMP runtime, not `vcomp140.dll`. The build copies `libomp.dll` next to the native module (the output folder, so a `ProjectReference` consumer gets it too), and `dotnet publish` writes it once for all projects built with the same LLVM; projects built with two LLVM installations stop the publish with `NETSDK1152`. A different `libomp.dll` that the process loaded earlier (another LLVM, or a package such as PyTorch) is used in its place; with Intel's `libiomp5md.dll` in the same process, `OMP: Error #15` can stop the process. `libomp.dll` is not signed with the Curius key. Use one compiler for all projects of an application: two OpenMP runtimes in one process each start their own thread pool.
+
+A module built above the baseline checks the CPU twice. The managed loader (`CpuKernelLoader`) reads the level from the `.gsisa` section of the module and, before it loads the module, compares it with CPUID and the XSAVE state the OS enabled; a CPU that lacks a feature gets a `PlatformNotSupportedException` that names the features and the property to change. The module itself has a DLL entry point that makes the same check before the C runtime starts, so a load that bypasses the managed loader fails with `ERROR_DLL_INIT_FAILED` instead of running an illegal instruction.
+
+The native compile of the generated C++ takes about three times as long with clang-cl as with MSVC (measured on the generated sources of the test project: 41 s against 127 s of compiler time in total, 3.3 times on four parallel compiles). The choice of level changes the time by about 2 percent. The default stays MSVC, so a default build is not slower.
 
 ## 1.6 Expression Lowering (IIFE)
 
