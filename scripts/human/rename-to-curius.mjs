@@ -27,6 +27,7 @@
 //                              GCNR0001 -> CDEV0013, GCNR0002 -> CDEV0014 (right after the HNT numbers and GSHT)
 //   --artifact-ext rename|keep .gfatbin -> .cfatbin and .gsym.json -> .csym.json, also gfatbin/gsym inside names
 //   --allow-ignored            go on although gitignored files sit in folders that will be renamed (see below)
+//   The script stops when --repo is a folder inside a checkout and not its root.
 //   Before anything is moved the script stops when: the working tree has changes;
 //   a new ID would exceed 9999 or two old IDs would get the same new ID; a new prefix is already used next to old IDs;
 //   two paths would get the same new name (untracked files that a renamed folder carries along included) or a new
@@ -35,6 +36,7 @@
 //   New prefixes have 3-4 capital letters, must not contain GSH or HNT, and must not read as an old name (GSYM while
 //   artifacts are renamed, a prefix ending in GS). Symlinks are never read, written or followed.
 //   Lines marked "curius-rename: keep" are left as they are.
+//   Binary and non-UTF-8 files are never rewritten. One that holds an old name is listed, and --check fails on it.
 //   "[A-Z]{3}" in ID-shape regexes becomes "[A-Z]{3,4}" when a prefix has 4 letters. DiagnosticGenerator.IsValidId
 //   (7 characters fixed) is not rewritten: change it by hand (see the rename pull request, #2797).
 //   A dry run writes nothing, not even the log.
@@ -278,6 +280,16 @@ function readText(abs) {
     return text;
 }
 
+// Whether a file that readText refuses (binary, UTF-16, Shift-JIS, ...) still holds an old name. Dropping the NUL
+// bytes makes UTF-16 readable. In a real binary only the long names count: two bytes can spell "G#" by chance.
+function holdsOldName(abs) {
+    const buf = fs.readFileSync(abs);
+    const utf16 = (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff);
+    const binary = !utf16 && buf.subarray(0, 8000).includes(0);
+    const longNames = opt.henicos === 'keep' ? /gsharp/i : /gsharp|henicos/i;
+    return (binary ? longNames : OLD).test(stripProtected(buf.toString('latin1').replaceAll('\0', '')));
+}
+
 // A tracked path is read and written only when it is a regular file whose folder lies inside the checkout:
 // a symlink (or a folder reached through one) could point outside it.
 let realRepo = null;
@@ -358,6 +370,9 @@ function preflight(files) {
 }
 
 // ---------- modes ----------
+// git status prints paths from the root of the checkout, so the guards below would miss every edit under a subfolder.
+if (git('rev-parse', '--show-prefix').trim()) die('--repo must be the root of the checkout, not a folder inside it');
+
 if (opt.accept) acceptReceived();
 else if (opt.check) checkLeftovers();
 else run();
@@ -448,7 +463,7 @@ function run() {
         if (kind === 'link') { links.push(f); continue; }
         if (kind === 'missing') continue;
         const text = readText(abs);
-        if (text === null) { if (OLD.test(f)) skipped.push(f); continue; }
+        if (text === null) { if (holdsOldName(abs)) skipped.push(f); continue; }
         if (!OLD.test(text)) continue;
         if (/G#35;/.test(text)) manual.push(`${f}: Mermaid "G#35;" (G#): edit by hand`);
         const out = mapContent(text);
@@ -460,7 +475,7 @@ function run() {
     }
     console.log(`files whose contents ${opt.apply ? 'were' : 'would be'} rewritten: ${changed.length}`);
     for (const [c, n] of Object.entries(perCat).sort((a, b) => b[1] - a[1])) console.log(`  ${c.padEnd(9)} ${n}`);
-    if (skipped.length) console.log(`binary / non-UTF-8 files left as they are: ${skipped.join(', ')}`);
+    if (skipped.length) console.log(`binary / non-UTF-8 files with an old name, left as they are (edit by hand): ${skipped.join(', ')}`);
     if (links.length) console.log(`symlinks (or paths through one) left as they are: ${links.join(', ')}`);
     if (manual.length) console.log(`manual edits:\n  ${manual.join('\n  ')}`);
     if (opt.apply) {
@@ -484,7 +499,10 @@ function checkLeftovers() {
         const abs = path.join(opt.repo, f);
         if (fileKind(abs) !== 'file') continue;
         const text = readText(abs);
-        if (text === null) continue;
+        if (text === null) {
+            if (holdsOldName(abs)) add('binary / non-UTF-8 file with an old name (edit by hand): unexpected', f);
+            continue;
+        }
         const lines = text.split('\n');
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
