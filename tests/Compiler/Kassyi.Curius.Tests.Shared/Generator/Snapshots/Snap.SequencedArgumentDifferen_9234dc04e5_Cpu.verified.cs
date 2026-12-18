@@ -574,6 +574,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(525872419u, "SequencedArgu
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1730674315u, "SequencedArgumentDifferentialKernels.cs", 121, 9, "StructCopyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1956952995u, "SequencedArgumentDifferentialKernels.cs", 136, 9, "VariableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1876740043u, "SequencedArgumentDifferentialKernels.cs", 152, 9, "StackArrayKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(890791054u, "SequencedArgumentDifferentialKernels.cs", 148, 13, "StackArrayKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1943716923u, "SequencedArgumentDifferentialKernels.cs", 168, 9, "PointerKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(914836663u, "SequencedArgumentDifferentialKernels.cs", 181, 9, "ValueReceiverKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1518024355u, "SequencedArgumentDifferentialKernels.cs", 188, 9, "ReturnedReceiverKernel", "Curius: a null array is read"),
@@ -3391,7 +3392,7 @@ __curius_switch_1_state_0:
 int __curius_id_2_values[4]{};
 for(int __curius_id_3_j = 0;__curius_id_3_j<4;__curius_id_3_j=__curius_add_i32(__curius_id_3_j,1))
 {
-__curius_id_2_values[__curius_id_3_j]=__curius_add_i32(__curius_id_3_j,__curius_id_1_x);
+__curius_id_2_values[__curius_element_index(__curius_id_3_j, 4, 890791054u)]=__curius_add_i32(__curius_id_3_j,__curius_id_1_x);
 }
 int __curius_id_4_k = 0;
 __curius_array_at(__curius_id_0_o, 0, 1876740043u)=(__curius_args{static_cast<CuriusArray<int>>(__curius_id_2_values), static_cast<int>(__curius_sub_i32((__curius_id_4_k=__curius_add_i32(__curius_id_4_k,1)),1)), static_cast<int>(__curius_id_4_k)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__DigitsAt(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
