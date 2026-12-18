@@ -206,7 +206,8 @@ internal sealed class LocalFunctionPlan
                 for (var c = 0; c < candidates.Count; c++)
                 {
                     var function = candidates[c];
-                    if (Array.IndexOf(used, function, 0, usedCount) < 0 && Names(statements[function], identifier, model))
+                    if (Array.IndexOf(used, function, 0, usedCount) < 0 &&
+                        Names(statements[function], identifier, model))
                     {
                         used[usedCount++] = function;
                     }

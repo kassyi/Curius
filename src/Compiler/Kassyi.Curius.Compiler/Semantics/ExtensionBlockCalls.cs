@@ -87,7 +87,9 @@ internal static class ExtensionBlockCalls
     }
 
     // <name><<type arguments>>, the name's identifier kept without its trivia
-    private static GenericNameSyntax WriteGenericName(SyntaxToken identifier, ImmutableArray<ITypeSymbol> typeArguments) =>
+    private static GenericNameSyntax WriteGenericName(
+        SyntaxToken identifier,
+        ImmutableArray<ITypeSymbol> typeArguments) =>
         SyntaxFactory.GenericName(
             identifier.WithoutTrivia(),
             SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(typeArguments
@@ -181,7 +183,9 @@ internal static class ExtensionBlockCalls
 
         foreach (var parameter in method.Parameters)
         {
-            if (matched[parameter.Ordinal] || !parameter.IsOptional || CallerInfoArgument.IsCallerInfoParameter(parameter))
+            if (matched[parameter.Ordinal] ||
+                !parameter.IsOptional ||
+                CallerInfoArgument.IsCallerInfoParameter(parameter))
             {
                 continue;
             }

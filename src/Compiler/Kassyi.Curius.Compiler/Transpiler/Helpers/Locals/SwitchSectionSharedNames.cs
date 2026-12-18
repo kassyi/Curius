@@ -246,7 +246,8 @@ internal static class SwitchSectionSharedNames
         ExpressionVariables(SwitchStatementSyntax switchStatement)
     {
         // Most switches declare no expression variable, so the builder is made when the first one is found
-        ImmutableArray<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>.Builder? found = null;
+        ImmutableArray<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>.Builder? found =
+            null;
         foreach (var section in switchStatement.Sections)
         {
             foreach (var statement in section.Statements)
@@ -265,7 +266,7 @@ internal static class SwitchSectionSharedNames
                         own == section)
                     {
                         found ??= ImmutableArray
-                            .CreateBuilder<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>();
+                            .CreateBuilder<(SwitchSectionSyntax, SingleVariableDesignationSyntax)>();
                         found.Add((section, designation));
                     }
                 }

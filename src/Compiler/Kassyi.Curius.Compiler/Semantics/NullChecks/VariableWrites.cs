@@ -108,7 +108,8 @@ internal static class VariableWrites
             return [variable];
         }
 
-        // Each ref local declares one symbol, so the variable and one alias per ref local are the most that can be added
+        // Each ref local declares one symbol, so the variable and one alias per ref local are the most that can be
+        // added
         var targets = ImmutableArray.CreateBuilder<ISymbol>(refLocals.Count + 1);
         targets.Add(variable);
         for (var added = true; added;)
