@@ -248,51 +248,66 @@ public class GpuWorkspace : IGpuResourceScope
 
         Constants = new GpuBigFloatConstantCache(this);
 
-        GpuKernelLoader.CudaContextScope? scope = null;
         if (GpuKernelLoader.IsCpuFallbackMode)
         {
             DeviceSmCount = 1;
+            _manager = new DefaultGpuMemoryManager(Provider, _stream);
+            return;
         }
-        else
-        {
-            // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
-            GpuKernelLoader.EnsureInitialized();
-            var isolatedContext = IntPtr.Zero;
-            if (useIsolatedContext)
-            {
-                CudaDriverApi.cuInit(0);
-                CudaDriverApi.cuDeviceGet(out var dev, 0);
-                CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out isolatedContext, 0, dev));
-            }
 
-            scope = new GpuKernelLoader.CudaContextScope(isolatedContext);
-            if (useIsolatedContext)
-            {
-                IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
-            }
-
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
-            _stream = stream;
-
-            CudaDriverApi.cuCtxGetDevice(out var device);
-            DeviceOrdinal = device;
-            CudaDriverApi.cuDeviceGetAttribute(out var smCount, CudaDriverApi.CuDeviceAttribute.MultiprocessorCount,
-                device);
-            DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
-        }
+        // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
+        GpuKernelLoader.EnsureInitialized();
+        var isolatedContext = useIsolatedContext ? CreateIsolatedContext() : IntPtr.Zero;
+        IsolatedContext = (isolatedContext, 0);
 
         try
         {
-            _manager = new DefaultGpuMemoryManager(Provider, _stream);
-            if (_stream != IntPtr.Zero)
+            using (new GpuKernelLoader.CudaContextScope(isolatedContext))
             {
+                if (useIsolatedContext)
+                {
+                    // The number is that of the context the scope makes current
+                    IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
+                }
+
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
+                _stream = stream;
+
+                CudaDriverApi.cuCtxGetDevice(out var device);
+                DeviceOrdinal = device;
+                CudaDriverApi.cuDeviceGetAttribute(out var smCount,
+                    CudaDriverApi.CuDeviceAttribute.MultiprocessorCount, device);
+                DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
+
+                _manager = new DefaultGpuMemoryManager(Provider, _stream);
                 CorrectionStatus = new GpuCorrectionStatus(Provider, _stream, IsolatedContext.Handle);
             }
         }
-        finally
+        catch
         {
-            scope?.Dispose();
+            // The scope is closed here. Release what the constructor made (the stream and the isolated context
+            // included): the caller gets no object to dispose, and the finalizer has nothing left to do.
+            DisposeCore(false);
+            GC.SuppressFinalize(this);
+            throw;
         }
+    }
+
+    // cuCtxCreate pushes the new context on the context stack of the calling thread. Pop it at once: the caller's
+    // current context stays what it was, and no thread keeps a context that another thread may destroy.
+    private static IntPtr CreateIsolatedContext()
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
+        var popped = CudaDriverApi.cuCtxPopCurrent_v2(out _);
+        if (popped != CUresult.CudaSuccess)
+        {
+            // The new context is still current on this thread: destroying it also takes it off the stack
+            CudaDriverApi.cuCtxDestroy_v2(context);
+            throw new CudaException(popped);
+        }
+
+        return context;
     }
 
     /// <summary>
@@ -351,7 +366,10 @@ public class GpuWorkspace : IGpuResourceScope
     /// Releases the unmanaged resources used by the <see cref="GpuWorkspace"/> and optionally releases the managed resources.
     /// </summary>
     /// <param name="disposing"><see langword="true"/> to release both managed and unmanaged resources; <see langword="false"/> to release only unmanaged resources.</param>
-    protected virtual void Dispose(bool disposing)
+    protected virtual void Dispose(bool disposing) => DisposeCore(disposing);
+
+    // The body of Dispose(bool), which the constructor calls too when it fails (it must not call a virtual method)
+    private void DisposeCore(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 1)
         {
@@ -402,6 +420,10 @@ public class GpuWorkspace : IGpuResourceScope
             {
                 exceptions?.Add(ex);
             }
+
+            // After the scope: destroying the context that an open scope made current would leave the scope to
+            // replace the context below it when it closes
+            DestroyIsolatedContext(exceptions);
         }
 
         if (exceptions is { Count: > 0 })
@@ -490,9 +512,26 @@ public class GpuWorkspace : IGpuResourceScope
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {
+                // Releases device memory: still inside the scope of the context
                 CuriusKernelProvider.Instance.KernelAdvancedMath.Twiddles.Forget(IsolatedContext.Id);
-                GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
             }
+        }
+        catch (Exception ex)
+        {
+            exceptions?.Add(ex);
+        }
+    }
+
+    private void DestroyIsolatedContext(List<Exception>? exceptions)
+    {
+        if (IsolatedContext.Handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        try
+        {
+            GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
         }
         catch (Exception ex)
         {

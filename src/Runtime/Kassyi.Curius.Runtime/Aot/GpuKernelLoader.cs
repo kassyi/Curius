@@ -142,6 +142,26 @@ public static unsafe class GpuKernelLoader
                 CudaDriverApi.cuCtxSetCurrent(_prevContext);
             }
         }
+
+        /// <summary>
+        /// Prepares the destruction of <paramref name="context"/> while a scope on this thread may still hold it open.
+        /// </summary>
+        /// <remarks>
+        /// An open scope has replaced the top of the context stack with its context, and <c>cuCtxDestroy</c> of the
+        /// current context pops it, so the scope would later replace the context below it with the one it saved.
+        /// Making the shared context current first leaves the context to destroy off the stack, and the scope closes
+        /// without a change. Nothing happens when no scope of this thread holds <paramref name="context"/>.
+        /// </remarks>
+        internal static void LeaveBeforeDestroy(IntPtr context)
+        {
+            if (t_activeContext != context)
+            {
+                return;
+            }
+
+            t_activeContext = IntPtr.Zero;
+            CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(s_globalContext));
+        }
     }
 
     /// <summary>
@@ -419,6 +439,7 @@ public static unsafe class GpuKernelLoader
         CudaStreamCompletionSource.AbandonContext(context);
         CudaModuleCache.ForgetContext(context);
         RecursiveLaunchNote.ForgetContext(context);
+        CudaContextScope.LeaveBeforeDestroy(context);
         CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
     }
 
