@@ -111,7 +111,7 @@ internal static class CuriusSharedCudaDeviceCode
 public const string Source = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__PokeSecond(CuriusArray<int> __curius_id_0_view);
 
 inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__PokeSecond(CuriusArray<int> __curius_id_0_view){
-int* __curius_id_1_p = __curius_id_0_view;
+int* __curius_id_1_p = __curius_pinned_data(__curius_id_0_view);
 {
 __curius_id_1_p[1]=99;
 }
@@ -14727,7 +14727,7 @@ public const string FixedWriteReadOnlyViewKernel_Source = @"extern ""C"" __globa
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-int* __curius_id_3_p = __curius_id_0_a;
+int* __curius_id_3_p = __curius_pinned_data(__curius_id_0_a);
 {
 __curius_id_3_p[1]=99;
 }
@@ -15497,7 +15497,7 @@ public const string FixedWritePartialKernel_Source = @"extern ""C"" __global__ v
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-int* __curius_id_3_p = __curius_id_0_a;
+int* __curius_id_3_p = __curius_pinned_data(__curius_id_0_a);
 {
 __curius_id_3_p[1]=99;
 }

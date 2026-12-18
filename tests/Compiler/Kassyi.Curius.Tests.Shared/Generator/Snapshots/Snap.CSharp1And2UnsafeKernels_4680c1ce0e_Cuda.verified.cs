@@ -332,7 +332,7 @@ return __curius_id_5_r;
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__UnsafePointerArithKernels__UnsafePointerArith(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
 int __curius_id_2_r = 0;
-int* __curius_id_3_p = __curius_id_1_a;
+int* __curius_id_3_p = __curius_pinned_data(__curius_id_1_a);
 {
 __curius_id_2_r=__curius_add_i32(__curius_add_i32(__curius_id_3_p[__curius_id_0_t&7],*(__curius_id_3_p+3)),(int)(__curius_id_3_p+4-(__curius_id_3_p+1)));
 int* __curius_id_4_q = __curius_id_3_p+2;
@@ -2924,7 +2924,7 @@ public const string UnsafePointerArithKernel_Source = @"extern ""C"" __global__ 
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
 int __curius_id_3_r = 0;
-int* __curius_id_4_p = __curius_id_1_a;
+int* __curius_id_4_p = __curius_pinned_data(__curius_id_1_a);
 {
 __curius_id_3_r=__curius_add_i32(__curius_add_i32(__curius_id_4_p[__curius_id_2_t&7],*(__curius_id_4_p+3)),(int)(__curius_id_4_p+4-(__curius_id_4_p+1)));
 int* __curius_id_5_q = __curius_id_4_p+2;

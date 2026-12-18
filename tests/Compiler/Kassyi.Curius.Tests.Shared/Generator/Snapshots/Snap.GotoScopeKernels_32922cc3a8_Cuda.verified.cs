@@ -1690,7 +1690,7 @@ if(__curius_id_1_flag==0)
 goto __curius_id_3_skip;
 }
 int* __curius_id_2_p;
-__curius_id_2_p = __curius_id_0_data;
+__curius_id_2_p = __curius_pinned_data(__curius_id_0_data);
 {
 __curius_id_2_p[0]=__curius_add_i32(__curius_id_1_flag,1);
 }

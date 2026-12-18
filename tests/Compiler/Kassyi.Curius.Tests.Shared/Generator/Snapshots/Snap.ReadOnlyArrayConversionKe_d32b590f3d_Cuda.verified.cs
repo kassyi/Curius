@@ -1281,7 +1281,7 @@ finally
 public const string FixedSpanKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 CuriusArray<unsigned int> __curius_id_2_s = __curius_id_0_r;
-unsigned int* __curius_id_3_p = __curius_id_2_s;
+unsigned int* __curius_id_3_p = __curius_pinned_data(__curius_id_2_s);
 {
 __curius_array_at(__curius_id_1_o, 0, 1502929400u)=__curius_id_3_p[1]+(unsigned int)__curius_id_2_s.length;
 }
