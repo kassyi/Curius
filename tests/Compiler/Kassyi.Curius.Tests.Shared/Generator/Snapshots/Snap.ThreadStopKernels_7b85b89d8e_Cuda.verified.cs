@@ -3362,14 +3362,15 @@ __curius_kernel_params[1] = __curius_proxy_1;
 // Marshal scalar: count
 __curius_kernel_params[2] = &count;
 __curius_kernel_params[3] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
 blockDimX, blockDimY, blockDimZ, // Block dim
 sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
-));
+),
+__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ThreadStopKernels.FailureBeforeGridSyncKernel");
 // Copy back array: source
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -3432,14 +3433,15 @@ __curius_kernel_params[1] = __curius_proxy_1;
 // Marshal scalar: count
 __curius_kernel_params[2] = &count;
 __curius_kernel_params[3] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
 blockDimX, blockDimY, blockDimZ, // Block dim
 sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
-));
+),
+__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ThreadStopKernels.FailureBeforeGridSyncKernel");
 }
 finally
 {

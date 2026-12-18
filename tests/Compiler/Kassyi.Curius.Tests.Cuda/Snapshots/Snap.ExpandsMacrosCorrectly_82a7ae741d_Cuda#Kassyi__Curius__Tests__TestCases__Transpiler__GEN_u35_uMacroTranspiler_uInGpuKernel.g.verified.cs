@@ -168,14 +168,15 @@ try
 {
 void** __curius_kernel_params = stackalloc void*[1];
 __curius_kernel_params[0] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
 blockDimX, blockDimY, blockDimZ, // Block dim
 sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
-));
+),
+__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GEN_35_MacroTranspiler_InGpuKernel.MyKernel");
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
 }
@@ -202,14 +203,15 @@ try
 {
 void** __curius_kernel_params = stackalloc void*[1];
 __curius_kernel_params[0] = &__curius_epoch;
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
 __curius_hfunc,
 gridDimX, gridDimY, gridDimZ, // Grid dim
 blockDimX, blockDimY, blockDimZ, // Block dim
 sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
-));
+),
+__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GEN_35_MacroTranspiler_InGpuKernel.MyKernel");
 }
 finally
 {

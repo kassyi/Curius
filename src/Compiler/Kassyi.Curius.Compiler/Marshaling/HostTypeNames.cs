@@ -7,6 +7,7 @@ internal static class HostTypeNames
 {
     public const string CudaDriverApi = "global::Kassyi.Curius.Runtime.Interop.CudaDriverApi";
     public const string CudaException = "global::Kassyi.Curius.Runtime.Interop.CudaException";
+    public const string CooperativeLaunchLimit = "global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit";
     public const string GpuKernelLoader = "global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader";
     public const string CudaContextScope = GpuKernelLoader + ".CudaContextScope";
     public const string GpuBuffer = "global::Kassyi.Curius.Runtime.GpuBuffer";

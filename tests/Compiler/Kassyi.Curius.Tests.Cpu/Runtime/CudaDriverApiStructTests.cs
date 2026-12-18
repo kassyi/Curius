@@ -147,6 +147,7 @@ public class CudaDriverApiStructTests
             ("CudaErrorAssert", 710),
             ("CudaErrorIllegalInstruction", 715),
             ("CudaErrorLaunchFailed", 719),
+            ("CudaErrorCooperativeLaunchTooLarge", 720),
             ("CudaErrorNotSupported", 801),
             ("CudaErrorStreamCaptureUnsupported", 900),
             ("CudaErrorStreamCaptureInvalidated", 901),

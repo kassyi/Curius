@@ -64,6 +64,8 @@ Gets or sets a value indicating whether this kernel is launched as a cooperative
 public bool Cooperative { get; set; }
 ```
 
+Every block of a cooperative kernel is resident until the launch ends, so the GPU accepts only as many blocks as fit on it at once: the blocks per multiprocessor that the kernel allows times the number of multiprocessors. A launch of more blocks throws an `ArgumentOutOfRangeException` for `gridDimX` whose message names that number and the kernel. The CPU paths do not check the grid against this capacity.
+
 ## Examples
 
 ### Defining and Launching a GPU Kernel

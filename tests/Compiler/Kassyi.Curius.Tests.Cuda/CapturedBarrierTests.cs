@@ -76,6 +76,39 @@ public sealed class CapturedBarrierTests
                 blockDimX: Threads, hStream: stream));
     }
 
+    // [WHY] While the stream is being captured, the launch is not what the limit is measured against, so the error of
+    // the driver stays as it is and no occupancy query explains it
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CooperativeLaunch_GridTooLargeDuringCapture_KeepsTheCudaException()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const int ThreadsPerBlock = 256;
+        const int TooManyBlocks = 4096;
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        using var dBuffer = new GpuBuffer<int>(2 * TooManyBlocks * ThreadsPerBlock);
+
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
+        CudaException thrown;
+        try
+        {
+            thrown = Assert.Throws<CudaException>(() => GridBarrierKernels.LaunchGridSyncRoundsKernelPtr(
+                dBuffer.ToProxy(), 1, gridDimX: TooManyBlocks, blockDimX: ThreadsPerBlock, hStream: stream.Handle));
+        }
+        finally
+        {
+            // An invalidated capture ends with an error, and a graph only when it ended well
+            if (CudaDriverApi.cuStreamEndCapture(stream.Handle, out var graph) == CUresult.CudaSuccess)
+            {
+                CudaDriverApi.cuGraphDestroy(graph);
+            }
+        }
+
+        Assert.Equal(CUresult.CudaErrorCooperativeLaunchTooLarge, thrown.Result);
+        AssertContextUsable();
+    }
+
     // [WHY] The abort word of a captured launch must never make a healthy replay leave its barriers
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]

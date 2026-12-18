@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using Kassyi.Curius.Runtime.Aot;
 using Kassyi.Curius.Runtime.Interop;
 
@@ -18,9 +20,6 @@ public sealed class GridBarrierTests
     private const int BlockSize = 128;
     private const int Blocks = 4;
     private const int Rounds = 64;
-
-    // CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE
-    private const int CooperativeLaunchTooLarge = 720;
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
@@ -118,7 +117,7 @@ public sealed class GridBarrierTests
                 GridBarrierKernels.LaunchGridSyncRoundsKernel(buffer, ThousandRounds, gridDimX: (uint)blocks,
                     blockDimX: ThreadsPerBlock);
             }
-            catch (CudaException ex) when ((int)ex.Result == CooperativeLaunchTooLarge)
+            catch (ArgumentOutOfRangeException)
             {
                 continue;
             }
@@ -134,6 +133,45 @@ public sealed class GridBarrierTests
         }
 
         Assert.Fail("No cooperative grid of this kernel could be launched.");
+    }
+
+    // [WHY] CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE carries no number: the exception has to say how many blocks fit.
+    // The launch with the blocks that the message names must run, and one block more must fail the same way.
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CooperativeLaunch_GridTooLarge_ThrowsWithTheBlocksThatFit()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const int ThreadsPerBlock = 256;
+        const int TooManyBlocks = 4096;
+
+        var tooLarge = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            GridBarrierKernels.LaunchGridSyncRoundsKernel(new int[2 * TooManyBlocks * ThreadsPerBlock], 1,
+                gridDimX: TooManyBlocks, blockDimX: ThreadsPerBlock));
+
+        Assert.Equal("gridDimX", tooLarge.ParamName);
+        Assert.Null(tooLarge.InnerException);
+        Assert.Contains("CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE", tooLarge.Message);
+        Assert.Contains("GridBarrierKernels.GridSyncRoundsKernel", tooLarge.Message);
+#pragma warning disable RS0030 // The numbers of the message text are what is checked
+        var match = Regex.Match(tooLarge.Message,
+            @"has 4096 blocks \(gridDimX 4096, gridDimY 1, gridDimZ 1\) of 256 threads, but at most (\d+) fit on " +
+            @"this GPU at once \((\d+) per multiprocessor, (\d+) multiprocessors\)");
+#pragma warning restore RS0030
+        Assert.True(match.Success, tooLarge.Message);
+        int fits = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+        int perMultiprocessor = int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+        int multiprocessors = int.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture);
+        Assert.Equal(MultiprocessorCount(), multiprocessors);
+        Assert.Equal(perMultiprocessor * multiprocessors, fits);
+
+        var buffer = new int[2 * (fits + 1) * ThreadsPerBlock];
+        GridBarrierKernels.LaunchGridSyncRoundsKernel(buffer, 2, gridDimX: (uint)fits, blockDimX: ThreadsPerBlock);
+        Assert.Equal(2, buffer[0]);
+        var oneMore = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            GridBarrierKernels.LaunchGridSyncRoundsKernel(buffer, 2, gridDimX: (uint)fits + 1,
+                blockDimX: ThreadsPerBlock));
+        Assert.Contains($"at most {fits} fit", oneMore.Message);
     }
 
     [SkippableFact]
