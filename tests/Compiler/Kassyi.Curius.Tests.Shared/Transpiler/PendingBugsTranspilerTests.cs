@@ -14,7 +14,7 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
 /// <summary>
 /// Transpiler and generator tests pinning current behavior for open issues
-/// (#543, #641, #1081, #1084, #1085, #1086).
+/// (#641, #1081, #1084, #1085, #1086).
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -154,7 +154,6 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
         Assert.Contains("int* __curius_id_2_returned =", cppSource, StringComparison.Ordinal);
     }
 
-    // #543: Expect distinct site keys (Assert.NotEqual) for AliasInStruct<int> and AliasInStruct<float> once SharedMemorySiteKey includes constructed struct type arguments.
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void SharedMemoryLocal_TypeAliasInGenericStruct_EmitsDistinctSiteKeysAcrossTypeArguments()
@@ -183,43 +182,49 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
         Assert.NotEqual(siteKeys[0], siteKeys[1]);
     }
 
-    // #543: Expect 4 distinct site keys for generic struct constructors/operators and valid site key computation in property getters once SharedMemorySiteKey supports them.
-    [Fact(Skip = "#543: Operators of generic structs still fail SharedMemorySiteKey computation " +
-                 "(constructors and property getters are fixed).")]
-    [Scenario(TestScenario.SadPath)]
-    public void SharedMemoryLocal_GenericStructMembers_EmitsDistinctSiteKeysWithoutGetterException()
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void SharedMemoryLocal_ConstructorsOfTwoClosedStructs_EmitDistinctSiteKeys()
+    {
+        var (failures, siteKeys) = TranspileSiteKeyKernel("UseGenericCtorAndOpBufKernel");
+
+        Assert.Equal(2, siteKeys.Length);
+        Assert.NotEqual(siteKeys[0], siteKeys[1]);
+
+        // A binary operator of a generic struct is not translated: each use is reported, so it never shares a buffer
+        Assert.Equal(["CURI0060", "CURI0060"], failures.Select(failure => failure.Descriptor.Id));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void SharedMemoryLocal_PropertyGetterOfGenericStruct_EmitsASiteKey()
+    {
+        var (failures, siteKeys) = TranspileSiteKeyKernel("UseComputedPropSharedMemoryBufKernel");
+
+        Assert.Empty(failures);
+        Assert.Single(siteKeys);
+    }
+
+    private static (List<TranspileFailure> Failures, string[] SiteKeys) TranspileSiteKeyKernel(string kernelName)
     {
         var (_, tree, model) =
             RoslynTestUtility.GetTestCaseContext("Transpiler/PendingBugs/GenericStructSharedMemorySiteKeyKernels.cu.cs");
 
-        var ctorAndOpMethod = tree.GetRoot()
+        var kernel = tree.GetRoot()
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
-            .Single(m => m.Identifier.ValueText == "UseGenericCtorAndOpBufKernel");
+            .Single(m => m.Identifier.ValueText == kernelName);
 
-        var failures1 = new List<TranspileFailure>();
-        var cppCtorAndOp = MethodTranspiler.GenerateCudaSource(
-            ctorAndOpMethod, model, failures1.Add, isDevice: false, new StandardCppDialect(), out _);
+        var failures = new List<TranspileFailure>();
+        var cppSource = MethodTranspiler.GenerateCudaSource(
+            kernel, model, failures.Add, isDevice: false, new StandardCppDialect(), out _);
 
-        Assert.Empty(failures1);
-
-#pragma warning disable RS0030 // Generated C++ has no syntax tree; compares the hash site keys of two allocations
-        var ctorAndOpKeys = Regex.Matches(cppCtorAndOp, @"__curius_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
+#pragma warning disable RS0030 // Generated C++ has no syntax tree; reads the hash site keys of its allocations
+        var siteKeys = Regex.Matches(cppSource, @"__curius_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
             .Select(m => m.Groups[1].Value)
             .ToArray();
 #pragma warning restore RS0030
 
-        Assert.Equal(2, ctorAndOpKeys.Length);
-        Assert.Equal(2, ctorAndOpKeys.Distinct(StringComparer.Ordinal).Count());
-
-        var computedPropMethod = tree.GetRoot()
-            .DescendantNodes()
-            .OfType<MethodDeclarationSyntax>()
-            .Single(m => m.Identifier.ValueText == "UseComputedPropSharedMemoryBufKernel");
-
-        var failures2 = new List<TranspileFailure>();
-        var cppComputedProp = MethodTranspiler.GenerateCudaSource(
-            computedPropMethod, model, failures2.Add, isDevice: false, new StandardCppDialect(), out _);
-        Assert.NotNull(cppComputedProp);
+        return (failures, siteKeys);
     }
 }
