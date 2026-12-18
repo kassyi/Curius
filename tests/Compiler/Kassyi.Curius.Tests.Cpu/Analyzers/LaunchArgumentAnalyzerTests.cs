@@ -145,29 +145,34 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cuda", null, "Fill", 101373, "CURI0131")]
     [InlineData("Cuda", null, "Fill", 300000, "CURI0131")]
     [InlineData("Cuda", "compute_86,sm_86", "Fill", 101372, null)]
-    [InlineData("Cuda", "compute_86,sm_86", "Fill", 101373, "CURI0130")]
+    // The epoch only warns: the CUDA compiler removes it from a module in which nothing reads it, and 101376 bytes launch
+    [InlineData("Cuda", "compute_86,sm_86", "Fill", 101373, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Fill", 101376, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Fill", 101377, "CURI0130")]
     // 163 KB is the largest limit of sm_80 and sm_86
-    [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166908, "CURI0131")]
-    [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166909, "CURI0130")]
+    [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166912, "CURI0131")]
+    [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166913, "CURI0130")]
     [InlineData("Cuda", "compute_86,sm_86;compute_130,sm_130", "Fill", 300000, "CURI0131")]
     // 227 KB, and the oversized 327 KB of a kernel that allows it
     [InlineData("Cuda", "compute_107,sm_107", "Fill", 232444, null)]
-    [InlineData("Cuda", "compute_107,sm_107", "Fill", 232445, "CURI0130")]
+    [InlineData("Cuda", "compute_107,sm_107", "Fill", 232448, "CURI0131")]
+    [InlineData("Cuda", "compute_107,sm_107", "Fill", 232449, "CURI0130")]
     [InlineData("Cuda", "compute_107,sm_107", "Big", 300000, null)]
     [InlineData("Cuda", "compute_107,sm_107", "Big", 334844, null)]
-    [InlineData("Cuda", "compute_107,sm_107", "Big", 334845, "CURI0130")]
-    // 32 KB of static shared memory and the epoch of Staged are in the CUDA total, but the 32 KB only warn: the CUDA
-    // compiler may remove a declaration. The error needs the dynamic bytes and the epoch alone to be above the limit
+    [InlineData("Cuda", "compute_107,sm_107", "Big", 334848, "CURI0131")]
+    [InlineData("Cuda", "compute_107,sm_107", "Big", 334849, "CURI0130")]
+    // 32 KB of static shared memory and the epoch of Staged are in the CUDA total, but they only warn: the CUDA compiler
+    // may remove a declaration. The error needs the dynamic bytes alone to be above the limit
     [InlineData("Cuda", "compute_86,sm_86", "Staged", 68604, null)]
     [InlineData("Cuda", "compute_86,sm_86", "Staged", 68605, "CURI0131")]
-    [InlineData("Cuda", "compute_86,sm_86", "Staged", 101372, "CURI0131")]
-    [InlineData("Cuda", "compute_86,sm_86", "Staged", 101373, "CURI0130")]
+    [InlineData("Cuda", "compute_86,sm_86", "Staged", 101376, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Staged", 101377, "CURI0130")]
     [InlineData("Cuda", null, "Staged", 68605, "CURI0131")]
     // The 4 bytes of the grid barrier only warn as well: the CUDA compiler removes a barrier it proves unreachable
     [InlineData("Cuda", "compute_86,sm_86", "Grid", 101368, null)]
     [InlineData("Cuda", "compute_86,sm_86", "Grid", 101369, "CURI0131")]
-    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101372, "CURI0131")]
-    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101373, "CURI0130")]
+    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101376, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101377, "CURI0130")]
     // The CPU launch check counts the dynamic bytes alone, whatever PTX the fatbin carries
     [InlineData("Cpu", null, "Fill", 101376, null)]
     [InlineData("Cpu", null, "Fill", 101377, "CURI0130")]
@@ -210,19 +215,19 @@ public class LaunchArgumentAnalyzerTests
             Assert.Single(diagnostics).GetMessage());
     }
 
-    // The error of a launch that no target has: the dynamic bytes, the bytes Curius uses and the largest limit. The
-    // static declarations of the kernel are left out, because they do not decide the error
+    // The error of a launch that no target has: the dynamic bytes and the largest limit. The static bytes are left out,
+    // because they do not decide the error
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public async Task LaunchArgument_SharedMemoryAboveEveryTarget_ErrorNamesTheParts()
+    public async Task LaunchArgument_SharedMemoryAboveEveryTarget_ErrorNamesTheLimit()
     {
         var source = KernelSource + CallerSource("Staged", "sharedMemBytes: 110000");
 
         var diagnostics = await RunAsync(source, "Cuda", "compute_86,sm_86");
 
         Assert.Equal(
-            "The launch of 'Kernels.Staged' always fails: the 110004 bytes of shared memory per block " +
-            "(110000 dynamic plus 4 that Curius uses) are more than the 101376 bytes of every target GPU (CuriusTargetArchitectures)",
+            "The launch of 'Kernels.Staged' always fails: sharedMemBytes is 110000; no target GPU " +
+            "(CuriusTargetArchitectures) allows more than 101376 bytes of shared memory per block",
             Assert.Single(diagnostics).GetMessage());
     }
 
@@ -230,12 +235,13 @@ public class LaunchArgumentAnalyzerTests
     // applies (327 KB on sm_107), and the message names BigPtr
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("Cuda", 334844, false)]
-    [InlineData("Cuda", 334845, true)]
-    [InlineData("Cpu", 334848, false)]
-    [InlineData("Cpu", 334849, true)]
+    [InlineData("Cuda", 334844, null)]
+    [InlineData("Cuda", 334845, "CURI0131")]
+    [InlineData("Cuda", 334849, "CURI0130")]
+    [InlineData("Cpu", 334848, null)]
+    [InlineData("Cpu", 334849, "CURI0130")]
     public async Task LaunchArgument_KernelNameEndingInPtr_UsesTheLimitsOfThatKernel(string dialect, int bytes,
-        bool reported)
+        string? expectedId)
     {
         var source = $$"""
             using Kassyi.Curius.Core;
@@ -258,14 +264,14 @@ public class LaunchArgumentAnalyzerTests
 
         var diagnostics = await RunAsync(source, dialect, "compute_107,sm_107");
 
-        if (!reported)
+        if (expectedId is null)
         {
             Assert.Empty(diagnostics);
             return;
         }
 
         var diagnostic = Assert.Single(diagnostics);
-        Assert.Equal("CURI0130", diagnostic.Id);
+        Assert.Equal(expectedId, diagnostic.Id);
         Assert.Contains("'Kernels.BigPtr'", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 

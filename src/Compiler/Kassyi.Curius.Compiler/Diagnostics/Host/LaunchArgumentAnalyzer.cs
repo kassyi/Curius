@@ -207,19 +207,17 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             ? limits.MaxSharedMemoryPerBlockAllowingOversizedAnyTarget
             : limits.MaxSharedMemoryPerBlockOptInAnyTarget;
         // A GPU that the table does not know (an unknown architecture, or one newer than the PTX is compiled for) may
-        // have more, so only a launch that every known target rejects is an error. The static declarations of the kernel
-        // and the grid barrier count only toward the warning: the CUDA compiler removes a declaration that the result
-        // does not need (CURI0129) and a barrier it proves unreachable, and only the launch epoch is certain to stay
-        var certain = dynamicBytes + StaticSharedMemoryAnalysis.LaunchEpochBytes;
-        if (certain > maxAnyTarget && limits.UnknownArchitectures.IsDefaultOrEmpty && !limits.HasPtx)
+        // have more, so only a launch that every known target rejects is an error. The static bytes count only toward the
+        // warning, because none of them is certain: the CUDA compiler removes a declaration that the result does not need
+        // (CURI0129), a grid barrier it proves unreachable, and the launch epoch of a module in which nothing reads it
+        if (dynamicBytes > maxAnyTarget && limits.UnknownArchitectures.IsDefaultOrEmpty && !limits.HasPtx)
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 CuriusDiagnostics.LaunchArgumentOutOfRange,
                 argument.GetLocation(),
                 name,
-                $"the {certain} bytes of shared memory per block ({dynamicBytes} dynamic plus " +
-                $"{StaticSharedMemoryAnalysis.LaunchEpochBytes} that Curius uses) are more than the {maxAnyTarget} bytes " +
-                "of every target GPU (CuriusTargetArchitectures)"));
+                $"sharedMemBytes is {dynamicBytes}; no target GPU (CuriusTargetArchitectures) allows more than " +
+                $"{maxAnyTarget} bytes of shared memory per block"));
             return;
         }
 

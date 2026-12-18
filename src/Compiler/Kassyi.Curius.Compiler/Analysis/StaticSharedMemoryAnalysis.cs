@@ -22,17 +22,11 @@ internal static class StaticSharedMemoryAnalysis
     /// <summary>The bytes of static shared memory a block can have on every GPU (0xC000).</summary>
     public const long MaxStaticBytes = 49152;
 
-    /// <summary>
-    /// The bytes of the launch epoch, the one variable of the prelude that the CUDA compiler keeps in every kernel. The
-    /// grid barrier of a branch that it proves unreachable is removed with the branch, so its bytes are not certain.
-    /// </summary>
-    public const long LaunchEpochBytes = 4;
-
     // [WHY] ptxas adds the <c>__shared__</c> variables of the prelude functions a kernel uses to its own. The table is
     // checked against the text of the prelude by a test, so a new variable of the prelude cannot be forgotten.
     private static readonly PreludeSharedReservation[] s_preludeReservations =
     [
-        new(CuriusInternalNames.Prelude.LaunchEpoch, LaunchEpochBytes, PreludeSharedCondition.Always),
+        new(CuriusInternalNames.Prelude.LaunchEpoch, 4, PreludeSharedCondition.Always),
         new("leader", 4, PreludeSharedCondition.GridBarrier),
         // The block reduction of a fused StackLinq reduction in a cooperative kernel: 33 elements per instantiation, not
         // counted
