@@ -236,6 +236,8 @@ A context created with `cuCtxCreate`. It must not be used after this call.
 `TimeoutException`<br>
 A watchdog tick did not leave the driver in time; the context was not destroyed.
 
+If `context` is the active context of the calling thread (an open `CudaContextScope` of the thread holds it), the shared context becomes current on the thread before the destroy, also when `context` was already current before the scope opened.
+
 The awaiters of the faulted waits observe an `ObjectDisposedException`. The GPU work they were waiting for is not canceled; it is drained or torn down together with the context.
 
 <a id="registererrorsitesreadonlyspanbyte-readonlyspancuriuserrorsite"></a>
