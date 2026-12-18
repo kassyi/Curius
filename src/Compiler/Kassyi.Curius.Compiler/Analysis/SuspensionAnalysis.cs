@@ -41,8 +41,8 @@ internal static class SuspensionAnalysis
     );
 
     // Gpu.SyncGrid() as the build may rely on it: a device function of another assembly counts only when its compatible
-    // record says it reaches one, so that a diagnostic never rests on a guess (an incompatible or missing record is
-    // reported by CURI0089, a missing one by CURI0088)
+    // record says it reaches one, so that a diagnostic never rests on a guess (an incompatible record is reported
+    // by CURI0089, a missing one by CURI0088)
     private static readonly BarrierQuery s_gridCertain = new(
         alsoKernels: false,
         static intrinsic => intrinsic.Kind == SyncIntrinsicKind.GridBarrier,
