@@ -228,6 +228,20 @@ public struct Emitter(
     public SyntaxNode? CurrentNode;
 
     /// <summary>
+    /// Where the node of an exception is kept for the kernel or device function being transpiled, or
+    /// <see langword="null"/> when nobody reports an exception of this transpilation (a struct, an analyzer run).
+    /// </summary>
+    internal FailureNode? FailureNode;
+
+    /// <summary>
+    /// Keeps <paramref name="node"/> as the place of <paramref name="exception"/> when it is the first (innermost) node to
+    /// see it. Always <see langword="false"/>: it is the condition of an exception filter, which must never select a
+    /// handler (<see cref="FailureNode.Record"/>).
+    /// </summary>
+    internal readonly bool RecordFailure(SyntaxNode node, Exception exception) =>
+        FailureNode?.Record(node, exception) ?? false;
+
+    /// <summary>
     /// The expression syntax node whose outer implicit user-defined conversion is currently being emitted, so that
     /// visiting the operand does not apply the conversion a second time (<c>UserDefinedConversionHelper</c>).
     /// </summary>

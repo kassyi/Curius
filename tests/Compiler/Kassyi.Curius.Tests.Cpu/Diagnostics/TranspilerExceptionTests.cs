@@ -17,6 +17,6 @@ public class TranspilerExceptionTests
 
         Assert.DoesNotContain(diagnostics, static d => d.Id == "AD0001");
         Assert.Contains(diagnostics, static d =>
-            d is { Origin: DiagnosticOrigin.Generator, HasLocation: false } && d.Id == CuriusDiagnostics.InternalCompilerError.Id);
+            d is { Origin: DiagnosticOrigin.Generator, HasLocation: true } && d.Id == CuriusDiagnostics.InternalCompilerError.Id);
     }
 }

@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler;
 using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Models;
 using Kassyi.Curius.Compiler.Semantics;
 using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Tests.Shared.Helpers;
@@ -853,7 +854,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         var result = DeviceMethodResults.InternalError(method, compilation, failure);
 
-        Assert.Equal(failure.ToString(), result.InternalError);
+        Assert.Equal(InternalErrorSite.Describe(failure), result.InternalError?.Message);
         Assert.Equal("Ext", result.Class.Name);
         Assert.Equal("ExtensionBlockCase", result.Class.Namespace);
     }
@@ -873,7 +874,8 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         var result = DeviceMethodResults.InternalError(pointer.Signature, compilation, failure);
 
-        Assert.StartsWith(failure.ToString(), result.InternalError, StringComparison.Ordinal);
-        Assert.Contains("could not be named either", result.InternalError, StringComparison.Ordinal);
+        var message = (result.InternalError ?? throw new InvalidOperationException("The result has no internal error.")).Message;
+        Assert.StartsWith(InternalErrorSite.Describe(failure), message, StringComparison.Ordinal);
+        Assert.Contains("could not be named either", message, StringComparison.Ordinal);
     }
 }
