@@ -20,7 +20,9 @@ using static FermatTestMath;
 /// calls stays below <c>4N + 16</c>.</description></item>
 /// <item><description><b>P-gcd</b>: the gcd equals <see cref="BigInteger.GreatestCommonDivisor"/>, with the GPU
 /// numbers and in CPU fallback mode, across every size at which the method changes.</description></item>
-/// <item><description><b>P-certificate</b>: a matrix whose determinant is not 1 is never applied.</description></item>
+/// <item><description><b>P-certificate</b>: a matrix whose determinant is not 1 is never applied, and neither is one
+/// that does not take <c>(alpha, beta)</c> back to its input, so a recursion that returns a wrong <c>alpha</c> throws
+/// instead of changing the gcd.</description></item>
 /// <item><description><b>P-verifier</b>: with the sizes lowered, an honest device-stage proof stays valid and the
 /// "every value N / 3" forgery is refused, both through the new gcd.</description></item>
 /// </list>
@@ -219,17 +221,26 @@ public class HalfGcdTests
     [Scenario(TestScenario.SadPath)]
     public void ApplyCertified_MatrixWithDeterminantTwo_Throws()
     {
-        // (2, 1; 1, 1) has determinant 1; (3, 1; 1, 1) has 2 and would change the gcd by a factor of 2.
+        // (2, 1; 1, 1) has determinant 1; (3, 1; 1, 1) has 2 and would change the gcd by a factor of 2. The matrix
+        // takes (1000; 900) to (2 * 1000 + 900; 1000 + 900), the input of the half-gcd it comes from.
         var arithmetic = new HostHalfGcdArithmetic(40);
         var good = new HalfGcdResult<BigInteger>(1000, 900, 2, 1, 1, 1);
-        var (c, d) = HalfGcd.ApplyCertified(arithmetic, 4, good, 7, 5, null);
+        var (c, d) = HalfGcd.ApplyCertified(arithmetic, 4, good, 2900, 1900, 7, 5, null);
         Assert.Equal(new BigInteger(1000 * 16 + 7 - 5), c);
         Assert.Equal(new BigInteger(900 * 16 + 2 * 5 - 7), d);
 
         // P-certificate.
         // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:ApplyCertified `if (!isUnimodular)` -> `if (false)`
         var bad = good with { M00 = 3 };
-        Assert.Throws<InvalidOperationException>(() => HalfGcd.ApplyCertified(arithmetic, 4, bad, 7, 5, null));
+        Assert.Throws<InvalidOperationException>(() =>
+            HalfGcd.ApplyCertified(arithmetic, 4, bad, 2900, 1900, 7, 5, null));
+
+        // A unimodular matrix that does not take its own result back to the input: alpha is one too high, which the
+        // determinant cannot see. Without the second check this returns (16018, 14403) and the gcd changes.
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:ApplyCertified `if (!TakesBack(arithmetic, half, topA, topB))` -> `if (false)`
+        var moved = good with { Alpha = 1001 };
+        Assert.Throws<InvalidOperationException>(() =>
+            HalfGcd.ApplyCertified(arithmetic, 4, moved, 2900, 1900, 7, 5, null));
     }
 
     [Fact]
@@ -418,6 +429,76 @@ public class HalfGcdTests
         }
 
         return (a, b);
+    }
+
+    // A defect inside the recursion that moves alpha keeps det M = 1, so that check alone lets the outer loop apply the
+    // matrix to a pair it does not belong to, and the gcd of the input is lost, a wrong 1 included
+    private readonly struct FaultyRecursionArithmetic(HostHalfGcdArithmetic inner) : IHalfGcdArithmetic<BigInteger>
+    {
+        public long BaseBits => inner.BaseBits;
+
+        public long BitLength(BigInteger x) => inner.BitLength(x);
+
+        public int Compare(BigInteger x, BigInteger y) => inner.Compare(x, y);
+
+        public BigInteger FromSmall(uint value) => inner.FromSmall(value);
+
+        public BigInteger Copy(BigInteger x) => inner.Copy(x);
+
+        public BigInteger Add(BigInteger x, BigInteger y) => inner.Add(x, y);
+
+        public BigInteger Subtract(BigInteger x, BigInteger y) => inner.Subtract(x, y);
+
+        public BigInteger Multiply(BigInteger x, BigInteger y) => inner.Multiply(x, y);
+
+        public BigInteger ShiftLeft(BigInteger x, long bits) => inner.ShiftLeft(x, bits);
+
+        public BigInteger ShiftRight(BigInteger x, long bits) => inner.ShiftRight(x, bits);
+
+        public BigInteger Low(BigInteger x, long bits) => inner.Low(x, bits);
+
+        public (BigInteger Quotient, BigInteger Remainder) DivRem(BigInteger x, BigInteger y) => inner.DivRem(x, y);
+
+        public HalfGcdResult<BigInteger> BaseHgcd(BigInteger a, BigInteger b, HalfGcdStatistics? statistics)
+        {
+            var result = inner.BaseHgcd(a, b, statistics);
+            return result with { Alpha = result.Alpha + 1 };
+        }
+
+        public void Release(BigInteger x) => inner.Release(x);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Reduce_RecursionReturnsAWrongAlpha_ThrowsInsteadOfChangingTheGcd()
+    {
+        var random = new Random(97);
+        var inner = new HostHalfGcdArithmetic(32);
+        var thrownCount = 0;
+        for (var trial = 0; trial < 20; trial++)
+        {
+            var a = RandomBits(random, 600) | 1;
+            var b = RandomBits(random, 580) | 1;
+            var expected = BigInteger.GreatestCommonDivisor(a, b);
+
+            // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:ApplyCertified `if (!TakesBack(arithmetic, half, topA, topB))` -> `if (false)`
+            var pair = (A: BigInteger.Zero, B: BigInteger.Zero);
+            var thrown = Record.Exception(() =>
+                pair = HalfGcd.Reduce<BigInteger, FaultyRecursionArithmetic>(
+                    new FaultyRecursionArithmetic(inner), a, b, 64, null));
+            if (thrown is null)
+            {
+                // A turn that never reached the faulty recursion still has to keep the gcd
+                Assert.Equal(expected, BigInteger.GreatestCommonDivisor(pair.A, pair.B));
+                continue;
+            }
+
+            thrownCount++;
+            Assert.IsType<InvalidOperationException>(thrown);
+            Assert.Contains("take its own result back", thrown.Message);
+        }
+
+        Assert.True(thrownCount > 0, "No trial reached the check.");
     }
 
     private static BigInteger RandomBits(Random random, int bits)

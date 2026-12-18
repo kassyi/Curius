@@ -27,9 +27,15 @@ internal readonly record struct HalfGcdOptions(long FinishBits, long DeviceBaseB
 /// <c>S = floor(#(A, B) / 2) + 1</c>; these conditions determine the result (Lemma 10).
 /// </para>
 /// <para>
-/// The gcd value does not depend on the recursion being right: the outer loop checks <c>det M = 1</c> of every matrix
-/// it applies and applies it exactly, so <c>gcd(A, B) = gcd(alpha', beta')</c> by Lemma 3. A defect inside the
-/// recursion can only cost time or throw. A throw leaves temporaries to the disposal of the workspace.
+/// The gcd value does not depend on the recursion being right: of every matrix it applies, the outer loop checks
+/// <c>det M = 1</c> and that it takes the result back to the input (<c>M (alpha; beta) = (topA; topB)</c>), and it
+/// applies the matrix exactly, so <c>gcd(A, B) = gcd(alpha', beta')</c> by Lemma 3. A defect inside the recursion can
+/// only cost time or throw. A throw leaves temporaries to the disposal of the workspace.
+/// </para>
+/// <para>
+/// What the outer loop trusts instead of certifying: its own division step, and the primitives of
+/// <see cref="IHalfGcdArithmetic{TNumber}"/> (multiplication, division, comparison, the shifts) that the two checks and
+/// the application themselves are made of. The certificate covers the recursion, not the arithmetic under it.
 /// </para>
 /// </remarks>
 internal static class HalfGcd
@@ -139,7 +145,7 @@ internal static class HalfGcd
                 var half = Hgcd(arithmetic, topA, topB, statistics);
                 var lowA = arithmetic.Low(bigger, p);
                 var lowB = arithmetic.Low(smaller, p);
-                var (c, d) = ApplyCertified(arithmetic, p, half, lowA, lowB, statistics);
+                var (c, d) = ApplyCertified(arithmetic, p, half, topA, topB, lowA, lowB, statistics);
                 Release(arithmetic, half);
                 arithmetic.Release(lowA);
                 arithmetic.Release(lowB);
@@ -166,13 +172,15 @@ internal static class HalfGcd
     }
 
     /// <summary>
-    /// Checks <c>det M = 1</c> exactly, then returns <c>2^p (alpha; beta) + M^-1 (lowA; lowB)</c>. With the check and
-    /// the exact application, <c>(A; B) = M (C; D)</c> for <c>A = 2^p topA + lowA</c>, so the pair keeps its gcd (Lemma
-    /// 3).
+    /// Checks <c>det M = 1</c> and <c>M (alpha; beta) = (topA; topB)</c> exactly, then returns
+    /// <c>2^p (alpha; beta) + M^-1 (lowA; lowB)</c>. With both checks and the exact application,
+    /// <c>(A; B) = M (C; D)</c> for <c>A = 2^p topA + lowA</c>, so the pair keeps its gcd (Lemma 3).
     /// </summary>
-    /// <exception cref="InvalidOperationException">The determinant is not 1, or a value would be negative.</exception>
+    /// <exception cref="InvalidOperationException">The determinant is not 1, the matrix does not take
+    /// <c>(alpha; beta)</c> back to <c>(topA; topB)</c>, or a value would be negative.</exception>
     internal static (TNumber C, TNumber D) ApplyCertified<TNumber, TArithmetic>(TArithmetic arithmetic, long p,
-        HalfGcdResult<TNumber> half, TNumber lowA, TNumber lowB, HalfGcdStatistics? statistics)
+        HalfGcdResult<TNumber> half, TNumber topA, TNumber topB, TNumber lowA, TNumber lowB,
+        HalfGcdStatistics? statistics)
         where TArithmetic : struct, IHalfGcdArithmetic<TNumber>
     {
         var diagonal = arithmetic.Multiply(half.M00, half.M11);
@@ -190,12 +198,43 @@ internal static class HalfGcd
                 "A half-gcd matrix does not have determinant 1: an internal invariant is broken, no gcd is returned.");
         }
 
+        if (!TakesBack(arithmetic, half, topA, topB))
+        {
+            throw new InvalidOperationException(
+                "A half-gcd matrix does not take its own result back to its input: an internal invariant is broken, " +
+                "no gcd is returned.");
+        }
+
         if (statistics is not null)
         {
             statistics.CertifiedMatrices++;
         }
 
         return ApplyInverse(arithmetic, p, half, lowA, lowB);
+    }
+
+    // Whether M (alpha; beta) = (topA; topB). det M = 1 alone does not certify the gcd: it says that M is invertible
+    // over the integers, not that it undoes what the recursion did, so a wrong alpha or beta from a defect inside the
+    // recursion would pass with a unimodular M and change the gcd of the pair, a wrong 1 included. The check costs four
+    // products of about #topA / 2 bits per outer turn, against a half-gcd of #topA bits.
+    private static bool TakesBack<TNumber, TArithmetic>(TArithmetic arithmetic, HalfGcdResult<TNumber> half,
+        TNumber topA, TNumber topB)
+        where TArithmetic : struct, IHalfGcdArithmetic<TNumber>
+    {
+        var m00Alpha = arithmetic.Multiply(half.M00, half.Alpha);
+        var m01Beta = arithmetic.Multiply(half.M01, half.Beta);
+        var a = arithmetic.Add(m00Alpha, m01Beta);
+        arithmetic.Release(m00Alpha);
+        arithmetic.Release(m01Beta);
+        var m10Alpha = arithmetic.Multiply(half.M10, half.Alpha);
+        var m11Beta = arithmetic.Multiply(half.M11, half.Beta);
+        var b = arithmetic.Add(m10Alpha, m11Beta);
+        arithmetic.Release(m10Alpha);
+        arithmetic.Release(m11Beta);
+        var takesBack = arithmetic.Compare(a, topA) == 0 && arithmetic.Compare(b, topB) == 0;
+        arithmetic.Release(a);
+        arithmetic.Release(b);
+        return takesBack;
     }
 
     /// <summary>
