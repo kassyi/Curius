@@ -133,6 +133,43 @@ public static partial class RefConditionalTargetSplitKernels
         (m is not null ? ref h : ref g).Total = Warp.ShuffleXorSync(Full, i, 0);
         b[i] = u[0] + v[0] + h.At + g.At + h.Stored;
     }
+
+    // A check of the target and another kind of check in the value: C# throws the error of the target first. A compound
+    // assignment also reads the variable before the value writes it, or before another thread does at the barrier
+    [GpuKernel]
+    public static void ReportedOrderKernel(int[] a, int[] b, int[] log, bool c, int divisor, ulong wide)
+    {
+        int i = ThreadIndex.X;
+        int x = 1;
+        int y = 2;
+        RefConditionalInline u = default;
+        RefConditionalInline v = default;
+        (1 / divisor == 0 ? ref x : ref y) = Warp.ShuffleXorSync(Full, log[i], 0);
+        (c ? ref a[100 / divisor] : ref b[i]) = Warp.ShuffleXorSync(Full, log[i], 0);
+        (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, 1 / divisor, 0);
+        (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, log[wide], 0);
+        (c ? ref u : ref v)[i] = Warp.ShuffleXorSync(Full, i, 0) / divisor;
+        (c ? ref x : ref y) += Warp.ShuffleXorSync(Full, x = 10, 0);
+        (c ? ref a[i] : ref b[i]) += SyncOnly(i);
+        a[i] = x + y + u[0] + v[0];
+    }
+
+    // One side alone may throw, or both name an element: the same error of an index
+    [GpuKernel]
+    public static void PlainOrderKernel(int[] a, int[] b, int[] log, bool c, int divisor)
+    {
+        int i = ThreadIndex.X;
+        int x = 1;
+        int y = 2;
+        Span<int> s = log;
+        RefConditionalInline u = default;
+        RefConditionalInline v = default;
+        (1 / divisor == 0 ? ref x : ref y) = Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref x : ref y) = Warp.ShuffleXorSync(Full, log[i] / divisor, 0);
+        (c ? ref a[i] : ref b[i]) += Warp.ShuffleXorSync(Full, log[i], 0);
+        (c ? ref u : ref v)[i] = Warp.ShuffleXorSync(Full, s[i], 0) + 1;
+        a[i] = x + y + u[0] + v[0];
+    }
 }
 
 [System.Runtime.CompilerServices.InlineArray(4)]

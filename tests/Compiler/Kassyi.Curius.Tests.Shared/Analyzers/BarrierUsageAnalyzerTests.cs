@@ -509,12 +509,16 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // mutant: ValueWritesMemory without the ref argument check drops the report of MatchAllSync
     // mutant: IsPlainSelection without the null pattern check reports the null tests of PlainOperationsKernel
     // mutant: IsNullPattern returning true drops the report of the pattern i is 5
+    // mutant: StaysInPlace without the check of two errors (or MayTrapOnElementsOnly returning true) drops the first five
+    // reports of ReportedOrderKernel
+    // mutant: MayTrapOnElementsOnly returning false reports the target a[i + 1] of StaysInPlaceKernel, whose value reads a[i]
+    // mutant: IsElementAccess without the ulong check drops the report of log[wide]
     // survives: IsPlainSelection without the check of the operand of a null test, since the operands of the null tests
     // here are locals and parameters. A lifted user conversion as the operand, (bool?)e is null, is reported by this
     // check alone (the syntax effects miss its call, #2885), and joins ReportedOperationsKernel once that is fixed
     [Theory]
-    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112 })]
-    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108 })]
+    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 147, 148, 149, 150, 151, 152, 153 })]
+    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108, 153 })]
     [Scenario(TestScenario.Boundary)]
     public async Task RefConditionalTargetSplit_SelectionChangesAcrossSplit_ReportsOnlyThatTarget(string dialect,
         int[] lines)

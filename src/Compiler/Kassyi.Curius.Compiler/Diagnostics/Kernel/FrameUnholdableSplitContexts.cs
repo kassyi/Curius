@@ -233,13 +233,14 @@ internal static class FrameUnholdableSplitContexts
     {
         // [WHY] The value of ??= runs only when the target is null, so the target must be read before it
         if (conditional.Syntax is not ConditionalExpressionSyntax syntax ||
-            value.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.CoalesceAssignmentExpression } ||
+            value.Parent is not AssignmentExpressionSyntax assignment ||
+            assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression) ||
             !IsPlainSelection(conditional))
         {
             return false;
         }
 
-        var isCompound = value.Parent is AssignmentExpressionSyntax { RawKind: not (int)SyntaxKind.SimpleAssignmentExpression };
+        var isCompound = !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression);
         var selection = ExpressionEffects.Of(syntax.Condition, model)
             .Union(PlaceEffects(syntax.WhenTrue, model))
             .Union(PlaceEffects(syntax.WhenFalse, model));
@@ -259,7 +260,18 @@ internal static class FrameUnholdableSplitContexts
 
         // A check that C# makes before the value (a divisor of the condition, the bounds of an element that a branch
         // names) would come after what the value writes, and a compound assignment would read its target after it
-        return !(selection.MayThrow || isCompound) || !ValueWritesMemory(value, model);
+        if ((selection.MayThrow || isCompound) && ValueWritesMemory(value, model))
+        {
+            return false;
+        }
+
+        // C# throws the error of the target and never evaluates the value; after the split the error of the value would
+        // come first. [WHY] Two element errors are let through: both are the same error of an index, and refusing them
+        // would refuse (c ? ref a[i] : ref b[i]) += Warp.ShuffleSync(mask, a[i], 0). Only the place that is named
+        // differs, or the exception when one array is null and the index of the other is out of range
+        return !(selection.MayThrow && effects.MayThrow) ||
+               (ExpressionTraps.MayTrapOnElementsOnly(assignment.Left, model) &&
+                ExpressionTraps.MayTrapOnElementsOnly(value, model));
     }
 
     // Adds the members and elements that the target names of the selected variable, (c ? ref u : ref v)[k].F: their
