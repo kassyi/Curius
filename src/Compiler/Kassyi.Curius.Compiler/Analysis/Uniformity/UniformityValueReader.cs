@@ -51,6 +51,8 @@ internal sealed class UniformityValueReader(UniformityState state)
                 GetCalleeSummary(constructorCallee, constructorDeclaration,
                     GetArgumentMasks(creation.Arguments, graph, current)).This |
                 (creation.Initializer is { } initializer ? Evaluate(initializer, graph, current) : ThreadVariance.Uniform),
+            ICollectionExpressionOperation collection => EvaluateCollection(collection, graph, current),
+            ISpreadOperation spread => EvaluateSpread(spread, graph, current),
             IBinaryOperation { OperatorMethod: { } binaryOperator } binary =>
                 EvaluateOperator(binary, binaryOperator, binary.LeftOperand, binary.RightOperand, graph, current),
             IUnaryOperation { OperatorMethod: { } unaryOperator } unary =>
@@ -308,6 +310,69 @@ internal sealed class UniformityValueReader(UniformityState state)
         TypeDeclarationSyntax type => type.ParameterList != null,
         _ => declaration is ArrowExpressionClauseSyntax
     };
+
+    // A collection expression is as variant as its elements; one of a struct with Add also as the struct that its
+    // declared constructor makes (for [] too) and as the receivers of its Add calls end up (what an Add stores in the
+    // collection from the element it is given)
+    private ThreadVariance EvaluateCollection(ICollectionExpressionOperation collection, ControlFlowGraph graph,
+        ThreadVariance[] current)
+    {
+        var variance = EvaluateOperands(collection, graph, current);
+        if (collection.ConstructMethod is { } constructor &&
+            TryGetSummarizedCallee(constructor, out var constructorCallee, out var constructorDeclaration))
+        {
+            variance |= GetCalleeSummary(constructorCallee, constructorDeclaration, default).This;
+        }
+
+        var adds = ImplicitAddCalls.Of(collection, state.Model.Compilation);
+        foreach (var call in adds)
+        {
+            if (TryGetSummarizedCallee(call.Add, out var callee, out var declaration))
+            {
+                variance |= GetCalleeSummary(callee, declaration, GetImplicitAddMasks(collection, call, graph, current))
+                    .This;
+            }
+        }
+
+        return variance;
+    }
+
+    // A spread is as variant as its source; an item conversion with a body also gives what its summary returns for an
+    // item as variant as the source, as the same conversion of an element that is not a spread does
+    private ThreadVariance EvaluateSpread(ISpreadOperation spread, ControlFlowGraph graph, ThreadVariance[] current)
+    {
+        var variance = EvaluateOperands(spread, graph, current);
+        if (spread.ElementConversion.MethodSymbol is not { } conversion ||
+            !TryGetSummarizedCallee(conversion, out var callee, out var declaration))
+        {
+            return variance;
+        }
+
+        ulong blockMask = 0;
+        ulong gridMask = 0;
+        AddOperandMask(variance, 0, ref blockMask, ref gridMask);
+        return variance | GetCalleeSummary(callee, declaration, new ArgumentMasks(blockMask, gridMask)).Return;
+    }
+
+    /// <summary>Which parameter of the <c>Add</c> of <paramref name="call"/> receives a value that varies.</summary>
+    public ArgumentMasks GetImplicitAddMasks(ICollectionExpressionOperation collection, ImplicitAddCall call,
+        ControlFlowGraph graph, ThreadVariance[] current)
+    {
+        if (call.Index >= collection.Elements.Length ||
+            !TryGetSummarizedCallee(call.Add, out var callee, out _))
+        {
+            return default;
+        }
+
+        var variance = Evaluate(collection.Elements[call.Index], graph, current);
+        var bit = ArgumentMasks.Bit(callee.IsStatic ? 1 : 0);
+        return variance switch
+        {
+            ThreadVariance.Block => new ArgumentMasks(bit, 0),
+            ThreadVariance.Grid => new ArgumentMasks(0, bit),
+            _ => default
+        };
+    }
 
     // A user-defined operator or conversion with a body returns what its summary says for the variance of its operands
     // (by ordinal); any other is as variant as its operands

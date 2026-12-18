@@ -1129,7 +1129,7 @@ return __curius_mul_i32(__curius_id_7_concept,3);
 }
 ;
 __curius_id_2_total=__curius_add_i32(__curius_id_2_total,__curius_id_6_requires(2));
-std::function<int(int)> __curius_id_8_constexpr = [&](auto __curius_id_9_xor) {
+std::function<int(int)> __curius_id_8_constexpr = [&](int __curius_id_9_xor) {
 return __curius_add_i32(__curius_id_9_xor,4);
 }
 ;

@@ -1452,7 +1452,8 @@ return static_cast<A&&>(array);
 // is never null, so only the literal null (and default) of a delegate type is this tag, whose call fails as C# throws
 // NullReferenceException (the delegate type is the result type R). __curius_delegate_call(<delegate>)(<site>, <arguments>)
 // calls the delegate; for the tag the call is the trap, so a delegate that is not null costs nothing: no compare and no
-// branch is added to it. The place is as for __curius_array_ref
+// branch is added to it. The place is as for __curius_array_ref. The call operator is not const: a closure that copies
+// a variable is mutable (LambdaCapture), and a const target could not call it
 template <typename R>
 struct __curius_null_delegate {};
 
@@ -1479,7 +1480,7 @@ struct __curius_delegate_target
 F delegate_value;
 
 template <typename S, typename... A>
-__device__ __forceinline__ typename __curius_delegate_result<F, A...>::type operator()(S site, A&&... args) const
+__device__ __forceinline__ typename __curius_delegate_result<F, A...>::type operator()(S site, A&&... args)
 {
 if constexpr (__curius_delegate_kind<F>::value == 2)
 {

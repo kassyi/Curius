@@ -35,6 +35,10 @@ internal sealed partial class ManagedExecutionRewriter
                       semanticModel.GetTypeSymbol(use) is INamedTypeSymbol created =>
                 EndTypeKeyScope(SyntaxFactory.GenericName(SyntaxFactory.Identifier("EndTypeKeyScope"),
                     CreateTypeArgument(created)), closedStruct, value),
+            // A collection expression has no type of its own either: the type that it creates is the closed struct
+            null when use is CollectionExpressionSyntax =>
+                EndTypeKeyScope(SyntaxFactory.GenericName(SyntaxFactory.Identifier("EndTypeKeyScope"),
+                    CreateTypeArgument(closedStruct)), closedStruct, value),
             _ => EndTypeKeyScope("EndTypeKeyScope", closedStruct, value)
         };
         return wrapped.WithTriviaFrom(rewritten);

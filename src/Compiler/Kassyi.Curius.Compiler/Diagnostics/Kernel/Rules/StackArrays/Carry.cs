@@ -10,5 +10,11 @@ internal enum Carry
     Value,
 
     /// <summary>The child is a variable whose address the parent takes (<c>&amp;a[0]</c>, <c>ref a[0]</c>).</summary>
-    Address
+    Address,
+
+    /// <summary>
+    /// The child is a variable whose address the parent takes to reach a part that cannot hold a reference
+    /// (<c>&amp;c.Count</c>): the address refers to where the variable lives, not to what the variable holds.
+    /// </summary>
+    Location
 }
