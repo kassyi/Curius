@@ -640,6 +640,9 @@ Prelude:
     TypedValue: { Value: __curius_type, Prelude: StandardTypes.hpp }
     # A stack array viewed as a span (StackArrayLocals.AppendView). Declared by Types.hpp and by the CUDA prelude.
     StackAllocSpan: { Value: __curius_stackalloc_span, Prelude: Types.hpp }
+    # The pointer of a fixed statement over an array or a span (DeclarationTranspilerHelper). Declared by Types.hpp
+    # and by the CUDA prelude.
+    PinnedData: { Value: __curius_pinned_data, Prelude: Types.hpp }
     # The null checks of the array operands of System.Array methods (SpanMemberTranspilerRule). Declared by Types.hpp and
     # by the CUDA prelude.
     ArrayArgument: { Value: __curius_array_argument, Prelude: Types.hpp }
