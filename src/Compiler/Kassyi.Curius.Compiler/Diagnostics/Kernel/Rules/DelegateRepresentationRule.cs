@@ -512,7 +512,8 @@ internal sealed class DelegateRepresentationRule :
                 return IsStaticMethodGroup(cast.Expression, model);
             case BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [var argument] }:
                 return IsStaticMethodGroup(argument.Expression, model);
-            case IdentifierNameSyntax or MemberAccessExpressionSyntax:
+            // SimpleNameSyntax: an unqualified generic method group (F<int>) is a GenericNameSyntax
+            case SimpleNameSyntax or MemberAccessExpressionSyntax:
                 return model.GetSymbol(expression) is IMethodSymbol
                 {
                     MethodKind: MethodKind.Ordinary,

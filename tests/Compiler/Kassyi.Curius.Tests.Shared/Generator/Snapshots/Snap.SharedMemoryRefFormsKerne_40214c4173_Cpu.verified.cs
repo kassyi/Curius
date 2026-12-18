@@ -89,31 +89,31 @@ inline void __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefForm
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
 inline int*& __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__MemoryOf(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder* __curius_id_0_holder){
-return (*__curius_id_0_holder).__curius_mb_Memory.data;
+return (*__curius_id_0_holder).__curius_mb_Memory;
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -129,13 +129,13 @@ __curius_id_0_memory[__curius_id_1_index]=__curius_id_2_value;
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -147,18 +147,18 @@ __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__St
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
 inline int* const& __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__MemoryOfReadOnly(const __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder* __curius_id_0_holder){
-return (*__curius_id_0_holder).__curius_mb_Memory.data;
+return (*__curius_id_0_holder).__curius_mb_Memory;
 }
 
 ";
@@ -3998,13 +3998,13 @@ public const string FieldRefLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___cur
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -4028,7 +4028,7 @@ int __curius_id_1_tid = (int)threadIdx.x;
 int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x1d74096503654fbeull, (8) * sizeof(int), alignof(int));
 auto __curius_id_3_holder = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder>();
 __curius_id_3_holder.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0x1d740a6503655171ull, (8) * sizeof(int), alignof(int)) };
-int** __curius_id_4_alias = &__curius_id_3_holder.__curius_mb_Memory.data;
+int** __curius_id_4_alias = &__curius_id_3_holder.__curius_mb_Memory;
 (*__curius_id_4_alias)=__curius_id_2_a;
 (*__curius_id_4_alias)[__curius_id_1_tid]=100;
 __curius_id_3_holder.__curius_mb_Memory[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
@@ -4325,13 +4325,13 @@ public const string FieldRefArgumentKernel_Source = @"#ifndef __CURIUS_STRUCT___
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -4355,7 +4355,7 @@ int __curius_id_1_tid = (int)threadIdx.x;
 int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x258fb02258cb3e58ull, (8) * sizeof(int), alignof(int));
 auto __curius_id_3_holder = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder>();
 __curius_id_3_holder.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0x258fb12258cb400bull, (8) * sizeof(int), alignof(int)) };
-__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(__curius_id_2_a,&__curius_id_3_holder.__curius_mb_Memory.data);
+__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(__curius_id_2_a,&__curius_id_3_holder.__curius_mb_Memory);
 __curius_id_3_holder.__curius_mb_Memory[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1425241623u)=__curius_id_2_a[__curius_id_1_tid];
 __curius_state=-1;
@@ -4647,13 +4647,13 @@ public const string FieldRefParenthesizedArgumentKernel_Source = @"#ifndef __CUR
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -4677,7 +4677,7 @@ int __curius_id_1_tid = (int)threadIdx.x;
 int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x7482f3e796c76a40ull, (8) * sizeof(int), alignof(int));
 auto __curius_id_3_holder = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder>();
 __curius_id_3_holder.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0x7482f4e796c76bf3ull, (8) * sizeof(int), alignof(int)) };
-__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(__curius_id_2_a,&(__curius_id_3_holder.__curius_mb_Memory).data);
+__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRef(__curius_id_2_a,&(__curius_id_3_holder.__curius_mb_Memory));
 __curius_id_3_holder.__curius_mb_Memory[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 767677847u)=__curius_id_2_a[__curius_id_1_tid];
 __curius_state=-1;
@@ -4969,13 +4969,13 @@ public const string FieldRefParenthesizedLocalKernel_Source = @"#ifndef __CURIUS
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -4999,7 +4999,7 @@ int __curius_id_1_tid = (int)threadIdx.x;
 int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x1bc4a7e364e08526ull, (8) * sizeof(int), alignof(int));
 auto __curius_id_3_holder = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder>();
 __curius_id_3_holder.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0x1bc4a8e364e086d9ull, (8) * sizeof(int), alignof(int)) };
-int** __curius_id_4_alias = &(__curius_id_3_holder.__curius_mb_Memory).data;
+int** __curius_id_4_alias = &(__curius_id_3_holder.__curius_mb_Memory);
 (*__curius_id_4_alias)=__curius_id_2_a;
 __curius_id_3_holder.__curius_mb_Memory[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1356808487u)=__curius_id_2_a[__curius_id_1_tid];
@@ -5293,13 +5293,13 @@ public const string FieldRefSequencedArgumentKernel_Source = @"#ifndef __CURIUS_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -5326,7 +5326,7 @@ __curius_id_3_first.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0xf
 auto __curius_id_4_second = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder>();
 __curius_id_4_second.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0xfd05727d496cd69full, (8) * sizeof(int), alignof(int)) };
 int __curius_id_5_which = 0;
-(__curius_args{&((*(__curius_id_5_which==0?&__curius_id_3_first:&__curius_id_4_second))).__curius_mb_Memory.data, __curius_id_2_a, static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__Flip(&__curius_id_5_which))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRefAt(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
+(__curius_args{&((*(__curius_id_5_which==0?&__curius_id_3_first:&__curius_id_4_second))).__curius_mb_Memory, __curius_id_2_a, static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__Flip(&__curius_id_5_which))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__PickRefAt(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 __curius_id_3_first.__curius_mb_Memory[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1738806435u)=__curius_id_2_a[__curius_id_1_tid];
 __curius_state=-1;
@@ -5621,13 +5621,13 @@ public const string FieldRefReturnKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -5943,13 +5943,13 @@ public const string InHolderFieldElementWriteKernel_Source = @"#ifndef __CURIUS_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -6260,13 +6260,13 @@ public const string InHolderFieldCopyKernel_Source = @"#ifndef __CURIUS_STRUCT__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -6577,13 +6577,13 @@ public const string FieldRefReadOnlyReturnElementWriteKernel_Source = @"#ifndef 
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -6895,13 +6895,13 @@ public const string FieldRefPropertyKernel_Source = @"#ifndef __CURIUS_STRUCT___
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -7217,13 +7217,13 @@ public const string FieldRefLocalFunctionKernel_Source = @"#ifndef __CURIUS_STRU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder
 {
-Kassyi_Curius_Core_SharedMemory<int> __curius_mb_Memory;
+int* __curius_mb_Memory;
 __device__ inline int*& __curius_mb_MemoryRef() {
-return __curius_mb_Memory.data;
+return __curius_mb_Memory;
 }
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==16,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder)==8,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder,__curius_mb_Memory)==0,""Kassyi.Curius.Tests.Shared.Core.SharedMemoryRefHolder.Memory: offset"");
 #endif
@@ -7248,12 +7248,12 @@ int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0x147c5c9f15d503daull
 auto __curius_id_3_holder = __curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder>();
 __curius_id_3_holder.__curius_mb_Memory={ (int*)__curius_allocate_smem_static(0x147c5d9f15d5058dull, (8) * sizeof(int), alignof(int)) };
 auto __curius_id_4_MemoryOfLocal = [&](__curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder* __curius_id_5_h) -> int*& {
-return (*__curius_id_5_h).__curius_mb_Memory.data;
+return (*__curius_id_5_h).__curius_mb_Memory;
 }
 ;
 __curius_id_4_MemoryOfLocal(&__curius_id_3_holder)=__curius_id_2_a;
 auto __curius_id_6_ReadOnlyMemoryOfLocal = [&](const __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefHolder* __curius_id_7_h) -> int* const& {
-return (*__curius_id_7_h).__curius_mb_Memory.data;
+return (*__curius_id_7_h).__curius_mb_Memory;
 }
 ;
 __curius_id_6_ReadOnlyMemoryOfLocal(&__curius_id_3_holder)[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);

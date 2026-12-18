@@ -213,7 +213,7 @@ return false;
 #undef __curius_yielded_for_block_barrier
 }
 
-#error ""FileLocalType_ManagedBody.cs(146,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in Curius GPU kernels""
+#error ""FileLocalType_ManagedBody.cs(146,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal and has no tuple type (a user-defined Deconstruct method has no device form: read the fields into locals instead)' is not supported in Curius GPU kernels""
 
 #ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
 #define __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
@@ -1400,7 +1400,7 @@ __curius_hfunc(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sh
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfNativeError(__curius_module.NativeLibraryPath);
 }
 #pragma warning restore CS8500
-public const string Deconstruct_Source = @"#error ""FileLocalType_ManagedBody.cs(91,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in Curius GPU kernels""
+public const string Deconstruct_Source = @"#error ""FileLocalType_ManagedBody.cs(91,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal and has no tuple type (a user-defined Deconstruct method has no device form: read the fields into locals instead)' is not supported in Curius GPU kernels""
 ";
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_Deconstruct(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);

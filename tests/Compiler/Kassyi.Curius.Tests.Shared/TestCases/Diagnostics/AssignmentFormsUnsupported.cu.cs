@@ -70,4 +70,53 @@ public static partial class AssignmentFormsUnsupportedKernels
         SwapIf(ref a, ref b, a > b);
         data[2] = a;
     }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void TupleCastUserDefinedElementKernel(int[] data)
+    {
+        var pair = (new ConvertedElement { Value = data[0] }, data[1]);
+        long a = 0;
+        (_, _) = ((long, long))pair;
+        (a, _) = ((long, long))pair;
+        data[2] = (int)a;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NestedTupleCastUserDefinedElementKernel(int[] data)
+    {
+        var pair = ((new ConvertedElement { Value = data[0] }, data[1]), data[2]);
+        int tail = 0;
+        (long, int) head = default;
+        (_, tail) = (((long, int), int))pair;
+        (head, _) = (((long, int), int))pair;
+        data[3] = (((long, int), int))pair == ((1, 2), 3) ? 1 : 0;
+        data[4] = tail + (int)head.Item1;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NullableTupleCastUserDefinedElementKernel(int[] data)
+    {
+        ((ConvertedElement, int)?, int) pair = ((new ConvertedElement { Value = data[0] }, data[1]), data[2]);
+        var (_, tail) = (((long, int)?, int))pair;
+        data[3] = (((long, int), int))pair == ((1, 2), 3) ? 1 : 0;
+        data[4] = tail;
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NestedCastOperandUserDefinedElementKernel(int[] data)
+    {
+        var pair = (new ConvertedElement { Value = data[0] }, data[1]);
+        data[3] = ((double, int))((long, int))pair == (1.0, 2) ? 1 : 0;
+    }
+}
+
+public struct ConvertedElement
+{
+    public int Value;
+
+    public static implicit operator long(ConvertedElement element) => element.Value * 10L;
 }

@@ -41,12 +41,12 @@ internal static class RefSyntaxHelper
             return;
         }
 
-        if (HasExplicitRefSyntax(expression) || IsCppLValue(expression, semanticModel))
+        if (NamesLocation(expression, semanticModel))
         {
+            // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a
+            // reference to it is (#2406)
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
-
-            AppendSharedMemoryFieldPointer(ref context, expression);
             return;
         }
 
@@ -56,6 +56,13 @@ internal static class RefSyntaxHelper
         AppendTempAddress(ref context, expression, semanticModel,
             NeedsTemporaryValueCopy(expression, semanticModel) || IsConvertedVariable(expression, semanticModel));
     }
+
+    /// <summary>
+    /// Whether <paramref name="expression"/>, an argument passed by reference, names the location that the callee
+    /// receives; otherwise it is a value, which the callee receives in a temporary.
+    /// </summary>
+    public static bool NamesLocation(ExpressionSyntax expression, SemanticModel semanticModel) =>
+        HasExplicitRefSyntax(expression) || IsCppLValue(expression, semanticModel);
 
     // Whether the value of expression is a variable after a conversion: (int)x, or a nint passed to an in long. Where
     // the two types have one C++ type, the C++ expression can be the variable itself, so the value needs a copy
@@ -68,24 +75,6 @@ internal static class RefSyntaxHelper
         }
 
         return ClassifyStorage(current, model) is not CppLocation.None;
-    }
-
-    /// <summary>
-    /// Appends <c>.data</c> after <paramref name="expression"/> when it is a <c>SharedMemory&lt;T&gt;</c> field, the
-    /// location that a reference to it binds.
-    /// </summary>
-    /// <remarks>
-    /// A <c>SharedMemory&lt;T&gt;</c> field is the C++ wrapper (StructMemberEmitter), whose first member is the pointer
-    /// to the memory, while a reference to a <c>SharedMemory&lt;T&gt;</c> is a <c>T*</c> location (a <c>T**</c> ref
-    /// parameter or ref local, a <c>T*&amp;</c> ref return): the reference is that pointer, so a write through it
-    /// assigns the field (#2406). The semantic model sees through parentheses, so <c>(holder.Field)</c> is the field too.
-    /// </remarks>
-    public static void AppendSharedMemoryFieldPointer(ref TranspileContext context, ExpressionSyntax expression)
-    {
-        if (context.Query.SemanticModel.GetSymbol(expression) is IFieldSymbol field && field.Type.IsSharedMemoryType())
-        {
-            context.Emitter.Writer.Append(".data");
-        }
     }
 
     /// <summary>
@@ -199,7 +188,7 @@ internal static class RefSyntaxHelper
             else
             {
                 // A SharedMemory<T> temporary is the T* that a local holds (#2406)
-                SharedMemoryStorageType.Append(ref context, targetType);
+                context.Emitter.Dialect.AppendType(ref context, targetType);
             }
         }
     }
@@ -232,6 +221,9 @@ internal static class RefSyntaxHelper
             // [WHY] A reference temporary declared by lowering has no symbol either; its name is the pointed-to
             // location, so passing it by reference takes the address of that location, not of a copy.
             IdentifierNameSyntax identifier when RefLocals.IsCompilerMade(identifier) => CppLocation.Storage,
+            // [WHY] The Value of the copy that a null-conditional access on a Nullable<S> makes has no symbol either;
+            // it is a field of a C++ local, so a call may take its address and change it, as C# changes the copy.
+            IdentifierNameSyntax identifier when ConditionalReceiverValue.Is(identifier) => CppLocation.Storage,
             IdentifierNameSyntax identifier => ClassifySymbol(model.GetSymbol(identifier) ?? model.GetDeclaredSymbol<ISymbol>(identifier)),
             MemberAccessExpressionSyntax access => ClassifyMemberAccess(access, model),
             ElementAccessExpressionSyntax element => ClassifyElementAccess(element, model),

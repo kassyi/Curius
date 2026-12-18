@@ -204,7 +204,7 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
         }
 
         StructOrdering.RegisterUsedStructIfApplicable(local.Type, ref context);
-        SharedMemoryStorageType.Append(ref context, local.Type);
+        context.Emitter.Dialect.AppendType(ref context, local.Type);
         context.Emitter.Writer.Append(' ');
         CppNameResolver.AppendDeclaredName(declaration, identifier, ref context);
         context.Emitter.Writer.AppendLine(";");

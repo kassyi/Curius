@@ -237,6 +237,15 @@ internal static class UsingTranspiler
             return false;
         }
 
+        // [WHY] The Dispose of each recorded struct is written, and a using in it records the next one
+        if (ConstructionLimit.IsReached(named, context.Emitter.DisposedStructs,
+                isInStruct: context.Emitter.CurrentStructType is not null))
+        {
+            context.Reporter.Fail(CuriusDiagnostics.GenericInstantiationDoesNotTerminate, node,
+                (context.Emitter.CurrentStructType ?? named).OriginalDefinition, named.OriginalDefinition);
+            return false;
+        }
+
         StructOrdering.RegisterUsedStructIfApplicable(named, ref context);
         var isRecorded = context.Emitter.DisposedStructs
             .AsStackEnumerable()

@@ -147,6 +147,13 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchCastWrittenByCalleeKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // C#: the in parameter is a copy of i, 5, which the callee does not change: 1 + 5 * 10 + 9
+    internal static readonly DifferentialCase s_castToUnalignedReceiver = Create(
+        nameof(K.CastToUnalignedReceiverKernel),
+        values: [(5, 60), (0, 10)],
+        launch: static (b, s) => K.LaunchCastToUnalignedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     // C#: the in parameter is a copy of n, 5, which the callee does not change: 5 * 10 + 9
     internal static readonly DifferentialCase s_convertedWrittenByCallee = Create(
         nameof(K.ConvertedWrittenByCalleeKernel),
@@ -161,7 +168,6 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchPackedPropertyKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
-    // C#: next(5) = 6, then i++ gives 5
     internal static readonly DifferentialCase s_delegateInParameter = Create(
         nameof(K.DelegateWithInParameterKernel),
         values: [(5, 6576), (2, 3243)],
@@ -180,6 +186,7 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchDelegateWithRefReadonlyParameterKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // C#: next(5) = 6, then i++ gives 5
     internal static readonly DifferentialCase s_delegateArgument = Create(
         nameof(K.DelegateArgumentKernel),
         values: [(5, 65), (0, 10)],
@@ -296,6 +303,10 @@ public class SequencedArgumentDifferentialTests
     [SkippableFact]
     public void Call_SameTypeCastPassedByInAndWrittenByTheCallee_PassesACopy() =>
         DifferentialRunner.Run(s_castWrittenByCallee);
+
+    [SkippableFact]
+    public void Call_SameTypeCastPassedByInToAnUnalignedReceiver_PassesACopy() =>
+        DifferentialRunner.Run(s_castToUnalignedReceiver);
 
     [SkippableFact]
     public void Call_ConvertedVariablePassedByInAndWrittenByTheCallee_PassesACopy() =>

@@ -269,6 +269,16 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
         return (int)value * 10 + (int)variable;
     }
 
+    // The receiver lies at an unaligned offset, so the call is made on a copy after its arguments
+    [GpuKernel]
+    public static void CastToUnalignedReceiverKernel(int[] o, int x)
+    {
+        int i = x;
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = 1;
+        o[0] = packed.Inner.AddAfterAssign((int)i, ref i);
+    }
+
     // A nint converted to long is a value as well; both are one type in C++
     [GpuKernel]
     public static void ConvertedWrittenByCalleeKernel(int[] o, int x)
@@ -397,6 +407,27 @@ public struct SequencedArgumentPacked
     public byte Head;
 
     public int Property { get; set; }
+}
+
+// At an odd offset of SequencedArgumentUnaligned
+public partial struct SequencedArgumentInner
+{
+    public int Y;
+
+    [GpuDeviceFunction]
+    public int AddAfterAssign(in int value, ref int variable)
+    {
+        variable = 9;
+        Y += value * 10 + variable;
+        return Y;
+    }
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct SequencedArgumentUnaligned
+{
+    public byte Head;
+    public SequencedArgumentInner Inner;
 }
 
 public struct SequencedArgumentCreated

@@ -5,13 +5,35 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// declarations, assignments, calls and returns, propagates to each local the storages it may point into until nothing
 /// changes, and returns the uses that let a storage outlive its scope.
 /// </summary>
+/// <remarks>
+/// A lambda or local function converted to a delegate refers to the C++ variables that it captures by reference
+/// (<see cref="Storage.IsCaptured"/>), so a delegate stored where it outlives such a variable is a use as well. The
+/// findings of captured variables go to <see cref="Semantics.LambdaCaptureEscapes"/>, which decides whether the capture
+/// can be by value; <see cref="StackArrayEscapeRule"/> reports the stack arrays only.
+/// </remarks>
 internal sealed class StackArrayEscapeAnalysis
 {
-    private readonly SemanticModel _model;
+    // One analysis for each body of a compilation: the CURI0091 rule and the capture analysis of CURI0127 read the same
+    // one
+    private static readonly ConditionalWeakTable<
+        Compilation, ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>> s_analyses = new();
 
-    // The storages that a local or a value parameter may point into
+    private readonly SemanticModel _model;
+    private SyntaxNode? _root;
+
+    // The storages that a local or a value parameter may point into, and those that a closure returned by a local
+    // function refers to (the key is the local function)
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _held = new(SymbolEqualityComparer.Default);
+
+    // The storages that each ref local initialized with a ref expression points into (StorageGatherer)
+    private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _places = new(SymbolEqualityComparer.Default);
     private readonly StorageGatherer _gatherer;
+
+    // The functions that capture each local or parameter, and the locals whose reference or address is taken: a
+    // delegate kept in one of them is not known to stay where it is
+    private readonly Dictionary<ISymbol, ImmutableArray<SyntaxNode>.Builder> _capturedBy =
+        new(SymbolEqualityComparer.Default);
+    private readonly HashSet<ISymbol> _referenceTaken = new(SymbolEqualityComparer.Default);
     private readonly ImmutableArray<VariableDeclaratorSyntax>.Builder _declarations = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>();
     private readonly ImmutableArray<AssignmentExpressionSyntax>.Builder _assignments = ImmutableArray.CreateBuilder<AssignmentExpressionSyntax>();
     private readonly ImmutableArray<ArgumentListSyntax>.Builder _callsWithReferences = ImmutableArray.CreateBuilder<ArgumentListSyntax>();
@@ -21,11 +43,37 @@ internal sealed class StackArrayEscapeAnalysis
     public StackArrayEscapeAnalysis(SemanticModel model)
     {
         _model = model;
-        _gatherer = new StorageGatherer(model, _held);
+        _gatherer = new StorageGatherer(model, _held, _places);
     }
 
-    public ImmutableArray<Finding> Run(SyntaxNode body)
+    /// <summary>What each lambda or local function of the analyzed body captures.</summary>
+    public StorageGatherer Gatherer => _gatherer;
+
+    /// <summary>The uses that let a storage outlive its scope, found by <see cref="Analyze"/>.</summary>
+    public ImmutableArray<Finding> Findings { get; private set; }
+
+    /// <summary>
+    /// The analysis of <paramref name="body"/>, run once for the compilation. <see cref="Findings"/> can be read from
+    /// any thread; the <see cref="Gatherer"/> keeps a cache that is not safe to share, so one caller (the capture plan
+    /// of the body, <see cref="Semantics.LambdaCaptureEscapes"/>) reads it.
+    /// </summary>
+    public static StackArrayEscapeAnalysis Analyze(SyntaxNode body, Compilation compilation)
     {
+        var analyses = s_analyses.GetValue(
+            compilation, static _ => new ConcurrentDictionary<SyntaxNode, StackArrayEscapeAnalysis>());
+        return analyses.GetOrAdd(
+            body,
+            root =>
+            {
+                var analysis = new StackArrayEscapeAnalysis(compilation.GetCachedSemanticModel(root.SyntaxTree));
+                analysis.Findings = analysis.Run(root);
+                return analysis;
+            });
+    }
+
+    private ImmutableArray<Finding> Run(SyntaxNode body)
+    {
+        _root = body;
         Collect(body);
         Propagate();
 
@@ -42,9 +90,22 @@ internal sealed class StackArrayEscapeAnalysis
 
         foreach (var value in _returns)
         {
-            if (StorageGatherer.TryFirst(_gatherer.StorageOf(value), out var storage))
+            var storages = _gatherer.StorageOf(value);
+            foreach (var stackArray in storages)
             {
-                findings.Add(new Finding(value, storage.Name, StackArrayEscapeRule.Returned));
+                if (!stackArray.IsCaptured && (!stackArray.ViaClosure || ReturnLeavesStackArray(value, stackArray)))
+                {
+                    findings.Add(new Finding(value, stackArray.Name, StackArrayEscapeRule.Returned));
+                    break;
+                }
+            }
+
+            foreach (var captured in storages)
+            {
+                if (captured.IsCaptured && ReturnLeavesVariable(value, captured))
+                {
+                    findings.Add(new Finding(value, captured.Name, StackArrayEscapeRule.Returned, captured));
+                }
             }
         }
 
@@ -61,6 +122,7 @@ internal sealed class StackArrayEscapeAnalysis
 
         foreach (var node in body.DescendantNodes())
         {
+            RegisterCaptureAndReferences(node);
             switch (node)
             {
                 case VariableDeclaratorSyntax { Initializer: not null } declarator:
@@ -91,6 +153,44 @@ internal sealed class StackArrayEscapeAnalysis
         }
     }
 
+    // The functions that capture a variable, and the variables whose reference or address is taken
+    private void RegisterCaptureAndReferences(SyntaxNode node)
+    {
+        switch (node)
+        {
+            case AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax:
+                foreach (var (symbol, _) in _gatherer.CapturesOf(node))
+                {
+                    if (!_capturedBy.TryGetValue(symbol, out var functions))
+                    {
+                        functions = ImmutableArray.CreateBuilder<SyntaxNode>();
+                        _capturedBy.Add(symbol, functions);
+                    }
+
+                    functions.Add(node);
+                }
+
+                break;
+            case ArgumentSyntax { RefKindKeyword.RawKind: not 0 } argument:
+                AddReferenceTaken(argument.Expression);
+                break;
+            case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } addressOf:
+                AddReferenceTaken(addressOf.Operand);
+                break;
+            case RefExpressionSyntax refExpression:
+                AddReferenceTaken(refExpression.Expression);
+                break;
+        }
+    }
+
+    private void AddReferenceTaken(ExpressionSyntax expression)
+    {
+        if (RootLocal(expression) is { } variable)
+        {
+            _referenceTaken.Add(variable);
+        }
+    }
+
     // Spreads the storages through the locals until no local gets a new one
     private void Propagate()
     {
@@ -104,6 +204,7 @@ internal sealed class StackArrayEscapeAnalysis
                     declarator.Initializer is { } initializer)
                 {
                     changed |= AddHeld(local, _gatherer.StorageOf(initializer.Value));
+                    changed |= AddPlaces(local, initializer.Value);
                 }
             }
 
@@ -132,9 +233,14 @@ internal sealed class StackArrayEscapeAnalysis
                 {
                     if (callee.FindParameter(arguments, i) is { RefKind: RefKind.None } parameter)
                     {
-                        changed |= AddHeld(parameter, _gatherer.StorageOf(arguments[i].Expression));
+                        changed |= AddHeld(parameter, _gatherer.StorageOf(arguments[i].Expression), argumentOf: callee);
                     }
                 }
+            }
+
+            foreach (var value in _returns)
+            {
+                changed |= AddReturned(value);
             }
 
             foreach (var arguments in _callsWithReferences)
@@ -142,7 +248,9 @@ internal sealed class StackArrayEscapeAnalysis
                 var passed = StoragesOfArguments(arguments, except: null);
                 foreach (var argument in arguments.Arguments)
                 {
-                    if (IsWritableReference(argument) && RootLocal(argument.Expression) is { } local)
+                    // A variable of another type (the int of an out argument) cannot hold what the callee stores
+                    if (IsWritableReference(argument) && _gatherer.IsCarrier(_gatherer.TypeOf(argument.Expression)) &&
+                        RootLocal(argument.Expression) is { } local)
                     {
                         changed |= AddHeld(local, passed);
                     }
@@ -152,8 +260,58 @@ internal sealed class StackArrayEscapeAnalysis
         while (changed);
     }
 
-    // Adds the storages that local does not hold yet; returns whether a storage was added
-    private bool AddHeld(ISymbol local, ImmutableArray<Storage> storages)
+    // Records where a ref local points, once per local, so that a use does not walk the initializers behind it again
+    private bool AddPlaces(ILocalSymbol local, ExpressionSyntax initializer)
+    {
+        if (initializer is not RefExpressionSyntax target)
+        {
+            return false;
+        }
+
+        // A local without storages is recorded too: it stands for a variable of its own
+        if (!_places.TryGetValue(local, out var places))
+        {
+            places = ImmutableArray.CreateBuilder<Storage>();
+            _places.Add(local, places);
+        }
+
+        var storages = ImmutableArray.CreateBuilder<Storage>();
+        _gatherer.Gather(target.Expression, storages, Carry.Location);
+        return AddMissing(local, places, storages.ToImmutable(), argumentOf: null);
+    }
+
+    // Gives the local function around a returned value the closures' storages that its caller gets with the value. One
+    // that lives inside the local function ends there and is reported at that return, and so is a stack array that is
+    // returned by its name. What its own value parameters brought is left out: they hold the arguments of every call, and
+    // a call adds its own arguments (StorageGatherer.AddArguments)
+    private bool AddReturned(ExpressionSyntax value)
+    {
+        if (FunctionAround(value) is not LocalFunctionStatementSyntax function ||
+            _model.GetDeclaredSymbol(function) is not { } symbol)
+        {
+            return false;
+        }
+
+        var returned = ImmutableArray.CreateBuilder<Storage>();
+        _gatherer.StorageOf(value)
+            .AsStackEnumerable()
+            .Where((Function: function, Symbol: symbol), static (s, f) =>
+                (s.IsCaptured || s.ViaClosure) && !f.Function.Span.Contains(s.Scope.Span) &&
+                !SymbolEqualityComparer.Default.Equals(s.ArgumentOf, f.Symbol))
+            .AddTo(returned);
+        return AddHeld(symbol, returned.ToImmutable());
+    }
+
+    // The innermost lambda or local function around a node
+    private static SyntaxNode? FunctionAround(SyntaxNode node) =>
+        node.Ancestors()
+            .AsStackEnumerable()
+            .FirstOrDefault(static a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax);
+
+    // Adds the storages that local does not hold yet; returns whether a storage was added. The storages of an argument
+    // are marked with the function that receives it (argumentOf). A variable outside that function loses the mark: a
+    // later call can return what an earlier call stored there
+    private bool AddHeld(ISymbol local, ImmutableArray<Storage> storages, ISymbol? argumentOf = null)
     {
         if (storages.Length == 0)
         {
@@ -166,12 +324,24 @@ internal sealed class StackArrayEscapeAnalysis
             _held.Add(local, held);
         }
 
+        return AddMissing(local, held, storages, argumentOf);
+    }
+
+    private static bool AddMissing(
+        ISymbol local,
+        ImmutableArray<Storage>.Builder held,
+        ImmutableArray<Storage> storages,
+        ISymbol? argumentOf)
+    {
         var added = false;
-        foreach (var storage in storages)
+        foreach (var source in storages)
         {
+            var origin = argumentOf ?? source.ArgumentOf;
+            var storage = source with { ArgumentOf = IsDeclaredIn(local, origin) ? origin : null };
             if (!held
                     .AsStackEnumerable()
-                    .Any(storage.Scope, static (h, scope) => h.Scope == scope))
+                    .Any(storage, static (h, s) => IsSameStorage(h, s) &&
+                                                   SymbolEqualityComparer.Default.Equals(h.ArgumentOf, s.ArgumentOf)))
             {
                 held.Add(storage);
                 added = true;
@@ -181,10 +351,35 @@ internal sealed class StackArrayEscapeAnalysis
         return added;
     }
 
+    private static bool IsSameStorage(Storage x, Storage y) => x.IsCaptured
+        ? y.IsCaptured && x.Function == y.Function && x.ViaLocalFunction == y.ViaLocalFunction &&
+          SymbolEqualityComparer.Default.Equals(x.Variable, y.Variable)
+        : !y.IsCaptured && x.Scope == y.Scope;
+
+    // Whether function, or a function nested in it, declares symbol
+    private static bool IsDeclaredIn(ISymbol symbol, ISymbol? function)
+    {
+        if (function == null)
+        {
+            return false;
+        }
+
+        for (var container = symbol.ContainingSymbol; container != null; container = container.ContainingSymbol)
+        {
+            if (SymbolEqualityComparer.Default.Equals(container, function))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void CheckAssignment(AssignmentExpressionSyntax assignment, ImmutableArray<Finding>.Builder findings)
     {
         foreach (var (target, value) in AssignmentPairs.Pairs(assignment))
         {
+            AddCapturedFindings(assignment, _gatherer.StorageOf(value), target, findings);
             if (LocalOf(AssignmentPairs.Unwrap(target)) is { } targetLocal && IsStackArrayLocal(targetLocal))
             {
                 findings.Add(new Finding(assignment, targetLocal.Name, StackArrayEscapeRule.Reassigned));
@@ -218,9 +413,14 @@ internal sealed class StackArrayEscapeAnalysis
                 continue;
             }
 
-            if (_gatherer.IsCarrier(_gatherer.TypeOf(argument.Expression)) &&
-                TryFindOutlived(StoragesOfArguments(arguments, except: argument),
-                    CppScopes.TargetScope(argument.Expression, _model, _gatherer), out var storage))
+            if (!_gatherer.IsCarrier(_gatherer.TypeOf(argument.Expression)))
+            {
+                continue;
+            }
+
+            var passed = StoragesOfArguments(arguments, except: argument);
+            AddCapturedFindings(argument, passed, argument.Expression, findings);
+            if (TryFindOutlived(passed, CppScopes.TargetScope(argument.Expression, _model, _gatherer), out var storage))
             {
                 findings.Add(new Finding(argument, storage.Name, StackArrayEscapeRule.PassedWithLongerLivedReference));
             }
@@ -247,7 +447,8 @@ internal sealed class StackArrayEscapeAnalysis
     {
         foreach (var candidate in storages)
         {
-            if (targetScope == null || CppScopes.IsProperAncestor(targetScope, candidate.Scope))
+            if (!candidate.IsCaptured &&
+                (targetScope == null || CppScopes.IsProperAncestor(targetScope, candidate.Scope)))
             {
                 storage = candidate;
                 return true;
@@ -256,6 +457,89 @@ internal sealed class StackArrayEscapeAnalysis
 
         storage = default;
         return false;
+    }
+
+    // The captured variables of storages that a write to target keeps beyond their scope. The delegate that is written
+    // to a local declared inside the scope of the variable stays there, unless something else may read the local after
+    // that scope: another function captures it, or its reference is taken (the C++ variable is not known to stay where
+    // it is)
+    private void AddCapturedFindings(
+        SyntaxNode node, ImmutableArray<Storage> storages, SyntaxNode target, ImmutableArray<Finding>.Builder findings)
+    {
+        var holder = RootLocal(target);
+        SyntaxNode? targetScope = null;
+        var scopeKnown = false;
+        foreach (var storage in storages)
+        {
+            if (!storage.IsCaptured)
+            {
+                continue;
+            }
+
+            if (!scopeKnown)
+            {
+                targetScope = CppScopes.TargetScope(target, _model, _gatherer);
+                scopeKnown = true;
+            }
+
+            // A variable that lives as long as the member is outlived by nothing but a value that leaves the member,
+            // which the returns judge: a holder that something else may read stays inside the member as well
+            var holderStays = targetScope != null && (storage.Scope == _root || HolderStays(holder, storage));
+
+            if (targetScope == null || !holderStays || CppScopes.IsProperAncestor(targetScope, storage.Scope))
+            {
+                findings.Add(new Finding(node, storage.Name, StackArrayEscapeRule.AssignedToOuterVariable, storage,
+                    holder));
+            }
+        }
+    }
+
+    // Whether the local that keeps a delegate stays where the analysis sees it: no function other than the delegate
+    // itself (or one nested in it) captures it, and its reference is not taken
+    private bool HolderStays(ISymbol? holder, Storage storage)
+    {
+        if (holder == null || _referenceTaken.Contains(holder))
+        {
+            return false;
+        }
+
+        if (!_capturedBy.TryGetValue(holder, out var capturers))
+        {
+            return true;
+        }
+
+        foreach (var capturer in capturers)
+        {
+            if (capturer != storage.Function &&
+                (storage.Function == null || !CppScopes.IsProperAncestor(storage.Function, capturer)))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // Whether a value returned from the function around it hands out the captured variable of storage: a variable of
+    // the method itself, or one the returning lambda or local function declares. A variable declared outside a
+    // returning lambda is handed on through the call of that lambda, which is a value like any other
+    private bool ReturnLeavesVariable(ExpressionSyntax value, Storage storage)
+    {
+        var function = FunctionAround(value);
+        return function == null ||
+               (storage.Variable is { DeclaringSyntaxReferences.Length: > 0 } variable &&
+                variable.DeclaringSyntaxReferences[0].SyntaxTree == function.SyntaxTree &&
+                function.Span.Contains(variable.DeclaringSyntaxReferences[0].Span));
+    }
+
+    // Whether a value returned from the function around it hands out the stack array of storage that a closure
+    // captured: an array declared outside the returning lambda or local function is handed on to its caller, which uses
+    // it while it lives
+    private static bool ReturnLeavesStackArray(ExpressionSyntax value, Storage storage)
+    {
+        var function = FunctionAround(value);
+        return function == null ||
+               (function.SyntaxTree == storage.Scope.SyntaxTree && function.Span.Contains(storage.Scope.Span));
     }
 
     // The variable that a write to target changes: the local or value parameter itself, or the struct local whose field

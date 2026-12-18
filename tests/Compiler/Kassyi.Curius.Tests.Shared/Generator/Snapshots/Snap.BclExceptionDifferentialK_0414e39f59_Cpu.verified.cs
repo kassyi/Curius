@@ -5967,7 +5967,7 @@ __curius_state = -1;return;
 int __curius_id_5_sliceOffset = __curius_mul_i32(__curius_id_4_t,4);
 CuriusArray<int> __curius_id_6_keys = __curius_id_0_keysBacking.AsSpan().Slice(__curius_id_5_sliceOffset,4, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(448,26)"");
 int __curius_id_7_trigger = __curius_array_at(__curius_id_1_trapTriggers, __curius_id_4_t, 1039924050u);
-__curius_sort(__curius_id_6_keys,[&](auto __curius_id_8_a, auto __curius_id_9_b) {
+__curius_sort(__curius_id_6_keys,[&](int __curius_id_8_a, int __curius_id_9_b) {
 if(__curius_id_7_trigger!=0)
 {
 CuriusArray<int> __curius_id_10_empty = {};

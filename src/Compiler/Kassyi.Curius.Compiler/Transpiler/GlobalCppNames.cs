@@ -49,6 +49,42 @@ internal static class GlobalCppNames
             Shorten(CuriusNameEncoding.TypePrefix, CuriusNameEncoding.Encode(GetTypePath((INamedTypeSymbol)symbol))));
 
     /// <summary>
+    /// Whether <see cref="GetTypeName"/> has a name for <paramref name="type"/>: the name grammar has no form for the
+    /// signature of a function pointer, which a type argument can hold (<c>Tag&lt;delegate*&lt;int, int&gt;[]&gt;</c>).
+    /// </summary>
+    public static bool HasTypeName(INamedTypeSymbol type)
+    {
+        for (var current = type; current is not null; current = current.ContainingType)
+        {
+            foreach (var argument in current.TypeArguments)
+            {
+                if (HoldsFunctionPointer(argument))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private static bool HoldsFunctionPointer(ITypeSymbol type) => type switch
+    {
+        IFunctionPointerTypeSymbol => true,
+        IPointerTypeSymbol pointer => HoldsFunctionPointer(pointer.PointedAtType),
+        IArrayTypeSymbol array => HoldsFunctionPointer(array.ElementType),
+        INamedTypeSymbol named => !HasTypeName(named),
+        _ => false
+    };
+
+    /// <summary>
+    /// Returns <paramref name="prefix"/> followed by the encoded path of <paramref name="type"/>, for a C++ name that
+    /// Curius makes up for one type.
+    /// </summary>
+    public static string GetTypeDerivedName(string prefix, INamedTypeSymbol type) =>
+        Shorten(prefix, CuriusNameEncoding.Encode(GetTypePath(type)));
+
+    /// <summary>
     /// Returns <c>__curius_ctor_{type path}</c> for a user-defined struct constructor, with <c>_o{n}</c> when the
     /// struct declares more than one constructor.
     /// </summary>

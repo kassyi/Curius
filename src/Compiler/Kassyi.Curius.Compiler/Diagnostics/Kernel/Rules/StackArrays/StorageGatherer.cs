@@ -9,15 +9,26 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// </summary>
 /// <remarks>
 /// A source is a stack array local (its own storage), a local or value parameter that holds storages, a
-/// <c>stackalloc</c>, or a collection expression converted to a span. Any other expression passes the references of the
-/// children that <see cref="AddChildren"/> names, one row per syntax kind; a kind without a row carries none. A child read
-/// as a value is followed only when its type can hold a reference (<see cref="IsCarrier"/>), so an index, a length or an
-/// argument of another type carries none.
+/// <c>stackalloc</c>, a collection expression converted to a span, or a lambda or local function converted to a
+/// delegate (it refers to the C++ variables that it captures by reference, and to what they hold). Any other expression
+/// passes the references of the children that <see cref="AddChildren"/> names, one row per syntax kind; a kind without
+/// a row carries none. A child read as a value is followed only when its type can hold a reference
+/// (<see cref="IsCarrier"/>), so an index, a length or an argument of another type carries none.
 /// </remarks>
-internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, ImmutableArray<Storage>.Builder> held)
+/// <param name="model">The semantic model of the analyzed body.</param>
+/// <param name="held">What each local, value parameter and local function holds.</param>
+/// <param name="places">
+/// Where each ref local that is initialized with a <c>ref</c> expression points: the storages that the variable it stands
+/// for lives in, without what that variable holds.
+/// </param>
+internal sealed class StorageGatherer(
+    SemanticModel model,
+    Dictionary<ISymbol, ImmutableArray<Storage>.Builder> held,
+    Dictionary<ISymbol, ImmutableArray<Storage>.Builder> places)
 {
-    private readonly Dictionary<ITypeSymbol, bool> _carriers = new(SymbolEqualityComparer.Default);
+    private readonly CarrierTypes _carriers = new();
     private readonly Stack<ChildList> _childLists = new();
+    private readonly Dictionary<SyntaxNode, ImmutableArray<CapturedSymbol>> _captures = new();
 
     public ImmutableArray<Storage> StorageOf(ExpressionSyntax value)
     {
@@ -28,21 +39,32 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
 
     /// <summary>
     /// Adds the storages that <paramref name="value"/> refers to; with <see cref="Carry.Address"/>, value is a variable
-    /// whose address is taken, which refers to where the variable or element lives.
+    /// whose address is taken, which refers to where the variable or element lives and gives access to what it holds.
     /// </summary>
     public void Gather(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages, Carry carry)
     {
-        var address = carry == Carry.Address;
+        var isCarrier = IsCarrier(TypeOf(value));
 
         // A ref expression has the type of the variable, which is often not a carrier (return ref a[0])
-        if (!address && value is not RefExpressionSyntax && !IsCarrier(TypeOf(value)))
+        if (carry == Carry.Value && value is not RefExpressionSyntax && !isCarrier)
         {
             return;
         }
 
-        if (TryAddSource(value, storages, address))
+        // The address of an int gives access to nothing but the int, also when it is a field beside a pointer
+        if (carry == Carry.Address && !isCarrier && value is not RefExpressionSyntax)
+        {
+            carry = Carry.Location;
+        }
+
+        if (TryAddSource(value, storages, carry))
         {
             return;
+        }
+
+        if (value is InvocationExpressionSyntax invocation)
+        {
+            AddReturnedByLocalFunction(invocation, storages);
         }
 
         var children = _childLists.Count > 0
@@ -53,7 +75,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
             AddChildren(value, children);
             foreach (var (child, childCarry) in children)
             {
-                Gather(child, storages, childCarry == Carry.Through ? carry : childCarry);
+                Gather(child, storages, ChildCarry(value, carry, childCarry));
             }
         }
         finally
@@ -63,16 +85,37 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         }
     }
 
+    // How a child of value is read when value is read as carry
+    private Carry ChildCarry(ExpressionSyntax value, Carry carry, Carry childCarry) => childCarry switch
+    {
+        Carry.Through => ThroughCarry(value, carry),
+        // A branch of a conditional ref whose place alone counts (ref (c ? ref x : ref y).Count)
+        Carry.Address when carry == Carry.Location && value is RefExpressionSyntax => Carry.Location,
+        _ => childCarry
+    };
+
+    // How a child that passes its reference through is read. A field lives where its struct does; any other member (a
+    // field behind a pointer, a property, a ref field) may live where the child points, so what the child holds counts
+    private Carry ThroughCarry(ExpressionSyntax value, Carry carry) =>
+        carry == Carry.Location && value is MemberAccessExpressionSyntax member &&
+        !(member.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
+          model.GetSymbol(member) is IFieldSymbol { RefKind: RefKind.None })
+            ? Carry.Address
+            : carry;
+
     // The sources: a node that is or holds a storage itself
-    private bool TryAddSource(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages, bool address)
+    private bool TryAddSource(ExpressionSyntax value, ImmutableArray<Storage>.Builder storages, Carry carry)
     {
         switch (value)
         {
             case IdentifierNameSyntax identifier:
-                GatherLocal(identifier, storages, address);
+                GatherLocal(identifier, storages, carry);
                 return true;
             case StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax:
                 storages.Add(new Storage(CppScopes.GetScope(value), StackArrayEscapeRule.StackAllocName));
+                return true;
+            case AnonymousFunctionExpressionSyntax lambda:
+                AddCaptureStorages(lambda, storages);
                 return true;
             // A collection expression to a span, or to an array outside a declaration, is a stack array as well
             case CollectionExpressionSyntax when model.GetTypeInfo(value).ConvertedType.IsArrayLikeType():
@@ -84,7 +127,7 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
     }
 
     // One row per syntax kind: the children that may carry the reference of the node's value, and how
-    private static void AddChildren(ExpressionSyntax node, ChildList children)
+    private void AddChildren(ExpressionSyntax node, ChildList children)
     {
         switch (node)
         {
@@ -136,14 +179,34 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         children.Add((prefix.Operand, prefix.IsKind(SyntaxKind.AddressOfExpression) ? Carry.Address : Carry.Value));
     }
 
-    private static void AddCallChildren(InvocationExpressionSyntax invocation, ChildList children)
+    private void AddCallChildren(InvocationExpressionSyntax invocation, ChildList children)
     {
         if (invocation.Expression is MemberAccessExpressionSyntax method)
         {
             children.Add((method.Expression, Carry.Value));
         }
 
+        // A delegate that returns a delegate returns what its lambda returned, which may capture what the lambda
+        // captures
+        if (model.GetSymbol(invocation) is IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } &&
+            invocation.Expression is not MemberAccessExpressionSyntax)
+        {
+            children.Add((invocation.Expression, Carry.Value));
+        }
+
         AddArguments(invocation.ArgumentList, children);
+    }
+
+    // What the local function that an invocation calls returns: a delegate that it makes refers to the variables around
+    // the local function, which its caller can hand on (StackArrayEscapeAnalysis adds them to the symbol)
+    private void AddReturnedByLocalFunction(
+        InvocationExpressionSyntax invocation, ImmutableArray<Storage>.Builder storages)
+    {
+        if (model.GetSymbol(invocation) is IMethodSymbol { MethodKind: MethodKind.LocalFunction } callee &&
+            held.TryGetValue(callee.OriginalDefinition, out var returned))
+        {
+            storages.AddRange(returned);
+        }
     }
 
     private static void AddCreationChildren(BaseObjectCreationExpressionSyntax creation, ChildList children)
@@ -203,16 +266,42 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         }
     }
 
-    private void GatherLocal(IdentifierNameSyntax identifier, ImmutableArray<Storage>.Builder storages, bool address)
+    private void GatherLocal(
+        IdentifierNameSyntax identifier, ImmutableArray<Storage>.Builder storages, Carry carry)
     {
         var symbol = model.GetSymbol(identifier);
+        // A local function that is converted to a delegate refers to what it captures
+        if (symbol is IMethodSymbol { MethodKind: MethodKind.LocalFunction } function &&
+            TypeOf(identifier) is { TypeKind: TypeKind.Delegate } &&
+            function.TryGetDeclaringSyntax<LocalFunctionStatementSyntax>(out var functionDeclaration))
+        {
+            AddCaptureStorages(functionDeclaration, storages);
+            return;
+        }
+
         if (symbol is ILocalSymbol local && StackArrayLocals.IsStackArray(local, out var declarator))
         {
             storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name));
         }
 
-        // The address of a local that only holds a reference points at the local, not into a storage
-        if (!address && symbol is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None } &&
+        if (carry == Carry.Location)
+        {
+            // A variable of its own lives in its scope, whatever it holds
+            if (symbol is ILocalSymbol { IsRef: false } or IParameterSymbol { RefKind: RefKind.None })
+            {
+                return;
+            }
+
+            // A ref local lives where the variable that it stands for does
+            if (symbol is ILocalSymbol && places.TryGetValue(symbol, out var placesOfSymbol))
+            {
+                storages.AddRange(placesOfSymbol);
+                return;
+            }
+        }
+
+        // A variable that is used by reference (in x, ref x, &x) gives access to what it holds, like its value does
+        if (symbol is ILocalSymbol or IParameterSymbol { RefKind: RefKind.None } &&
             held.TryGetValue(symbol, out var storagesOfSymbol))
         {
             storages.AddRange(storagesOfSymbol);
@@ -245,50 +334,136 @@ internal sealed class StorageGatherer(SemanticModel model, Dictionary<ISymbol, I
         return info.ConvertedType ?? info.Type;
     }
 
-    /// <summary>An array, a span, a pointer, or a struct with a field of such a type (tuples included) can refer to a storage.</summary>
-    public bool IsCarrier(ITypeSymbol? type, int depth = 0)
+    /// <inheritdoc cref="CarrierTypes.IsCarrier"/>
+    public bool IsCarrier(ITypeSymbol? type) => _carriers.IsCarrier(type);
+
+    /// <summary>A variable or local function that a lambda or local function captures, and how.</summary>
+    /// <param name="Symbol">The captured local, parameter or local function.</param>
+    /// <param name="ViaLocalFunction">
+    /// Whether the capture is the one of a local function that the function calls, not of the function itself.
+    /// </param>
+    internal readonly record struct CapturedSymbol(ISymbol Symbol, bool ViaLocalFunction);
+
+    /// <summary>
+    /// What <paramref name="function"/> (a lambda, an anonymous method or a local function) captures from the scopes
+    /// around it: the locals and value parameters that it or a nested function names and does not declare, the local
+    /// functions that it names (their C++ objects are locals of the scope that declares them), and the locals that
+    /// those local functions capture in turn.
+    /// </summary>
+    public ImmutableArray<CapturedSymbol> CapturesOf(SyntaxNode function)
     {
-        switch (type)
-        {
-            case null:
-                return false;
-            case IArrayTypeSymbol or IPointerTypeSymbol:
-                return true;
-        }
-
-        if (type.IsArrayLikeType())
-        {
-            return true;
-        }
-
-        if (type is not INamedTypeSymbol { TypeKind: TypeKind.Struct } || depth > 3)
-        {
-            return false;
-        }
-
-        if (_carriers.TryGetValue(type, out var known))
+        if (_captures.TryGetValue(function, out var known))
         {
             return known;
         }
 
-        _carriers[type] = false;
-        var carries = false;
-        foreach (var member in type.GetMembers())
+        var captured = ImmutableArray.CreateBuilder<CapturedSymbol>();
+        var seenFunctions = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        ScanCaptures(function, viaLocalFunction: false, captured, seenFunctions);
+        var result = captured.ToImmutable();
+        _captures[function] = result;
+        return result;
+    }
+
+    private void ScanCaptures(
+        SyntaxNode root,
+        bool viaLocalFunction,
+        ImmutableArray<CapturedSymbol>.Builder captured,
+        HashSet<ISymbol> seenFunctions)
+    {
+        foreach (var node in root.DescendantNodes())
         {
-            if (member is IFieldSymbol { IsStatic: false } field && IsCarrier(field.Type, depth + 1))
+            if (node is not IdentifierNameSyntax identifier)
             {
-                carries = true;
-                break;
+                continue;
+            }
+
+            var symbol = model.GetSymbol(identifier);
+            switch (symbol)
+            {
+                case ILocalSymbol { IsConst: false, IsRef: false } or IParameterSymbol { RefKind: RefKind.None }
+                    when IsDeclaredOutside(symbol, root):
+                    AddCaptured(captured, new CapturedSymbol(symbol, viaLocalFunction));
+                    break;
+                case IMethodSymbol { MethodKind: MethodKind.LocalFunction } called
+                    when IsDeclaredOutside(called, root) &&
+                         called.TryGetDeclaringSyntax<LocalFunctionStatementSyntax>(out var declaration):
+                    // The function is recorded for each way it is reached (a direct call after one through another
+                    // local function as well); its body is scanned once, always as captures of a local function
+                    AddCaptured(captured, new CapturedSymbol(called, viaLocalFunction));
+                    if (seenFunctions.Add(called))
+                    {
+                        ScanCaptures(declaration, viaLocalFunction: true, captured, seenFunctions);
+                    }
+
+                    break;
+            }
+        }
+    }
+
+    private static void AddCaptured(ImmutableArray<CapturedSymbol>.Builder captured, CapturedSymbol entry)
+    {
+        if (!captured
+                .AsStackEnumerable()
+                .Any(entry, static (c, e) => c.ViaLocalFunction == e.ViaLocalFunction &&
+                                             SymbolEqualityComparer.Default.Equals(c.Symbol, e.Symbol)))
+        {
+            captured.Add(entry);
+        }
+    }
+
+    // Whether the declaration of symbol lies outside root
+    private static bool IsDeclaredOutside(ISymbol symbol, SyntaxNode root) =>
+        symbol.DeclaringSyntaxReferences.Length > 0 &&
+        symbol.DeclaringSyntaxReferences[0] is var reference &&
+        (reference.SyntaxTree != root.SyntaxTree || !root.Span.Contains(reference.Span));
+
+    // The storages of a lambda or local function converted to a delegate: each captured variable lives in the scope of
+    // one instance of it, and what that variable holds is held as well; a captured stack array is a stack array storage
+    private void AddCaptureStorages(SyntaxNode function, ImmutableArray<Storage>.Builder storages)
+    {
+        foreach (var (symbol, viaLocalFunction) in CapturesOf(function))
+        {
+            if (symbol is ILocalSymbol local && StackArrayLocals.IsStackArray(local, out var declarator))
+            {
+                storages.Add(new Storage(CppScopes.GetScope(declarator), local.Name, ViaClosure: true));
+            }
+            else if (CppScopes.InstanceScope(symbol) is { } scope)
+            {
+                storages.Add(new Storage(scope, symbol.Name, symbol, function, viaLocalFunction));
+            }
+
+            if (symbol is not IMethodSymbol && held.TryGetValue(symbol, out var heldStorages))
+            {
+                // What the captured variable holds is reached through the closure as well
+                foreach (var heldStorage in heldStorages)
+                {
+                    storages.Add(heldStorage.IsCaptured ? heldStorage : heldStorage with { ViaClosure = true });
+                }
             }
         }
 
-        _carriers[type] = carries;
-        return carries;
+        // The C++ object of a local function that is converted lives in the scope that declares it
+        if (function is LocalFunctionStatementSyntax declaration &&
+            model.GetDeclaredSymbol(declaration) is { } functionSymbol)
+        {
+            storages.Add(new Storage(CppScopes.GetScope(declaration), functionSymbol.Name, functionSymbol, function));
+        }
     }
 
+    /// <summary>The first stack array storage of <paramref name="storages"/>; a captured variable is not one.</summary>
     public static bool TryFirst(ImmutableArray<Storage> storages, out Storage storage)
     {
-        storage = storages.Length > 0 ? storages[0] : default;
-        return storages.Length > 0;
+        foreach (var candidate in storages)
+        {
+            if (!candidate.IsCaptured)
+            {
+                storage = candidate;
+                return true;
+            }
+        }
+
+        storage = default;
+        return false;
     }
 }

@@ -101,6 +101,19 @@ internal enum LauncherLocal
     AliasCopy,
 
     /// <summary>
+    /// The caller's array or view of an argument that the CPU launcher may replace with a copy for the kernel: the
+    /// launch's <c>HostArrayRegions</c> records it for the copy, and a <c>ref</c> / <c>out</c> array gets it,
+    /// <c>__curius_original_{ordinal}</c>.
+    /// </summary>
+    OriginalArray,
+
+    /// <summary>
+    /// The caller's array of a <c>ref</c> / <c>out</c> array argument that may be a field of a struct argument, as it was
+    /// before the launch, <c>__curius_before_{ordinal}</c>.
+    /// </summary>
+    ArgumentBefore,
+
+    /// <summary>
     /// The element index of a member in its group's copy on the CPU, <c>__curius_alias_start_{ordinal}</c>.
     /// </summary>
     AliasStart,
@@ -135,4 +148,10 @@ internal enum LauncherLocal
     /// <c>__curius_assigned_{ordinal}</c>.
     /// </summary>
     ReferenceValue,
+
+    /// <summary>
+    /// The value that an <c>out</c> array parameter had when the launcher was called, which the launcher gives back when
+    /// the kernel failed before it assigned the parameter, <c>__curius_prior_{ordinal}</c>.
+    /// </summary>
+    ReferencePrior,
 }

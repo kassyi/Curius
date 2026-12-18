@@ -21,7 +21,8 @@ internal enum IrSequenceDeclarationForm
 /// </summary>
 /// <param name="Firsts">The number of the first temporary of each sequence, in the order the sequences appear.</param>
 /// <param name="Declarations">Each declared temporary by its number, with how it is declared.</param>
-/// <param name="OtherLambdas">The immediately invoked lambdas that do not begin with a temporary.</param>
+/// <param name="OtherLambdas">The immediately invoked lambdas that do not begin with a temporary, and the calls on an
+/// aligned copy of an unaligned receiver, whose lambda also declares the copy (the IR does not write them).</param>
 /// <remarks>
 /// The operands of a call are written as a braced list (<c>__curius_args{&lt;A&gt;, &lt;B&gt;}.call([&amp;](auto&amp;&amp;
 /// __curius_seq_0, auto&amp;&amp; __curius_seq_1) ...)</c>): each is the declaration of the parameter that receives it,
@@ -93,7 +94,8 @@ internal sealed record IrSequenceTemporaries(
     public static IrSequenceTemporaries Of(string text)
     {
         var firsts = new List<(int At, int Number)>();
-        var others = 0;
+        var others = CountOf(text, CuriusInternalNames.Prelude.UnalignedCopy + "<") +
+                     CountOf(text, CuriusInternalNames.Prelude.UnalignedStoreBack + "<");
         for (var at = text.IndexOf(Lambda, StringComparison.Ordinal); at >= 0;
              at = text.IndexOf(Lambda, at + Lambda.Length, StringComparison.Ordinal))
         {
@@ -142,6 +144,18 @@ internal sealed record IrSequenceTemporaries(
             WrittenOrder = written.Select(static w => w.Declaration.Number).ToImmutableArray(),
             WrittenReads = written.Select(static w => w.Reads).ToImmutableArray()
         };
+    }
+
+    private static int CountOf(string text, string value)
+    {
+        var count = 0;
+        for (var at = text.IndexOf(value, StringComparison.Ordinal); at >= 0;
+             at = text.IndexOf(value, at + value.Length, StringComparison.Ordinal))
+        {
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>The sequences in a printable form.</summary>

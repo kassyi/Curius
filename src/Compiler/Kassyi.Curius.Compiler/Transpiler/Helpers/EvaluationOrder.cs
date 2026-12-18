@@ -1,5 +1,6 @@
 using System.Buffers;
 using Kassyi.Curius.Compiler.Backends.Cpp;
+using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 
@@ -99,17 +100,27 @@ internal static class EvaluationOrder
     /// and written with the type's alignment (CUDA error 716); the struct that holds it is
     /// (<c>auto&amp;&amp; __curius_seq_&lt;n&gt; = &lt;struct&gt;;</c>), and <see cref="AppendLocation"/> selects the field.
     /// C# finds the location once and checks an element or a null before the right side (C# spec §12.21); the fields
-    /// selected afterwards are neither.
+    /// selected afterwards are neither. <paramref name="bindsMemberFunctionSelf"/> binds <c>(*this)</c> for a field of
+    /// <c>this</c> in a member function of a struct (a getter or a setter, which sets no
+    /// <see cref="Emitter.StructSelf"/>) as well.
     /// </summary>
-    public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target)
+    public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target,
+        bool bindsMemberFunctionSelf = false)
     {
         if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect, out var path) ||
-            (path.Base is null && context.Emitter.StructSelf.Type is null))
+            (path.Base is null && context.Emitter.StructSelf.Type is null && !bindsMemberFunctionSelf))
         {
             return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
         }
 
-        context.Emitter.Writer.Append("auto&&");
+        // [WHY] A holder that is a value in C# but a C++ lvalue (an element of an [InlineArray] that a call returns, a
+        // conditional expression) is bound as a copy: a reference would dangle past the declaration, or name a variable
+        // that C# only reads. A ref conditional (f ? ref a : ref b) is a variable in C#, which the location writes
+        context.Emitter.Writer.Append(path.Base is { } valueHolder &&
+                                      RefSyntaxHelper.NeedsTemporaryValueCopy(valueHolder, context.Query.SemanticModel) &&
+                                      !context.Query.SemanticModel.GetSafeOperation(valueHolder).IsVariable()
+            ? "auto"
+            : "auto&&");
         var temp = AppendDeclaredName(ref context);
         if (path.Base is { } holder)
         {
@@ -158,11 +169,12 @@ internal static class EvaluationOrder
 
     /// <summary>
     /// Writes <c>auto __curius_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and <c>;</c>
-    /// (a value that is not the translation of one expression, such as a getter call or an operation on temporaries).
+    /// (a value that is not the translation of one expression, such as a getter call or an operation on temporaries);
+    /// <c>auto&amp;&amp;</c> when <paramref name="reference"/>.
     /// </summary>
-    public static int BeginDeclaration(ref TranspileContext context)
+    public static int BeginDeclaration(ref TranspileContext context, bool reference = false)
     {
-        context.Emitter.Writer.Append("auto");
+        context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
         return AppendDeclaredName(ref context);
     }
 
@@ -176,6 +188,7 @@ internal static class EvaluationOrder
     {
         if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
         {
+            // A SharedMemory<T> temporary is the T* that a local holds, not the CPU wrapper type (#2295)
             context.Emitter.Dialect.AppendType(ref context, type);
         }
         else
@@ -183,6 +196,17 @@ internal static class EvaluationOrder
             context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
         }
 
+        return AppendDeclaredName(ref context);
+    }
+
+    /// <summary>
+    /// Writes <c>&lt;type&gt; __curius_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and
+    /// <c>;</c>. The temporary has <paramref name="type"/> whatever the type of the value, so that C++ converts it as
+    /// C# does (a <c>Nullable&lt;short&gt;</c> to <c>Nullable&lt;int&gt;</c>).
+    /// </summary>
+    public static int BeginTypedDeclaration(ref TranspileContext context, ITypeSymbol type)
+    {
+        context.Emitter.Dialect.AppendType(ref context, type);
         return AppendDeclaredName(ref context);
     }
 
@@ -225,6 +249,35 @@ internal static class EvaluationOrder
     public static CallSequence BeginCall(ref TranspileContext context, SeparatedSyntaxList<ArgumentSyntax> arguments,
         IMethodSymbol? callee, ExpressionSyntax? receiver, bool spillAll, bool isCall = true) =>
         BeginCallCore(ref context, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
+
+    /// <summary>
+    /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
+    /// order C++ picks: two arguments interfere, and an argument, moved into a temporary or not, interferes with the
+    /// receiver, which the call evaluates after the temporaries and nvcc not always before the rest. A call on a copy of
+    /// its receiver has no such limit: the copy is the first temporary (<see cref="BeginReceiverCall"/> with
+    /// <see cref="ReceiverForm.Copy"/>).
+    /// </summary>
+    public static bool LeavesArgumentsUnsequenced(ExpressionSyntax receiver,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, SemanticModel model)
+    {
+        if (arguments.Count < 2)
+        {
+            return false;
+        }
+
+        var effects = ArrayPool<ExpressionEffects>.Shared.Rent(arguments.Count);
+        try
+        {
+            var effectsSpan = effects.AsSpan(0, arguments.Count);
+            CollectCallEffects(default, arguments, callee, model, effectsSpan);
+            var last = LastSpilledOperand(effectsSpan);
+            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, arguments.Count - 1, model);
+        }
+        finally
+        {
+            ArrayPool<ExpressionEffects>.Shared.Return(effects, clearArray: true);
+        }
+    }
 
     /// <summary>
     /// Starts a call in reduced extension form (<c>receiver.M(arguments)</c>) that C++ emits as a static call
@@ -270,6 +323,32 @@ internal static class EvaluationOrder
             ? BeginCallCore(ref context, in receiver, arguments, callee, spillAll: false, isCall: true,
                 instanceReceiver: null)
             : BeginCall(ref context, arguments, callee, receiver: null, spillAll: false);
+
+    /// <summary>
+    /// Evaluates every argument of a call of <paramref name="callee"/> into a temporary, in the written order, inside a
+    /// lambda that the caller has opened (<c>&lt;P&gt; __curius_seq_&lt;n&gt; = &lt;argument&gt;;</c>), for a call that must
+    /// do something between its arguments and the call itself (<see cref="UnalignedReceiverEmitter"/>). The caller writes
+    /// the call with <see cref="CallSequence.AppendArgument"/>; disposing the sequence writes nothing.
+    /// </summary>
+    public static CallSequence DeclareArguments(ref TranspileContext context,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol callee)
+    {
+        // One per argument, then one per parameter that the call may omit (CallSequence.AppendOmittedArgument)
+        var temps = RentTemps(arguments.Count + callee.Parameters.Length);
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            // [WHY] An out discard evaluates nothing; the argument passes the address of its storage
+            // (DiscardOutArgument), which a temporary of the bare _ would not name
+            if (context.Query.SemanticModel.GetSafeOperation(arguments[i].Expression) is IDiscardOperation)
+            {
+                continue;
+            }
+
+            temps[i] = DeclareArgument(ref context, arguments[i], callee.FindParameter(arguments, i));
+        }
+
+        return new CallSequence(arguments, temps);
+    }
 
     private static CallSequence BeginCallCore(
         ref TranspileContext context,
@@ -631,7 +710,7 @@ internal static class EvaluationOrder
     }
 
     // static_cast<<type>>( ... ), or nothing for a type that the operand deduces: a CUDA delegate has no name to cast to,
-    // and a SharedMemory<T> parameter is the pointer to the memory (T*), while its C++ type names the wrapper of a field
+    // and a SharedMemory<T> parameter is the pointer to the memory (T*), whatever the argument spells
     private static SourceWriterInlineScope ConvertedTo(ITypeSymbol? type, ref TranspileContext context)
     {
         if (type is null or IPointerTypeSymbol ||
@@ -679,7 +758,8 @@ internal static class EvaluationOrder
         return current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax;
     }
 
-    // Whether an argument up to last interferes with the receiver, which the lambda would evaluate after it
+    // Whether an argument up to last interferes with the location of the receiver, which the lambda would evaluate
+    // after it
     private static bool InterferesWithReceiver(ExpressionSyntax receiver, ReadOnlySpan<ExpressionEffects> effects, int last,
         SemanticModel model)
     {
@@ -693,6 +773,46 @@ internal static class EvaluationOrder
         }
 
         return false;
+    }
+
+    // <P> __curius_seq_<n> = <argument>; where <P> is the parameter type (a value is converted when it is evaluated, as
+    // in C#), auto for a pointer or a type parameter, auto&& for the location that an argument passed by reference
+    // names. Any other argument passed by reference is a value, which the declaration copies
+    private static int DeclareArgument(ref TranspileContext context, ArgumentSyntax argument, IParameterSymbol? parameter)
+    {
+        var writer = context.Emitter.Writer;
+        var model = context.Query.SemanticModel;
+        // [WHY] A same-type cast (in (int)x) is a value in C#, but MSVC and nvcc on Windows take static_cast<int>(x) as x
+        // itself, which auto&& would bind (RefSyntaxHelper.TranspileAsByRefArgument copies it for the same reason)
+        if (IsPassedAsLocation(argument, parameter, model) && RefSyntaxHelper.NamesLocation(argument.Expression, model))
+        {
+            writer.Append("auto&&");
+        }
+        // A SharedMemory<T> parameter is the pointer to the memory (T*), which auto keeps whatever the argument spells
+        else if (parameter == null || parameter.Type is IPointerTypeSymbol ||
+                 !TypeMapping.HasDirectCppType(parameter.Type) || parameter.Type.IsSharedMemoryType())
+        {
+            writer.Append("auto");
+        }
+        else
+        {
+            context.Emitter.Dialect.AppendType(ref context, parameter.Type);
+        }
+
+        var temp = AppendDeclaredName(ref context);
+        if (IsByReference(argument, parameter))
+        {
+            // A SharedMemory<T> field is the T* itself, the location that the call takes the address of
+            // (RefSyntaxHelper.TranspileAsByRefArgument)
+            context.Visitor.Visit(argument.Expression);
+        }
+        else
+        {
+            context.Visitor.Visit(argument);
+        }
+
+        writer.AppendLine(";");
+        return temp;
     }
 
     // Passed by reference: written with ref / out / in, or to an in / ref readonly parameter, which C# also accepts
@@ -777,6 +897,10 @@ internal static class EvaluationOrder
         // address. False in the default value, which emits the arguments of a call as written.
         private readonly bool _isBraces;
 
+        // The temporaries were declared in a lambda that the caller opened and closes (DeclareArguments): the one of an
+        // argument passed by reference is its location or its value, not its address
+        private readonly bool _isInCallersLambda;
+
         public CallSequence(SequencedOperands operands, SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps,
             int receiverTemp, bool isCall)
         {
@@ -785,6 +909,15 @@ internal static class EvaluationOrder
             _temps = temps;
             _receiverTemp = receiverTemp;
             _isBraces = !isCall;
+        }
+
+        // The arguments of DeclareArguments: temporaries in the caller's lambda
+        internal CallSequence(SeparatedSyntaxList<ArgumentSyntax> arguments, int[] temps)
+        {
+            _arguments = arguments;
+            _temps = temps;
+            _receiverTemp = -1;
+            _isInCallersLambda = true;
         }
 
         /// <summary>Whether the operands are evaluated before the call rather than written in it.</summary>
@@ -805,6 +938,27 @@ internal static class EvaluationOrder
                 ReadOnlyCallee: !byReference,
                 IsExtensionReceiver: true);
             AppendReceiver(in plan, ref context);
+        }
+
+        /// <summary>
+        /// Writes the receiver that was evaluated before the call, whose address the sequence holds, as the object of a
+        /// C++ member call (<c>(*__curius_seq_0).get_Item(...)</c>); <see langword="false"/>, with nothing written, when
+        /// the receiver is evaluated in place.
+        /// </summary>
+        public bool TryAppendReceiverObject(ref TranspileContext context)
+        {
+            if (_temps == null || _receiverTemp < 0)
+            {
+                return false;
+            }
+
+            using (context.Emitter.Writer.Parentheses())
+            {
+                context.Emitter.Writer.Append('*');
+                AppendTempName(context.Emitter.Writer, _receiverTemp);
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -838,6 +992,10 @@ internal static class EvaluationOrder
             if (TryGetTemp(argument, out var temp))
             {
                 context.Emitter.Writer.AppendIf(_isBraces && byReference, "*");
+                context.Emitter.Writer.AppendIf(
+                    _isInCallersLambda && byReference &&
+                    RefSyntaxHelper.NeedsAddressOf(argument.Expression, context.Query.SemanticModel),
+                    "&");
                 AppendTempName(context.Emitter.Writer, temp);
                 return;
             }
@@ -901,7 +1059,11 @@ internal static class EvaluationOrder
                 return;
             }
 
-            _operands.Dispose();
+            if (!_isInCallersLambda)
+            {
+                _operands.Dispose();
+            }
+
             ArrayPool<int>.Shared.Return(_temps);
         }
     }
