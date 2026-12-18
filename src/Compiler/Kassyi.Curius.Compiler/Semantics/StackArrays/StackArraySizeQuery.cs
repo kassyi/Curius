@@ -49,7 +49,7 @@ internal static class StackArraySizeQuery
 
         // A constant size is written as its value, as the declaration writes it: a const local it names is not
         // declared again when the state machine resumes
-        size = semanticModel.GetSafeConstantValue(sizeExpression) is { HasValue: true, Value: int constant }
+        size = StackArrayLocals.TryGetConstantSize(sizeExpression, semanticModel, out var constant)
             ? new StackArraySize(constant, null)
             : new StackArraySize(null, sizeExpression);
         return true;

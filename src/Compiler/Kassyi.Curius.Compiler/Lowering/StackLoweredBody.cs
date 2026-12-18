@@ -20,4 +20,9 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// The reconvergence regions of <paramref name="Body"/>, numbered from 0; 0 when the method does not reach
 /// <c>Warp.ActiveMask()</c>.
 /// </param>
-internal sealed record StackLoweredBody(BlockSyntax Body, int RegionCount);
+/// <param name="IrLoweredStatements">
+/// The spans of the statements of the source that the split pass of the IR wrote out
+/// (<see cref="IrSplitLoweringOutcome.IsLowered"/>). Every other statement that holds a split is left to the syntax
+/// passes, which hoist the split out of its statement and run what C# evaluates before it afterwards.
+/// </param>
+internal sealed record StackLoweredBody(BlockSyntax Body, int RegionCount, ImmutableHashSet<TextSpan> IrLoweredStatements);
