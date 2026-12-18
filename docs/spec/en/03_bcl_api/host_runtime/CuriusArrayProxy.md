@@ -101,6 +101,18 @@ type. No allocation returns it (`cuMemAlloc` rejects zero bytes).
 public const nint EmptyArrayData = 256;
 ```
 
+## Empty
+
+The shared empty array on CUDA: `Data` is [EmptyArrayData](#emptyarraydata) and `Length` is `0`. It owns no device memory
+and is not a `null` array. Every empty [GpuBuffer\<T\>](GpuBuffer.md#toproxy) converts to it.
+
+```csharp
+public static CuriusArrayProxy Empty { get; }
+```
+
+The array launchers (`Launch{Kernel}`) do not use it for two different empty C# arrays: those stay two objects, so
+`x == y` in the kernel is `false`, as in C#.
+
 ## Remarks
 
 There is no conversion from `IntPtr`: a pointer alone has no length, and a proxy made from one would let the kernel see
