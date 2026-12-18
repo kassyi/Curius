@@ -42,8 +42,10 @@ internal static class ManagedConditionalAccess
 
     /// <summary>
     /// Whether the managed copy of <paramref name="node"/> needs the pattern variable: its <c>WhenNotNull</c> (not
-    /// that of an access nested in it) calls an extension method on a binding of <paramref name="node"/>, or holds an
-    /// access that needs one, whose receiver starts with a binding of <paramref name="node"/>.
+    /// that of an access nested in it) calls an extension method on a binding of <paramref name="node"/>, uses a
+    /// property or an indexer of a generic struct that declares <c>SharedMemory&lt;T&gt;</c> on one
+    /// (<see cref="ManagedTypeKeyedMembers"/>, whose type-key scope wraps the use), or holds an access that needs one,
+    /// whose receiver starts with a binding of <paramref name="node"/>.
     /// </summary>
     public static bool NeedsReceiverVariable(ConditionalAccessExpressionSyntax node, SemanticModel semanticModel) =>
         node.WhenNotNull
@@ -58,23 +60,58 @@ internal static class ManagedConditionalAccess
                         state.Model.GetSymbol(call) is IMethodSymbol { ReducedFrom: not null },
                     ConditionalAccessExpressionSyntax nested =>
                         FindOwner(nested) == state.Access && NeedsReceiverVariable(nested, state.Model),
+                    ExpressionSyntax use => IsTypeKeyedUseOnBinding(use, state.Access, state.Model),
                     _ => false
                 });
+
+    // ?.Cell, ?[i].Cell or ?.Inner.Cell = v with a member of a generic struct that declares SharedMemory<T>: the use
+    // enters the type-key scope of its closed struct through a call that wraps it (ManagedTypeKeyedMembers), and a
+    // binding cannot stand in that call outside its access, so the use is written on the variable
+    private static bool IsTypeKeyedUseOnBinding(ExpressionSyntax use, ConditionalAccessExpressionSyntax access,
+        SemanticModel semanticModel) =>
+        ManagedTypeKeyedMembers.GetAccessTarget(use) is { } target &&
+        StartsWithBinding(target) &&
+        FindOwner(target) == access &&
+        ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) != null;
 
     /// <summary>
     /// Whether <paramref name="node"/> is a statement: it is used as one, it is the <c>WhenNotNull</c> of an access
     /// that is (the inner access of <c>h?.Data?.M();</c>), or it is the expression body of a void method, local
-    /// function or lambda, or of a <c>Gpu.ForUnroll</c> or <c>Gpu.SyncGrid</c> lambda, which is inlined as a
-    /// statement. Decided on the node of the user's tree that <paramref name="node"/> stands for: the inner access of
-    /// a chain is planned on a tree of its own.
+    /// function or lambda, or of a <c>Gpu.ForUnroll</c> or <c>Gpu.SyncGrid</c> lambda, which is inlined as a statement.
+    /// Decided on the node of the user's tree that <paramref name="node"/> stands for: the inner access of a chain is
+    /// planned on a tree of its own.
     /// </summary>
-    public static bool IsStatement(ConditionalAccessExpressionSyntax node, SemanticModel semanticModel)
+    public static bool IsStatement(ExpressionSyntax node, SemanticModel semanticModel)
     {
-        var original = semanticModel.GetOriginalNode(node) as ConditionalAccessExpressionSyntax ?? node;
+        var original = semanticModel.GetOriginalNode(node) as ExpressionSyntax ?? node;
         return IsInStatementPosition(original, semanticModel.Compilation);
     }
 
-    private static bool IsInStatementPosition(ConditionalAccessExpressionSyntax node, Compilation compilation) =>
+    /// <summary>
+    /// Whether the value of <paramref name="node"/> is dropped where C# takes only a call or an assignment: it is a
+    /// statement (<see cref="IsStatement"/>), or an initializer or incrementor of a <c>for</c>, which unlike a
+    /// statement cannot become a block.
+    /// </summary>
+    public static bool IsValueDropped(ExpressionSyntax node, SemanticModel semanticModel)
+    {
+        var original = semanticModel.GetOriginalNode(node) as ExpressionSyntax ?? node;
+        var whole = original;
+        while (whole.Parent is ConditionalAccessExpressionSyntax outer && outer.WhenNotNull == whole)
+        {
+            whole = outer;
+        }
+
+        return IsInForHead(whole) || IsInStatementPosition(original, semanticModel.Compilation);
+    }
+
+    /// <summary>Whether <paramref name="node"/> is an initializer or incrementor of a <c>for</c>.</summary>
+    public static bool IsInForHead(ExpressionSyntax node, SemanticModel semanticModel) =>
+        IsInForHead(semanticModel.GetOriginalNode(node) as ExpressionSyntax ?? node);
+
+    private static bool IsInForHead(ExpressionSyntax original) =>
+        original.Parent is ForStatementSyntax loop && loop.Condition != original;
+
+    private static bool IsInStatementPosition(ExpressionSyntax node, Compilation compilation) =>
         node.Parent switch
         {
             ExpressionStatementSyntax => true,

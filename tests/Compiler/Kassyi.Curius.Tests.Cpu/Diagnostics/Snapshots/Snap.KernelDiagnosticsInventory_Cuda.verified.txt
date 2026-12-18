@@ -27,7 +27,6 @@
 
 ## Diagnostics/UnsupportedSyntaxKinds.cu.cs
 (13,26)-(13,28) CURI0003 analyzer: The syntax 'IndexExpression' is not supported in Curius GPU kernels
-(20,21)-(20,33) CURI0003 analyzer: The syntax 'TupleExpression' is not supported in Curius GPU kernels
 (22,13)-(22,19) CURI0003 analyzer: The syntax 'Switch expression patterns other than constant and discard are not supported' is not supported in Curius GPU kernels
 (29,50)-(29,66) CURI0080 analyzer: The values of '(int X, int Y)' are converted element by element because its host and device layouts differ (LayoutKind.Auto lets the runtime reorder the fields on the host). Use a struct with the same fields to transfer them as one block.
 (32,9)-(35,10) CURI0003 analyzer: The syntax 'ForEachVariableStatement' is not supported in Curius GPU kernels
@@ -40,7 +39,6 @@
 
 ## Diagnostics/ComputedPropertyGetterFailure.cu.cs
 (11,25)-(11,39) CURI0003 analyzer: The syntax 'CheckedExpression' is not supported in Curius GPU kernels
-(42,17)-(42,33) CURI0003 analyzer: The syntax 'unsubstituted type parameter' is not supported in Curius GPU kernels
 
 ## Diagnostics/DynamicSharedMemoryWithoutTable.cu.cs
 (12,27)-(12,80) CURI0003 analyzer: The syntax 'dynamic SharedMemory<T> reached outside a kernel or a static device function' is not supported in Curius GPU kernels
@@ -193,13 +191,10 @@
 ## Generator/DialectDiagnostics.cu.cs
 
 ## Generator/AotContextName_Namespaces.cs
-(4,30)-(4,34) CURI0058 analyzer: The structs 'global::N1.Pair' and 'global::N2.Pair' both map to 'AotContexts.Pair' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments.
 
 ## Generator/AotContextName_ContextSuffix.cs
-(7,19)-(7,22) CURI0058 analyzer: The structs 'global::AotNameTest.FooContext' and 'global::AotNameTest.Foo' both map to 'AotContexts.Foo' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments.
 
 ## Generator/AotContextName_GenericConstructions.cs
-(5,19)-(5,22) CURI0058 analyzer: The structs 'global::AotNameTest.Box<global::System.Int32>' and 'global::AotNameTest.Box<global::System.Int64>' both map to 'AotContexts.Box' in 'K'. Rename one of the structs; AotContexts drops a trailing 'Context', namespaces and type arguments.
 
 ## Generator/KernelOverload_Indistinguishable.cu.cs
 (12,28)-(12,31) CURI0059 analyzer: The [GpuKernel] method 'Run(ref global::System.Int32)' declares or makes Curius generate the member 'LaunchRunPtr(global::Kassyi.Curius.Runtime.GpuBuffer<global::System.Int32>)', which the [GpuKernel] method 'Run(global::System.Int32[])' also declares or makes Curius generate. Rename the kernel.

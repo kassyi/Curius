@@ -26,6 +26,9 @@ public class CrossAssemblyDiagnosticsTests
     private static readonly string s_refStructLibrary =
         RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionLibrary.cs");
 
+    private static readonly string s_truthLibrary =
+        RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorLibrary.cs");
+
     private static readonly Dictionary<string, string> s_noExport =
         new() { ["build_property.CuriusExportDeviceCode"] = "false" };
 
@@ -128,6 +131,22 @@ public class CrossAssemblyDiagnosticsTests
             second);
 
         Assert.Equal([(Analyzer, 11, 13, 11, 31)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
+    }
+
+    // AotContexts gives structs that share a name the name of their whole C# path, which is the same one here
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ParametersWithPathOfTwoLibraries_PathCollision_ReportsCuri0058(string dialect)
+    {
+        var first = DeviceLibraryBuilder.Build("LibA", null, s_library).WithAliases(["LibA"]);
+        var second = DeviceLibraryBuilder.Build("LibB", null, s_library).WithAliases(["LibB"]);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "ParameterPathConsumer.cs"), first, second);
+
+        Assert.Equal([(Analyzer, 7, 33, 7, 53)], diagnostics.Ranges(CuriusDiagnostics.DuplicateAotContextName.Id));
     }
 
     // Minor 4 (3rd review): a generic struct of two libraries, and a field of the consumer's own struct
@@ -595,6 +614,37 @@ public class CrossAssemblyDiagnosticsTests
             d.Message.Contains("Meters", StringComparison.Ordinal)));
     }
 
+    // #1984: C# converts each item of a spread element with the implicit operator Meters(int) before the Add of the
+    // consumer's struct, which writes the call of the operator; line 13: the element (reported by the method's walk first), line 12: the spread element
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_SpreadItemConversion_ReportsCuri0088AtTheElement(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_conversionLibrary);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "SpreadConversionConsumer.cs"), library);
+
+        Assert.Equal([(Analyzer, 13, 34, 13, 44), (Analyzer, 12, 33, 12, 42)],
+            diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task LibraryWithRecords_SpreadItemConversion_ReportsNothing(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null, s_conversionLibrary);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "SpreadConversionConsumer.cs"), library);
+
+        Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0089" or "CURI0090"));
+    }
+
     // #1278: a struct whose record failed for C++ (hand-written, CUDA text present): the CPU consumer reports CURI0089
     // at each conversion expression (line 11: intData[0], line 12: a), the CUDA consumer reports nothing
     [Theory]
@@ -660,7 +710,8 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // An operator macro passes its ref struct operands to parameters of another type through the C++ conversion members
-    // of the struct, which no C# conversion names (line 14: a and b of a + b)
+    // of the struct, which no C# conversion names (line 14: a and b of a + b; line 17: a and b of the inner a + b, then
+    // the inner a + b itself, whose result converts the same way, and d)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -672,7 +723,12 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionMacroConsumer.cs"),
             library);
 
-        Assert.Equal([(Analyzer, 14, 17, 14, 18), (Analyzer, 14, 21, 14, 22)],
+        // mutant: AppendOperand checks no conversion of a nested operand (17, 17, 17, 22)
+        Assert.Equal(
+            [
+                (Analyzer, 14, 17, 14, 18), (Analyzer, 14, 21, 14, 22), (Analyzer, 17, 17, 17, 18),
+                (Analyzer, 17, 21, 17, 22), (Analyzer, 17, 17, 17, 22), (Analyzer, 17, 25, 17, 26),
+            ],
             diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
         Assert.Contains(diagnostics, static d =>
             d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id &&
@@ -703,13 +759,13 @@ public class CrossAssemblyDiagnosticsTests
     [Theory]
     [InlineData("Cpu", "CppFailed", "RefStructConversionKernelConsumer.cs", 2)]
     [InlineData("Cpu", "CppFailed", "RefStructConversionMemberConsumer.cs", 2)]
-    [InlineData("Cpu", "CppFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cpu", "CppFailed", "RefStructConversionMacroConsumer.cs", 6)]
     [InlineData("Cpu", "CudaFailed", "RefStructConversionKernelConsumer.cs", 0)]
     [InlineData("Cpu", "CudaFailed", "RefStructConversionMemberConsumer.cs", 0)]
     [InlineData("Cpu", "CudaFailed", "RefStructConversionMacroConsumer.cs", 0)]
     [InlineData("Cuda", "CudaFailed", "RefStructConversionKernelConsumer.cs", 2)]
     [InlineData("Cuda", "CudaFailed", "RefStructConversionMemberConsumer.cs", 2)]
-    [InlineData("Cuda", "CudaFailed", "RefStructConversionMacroConsumer.cs", 2)]
+    [InlineData("Cuda", "CudaFailed", "RefStructConversionMacroConsumer.cs", 6)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionKernelConsumer.cs", 0)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionMemberConsumer.cs", 0)]
     [InlineData("Cuda", "CppFailed", "RefStructConversionMacroConsumer.cs", 0)]
@@ -760,13 +816,13 @@ public class CrossAssemblyDiagnosticsTests
             d.Message.Contains("'PlainRef.op_Implicit' is declared in 'PlainLib'", StringComparison.Ordinal));
     }
 
-    // Two ref structs whose conversions create each other: the record cannot carry the bodies of such a cycle yet, so
-    // the consumer reports each conversion (line 12: a, line 13: b) instead of failing in the C++ build
+    // Two ref structs whose conversions create each other: the records carry the definitions of the whole cycle, so the
+    // consumer reports nothing (the values are checked by the struct cycle case of CrossAssemblyDifferentialTests)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task RefStructsConvertingToEachOther_CycleOfBodies_ReportsCuri0089AtEachConversion(string dialect)
+    [Scenario(TestScenario.Boundary)]
+    public async Task RefStructsConvertingToEachOther_CycleOfBodies_ReportsNothing(string dialect)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", null,
             RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleLibrary.cs"));
@@ -774,9 +830,7 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructCycleConsumer.cs"),
             library);
 
-        Assert.Equal([(Analyzer, 12, 24, 12, 25), (Analyzer, 13, 27, 13, 28)],
-            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "cycle of structs"));
-        Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0090"));
+        Assert.Empty(diagnostics.Where(static d => d.Id.StartsWith("CURI", StringComparison.Ordinal)));
     }
 
     [Theory]
@@ -798,6 +852,104 @@ public class CrossAssemblyDiagnosticsTests
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + consumer), library);
 
         Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0089" or "CURI0090"));
+    }
+
+    // The operator true that C# calls in a condition has no syntax of its own; a struct of another assembly without a
+    // record for it fails at the condition (line 12: the if, line 17: the conditional operator)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_TruthOperatorInACondition_ReportsCuri0088AtEachCondition(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_truthLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorKernelConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 12, 17, 12, 18), (Analyzer, 17, 23, 17, 24)],
+            diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+        Assert.Contains(diagnostics, static d =>
+            d.Id == CuriusDiagnostics.DeviceFunctionNotExported.Id &&
+            d.Message.Contains("'Truthy.op_True' is declared in 'XasmLib'", StringComparison.Ordinal));
+    }
+
+    // The getter of the consumer's own struct is no part of the kernel that the analyzer's rule walks: the transpiler
+    // fails at the condition (line 10: Inner)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_TruthOperatorInAGetter_ReportsCuri0088(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_truthLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorMemberConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 10, 28, 10, 33)], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    // A library built without Curius references no Kassyi.Curius.Core, and its structs are user structs all the same:
+    // the getters of the consumer's struct, which the analyzer's rule does not walk, fail at the condition (line 10) and
+    // at the conversions (lines 14 and 24) as they do for a Curius library that exported nothing
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryBuiltWithoutCurius_TruthOperatorInAGetter_ReportsCuri0088(string dialect)
+    {
+        // mutant: the search for imported truth operators takes only assemblies that reference Core
+        var library = BuildWithoutCurius(s_truthLibrary);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "TruthOperatorMemberConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 10, 28, 10, 33)], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryBuiltWithoutCurius_RefStructConversionInAGetter_ReportsCuri0088(string dialect)
+    {
+        // mutant: the search for imported ref struct conversions takes only assemblies that reference Core
+        var library = BuildWithoutCurius("""
+            namespace XasmLib
+            {
+                public ref struct Scaled
+                {
+                    public int V;
+
+                    public static implicit operator Scaled(int x) => new Scaled { V = x * 2 };
+
+                    public static explicit operator int(Scaled s) => s.V + 1;
+                }
+            }
+            """);
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "RefStructConversionMemberConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 14, 28, 14, 29), (Analyzer, 24, 24, 24, 30)],
+            diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    // The library compiled as a plain C# library: no generator, and (as asserted) no reference to Kassyi.Curius.Core
+    private static MetadataReference BuildWithoutCurius(string source)
+    {
+        var compilation = RoslynTestUtility.CreateCompilationAt("XasmLib_0.cs", source).WithAssemblyName("XasmLib");
+        using var image = new System.IO.MemoryStream();
+        var result = compilation.Emit(image);
+        Assert.True(result.Success, string.Join(System.Environment.NewLine, result.Diagnostics));
+        var reference = MetadataReference.CreateFromImage(image.ToArray());
+        var consumer = DeviceLibraryBuilder.CreateConsumer("", reference);
+        var assembly = (IAssemblySymbol)(consumer.GetAssemblyOrModuleSymbol(reference) ??
+                                         throw new InvalidOperationException("XasmLib"));
+        Assert.DoesNotContain(assembly.Modules.SelectMany(static module => module.ReferencedAssemblies),
+            static identity => identity.Name == "Kassyi.Curius.Core");
+        return reference;
     }
 
     // An operator macro conversion of a ref struct of another assembly is the first-field member that the consumer writes

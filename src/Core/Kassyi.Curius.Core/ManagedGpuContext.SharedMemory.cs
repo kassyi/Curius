@@ -79,7 +79,7 @@ public static partial class ManagedGpuContext
     private static readonly object s_typeKeyedSitesLock = new();
 
     /// <summary>
-    /// Registers site keys of <see cref="SharedMemory{T}"/> creations written directly inside generic struct constructors.
+    /// Registers site keys of <see cref="SharedMemory{T}"/> creations written inside the members of generic structs.
     /// Disambiguates shared memory slots across distinct closed generic struct types (#543).
     /// For generated code only.
     /// </summary>
@@ -115,28 +115,34 @@ public static partial class ManagedGpuContext
     }
 
     // A generic struct constructor is monomorphized per closed struct type on CUDA and on the native CPU path (#543), so
-    // each closed generic struct gets a distinct 64-bit salt on the managed path without reflection.
+    // each closed generic struct gets a distinct 64-bit salt on the managed path without reflection. A generic ref
+    // struct is a key too, so the type parameter allows one.
     private static class TypeKeySalt<TKey>
+        where TKey : allows ref struct
     {
         public static readonly ulong Value = unchecked((ulong)SharedMemoryTypeIds.Next() * 0x9E3779B97F4A7C15UL);
     }
 
     /// <summary>
-    /// Enters a generic struct constructor scope for managed shared memory site-key disambiguation (#543). For generated
-    /// code only.
+    /// Enters a generic struct scope for managed shared memory site-key disambiguation (#543): a constructor or a use
+    /// of a member that declares shared memory. The salt is the one of <typeparamref name="TKey"/> alone, not combined
+    /// with the salt of an enclosing scope: a use inside another use (<c>a.Stored = b.Cell</c>) runs with the closed
+    /// type it names, as it does outside. For generated code only.
     /// </summary>
-    /// <typeparam name="TKey">The closed generic struct type being constructed.</typeparam>
+    /// <typeparam name="TKey">The closed generic struct type being constructed or used.</typeparam>
     /// <returns>The previous type-key salt to pass to <see cref="EndTypeKeyScope{T}"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static ulong BeginTypeKeyScope<TKey>()
+        where TKey : allows ref struct
     {
         var previous = s_currentTypeKeySalt;
-        s_currentTypeKeySalt = previous ^ TypeKeySalt<TKey>.Value;
+        s_currentTypeKeySalt = TypeKeySalt<TKey>.Value;
         return previous;
     }
 
     /// <summary>
-    /// Restores the previous type-key salt after a generic struct constructor completes (#543). For generated code only.
+    /// Restores the previous type-key salt after a generic struct constructor completes, or after a use of a member
+    /// that declares shared memory (#543). For generated code only.
     /// </summary>
     /// <typeparam name="T">The constructed struct type.</typeparam>
     /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>
@@ -144,9 +150,77 @@ public static partial class ManagedGpuContext
     /// <returns><paramref name="value"/>.</returns>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static T EndTypeKeyScope<T>(ulong previousSalt, T value)
+        where T : allows ref struct
     {
         s_currentTypeKeySalt = previousSalt;
         return value;
+    }
+
+    /// <summary>
+    /// <see cref="EndTypeKeyScope{T}"/> for a use that returns by reference: gives the reference back (#543). For
+    /// generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the variable.</typeparam>
+    /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>
+    /// <param name="value">The variable that the use returned.</param>
+    /// <returns>A reference to <paramref name="value"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static ref T EndReferenceTypeKeyScope<T>(ulong previousSalt, ref T value)
+        where T : allows ref struct
+    {
+        s_currentTypeKeySalt = previousSalt;
+        return ref value;
+    }
+
+    /// <summary>
+    /// <see cref="EndTypeKeyScope{T}"/> for a use that returns by read-only reference: gives the reference back (#543).
+    /// For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the variable.</typeparam>
+    /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>
+    /// <param name="value">The variable that the use returned.</param>
+    /// <returns>A read-only reference to <paramref name="value"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static ref readonly T EndReadOnlyReferenceTypeKeyScope<T>(ulong previousSalt, ref readonly T value)
+        where T : allows ref struct
+    {
+        s_currentTypeKeySalt = previousSalt;
+        return ref value;
+    }
+
+    /// <summary>
+    /// <see cref="EndTypeKeyScope{T}"/> for a use that is a pointer or a function pointer, which C# does not take as a
+    /// type argument (#543). For generated code only.
+    /// </summary>
+    /// <param name="previousSalt">The salt returned by <see cref="BeginTypeKeyScope{TKey}"/>.</param>
+    /// <param name="value">The pointer.</param>
+    /// <returns><paramref name="value"/>.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static unsafe void* EndPointerTypeKeyScope(ulong previousSalt, void* value)
+    {
+        s_currentTypeKeySalt = previousSalt;
+        return value;
+    }
+
+    /// <summary>
+    /// Drops a value where C# takes only a call or an assignment: the head of a <c>for</c>. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the value.</typeparam>
+    /// <param name="value">The value.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static void Discard<T>(T value)
+        where T : allows ref struct
+    {
+    }
+
+    /// <summary>
+    /// <see cref="Discard{T}"/> for a pointer or a function pointer, which C# does not take as a type argument. For
+    /// generated code only.
+    /// </summary>
+    /// <param name="value">The pointer.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static unsafe void Discard(void* value)
+    {
     }
 
     /// <summary>

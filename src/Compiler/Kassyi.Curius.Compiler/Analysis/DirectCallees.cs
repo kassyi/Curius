@@ -186,7 +186,7 @@ internal static class DirectCallees
     // The implementation of member in type; member itself when type is of the compilation and does not implement it
     // with a member of its own (a default interface member, or a type parameter not replaced); null for a type outside
     // the compilation without one
-    private static IMethodSymbol? FindImplementation(IMethodSymbol member, ITypeSymbol type, Compilation compilation)
+    internal static IMethodSymbol? FindImplementation(IMethodSymbol member, ITypeSymbol type, Compilation compilation)
     {
         // [WHY] FindImplementationForInterfaceMember requires the unconstructed generic method (ConstructedFrom keeps
         // any constructed generic interface type such as IActionOf<BarrierAction>); construct the implementation with
@@ -229,8 +229,8 @@ internal static class DirectCallees
             case IUsingDeclarationOperation declaration:
                 AddUsingDeclarationDisposes(declaration, typeArguments, compilation, called);
                 break;
-            case ICollectionExpressionOperation { ConstructMethod: { } builder } collection:
-                called.Add(new CalleeSite(typeArguments.Substitute(builder), collection.Syntax));
+            case ICollectionExpressionOperation collection:
+                AddCollectionExpressionCalls(collection, typeArguments, compilation, called);
                 break;
             case IVariableDeclaratorOperation declarator:
                 AddFixedPinnable(declarator, typeArguments, compilation, called);
@@ -242,6 +242,29 @@ internal static class DirectCallees
             case IUnaryOperation unary:
                 AddMacroTarget(unary.OperatorMethod, unary.Syntax, typeArguments, compilation, called);
                 break;
+        }
+    }
+
+    // The builder of a [CollectionBuilder] type, or the constructor and the Add of each element of a struct with Add,
+    // with the user-defined conversion of the items of a spread element (neither Add nor that conversion has an
+    // operation of its own)
+    private static void AddCollectionExpressionCalls(ICollectionExpressionOperation collection,
+        TypeArgumentMap typeArguments, Compilation compilation, ImmutableArray<CalleeSite>.Builder called)
+    {
+        if (collection.ConstructMethod is { } construct)
+        {
+            called.Add(new CalleeSite(typeArguments.Substitute(construct), collection.Syntax));
+        }
+
+        foreach (var call in ImplicitAddCalls.Of(collection, compilation))
+        {
+            called.Add(new CalleeSite(
+                typeArguments.Substitute(call.Add.GetConstructedReducedFrom() ?? call.Add),
+                call.Site));
+            if (call.ItemConversion is { } conversion)
+            {
+                called.Add(new CalleeSite(typeArguments.Substitute(conversion), call.Site));
+            }
         }
     }
 
