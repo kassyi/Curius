@@ -513,12 +513,13 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // reports of ReportedOrderKernel
     // mutant: MayTrapOnElementsOnly returning false reports the target a[i + 1] of StaysInPlaceKernel, whose value reads a[i]
     // mutant: IsElementAccess without the ulong check drops the report of log[wide]
+    // mutant: StaysInPlace looking for the assignment at value.Parent reports every statement of WrappedValueKernel
     // survives: IsPlainSelection without the check of the operand of a null test, since the operands of the null tests
     // here are locals and parameters. A lifted user conversion as the operand, (bool?)e is null, is reported by this
     // check alone (the syntax effects miss its call, #2885), and joins ReportedOperationsKernel once that is fixed
     [Theory]
-    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 147, 148, 149, 150, 151, 152, 153 })]
-    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108, 153 })]
+    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 147, 148, 149, 150, 151, 152, 153, 207, 208, 210, 211, 212, 213, 214, 215, 216 })]
+    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108, 153, 207, 208, 210 })]
     [Scenario(TestScenario.Boundary)]
     public async Task RefConditionalTargetSplit_SelectionChangesAcrossSplit_ReportsOnlyThatTarget(string dialect,
         int[] lines)

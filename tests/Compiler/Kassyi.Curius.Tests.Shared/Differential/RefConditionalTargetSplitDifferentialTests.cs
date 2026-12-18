@@ -87,6 +87,12 @@ public class RefConditionalTargetSplitDifferentialTests
             output[o + 15] = log[l];
             // Odd lanes hold a value: the first shuffle goes to q, the second adds to p; even lanes the other way
             (output[o + 16], output[o + 17]) = odd ? (-3 + n * 13, n * 11) : (n * 11, -4 + n * 13);
+            (odd ? ref x : ref y) = n * 17 + 1 + n + 2;
+            (output[o + 18], output[o + 19]) = (x, y);
+            (odd ? ref a[l] : ref b[l]) = n * 19;
+            (output[o + 20], output[o + 21]) = (a[l], b[l]);
+            (odd ? ref c[l] : ref d[l]) = inputLog[n] * 10 + 2;
+            (output[o + 22], output[o + 23]) = (c[l], d[l]);
         }
     }
 }

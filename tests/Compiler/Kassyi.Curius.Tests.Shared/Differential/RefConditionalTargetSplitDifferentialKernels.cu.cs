@@ -18,12 +18,13 @@ public static partial class RefConditionalTargetSplitDifferentialKernels
 {
     public const uint Full = 0xFFFFFFFFu;
 
-    public const int Stride = 18;
+    public const int Stride = 24;
 
     public static readonly string[] Columns =
     [
         "element_a", "element_b", "local_x", "local_y", "field_a", "field_b", "constant_x", "constant_y",
-        "barrier_x", "barrier_y", "compound_a", "compound_b", "compound_x", "compound_y", "guarded_a", "log", "null_p", "null_q"
+        "barrier_x", "barrier_y", "compound_a", "compound_b", "compound_x", "compound_y", "guarded_a", "log", "null_p", "null_q",
+        "wrapped_x", "wrapped_y", "wrapped_a", "wrapped_b", "wrapped_c", "wrapped_d"
     ];
 
     [GpuDeviceFunction]
@@ -91,5 +92,20 @@ public static partial class RefConditionalTargetSplitDifferentialKernels
         (picked is not null ? ref p : ref q) += Warp.ShuffleXorSync(Full, i * 13, 1);
         output[o + 16] = p;
         output[o + 17] = q;
+
+        // Parentheses and the null-forgiving operator around the value, which add nothing to its order
+        (odd ? ref x : ref y) = (Warp.ShuffleXorSync(Full, i * 17, 1) + 1);
+        (odd ? ref x : ref y) += (Warp.ShuffleXorSync(Full, i, 1) + 2);
+        output[o + 18] = x;
+        output[o + 19] = y;
+
+        (odd ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, i * 19, 1));
+        output[o + 20] = a[i];
+        output[o + 21] = b[i];
+
+        // The null-forgiving operator is the form under test; on an int it does nothing
+        (odd ? ref c[i] : ref d[i]) = Warp.ShuffleXorSync(Full, log[i], 1)!;
+        output[o + 22] = c[i];
+        output[o + 23] = d[i];
     }
 }

@@ -170,6 +170,60 @@ public static partial class RefConditionalTargetSplitKernels
         (c ? ref u : ref v)[i] = Warp.ShuffleXorSync(Full, s[i], 0) + 1;
         a[i] = x + y + u[0] + v[0];
     }
+
+    // What encloses the whole value (parentheses, the null-forgiving operator) has no operation and
+    // changes no order, so the target is accepted as it is for the bare value
+    [GpuKernel]
+    public static void WrappedValueKernel(int[] a, int[] b, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        int x = 1;
+        int y = 2;
+        int k;
+        (c ? ref x : ref y) = (Warp.ShuffleXorSync(Full, i, 0));
+        (c ? ref x : ref y) = ((Warp.ShuffleXorSync(Full, i, 0) & 1));
+        (c ? ref x : ref y) = (SyncStore(log, i));
+        (c ? ref x : ref y) += (Warp.ShuffleXorSync(Full, i, 0));
+        (c ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, i, 0) + 1);
+        (c ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, log[i], 0));
+        (c ? ref a[i] : ref b[i]) += (Warp.ShuffleXorSync(Full, log[i], 0));
+        // The null-forgiving operator is the form under test; on an int it does nothing
+        (c ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0)!;
+        ((c ? ref x : ref y), k) = ((Warp.ShuffleXorSync(Full, i, 0), 5));
+        a[i] = x + y + k;
+    }
+
+    // The same enclosing forms around values that C# orders after the target: they do not hide the reason
+    [GpuKernel]
+    public static void ReportedWrappedValueKernel(int[] a, int[] b, int[] log, RefConditionalConverted[] s,
+        RefConditionalConverted[] t, bool c, int divisor)
+    {
+        int i = ThreadIndex.X;
+        int x = 1;
+        int y = 2;
+        int k = 0;
+        int? m = null;
+        int? n = 5;
+        (c ? ref x : ref y) += (SyncStore(log, i));
+        (c ? ref a[i] : ref b[i]) = (SyncStore(log, i));
+        // The null-forgiving operator is the form under test; on an int it does nothing
+        (c ? ref a[i] : ref b[i]) = SyncStore(log, i)!;
+        (c ? ref n : ref m) ??= (Warp.ShuffleXorSync(Full, i, 0));
+        (c ? ref a[i] : ref b[i]) = (Warp.ShuffleXorSync(Full, i, 0) / divisor);
+        (1 / divisor == 0 ? ref x : ref y) = (Warp.ShuffleXorSync(Full, log[i], 0));
+        (k == 0 ? ref x : ref y) = (Warp.ShuffleXorSync(Full, k = 1, 0));
+        (c ? ref s[i] : ref t[i]) = Warp.ShuffleXorSync(Full, i, 0);
+        (c ? ref s[i] : ref t[i]) = (Warp.ShuffleXorSync(Full, i, 0));
+        a[i] = x + y + k + n.GetValueOrDefault() + m.GetValueOrDefault();
+    }
+}
+
+public struct RefConditionalConverted
+{
+    public int Value;
+
+    public static implicit operator RefConditionalConverted(int value) =>
+        new RefConditionalConverted { Value = 100 / value };
 }
 
 [System.Runtime.CompilerServices.InlineArray(4)]

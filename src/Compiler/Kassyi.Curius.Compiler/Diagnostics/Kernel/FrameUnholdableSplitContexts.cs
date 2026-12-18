@@ -56,8 +56,7 @@ internal static class FrameUnholdableSplitContexts
     // The first split of the value of an assignment whose target is selected by reference
     private static SplitCall? FindTargetSplit(IAssignmentOperation assignment, SemanticModel model,
         bool buildsCpuPaths) =>
-        assignment.Value.Syntax is ExpressionSyntax value &&
-        SelectsVariableByReference(assignment.Target, value, model)
+        SelectsVariableByReference(assignment.Target, assignment, model)
             ? FindFirstSplit(assignment.Value, model, buildsCpuPaths)
             : null;
 
@@ -200,28 +199,29 @@ internal static class FrameUnholdableSplitContexts
 
     // A call, a property or an indexer that returns by reference, a ref conditional, and a field, an inline array
     // element, a setter or a tuple element of such a variable. An element of a span that is a variable is the span's
-    // own, kept in a local. The value is what the target waits for: a ref conditional that the split cannot reorder is
-    // left alone
-    private static bool SelectsVariableByReference(IOperation? target, ExpressionSyntax value, SemanticModel model) =>
+    // own, kept in a local. The assignment holds the value that the target waits for: a ref conditional that the split
+    // cannot reorder is left alone
+    private static bool SelectsVariableByReference(IOperation? target, IAssignmentOperation assignment,
+        SemanticModel model) =>
         target switch
         {
-            IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand, value, model),
+            IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand, assignment, model),
             ITupleOperation tuple => tuple.Elements
                 .AsStackEnumerable()
-                .Any((Value: value, Model: model), static (element, s) =>
-                    SelectsVariableByReference(element, s.Value, s.Model)),
+                .Any((Assignment: assignment, Model: model), static (element, s) =>
+                    SelectsVariableByReference(element, s.Assignment, s.Model)),
             IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
             IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
                 property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable(),
             // A setter that a variable selected by reference receives: C# selects the variable before the value. A ref
             // struct value is made before the value as well and the frame cannot keep it
             IPropertyReferenceOperation { Instance: { } instance } =>
-                IsRefStructValue(instance) || SelectsVariableByReference(instance, value, model),
+                IsRefStructValue(instance) || SelectsVariableByReference(instance, assignment, model),
             IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
-                SelectsVariableByReference(instance, value, model),
+                SelectsVariableByReference(instance, assignment, model),
             IInlineArrayAccessOperation inlineArray =>
-                SelectsVariableByReference(inlineArray.Instance, value, model),
-            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, value, model),
+                SelectsVariableByReference(inlineArray.Instance, assignment, model),
+            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, assignment, model),
             _ => false
         };
 
@@ -229,11 +229,15 @@ internal static class FrameUnholdableSplitContexts
     // value: it is made of the operations of IsPlainSelection alone, and reads no memory (another thread may write it
     // across the split) and no variable that the value writes. A variable or an element that a branch names is the same
     // place before and after the split, whatever its value. What else the order decides is left to ValueWritesMemory
-    private static bool StaysInPlace(IConditionalOperation conditional, ExpressionSyntax value, SemanticModel model)
+    private static bool StaysInPlace(IConditionalOperation conditional, IAssignmentOperation operation,
+        SemanticModel model)
     {
-        // [WHY] The value of ??= runs only when the target is null, so the target must be read before it
+        // [WHY] Parentheses and x! have no operation, so the syntax of the value may stand deeper than the
+        // assignment: the assignment is taken from its own operation, not from the parent of the value.
+        // The value of ??= runs only when the target is null, so the target must be read before it
         if (conditional.Syntax is not ConditionalExpressionSyntax syntax ||
-            value.Parent is not AssignmentExpressionSyntax assignment ||
+            operation.Syntax is not AssignmentExpressionSyntax assignment ||
+            operation.Value.Syntax is not ExpressionSyntax value ||
             assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression) ||
             !IsPlainSelection(conditional))
         {

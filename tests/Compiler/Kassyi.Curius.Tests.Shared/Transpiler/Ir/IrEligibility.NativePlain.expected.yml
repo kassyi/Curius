@@ -9361,9 +9361,11 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.ReportedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.ReportedOperationsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.ReportedOrderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.ReportedWrappedValueKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.StaysInPlaceKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncOnly", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncStore", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.WrappedValueKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.IncrementAcrossBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.RefReturnArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.Select", kind: "DeviceFunction", count: 1}

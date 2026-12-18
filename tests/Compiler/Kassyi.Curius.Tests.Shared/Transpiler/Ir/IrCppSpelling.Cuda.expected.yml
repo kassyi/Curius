@@ -10078,13 +10078,13 @@
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 6}
   "RefConditionalTargetSplitDifferentialKernels.TargetsKernel":
-    "IrBinary/Helper": {matched: 25, unobservable: 1}
+    "IrBinary/Helper": {matched: 33, unobservable: 3}
     "IrBinary/Plain": {matched: 6}
-    "IrConstant/Literal": {matched: 43}
-    "IrConstant/Value": {matched: 11}
+    "IrConstant/Literal": {matched: 57}
+    "IrConstant/Value": {matched: 15}
     "IrUnary/Folded": {matched: 4}
-    "IrVariableReference/Local": {matched: 79, unobservable: 1}
-    "IrVariableReference/Parameter": {matched: 32}
+    "IrVariableReference/Local": {matched: 107, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 47}
 "Differential/SameNameLabelDifferentialKernels.cu.cs":
   "SameNameLabelDifferentialKernels.SiblingLabelsKernel":
     "IrBinary/Helper": {matched: 3}
@@ -27206,6 +27206,14 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 19}
     "IrVariableReference/Parameter": {matched: 22}
+  "RefConditionalTargetSplitKernels.ReportedWrappedValueKernel":
+    "IrBinary/Helper": {matched: 3, unobservable: 3}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 12, unobservable: 1}
+    "IrConstant/Value": {matched: 5}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 31}
+    "IrVariableReference/Parameter": {matched: 23}
   "RefConditionalTargetSplitKernels.StaysInPlaceKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 3}
     "IrBinary/Plain": {matched: 1}
@@ -27221,6 +27229,13 @@
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 4}
+  "RefConditionalTargetSplitKernels.WrappedValueKernel":
+    "IrBinary/Helper": {matched: 2, unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 11}
+    "IrConstant/Value": {matched: 7}
+    "IrVariableReference/Local": {matched: 28}
+    "IrVariableReference/Parameter": {matched: 20}
 "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs":
   "RefReturnArgumentKernels.IncrementAcrossBarrier":
     "IrConstant/Literal": {matched: 1}
