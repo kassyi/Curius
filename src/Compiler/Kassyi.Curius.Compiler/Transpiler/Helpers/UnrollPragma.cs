@@ -18,6 +18,19 @@ internal static class UnrollPragma
         context.Emitter.UnrollPragmas[loop] = factor > 0 ? $"#pragma unroll {factor}" : "#pragma unroll";
     }
 
+    /// <summary>
+    /// Moves the pragma recorded for the loop <paramref name="original"/> to <paramref name="rewritten"/>, the copy that
+    /// is written instead of it. Both may be labeled; a statement without a recorded pragma changes nothing.
+    /// </summary>
+    public static void Move(StatementSyntax original, StatementSyntax rewritten, ref TranspileContext context)
+    {
+        if (context.Emitter.UnrollPragmas is { } pragmas &&
+            pragmas.TryGetValue(GpuCodeConstraints.SkipLabels(original), out var pragma))
+        {
+            pragmas[GpuCodeConstraints.SkipLabels(rewritten)] = pragma;
+        }
+    }
+
     /// <summary>Writes the pragma recorded for <paramref name="loop"/>, if any, right before its keyword.</summary>
     public static void EmitFor(StatementSyntax loop, ref TranspileContext context)
     {
