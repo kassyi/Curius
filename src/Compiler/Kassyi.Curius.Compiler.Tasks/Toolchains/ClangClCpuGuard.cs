@@ -170,5 +170,6 @@ internal static class ClangClCpuGuard
     // No -march: the guard must run on a CPU below the level. /GS- because it runs before the security cookie exists,
     // /EHs- because it uses no exceptions.
     internal static string BuildArguments(int level, string sourcePath, string objPath) =>
-        $"/c /nologo /std:c++17 /O2 /GS- /EHs- /DCURIUS_REQUIRED_LEVEL={level} \"{sourcePath}\" /Fo:\"{objPath}\"";
+        $"{ClangClToolchain.X64TargetFlag} /c /nologo /std:c++17 /O2 /GS- /EHs- " +
+        $"/DCURIUS_REQUIRED_LEVEL={level} \"{sourcePath}\" /Fo:\"{objPath}\"";
 }

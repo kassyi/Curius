@@ -59,7 +59,7 @@ public class ClangClToolchainTests
                      "/clang:-ffp-contract=off", "/clang:-fno-strict-aliasing", "/clang:-fno-finite-loops",
                      "/clang:-Werror=microsoft-goto",
                      "/clang:-Wno-braced-scalar-init", "/clang:-Wno-unused-value", "/clang:-Wno-switch-bool",
-                     "/clang:-Wno-parentheses", "/O2", "/openmp", "/EHs"
+                     "/clang:-Wno-parentheses", "/O2", "/openmp", "/EHs", "-m64"
                  })
         {
             Assert.Contains(flag, args, StringComparison.Ordinal);
@@ -240,7 +240,7 @@ public class ClangClToolchainTests
         Assert.False(task.Execute());
 
         Assert.Contains(
-            "CuriusNativeCompiler=ClangCl builds native CPU kernels for x64 only. Remove CuriusMultiTarget, or use CuriusNativeCompiler=Msvc.",
+            "CuriusNativeCompiler=ClangCl builds native CPU kernels for x64 only, not for arm64. Remove CuriusMultiTarget if it is set, or use CuriusNativeCompiler=Msvc.",
             ctx.BuildEngine.LoggedErrors);
     }
 
