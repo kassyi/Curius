@@ -51,7 +51,7 @@ public class StaticSharedMemoryDiagnosticsTests
             .Single(static d => d.Id == CuriusDiagnostics.StaticSharedMemoryAboveLimit.Id &&
                                 d.Message.Contains("'StaticSharedCases.TwoDeclarationsAbove48K'", StringComparison.Ordinal))
             .Message;
-        Assert.Contains("at least 65540 bytes", message, StringComparison.Ordinal);
+        Assert.Contains("declares 65540 bytes", message, StringComparison.Ordinal);
         Assert.Contains("(65536 declared in the kernel, 0 in the device functions it calls, 4 used by Curius)", message,
             StringComparison.Ordinal);
     }

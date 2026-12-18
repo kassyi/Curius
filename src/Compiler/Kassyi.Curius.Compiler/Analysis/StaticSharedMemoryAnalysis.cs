@@ -12,9 +12,10 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// ptxas adds the <c>__shared__</c> variables of the entry function, of every function it calls and of the prelude
 /// functions it uses. A <c>__shared__</c> variable of a function has one storage for all its calls, so a declaration counts
 /// once however often its function is called or its statement is executed, and once per construction of a generic
-/// function. The count is a lower bound: a declaration whose element size is not known (a type parameter), a function
-/// of another assembly without a record, and the padding that ptxas inserts between variables are not counted, so a
-/// kernel reported here fails in ptxas too.
+/// function. The count is an estimate: a declaration whose element size is not known (a type parameter), a function
+/// of another assembly without a record, and the padding that ptxas inserts between variables are not counted, while a
+/// declaration that the CUDA compiler removes because nothing reads it is counted. It matches ptxas when every array is
+/// read, and the rule that reports it is a warning.
 /// </remarks>
 internal static class StaticSharedMemoryAnalysis
 {
@@ -272,7 +273,7 @@ internal static class StaticSharedMemoryAnalysis
 /// <param name="Callees">The declarations in the device functions it reaches.</param>
 /// <param name="Internal">The <c>__shared__</c> variables of the prelude that the kernel uses.</param>
 /// <param name="IsComplete">
-/// Whether every declaration and function that was met has a known size; when it has not, the total is a lower bound.
+/// Whether every declaration and function that was met has a known size; when it has not, the total leaves those out.
 /// </param>
 internal readonly record struct StaticSharedTotal(long Own, long Callees, long Internal, bool IsComplete)
 {

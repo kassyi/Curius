@@ -3,12 +3,14 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 /// <summary>
 /// Reports a kernel whose static shared memory (its own <c>SharedMemory&lt;T&gt;</c> declarations with a constant count,
 /// those of the device functions it reaches, and what Curius itself uses) is more than the 48 KB that a block has on every
-/// GPU (CURI0129). The CUDA build of such a kernel fails in ptxas, and the CPU paths build and run it.
+/// GPU (CURI0129). The CUDA build of such a kernel fails in ptxas unless the CUDA compiler removes declarations that the
+/// kernel never reads, and the CPU paths build and run it.
 /// </summary>
 /// <remarks>
 /// <see cref="SharedMemorySizeRule"/> warns about each declaration over 32 KB on its own; this rule counts the kernel as a
-/// whole. The count is a lower bound (<see cref="StaticSharedMemoryAnalysis"/>), so a kernel that is reported fails in
-/// ptxas as well. A dialect that does not build CUDA is checked too: a kernel builds for every dialect.
+/// whole. The count is a warning, not an error: it includes declarations that the CUDA compiler may remove (an array that
+/// is only written, one in a branch that never runs) and leaves out what it cannot see (<see cref="StaticSharedMemoryAnalysis"/>),
+/// so only ptxas decides. A dialect that does not build CUDA is checked too: a kernel builds for every dialect.
 /// </remarks>
 internal sealed class StaticSharedMemoryTotalRule : ISyntaxValidationRule<MethodDeclarationSyntax>
 {
