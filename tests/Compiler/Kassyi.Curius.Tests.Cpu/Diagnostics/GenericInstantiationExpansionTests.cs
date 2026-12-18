@@ -45,6 +45,54 @@ public class GenericInstantiationExpansionTests
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
+    private const string NestedType = """
+using Kassyi.Curius.Core;
+
+public struct NestedWrap<T> where T : struct
+{
+    public T Inner;
+}
+
+public struct NestedOuter<T> where T : struct
+{
+    public struct Deep<U> where U : struct
+    {
+        public int N;
+
+        public Deep(int n)
+        {
+            N = n;
+            if (n > 0)
+            {
+                N += new NestedOuter<T>.Deep<NestedWrap<U>>(n - 1).N;
+            }
+        }
+    }
+}
+
+public static class GenericNestedExpansionKernels
+{
+    [GpuKernel]
+    public static void NestedPolyKernel(int[] d)
+    {
+        d[0] = new NestedOuter<int>.Deep<int>(d[1]).N;
+    }
+}
+""";
+
+    // The constructor of Deep<U> in NestedOuter<T> takes its type arguments from two generic types: the growing
+    // parameter is U, the one of the inner type
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_ExpansionInTheInnerTypeOfAGenericType_ReportsCURI0126(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(NestedType, dialect);
+
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
     // Two kernels that use the same expansion walk the same struct; its creation is reported once
     [Fact]
     [Scenario(TestScenario.Boundary)]

@@ -179,7 +179,7 @@ internal static class GenericExpansion
         var target = GetCanonicalDefinition(call);
         var parameters = GetTypeParameters(target);
         var occurring = new HashSet<ITypeParameterSymbol>(SymbolEqualityComparer.Default);
-        for (var i = 0; i < arguments.Count && i < parameters.Count; i++)
+        for (var i = 0; i < arguments.Length && i < parameters.Length; i++)
         {
             occurring.Clear();
             AddTypeParameters(arguments[i], occurring);
@@ -236,7 +236,7 @@ internal static class GenericExpansion
         {
             var arguments = GetTypeArguments(callee);
             var parameters = GetTypeParameters(GetCanonicalDefinition(callee));
-            for (var i = 0; i < arguments.Count && i < parameters.Count; i++)
+            for (var i = 0; i < arguments.Length && i < parameters.Length; i++)
             {
                 if (arguments[i] is ITypeParameterSymbol argument &&
                     GetCanonicalTypeParameter(argument).IsEqualTo(current) &&
@@ -393,27 +393,35 @@ internal static class GenericExpansion
     }
 
     // The type parameters of the method and of each type that contains it, innermost first
-    private static List<ITypeParameterSymbol> GetTypeParameters(IMethodSymbol definition)
-    {
-        var parameters = new List<ITypeParameterSymbol>(definition.TypeParameters);
-        for (var type = definition.ContainingType; type != null; type = type.ContainingType)
-        {
-            parameters.AddRange(type.TypeParameters);
-        }
-
-        return parameters;
-    }
+    private static ITypeParameterSymbol[] GetTypeParameters(IMethodSymbol definition) =>
+        GetWithContainingTypes(definition, definition.TypeParameters, static type => type.TypeParameters);
 
     // The type arguments of the method and of each type that contains it, in the order of GetTypeParameters
-    private static List<ITypeSymbol> GetTypeArguments(IMethodSymbol function)
+    private static ITypeSymbol[] GetTypeArguments(IMethodSymbol function) =>
+        GetWithContainingTypes(function, function.TypeArguments, static type => type.TypeArguments);
+
+    // The items of the method followed by those of each type that contains it, innermost first; the array is as long
+    // as the sum of the parts, which a first walk adds up
+    private static T[] GetWithContainingTypes<T>(IMethodSymbol method, ImmutableArray<T> own,
+        Func<INamedTypeSymbol, ImmutableArray<T>> ofType)
     {
-        var arguments = new List<ITypeSymbol>(function.TypeArguments);
-        for (var type = function.ContainingType; type != null; type = type.ContainingType)
+        var count = own.Length;
+        for (var type = method.ContainingType; type != null; type = type.ContainingType)
         {
-            arguments.AddRange(type.TypeArguments);
+            count += ofType(type).Length;
         }
 
-        return arguments;
+        var items = new T[count];
+        own.CopyTo(items);
+        var next = own.Length;
+        for (var type = method.ContainingType; type != null; type = type.ContainingType)
+        {
+            var part = ofType(type);
+            part.CopyTo(items, next);
+            next += part.Length;
+        }
+
+        return items;
     }
 
     // The strongly connected components of the type-parameter graph of one compilation, found with Tarjan's algorithm

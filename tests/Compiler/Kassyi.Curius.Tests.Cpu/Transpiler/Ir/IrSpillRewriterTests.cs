@@ -18,6 +18,34 @@ public class IrSpillRewriterTests
     private const string Cases = "Ir/IrSpillPlannerCases.cs";
     private const string CasesType = "IrSpillPlannerCases.Cases";
 
+    // Every call of the arm splits, so the block of the arm declares more than one temporary
+    private const string BranchCases = """
+using Kassyi.Curius.Core;
+
+public static class Cases
+{
+    [GpuDeviceFunction]
+    public static int Suspend()
+    {
+        Gpu.SyncThreads();
+        return 1;
+    }
+
+    [GpuDeviceFunction]
+    public static int SuspendWith(int a, int b)
+    {
+        Gpu.SyncThreads();
+        return a + b;
+    }
+
+    [GpuKernel]
+    public static void SplitsInOneArm(bool c, int[] result)
+    {
+        result[0] = c ? SuspendWith(Suspend(), Suspend()) : 0;
+    }
+}
+""";
+
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("LeftOperandWrittenBeforeShuffle", """
@@ -120,6 +148,32 @@ public class IrSpillRewriterTests
     public void Apply_ConditionalThatHoldsASplit_IsWrittenAsAnIf(string kernel, string expected)
     {
         Assert.Equal(Lf(expected), PrintLast(kernel));
+    }
+
+    // The temporaries of an arm are the locals of its block, in the order the arm declares them
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Apply_ArmWithSeveralSplits_ListsTheLocalsOfItsBlockInDeclarationOrder()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(BranchCases);
+        var method = IrBuilder.TryBuild(IrTestCases.FindMethod(compilation, "Cases", "SplitsInOneArm"), compilation,
+            CancellationToken.None)!; // the kernel has a body, so the builder returns its IR
+        var last = IrSpillPlanner.Plan(IrClassifier.Classify(method, compilation), compilation).Statements[^1];
+        Assert.Equal(IrSpillFallback.None, last.Fallback);
+        Assert.True(IrSpillRewriter.Apply(last).TryGetLowered(out var lowered));
+
+        var blocks = lowered.Statements
+            .SelectMany(static statement => IrNodeChildren.DescendantsAndSelf(statement))
+            .OfType<IrBlock>()
+            .Where(static block => block.Locals.Length >= 2)
+            .ToArray();
+
+        Assert.NotEmpty(blocks);
+        foreach (var block in blocks)
+        {
+            var declared = block.Statements.OfType<IrLocalDeclaration>().Select(static d => d.Variable).ToArray();
+            Assert.Equal(declared, block.Locals.ToArray());
+        }
     }
 
     [Fact]

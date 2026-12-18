@@ -109,7 +109,7 @@ internal static class IrSpillRewriter
 
         // statements: the list the steps write to; locals: the temporaries declared in a branch, null at the top
         public void WriteSteps(ImmutableArray<IrSpillStep> steps, ImmutableArray<IrStatement>.Builder statements,
-            List<IrVariable>? locals)
+            ImmutableArray<IrVariable>.Builder? locals)
         {
             foreach (var step in steps)
             {
@@ -179,11 +179,11 @@ internal static class IrSpillRewriter
 
         // var t = <node'>;
         private IrVariable Declare(IrExpression node, IrTemporaryKind kind,
-            ImmutableArray<IrStatement>.Builder statements, List<IrVariable>? locals) =>
+            ImmutableArray<IrStatement>.Builder statements, ImmutableArray<IrVariable>.Builder? locals) =>
             Declare(node, Substitute(node), kind, statements, locals);
 
         private IrVariable Declare(IrExpression origin, IrExpression initializer, IrTemporaryKind kind,
-            ImmutableArray<IrStatement>.Builder statements, List<IrVariable>? locals, RefKind refKind = RefKind.None)
+            ImmutableArray<IrStatement>.Builder statements, ImmutableArray<IrVariable>.Builder? locals, RefKind refKind = RefKind.None)
         {
             var source = origin.Source.AsSynthesized();
             var temporary = IrVariable.CreateTemporary(origin.Type, refKind, kind.ToString(), source);
@@ -194,7 +194,7 @@ internal static class IrSpillRewriter
         }
 
         // A call that is the whole statement and keeps no value stays in place; any other gets a temporary
-        private void WriteSplit(IrCall call, ImmutableArray<IrStatement>.Builder statements, List<IrVariable>? locals)
+        private void WriteSplit(IrCall call, ImmutableArray<IrStatement>.Builder statements, ImmutableArray<IrVariable>.Builder? locals)
         {
             var split = call.Classification.Split.Kind;
             var isStatement = statement is IrExpressionStatement { Expression: var expression } && expression == call;
@@ -210,7 +210,7 @@ internal static class IrSpillRewriter
         // var t = default; if (<cond'>) { <branch 0>; t = <when true'>; } else { <branch 1>; t = <when false'>; }
         // var t = <left'>; if (t) { <branch>; t = <right'>; }     (if (!t) for ||)
         private void WriteConditional(IrSpillConditional step, ImmutableArray<IrStatement>.Builder statements,
-            List<IrVariable>? locals)
+            ImmutableArray<IrVariable>.Builder? locals)
         {
             var source = step.Node.Source.AsSynthesized();
             switch (step.Node)
@@ -250,11 +250,12 @@ internal static class IrSpillRewriter
         private IrBlock Branch(ImmutableArray<IrSpillStep> steps, IrVariable temporary, IrExpression value)
         {
             var statements = ImmutableArray.CreateBuilder<IrStatement>();
-            var locals = new List<IrVariable>();
+            // Each step declares at most one temporary, so the steps count is an upper bound, not the count
+            var locals = ImmutableArray.CreateBuilder<IrVariable>(steps.Length);
             WriteSteps(steps, statements, locals);
             var source = value.Source.AsSynthesized();
             statements.Add(Statement(Assign(Write(temporary, source), Substitute(value), source), source));
-            return new IrBlock(statements.ToImmutable(), locals.ToImmutableArray(), source);
+            return new IrBlock(statements.ToImmutable(), locals.ToImmutable(), source);
         }
 
         // _ = <location'>;

@@ -177,7 +177,7 @@ internal static class GrowingGenericStructs
         var searched = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default) { definition };
         var pending = new Queue<INamedTypeSymbol>();
         pending.Enqueue(definition);
-        var named = new List<INamedTypeSymbol>();
+        var named = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
         while (pending.Count > 0)
         {
             named.Clear();
@@ -217,7 +217,7 @@ internal static class GrowingGenericStructs
     }
 
     // The structs that the type of an instance field or property names
-    private static void CollectMemberStructs(ISymbol member, List<INamedTypeSymbol> structs)
+    private static void CollectMemberStructs(ISymbol member, ImmutableArray<INamedTypeSymbol>.Builder structs)
     {
         switch (member)
         {
@@ -231,7 +231,7 @@ internal static class GrowingGenericStructs
     }
 
     // The structs that type names: itself, the elements of arrays and pointers, and its type arguments
-    private static void CollectStructs(ITypeSymbol type, List<INamedTypeSymbol> structs)
+    private static void CollectStructs(ITypeSymbol type, ImmutableArray<INamedTypeSymbol>.Builder structs)
     {
         switch (type)
         {
