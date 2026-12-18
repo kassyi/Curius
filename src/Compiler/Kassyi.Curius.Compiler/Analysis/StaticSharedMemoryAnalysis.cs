@@ -14,8 +14,8 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// once however often its function is called or its statement is executed, and once per construction of a generic
 /// function. The count is an estimate: a declaration whose element size is not known (a type parameter), a function
 /// of another assembly without a record, and the padding that ptxas inserts between variables are not counted, while a
-/// declaration that the CUDA compiler removes because nothing reads it is counted. It matches ptxas when every array is
-/// read, and the rule that reports it is a warning.
+/// declaration that the CUDA compiler removes because nothing uses its values is counted. It matches ptxas when the
+/// result of the kernel depends on every array, and the rule that reports it is a warning.
 /// </remarks>
 internal static class StaticSharedMemoryAnalysis
 {

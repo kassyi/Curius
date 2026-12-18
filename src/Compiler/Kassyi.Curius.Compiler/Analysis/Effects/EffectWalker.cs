@@ -89,6 +89,16 @@ internal struct EffectWalker(SemanticModel model)
                     CallEffects.AddCallOf(ref this, builder, null);
                 }
 
+                // A struct with Add: C# calls Add after each element, and a spread element reads its source and may
+                // convert each item with a user-defined conversion first
+                foreach (var call in ImplicitAddCalls.Of(collection, model))
+                {
+                    CallEffects.AddCallOf(ref this, call.Add, null);
+                    Reads.Memory |= call.Argument is null;
+                    // as a written conversion of the item (OperatorEffects.AddConversions)
+                    AddUserCode(call.ItemConversion);
+                }
+
                 return;
             case RefExpressionSyntax reference:
                 AddRead(AddLocation(reference.Expression));

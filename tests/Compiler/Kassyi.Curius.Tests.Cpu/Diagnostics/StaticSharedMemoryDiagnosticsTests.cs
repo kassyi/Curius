@@ -39,6 +39,16 @@ public class StaticSharedMemoryDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.StaticSharedMemoryAboveLimit.Id));
     }
 
+    // The CUDA compiler may remove a declaration that the count includes, so the report must not stop the build
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    public void StaticShared_Severity_IsWarning()
+    {
+        Assert.Equal(DiagnosticSeverity.Warning, CuriusDiagnostics.StaticSharedMemoryAboveLimit.DefaultSeverity);
+        Assert.True(CuriusDiagnostics.StaticSharedMemoryAboveLimit.IsEnabledByDefault);
+    }
+
     // The sizes in the message: 2 x 32 KB declared in the kernel and the 4 bytes of the epoch
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]

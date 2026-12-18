@@ -25,6 +25,10 @@
 - {file: "Differential/CSharpFormsConstantDifferentialKernels.cu.cs", method: "CSharpFormsConstantDifferentialKernels.OptionalDefaultKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.CallerLineKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "Differential/CallerInfoDifferentialKernels.cu.cs", method: "CallerInfoDifferentialKernels.LineWithSum", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddBump.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddSpreadEffectKernel", reason: "known, an initializer writes the new value", count: 3}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddDifferentialKernels.MetersOf", reason: "known, an initializer writes the new value", count: 1}
+- {file: "Differential/CollectionExpressionAddDifferentialKernels.cu.cs", method: "CollectionExpressionAddWidth.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerDifferentialKernels.MetersOf", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerDifferentialKernels.ShuffleMeters", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/ConditionalAccessDifferentialKernels.cu.cs", method: "ConditionalAccessDifferentialKernels.BarrierPickPoint", reason: "known, an initializer writes the new value", count: 2}
@@ -375,6 +379,7 @@
 - {file: "TestCases/Diagnostics/AssignmentFormsUnsupported.cu.cs", method: "AssignmentFormsUnsupportedKernels.DeconstructNonTupleKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Acc.op_Addition", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "CSharp14And15UnsupportedForms.CompoundKernel", reason: "known, an operator macro is taken as reading and writing memory", count: 3}
+- {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "WaitingItem.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionHeapTargets.cs", method: "CollectionExpressionHeapTargetCases.StorageAndBuilderKernel", reason: "known, the IR does not prove an array non-null yet", count: 1}
 - {file: "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs", method: "ConditionalAccessUnsupported.IndexerKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ConversionLibrary.cs", method: "Box.op_Explicit", reason: "known, an initializer writes the new value", count: 1}
@@ -596,6 +601,7 @@
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_CountThroughGetter", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_ExtendedThroughGetter", reason: "known, the location of this reads nothing", count: 1}
 - {file: "TestCases/Semantics/ArrayReferenceParameterCases.cs", method: "WrappedItems.get_TakenThroughGetter", reason: "known, the location of this reads nothing", count: 1}
+- {file: "TestCases/Semantics/CollectionExpressionAddCases.cs", method: "Bump.op_Implicit", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/StackLinqFusionTestCases.cu.cs", method: "StackLinqFusionTestCases.HellPattern", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/StackLinqFusionTestCases.cu.cs", method: "StackLinqFusionTestCases.MultipleSelect", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/StackLinqFusionTestCases.cu.cs", method: "StackLinqFusionTestCases.MultipleWhere", reason: "known, a by-value extension receiver is not written", count: 1}

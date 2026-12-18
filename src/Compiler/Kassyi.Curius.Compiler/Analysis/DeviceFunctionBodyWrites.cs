@@ -22,6 +22,10 @@ internal static class DeviceFunctionBodyWrites
         {
             case UsingStatementSyntax or LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not (int)SyntaxKind.None }:
                 return ClassifyUsing(node, method, body, model, compilation, visiting);
+            // The Add that C# calls for each element: the struct that it fills is the temporary of the creation, which
+            // the caller does not see, so only what it writes to memory counts
+            case CollectionExpressionSyntax or InitializerExpressionSyntax { RawKind: (int)SyntaxKind.CollectionInitializerExpression }:
+                return ClassifyImplicitAdds(node, model, compilation, visiting);
             case ExpressionSyntax expression:
             {
                 var effect = DeviceFunctionEffect.None;
@@ -51,6 +55,26 @@ internal static class DeviceFunctionBodyWrites
             default:
                 return DeviceFunctionEffect.None;
         }
+    }
+
+    private static DeviceFunctionEffect ClassifyImplicitAdds(SyntaxNode node, SemanticModel model,
+        Compilation compilation, HashSet<IMethodSymbol> visiting)
+    {
+        var effect = DeviceFunctionEffect.None;
+        foreach (var call in ImplicitAddCalls.Of(node, model))
+        {
+            var added = Classify(GetDefinition(call.Add), compilation, visiting);
+            effect = Max(effect, added == DeviceFunctionEffect.RefParameters ? DeviceFunctionEffect.None : added);
+            if (call.ItemConversion is { } conversion)
+            {
+                // The item is a copy that the conversion takes by value, as a written conversion of it
+                var converted = Classify(GetDefinition(conversion), compilation, visiting);
+                effect = Max(effect,
+                    converted == DeviceFunctionEffect.RefParameters ? DeviceFunctionEffect.None : converted);
+            }
+        }
+
+        return effect;
     }
 
     // The Dispose that a using calls on its resources, which are locals of the function
