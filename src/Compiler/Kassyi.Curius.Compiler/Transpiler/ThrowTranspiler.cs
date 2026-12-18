@@ -1,4 +1,3 @@
-using System.Text;
 using Kassyi.Curius.Compiler.Transpiler.Helpers.Literals;
 using Kassyi.Curius.Compiler.Errors;
 
@@ -317,7 +316,9 @@ internal static class ThrowTranspiler
 
     // Namespace and name of a type that is not nested or generic
     private static string QualifiedName(INamedTypeSymbol type) =>
-        type.ContainingNamespace is { IsGlobalNamespace: false } ns ? ns.ToDisplayString() + "." + type.Name : type.Name;
+        type.ContainingNamespace is { IsGlobalNamespace: false } ns
+            ? ns.GetMetadataNamespaceName() + "." + type.Name
+            : type.Name;
 
     // What the host can do with the type (CuriusErrorMapper.InstantiateThrown): a concrete type that has a public
     // constructor of (string, Exception), (string) or ()
@@ -351,57 +352,70 @@ internal static class ThrowTranspiler
     // The assembly-qualified name that Type.GetType reads: Ns.Outer+Nested`1[[Argument, Assembly]], Assembly
     internal static bool TryClrName(INamedTypeSymbol type, out string name)
     {
-        var builder = new StringBuilder();
-        var ok = TryAppendQualified(type, builder);
-        name = ok ? builder.ToString() : "";
+        using var writer = new SourceWriter();
+        var ok = TryAppendQualified(type, writer);
+        name = ok ? writer.ToString() : "";
         return ok;
     }
 
-    private static bool TryAppendQualified(INamedTypeSymbol type, StringBuilder builder)
+    private static bool TryAppendQualified(INamedTypeSymbol type, SourceWriter writer)
     {
-        var chain = new List<INamedTypeSymbol>();
-        for (var current = type; current != null; current = current.ContainingType)
+        AppendNestedName(writer, type);
+        // The type arguments of the type and of the types around it, the outermost first, in one bracket
+        var written = 0;
+        if (!TryAppendTypeArguments(type, writer, ref written))
         {
-            chain.Insert(0, current);
+            return false;
         }
 
-        if (chain[0].ContainingNamespace is { IsGlobalNamespace: false } ns)
+        writer.AppendIf(written > 0, "]");
+        writer.Append(", ").Append(type.ContainingAssembly.MetadataName);
+        return true;
+    }
+
+    // Ns.Outer`1+Nested`1: the namespace once, then each type from the outermost with its arity (MetadataName is the CLR
+    // name of the type itself, Name`1)
+    private static void AppendNestedName(SourceWriter writer, INamedTypeSymbol type)
+    {
+        if (type.ContainingType is { } outer)
         {
-            builder.Append(ns.ToDisplayString()).Append('.');
+            AppendNestedName(writer, outer);
+            writer.Append('+');
+        }
+        else if (type.ContainingNamespace is { IsGlobalNamespace: false } ns)
+        {
+            writer.Append(ns.GetMetadataNamespaceName()).Append('.');
         }
 
-        var arguments = new List<ITypeSymbol>();
-        for (var i = 0; i < chain.Count; i++)
-        {
-            // MetadataName is the CLR name of the type itself, with its arity (Name`1)
-            builder.Append(i > 0 ? "+" : "").Append(chain[i].MetadataName);
+        writer.Append(type.MetadataName);
+    }
 
-            arguments.AddRange(chain[i].TypeArguments);
+    // [[Argument, Assembly],[Argument, Assembly]] of the types around type first, then of type; false for an argument
+    // that is not a named type (a type parameter, an array, a pointer)
+    private static bool TryAppendTypeArguments(INamedTypeSymbol type, SourceWriter writer, ref int written)
+    {
+        if (type.ContainingType is { } outer && !TryAppendTypeArguments(outer, writer, ref written))
+        {
+            return false;
         }
 
-        if (arguments.Count > 0)
+        foreach (var typeArgument in type.TypeArguments)
         {
-            builder.Append('[');
-            for (var i = 0; i < arguments.Count; i++)
+            if (typeArgument is not INamedTypeSymbol argument)
             {
-                if (arguments[i] is not INamedTypeSymbol argument)
-                {
-                    return false;
-                }
-
-                builder.Append(i > 0 ? ",[" : "[");
-                if (!TryAppendQualified(argument, builder))
-                {
-                    return false;
-                }
-
-                builder.Append(']');
+                return false;
             }
 
-            builder.Append(']');
+            writer.Append(written == 0 ? "[[" : ",[");
+            if (!TryAppendQualified(argument, writer))
+            {
+                return false;
+            }
+
+            writer.Append(']');
+            written++;
         }
 
-        builder.Append(", ").Append(type.ContainingAssembly.MetadataName);
         return true;
     }
 }
