@@ -35,16 +35,3 @@ internal readonly record struct CollectionElementPlan(
     ExpressionSyntax? SpreadSource,
     string? SpreadFailure,
     SpreadItemConversion ItemConversion = default);
-
-/// <summary>
-/// The conversion that C# applies to each item of a spread element to give it to the <c>Add</c>: none when the item
-/// already has the parameter type, an implicit numeric conversion (<see cref="UserDefined"/> is null), or the
-/// user-defined operator <see cref="UserDefined"/>.
-/// </summary>
-/// <param name="Converts">Whether the item is converted to the parameter type before the call.</param>
-/// <param name="UserDefined">The user-defined conversion operator; null for none or a numeric conversion.</param>
-internal readonly record struct SpreadItemConversion(bool Converts, IMethodSymbol? UserDefined)
-{
-    /// <summary>The item is passed as it is.</summary>
-    public static SpreadItemConversion None => default;
-}

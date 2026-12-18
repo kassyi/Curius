@@ -33,6 +33,24 @@ public class CollectionExpressionAddAnalysisDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.LaunchDependentDivergentBarrier.Id));
     }
 
+    // Lines 277 and 288: the condition that only some threads take, around a collection expression whose item
+    // conversion waits at a block barrier, for a spread (line 279) and for an element (line 290)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task BarrierInItemConversion_UnderThreadCondition_ReportsCuri0084ForSpreadAndElement(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
+
+        Assert.Equal(
+            [("CURI0084", 277, 13, 277, 31), ("CURI0084", 288, 13, 288, 31)],
+            diagnostics
+                .Where(static d => d.StartLine >= 243)
+                .Select(static d => (d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+                .ToList());
+    }
+
     // Line 83: an element of a collection expression; line 91: an element of a collection initializer; line 99: an Add
     // that does not write
     [Theory]

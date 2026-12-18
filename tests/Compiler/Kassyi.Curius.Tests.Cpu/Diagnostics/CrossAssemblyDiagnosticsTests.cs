@@ -614,6 +614,37 @@ public class CrossAssemblyDiagnosticsTests
             d.Message.Contains("Meters", StringComparison.Ordinal)));
     }
 
+    // #1984: C# converts each item of a spread element with the implicit operator Meters(int) before the Add of the
+    // consumer's struct, which writes the call of the operator; line 13: the element (reported by the method's walk first), line 12: the spread element
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_SpreadItemConversion_ReportsCuri0088AtTheElement(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_conversionLibrary);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "SpreadConversionConsumer.cs"), library);
+
+        Assert.Equal([(Analyzer, 13, 34, 13, 44), (Analyzer, 12, 33, 12, 42)],
+            diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task LibraryWithRecords_SpreadItemConversion_ReportsNothing(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null, s_conversionLibrary);
+
+        var diagnostics = await RunAsync(dialect,
+            RoslynTestUtility.ReadTestCase(Folder + "SpreadConversionConsumer.cs"), library);
+
+        Assert.Empty(diagnostics.Where(static d => d.Id is "CURI0088" or "CURI0089" or "CURI0090"));
+    }
+
     // #1278: a struct whose record failed for C++ (hand-written, CUDA text present): the CPU consumer reports CURI0089
     // at each conversion expression (line 11: intData[0], line 12: a), the CUDA consumer reports nothing
     [Theory]

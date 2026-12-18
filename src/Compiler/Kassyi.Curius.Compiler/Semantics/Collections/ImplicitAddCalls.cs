@@ -9,7 +9,13 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// </param>
 /// <param name="Site">The element, where a diagnostic about the call is reported.</param>
 /// <param name="Index">The position of the element among the elements of the collection.</param>
-internal readonly record struct ImplicitAddCall(IMethodSymbol Add, ExpressionSyntax? Argument, SyntaxNode Site, int Index);
+/// <param name="ItemConversion">
+/// For a spread element, the user-defined conversion that C# calls on each item before the <c>Add</c>
+/// (<see cref="SpreadItemConversion"/>, as the collection expression is written); null for none and for any other
+/// element. An analysis gives it the same treatment as a written conversion of the item.
+/// </param>
+internal readonly record struct ImplicitAddCall(IMethodSymbol Add, ExpressionSyntax? Argument, SyntaxNode Site, int Index,
+    IMethodSymbol? ItemConversion = null);
 
 /// <summary>
 /// The <c>Add</c> calls that C# makes for the elements of a collection expression whose target is a struct with
@@ -25,7 +31,8 @@ internal static class ImplicitAddCalls
 {
     /// <summary>
     /// The calls of <paramref name="node"/>: a collection expression (of the compilation of
-    /// <paramref name="model"/>) or a collection initializer. Elements that bind to no <c>Add</c> are left out.
+    /// <paramref name="model"/>, or of a tree lowered from it) or a collection initializer. Elements that bind to no
+    /// <c>Add</c> are left out.
     /// </summary>
     public static ImmutableArray<ImplicitAddCall> Of(SyntaxNode node, SemanticModel model)
     {
@@ -33,7 +40,15 @@ internal static class ImplicitAddCalls
         switch (node)
         {
             case CollectionExpressionSyntax collection:
-                var adds = CollectionExpressionAdds.Find(collection, model);
+                // A node of a lowered tree is bound as the node of the user's source it was made from; the argument and
+                // the site stay the nodes of the tree that was given
+                var (bound, boundModel) =
+                    model.TryGetOriginalNode(collection, out var mapped, out var originalModel) &&
+                    mapped is CollectionExpressionSyntax original &&
+                    original.Elements.Count == collection.Elements.Count
+                        ? (original, originalModel)
+                        : (collection, model);
+                var adds = CollectionExpressionAdds.Find(bound, boundModel);
                 for (var i = 0; i < adds.Length; i++)
                 {
                     if (adds[i] is { } add)
@@ -42,7 +57,8 @@ internal static class ImplicitAddCalls
                             add,
                             (collection.Elements[i] as ExpressionElementSyntax)?.Expression,
                             collection.Elements[i],
-                            i));
+                            i,
+                            GetItemConversion(bound.Elements[i], add, boundModel)));
                     }
                 }
 
@@ -62,6 +78,16 @@ internal static class ImplicitAddCalls
 
         return calls.ToImmutable();
     }
+
+    // [..source]: the user-defined conversion of each item of an array-like source to the parameter of Add (the reduced
+    // form of an extension Add takes the item first); a spread over any other source is not written (CURI0003)
+    private static IMethodSymbol? GetItemConversion(CollectionElementSyntax element, IMethodSymbol add,
+        SemanticModel model) =>
+        element is SpreadElementSyntax { Expression: var source } &&
+        add.Parameters.Length > 0 &&
+        model.GetTypeSymbol(source).TryGetArrayLikeElementType(out var itemType)
+            ? SpreadItemConversion.Classify(itemType, add.Parameters[0].Type, model.Compilation)?.UserDefined
+            : null;
 
     /// <summary>
     /// The calls of the collection expression that <paramref name="operation"/> is.

@@ -3911,6 +3911,13 @@
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 54, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 29}
+  "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddSpreadEffectKernel":
+    "IrBinary/Helper": {matched: 4, unobservable: 4}
+    "IrBinary/Plain": {matched: 1, unobservable: 2}
+    "IrConstant/Literal": {matched: 8}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 17}
+    "IrVariableReference/Parameter": {matched: 12}
   "CollectionExpressionAddDifferentialKernels.CollectionExpressionAddSuspendingKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 2}
     "IrBinary/Plain": {matched: 1, unobservable: 1}
@@ -3923,6 +3930,12 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
   "CollectionExpressionAddDifferentialKernels.Take":
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionAddDifferentialKernels.TakeAfter":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CollectionExpressionAddDifferentialKernels.TakeWidths":
     "IrVariableReference/Parameter": {matched: 1}
   "CollectionExpressionAddInBag.Add":
     "IrBinary/Helper": {matched: 1}
@@ -29437,6 +29450,16 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
+  "CollectionExpressionAddAnalysisKernels.WaitingItemElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CollectionExpressionAddAnalysisKernels.WaitingItemSpreadKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "CollectionExpressionAddAnalysisKernels.WritingAddInitializerKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
@@ -29451,6 +29474,8 @@
     "IrVariableReference/Parameter": {matched: 1}
   "VariantAddBag.Add":
     "IrBinary/Helper": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "WaitingItemBag.Add":
     "IrVariableReference/Parameter": {matched: 1}
   "WritingAddBag.Add":
     "IrConstant/Literal": {matched: 1}
@@ -29763,6 +29788,12 @@
   "LibMath.Helper":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/SpreadConversionConsumer.cs":
+  "ConsumerKernels.SpreadConvertKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/CrossAssembly/TruthOperatorKernelConsumer.cs":
   "ConsumerKernels.ConvertKernel":

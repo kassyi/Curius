@@ -65,6 +65,13 @@ internal static class DeviceFunctionBodyWrites
         {
             var added = Classify(GetDefinition(call.Add), compilation, visiting);
             effect = Max(effect, added == DeviceFunctionEffect.RefParameters ? DeviceFunctionEffect.None : added);
+            if (call.ItemConversion is { } conversion)
+            {
+                // The item is a copy that the conversion takes by value, as a written conversion of it
+                var converted = Classify(GetDefinition(conversion), compilation, visiting);
+                effect = Max(effect,
+                    converted == DeviceFunctionEffect.RefParameters ? DeviceFunctionEffect.None : converted);
+            }
         }
 
         return effect;

@@ -240,3 +240,55 @@ public static partial class CollectionExpressionAddAnalysisKernels
         Gpu.SyncThreads();
     }
 }
+
+// The item conversion waits at a block barrier: a collection expression under a condition that depends on the thread
+// reaches it through the conversion that C# calls for each item of a spread, as it does through a written conversion
+public partial struct WaitingItem
+{
+    public int Value;
+
+    [GpuDeviceFunction]
+    public static implicit operator WaitingItem(int value)
+    {
+        Gpu.SyncThreads();
+        return new WaitingItem { Value = value };
+    }
+}
+
+public partial struct WaitingItemBag : IEnumerable
+{
+    public int Last;
+
+    [GpuDeviceFunction]
+    public void Add(WaitingItem item)
+    {
+        Last = item.Value;
+    }
+
+    public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+public static partial class CollectionExpressionAddAnalysisKernels
+{
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void WaitingItemSpreadKernel(int[] source)
+    {
+        if (ThreadIndex.X < 16)
+        {
+            WaitingItemBag bag = [..source];
+            source[0] = bag.Last;
+        }
+    }
+
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void WaitingItemElementKernel(int[] source)
+    {
+        if (ThreadIndex.X < 16)
+        {
+            WaitingItemBag bag = [source[1]];
+            source[0] = bag.Last;
+        }
+    }
+}

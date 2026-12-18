@@ -75,6 +75,22 @@ public class CollectionExpressionAddsTests
         Assert.Equal(["Overloaded.Add(int)", "Overloaded.Add(int)", "Overloaded.Add(int)"], Describe(adds));
     }
 
+    // C# converts each item of [..bumps] with the operator of Bump before Add(Width); the items of [..widths] need no
+    // conversion, and the conversion of the element bump is a conversion operation of its own
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ImplicitAddCalls_SpreadWithUserDefinedConversion_GivesTheConversionOfEachItem()
+    {
+        var (syntax, model) = Locate(s_compilation, "SpreadConversion");
+
+        var calls = ImplicitAddCalls.Of(syntax, model);
+
+        Assert.Equal(["Bump.op_Implicit(Bump)", null, null],
+            calls.Select(static call => call.ItemConversion is { } conversion
+                ? $"{conversion.ContainingType.Name}.{conversion.Name}({Parameters(conversion)})"
+                : null));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Find_StorageTarget_FindsNoAdd()

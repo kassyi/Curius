@@ -21,6 +21,26 @@ namespace CollectionExpressionAdds
         public static void Add(this InstanceAndExtension bag, int value) { }
     }
 
+    public struct Width
+    {
+        public int Value;
+    }
+
+    // Converts to Width with a user-defined operator, which C# calls on each item of a spread before Add(Width)
+    public struct Bump
+    {
+        public int Step;
+
+        public static implicit operator Width(Bump bump) => new Width { Value = bump.Step };
+    }
+
+    public struct WidthBag : IEnumerable
+    {
+        public void Add(Width width) { }
+
+        public IEnumerator GetEnumerator() => throw new NotSupportedException();
+    }
+
     public struct Overloaded : IEnumerable
     {
         public void Add(int value) { }
@@ -129,6 +149,11 @@ namespace CollectionExpressionAdds
         public static void SpreadItems(int[] items, Span<int> window)
         {
             Overloaded bag = [..items, ..window, 1];
+        }
+
+        public static void SpreadConversion(Bump[] bumps, Width[] widths, Bump bump)
+        {
+            WidthBag bag = [..bumps, ..widths, bump];
         }
 
         public static void ArrayTarget(int x)

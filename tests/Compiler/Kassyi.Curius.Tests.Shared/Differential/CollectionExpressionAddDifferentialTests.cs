@@ -78,6 +78,15 @@ public class CollectionExpressionAddDifferentialTests
         inputName: "xs",
         outputName: "r");
 
+    internal static readonly DifferentialCase s_spreadEffect = DiffCases.Create(
+        CollectionExpressionAddDifferentialKernels.LaunchCollectionExpressionAddSpreadEffectKernel,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("xs", DiffValues.Int32(rng, rows))
+            .Out<int>("r", rows, CollectionExpressionAddDifferentialKernels.SpreadEffectColumns, OutputPolicy.Exact),
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        inputName: "xs",
+        outputName: "r");
+
     [SkippableFact]
     public void CollectionExpressions_EveryForm_MatchTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_collectionExpression);
@@ -89,6 +98,10 @@ public class CollectionExpressionAddDifferentialTests
     [SkippableFact]
     public void CollectionExpressionSuspendingElement_FirstValue_MatchTheReferenceOnEveryPath() =>
         DifferentialRunner.Run(s_suspendingElement);
+
+    [SkippableFact]
+    public void CollectionExpressionSpreadEffect_ConversionWritesAnotherOperand_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_spreadEffect);
 
     [SkippableFact]
     public void CollectionExpressionOfGenericStruct_InItsOwnProperty_MatchTheOracleOnEveryPath() =>

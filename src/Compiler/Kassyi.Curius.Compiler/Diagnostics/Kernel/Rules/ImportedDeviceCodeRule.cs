@@ -50,11 +50,17 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         CheckCall(symbol, location, ref context);
     }
 
-    // The Add that C# calls for each element of a collection expression of a struct is a call like a written one
+    // The Add that C# calls for each element of a collection expression of a struct is a call like a written one, and
+    // the user-defined conversion it calls on each item of a spread element a conversion like a written one
     public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
     {
         foreach (var call in ImplicitAddCalls.Of(node, context.SemanticModel))
         {
+            if (call.ItemConversion is { } conversion)
+            {
+                CheckConversion(conversion, call.Site.GetLocation(), ref context);
+            }
+
             CheckCall(call.Add, call.Site.GetLocation(), ref context);
         }
     }
@@ -127,12 +133,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         foreach (var operation in rootOperation.Descendants())
         {
             if (operation is IConversionOperation { Conversion.IsUserDefined: true } conversion &&
-                (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is
-                    { MethodKind: MethodKind.Conversion, ContainingType: { } type } method &&
-                !IsFirstFieldMacroConversion(method, type) &&
-                IsImportedStruct(type, context.SemanticModel.Compilation))
+                (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is { } method)
             {
-                Check(method, method, conversion.Syntax.GetLocation(), ref context);
+                CheckConversion(method, conversion.Syntax.GetLocation(), ref context);
             }
             else if (operation is IUnaryOperation
                      {
@@ -146,6 +149,17 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                 // The operator that C# calls to test a struct in a condition (if, while, ?:)
                 Check(truthOperator, truthOperator, unary.Syntax.GetLocation(), ref context);
             }
+        }
+    }
+
+    // A user-defined conversion declared in a struct of another assembly
+    private static void CheckConversion(IMethodSymbol method, Location location, ref ValidationContext context)
+    {
+        if (method is { MethodKind: MethodKind.Conversion, ContainingType: { } type } &&
+            !IsFirstFieldMacroConversion(method, type) &&
+            IsImportedStruct(type, context.SemanticModel.Compilation))
+        {
+            Check(method, method, location, ref context);
         }
     }
 

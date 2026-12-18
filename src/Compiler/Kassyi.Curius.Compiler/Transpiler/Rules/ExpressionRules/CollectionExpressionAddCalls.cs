@@ -145,7 +145,7 @@ internal static class CollectionExpressionAddCalls
                     return new CollectionElementPlan(element, original, addPlan, source, null);
                 }
 
-                return PlanItemConversion(itemType, addPlan.Arguments[0].ParameterType, model.Compilation) switch
+                return SpreadItemConversion.Classify(itemType, addPlan.Arguments[0].ParameterType, model.Compilation) switch
                 {
                     { } conversion => new CollectionElementPlan(element, original, addPlan, source, null, conversion),
                     _ => new CollectionElementPlan(element, original, addPlan, source, SpreadItemConversionUnsupported)
@@ -153,29 +153,6 @@ internal static class CollectionExpressionAddCalls
             default:
                 throw new InvalidOperationException("An element of a collection expression is not mapped to the source.");
         }
-    }
-
-    // C# converts each item of a spread element to the parameter type of Add as it would an argument: an identity needs
-    // nothing, an implicit numeric or a user-defined conversion is written, any other form (a nullable, a reference or a
-    // boxing conversion) has no form here
-    private static SpreadItemConversion? PlanItemConversion(ITypeSymbol itemType, ITypeSymbol parameterType,
-        Compilation compilation)
-    {
-        var conversion = compilation.ClassifyCommonConversion(itemType, parameterType);
-        if (conversion.IsIdentity)
-        {
-            return SpreadItemConversion.None;
-        }
-
-        if (conversion is { Exists: true, IsImplicit: true, IsNumeric: true })
-        {
-            return new SpreadItemConversion(true, null);
-        }
-
-        return conversion is { Exists: true, IsImplicit: true, IsUserDefined: true, MethodSymbol: { } method } &&
-               itemType.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T
-            ? new SpreadItemConversion(true, method)
-            : null;
     }
 
     // <temporaries>; <Add>(&__curius_tmp, <temporary>); or the loop of a spread element

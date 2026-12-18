@@ -245,8 +245,9 @@ internal static class DirectCallees
         }
     }
 
-    // The builder of a [CollectionBuilder] type, or the constructor and the Add of each element of a struct with Add
-    // (neither Add nor the elements' conversion has an operation of its own)
+    // The builder of a [CollectionBuilder] type, or the constructor and the Add of each element of a struct with Add,
+    // with the user-defined conversion of the items of a spread element (neither Add nor that conversion has an
+    // operation of its own)
     private static void AddCollectionExpressionCalls(ICollectionExpressionOperation collection,
         TypeArgumentMap typeArguments, Compilation compilation, ImmutableArray<CalleeSite>.Builder called)
     {
@@ -260,6 +261,10 @@ internal static class DirectCallees
             called.Add(new CalleeSite(
                 typeArguments.Substitute(call.Add.GetConstructedReducedFrom() ?? call.Add),
                 call.Site));
+            if (call.ItemConversion is { } conversion)
+            {
+                called.Add(new CalleeSite(typeArguments.Substitute(conversion), call.Site));
+            }
         }
     }
 

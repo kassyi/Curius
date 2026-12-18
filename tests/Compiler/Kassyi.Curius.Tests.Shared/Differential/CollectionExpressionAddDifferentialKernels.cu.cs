@@ -26,6 +26,9 @@ public static partial class CollectionExpressionAddDifferentialKernels
 
     public static readonly string[] GenericColumns = ["fresh_count", "fresh_last"];
 
+    public static readonly string[] SpreadEffectColumns =
+        ["spread_argument", "spread_operand", "element_argument", "cell"];
+
     [GpuKernel]
     public static void CollectionExpressionAddKernel(int[] xs, int[] r)
     {
@@ -138,6 +141,34 @@ public static partial class CollectionExpressionAddDifferentialKernels
         r[o + 0] = fresh.Count;
         r[o + 1] = fresh.Last + holder.Bag.Last;
     }
+
+    // The item conversion of a spread writes the cell (the last column of the row) that another operand of the same
+    // call or expression reads: C# reads the cell first, then runs the conversions
+    [GpuKernel]
+    public static void CollectionExpressionAddSpreadEffectKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= xs.Length) return;
+        int x = xs[tid] & 0xFF;
+        int o = tid * 4;
+        int c = o + 3;
+
+        var bump = new CollectionExpressionAddBump { Cell = r, Index = c, Step = 10 };
+        CollectionExpressionAddBump[] bumps = [bump, bump];
+
+        r[c] = x;
+        r[o + 0] = TakeAfter(r[c], [..bumps]);
+        r[c] = x;
+        r[o + 1] = (r[c] * 1000) + TakeWidths([..bumps]);
+        r[c] = x;
+        r[o + 2] = TakeAfter(r[c], [bumps[0], bumps[1]]);
+    }
+
+    [GpuDeviceFunction]
+    public static int TakeAfter(int first, CollectionExpressionAddWidthBag widths) => (first * 1000) + widths.Sum;
+
+    [GpuDeviceFunction]
+    public static int TakeWidths(CollectionExpressionAddWidthBag widths) => widths.Sum;
 
     [GpuDeviceFunction]
     public static int Take(CollectionExpressionAddAcc acc) => acc.Sum;
@@ -281,6 +312,20 @@ public partial struct CollectionExpressionAddWidthBag : IEnumerable
     }
 
     public IEnumerator GetEnumerator() => throw new System.NotSupportedException();
+}
+
+// Converts to a width by adding Step to the cell it points at: a conversion that writes memory
+public partial struct CollectionExpressionAddBump
+{
+    public int[] Cell;
+    public int Index;
+    public int Step;
+
+    public static implicit operator CollectionExpressionAddWidth(CollectionExpressionAddBump bump)
+    {
+        bump.Cell[bump.Index] += bump.Step;
+        return new CollectionExpressionAddWidth { Value = bump.Cell[bump.Index] };
+    }
 }
 
 // Add takes its argument by in: the items of an int array are converted to long and passed by reference
