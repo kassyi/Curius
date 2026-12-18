@@ -8,8 +8,9 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// Reports a call of a launcher (<c>Launch{Kernel}</c>, <c>Launch{Kernel}Ptr</c> or a <c>[CudaImport]</c> method) whose
 /// constant launch arguments make the launch fail at run time on every path: a launch dimension that is 0 or above the
 /// limit of every GPU, a block of more than 1024 threads (CURI0130), and shared memory per block that the target GPUs do
-/// not have (CURI0130 when no target GPU has it, CURI0131 when only some do or when only the static declarations of the
-/// kernel bring it above the limit). The shared memory of a <c>[CudaImport]</c> method is not judged.
+/// not have (CURI0130 when no target GPU has it, CURI0131 when only some do, when the targets include PTX or an unknown
+/// GPU, or when only the static shared memory of the kernel, with the bytes that Curius uses, brings it above the limit).
+/// The shared memory of a <c>[CudaImport]</c> method is not judged.
 /// </summary>
 /// <remarks>
 /// The generated launchers already throw for these values (<c>LaunchLimits.CheckLaunch</c>, and
