@@ -13,12 +13,20 @@ internal static class UserDefinedConversionHelper
     /// </summary>
     public static bool TryAppendImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
     {
-        if (GetImplicitConversion(expression, ref context) is not { } conversionMethod)
+        if (FindImplicitConversion(expression, ref context) is not { } conversionMethod)
         {
             return false;
         }
 
+        // A ref struct conversion of another assembly is a C++ member of the struct that its record defines
         var model = context.Query.SemanticModel;
+        if (ImportedStructMembers.TryFailUnusableConversion(conversionMethod, expression, viaMacroArgument: false,
+                ref context) ||
+            !StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation))
+        {
+            return false;
+        }
+
         var previousSuppressed = context.Emitter.SuppressImplicitConversionNode;
         context.Emitter.SuppressImplicitConversionNode = expression;
         try
@@ -41,10 +49,12 @@ internal static class UserDefinedConversionHelper
     /// user-defined implicit conversion. It writes nothing.
     /// </summary>
     public static bool HasImplicitConversion(ExpressionSyntax expression, ref TranspileContext context) =>
-        GetImplicitConversion(expression, ref context) != null;
+        FindImplicitConversion(expression, ref context) is { } conversion &&
+        StructConversionEmitter.IsEmittedStructConversion(conversion, context.Query.SemanticModel.Compilation);
 
-    // The conversion operator that <expression> is written with, or null when it is written as it is
-    private static IMethodSymbol? GetImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
+    // The implicit user-defined conversion operator of <expression> after struct substitution, or null when there is
+    // none to write; whether the operator can be written is decided by the callers
+    private static IMethodSymbol? FindImplicitConversion(ExpressionSyntax expression, ref TranspileContext context)
     {
         if (expression is ParenthesizedExpressionSyntax ||
             context.Emitter.SuppressImplicitConversionNode == expression ||
@@ -73,13 +83,7 @@ internal static class UserDefinedConversionHelper
             return null;
         }
 
-        conversionMethod = SubstituteStructConversion(conversionMethod, ref context);
-        if (!StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation))
-        {
-            return null;
-        }
-
-        return conversionMethod;
+        return SubstituteStructConversion(conversionMethod, ref context);
     }
 
     /// <summary>
@@ -90,6 +94,26 @@ internal static class UserDefinedConversionHelper
     public static void AppendConversionCall(
         IMethodSymbol conversion,
         ExpressionSyntax operand,
+        ITypeSymbol? targetType,
+        ref TranspileContext context) =>
+        AppendConversionCall(
+            conversion,
+            context.Query.SemanticModel.GetTypeSymbol(operand),
+            (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
+            targetType,
+            ref context);
+
+    /// <summary>Writes the operand of a conversion call, which has no expression of its own to visit.</summary>
+    public delegate void WriteOperand(ref TranspileContext context);
+
+    /// <summary>
+    /// Emits a call to <paramref name="conversion"/> on the value that <paramref name="writeOperand"/> writes (a tuple
+    /// element read from a temporary has no expression to visit), which has the type <paramref name="operandType"/>.
+    /// </summary>
+    public static void AppendConversionCall(
+        IMethodSymbol conversion,
+        ITypeSymbol? operandType,
+        WriteOperand writeOperand,
         ITypeSymbol? targetType,
         ref TranspileContext context)
     {
@@ -120,7 +144,6 @@ internal static class UserDefinedConversionHelper
             context.Emitter.CurrentStructType,
             compilation);
 
-        var operandType = context.Query.SemanticModel.GetTypeSymbol(operand);
         var isLifted = operandType is INamedTypeSymbol
                        {
                            OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments.Length: 1
@@ -135,7 +158,7 @@ internal static class UserDefinedConversionHelper
             using (context.Emitter.Writer.ImmediatelyInvokedLambda())
             {
                 context.Emitter.Writer.Append($"auto {temp} = ");
-                context.Visitor.Visit(operand);
+                writeOperand(ref context);
                 context.Emitter.Writer.AppendLine(";");
 
                 context.Emitter.Writer.Append($"return {temp}.HasValue ? ");
@@ -201,18 +224,59 @@ internal static class UserDefinedConversionHelper
 
             using (context.Emitter.Writer.Parentheses())
             {
-                AppendDirectCall(conversion, operand, paramType, isByRefParam, ref context);
+                AppendDirectCall(conversion, writeOperand, paramType, isByRefParam, ref context);
             }
 
             return;
         }
 
-        AppendDirectCall(conversion, operand, paramType, isByRefParam, ref context);
+        AppendDirectCall(conversion, writeOperand, paramType, isByRefParam, ref context);
+    }
+
+    /// <summary>
+    /// Emits a call to <paramref name="conversion"/> on the C++ local <paramref name="operand"/> (a loop variable that
+    /// has no syntax node of its own): <c>__curius_fn_&lt;Type&gt;__op_Implicit(operand)</c>, with the operand passed
+    /// by address when the operator takes it as <c>in</c>.
+    /// </summary>
+    public static void AppendConversionCall(IMethodSymbol conversion, string operand, ref TranspileContext context)
+    {
+        var compilation = context.Query.SemanticModel.Compilation;
+        conversion = SubstituteStructConversion(conversion, ref context);
+        StructOrdering.RegisterUsedStructIfApplicable(conversion.ContainingType, ref context);
+        StructOrdering.RegisterUsedStructIfApplicable(
+            StructTypeSubstitution.SubstituteTypeParameters(
+                conversion.ReturnType, context.Emitter.CurrentStructType, compilation),
+            ref context);
+
+        context.Emitter.Writer.Append(GlobalCppNames.GetFunctionName(conversion));
+        using (context.Emitter.Writer.Parentheses())
+        {
+            if (conversion.Parameters is [{ RefKind: RefKind.In or RefKind.RefReadOnlyParameter } parameter])
+            {
+                var paramType = StructTypeSubstitution.SubstituteTypeParameters(
+                    parameter.Type, context.Emitter.CurrentStructType, compilation);
+                StructOrdering.RegisterUsedStructIfApplicable(paramType, ref context);
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.TempAddress);
+                using (context.Emitter.Writer.InlineScope("<", ">"))
+                {
+                    context.Emitter.Dialect.AppendType(ref context, paramType);
+                }
+
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    context.Emitter.Writer.Append(operand);
+                }
+            }
+            else
+            {
+                context.Emitter.Writer.Append(operand);
+            }
+        }
     }
 
     private static void AppendDirectCall(
         IMethodSymbol conversion,
-        ExpressionSyntax operand,
+        WriteOperand writeOperand,
         ITypeSymbol? paramType,
         bool isByRefParam,
         ref TranspileContext context)
@@ -230,12 +294,12 @@ internal static class UserDefinedConversionHelper
 
                 using (context.Emitter.Writer.Parentheses())
                 {
-                    context.Visitor.Visit(operand);
+                    writeOperand(ref context);
                 }
             }
             else
             {
-                context.Visitor.Visit(operand);
+                writeOperand(ref context);
             }
         }
     }

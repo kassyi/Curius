@@ -604,17 +604,17 @@ host = value;
 }
 #pragma warning restore CS8500
 }
-public const string NestedFirstPairKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
-using __curius_tuple_layout___curius_tuple_of_3___curius_tuple_of_2_Int32_Int32_Int32_Int32 = System_ValueTuple<System_ValueTuple<int, int>, int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_3___curius_tuple_of_2_Int32_Int32_Int32_Int32)==16,""((int, int), int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_3___curius_tuple_of_2_Int32_Int32_Int32_Int32)==4,""((int, int), int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3___curius_tuple_of_2_Int32_Int32_Int32_Int32,Item1)==0,""((int, int), int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3___curius_tuple_of_2_Int32_Int32_Int32_Int32,Item2)==8,""((int, int), int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3___curius_tuple_of_2_Int32_Int32_Int32_Int32,Item3)==12,""((int, int), int, int).Item3: offset"");
+public const string NestedFirstPairKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int).Item2: offset"");
+using __curius_tuple_layout_System__ValueTuple_g3_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<System_ValueTuple<int, int>, int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_bSystem__Int32_e)==16,""((int, int), int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_bSystem__Int32_e)==4,""((int, int), int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_bSystem__Int32_e,Item1)==0,""((int, int), int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_bSystem__Int32_e,Item2)==8,""((int, int), int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_bSystem__Int32_e,Item3)==12,""((int, int), int, int).Item3: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__NestedFirstPairKernel(System_ValueTuple<System_ValueTuple<int, int>, int, int> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 1319518604u)=__curius_id_0_t.Item1.Item1;
@@ -741,17 +741,17 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string NestedFirstTripleKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32 = System_ValueTuple<int, int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32)==12,""(int, int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32)==4,""(int, int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32,Item1)==0,""(int, int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32,Item2)==4,""(int, int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32,Item3)==8,""(int, int, int).Item3: offset"");
-using __curius_tuple_layout___curius_tuple_of_2___curius_tuple_of_3_Int32_Int32_Int32_Int32 = System_ValueTuple<System_ValueTuple<int, int, int>, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2___curius_tuple_of_3_Int32_Int32_Int32_Int32)==16,""((int, int, int), int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2___curius_tuple_of_3_Int32_Int32_Int32_Int32)==4,""((int, int, int), int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2___curius_tuple_of_3_Int32_Int32_Int32_Int32,Item1)==0,""((int, int, int), int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2___curius_tuple_of_3_Int32_Int32_Int32_Int32,Item2)==12,""((int, int, int), int).Item2: offset"");
+public const string NestedFirstTripleKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e)==12,""(int, int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e)==4,""(int, int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e,Item3)==8,""(int, int, int).Item3: offset"");
+using __curius_tuple_layout_System__ValueTuple_g2_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e = System_ValueTuple<System_ValueTuple<int, int, int>, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e)==16,""((int, int, int), int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e)==4,""((int, int, int), int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e,Item1)==0,""((int, int, int), int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e,Item2)==12,""((int, int, int), int).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__NestedFirstTripleKernel(System_ValueTuple<System_ValueTuple<int, int, int>, int> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 108848796u)=__curius_id_0_t.Item1.Item1;
@@ -878,17 +878,17 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string NestedMiddlePairKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
-using __curius_tuple_layout___curius_tuple_of_3_Int32___curius_tuple_of_2_Int32_Int32_Int32 = System_ValueTuple<int, System_ValueTuple<int, int>, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_3_Int32___curius_tuple_of_2_Int32_Int32_Int32)==16,""(int, (int, int), int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_3_Int32___curius_tuple_of_2_Int32_Int32_Int32)==4,""(int, (int, int), int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32___curius_tuple_of_2_Int32_Int32_Int32,Item1)==0,""(int, (int, int), int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32___curius_tuple_of_2_Int32_Int32_Int32,Item2)==4,""(int, (int, int), int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32___curius_tuple_of_2_Int32_Int32_Int32,Item3)==12,""(int, (int, int), int).Item3: offset"");
+public const string NestedMiddlePairKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int).Item2: offset"");
+using __curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e = System_ValueTuple<int, System_ValueTuple<int, int>, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e)==16,""(int, (int, int), int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e)==4,""(int, (int, int), int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e,Item1)==0,""(int, (int, int), int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e,Item2)==4,""(int, (int, int), int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_bSystem__Int32_e,Item3)==12,""(int, (int, int), int).Item3: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__NestedMiddlePairKernel(System_ValueTuple<int, System_ValueTuple<int, int>, int> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 1147426532u)=__curius_id_0_t.Item1;
@@ -1015,17 +1015,17 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string NestedLastTripleKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32 = System_ValueTuple<int, int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32)==12,""(int, int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32)==4,""(int, int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32,Item1)==0,""(int, int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32,Item2)==4,""(int, int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Int32_Int32_Int32,Item3)==8,""(int, int, int).Item3: offset"");
-using __curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_3_Int32_Int32_Int32 = System_ValueTuple<int, System_ValueTuple<int, int, int>>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_3_Int32_Int32_Int32)==16,""(int, (int, int, int)): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_3_Int32_Int32_Int32)==4,""(int, (int, int, int)): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_3_Int32_Int32_Int32,Item1)==0,""(int, (int, int, int)).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_3_Int32_Int32_Int32,Item2)==4,""(int, (int, int, int)).Item2: offset"");
+public const string NestedLastTripleKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e)==12,""(int, int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e)==4,""(int, int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e,Item3)==8,""(int, int, int).Item3: offset"");
+using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_e = System_ValueTuple<int, System_ValueTuple<int, int, int>>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_e)==16,""(int, (int, int, int)): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_e)==4,""(int, (int, int, int)): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_e,Item1)==0,""(int, (int, int, int)).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g3_bSystem__Int32_bSystem__Int32_bSystem__Int32_e_e,Item2)==4,""(int, (int, int, int)).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__NestedLastTripleKernel(System_ValueTuple<int, System_ValueTuple<int, int, int>> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 1979045836u)=__curius_id_0_t.Item1;
@@ -1152,21 +1152,21 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string EightKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_1_Int32 = System_ValueTuple<int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_1_Int32)==4,""System.ValueTuple<int>: size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_1_Int32)==4,""System.ValueTuple<int>: alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_1_Int32,Item1)==0,""System.ValueTuple<int>.Item1: offset"");
-using __curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==32,""(int, int, int, int, int, int, int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==4,""(int, int, int, int, int, int, int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item1)==0,""(int, int, int, int, int, int, int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item2)==4,""(int, int, int, int, int, int, int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item3)==8,""(int, int, int, int, int, int, int, int).Item3: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item4)==12,""(int, int, int, int, int, int, int, int).Item4: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item5)==16,""(int, int, int, int, int, int, int, int).Item5: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item6)==20,""(int, int, int, int, int, int, int, int).Item6: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item7)==24,""(int, int, int, int, int, int, int, int).Item7: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Rest)==28,""(int, int, int, int, int, int, int, int).Rest: offset"");
+public const string EightKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e = System_ValueTuple<int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e)==4,""System.ValueTuple<int>: size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e)==4,""System.ValueTuple<int>: alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e,Item1)==0,""System.ValueTuple<int>.Item1: offset"");
+using __curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e)==32,""(int, int, int, int, int, int, int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e)==4,""(int, int, int, int, int, int, int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item1)==0,""(int, int, int, int, int, int, int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item2)==4,""(int, int, int, int, int, int, int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item3)==8,""(int, int, int, int, int, int, int, int).Item3: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item4)==12,""(int, int, int, int, int, int, int, int).Item4: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item5)==16,""(int, int, int, int, int, int, int, int).Item5: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item6)==20,""(int, int, int, int, int, int, int, int).Item6: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item7)==24,""(int, int, int, int, int, int, int, int).Item7: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Rest)==28,""(int, int, int, int, int, int, int, int).Rest: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__EightKernel(System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 73970810u)=__curius_id_0_t.Item1;
@@ -1292,32 +1292,32 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string FifteenKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_1_Int32 = System_ValueTuple<int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_1_Int32)==4,""System.ValueTuple<int>: size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_1_Int32)==4,""System.ValueTuple<int>: alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_1_Int32,Item1)==0,""System.ValueTuple<int>.Item1: offset"");
-using __curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==32,""(int, int, int, int, int, int, int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==4,""(int, int, int, int, int, int, int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item1)==0,""(int, int, int, int, int, int, int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item2)==4,""(int, int, int, int, int, int, int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item3)==8,""(int, int, int, int, int, int, int, int).Item3: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item4)==12,""(int, int, int, int, int, int, int, int).Item4: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item5)==16,""(int, int, int, int, int, int, int, int).Item5: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item6)==20,""(int, int, int, int, int, int, int, int).Item6: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item7)==24,""(int, int, int, int, int, int, int, int).Item7: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_8_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Rest)==28,""(int, int, int, int, int, int, int, int).Rest: offset"");
-using __curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>>>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==60,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item1)==0,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item2)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item3)==8,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item3: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item4)==12,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item4: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item5)==16,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item5: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item6)==20,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item6: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item7)==24,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item7: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_15_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Rest)==28,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Rest: offset"");
+public const string FifteenKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e = System_ValueTuple<int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e)==4,""System.ValueTuple<int>: size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e)==4,""System.ValueTuple<int>: alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g1_bSystem__Int32_e,Item1)==0,""System.ValueTuple<int>.Item1: offset"");
+using __curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e)==32,""(int, int, int, int, int, int, int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e)==4,""(int, int, int, int, int, int, int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item1)==0,""(int, int, int, int, int, int, int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item2)==4,""(int, int, int, int, int, int, int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item3)==8,""(int, int, int, int, int, int, int, int).Item3: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item4)==12,""(int, int, int, int, int, int, int, int).Item4: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item5)==16,""(int, int, int, int, int, int, int, int).Item5: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item6)==20,""(int, int, int, int, int, int, int, int).Item6: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Item7)==24,""(int, int, int, int, int, int, int, int).Item7: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g1_bSystem__Int32_e_e,Rest)==28,""(int, int, int, int, int, int, int, int).Rest: offset"");
+using __curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>>>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8)==60,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Item1)==0,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Item2)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Item3)==8,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item3: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Item4)==12,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item4: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Item5)==16,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item5: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Item6)==20,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item6: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Item7)==24,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item7: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_ha0713e6cd8,Rest)==28,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Rest: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__FifteenKernel(System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int>>> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 1166029916u)=__curius_id_0_t.Rest.Item1;
@@ -1443,33 +1443,33 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string SixteenKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
-using __curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==36,""(int, int, int, int, int, int, int, int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==4,""(int, int, int, int, int, int, int, int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item1)==0,""(int, int, int, int, int, int, int, int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item2)==4,""(int, int, int, int, int, int, int, int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item3)==8,""(int, int, int, int, int, int, int, int, int).Item3: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item4)==12,""(int, int, int, int, int, int, int, int, int).Item4: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item5)==16,""(int, int, int, int, int, int, int, int, int).Item5: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item6)==20,""(int, int, int, int, int, int, int, int, int).Item6: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item7)==24,""(int, int, int, int, int, int, int, int, int).Item7: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_9_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Rest)==28,""(int, int, int, int, int, int, int, int, int).Rest: offset"");
-using __curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>>>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==64,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item1)==0,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item2)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item3)==8,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item3: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item4)==12,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item4: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item5)==16,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item5: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item6)==20,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item6: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Item7)==24,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item7: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_16_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32_Int32,Rest)==28,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Rest: offset"");
+public const string SixteenKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int).Item2: offset"");
+using __curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842)==36,""(int, int, int, int, int, int, int, int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842)==4,""(int, int, int, int, int, int, int, int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Item1)==0,""(int, int, int, int, int, int, int, int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Item2)==4,""(int, int, int, int, int, int, int, int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Item3)==8,""(int, int, int, int, int, int, int, int, int).Item3: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Item4)==12,""(int, int, int, int, int, int, int, int, int).Item4: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Item5)==16,""(int, int, int, int, int, int, int, int, int).Item5: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Item6)==20,""(int, int, int, int, int, int, int, int, int).Item6: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Item7)==24,""(int, int, int, int, int, int, int, int, int).Item7: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_b_hc3d3b32842,Rest)==28,""(int, int, int, int, int, int, int, int, int).Rest: offset"");
+using __curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8 = System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>>>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8)==64,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Item1)==0,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Item2)==4,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Item3)==8,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item3: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Item4)==12,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item4: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Item5)==16,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item5: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Item6)==20,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item6: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Item7)==24,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Item7: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g8_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__Int32_bSystem__ValueTuple_g8_bSystem__Int32_b_h4cbffbe5d8,Rest)==28,""(int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int).Rest: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SixteenKernel(System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int, int, int, int, int, int, System_ValueTuple<int, int>>> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 589263688u)=__curius_id_0_t.Rest.Item1;
@@ -1595,11 +1595,11 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string PairKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
+public const string PairKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__PairKernel(System_ValueTuple<int, int> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 85945868u)=__curius_sub_i32(__curius_id_0_t.Item1,__curius_id_0_t.Item2);
@@ -1723,16 +1723,16 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string PairOfPairKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
-using __curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, System_ValueTuple<int, int>>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_2_Int32_Int32)==12,""(int, (int, int)): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_2_Int32_Int32)==4,""(int, (int, int)): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int, (int, int)).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int, (int, int)).Item2: offset"");
+public const string PairOfPairKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int).Item2: offset"");
+using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_e = System_ValueTuple<int, System_ValueTuple<int, int>>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_e)==12,""(int, (int, int)): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_e)==4,""(int, (int, int)): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_e,Item1)==0,""(int, (int, int)).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_e,Item2)==4,""(int, (int, int)).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__PairOfPairKernel(System_ValueTuple<int, System_ValueTuple<int, int>> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 369214058u)=__curius_add_i32(__curius_add_i32(__curius_id_0_t.Item1,__curius_mul_i32(__curius_id_0_t.Item2.Item1,10)),__curius_mul_i32(__curius_id_0_t.Item2.Item2,100));
@@ -1856,12 +1856,12 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string SmallElementsKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_3_Boolean_Char_Int32 = System_ValueTuple<bool, char16_t, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_3_Boolean_Char_Int32)==8,""(bool Flag, char Letter, int Count): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_3_Boolean_Char_Int32)==4,""(bool Flag, char Letter, int Count): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Boolean_Char_Int32,Item1)==0,""(bool Flag, char Letter, int Count).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Boolean_Char_Int32,Item2)==2,""(bool Flag, char Letter, int Count).Item2: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_3_Boolean_Char_Int32,Item3)==4,""(bool Flag, char Letter, int Count).Item3: offset"");
+public const string SmallElementsKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g3_bSystem__Boolean_bSystem__Char_bSystem__Int32_e = System_ValueTuple<bool, char16_t, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Boolean_bSystem__Char_bSystem__Int32_e)==8,""(bool Flag, char Letter, int Count): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Boolean_bSystem__Char_bSystem__Int32_e)==4,""(bool Flag, char Letter, int Count): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Boolean_bSystem__Char_bSystem__Int32_e,Item1)==0,""(bool Flag, char Letter, int Count).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Boolean_bSystem__Char_bSystem__Int32_e,Item2)==2,""(bool Flag, char Letter, int Count).Item2: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g3_bSystem__Boolean_bSystem__Char_bSystem__Int32_e,Item3)==4,""(bool Flag, char Letter, int Count).Item3: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SmallElementsKernel(System_ValueTuple<bool, char16_t, int> __curius_id_0_t, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 454843272u)=(__curius_id_0_t.Item1?1:0);
@@ -1988,13 +1988,13 @@ finally
 }
 #pragma warning restore CS8500
 public const string NullableTupleKernel_Source = @"static_assert(sizeof(System_Nullable<System_ValueTuple<int, int>>)==12,""(int A, int B)?: size"");
-using __curius_nullable_layout___curius_nullable_of___curius_tuple_of_2_Int32_Int32 = System_Nullable<System_ValueTuple<int, int>>;
-static_assert(offsetof(__curius_nullable_layout___curius_nullable_of___curius_tuple_of_2_Int32_Int32,Value)==4,""(int A, int B)?: value offset"");
-using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int A, int B): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int A, int B): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int A, int B).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int A, int B).Item2: offset"");
+using __curius_nullable_layout_System__Nullable_g1_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_e = System_Nullable<System_ValueTuple<int, int>>;
+static_assert(offsetof(__curius_nullable_layout_System__Nullable_g1_bSystem__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e_e,Value)==4,""(int A, int B)?: value offset"");
+using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int A, int B): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int A, int B): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int A, int B).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int A, int B).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__NullableTupleKernel(System_Nullable<System_ValueTuple<int, int>> __curius_id_0_p, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_o, 0, 621613360u)=(__curius_id_0_p.HasValue?__curius_add_i32(__curius_mul_i32(__curius_id_0_p.Value.Item1,10),__curius_id_0_p.Value.Item2):(-1));
@@ -2118,11 +2118,11 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string SpanTupleKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int A, int B): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int A, int B): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int A, int B).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int A, int B).Item2: offset"");
+public const string SpanTupleKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int A, int B): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int A, int B): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int A, int B).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int A, int B).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__SpanTupleKernel(CuriusArray<System_ValueTuple<int, int>> __curius_id_0_s, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_i = (int)threadIdx.x;
@@ -2269,11 +2269,11 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string TupleLocalKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int A, int B): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int A, int B): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int A, int B).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int A, int B).Item2: offset"");
+public const string TupleLocalKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int A, int B): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int A, int B): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int A, int B).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int A, int B).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__TupleLocalKernel(System_ValueTuple<int, int> __curius_id_0_p, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 auto __curius_id_2_copy = __curius_id_0_p;
@@ -2560,11 +2560,11 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string ReturnTupleKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int, int): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int, int): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int, int).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int, int).Item2: offset"");
+public const string ReturnTupleKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int, int): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int, int): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int, int).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int, int).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__ReturnTupleKernel(int __curius_id_0_x, System_ValueTuple<int, int>* __restrict__ __curius_auto_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 unsigned int __curius_global_tid = (blockIdx.z * gridDim.y * gridDim.x + blockIdx.y * gridDim.x + blockIdx.x) * (blockDim.x * blockDim.y * blockDim.z) + threadIdx.z * blockDim.y * blockDim.x + threadIdx.y * blockDim.x + threadIdx.x;
@@ -2723,11 +2723,11 @@ if (d___curius_auto_result != global::System.IntPtr.Zero) global::Kassyi.Curius.
 return __curius_auto_result;
 }
 #pragma warning restore CS8500
-public const string StackLinqTupleKernel_Source = @"using __curius_tuple_layout___curius_tuple_of_2_Int32_Int32 = System_ValueTuple<int, int>;
-static_assert(sizeof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==8,""(int A, int B): size"");
-static_assert(alignof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32)==4,""(int A, int B): alignment"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item1)==0,""(int A, int B).Item1: offset"");
-static_assert(offsetof(__curius_tuple_layout___curius_tuple_of_2_Int32_Int32,Item2)==4,""(int A, int B).Item2: offset"");
+public const string StackLinqTupleKernel_Source = @"using __curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e = System_ValueTuple<int, int>;
+static_assert(sizeof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==8,""(int A, int B): size"");
+static_assert(alignof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e)==4,""(int A, int B): alignment"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item1)==0,""(int A, int B).Item1: offset"");
+static_assert(offsetof(__curius_tuple_layout_System__ValueTuple_g2_bSystem__Int32_bSystem__Int32_e,Item2)==4,""(int A, int B).Item2: offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__TupleShapeDifferentialKernels__StackLinqTupleKernel(CuriusArray<System_ValueTuple<int, int>> __curius_id_0_a, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)

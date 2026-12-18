@@ -332,7 +332,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1348324498u, "LocalFunctio
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(519545602u, "LocalFunctionAcrossStatesKernels.cs", 92, 13, "SameNameInTwoLoopsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1392963994u, "LocalFunctionAcrossStatesKernels.cs", 99, 13, "SameNameInTwoLoopsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(399396061u, "LocalFunctionAcrossStatesKernels.cs", 118, 9, "LabeledLocalFunctionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(472286393u, "LocalFunctionAcrossStatesKernels.cs", 126, 13, "RecursionAcrossBarrierKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(80059829u, "LocalFunctionAcrossStatesKernels.cs", 128, 9, "RecursionAcrossBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(514264360u, "LocalFunctionAcrossStatesKernels.cs", 126, 9, "RecursionAcrossBarrierKernel", "Insufficient stack to continue executing the program."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(289335019u, "LocalFunctionAcrossStatesKernels.cs", 140, 17, "SyncGridBodyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1516091732u, "LocalFunctionAcrossStatesKernels.cs", 143, 13, "SyncGridBodyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1801197805u, "LocalFunctionAcrossStatesKernels.cs", 169, 9, "NestedAfterReturnKernel", "Curius: a null array is read"),
@@ -2492,6 +2494,7 @@ auto __curius_id_2_Fact = [=](int __curius_id_3_v) -> int
 return __curius_lf_self___curius_id_2_Fact(__curius_lf_self___curius_id_2_Fact, __curius_id_3_v);
 }
 ;
+__curius_ensure_stack(514264360u);
 {
 return (__curius_id_3_v<=1?1:__curius_mul_i32(__curius_id_3_v,__curius_id_2_Fact(__curius_sub_i32(__curius_id_3_v,1))));
 }
@@ -2631,7 +2634,12 @@ if (__curius_ctx.__curius_state == 0) {
 __curius_ctx.data = __curius_in_data;
 }
 {
-int Fact(int v) => v <= 1 ? 1 : v * Fact(v - 1);
+int Fact(int v)
+{
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Fact", "LocalFunctionAcrossStatesKernels.cs(126,13)");
+return v <= 1 ? 1 : v * Fact(v - 1);
+}
+
 switch (__curius_ctx.__curius_state)
 {
 case 0:

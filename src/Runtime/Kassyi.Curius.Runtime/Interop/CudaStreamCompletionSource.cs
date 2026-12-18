@@ -383,8 +383,9 @@ internal sealed class CudaStreamCompletionSource : IValueTaskSource, IDisposable
             return;
         }
 
-        TryComplete(version, GpuKernelLoader.CreateExceptionForDriverError(
-            status, $"CUDA stream faulted while awaiting completion: {status}"));
+        // The scope above is disposed by now: the fault is translated for the watched context, not the current one
+        TryComplete(version, DeviceErrorSlot.CreateExceptionForDriverError(
+            status, $"CUDA stream faulted while awaiting completion: {status}", context));
     }
 
     private bool TryComplete(int version, Exception? error)

@@ -14,9 +14,10 @@ public partial class EmissionShapeTests
     {
         var launcher = PointerLauncher(Generate("InStructMarshalShapeKernels", dialect), "LaunchSeparateInAndRefBagKernel")
             .ToString();
+        var arrays = LaunchArrays(dialect);
 
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in readOnlyBag, ref __curius_native_0, hStream\);", launcher);
-        Assert.Matches(@"Unmarshal_[^(]+\(ref mutableBag, ref __curius_native_1, hStream\);", launcher);
+        Assert.Matches($@"UnmarshalArrays_[^(]+\(in readOnlyBag, ref __curius_native_0, {arrays}, hStream\);", launcher);
+        Assert.Matches($@"Unmarshal_[^(]+\(ref mutableBag, ref __curius_native_1, {arrays}, hStream\);", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in readOnlyBag\)", launcher);
     }
 
@@ -28,11 +29,17 @@ public partial class EmissionShapeTests
     {
         var launcher = PointerLauncher(Generate("InStructMarshalShapeKernels", dialect), "LaunchTwoAliasedInBagsKernel")
             .ToString();
+        var arrays = LaunchArrays(dialect);
 
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in first, ref __curius_native_0, hStream\);", launcher);
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in second, ref __curius_native_1, hStream\);", launcher);
-        Assert.Matches(@"UnmarshalArrays_[^(]+\(in __curius_alias_host\[__curius_alias_index\], ref __curius_alias_native\[__curius_alias_index\], hStream\);", launcher);
+        Assert.Matches($@"UnmarshalArrays_[^(]+\(in first, ref __curius_native_0, {arrays}, hStream\);", launcher);
+        Assert.Matches($@"UnmarshalArrays_[^(]+\(in second, ref __curius_native_1, {arrays}, hStream\);", launcher);
+        Assert.Matches($@"UnmarshalArrays_[^(]+\(in __curius_alias_host\[__curius_alias_index\], ref __curius_alias_native\[__curius_alias_index\], {arrays}, hStream\);", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in first\)", launcher);
         Assert.DoesNotMatch(@"Unmarshal_[^(]+\([^\n;]*Unsafe\.AsRef\(in second\)", launcher);
     }
+
+    // The arrays of the launch that the launcher passes to Unmarshal_: the CUDA DeviceArrayRegions, the CPU
+    // HostArrayRegions
+    private static string LaunchArrays(string dialect) =>
+        dialect == "Cuda" ? "__curius_device_arrays" : "__curius_host_arrays";
 }

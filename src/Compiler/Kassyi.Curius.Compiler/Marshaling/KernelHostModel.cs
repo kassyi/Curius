@@ -82,6 +82,13 @@ internal readonly record struct KernelHostModel
     /// </summary>
     public bool WaitsForArrivals { get; init; }
 
+    /// <summary>
+    /// The device functions and local functions that the kernel reaches and that can call themselves
+    /// (<see cref="RecursionCycles.Describe"/>), or <see langword="null"/> when it reaches none. The CUDA launcher notes
+    /// them for the exception of a thread that runs out of stack (<c>RecursiveLaunchNote</c>).
+    /// </summary>
+    public string? ReachedRecursion { get; init; }
+
     /// <summary>The <c>global::</c>-qualified name of the class that declares the kernel, for qualifying sibling members.</summary>
     public string ClassQualifiedName { get; init; }
 
@@ -176,6 +183,12 @@ internal readonly record struct KernelHostModel
 
     public bool IsUnsafeContext { get; init; }
 
+    /// <summary>
+    /// Whether the launchers record the arrays of the launch and resolve the arrays the kernel assigns to fields and
+    /// <c>ref</c> / <c>out</c> parameters against them (<see cref="HeldArrayGate.Resolves"/>).
+    /// </summary>
+    public bool ResolvesHeldArrays { get; init; }
+
     public bool ReturnsValue => ReturnTypeName is not null;
 
     /// <summary>Whether the CUDA launcher converts the returned elements (<see cref="CudaReturn"/>).</summary>
@@ -225,6 +238,7 @@ internal readonly record struct KernelHostModel
                 ? null
                 : kernel.ReturnType.GetFullyQualifiedCsharpName(),
             IsUnsafeContext = NeedsUnsafeContext(kernel),
+            ResolvesHeldArrays = HeldArrayGate.Resolves(kernel),
             CudaReturn = ParameterTransfer.CreateForReturn(kernel.ReturnType, HostDialects.Cuda, kernel.ContainingType),
             CpuReturn = ParameterTransfer.CreateForReturn(kernel.ReturnType, HostDialects.Cpu, kernel.ContainingType),
             IsCooperative = kernel.IsCooperativeKernel(),
@@ -235,6 +249,7 @@ internal readonly record struct KernelHostModel
                 model != null && SuspensionAnalysis.ReachesWarpShuffleOnStack(kernel, model.Compilation),
             WaitsForArrivals = kernel.IsCooperativeKernel() ||
                                (model != null && SuspensionAnalysis.ReachesArrivalBarrier(kernel, model.Compilation)),
+            ReachedRecursion = model != null ? RecursionCycles.Describe(kernel, model.Compilation) : null,
             ClassQualifiedName = AotHostNames.GetHostClassQualifiedName(kernel.ContainingType),
             HasReservedLaunchParameterName = kernel.Parameters
                 .AsStackEnumerable()
