@@ -126,11 +126,13 @@ public sealed class ClangClToolchain : INativeToolchain
             version = _version ??= ReadVersion(clangCl, env, cancellationToken);
         }
 
-        // clang-cl reads CL and _CL_ like cl.exe, INCLUDE to find the STL, and CCC_OVERRIDE_OPTIONS to rewrite flags
+        // clang-cl reads CL and _CL_ like cl.exe, INCLUDE to find the STL, CPATH and CPLUS_INCLUDE_PATH as more include
+        // folders like clang++, and CCC_OVERRIDE_OPTIONS to rewrite flags
         return new CompilerIdentity(
             clangCl,
             version,
-            NativeToolchainHelper.DescribeEnvironment(env, "CL", "_CL_", "INCLUDE", "CCC_OVERRIDE_OPTIONS"));
+            NativeToolchainHelper.DescribeEnvironment(
+                env, "CL", "_CL_", "INCLUDE", "CPATH", "CPLUS_INCLUDE_PATH", "CCC_OVERRIDE_OPTIONS"));
     }
 
     /// <inheritdoc />

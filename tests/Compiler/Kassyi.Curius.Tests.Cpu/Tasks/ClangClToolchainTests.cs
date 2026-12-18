@@ -276,6 +276,38 @@ public class ClangClToolchainTests
         Assert.False(File.Exists(Path.Combine(ctx.TempDir, "libomp.dll")));
     }
 
+    // clang-cl takes include folders and options from the environment, so a change between builds must recompile
+    // mutant: ClangClToolchain.GetCompilerIdentity without one of the names
+    [SkippableTheory]
+    [InlineData("CL", "/DFOO=1")]
+    [InlineData("_CL_", "/DFOO=1")]
+    [InlineData("INCLUDE", @"X:\__dummy__\include")]
+    [InlineData("CPATH", @"X:\__dummy__\include")]
+    [InlineData("CPLUS_INCLUDE_PATH", @"X:\__dummy__\include")]
+    [InlineData("CCC_OVERRIDE_OPTIONS", "+-DFOO=1")]
+    [Scenario(TestScenario.Boundary)]
+    public void CompileCppToNativeTask_ClangClEnvironmentChanged_Recompiles(string name, string value)
+    {
+        Skip.If(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "The task builds x64 only with clang-cl.");
+        using var ctx = new CompileTaskTestContext();
+        ctx.CreateDummySource("kernel.cpp", "// source");
+        var llvm = ctx.CreateFakeLlvm();
+        var objDir = Path.Combine(ctx.TempDir, "objs");
+        int CountCompiles() => ClangClCalls(ctx).Count(c => c.Arguments.Contains("/c ", StringComparison.Ordinal));
+        bool Build() => ctx.CreateCppTask(
+            ["kernel.cpp"], ctx.CreateClangClToolchain(NativeInstructionSet.X8664, llvm), objDir).Execute();
+
+        Assert.True(Build());
+        Assert.True(Build());
+        Assert.Equal(1, CountCompiles());
+
+        // The compiler runs in the environment that vcvarsall.bat printed; the later line of a name wins, and every other
+        // variable keeps its value, so only the one under test differs
+        ctx.Runner.CmdStandardOutput += $"\r\n{name}={value}";
+        Assert.True(Build());
+        Assert.Equal(2, CountCompiles());
+    }
+
     [Fact]
     public void CompileCppToNativeTask_MsvcToolchain_HasNoRuntimeLibraries()
     {
