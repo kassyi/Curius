@@ -1230,6 +1230,10 @@
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.Pair", reason: "None", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.ConditionalRefWriteDevice", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -2993,6 +2997,36 @@
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.TakeTicket", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.TakeTicket", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Syntax/DeviceFunctionBarrierKernels.cu.cs", method: "DeviceFunctionBarrierKernels.WarpInclusiveScan", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.CountCall", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Peek", reason: "None", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Pick", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Pick", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.Pick", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.ReadInlineArrayAt", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.SetFive", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsFormsKernels.cu.cs", method: "ElementBoundsKernels.SetFive", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Bump", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Clear", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Clear", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Clear", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Move", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Move", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAt", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadSegmentAt", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", reason: "UnsupportedForm", detail: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", unsupported: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.ReadStackArrayAt", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Reset", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.Reset", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.SkipAhead", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Syntax/ElementBoundsKernels.cu.cs", method: "ElementBoundsKernels.SkipAhead", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/EnumTypeKernels.cu.cs", method: "EnumTypeKernels.ScoreColor", reason: "None", count: 1}
 - {file: "Syntax/EvaluationOrderKernels.cu.cs", method: "EoCellExtensions.Inc", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Syntax/EvaluationOrderKernels.cu.cs", method: "EoCellExtensions.Inc", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -4803,6 +4837,13 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RecursiveDeviceFunctionBarrierKernels.cu.cs", method: "RecursiveDeviceFunctionBarrierKernels.DirectlyRecursiveBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RecursiveDeviceFunctionBarrierKernels.cu.cs", method: "RecursiveDeviceFunctionBarrierKernels.DirectlyRecursiveBarrier", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RecursiveDeviceFunctionBarrierKernels.cu.cs", method: "RecursiveDeviceFunctionBarrierKernels.DirectlyRecursiveBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.IsFirst", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncOnly", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncOnly", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncStore", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncStore", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncStore", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefConditionalTargetSplitKernels.cu.cs", method: "RefConditionalTargetSplitKernels.SyncStore", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.IncrementAcrossBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.IncrementAcrossBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", method: "RefReturnArgumentKernels.IncrementAcrossBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -4821,6 +4862,57 @@
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.Select", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.SelectCell", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/RefReturnMemberArgumentKernels.cu.cs", method: "RefReturnMemberArgumentKernels.SelectCell", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetHolder", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSetter", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSetter", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSetter", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlot", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlot", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlot", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlotInt", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlotInt", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.GetSlotInt", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Left", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Left", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Left", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.MakeBox", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Pick", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Pick", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Pick", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Plain", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Plain", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Plain", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceLog", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceLog", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceLog", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceLog", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceRef", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceRef", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.ReduceRef", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Right", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Right", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Right", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.Right", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefReturnTargetSplitKernels.cu.cs", method: "RefReturnTargetSplitKernels.SelectInlineHolder", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.ReadSpan", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Reduce", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Reduce", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Reduce", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Reduce", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/RefStructValueSplitKernels.cu.cs", method: "RefStructValueSplitKernels.Reduce", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ReturnAndLambdaVarianceKernels.cu.cs", method: "ReturnAndLambdaVarianceKernels.ReturnUnderBranch", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ReturnAndLambdaVarianceKernels.cu.cs", method: "ReturnAndLambdaVarianceKernels.ReturnUnderBranch", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ShortCircuitSuspendingCallKernels.cu.cs", method: "ShortCircuitSuspendingCallKernels.WaitAndConfirm", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -4905,6 +4997,10 @@
 - {file: "TestCases/Analyzers/BarrierUsage/UniformConditionBarrierKernels.cu.cs", method: "UniformConditionBarrierKernels.SyncIfRequested", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UniformityReviewKernels.cu.cs", method: "UniformityReviewKernels.SyncIfEven", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/UniformityReviewKernels.cu.cs", method: "UniformityReviewKernels.SyncIfEven", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.GetSlot", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.Right", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/UserRefLocalTargetKernels.cu.cs", method: "UserRefLocalTargetKernels.Right", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ValueFieldInArgumentKernels.cu.cs", method: "ValueFieldInArgumentKernels.AddAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ValueFieldInArgumentKernels.cu.cs", method: "ValueFieldInArgumentKernels.AddAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ValueFieldInArgumentKernels.cu.cs", method: "ValueFieldInArgumentKernels.AddAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -7442,6 +7538,7 @@
 - {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.TryNext", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.TryNext", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.TryNext", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Apply", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Choose", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Combine3", reason: "None", count: 1}

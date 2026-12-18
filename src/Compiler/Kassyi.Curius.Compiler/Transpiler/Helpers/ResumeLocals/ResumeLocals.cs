@@ -94,7 +94,7 @@ internal static class ResumeLocals
         {
             case StackAllocArrayCreationExpressionSyntax { Type: ArrayTypeSyntax { RankSpecifiers: [{ Sizes: [var size] }] } } creation
                 when size is not OmittedArraySizeExpressionSyntax:
-                if (semanticModel.GetSafeConstantValue(size) is { HasValue: true, Value: int constant })
+                if (StackArrayLocals.TryGetConstantSize(size, semanticModel, out var constant))
                 {
                     length = constant;
                     return true;
@@ -231,7 +231,10 @@ internal static class ResumeLocals
         );
         var condition = SyntaxFactory.BinaryExpression(SyntaxKind.LessThanExpression, index, Literal(length));
         var increment = SyntaxFactory.PostfixUnaryExpression(SyntaxKind.PostIncrementExpression, index);
-        var clear = Assign(ElementAt(memory, index), SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression));
+        // the loop counts from 0 below the length of the memory it clears, so the element needs no bounds check
+        var element = ElementAt(memory, index)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(ElementBounds.InRangeElementAnnotationKind));
+        var clear = Assign(element, SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression));
         return SyntaxFactory.ForStatement(
             declaration,
             SyntaxFactory.SeparatedList<ExpressionSyntax>(),

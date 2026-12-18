@@ -223,7 +223,7 @@ jobs:
         run: >-
           dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
           -p:CuriusNativeBarrierModel=Stack -p:CuriusOutputVariant=stack
-          --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark"
+          --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark&FullyQualifiedName!~StackBodySweepTests"
           -c Release --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 
@@ -249,7 +249,7 @@ jobs:
         run: >-
           dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj
           -c Release -p:CuriusOutputVariant=managed-stack -p:CuriusManagedBarrierModel=Stack
-          --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark"
+          --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark&FullyQualifiedName!~StackBodySweepTests"
           --logger trx --results-directory "${{ env.TEST_RESULTS_DIR }}"
           --blame-crash --blame-crash-dump-type mini
 

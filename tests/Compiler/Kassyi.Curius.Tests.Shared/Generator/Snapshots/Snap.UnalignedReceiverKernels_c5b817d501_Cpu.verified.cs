@@ -921,7 +921,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPickBuffer __curius_mb_Values;
 int __curius_mb_Index;
 __device__ inline int __curius_mb_Picked() const {
-return __curius_mb_Values[__curius_mb_Index];
+return __curius_mb_Values[__curius_element_index(__curius_mb_Index, 8, ""Index was outside the bounds of the array. at UnalignedReceiverKernels.cs(167,26)"")];
 }
 }
 ;
@@ -931,8 +931,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Unalig
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick,__curius_mb_Index)==32,""Kassyi.Curius.Tests.Shared.Layout.UnalignedPick.Index: offset"");
 #endif
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick__AddToPicked(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick* __curius_this, int __curius_id_0_k){
-(*__curius_this).__curius_mb_Values[(*__curius_this).__curius_mb_Index]=__curius_add_i32((*__curius_this).__curius_mb_Values[(*__curius_this).__curius_mb_Index],__curius_id_0_k);
-return (*__curius_this).__curius_mb_Values[(*__curius_this).__curius_mb_Index];
+(*__curius_this).__curius_mb_Values[__curius_element_index((*__curius_this).__curius_mb_Index, 8, ""Index was outside the bounds of the array. at UnalignedReceiverKernels.cs(172,9)"")]=__curius_add_i32((*__curius_this).__curius_mb_Values[__curius_element_index((*__curius_this).__curius_mb_Index, 8, ""Index was outside the bounds of the array. at UnalignedReceiverKernels.cs(172,9)"")],__curius_id_0_k);
+return (*__curius_this).__curius_mb_Values[__curius_element_index((*__curius_this).__curius_mb_Index, 8, ""Index was outside the bounds of the array. at UnalignedReceiverKernels.cs(173,16)"")];
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__
@@ -2113,6 +2113,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(728290701u, "UnalignedRece
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(791378580u, "UnalignedReceiverKernels.cs", 671, 9, "ConditionalPickKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(412294112u, "UnalignedReceiverKernels.cs", 672, 9, "ConditionalPickKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1485155548u, "UnalignedReceiverKernels.cs", 673, 9, "ConditionalPickKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(6302893u, "UnalignedReceiverKernels.cs", 167, 26, "get_Picked", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(957783261u, "UnalignedReceiverKernels.cs", 681, 21, "RefConditionalSequencedArgumentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2113829599u, "UnalignedReceiverKernels.cs", 681, 37, "RefConditionalSequencedArgumentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1011351837u, "UnalignedReceiverKernels.cs", 681, 48, "RefConditionalSequencedArgumentKernel", "Curius: a null array is read"),
@@ -16771,7 +16772,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPick
 __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedPickBuffer __curius_mb_Values;
 int __curius_mb_Index;
 __device__ inline int __curius_mb_Picked() const {
-return __curius_mb_Values[__curius_mb_Index];
+return __curius_mb_Values[__curius_element_index(__curius_mb_Index, 8, 6302893u)];
 }
 }
 ;
