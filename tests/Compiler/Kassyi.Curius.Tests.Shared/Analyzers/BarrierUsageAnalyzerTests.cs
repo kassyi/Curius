@@ -503,7 +503,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // mutant: StaysInPlace returning false reports the statements of StaysInPlaceKernel
     // mutant: ValueWritesMemory without the case of a warp collective reports its element and compound targets
     // mutant: the receiver that memory holds taken as a variable drops the report of holders[i].Data[0]
-    // mutant: IsPlainSelection returning true drops the reports of the getters, the conversion and the pure call
+    // mutant: IsPlainSelection returning true drops the reports of the ref getter h.Next and the pattern i is 5; the
+    // other getter, the conversion and the call stay reported by the later checks of StaysInPlace
     // mutant: TryAddMemberPath returning true at once drops the reports of the index outside the conditional
     // mutant: ValueWritesMemory without the ref argument check drops the report of MatchAllSync
     // mutant: IsPlainSelection without the null pattern check reports the null tests of PlainOperationsKernel
