@@ -10135,6 +10135,11 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.GetterOfUnalignedSuppressedReceiverKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.HundredsIn":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
@@ -10295,6 +10300,10 @@
     "IrConversion/Cast": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.SuppressedGetterWritesArgumentKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.SuppressedToUnalignedReceiverKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
@@ -10302,6 +10311,16 @@
   "SequencedArgumentDifferentialKernels.SuppressedWrittenByArgumentKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.UnalignedReceiverOfSuppressedHolderKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.UnalignedSuppressedReceiverKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.ValueReceiverKernel":
     "IrConstant/Literal": {matched: 1}
@@ -17654,6 +17673,9 @@
     "IrVariableReference/RefParameter": {matched: 1}
   "UnalignedInner.Bump":
     "IrConstant/Literal": {matched: 1}
+  "UnalignedInner.BumpAndAddThrough":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
   "UnalignedInner.BumpAndReadThrough":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
@@ -17830,6 +17852,9 @@
   "UnalignedReceiverKernels.SetterKernel":
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 3}
+  "UnalignedReceiverKernels.SuppressedAliasArgumentKernel":
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 6}
   "UnalignedReceiverKernels.ThrowAfterChangeKernel":
     "IrBinary/Plain": {matched: 2}
     "IrConstant/Literal": {matched: 6}

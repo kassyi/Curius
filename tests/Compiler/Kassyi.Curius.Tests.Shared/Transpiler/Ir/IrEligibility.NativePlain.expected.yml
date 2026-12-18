@@ -2944,6 +2944,7 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DigitsUnless", reason: "UnsupportedForm", detail: "NativePlain:IrNullTest/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DigitsUnless", unsupported: "NativePlain:IrNullTest/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.FieldKeywordToUnalignedReceiverKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.GetterOfUnalignedSuppressedReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.HundredsIn", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.HundredsIn", reason: "None", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.InSuppressedToUnalignedReceiverKernel", kind: "Kernel", count: 1}
@@ -3011,8 +3012,11 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Store", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.StructCopyKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.SuppressedCastWrittenByCalleeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.SuppressedGetterWritesArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.SuppressedToUnalignedReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.SuppressedWrittenByArgumentKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.UnalignedReceiverOfSuppressedHolderKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.UnalignedSuppressedReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.ValueReceiverKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.VariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Weighted", kind: "DeviceFunction", count: 1}
@@ -5577,6 +5581,11 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", kind: "DeviceFunction", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "NativePlain:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "NativePlain:IrVariableReference/This", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", kind: "DeviceFunction", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -5683,6 +5692,7 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ReturnedBufferGetterKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.SeparateMemoryArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.SetterKernel", kind: "Kernel", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.SuppressedAliasArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ThrowAfterChangeKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.WriteAfterStoreKernel", kind: "Kernel", count: 1}
 - {file: "Layout/WideHolderKernels.cu.cs", method: "WideHolderKernels.NestedWideHolderKernel", kind: "Kernel", count: 1}

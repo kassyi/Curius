@@ -351,6 +351,44 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
         o[0] = Digits(i, Increment(ref i!), i);
     }
 
+    // The receiver x! is the variable x: it is unaligned as x is, so the call is made on a copy that is stored back
+    [GpuKernel]
+    public static void UnalignedSuppressedReceiverKernel(int[] o, int x)
+    {
+        int i = x;
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = 1;
+        int returned = packed.Inner!.AddAfterAssign(i, ref i);
+        o[0] = returned * 1000 + packed.Inner.Y;
+    }
+
+    [GpuKernel]
+    public static void UnalignedReceiverOfSuppressedHolderKernel(int[] o, int x)
+    {
+        int i = x;
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = 1;
+        int returned = packed!.Inner.AddAfterAssign(i, ref i);
+        o[0] = returned * 1000 + packed.Inner.Y;
+    }
+
+    [GpuKernel]
+    public static void GetterOfUnalignedSuppressedReceiverKernel(int[] o, int x)
+    {
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = x;
+        int returned = packed.Inner!.Next;
+        o[0] = returned * 100 + packed.Inner.Y;
+    }
+
+    // The getter writes the field that the arguments beside it read
+    [GpuKernel]
+    public static void SuppressedGetterWritesArgumentKernel(int[] o, int x)
+    {
+        var counter = new SequencedArgumentCounter { Count = x };
+        o[0] = Digits(counter.Count, counter.Next!.X, counter.Count);
+    }
+
     // A nint converted to long is a value as well; both are one type in C++
     [GpuKernel]
     public static void ConvertedWrittenByCalleeKernel(int[] o, int x)
@@ -500,6 +538,30 @@ public partial struct SequencedArgumentInner
         variable = 9;
         Y += value.GetValueOrDefault() * 10 + variable.GetValueOrDefault();
         return Y;
+    }
+
+    // A getter that changes its receiver
+    public int Next
+    {
+        get
+        {
+            Y += 1;
+            return Y;
+        }
+    }
+}
+
+public struct SequencedArgumentCounter
+{
+    public int Count;
+
+    public SequencedArgumentPair Next
+    {
+        get
+        {
+            Count += 1;
+            return new SequencedArgumentPair { X = Count };
+        }
     }
 }
 

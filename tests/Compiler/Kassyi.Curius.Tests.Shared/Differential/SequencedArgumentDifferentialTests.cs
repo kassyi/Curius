@@ -210,6 +210,34 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchSuppressedWrittenByArgumentKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // C#: 1 + 9 * 10 + 9 = 100, returned and kept in the receiver
+    internal static readonly DifferentialCase s_unalignedSuppressedReceiver = Create(
+        nameof(K.UnalignedSuppressedReceiverKernel),
+        values: [(5, 100100), (0, 100100)],
+        launch: static (b, s) => K.LaunchUnalignedSuppressedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: as above
+    internal static readonly DifferentialCase s_unalignedReceiverOfSuppressedHolder = Create(
+        nameof(K.UnalignedReceiverOfSuppressedHolderKernel),
+        values: [(5, 100100), (0, 100100)],
+        launch: static (b, s) => K.LaunchUnalignedReceiverOfSuppressedHolderKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: the getter makes Y 6, returned and kept in the receiver
+    internal static readonly DifferentialCase s_getterOfUnalignedSuppressedReceiver = Create(
+        nameof(K.GetterOfUnalignedSuppressedReceiverKernel),
+        values: [(5, 606), (0, 101)],
+        launch: static (b, s) => K.LaunchGetterOfUnalignedSuppressedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: a = 5, then the getter makes Count 6, so b = 6 and c = 6
+    internal static readonly DifferentialCase s_suppressedGetterWritesArgument = Create(
+        nameof(K.SuppressedGetterWritesArgumentKernel),
+        values: [(5, 566), (0, 11)],
+        launch: static (b, s) => K.LaunchSuppressedGetterWritesArgumentKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     // C#: the in parameter is a copy of n, 5, which the callee does not change: 5 * 10 + 9
     internal static readonly DifferentialCase s_convertedWrittenByCallee = Create(
         nameof(K.ConvertedWrittenByCalleeKernel),
@@ -395,6 +423,22 @@ public class SequencedArgumentDifferentialTests
     [SkippableFact]
     public void Call_SuppressedVariableWrittenByAnArgument_KeepsTheOrder() =>
         DifferentialRunner.Run(s_suppressedWrittenByArgument);
+
+    [SkippableFact]
+    public void Call_SuppressedUnalignedReceiver_StoresTheChange() =>
+        DifferentialRunner.Run(s_unalignedSuppressedReceiver);
+
+    [SkippableFact]
+    public void Call_UnalignedReceiverInASuppressedVariable_StoresTheChange() =>
+        DifferentialRunner.Run(s_unalignedReceiverOfSuppressedHolder);
+
+    [SkippableFact]
+    public void Getter_SuppressedUnalignedReceiver_StoresTheChange() =>
+        DifferentialRunner.Run(s_getterOfUnalignedSuppressedReceiver);
+
+    [SkippableFact]
+    public void Call_SuppressedGetterThatWritesAnArgument_KeepsTheOrder() =>
+        DifferentialRunner.Run(s_suppressedGetterWritesArgument);
 
     [SkippableFact]
     public void Call_ConvertedVariablePassedByInAndWrittenByTheCallee_PassesACopy() =>
