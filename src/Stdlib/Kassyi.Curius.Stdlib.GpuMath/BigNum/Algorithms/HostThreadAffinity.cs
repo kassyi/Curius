@@ -4,7 +4,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// Pins the calling thread to one logical processor, on Windows and Linux. Pinning only places work; it never changes a
 /// result, so a platform or a processor where it fails leaves the thread where the scheduler puts it.
 /// </summary>
-internal static partial class HostThreadAffinity
+internal static class HostThreadAffinity
 {
     /// <summary>
     /// Pins the calling thread to the logical processor <paramref name="processor"/>, from 0 to 63 (31 in a 32-bit
@@ -36,14 +36,18 @@ internal static partial class HostThreadAffinity
         return false;
     }
 
-    [LibraryImport("kernel32.dll")]
+    // extern [DllImport] and not partial [LibraryImport], for the same reason as the generated native bindings
+    // (NativeBindingEmitter): the LibraryImport generator never sees another generator's view of the library, so the
+    // partial declarations stay unimplemented wherever the library is compiled without it, as the diagnostic audit of
+    // the standard library does (CS8795). Every parameter here is blittable, so the two attributes marshal alike.
+    [DllImport("kernel32.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial nint GetCurrentThread();
+    private static extern nint GetCurrentThread();
 
-    [LibraryImport("kernel32.dll")]
+    [DllImport("kernel32.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static partial nuint SetThreadAffinityMask(nint thread, nuint mask);
+    private static extern nuint SetThreadAffinityMask(nint thread, nuint mask);
 
-    [LibraryImport("libc", EntryPoint = "sched_setaffinity")]
-    private static partial int SchedSetAffinity(int pid, nuint size, ref ulong mask);
+    [DllImport("libc", EntryPoint = "sched_setaffinity", ExactSpelling = true)]
+    private static extern int SchedSetAffinity(int pid, nuint size, ref ulong mask);
 }
