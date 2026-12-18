@@ -67,8 +67,23 @@ internal static class CooperativeMegaKernelLauncher
         KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords, maxOutWords,
             (int)shape.BlockDim);
 
-        var ctx = BuildSqrtContext(targetOperand, resultBuffer, constant3, n, marginWords, actualBits, iterations,
-            buffers, new SqrtScratch(xSquared, axSquared, diff, nextXUnshifted, nextXShifted, carryBuffer));
+        var ctx = BuildSqrtContext(
+            new GpuBigIntSqrtKernels.AotContexts.Operand
+            {
+                TargetOperand = targetOperand.ToProxy(),
+                ResultBuffer = resultBuffer.ToProxy(),
+                Constant3 = constant3.ToProxy()
+            },
+            new GpuBigIntSqrtKernels.AotContexts.Dimension
+            {
+                NumberOfWords = n,
+                MarginWords = marginWords,
+                ActualBits = actualBits,
+                MarginBits = marginBits,
+                Iterations = iterations
+            },
+            new SqrtScratch(xSquared, axSquared, diff, nextXUnshifted, nextXShifted, carryBuffer),
+            in buffers);
         ctx.CorrectionStatus = workspace.CorrectionStatusProxy;
         ctx.Dimensions.SkipsFloorCorrection = !correctsToFloor;
 
@@ -115,8 +130,27 @@ internal static class CooperativeMegaKernelLauncher
         KernelAdvancedMathHandler.ThrowIfBlockCarriesTooSmall(buffers.BlockCarries.NumWords, maxOutWords,
             (int)shape.BlockDim);
 
-        var ctx = BuildReciprocalContext(targetOperand, resultBuffer, constant, n, targetBits, iterations, buffers,
-            currentProduct, diff, nextIter, carryBuffer);
+        var ctx = BuildDivRemContext(
+            new GpuBigIntDivRemKernels.AotContexts.Operand
+            {
+                TargetOperand = targetOperand.ToProxy(),
+                ResultBuffer = resultBuffer.ToProxy(),
+                Constant = constant.ToProxy()
+            },
+            new GpuBigIntDivRemKernels.AotContexts.Dimension
+            {
+                NumberOfWords = n,
+                TargetBits = targetBits,
+                Iterations = iterations
+            },
+            new GpuBigIntDivRemKernels.AotContexts.IterationScratch
+            {
+                CurrentProduct = currentProduct.ToProxy(),
+                Diff = diff.ToProxy(),
+                NextIter = nextIter.ToProxy()
+            },
+            in buffers);
+        ctx.CarryBuffer = new CuriusArrayProxy(carryBuffer.DevicePointer, carryBuffer.NumWords / 2);
         ctx.CorrectionStatus = workspace.CorrectionStatusProxy;
 
         LaunchReciprocalMegaKernel(
@@ -436,102 +470,47 @@ internal static class CooperativeMegaKernelLauncher
         return new LaunchShape(blockDim, gridDim, sharedMemBytes);
     }
 
+    /// <summary>
+    /// The kernel argument of an inverse square root mega-kernel: the operands and sizes of the call, with the
+    /// transform and its buffers from <paramref name="buffers"/>.
+    /// </summary>
     internal static GpuBigIntSqrtKernels.AotContexts.NewtonRaphson BuildSqrtContext(
-        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt? constant3,
-        int n, int marginWords, int actualBits, int iterations,
-        in NttWorkspaceBuffers buffers, in SqrtScratch scratch)
+        in GpuBigIntSqrtKernels.AotContexts.Operand operands,
+        in GpuBigIntSqrtKernels.AotContexts.Dimension dimensions,
+        in SqrtScratch scratch,
+        in NttWorkspaceBuffers buffers) => new()
     {
-        return new GpuBigIntSqrtKernels.AotContexts.NewtonRaphson
+        Operands = operands,
+        Dimensions = dimensions,
+        Ntt = buffers.ToSqrtNtt(),
+        Workspace = new GpuBigIntSqrtKernels.AotContexts.WorkspaceState
         {
-            Operands = new GpuBigIntSqrtKernels.AotContexts.Operand
-            {
-                TargetOperand = targetOperand.ToProxy(),
-                ResultBuffer = resultBuffer.ToProxy(),
-                Constant3 = constant3 is { } constant ? constant.ToProxy() : default
-            },
-            Dimensions = new GpuBigIntSqrtKernels.AotContexts.Dimension
-            {
-                NumberOfWords = n,
-                MarginWords = marginWords,
-                ActualBits = actualBits,
-                MarginBits = 32 * marginWords,
-                Iterations = iterations
-            },
-            Ntt = new GpuBigIntSqrtKernels.AotContexts.Ntt
-            {
-                TransformLength = buffers.TransformLength,
-                ResidueCount = buffers.ResidueCount,
-                InverseLength1 = buffers.InverseLength1,
-                InverseLength2 = buffers.InverseLength2,
-                InverseLength3 = buffers.InverseLength3,
-                TwiddleFactors = new GpuBigIntSqrtKernels.AotContexts.TwiddleFactor
-                {
-                    Forward = buffers.Twiddle.Forward,
-                    Inverse = buffers.Twiddle.Inverse
-                }
-            },
-            Workspace = new GpuBigIntSqrtKernels.AotContexts.WorkspaceState
-            {
-                Iteration = new GpuBigIntSqrtKernels.AotContexts.IterationScratch
-                {
-                    XSquared = scratch.XSquared.ToProxy(),
-                    AxSquared = scratch.AxSquared.ToProxy(),
-                    Diff = scratch.Diff.ToProxy(),
-                    NextXUnshifted = scratch.NextXUnshifted.ToProxy(),
-                    NextXShifted = scratch.NextXShifted.ToProxy()
-                },
-                NttScratch = buffers.ToSqrtScratch()
-            },
-            CarryBuffer = new CuriusArrayProxy(scratch.CarryBuffer.DevicePointer, scratch.CarryBuffer.NumWords / 2)
-        };
-    }
+            Iteration = scratch.ToIterationScratch(),
+            NttScratch = buffers.ToSqrtScratch()
+        },
+        CarryBuffer = new CuriusArrayProxy(scratch.CarryBuffer.DevicePointer, scratch.CarryBuffer.NumWords / 2)
+    };
 
-    private static GpuBigIntDivRemKernels.AotContexts.NewtonRaphson BuildReciprocalContext(
-        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
-        int n, int targetBits, int iterations,
-        in NttWorkspaceBuffers buffers, GpuBigUInt currentProduct, GpuBigUInt diff,
-        GpuBigUInt nextIter, GpuBigUInt carryBuffer)
+    /// <summary>
+    /// The kernel argument that the reciprocal and the modular exponentiation mega-kernels share: the operands, sizes
+    /// and scratch numbers of the call, with the transform and its buffers from <paramref name="buffers"/>. The carry
+    /// buffer is left empty; only the reciprocal has one.
+    /// </summary>
+    internal static GpuBigIntDivRemKernels.AotContexts.NewtonRaphson BuildDivRemContext(
+        in GpuBigIntDivRemKernels.AotContexts.Operand operands,
+        in GpuBigIntDivRemKernels.AotContexts.Dimension dimensions,
+        in GpuBigIntDivRemKernels.AotContexts.IterationScratch iteration,
+        in NttWorkspaceBuffers buffers) => new()
     {
-        return new GpuBigIntDivRemKernels.AotContexts.NewtonRaphson
+        Operands = operands,
+        Dimensions = dimensions,
+        Ntt = buffers.ToDivRemNtt(),
+        Workspace = new GpuBigIntDivRemKernels.AotContexts.WorkspaceState
         {
-            Operands = new GpuBigIntDivRemKernels.AotContexts.Operand
-            {
-                TargetOperand = targetOperand.ToProxy(),
-                ResultBuffer = resultBuffer.ToProxy(),
-                Constant = constant.ToProxy()
-            },
-            Dimensions = new GpuBigIntDivRemKernels.AotContexts.Dimension
-            {
-                NumberOfWords = n,
-                TargetBits = targetBits,
-                Iterations = iterations
-            },
-            Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
-            {
-                TransformLength = buffers.TransformLength,
-                ResidueCount = buffers.ResidueCount,
-                InverseLength1 = buffers.InverseLength1,
-                InverseLength2 = buffers.InverseLength2,
-                InverseLength3 = buffers.InverseLength3,
-                TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
-                {
-                    Forward = buffers.Twiddle.Forward,
-                    Inverse = buffers.Twiddle.Inverse
-                }
-            },
-            Workspace = new GpuBigIntDivRemKernels.AotContexts.WorkspaceState
-            {
-                Iteration = new GpuBigIntDivRemKernels.AotContexts.IterationScratch
-                {
-                    CurrentProduct = currentProduct.ToProxy(),
-                    Diff = diff.ToProxy(),
-                    NextIter = nextIter.ToProxy()
-                },
-                NttScratch = buffers.ToDivRemScratch()
-            },
-            CarryBuffer = new CuriusArrayProxy(carryBuffer.DevicePointer, carryBuffer.NumWords / 2)
-        };
-    }
+            Iteration = iteration,
+            NttScratch = buffers.ToDivRemScratch()
+        }
+    };
 
     // CUDA warps execute 32 threads in lockstep (at most 32 warps per 1024-thread block).
     internal const int WarpSize = 32;

@@ -241,7 +241,8 @@ internal static class InverseSqrtLadderReference
     internal static BigInteger RandomBelow(Random random, BigInteger low, BigInteger high)
     {
         var span = high - low;
-        Span<byte> bytes = stackalloc byte[(int)(span.GetBitLength() / 8) + 2];
+        // On the heap: the widest operands have megabytes, more than a thread stack holds
+        var bytes = new byte[(int)(span.GetBitLength() / 8) + 2];
         random.NextBytes(bytes);
         return low + new BigInteger(bytes, isUnsigned: true) % span;
     }
