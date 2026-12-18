@@ -64,6 +64,12 @@ The number of elements the kernel sees as the array's `Length`.
 | [Flags](#flags) | Reserved (`int`) at byte offset `12`, always `0`. |
 | [EmptyArrayData](#emptyarraydata) | The `Data` of an empty array on CUDA. |
 
+## Properties
+
+| Name | Description |
+| --- | --- |
+| [Empty](#empty) | The shared empty array on CUDA, which every empty `GpuBuffer<T>` converts to. |
+
 ## Data
 
 The raw device pointer (`IntPtr`) at byte offset `0`.
