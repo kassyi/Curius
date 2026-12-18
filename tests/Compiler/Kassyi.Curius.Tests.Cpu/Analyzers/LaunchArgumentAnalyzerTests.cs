@@ -144,9 +144,12 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cuda", "compute_107,sm_107", "Big", 300000, null)]
     [InlineData("Cuda", "compute_107,sm_107", "Big", 334844, null)]
     [InlineData("Cuda", "compute_107,sm_107", "Big", 334845, "CURI0130")]
-    // 32 KB of static shared memory and the epoch of Staged are in the CUDA total
+    // 32 KB of static shared memory and the epoch of Staged are in the CUDA total, but the 32 KB only warn: the CUDA
+    // compiler may remove a declaration. The error needs the dynamic bytes and the epoch alone to be above the limit
     [InlineData("Cuda", "compute_86,sm_86", "Staged", 68604, null)]
-    [InlineData("Cuda", "compute_86,sm_86", "Staged", 68605, "CURI0130")]
+    [InlineData("Cuda", "compute_86,sm_86", "Staged", 68605, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Staged", 101372, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Staged", 101373, "CURI0130")]
     [InlineData("Cuda", null, "Staged", 68605, "CURI0131")]
     // The CPU launch check counts the dynamic bytes alone, whatever PTX the fatbin carries
     [InlineData("Cpu", null, "Fill", 101376, null)]
@@ -189,19 +192,99 @@ public class LaunchArgumentAnalyzerTests
             Assert.Single(diagnostics).GetMessage());
     }
 
-    // The error of a launch that no target has: both parts and the largest limit
+    // The error of a launch that no target has: the dynamic bytes, the bytes Curius uses and the largest limit. The
+    // static declarations of the kernel are left out, because they do not decide the error
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task LaunchArgument_SharedMemoryAboveEveryTarget_ErrorNamesTheParts()
     {
-        var source = KernelSource + CallerSource("Staged", "sharedMemBytes: 70000");
+        var source = KernelSource + CallerSource("Staged", "sharedMemBytes: 110000");
 
         var diagnostics = await RunAsync(source, "Cuda", "compute_86,sm_86");
 
         Assert.Equal(
-            "The launch of 'Kernels.Staged' always fails: the 102772 bytes of shared memory per block " +
-            "(70000 dynamic plus 32772 static) are more than the 101376 bytes of every target GPU (CuriusTargetArchitectures)",
+            "The launch of 'Kernels.Staged' always fails: the 110004 bytes of shared memory per block " +
+            "(110000 dynamic plus 4 that Curius uses) are more than the 101376 bytes of every target GPU (CuriusTargetArchitectures)",
             Assert.Single(diagnostics).GetMessage());
+    }
+
+    // A kernel whose own name ends in Ptr: LaunchBigPtr is its array launcher, so AllowOversizedSharedMemory of BigPtr
+    // applies (327 KB on sm_107), and the message names BigPtr
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cuda", 334844, false)]
+    [InlineData("Cuda", 334845, true)]
+    [InlineData("Cpu", 334848, false)]
+    [InlineData("Cpu", 334849, true)]
+    public async Task LaunchArgument_KernelNameEndingInPtr_UsesTheLimitsOfThatKernel(string dialect, int bytes,
+        bool reported)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            public static partial class Kernels
+            {
+                [GpuKernel(AllowOversizedSharedMemory = true)]
+                public static void BigPtr(int[] data)
+                {
+                    data[ThreadIndex.X] = 1;
+                }
+            }
+
+            public static class Caller
+            {
+                public static void Run() =>
+                    Kernels.LaunchBigPtr(new int[1], gridDimX: 1, blockDimX: 32, sharedMemBytes: {{bytes}});
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, dialect, "compute_107,sm_107");
+
+        if (!reported)
+        {
+            Assert.Empty(diagnostics);
+            return;
+        }
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("CURI0130", diagnostic.Id);
+        Assert.Contains("'Kernels.BigPtr'", diagnostic.GetMessage(), StringComparison.Ordinal);
+    }
+
+    // A [CudaImport] launcher runs its own fatbin: the driver checks sharedMemBytes against the device, and the target
+    // architectures of this project say nothing about it. Its dimensions are still checked
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu", "compute_86,sm_86")]
+    [InlineData("Cuda", "compute_86,sm_86")]
+    [InlineData("Cpu", null)]
+    public async Task LaunchArgument_CudaImportSharedMemory_IsNotJudged(string dialect, string? architectures)
+    {
+        const string source = """
+            using Kassyi.Curius.Core;
+            using System.Runtime.InteropServices;
+
+            public static partial class Imported
+            {
+                [CudaImport("k.fatbin")]
+                public static partial void Scale([In] float[] data, uint blockDimX, uint sharedMemBytes);
+            }
+
+            public static class Caller
+            {
+                public static void Run()
+                {
+                    Imported.Scale(new float[1], blockDimX: 32, sharedMemBytes: 150000);
+                    Imported.Scale(new float[1], blockDimX: 2048, sharedMemBytes: 150000);
+                }
+            }
+            """;
+
+        var diagnostics = await RunAsync(source, dialect, architectures);
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("CURI0130", diagnostic.Id);
+        Assert.Contains("blockDimX is 2048", diagnostic.GetMessage(), StringComparison.Ordinal);
     }
 
     // The shared memory of a launch that leaves sharedMemBytes out, or reads it at run time, is not judged

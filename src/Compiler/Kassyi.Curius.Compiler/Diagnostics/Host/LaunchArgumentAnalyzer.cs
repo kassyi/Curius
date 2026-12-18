@@ -8,7 +8,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// Reports a call of a launcher (<c>Launch{Kernel}</c>, <c>Launch{Kernel}Ptr</c> or a <c>[CudaImport]</c> method) whose
 /// constant launch arguments make the launch fail at run time on every path: a launch dimension that is 0 or above the
 /// limit of every GPU, a block of more than 1024 threads (CURI0130), and shared memory per block that the target GPUs do
-/// not have (CURI0130 when no target GPU has it, CURI0131 when only some do).
+/// not have (CURI0130 when no target GPU has it, CURI0131 when only some do or when only the static declarations of the
+/// kernel bring it above the limit). The shared memory of a <c>[CudaImport]</c> method is not judged.
 /// </summary>
 /// <remarks>
 /// The generated launchers already throw for these values (<c>LaunchLimits.CheckLaunch</c>, and
@@ -124,7 +125,10 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             ReportBlockProduct(context, syntax, dimensions, name);
         }
 
-        if (sharedMemArgument is { } sharedSyntax && sharedMemBytes >= 0 && limits.IsKnown)
+        // [WHY] Only a kernel of this type that the launcher's name names alone is checked: a [CudaImport] launcher runs a
+        // fatbin of its own and is checked against the device at run time, and a name that fits two kernels (Big and
+        // BigPtr) leaves AllowOversizedSharedMemory unknown
+        if (sharedMemArgument is { } sharedSyntax && sharedMemBytes >= 0 && kernel is not null && limits.IsKnown)
         {
             ReportSharedMemory(context, sharedSyntax, sharedMemBytes, kernel, name, limits, isCuda);
         }
@@ -166,9 +170,9 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
     }
 
     private static void ReportSharedMemory(OperationAnalysisContext context, ArgumentSyntax argument, long dynamicBytes,
-        IMethodSymbol? kernel, string name, in TargetLimits limits, bool isCuda)
+        IMethodSymbol kernel, string name, in TargetLimits limits, bool isCuda)
     {
-        var allowsOversized = kernel?.AllowsOversizedSharedMemory() ?? false;
+        var allowsOversized = kernel.AllowsOversizedSharedMemory();
         if (limits.PlanSharedMemoryCheck(allowsOversized) is not { } plan)
         {
             return;
@@ -190,7 +194,8 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var staticBytes = GetStaticBytes(kernel, context.Compilation);
+        var counted = GetStaticBytes(kernel, context.Compilation);
+        var staticBytes = counted.Total;
         var total = dynamicBytes + staticBytes;
         if (total <= plan.MaxBytes)
         {
@@ -201,15 +206,18 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             ? limits.MaxSharedMemoryPerBlockAllowingOversizedAnyTarget
             : limits.MaxSharedMemoryPerBlockOptInAnyTarget;
         // A GPU that the table does not know (an unknown architecture, or one newer than the PTX is compiled for) may
-        // have more, so only a launch that every known target rejects is an error
-        if (total > maxAnyTarget && limits.UnknownArchitectures.IsDefaultOrEmpty && !limits.HasPtx)
+        // have more, so only a launch that every known target rejects is an error. The static declarations of the kernel
+        // count only toward the warning: the CUDA compiler removes one that nothing reads (CURI0129), and only the bytes
+        // that Curius itself uses are certain to stay
+        var certain = dynamicBytes + counted.Internal;
+        if (certain > maxAnyTarget && limits.UnknownArchitectures.IsDefaultOrEmpty && !limits.HasPtx)
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 CuriusDiagnostics.LaunchArgumentOutOfRange,
                 argument.GetLocation(),
                 name,
-                $"the {total} bytes of shared memory per block ({dynamicBytes} dynamic plus {staticBytes} static) " +
-                $"are more than the {maxAnyTarget} bytes of every target GPU (CuriusTargetArchitectures)"));
+                $"the {certain} bytes of shared memory per block ({dynamicBytes} dynamic plus {counted.Internal} that " +
+                $"Curius uses) are more than the {maxAnyTarget} bytes of every target GPU (CuriusTargetArchitectures)"));
             return;
         }
 
@@ -226,10 +234,10 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
 
     // The static shared memory of a kernel that is declared in this compilation; a kernel of a reference is counted as 0,
     // which never adds a false report
-    private static long GetStaticBytes(IMethodSymbol? kernel, Compilation compilation) =>
-        kernel is { DeclaringSyntaxReferences.Length: > 0 }
-            ? StaticSharedMemoryAnalysis.GetKernelBytes(kernel, compilation).Total
-            : 0;
+    private static StaticSharedTotal GetStaticBytes(IMethodSymbol kernel, Compilation compilation) =>
+        kernel.DeclaringSyntaxReferences.Length > 0
+            ? StaticSharedMemoryAnalysis.GetKernelBytes(kernel, compilation)
+            : default;
 
     private static bool IsLauncher(IMethodSymbol method) =>
         method.HasAttribute(KnownAttributes.CudaImport) || IsGeneratedLauncher(method);
@@ -250,12 +258,11 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             return null;
         }
 
-        var name = GetKernelName(launcher.Name);
         IMethodSymbol? found = null;
         foreach (var member in launcher.ContainingType.GetMembers())
         {
             if (member is not IMethodSymbol method || !method.HasAttribute(KnownAttributes.GpuKernel) ||
-                !(method.Name == name || method.Name + PointerSuffix == name))
+                !NamesKernel(launcher.Name, method.Name))
             {
                 continue;
             }
@@ -271,7 +278,16 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
         return found;
     }
 
-    // Launch{Name} and Launch{Name}Ptr stand for Name; a [CudaImport] method is its own name
+    // Launch{Name} and Launch{Name}Ptr are the launchers of Name; a kernel named BigPtr has LaunchBigPtr and LaunchBigPtrPtr
+    private static bool NamesKernel(string launcherName, string kernelName) =>
+        launcherName.Length >= LaunchPrefix.Length + kernelName.Length &&
+        launcherName.StartsWith(LaunchPrefix, StringComparison.Ordinal) &&
+        string.CompareOrdinal(launcherName, LaunchPrefix.Length, kernelName, 0, kernelName.Length) == 0 &&
+        (launcherName.Length == LaunchPrefix.Length + kernelName.Length ||
+         (launcherName.Length == LaunchPrefix.Length + kernelName.Length + PointerSuffix.Length &&
+          launcherName.EndsWith(PointerSuffix, StringComparison.Ordinal)));
+
+    // Launch{Name} and Launch{Name}Ptr stand for Name in a message; a [CudaImport] method is its own name
     private static string GetKernelName(string launcherName)
     {
         var name = launcherName.StartsWith(LaunchPrefix, StringComparison.Ordinal)
