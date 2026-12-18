@@ -285,7 +285,8 @@ public sealed class MsvcToolchain : INativeToolchain
     // Everything else of /O2 stays, the inlining of the Prelude helpers (/Ob2) included. /Og- is not used because
     // MSVC deprecates it (D9035), and /Gs is not added because it is not part of /O2 (it puts a stack probe in every
     // function with locals). This is the one place to go back to /O2 once a compiler with all three fixes is
-    // detected.
+    // detected and endless loops are kept: /O2 also deletes a loop that never ends, which C# defines (the GCC and Clang
+    // toolchain passes -fno-finite-loops for it).
     private const string OptimizationFlags = "/Oi /Ot /Oy /Ob2 /GF /Gy";
 
     // Compile/link flags besides optimization and sanitizers (BuildCompileObjectArguments & TryLinkSharedLibrary).

@@ -115,6 +115,7 @@ public class CompileCppToNativeTaskTests
     [InlineData("clang version 11.1.0", false)]
     [InlineData("clang version 12.0.0", true)]
     [InlineData("clang version 9.0.1", false)]
+    [InlineData("clang version 4294967297.0.0", true)]
     [InlineData("unknown", true)]
     [InlineData("compiler version check ok", true)]
     [Scenario(TestScenario.Boundary)]

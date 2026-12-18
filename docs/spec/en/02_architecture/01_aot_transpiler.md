@@ -485,7 +485,7 @@ while (x != 0u) { x = (x * 5u) | 1u; } // ✅ Kept in the native build: the thre
 
 The option is documented from GCC 10 and Clang 12, and an older compiler stops the build on an unknown option. The toolchain reads the version line of `--version` and leaves the option out for GCC before 10 and Clang before 12, so such a compiler may still delete an endless loop. A line without a readable version is taken as a new compiler.
 
-With the option, Clang no longer vectorizes a loop whose counter may wrap past its limit and never end, such as `i <= n; i++` with `n` equal to `int.MaxValue`, or `i < n; i += 2`. The common form `i < n; i++` keeps its speed.
+With the option, Clang may no longer vectorize or unroll a loop whose counter may wrap past its limit and never end, such as `i <= n; i++` with `n` equal to `int.MaxValue`, or `i < n; i += 2`. Clang 18 does not vectorize the first one; Clang 23 does, behind a run-time check. The common form `i < n; i++` keeps its speed.
 
 ## 1.6 Expression Lowering (IIFE)
 
