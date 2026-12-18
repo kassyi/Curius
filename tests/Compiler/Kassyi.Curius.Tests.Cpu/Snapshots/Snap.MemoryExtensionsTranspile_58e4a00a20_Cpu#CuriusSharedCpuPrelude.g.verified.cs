@@ -1492,6 +1492,34 @@ __curius_trap_abort(CuriusErrorCode::NullReference, site);
 return array[index];
 }
 
+// The element segment[index] of an ArraySegment<T> as a location: ArgumentOutOfRangeException for an index outside
+// [0, Count), as the indexer of the C# type throws it. A default segment has no elements (length 0 and no data) and
+// so has an empty one: every index fails. The segment and the index are both evaluated before the check, as for
+// __curius_array_at
+template <typename A, typename I, typename S>
+inline decltype(auto) __curius_segment_at(A&& segment, I index, S site)
+{
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(segment.length))
+{
+__curius_trap_abort(CuriusErrorCode::ArgumentOutOfRange, site);
+}
+return segment[index];
+}
+
+// The index of an element of a fixed-size array, a stack array (T name[N]) or an [InlineArray] struct: C# throws
+// IndexOutOfRangeException for an index outside [0, length) when it reads or stores the element, and a negative index
+// is a large unsigned one. The index is returned as it was written, so that the element is still array[index]. The
+// place is as for __curius_array_ref
+template <typename I, typename S>
+inline I __curius_element_index(I index, int length, S site)
+{
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(length))
+{
+__curius_trap_abort(CuriusErrorCode::IndexOutOfRange, site);
+}
+return index;
+}
+
 // The array of Gpu.NotNull(array): a null array ends the step with NullReferenceException, as the C# method throws
 template <typename A, typename S>
 inline A __curius_array_not_null(A&& array, S site)
