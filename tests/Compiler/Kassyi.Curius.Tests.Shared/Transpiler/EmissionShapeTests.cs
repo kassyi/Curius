@@ -318,7 +318,7 @@ public partial class EmissionShapeTests
     }
 
     // A call in a loop of a device function that has a mask of its own passes the lanes of its iteration, narrowed to
-    // that mask; a kernel passes every lane
+    // that mask and matched against it by the callee; a kernel passes 0, which means no iteration to tell apart
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void IterationMask_CallInLoopOfDeviceFunction_PassesKeysNarrowedToOwnMask()
@@ -327,10 +327,10 @@ public partial class EmissionShapeTests
         const string Kernels = "__curius_fn_" + Ns + "IterationMaskCallKernels__";
 
         Assert.Contains(
-            $"__curius_id_1_mask={Kernels}MaskOf((__match_any_sync(__activemask(),(unsigned int)__curius_id_2_i)&__curius_iteration_mask));",
+            $"__curius_id_1_mask={Kernels}MaskOf(__curius_iteration_set(__curius_same_iteration(__match_any_sync(__activemask(),(unsigned int)__curius_id_2_i),__curius_iteration_mask)));",
             cuda,
             StringComparison.Ordinal);
-        Assert.Contains($"{Kernels}InLoop(__curius_id_1_t,0xFFFFFFFFu)", cuda, StringComparison.Ordinal);
+        Assert.Contains($"{Kernels}InLoop(__curius_id_1_t,0u)", cuda, StringComparison.Ordinal);
         Assert.Contains(
             $"unsigned int {Kernels}InLoop(int __curius_id_0_t, unsigned int __curius_iteration_mask){{",
             cuda,
