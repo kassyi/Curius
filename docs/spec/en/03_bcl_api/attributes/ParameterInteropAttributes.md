@@ -69,7 +69,7 @@ Reading the slot back requires synchronization. So a launch on a stream that is 
 
 The `Launch{Kernel}Ptr` overload accepts the parameter as `ref CuriusArrayProxy` and returns the proxy left by the kernel, also when the kernel failed. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
 
-Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
+Launchers take `in` and `ref readonly` arrays and spans by value. The kernel gets the array or span that the caller's variable held at the call, also when it assigns the same variable through a `ref` parameter.
 
 ### `T[]` Fields That the Kernel Assigns
 

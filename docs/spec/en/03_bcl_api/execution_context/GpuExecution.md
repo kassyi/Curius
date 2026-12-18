@@ -113,7 +113,8 @@ the values of that thread. The result is the value that C# gives for each thread
 time: the reference that the GPU, native CPU and managed results are compared with.
 
 - The arguments are the ones passed to the launcher, as a C# call takes them. The copies that the launchers make for
-  `[In]` arrays do not apply: a write to such an array reaches the caller's array.
+  `[In]` arrays do not apply: a write to such an array reaches the caller's array. One thing differs from a C# call: an
+  `in` or `ref readonly` array or span is passed by value, as every launcher passes it.
 - A `ref` or `out` argument, a `ref Span<T>` or `ref ReadOnlySpan<T>` included, is the caller's variable, pinned for
   the run: the threads write it in place, so one variable passed to two `ref` parameters stays one variable, and the
   writes made before a thread throws reach the caller, as C# does. Threads that assign the same `ref` span without
