@@ -49,6 +49,11 @@ internal sealed class UnsupportedConstructRule :
         {
             context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node.Type, node.Type.Kind().ToString());
         }
+        else if (GpuCodeConstraints.HasFunctionPointerTypeArgument(type))
+        {
+            context.ReportDiagnostic(
+                CuriusDiagnostics.UnsupportedSyntax, node.Type, GpuCodeConstraints.FunctionPointerTypeArgument);
+        }
 
         // The transpiler declares a stack array only for a local declaration or a fixed statement
         if (node.Parent is not (LocalDeclarationStatementSyntax or FixedStatementSyntax))

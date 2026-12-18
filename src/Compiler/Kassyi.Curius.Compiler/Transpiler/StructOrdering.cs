@@ -32,7 +32,9 @@ internal static class StructOrdering
         Reporter reporter)
     {
         typeSymbol = StructTypeSubstitution.SubstituteTypeParameters(typeSymbol, currentStructType, compilation);
-        if (!TryGetUserStruct(typeSymbol, out var namedStruct))
+        // A struct with a function pointer in a type argument has no name to define it by; the use that wrote it fails
+        // (CURI0003)
+        if (!TryGetUserStruct(typeSymbol, out var namedStruct) || !GlobalCppNames.HasTypeName(namedStruct))
         {
             return;
         }

@@ -19,6 +19,40 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 {
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
 
+    // The transpiler throws on a call of a function named like the marker of a lowered suspending call that wraps no call
+    // (see InternalErrorLocationTests). The source is not a file of TestCases/, which the IR corpus tests would list.
+    private const string InternalErrorSource = """
+        using Kassyi.Curius.Core;
+
+        namespace ExtensionBlockInternalErrorCase;
+
+        public static partial class Ext
+        {
+            public static int __curius_resume(int value) => value;
+
+            extension(int value)
+            {
+                [GpuDeviceFunction]
+                public static int Read(int v) => __curius_resume(v);
+            }
+        }
+
+        public static partial class Kern
+        {
+            [GpuKernel]
+            public static void K(int[] data, int v)
+            {
+                data[0] = int.Read(v);
+            }
+
+            [GpuKernel]
+            public static void Other(int[] data)
+            {
+                data[0] = 1;
+            }
+        }
+        """;
+
     private static CSharpCompilation CreateCompilation(params string[] testCases) =>
         RoslynTestUtility.CreateCompilationAt(testCases
                 .Select(static testCase => (testCase + ".cs", RoslynTestUtility.ReadTestCase("Generators/" + testCase + ".cs")))
@@ -388,7 +422,10 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     [InlineData("Cuda")]
     public void Generator_BlockMemberThatTheTranspilerFailsOn_ReportsCURI0048AndKeepsTheOtherKernels(string dialect)
     {
-        var (result, _, diagnostics) = Run("ExtensionBlockInternalError", dialect);
+        var (result, _, diagnostics) = RunCompilation(
+            RoslynTestUtility.CreateCompilationAt(("ExtensionBlockInternalError.cs", InternalErrorSource))
+                .WithAssemblyName("ExtensionBlockTest"),
+            dialect);
 
         Assert.Null(result.Exception);
         Assert.DoesNotContain(diagnostics, static d => d.Id == "CS8785");
