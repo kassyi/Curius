@@ -288,7 +288,6 @@ public class GpuWorkspace : IGpuResourceScope
             // The scope is closed here. Release what the constructor made (the stream and the isolated context
             // included): the caller gets no object to dispose, and the finalizer has nothing left to do.
             DisposeCore(false);
-            GC.SuppressFinalize(this);
             throw;
         }
     }
@@ -421,8 +420,8 @@ public class GpuWorkspace : IGpuResourceScope
                 exceptions?.Add(ex);
             }
 
-            // After the scope: destroying the context that an open scope made current would leave the scope to
-            // replace the context below it when it closes
+            // After the scope, so that the scope of this method does not hold the context when it is destroyed. An
+            // activation of the caller that still holds it is left by DestroyContext.
             DestroyIsolatedContext(exceptions);
         }
 

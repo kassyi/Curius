@@ -203,9 +203,8 @@ public class GpuBigIntContextTests
     {
         // A workspace with its own context destroys that context (and its stream) on Dispose.
         // One context takes some hundred MiB, so three leaked contexts stand out.
-        // mutant: GpuWorkspace.cs:Dispose `DisposeEngineResources(exceptions)` removed
-        // mutant: GpuWorkspace.cs:DisposeEngineResources `_stream == IntPtr.Zero` -> `_stream != IntPtr.Zero`
-        // mutant: GpuWorkspace.cs:DisposeEngineResources `GpuKernelLoader.DestroyContext(IsolatedContext.Handle)` removed
+        // mutant: GpuWorkspace.cs:DestroyIsolatedContext `GpuKernelLoader.DestroyContext(IsolatedContext.Handle)`
+        // removed
         CudaCapability.EnsureGpuAvailable();
         AssertReleasesDeviceMemory(128 * MiB, static () =>
         {
@@ -279,9 +278,11 @@ public class GpuBigIntContextTests
     [Scenario(TestScenario.Boundary)]
     public void IsolatedContext_Dispose_KeepsTheContextBelow()
     {
-        // With the stack GLOBAL > X on the thread, creating and disposing an isolated workspace leaves both. Destroying
-        // the context while the scope of Dispose is still open would make the scope replace X with GLOBAL.
-        // mutant: GpuWorkspace.cs:DisposeCore `DestroyContext` moved back into the open scope
+        // With the stack GLOBAL > X on the thread, creating and disposing an isolated workspace leaves both. Two
+        // guards keep X: the destroy comes after the scope of Dispose, and DestroyContext leaves a scope that holds
+        // the context. Each alone is enough, so the test turns red only when both are gone.
+        // mutant: GpuWorkspace.cs:DisposeCore `DestroyIsolatedContext(exceptions)` moved into the open scope, together
+        // with `CudaContextScope.LeaveBeforeDestroy(context)` removed from GpuKernelLoader.cs:DestroyContext
         CudaCapability.EnsureGpuAvailable();
         RunOnOwnThread(() =>
         {
@@ -361,6 +362,92 @@ public class GpuBigIntContextTests
 
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void IsolatedContext_DisposedInsideTwoNestedActivations_KeepsStackAndDefaultContext()
+    {
+        // The inner scope closes after the destroy too: it must not write the destroyed context back as the default of
+        // the thread, or a shared workspace made in the outer activation fails and the outer scope later makes the
+        // destroyed context current. Runs in a child process: without the fix the thread keeps a destroyed context as
+        // its default, which can end the process.
+        // mutant: GpuKernelLoader.cs:CudaContextScope.Dispose the `t_activeContext == IntPtr.Zero && ...` return
+        // removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(IsolatedContext_DisposedInsideTwoNestedActivations_KeepsStackAndDefaultContext);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBigIntContextTests), Name);
+            return;
+        }
+
+        RunOnOwnThread(() =>
+        {
+            var below = CreateContextOffTheStack();
+            try
+            {
+                var shared = GpuKernelLoader.GlobalContext;
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(below));
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(shared));
+
+                var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
+                var outer = workspace.ActivateContext();
+                try
+                {
+                    var inner = workspace.ActivateContext();
+                    workspace.Dispose();
+                    inner.Dispose();
+
+                    using var sharedWorkspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
+                    using var two = GpuBigUInt.FromBigInteger(sharedWorkspace, 2, 4);
+                    using var three = GpuBigUInt.FromBigInteger(sharedWorkspace, 3, 4);
+                    using var sum = new GpuBigUInt(sharedWorkspace, 4);
+                    GpuBigIntMath.Add(two, three, sum);
+                    Assert.Equal(5, sum.ToBigInteger());
+                }
+                finally
+                {
+                    outer.Dispose();
+                }
+
+                Assert.Equal([shared, below], DrainContextStack());
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(below);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void DestroyContext_ZeroHandle_LeavesTheContextStackAlone()
+    {
+        // No scope holds the zero handle, although the default context of a thread outside every scope is zero too.
+        // The driver refuses to destroy it, and the stack of the thread stays as it was.
+        // mutant: GpuKernelLoader.cs:CudaContextScope.LeaveBeforeDestroy `context == IntPtr.Zero || ` removed
+        CudaCapability.EnsureGpuAvailable();
+        _ = GpuKernelLoader.GlobalContext;
+        RunOnOwnThread(() =>
+        {
+            var other = CreateContextOffTheStack();
+            try
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(other));
+                Assert.Throws<CudaException>(() => GpuKernelLoader.DestroyContext(IntPtr.Zero));
+                Assert.Equal([other], DrainContextStack());
+
+                Assert.Throws<CudaException>(() => GpuKernelLoader.DestroyContext(IntPtr.Zero));
+                Assert.Empty(DrainContextStack());
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(other);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.SadPath)]
     public void IsolatedContext_DisposedOnAnotherThread_CreatingThreadStillWorks()
     {
@@ -422,7 +509,7 @@ public class GpuBigIntContextTests
     // stack is emptied when the action ends so that no context stays current on a thread of the pool
     private static void RunOnOwnThread(Action action)
     {
-        Exception? error = null;
+        Exception error = null;
         var thread = new Thread(() =>
         {
             try

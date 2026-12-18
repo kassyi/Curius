@@ -135,6 +135,13 @@ public static unsafe class GpuKernelLoader
                 return;
             }
 
+            // DestroyContext destroyed the context of this scope and of the scope around it: the default of the thread
+            // is none, and the context that this scope saved is the destroyed one
+            if (t_activeContext == IntPtr.Zero && _prevActiveContext == _targetContext)
+            {
+                return;
+            }
+
             t_activeContext = _prevActiveContext;
 
             if (_prevContext != _targetContext)
@@ -150,11 +157,12 @@ public static unsafe class GpuKernelLoader
         /// An open scope has replaced the top of the context stack with its context, and <c>cuCtxDestroy</c> of the
         /// current context pops it, so the scope would later replace the context below it with the one it saved.
         /// Making the shared context current first leaves the context to destroy off the stack, and the scope closes
-        /// without a change. Nothing happens when no scope of this thread holds <paramref name="context"/>.
+        /// without a change. Nothing happens when no scope of this thread holds <paramref name="context"/>, and for
+        /// the zero handle, which no scope holds.
         /// </remarks>
         internal static void LeaveBeforeDestroy(IntPtr context)
         {
-            if (t_activeContext != context)
+            if (context == IntPtr.Zero || t_activeContext != context)
             {
                 return;
             }
@@ -427,6 +435,11 @@ public static unsafe class GpuKernelLoader
     /// </para>
     /// <para>
     /// Destroying a context with <c>cuCtxDestroy</c> directly bypasses this protection while a wait is pending.
+    /// </para>
+    /// <para>
+    /// If <paramref name="context"/> is the active context of the calling thread (an open <c>CudaContextScope</c> of
+    /// the thread holds it), the shared context becomes current on the thread before the destroy, also when the
+    /// context was already current before the scope opened.
     /// </para>
     /// <para>
     /// Awaiters of the faulted waits observe an <see cref="ObjectDisposedException"/>. The GPU work they were waiting for
