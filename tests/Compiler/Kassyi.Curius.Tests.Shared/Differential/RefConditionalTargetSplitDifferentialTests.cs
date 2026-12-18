@@ -62,7 +62,7 @@ public class RefConditionalTargetSplitDifferentialTests
         var inputLog = (int[])log.Clone();
         for (int l = 0; l < Rows; l++)
         {
-            int o = l * 16;
+            int o = l * K.Stride;
             int n = l ^ 1;
             bool odd = (l & 1) != 0;
             (odd ? ref a[l] : ref b[l]) = n * 3;
@@ -85,6 +85,8 @@ public class RefConditionalTargetSplitDifferentialTests
             a[l] = n + 41;
             output[o + 14] = a[l];
             output[o + 15] = log[l];
+            // Odd lanes hold a value: the first shuffle goes to q, the second adds to p; even lanes the other way
+            (output[o + 16], output[o + 17]) = odd ? (-3 + n * 13, n * 11) : (n * 11, -4 + n * 13);
         }
     }
 }

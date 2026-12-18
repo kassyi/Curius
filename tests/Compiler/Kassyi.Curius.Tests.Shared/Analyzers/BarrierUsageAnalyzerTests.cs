@@ -506,8 +506,10 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // mutant: IsPlainSelection returning true drops the reports of the getters, the conversion and the pure call
     // mutant: TryAddMemberPath returning true at once drops the reports of the index outside the conditional
     // mutant: ValueWritesMemory without the ref argument check drops the report of MatchAllSync
+    // mutant: IsPlainSelection without the null pattern check reports the null tests of PlainOperationsKernel
+    // mutant: IsNullPattern returning true drops the report of the pattern i is 5
     [Theory]
-    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111 })]
+    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112 })]
     [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108 })]
     [Scenario(TestScenario.Boundary)]
     public async Task RefConditionalTargetSplit_SelectionChangesAcrossSplit_ReportsOnlyThatTarget(string dialect,

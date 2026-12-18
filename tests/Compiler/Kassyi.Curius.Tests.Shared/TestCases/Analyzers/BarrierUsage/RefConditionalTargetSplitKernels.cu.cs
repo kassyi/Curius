@@ -86,8 +86,8 @@ public static partial class RefConditionalTargetSplitKernels
     [GpuDeviceFunction]
     public static bool IsFirst(int i) => i == 0;
 
-    // Getters, operators and calls of the target, the index outside the conditional, ??= and a ref argument of a
-    // collective: C# evaluates each before the value, or not at all
+    // Getters, operators and calls of the target, the index outside the conditional, ??=, a ref argument of a collective
+    // and a pattern other than a null test: C# evaluates each before the value, or not at all
     [GpuKernel]
     public static void ReportedOperationsKernel(int[] a, int[] b, int[] log, bool c)
     {
@@ -109,10 +109,11 @@ public static partial class RefConditionalTargetSplitKernels
         (c ? ref h : ref g).Total += Warp.ShuffleXorSync(Full, i, 0);
         (c ? ref n : ref m) ??= Warp.ShuffleXorSync(Full, k = 3, 0);
         (c ? ref a[i] : ref b[i]) += (int)Gpu.MatchAllSync(Full, i, ref a[i]);
+        (i is 5 ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i, 0);
         b[i] = u[0] + v[0] + k + n.GetValueOrDefault() + m.GetValueOrDefault() + h.At + g.At;
     }
 
-    // The same places with operations that only read locals
+    // The same places with operations that only read locals, null tests included
     [GpuKernel]
     public static void PlainOperationsKernel(int[] a, int[] b, int[] log, bool c)
     {
@@ -122,11 +123,14 @@ public static partial class RefConditionalTargetSplitKernels
         RefConditionalInline v = default;
         RefConditionalCursor h = new RefConditionalCursor { Data = a, At = i };
         RefConditionalCursor g = h;
+        int? m = null;
         (c ? ref u : ref v)[k] = Warp.ShuffleXorSync(Full, i, 0);
         (c ? ref u : ref v)[1] = SyncStore(log, i);
         (c ? ref h : ref g).Total = Warp.ShuffleXorSync(Full, i, 0);
         (c ? ref h : ref g).Stored += Warp.ShuffleXorSync(Full, i, 0);
         (ThreadIndex.X > 1 && !c ? ref a[-k + i] : ref b[(int)(uint)i]) = Warp.ShuffleXorSync(Full, i, 0);
+        (a is null ? ref u : ref v)[0] = Warp.ShuffleXorSync(Full, i, 0);
+        (m is not null ? ref h : ref g).Total = Warp.ShuffleXorSync(Full, i, 0);
         b[i] = u[0] + v[0] + h.At + g.At + h.Stored;
     }
 }

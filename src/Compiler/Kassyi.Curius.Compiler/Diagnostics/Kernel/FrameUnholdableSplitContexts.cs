@@ -300,6 +300,13 @@ internal static class FrameUnholdableSplitContexts
             return true;
         }
 
+        // A null test (is null, is not null) reads its operand and runs no code of the user; the other patterns that
+        // device code holds declare a variable or test a type, and are refused
+        if (operation is IIsPatternOperation isPattern)
+        {
+            return IsNullPattern(isPattern.Pattern) && IsPlainSelection(isPattern.Value);
+        }
+
         var isPlain = operation switch
         {
             IConditionalOperation or IParenthesizedOperation or IArgumentOperation or ILocalReferenceOperation or
@@ -332,6 +339,15 @@ internal static class FrameUnholdableSplitContexts
 
         return true;
     }
+
+    // The pattern null or not null
+    private static bool IsNullPattern(IPatternOperation pattern) => pattern switch
+    {
+        IConstantPatternOperation constant => constant.Value.ConstantValue is { HasValue: true, Value: null },
+        INegatedPatternOperation negated => negated.Pattern is IConstantPatternOperation inner &&
+                                            inner.Value.ConstantValue is { HasValue: true, Value: null },
+        _ => false
+    };
 
     // A stored or intrinsic property, or an element of a span that a variable holds
     private static bool IsPlainProperty(IPropertyReferenceOperation reference) =>

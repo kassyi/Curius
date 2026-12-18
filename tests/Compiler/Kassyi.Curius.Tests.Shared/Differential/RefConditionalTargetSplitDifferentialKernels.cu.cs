@@ -18,10 +18,12 @@ public static partial class RefConditionalTargetSplitDifferentialKernels
 {
     public const uint Full = 0xFFFFFFFFu;
 
+    public const int Stride = 18;
+
     public static readonly string[] Columns =
     [
         "element_a", "element_b", "local_x", "local_y", "field_a", "field_b", "constant_x", "constant_y",
-        "barrier_x", "barrier_y", "compound_a", "compound_b", "compound_x", "compound_y", "guarded_a", "log"
+        "barrier_x", "barrier_y", "compound_a", "compound_b", "compound_x", "compound_y", "guarded_a", "log", "null_p", "null_q"
     ];
 
     [GpuDeviceFunction]
@@ -36,7 +38,7 @@ public static partial class RefConditionalTargetSplitDifferentialKernels
     public static void TargetsKernel(int[] a, int[] b, int[] c, int[] d, int[] log, int[] output)
     {
         int i = ThreadIndex.X;
-        int o = i * 16;
+        int o = i * Stride;
         bool odd = (i & 1) != 0;
 
         (odd ? ref a[i] : ref b[i]) = Warp.ShuffleXorSync(Full, i * 3, 1);
@@ -75,5 +77,19 @@ public static partial class RefConditionalTargetSplitDifferentialKernels
         (i >= 0 ? ref a[i] : ref c[i + 32]) = Warp.ShuffleXorSync(Full, i + 40, 1) + 1;
         output[o + 14] = a[i];
         output[o + 15] = log[i];
+
+        // A null test selects as a comparison does: it reads a local and runs no code of the user
+        int? picked = null;
+        if (odd)
+        {
+            picked = i;
+        }
+
+        int p = -3;
+        int q = -4;
+        (picked is null ? ref p : ref q) = Warp.ShuffleXorSync(Full, i * 11, 1);
+        (picked is not null ? ref p : ref q) += Warp.ShuffleXorSync(Full, i * 13, 1);
+        output[o + 16] = p;
+        output[o + 17] = q;
     }
 }
