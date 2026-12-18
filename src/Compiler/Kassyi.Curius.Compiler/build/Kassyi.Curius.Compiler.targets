@@ -59,9 +59,10 @@
         <TargetPath>%(Filename)%(Extension)</TargetPath>
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </AllItemsFullPathWithTargetPath>
+      <!-- IfDifferent: the libomp.dll of another LLVM can be older than the one copied before -->
       <AllItemsFullPathWithTargetPath Include="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')">
         <TargetPath>%(Filename)%(Extension)</TargetPath>
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToOutputDirectory>IfDifferent</CopyToOutputDirectory>
       </AllItemsFullPathWithTargetPath>
       
       <!-- For self project copy -->
@@ -75,7 +76,7 @@
       </ContentWithTargetPath>
       <ContentWithTargetPath Include="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')">
         <TargetPath>%(Filename)%(Extension)</TargetPath>
-        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToOutputDirectory>IfDifferent</CopyToOutputDirectory>
       </ContentWithTargetPath>
     </ItemGroup>
   </Target>
@@ -224,9 +225,10 @@
       <Output TaskParameter="OutputIntermediateFiles" ItemName="_CuriusCompiledIntermediates" />
     </CompileCppToNativeTask>
 
-    <!-- Register all native inputs and outputs to FileWrites for MSBuild clean -->
+    <!-- Register all native inputs and outputs to FileWrites for MSBuild clean. Not _CuriusNativeRuntimeLibraries: they
+         are files of the LLVM installation. -->
     <ItemGroup>
-      <FileWrites Include="@(_CuriusCppSources);@(_CuriusCompiledDlls);@(_CuriusCompiledIntermediates);@(_CuriusNativeRuntimeLibraries)" />
+      <FileWrites Include="@(_CuriusCppSources);@(_CuriusCompiledDlls);@(_CuriusCompiledIntermediates)" />
       <FileWrites Include="@(_CuriusCompiledDlls->'%(RootDir)%(Directory)%(Filename).pdb')"
                   Condition="Exists('%(RootDir)%(Directory)%(Filename).pdb')" />
       <!-- The CPU level guard of a clang-cl build (source, object, command record) sits in the object folder of the architecture -->

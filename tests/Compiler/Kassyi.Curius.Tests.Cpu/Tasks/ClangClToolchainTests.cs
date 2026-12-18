@@ -260,7 +260,7 @@ public class ClangClToolchainTests
     }
 
     [SkippableFact]
-    public void CompileCppToNativeTask_ClangCl_CopiesOpenMpRuntimeToOutput()
+    public void CompileCppToNativeTask_ClangCl_ReturnsTheOpenMpRuntimeOfTheInstallation()
     {
         Skip.If(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "The task builds x64 only with clang-cl.");
         using var ctx = new CompileTaskTestContext();
@@ -270,17 +270,10 @@ public class ClangClToolchainTests
 
         Assert.True(task.Execute(), string.Join("\n", ctx.BuildEngine.LoggedErrors));
 
+        // The same path for every project, or publish finds two files for one target path
         var item = Assert.Single(task.OutputRuntimeLibraries);
-        var copy = Path.Combine(ctx.TempDir, "libomp.dll");
-        Assert.Equal(copy, item.ItemSpec);
-        Assert.Equal("fake libomp.dll", File.ReadAllText(copy));
-
-        // A copy with the size and time of the source is not copied again: a marker of the same length survives
-        File.WriteAllText(copy, "marker libomp.d");
-        File.SetLastWriteTimeUtc(copy, File.GetLastWriteTimeUtc(Path.Combine(Path.GetDirectoryName(llvm) ?? string.Empty, "libomp.dll")));
-        var second = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateClangClToolchain(NativeInstructionSet.X8664, llvm));
-        Assert.True(second.Execute());
-        Assert.Equal("marker libomp.d", File.ReadAllText(copy));
+        Assert.Equal(Path.Combine(Path.GetDirectoryName(llvm) ?? string.Empty, "libomp.dll"), item.ItemSpec);
+        Assert.False(File.Exists(Path.Combine(ctx.TempDir, "libomp.dll")));
     }
 
     [Fact]

@@ -62,8 +62,8 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     public ITaskItem[] OutputDlls { get; set; } = [];
 
     /// <summary>
-    /// Gets or sets the runtime DLLs of the toolchain (the OpenMP runtime of clang-cl) copied next to the native
-    /// modules; empty for MSVC.
+    /// Gets or sets the runtime DLLs of the toolchain (the OpenMP runtime of clang-cl), as paths into its installation.
+    /// The targets copy them next to the native modules; empty for MSVC.
     /// </summary>
     [Output]
     public ITaskItem[] OutputRuntimeLibraries { get; set; } = [];
@@ -310,38 +310,27 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
             return false;
         }
 
-        return LinkAndSignModules(plan.LinkTargets, intermediateBag) && CopyRuntimeLibraries();
+        if (!LinkAndSignModules(plan.LinkTargets, intermediateBag))
+        {
+            return false;
+        }
+
+        OutputRuntimeLibraries = CreateRuntimeLibraryItems(Toolchain.RuntimeLibraries);
+        return true;
     }
 
-    // The runtime DLLs the loader of the module needs (the OpenMP runtime of clang-cl) go next to the module, where
-    // the loader finds them. They are not signed: the OS loader reads them, not the Curius signature check.
-    private bool CopyRuntimeLibraries()
+    // [WHY] The files of the toolchain itself, not copies in the output folder of each project: publish rejects two
+    // files with one target path (NETSDK1152), and two kernel projects built with one LLVM name the same file only
+    // this way. They are not signed: the OS loader reads them, not the Curius signature check.
+    private static ITaskItem[] CreateRuntimeLibraryItems(IReadOnlyList<string> libraries)
     {
-        var libraries = Toolchain.RuntimeLibraries;
         var items = new ITaskItem[libraries.Count];
         for (var i = 0; i < libraries.Count; i++)
         {
-            var source = new FileInfo(libraries[i]);
-            var destination = new FileInfo(Path.Combine(OutputDirectory, source.Name));
-            try
-            {
-                if (!destination.Exists || destination.Length != source.Length ||
-                    destination.LastWriteTimeUtc != source.LastWriteTimeUtc)
-                {
-                    source.CopyTo(destination.FullName, overwrite: true);
-                }
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Log.LogError($"Failed to copy the runtime library '{source.FullName}' to '{destination.FullName}': {ex.Message}");
-                return false;
-            }
-
-            items[i] = new TaskItem(destination.FullName);
+            items[i] = new TaskItem(libraries[i]);
         }
 
-        OutputRuntimeLibraries = items;
-        return true;
+        return items;
     }
 
     private bool CompilePendingUnits(NativeUnitBuildPlan plan, ConcurrentBag<ITaskItem> intermediateBag)
