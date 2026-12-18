@@ -43,6 +43,7 @@ internal static class ExtensionBlockCalls
     /// made of them.
     /// </param>
     /// <param name="name">The name as the call wrote it (its identifier token is kept, escapes included).</param>
+    /// <param name="semanticModel">The model that binds <paramref name="node"/>.</param>
     /// <exception cref="InvalidOperationException">
     /// <paramref name="arguments"/> are not as many as the arguments of <paramref name="node"/>: no caller changes the
     /// number, and the written call would pass them to other parameters.
@@ -71,14 +72,7 @@ internal static class ExtensionBlockCalls
         }
         else
         {
-            var written = new List<TypeSyntax>(typeArguments.Length);
-            typeArguments
-                .AsStackEnumerable()
-                .Select(static type => type.ToCsharpTypeSyntax())
-                .AddTo(written);
-            name = SyntaxFactory.GenericName(
-                name.Identifier.WithoutTrivia(),
-                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(written)));
+            name = WriteGenericName(name.Identifier, typeArguments);
         }
 
         return SyntaxFactory.InvocationExpression(
@@ -92,6 +86,16 @@ internal static class ExtensionBlockCalls
         ).WithTriviaFrom(node);
     }
 
+    // <name><<type arguments>>, the name's identifier kept without its trivia
+    private static GenericNameSyntax WriteGenericName(SyntaxToken identifier, ImmutableArray<ITypeSymbol> typeArguments) =>
+        SyntaxFactory.GenericName(
+            identifier.WithoutTrivia(),
+            SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(typeArguments
+                .AsStackEnumerable()
+                .Select(static type => type.ToCsharpTypeSyntax())
+                .ToArray()
+            )));
+
     /// <summary>
     /// A method group of a static member of an extension block (<c>int.Twice</c> as a delegate), written through the
     /// class around the block and cast to the delegate type that it converts to, which selects the member by its
@@ -99,7 +103,7 @@ internal static class ExtensionBlockCalls
     /// </summary>
     public static ExpressionSyntax? TryRewriteMethodGroup(MemberAccessExpressionSyntax node, SemanticModel semanticModel)
     {
-        if (node.Parent is InvocationExpressionSyntax invocation && invocation.Expression == node ||
+        if ((node.Parent is InvocationExpressionSyntax invocation && invocation.Expression == node) ||
             semanticModel.GetSymbol(node) is not IMethodSymbol { IsStatic: true, ContainingType: { } block } method ||
             !ExtensionBlocks.IsExtensionBlock(block))
         {
@@ -110,14 +114,7 @@ internal static class ExtensionBlockCalls
         SimpleNameSyntax name = node.Name;
         if (!typeArguments.IsEmpty)
         {
-            var written = new List<TypeSyntax>(typeArguments.Length);
-            typeArguments
-                .AsStackEnumerable()
-                .Select(static type => type.ToCsharpTypeSyntax())
-                .AddTo(written);
-            name = SyntaxFactory.GenericName(
-                node.Name.Identifier.WithoutTrivia(),
-                SyntaxFactory.TypeArgumentList(SyntaxFactory.SeparatedList(written)));
+            name = WriteGenericName(node.Name.Identifier, typeArguments);
         }
         else
         {
@@ -138,9 +135,11 @@ internal static class ExtensionBlockCalls
     }
 
     /// <summary>
-    /// Whether the call that <see cref="BuildCall"/> writes for <paramref name="node"/>, bound where the user wrote
-    /// it, resolves to the method that C# compiles <paramref name="method"/> to. A form that cannot be written exactly
-    /// (an <c>in</c> argument that is not a variable, a parameter default that has no constant) does not.
+    /// Whether the call that
+    /// <see cref="BuildCall(InvocationExpressionSyntax, IMethodSymbol, SeparatedSyntaxList{ArgumentSyntax}, SimpleNameSyntax, SemanticModel)"/>
+    /// writes for <paramref name="node"/>, bound where the user wrote it, resolves to the method that C# compiles
+    /// <paramref name="method"/> to. A form that cannot be written exactly (an <c>in</c> argument that is not a
+    /// variable, a parameter default that has no constant) does not.
     /// </summary>
     public static bool BindsToImplementation(InvocationExpressionSyntax node, IMethodSymbol method,
         SemanticModel semanticModel)
@@ -163,8 +162,9 @@ internal static class ExtensionBlockCalls
     {
         exact = true;
         // A node of <written> may not be replaced inside the list after the first replacement (it is no longer in it), so
-        // the arguments are collected in a list of their own
-        var result = new List<ArgumentSyntax>(written.Count + method.Parameters.Length);
+        // the arguments are collected in a builder of their own; every written argument and at most one default per
+        // parameter are added
+        var result = ImmutableArray.CreateBuilder<ArgumentSyntax>(written.Count + method.Parameters.Length);
         var matched = new bool[method.Parameters.Length];
         for (var i = 0; i < written.Count; i++)
         {
@@ -181,7 +181,7 @@ internal static class ExtensionBlockCalls
 
         foreach (var parameter in method.Parameters)
         {
-            if (matched[parameter.Ordinal] || !parameter.IsOptional || IsCallerInfo(parameter))
+            if (matched[parameter.Ordinal] || !parameter.IsOptional || CallerInfoArgument.IsCallerInfoParameter(parameter))
             {
                 continue;
             }
@@ -193,7 +193,7 @@ internal static class ExtensionBlockCalls
                 .WithNameColon(SyntaxFactory.NameColon(parameter.Name.ToCSharpIdentifier())));
         }
 
-        return SyntaxFactory.SeparatedList(result);
+        return SyntaxFactory.SeparatedList(result.ToImmutable());
     }
 
     // (<parameter type>)(<argument>) unless the argument already has the parameter's type; an explicit ref, out or in is
@@ -251,12 +251,6 @@ internal static class ExtensionBlockCalls
         argument.WithExpression(SyntaxFactory.CastExpression(
             parameter.Type.ToCsharpTypeSyntax(),
             SyntaxFactory.ParenthesizedExpression(argument.Expression.WithoutTrivia())));
-
-    private static bool IsCallerInfo(IParameterSymbol parameter) =>
-        parameter.GetAttributes()
-            .AsStackEnumerable()
-            .Any(static a => a.AttributeClass is { Name: "CallerFilePathAttribute" or "CallerLineNumberAttribute"
-                or "CallerMemberNameAttribute" or "CallerArgumentExpressionAttribute" });
 
     // The value that C# passes for an omitted optional parameter: (<type>)(<constant>), where the constant is the exact C#
     // literal of the value; default(<type>) when it has none or is null; Missing.Value for an [Optional] object. False
