@@ -12,8 +12,8 @@ public static partial class UnrollPragmaSyncGridKernels
         return value > 0;
     }
 
-    // A statement of a Gpu.SyncGrid body that returns, or whose out variable moves to the top of the body, is written as
-    // a rewritten copy. The copy must keep the pragma of the loop
+    // A statement of a Gpu.SyncGrid body that returns, or whose out variable moves to the top of the body, is written
+    // as a rewritten copy. The copy must keep the pragma of the loop
     [GpuKernel(Cooperative = true)]
     public static void RewrittenLoopsKernel(int[] data)
     {

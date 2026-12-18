@@ -509,11 +509,24 @@ A value that is not in the list (`Gcc`, `v2`) is an error on every operating sys
 | `CURI5008` | warning | clang-cl needs Visual Studio (`vswhere.exe`, `vcvarsall.bat`), which was not found; native kernel compilation is skipped and execution falls back to the managed C# runner |
 | `CURI5009` | warning | `CuriusNativeCompiler=ClangCl` on a non-Windows build; the GCC/Clang toolchain is used |
 
-clang-cl uses LLVM's OpenMP runtime, not `vcomp140.dll`. The build copies `libomp.dll` next to the native module (the output folder, so a `ProjectReference` consumer gets it too), and `dotnet publish` writes it once for all projects built with the same LLVM; projects built with two LLVM installations stop the publish with `NETSDK1152`. A different `libomp.dll` that the process loaded earlier (another LLVM, or a package such as PyTorch) is used in its place; with Intel's `libiomp5md.dll` in the same process, `OMP: Error #15` can stop the process. `libomp.dll` is not signed with the Curius key. Use one compiler for all projects of an application: two OpenMP runtimes in one process each start their own thread pool.
+clang-cl uses LLVM's OpenMP runtime, not `vcomp140.dll`. The build copies `libomp.dll` next to the native module (the output folder, so a `ProjectReference` consumer gets it too), and `dotnet publish` writes it once for all projects built with the same LLVM; projects built with two LLVM installations stop the publish with `NETSDK1152`. A different `libomp.dll` that the process loaded earlier (another LLVM, or a package such as PyTorch) is used in its place; with Intel's OpenMP runtime in the same process, `OMP: Error #15` can stop the process. `libomp.dll` is not signed with the Curius key. Use one compiler for all projects of an application: two OpenMP runtimes in one process each start their own thread pool.
 
 A module built above the baseline checks the CPU twice. The managed loader (`CpuKernelLoader`) reads the level from the `.gsisa` section of the module and, before it loads the module, compares it with CPUID and the XSAVE state the OS enabled; a CPU that lacks a feature gets a `PlatformNotSupportedException` that names the features and the property to change. The module itself has a DLL entry point that makes the same check before the C runtime starts, so a load that bypasses the managed loader fails with `ERROR_DLL_INIT_FAILED` instead of running an illegal instruction.
 
 The native compile of the generated C++ takes about three times as long with clang-cl as with MSVC (measured on the generated sources of the test project: 41 s against 127 s of compiler time in total, 3.3 times on four parallel compiles). The choice of level changes the time by about 2 percent. The default stays MSVC, so a default build is not slower.
+
+### 1.5.7 Endless Loops in the GCC / Clang Native Build
+
+C# defines a loop that never ends, and a kernel may contain one. C++ lets the compiler assume that a loop without I/O, volatile or atomic accesses ends, even when it writes memory. At `-O2` g++ and clang++ delete such a loop or everything that leads to it. `GccClangToolchain` therefore passes `-fno-finite-loops`, so the native build keeps the loop as C# defines it.
+
+```csharp
+uint x = seed[0] | 1u; // x stays odd
+while (x != 0u) { x = (x * 5u) | 1u; } // ✅ Kept in the native build: the thread never leaves the loop
+```
+
+The option is documented from GCC 10 and Clang 12, and an older compiler stops the build on an unknown option. The toolchain reads the version line of `--version` and leaves the option out for GCC before 10 and Clang before 12, so such a compiler may still delete an endless loop. A line without a readable version is taken as a new compiler.
+
+With the option, Clang may no longer vectorize or unroll a loop whose counter may wrap past its limit and never end, such as `i <= n; i++` with `n` equal to `int.MaxValue`, or `i < n; i += 2`. Clang 18 does not vectorize the first one; Clang 23 does, behind a run-time check. The common form `i < n; i++` keeps its speed.
 
 ## 1.6 Expression Lowering (IIFE)
 

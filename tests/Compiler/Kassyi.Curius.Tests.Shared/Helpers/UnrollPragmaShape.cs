@@ -6,7 +6,9 @@ namespace Kassyi.Curius.Tests.Shared.Helpers;
 /// </summary>
 public static class UnrollPragmaShape
 {
-    /// <summary>The first <c>#pragma unroll</c> that no loop keyword follows directly, or <see langword="null"/>.</summary>
+    /// <summary>
+    /// The first <c>#pragma unroll</c> that no loop keyword follows directly, or <see langword="null"/>.
+    /// </summary>
     /// <param name="lines">The lines of one generated or committed text.</param>
     /// <param name="name">What the lines belong to, for the message.</param>
     public static string? FindViolation(IEnumerable<string> lines, string name)

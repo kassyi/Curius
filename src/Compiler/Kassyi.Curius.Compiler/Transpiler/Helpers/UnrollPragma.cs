@@ -19,8 +19,8 @@ internal static class UnrollPragma
     }
 
     /// <summary>
-    /// Moves the pragma recorded for the loop <paramref name="original"/> to <paramref name="rewritten"/>, the copy that
-    /// is written instead of it. Both may be labeled; a statement without a recorded pragma changes nothing.
+    /// Moves the pragma recorded for the loop <paramref name="original"/> to <paramref name="rewritten"/>, the copy
+    /// that is written instead of it. Both may be labeled; a statement without a recorded pragma changes nothing.
     /// </summary>
     public static void Move(StatementSyntax original, StatementSyntax rewritten, ref TranspileContext context)
     {
