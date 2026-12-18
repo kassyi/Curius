@@ -485,7 +485,7 @@ The stacks outlive the launch. When a launch ends, each OS thread keeps the stac
 </PropertyGroup>
 ```
 
-By default the Windows native CPU module is built with MSVC (`cl.exe`). `CuriusNativeCompiler=ClangCl` builds it with the LLVM `clang-cl.exe` instead, on top of the same Visual Studio environment (the MSVC STL, the C runtime and the Windows SDK) and linked with `link.exe`. The compiler does not change what a kernel computes: the generated C++ is the same, each C++ operation is rounded once (`-ffp-contract=off`, no FMA contraction), and the checks of the generated code do not depend on the compiler. `CuriusValidateNativeCompiler` validates both values before `CoreCompile`.
+By default the Windows native CPU module is built with MSVC (`cl.exe`). `CuriusNativeCompiler=ClangCl` builds it with the LLVM `clang-cl.exe` instead, on top of the same Visual Studio environment (the MSVC STL, the C runtime and the Windows SDK) and linked with `link.exe`. The compiler does not change what a kernel computes: the generated C++ is the same, each C++ operation is rounded once (`-ffp-contract=off`, no FMA contraction), an endless loop is kept (`-fno-finite-loops`), and the checks of the generated code do not depend on the compiler. `CuriusValidateNativeCompiler` validates both values before `CoreCompile`.
 
 | `CuriusNativeCompiler` | `CuriusNativeInstructionSet` | Result |
 | :- | :- | :- |

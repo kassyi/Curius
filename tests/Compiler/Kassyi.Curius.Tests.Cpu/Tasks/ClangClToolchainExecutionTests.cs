@@ -14,8 +14,8 @@ namespace Kassyi.Curius.Tests.Shared.Tasks;
 /// <summary>
 /// Builds small native modules with the real clang-cl (<see cref="ClangClToolchain"/>), loads them and checks what the
 /// flags promise: no FMA contraction, the instruction level, the OpenMP runtime next to the module, the CPU level
-/// guard and the error on a goto over an initialization. Skipped when clang-cl is not installed, except on CI
-/// (<c>CI=true</c>), where its absence fails the test.
+/// guard, endless loops that stay and the error on a goto over an initialization. Skipped when clang-cl is not
+/// installed, except on CI (<c>CI=true</c>), where its absence fails the test.
 /// </summary>
 [Collection(TestCollections.GlobalStateSequential)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -231,6 +231,43 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
                 satisfied(4, broken.Leaf1Ecx, broken.Leaf7Ebx, broken.Ext1Ecx, broken.Xcr0) == 0,
                 $"native guard, v4 without {name}");
         }
+    }
+
+    // C# defines an endless loop, but C++ lets clang-cl delete it at /O2; the program then returns 0 at once instead of
+    // running until its watchdog thread ends it with exit code 42
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ClangClToolchain_EndlessLoop_KeepsRunning()
+    {
+        const int StillRunningExitCode = 42;
+        var toolchain = RequireToolchain(NativeInstructionSet.X8664V3);
+        var source = Path.Combine(_directory, "endless.cpp");
+        File.WriteAllText(source, RoslynTestUtility.ReadTestCase("Tasks/ClangClEndlessLoop.cpp"));
+        var objectFile = Path.Combine(_directory, "endless.obj");
+        var executable = Path.Combine(_directory, "endless.exe");
+        foreach (var runtime in toolchain.RuntimeLibraries)
+        {
+            File.Copy(runtime, Path.Combine(_directory, Path.GetFileName(runtime)), overwrite: true);
+        }
+
+        Assert.True(
+            toolchain.TryCompileToObject(source, objectFile, "x64", _build.Log),
+            string.Join(Environment.NewLine, _build.Engine.LoggedErrors));
+        var linkInfo = new ProcessStartInfo(
+            toolchain.GetCompilerIdentity("x64").Path,
+            $"/nologo /openmp -fuse-ld=link \"{objectFile}\" /Fe:\"{executable}\"");
+        foreach (var (name, value) in toolchain.GetEnvironmentVariables("x64") ?? [])
+        {
+            linkInfo.Environment[name] = value;
+        }
+
+        var link = ProcessRunner.Default.Run(linkInfo);
+        Assert.True(link.ExitCode == 0, link.StandardOutput + link.StandardError);
+
+        // The timeout ends the program when its watchdog does not; Run then throws OperationCanceledException
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
+        var run = ProcessRunner.Default.Run(new ProcessStartInfo(executable), timeout.Token);
+        Assert.Equal(StillRunningExitCode, run.ExitCode);
     }
 
     [SkippableFact]

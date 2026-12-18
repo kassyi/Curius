@@ -378,11 +378,15 @@ public sealed class ClangClToolchain : INativeToolchain
     // - /clang:-ffp-contract=off keeps one rounding per C++ operation as MSVC does (clang-cl contracts a*b+c into an
     //   FMA by default, and the bare -ffp-contract=off is ignored by clang-cl)
     // - /clang:-fno-strict-aliasing as the GCC / Clang build
+    // - /clang:-fno-finite-loops keeps a loop that never ends, which C# defines: C++ lets clang assume that a loop
+    //   without I/O, volatile or atomic accesses ends, and delete it. The cost: a loop whose wrapping counter may never
+    //   pass its limit (i <= n, i += 2) may not be vectorized or unrolled; how much depends on the clang version
     // - /clang:-Werror=microsoft-goto replaces /we4533 (clang-cl drops it): a goto over an initialization is an error
     // - the four -Wno- flags silence the warnings of C# written forms the transpiler copies faithfully (a braced
     //   scalar, an unused expression value, a bool switch, C# operator precedence without parentheses)
     private const string CompileFlags =
         "/c /nologo /std:c++17 /O2 /openmp /EHs /bigobj " +
-        "/clang:-ffp-contract=off /clang:-fno-strict-aliasing /clang:-Werror=microsoft-goto " +
+        "/clang:-ffp-contract=off /clang:-fno-strict-aliasing /clang:-fno-finite-loops " +
+        "/clang:-Werror=microsoft-goto " +
         "/clang:-Wno-braced-scalar-init /clang:-Wno-unused-value /clang:-Wno-switch-bool /clang:-Wno-parentheses";
 }

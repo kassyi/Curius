@@ -56,7 +56,8 @@ public class ClangClToolchainTests
 
         foreach (var flag in new[]
                  {
-                     "/clang:-ffp-contract=off", "/clang:-fno-strict-aliasing", "/clang:-Werror=microsoft-goto",
+                     "/clang:-ffp-contract=off", "/clang:-fno-strict-aliasing", "/clang:-fno-finite-loops",
+                     "/clang:-Werror=microsoft-goto",
                      "/clang:-Wno-braced-scalar-init", "/clang:-Wno-unused-value", "/clang:-Wno-switch-bool",
                      "/clang:-Wno-parentheses", "/O2", "/openmp", "/EHs"
                  })
