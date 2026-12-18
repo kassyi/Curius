@@ -125,7 +125,7 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0123](CURI0123.md) | Error | A generic device function cannot be compiled for the GPU |
 | [CURI0126](CURI0126.md) | Error | A generic struct creates a larger construction of itself without end |
 | [CURI0128](CURI0128.md) | Warning | A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution |
-| [CURI0129](CURI0129.md) | Error | A kernel has more than 48 KB of static shared memory |
+| [CURI0129](CURI0129.md) | Warning | A kernel has more than 48 KB of static shared memory |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |
 

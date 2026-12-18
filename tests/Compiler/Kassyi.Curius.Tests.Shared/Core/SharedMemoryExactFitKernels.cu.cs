@@ -5,7 +5,7 @@ namespace Kassyi.Curius.Tests.Shared.Core;
 /// <summary>
 /// A kernel whose static shared memory fills the 48 KB of a block exactly: 12287 floats and the 4 bytes of the launch
 /// epoch that every launch carries. It must build on every path, including ptxas, so that the build-time count of
-/// static shared memory (CURI0129) never reports more than ptxas does.
+/// static shared memory (CURI0129) does not report a kernel whose arrays are all read and fit.
 /// </summary>
 public static partial class SharedMemoryExactFitKernels
 {

@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Tests.Shared.Core;
 /// <summary>
 /// Runs <see cref="SharedMemoryExactFitKernels"/> on CUDA and on both CPU paths, native and managed: a kernel whose
 /// static shared memory fills the 48 KB of a block exactly builds and gives the same values on every path. On CUDA the
-/// build itself is the check that ptxas accepts the size that CURI0129 lets through.
+/// build itself is the check that ptxas accepts the size that CURI0129 does not report.
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Syntax)]
