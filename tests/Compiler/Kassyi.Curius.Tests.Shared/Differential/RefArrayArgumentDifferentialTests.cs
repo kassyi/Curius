@@ -72,6 +72,43 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
+    // mutant: ArrayReferenceParameters reads the defining part, which has no body -> the caller keeps its own array
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Reassign_PartialKernelWithTheAttributeOnTheDefinition_CallerGetsTheOtherArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] a = [1, 2, 3];
+            int[] other = [5, 6, 7, 8];
+            var o = new int[1];
+            path.Run(() =>
+                RefArrayArgumentDifferentialKernels.LaunchReassignPartialKernel(ref a, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, a), $"{path.Name}: a is [{string.Join(", ", a)}], not the other array");
+            Assert.Equal(4, o[0]);
+        }
+    }
+
+    // mutant: BodyWritesInto reads the defining part -> the native CPU path gives 1, the value before the assignment
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignField_PartialKernelWithTheAttributeOnTheDefinition_IsSeenThroughTheOtherParameter()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new RefArrayHolder { Items = [1] };
+            int[] other = [2];
+            var o = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignFieldPartialKernel(
+                ref holder, ref holder.Items, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, holder.Items),
+                $"{path.Name}: the field is [{string.Join(", ", holder.Items)}], not the other array");
+            Assert.True(o[0] == 2, $"{path.Name}: expected 2, got {o[0]}");
+        }
+    }
+
     // An in parameter that the kernel may take by address joins the launch beside the slot of the assigned array
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
@@ -239,12 +276,13 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
-    // A launch that fails gives the pointer launcher's caller nothing of what the kernel assigned before it stopped
+    // The proxy is an alias of the caller's variable, as a C# ref is: a launch that fails gives the pointer launcher's
+    // caller what the kernel assigned before it stopped
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(0)]
     [InlineData(1)]
-    public unsafe void AssignThenStopPtr_LaunchFails_CallerKeepsItsProxy(int fail)
+    public unsafe void AssignThenStopPtr_LaunchFails_CallerGetsTheAssignedProxy(int fail)
     {
         foreach (var path in NativePaths())
         {
@@ -291,15 +329,15 @@ public sealed class RefArrayArgumentDifferentialTests
 
         Assert.True(thrown is not null, $"{path.Name}: the failed launch did not throw");
         Assert.Contains("assigned, then stopped", thrown.Message, StringComparison.Ordinal);
-        Assert.Equal(original.Data, result.Data);
-        Assert.Equal(original.Length, result.Length);
+        Assert.NotEqual(original.Data, result.Data);
+        Assert.Equal(other.Data, result.Data);
+        Assert.Equal(other.Length, result.Length);
     }
 
-    // The arrays that struct arguments hold are not write-back candidates yet: the native and CUDA launchers throw where
-    // C# assigns the held array
+    // An array that a struct argument holds is one of the arrays the kernel can assign, as in C#
     [SkippableFact]
-    [Scenario(TestScenario.SadPath)]
-    public void AssignHeld_ArrayOfAStructArgument_ThrowsNotAnArgument()
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignHeld_ArrayOfAStructArgument_CallerGetsTheHeldArray()
     {
         foreach (var path in Paths())
         {
@@ -307,21 +345,9 @@ public sealed class RefArrayArgumentDifferentialTests
             int[] a = [1, 2, 3];
             var original = a;
             var holder = new RefArrayHolder { Items = [4, 5] };
-            var thrown = Record.Exception(() =>
-                path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignHeldKernel(ref a, holder, blockDimX: 1)));
-            if (path.Path == DiffPath.Managed)
-            {
-                Assert.Null(thrown);
-                Assert.Same(holder.Items, a);
-                continue;
-            }
-
-            var error = Assert.IsType<InvalidOperationException>(thrown);
-            Assert.Equal(
-                "Curius: kernel 'RefArrayArgumentDifferentialKernels.AssignHeldKernel' assigned to its ref/out parameter 'a' " +
-                "an array that is not one of the launch's arguments; the device cannot create an array for the caller.",
-                error.Message);
-            Assert.Same(original, a);
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignHeldKernel(ref a, holder, blockDimX: 1));
+            Assert.True(ReferenceEquals(holder.Items, a), $"{path.Name}: a is not holder.Items");
+            Assert.Equal([1, 2, 3], original);
         }
     }
 

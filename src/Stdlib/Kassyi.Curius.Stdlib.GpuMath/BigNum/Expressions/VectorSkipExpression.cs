@@ -38,6 +38,7 @@ internal class VectorSkipExpression([TakesOwnership] IGpuBigIntVectorExpression 
     public VectorRequest OperandRequest(in VectorRequest request) =>
         new(request.Offset + _skipCount, request.EvalCount(Capacity), request.Target);
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second) =>
         EvaluatesOperands(request)

@@ -230,5 +230,7 @@ internal static class IrNumericDecider
         conversion.Conversion.Kind is IrConversionKind.Nullable or IrConversionKind.Pointer or
             IrConversionKind.Boxing or IrConversionKind.Unboxing ||
         conversion.Type.TypeKind == TypeKind.Delegate ||
-        conversion.Operand.Type.TypeKind == TypeKind.Delegate;
+        conversion.Operand.Type.TypeKind == TypeKind.Delegate ||
+        // A tuple of other element types is converted element by element, which no C++ cast does
+        TupleElementConversion.ConvertsElements(conversion.Operand.Type, conversion.Type);
 }

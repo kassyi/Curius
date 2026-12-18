@@ -225,8 +225,11 @@ internal static class StructMemberEmitter
     {
         var isReadOnly = memberSymbol.HasAttribute(KnownAttributes.GpuReadOnly);
         var isArray = type.TryGetArrayLikeElementType(out var elementType);
+        // A [GpuReadOnly] SharedMemory<T> is a readonly handle whose elements stay writable: T* const, not const T*
+        // (#2406)
+        var isSharedMemory = type.IsSharedMemoryType();
 
-        if (isReadOnly && !isArray)
+        if (isReadOnly && !isArray && !isSharedMemory)
         {
             context.Emitter.Writer.Append("const ");
         }
@@ -251,7 +254,9 @@ internal static class StructMemberEmitter
         }
         else
         {
+            // A SharedMemory<T> field is the pointer to its memory, as a local is (#2163)
             context.Emitter.Dialect.AppendType(ref context, type);
+            context.Emitter.Writer.AppendIf(isReadOnly && isSharedMemory, " const");
         }
 
         context.Emitter.Writer.AppendLine($" {name};");

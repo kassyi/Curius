@@ -5541,7 +5541,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__FailingResource __curius_tmp{};
 ());
 try
 {
-std::function<int(int)> __curius_id_7_pick = [&](auto __curius_id_8_v) {
+std::function<int(int)> __curius_id_7_pick = [&](int __curius_id_8_v) {
 {
 int __curius_using_return{};
 auto __curius_id_9_q = ([&]() {

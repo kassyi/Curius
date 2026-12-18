@@ -1111,7 +1111,7 @@ __curius_array_at(__curius_id_0_o, __curius_add_i32(__curius_id_1_t,160), 204439
 __syncthreads();
 __curius_array_at(__curius_id_0_o, __curius_add_i32(__curius_id_1_t,192), 1500232471u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalBoolAndChar(__curius_id_1_t,true,(char16_t)120);
 __curius_array_at(__curius_id_0_o, __curius_add_i32(__curius_id_1_t,224), 255174693u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalBoolAndChar(__curius_id_1_t,false,(char16_t)97);
-__curius_array_at(__curius_id_0_o, __curius_add_i32(__curius_id_1_t,256), 2036484167u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalNullable(__curius_id_1_t,nullptr);
+__curius_array_at(__curius_id_0_o, __curius_add_i32(__curius_id_1_t,256), 2036484167u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalNullable(__curius_id_1_t,{});
 __curius_array_at(__curius_id_0_o, __curius_add_i32(__curius_id_1_t,288), 120512967u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__OptionalNullable(__curius_id_1_t,4);
 }
 ";
@@ -1474,7 +1474,7 @@ public const string StringDefaultKernel_Source = @"extern ""C"" __global__ void 
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
 __curius_array_at(__curius_id_0_o, __curius_id_1_t, 469320853u)=([&]() {
-auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__curius_id_1_t,__curius_string_of(u""abc""),__curius_string{});
+auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__curius_id_1_t,__curius_string_of(u""abc""),{});
 auto __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp4To6MemberKernels__StringDefaultValues(__curius_id_1_t,__curius_string_of(u""hello""),__curius_string_of(u""xy""));
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());

@@ -61,6 +61,13 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return;
         }
 
+        // (a, b) == (c, d) compares the elements pairwise after evaluating all of them, left to right (C# spec 12.12.9)
+        if (context.Query.SemanticModel.GetSafeOperation(node) is ITupleBinaryOperation tupleComparison)
+        {
+            TupleEqualityEmitter.Append(node, tupleComparison, ref context);
+            return;
+        }
+
         // A user-defined operator has no C++ operator unless it is a macro, which its own rule expands (CURI0060)
         if (CallTargetEmitter.TryFailOperator(node, ref context))
         {
@@ -69,6 +76,13 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
 
         var operation = GetOperation(node, ref context);
         if (TryAppendConstant(operation, node, ref context))
+        {
+            return;
+        }
+
+        // A lifted operator (p + q of int?) has no C++ operator: it tests HasValue and operates on the values, as C#
+        // lowers it
+        if (LiftedOperatorEmitter.TryAppendBinary(node, operation, ref context))
         {
             return;
         }
@@ -150,6 +164,23 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     private static void TranspileTypeTest(BinaryExpressionSyntax node, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
+
+        // x is K where K is a constant: a name Roslyn binds as a constant pattern, which is a comparison, not a type test
+        if (node.IsKind(SyntaxKind.IsExpression) &&
+            ConstantPatternTest.TryPlanIsConstant(node, model, out var constantPlan))
+        {
+            if (constantPlan.Form == ConstantPatternForm.Unsupported)
+            {
+                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
+                    GpuCodeConstraints.ConstantPatternInputNotSupported);
+                context.Visitor.AppendUnsupportedPlaceholder(node);
+                return;
+            }
+
+            ConstantPatternTest.AppendTest(in constantPlan, node.Left, ref context);
+            return;
+        }
+
         var plan = TypeTests.Plan(
             node.IsKind(SyntaxKind.AsExpression),
             model.GetTypeSymbol(node.Left),
@@ -345,8 +376,16 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return null;
         }
 
+        // A tuple comparison and a lifted operator have their own emitters, which the initializer of the operand's
+        // temporary reaches through Visit; flattened, they would be written as the C++ operator
+        if (model.GetSafeOperation(inner) is ITupleBinaryOperation)
+        {
+            return null;
+        }
+
         var operation = GetOperation(inner, ref context);
         if (operation is { ConstantValue.HasValue: true } || IntegerSemantics.GetConstant(operation) != null ||
+            operation != null && LiftedOperators.PlanBinary(operation) != null ||
             PlanSequence(inner, operation, ref context) is not { } plan)
         {
             return null;

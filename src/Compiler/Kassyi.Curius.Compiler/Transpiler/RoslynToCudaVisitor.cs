@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
@@ -184,6 +186,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     {
         if (node.Parent is ReturnStatementSyntax or ArrowExpressionClauseSyntax)
         {
+            // A ref return of a SharedMemory<T> field returns the field, which is the T* itself (T*&)
             Visit(node.Expression);
             return;
         }
@@ -253,12 +256,42 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         }
         else
         {
-            // Implicitly typed parameter of a lambda
-            Rules.ExpressionRules.LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
+            // Implicitly typed parameter of a lambda: write the type C# infers, as an explicit one is written, where
+            // the C++ can spell it; otherwise the device rule of the lambda (or auto)
+            if (Context.Query.SemanticModel.GetDeclaredSymbol<IParameterSymbol>(node) is { } inferred &&
+                CanSpellInferredType(node, inferred))
+            {
+                MethodSignatureTranspiler.WriteParameterDeclaration(node, inferred.Type, inferred, ref Context);
+            }
+            else
+            {
+                Rules.ExpressionRules.LambdaExpressionTranspilerRule.AppendImplicitParameterType(node, ref Context);
+            }
         }
 
         Context.Emitter.Writer.Append(' ');
         CppNameResolver.AppendDeclaredName(node, node.Identifier, ref Context);
+    }
+
+    // A lambda parameter without a type keeps `auto` when the C++ has no spelling of the type: a StackLinq query, an
+    // anonymous or unresolved type, a type parameter; a delegate type that CUDA spells as `auto`; and a lambda that
+    // runs where it is written, which keeps its output as it is. Everywhere else the explicit type makes the call
+    // convert its arguments to the parameter type as C# does (Span from an array, double from int), which an `auto`
+    // parameter would skip.
+    private bool CanSpellInferredType(ParameterSyntax node, IParameterSymbol parameter)
+    {
+        var type = parameter.Type;
+        if (type is ITypeParameterSymbol or IErrorTypeSymbol or IDynamicTypeSymbol or { IsAnonymousType: true } ||
+            StackLinqParameterTypes.IsLocalFunctionParameter(parameter) ||
+            StackLinqSymbols.IsStackLinqType(type) ||
+            CppTypeWriter.IsSpelledAsAuto(Context.Emitter.Dialect, type))
+        {
+            return false;
+        }
+
+        var lambda = node.Parent is ParameterListSyntax list ? list.Parent : node.Parent;
+        return lambda is AnonymousFunctionExpressionSyntax function &&
+               !DelegateCarrierScanner.RunsInPlace(function, Context.Query.SemanticModel);
     }
 
     /// <summary>
@@ -388,6 +421,15 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
     public override void VisitCaseSwitchLabel(CaseSwitchLabelSyntax node)
     {
+        // The switch on a Nullable<T> tests HasValue before the C++ switch and switches on the value, so case null is
+        // only the label that the test jumps to (SwitchStatementTranspilers)
+        if (SwitchStatementTranspilers.IsNullCaseOfNullableSwitch(node, Context.Query.SemanticModel))
+        {
+            SwitchStateLabel.Append(node.Value, ref Context);
+            Context.Emitter.Writer.Append(":");
+            return;
+        }
+
         Context.Emitter.Writer.Append("case ");
         Visit(node.Value);
         Context.Emitter.Writer.AppendLine(":");
@@ -446,6 +488,24 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     public override void VisitIdentifierName(IdentifierNameSyntax node)
         => IdentifierNameTranspiler.Transpile(node, ref Context);
 
+    /// <summary>
+    /// A generic name is written only where it names a method without calling it (<c>Sort(F&lt;int&gt;)</c>), as the
+    /// type-qualified form is. A call with type arguments and a type name are not.
+    /// </summary>
+    public override void VisitGenericName(GenericNameSyntax node)
+    {
+        var symbol = Context.Query.SemanticModel.GetSymbol(node);
+        if (symbol is IMethodSymbol &&
+            MethodGroupReference.Is(node, Context.Query.SemanticModel) &&
+            (CallTargetEmitter.TryFailMethodGroup(node, symbol, ref Context) ||
+             CallTargetEmitter.TryAppendDeviceFunctionGroup(node, symbol, ref Context)))
+        {
+            return;
+        }
+
+        DefaultVisit(node);
+    }
+
     public override void VisitLiteralExpression(LiteralExpressionSyntax node)
     {
         if (node.IsKind(SyntaxKind.DefaultLiteralExpression))
@@ -477,77 +537,12 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         => CppNameResolver.AppendDeclaredName(node, node.Identifier, ref Context);
 
     public override void VisitCollectionExpression(CollectionExpressionSyntax node)
-    {
-        var target = CollectionExpressionTargets.Classify(node, Context.Query.SemanticModel);
-        switch (target.Kind)
-        {
-            // No 'new' is written, but C# creates a class or an interface value (List<T>, a read-only list, the class
-            // that a builder returns), which device code cannot represent
-            case CollectionExpressionTargetKind.HeapObject:
-                Context.Reporter.Fail(
-                    CuriusDiagnostics.ObjectCreationNotSupported, node,
-                    GpuCodeConstraints.FormatCollectionExpressionTarget(target.Type));
-                AppendUnsupportedPlaceholder(node);
-                return;
-            // A braced list would not call Add: it is a wrong value or a build error
-            case CollectionExpressionTargetKind.AddCalls:
-                Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, StructWithAddNotSupportedYet);
-                AppendUnsupportedPlaceholder(node);
-                return;
-            case CollectionExpressionTargetKind.TypeParameter:
-                throw new InvalidOperationException(
-                    $"A collection expression has the target type parameter '{target.Type}', which no closed copy leaves.");
-            // A collection expression converted to a span or an array outside a stack array declaration fills its storage
-            case CollectionExpressionTargetKind.Storage or CollectionExpressionTargetKind.Builder
-                when StackAllocEmitter.TryEmit(node, ref Context):
-                return;
-            default:
-                VisitBracedSeparatedList(node.Elements);
-                return;
-        }
-    }
-
-    private const string StructWithAddNotSupportedYet =
-        "a collection expression whose target is a struct with Add (not supported yet)";
+        => CollectionExpressionTranspiler.Transpile(node, ref Context);
 
     public override void VisitExpressionElement(ExpressionElementSyntax node) => Visit(node.Expression);
 
-    public override void VisitInitializerExpression(InitializerExpressionSyntax node) =>
-        VisitBracedSeparatedList(node.Expressions);
-
-    private void VisitBracedSeparatedList<TNode>(SeparatedSyntaxList<TNode> elements) where TNode : SyntaxNode
-    {
-        using (Context.Emitter.Writer.Braces())
-        {
-            Context.Emitter.Writer.Append(' ');
-            for (var i = 0; i < elements.Count; i++)
-            {
-                // An element that C# converts to the element type is written converted: a braced list rejects a
-                // narrowing conversion (#897)
-                switch (elements[i])
-                {
-                    case ExpressionElementSyntax element:
-                        ArithmeticConversionsEmitter.AppendElement(element.Expression, ref Context);
-                        break;
-                    case ExpressionSyntax expression:
-                        ArithmeticConversionsEmitter.AppendElement(expression, ref Context);
-                        break;
-                    default:
-                        Visit(elements[i]);
-                        break;
-                }
-
-                if (i >= elements.Count - 1)
-                {
-                    continue;
-                }
-
-                Context.Emitter.Writer.Append(", ");
-            }
-
-            Context.Emitter.Writer.Append(' ');
-        }
-    }
+    public override void VisitInitializerExpression(InitializerExpressionSyntax node)
+        => CollectionExpressionTranspiler.AppendBracedList(node.Expressions, ref Context);
 
     // A declaration writes its array creation as a stack array (VariableDeclarationTranspilerRule); anywhere else the
     // array would live on the heap, which device code does not have (CURI0001), or has more than one dimension (CURI0003)
@@ -557,6 +552,11 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
             GpuCodeConstraints.MultidimensionalArray)
         {
             Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.MultidimensionalArray);
+        }
+        else if (IsContextFieldValue(node))
+        {
+            Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
+                GpuCodeConstraints.StackArrayAcrossBarrier);
         }
         else
         {
@@ -571,6 +571,19 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
         Context.Reporter.Fail(CuriusDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
         AppendUnsupportedPlaceholder(node);
     }
+
+    // The state machine moves a local that lives across a barrier into its context struct, and its initializer becomes
+    // __curius_ctx->name = <initializer>, which is no longer a declaration that writes a stack array
+    private static bool IsContextFieldValue(ExpressionSyntax node) =>
+        node.Parent is AssignmentExpressionSyntax
+        {
+            RawKind: (int)SyntaxKind.SimpleAssignmentExpression,
+            Left: MemberAccessExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PointerMemberAccessExpression,
+                Expression: IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.StateMachine.Context }
+            }
+        } assignment && assignment.Right == node;
 
     // A stackalloc that is not the initializer of a stack array declaration (which writes T name[N] itself) fills the
     // storage that the statement prelude declared (StackAllocEmitter)

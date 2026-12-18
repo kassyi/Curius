@@ -209,6 +209,9 @@ Unloads all cached GPU modules and clears the module cache. A later launch loads
 public static void Shutdown();
 ```
 
+It also drops the recursion note of every context (`RecursiveLaunchNote`), so a later illegal address fault names only a
+kernel submitted after the call.
+
 Do not call it while another thread launches a kernel or loads a module: such a launch can still use a function of a
 module that is being unloaded.
 

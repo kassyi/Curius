@@ -43,6 +43,8 @@ internal static class RefSyntaxHelper
 
         if (HasExplicitRefSyntax(expression) || IsCppLValue(expression, semanticModel))
         {
+            // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a
+            // reference to it is (#2406)
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
             return;
@@ -163,6 +165,7 @@ internal static class RefSyntaxHelper
             }
             else
             {
+                // A SharedMemory<T> temporary is the T* that a local holds (#2406)
                 context.Emitter.Dialect.AppendType(ref context, targetType);
             }
         }
@@ -196,6 +199,9 @@ internal static class RefSyntaxHelper
             // [WHY] A reference temporary declared by lowering has no symbol either; its name is the pointed-to
             // location, so passing it by reference takes the address of that location, not of a copy.
             IdentifierNameSyntax identifier when RefLocals.IsCompilerMade(identifier) => CppLocation.Storage,
+            // [WHY] The Value of the copy that a null-conditional access on a Nullable<S> makes has no symbol either;
+            // it is a field of a C++ local, so a call may take its address and change it, as C# changes the copy.
+            IdentifierNameSyntax identifier when ConditionalReceiverValue.Is(identifier) => CppLocation.Storage,
             IdentifierNameSyntax identifier => ClassifySymbol(model.GetSymbol(identifier) ?? model.GetDeclaredSymbol<ISymbol>(identifier)),
             MemberAccessExpressionSyntax access => ClassifyMemberAccess(access, model),
             ElementAccessExpressionSyntax element => ClassifyElementAccess(element, model),
@@ -339,7 +345,9 @@ internal static class RefSyntaxHelper
             }
         }
 
-        return current is ConditionalExpressionSyntax or AssignmentExpressionSyntax;
+        // A ref conditional (c ? ref a : ref b) is a C# variable, the one of its branches, so a member chain on it is
+        // that variable's location, not a value to copy
+        return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
     }
 
     private static ExpressionSyntax UnwrapParensAndChecked(ExpressionSyntax expression)

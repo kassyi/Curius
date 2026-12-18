@@ -151,6 +151,7 @@ return __curius_id_5_r;
 }
 
 template <typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int __curius_id_0_n, int __curius_id_1_depth, TDsmem* __curius_dsmem){
+__curius_ensure_stack(504131033u);
 int __curius_id_2_tid = (int)threadIdx.x;
 int* __curius_id_3_s = (int*)__curius_dsmem_place<TDsmem::template Slot<0x31e0cef00e7bec7dull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_0_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 if(__curius_id_1_depth==0)
@@ -465,6 +466,7 @@ private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__S
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_managed_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__Rec(int n, int depth)
 {
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_ensure_stack("Rec", "DeviceDynamicSharedMemoryKernels.cs(186,23)");
 int tid = global::Kassyi.Curius.Core.ThreadIndex.X;
 var s = new global::Kassyi.Curius.Core.SharedMemory<int>(n, 0x31e0cef00e7bec7dUL, "DeviceDynamicSharedMemoryKernels.cs(189,17)");
 if (depth == 0)
@@ -618,6 +620,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2104601468u, "DeviceDynami
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2065998372u, "DeviceDynamicSharedMemoryKernels.cs", 294, 9, "NoParameterCallerKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1058922636u, "DeviceDynamicSharedMemoryKernels.cs", 312, 9, "NestedFunctionCallerKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(209445152u, "DeviceDynamicSharedMemoryKernels.cs", 328, 9, "NegativeCountKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(504131033u, "DeviceDynamicSharedMemoryKernels.cs", 186, 23, "Rec", "Insufficient stack to continue executing the program."),
 };
 }
 internal static partial class __curius_functions
@@ -631,6 +634,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_StaticPersistKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__StaticPersistKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_GrowAfterCallerKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__GrowAfterCallerKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RecursiveKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__RecursiveKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.RecursionNote __curius_recursion_RecursiveKernel = new global::Kassyi.Curius.Runtime.Aot.RecursionNote("DeviceDynamicSharedMemoryKernels.RecursiveKernel", "Rec at DeviceDynamicSharedMemoryKernels.cs(186,23)");
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_NestedScopeKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedScopeKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ZeroThenGrowKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__ZeroThenGrowKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_MiddleCallerKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__MiddleCallerKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -1727,6 +1731,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Core.DeviceDynamicSharedMemoryKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveKernel);
 // Copy back array: output
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1781,6 +1786,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
+global::Kassyi.Curius.Runtime.Aot.RecursiveLaunchNote.Launched(global::Kassyi.Curius.Tests.Shared.Core.DeviceDynamicSharedMemoryKernels.__curius_host.__curius_functions.__curius_recursion_RecursiveKernel);
 }
 finally
 {

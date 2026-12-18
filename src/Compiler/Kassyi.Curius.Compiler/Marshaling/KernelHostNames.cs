@@ -201,6 +201,13 @@ internal static class KernelHostNames
     public static string GetFunctionPointerFieldName(string memberKey) =>
         CuriusInternalNames.Launcher.FunctionPointerFieldPrefix + memberKey;
 
+    /// <summary>
+    /// The static field of <see cref="FunctionsClassName"/> that holds the <c>RecursionNote</c> of a kernel that reaches
+    /// recursion, <c>__curius_recursion_{key}</c>: made once, so that a launch notes the kernel without allocating.
+    /// </summary>
+    public static string GetRecursionNoteFieldName(string memberKey) =>
+        CuriusInternalNames.Launcher.RecursionNoteFieldPrefix + memberKey;
+
     /// <summary>The static field tracking whether a kernel's layout guards have passed, <c>__curius_layout_checked_{key}</c>.</summary>
     public static string GetLayoutCheckedFieldName(string memberKey) =>
         CuriusInternalNames.Launcher.LayoutCheckedFieldPrefix + memberKey;
@@ -249,12 +256,15 @@ internal static class KernelHostNames
         LauncherLocal.OutValue => CuriusInternalNames.Launcher.OutValuePrefix,
         LauncherLocal.AliasPinned => CuriusInternalNames.Launcher.AliasPinPrefix,
         LauncherLocal.AliasCopy => CuriusInternalNames.Launcher.AliasCopyPrefix,
+        LauncherLocal.OriginalArray => CuriusInternalNames.Launcher.OriginalArrayPrefix,
+        LauncherLocal.ArgumentBefore => CuriusInternalNames.Launcher.ArgumentBeforePrefix,
         LauncherLocal.AliasStart => CuriusInternalNames.Launcher.AliasStartPrefix,
         LauncherLocal.AliasReference => CuriusInternalNames.Launcher.AliasReferencePrefix,
         LauncherLocal.ReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotPrefix,
         LauncherLocal.SharedReferenceSlot => CuriusInternalNames.Launcher.ReferenceSlotSharedPrefix,
         LauncherLocal.ReferenceReadBack => CuriusInternalNames.Launcher.ReferenceReadBackPrefix,
         LauncherLocal.ReferenceValue => CuriusInternalNames.Launcher.ReferenceValuePrefix,
+        LauncherLocal.ReferencePrior => CuriusInternalNames.Launcher.ReferencePriorPrefix,
         _ => throw new System.ArgumentOutOfRangeException(nameof(kind), kind, null)
     };
 

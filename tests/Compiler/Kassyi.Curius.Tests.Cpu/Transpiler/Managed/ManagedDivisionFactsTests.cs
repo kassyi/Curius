@@ -4,6 +4,8 @@ using Kassyi.Curius.Compiler.Analysis.Checks;
 using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Names = Kassyi.Curius.Compiler.CuriusInternalNames.IntegerSemantics;
 
 namespace Kassyi.Curius.Tests.Shared.Transpiler.Managed;
@@ -245,5 +247,145 @@ public class ManagedDivisionFactsTests
             PropertyType: null);
 
         Assert.Throws<InvalidOperationException>(() => ManagedDivision.DecideCompound(facts));
+    }
+
+    // The managed form of each division or compound assignment of Divisions.Run, in source order
+    private static List<ManagedDivisionPlan?> PlanLiftedDivisions()
+    {
+        const string source = """
+            public static class Divisions
+            {
+                public struct Cell { public int? Value; }
+
+                public static void Run(uint u, int? d, int? x, long? y, int i, Cell c)
+                {
+                    _ = (int?)u / d;
+                    _ = (int?)u % d;
+                    _ = (int?)i / d;
+                    _ = (int?)(ushort)u / d;
+                    x /= d;
+                    y %= d;
+                    c.Value /= d;
+                    x /= (x = 5);
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last(static t => t.ToString().Contains("class Divisions"));
+        var model = compilation.GetSemanticModel(tree);
+        return tree.GetRoot().DescendantNodes()
+            .Where(static node => node is BinaryExpressionSyntax or AssignmentExpressionSyntax &&
+                                  (node.IsKind(SyntaxKind.DivideExpression) || node.IsKind(SyntaxKind.ModuloExpression) ||
+                                   node.IsKind(SyntaxKind.DivideAssignmentExpression) ||
+                                   node.IsKind(SyntaxKind.ModuloAssignmentExpression)))
+            .Select(node => ManagedDivision.Plan(node, model))
+            .ToList();
+    }
+
+    // The managed form of each division or compound assignment of NativeDivisions.Run, in source order
+    private static List<ManagedDivisionPlan?> PlanLiftedNativeIntegerDivisions()
+    {
+        const string source = """
+            public static class NativeDivisions
+            {
+                public static void Run(nint? p, nint? q, nint? x, nint? y)
+                {
+                    _ = p / q;
+                    _ = p % q;
+                    x /= q;
+                    y %= (y = 5);
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last(static t => t.ToString().Contains("class NativeDivisions"));
+        var model = compilation.GetSemanticModel(tree);
+        return tree.GetRoot().DescendantNodes()
+            .Where(static node => node is BinaryExpressionSyntax or AssignmentExpressionSyntax &&
+                                  (node.IsKind(SyntaxKind.DivideExpression) || node.IsKind(SyntaxKind.ModuloExpression) ||
+                                   node.IsKind(SyntaxKind.DivideAssignmentExpression) ||
+                                   node.IsKind(SyntaxKind.ModuloAssignmentExpression)))
+            .Select(node => ManagedDivision.Plan(node, model))
+            .ToList();
+    }
+
+    // mutant: PlanBinary or PlanCompound keeps the C# operator of a lifted nint? / or /=, which throws on the managed
+    // path for MinValue / -1 where the native path gives MinValue (#2804 review)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LiftedNativeIntegerDivision_CallsTheLongHelpersWhoseNintOverloadsKeepTheType()
+    {
+        var plans = PlanLiftedNativeIntegerDivisions();
+
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideInt64, ManagedDivisionForm.Call), plans[0]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderInt64, ManagedDivisionForm.Call), plans[1]);
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideAssignInt64, ManagedDivisionForm.AssignByReference), plans[2]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderInt64, ManagedDivisionForm.Reassign), plans[3]);
+        Assert.Equal(4, plans.Count);
+    }
+
+    // mutant: LiftedValueRange keeps the range of a uint converted to int? (0 to uint.MaxValue), which leaves out
+    // int.MinValue, so (int?)u / -1 throws on the managed path (#2804 review)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LiftedDividendConvertedFromUInt_CallsTheHelperAndAUShortDividendKeepsTheOperator()
+    {
+        var plans = PlanLiftedDivisions();
+
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideInt32, ManagedDivisionForm.Call), plans[0]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderInt32, ManagedDivisionForm.Call), plans[1]);
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideInt32, ManagedDivisionForm.Call), plans[2]);
+        Assert.Null(plans[3]);
+    }
+
+    // mutant: PlanCompound keeps the operator of a lifted /= or %=, which throws on the managed path for MinValue / -1
+    // where the native path gives MinValue (#2804 review)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LiftedCompoundDivision_UsesTheNullableOverloadsOfTheAssignmentHelpers()
+    {
+        var plans = PlanLiftedDivisions();
+
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideAssignInt32, ManagedDivisionForm.AssignByReference), plans[4]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderAssignInt64, ManagedDivisionForm.AssignByReference),
+            plans[5]);
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideAssignInt32, ManagedDivisionForm.AssignByReference), plans[6]);
+        Assert.Equal(new ManagedDivisionPlan(Names.DivideInt32, ManagedDivisionForm.Reassign), plans[7]);
+        Assert.Equal(8, plans.Count);
+    }
+
+    // mutant: PlanCompound keeps the operator of a lifted /= or %= of an auto-property whose divisor writes it, which
+    // throws on the managed path after the divisor stored -1 where the native path gives MinValue (#2804 review)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LiftedCompoundDivisionOfAPropertyThatIsNotRepeatable_BindsTheReceiver()
+    {
+        const string source = """
+            public static class PropertyDivisions
+            {
+                public struct Cell { public int? P { get; set; } public long? Q { get; set; } }
+
+                public static void Run(Cell c)
+                {
+                    c.P /= (c.P = -1);
+                    c.Q %= (c.Q = -1);
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last(static t => t.ToString().Contains("class PropertyDivisions"));
+        var model = compilation.GetSemanticModel(tree);
+        var plans = tree.GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>()
+            .Where(static node => node.IsKind(SyntaxKind.DivideAssignmentExpression) ||
+                                  node.IsKind(SyntaxKind.ModuloAssignmentExpression))
+            .Select(node => ManagedDivision.Plan(node, model))
+            .ToList();
+        var cell = compilation.GetTypeByMetadataName("PropertyDivisions+Cell")!;
+
+        Assert.Equal(2, plans.Count);
+        Assert.Equal(new ManagedDivisionPlan(Names.DividePropertyStore, ManagedDivisionForm.PropertyByReference,
+            Names.ReadProperty, cell, cell.GetMembers("P").OfType<IPropertySymbol>().Single().Type), plans[0]);
+        Assert.Equal(new ManagedDivisionPlan(Names.RemainderPropertyStore, ManagedDivisionForm.PropertyByReference,
+            Names.ReadProperty, cell, cell.GetMembers("Q").OfType<IPropertySymbol>().Single().Type), plans[1]);
     }
 }

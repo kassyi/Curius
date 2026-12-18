@@ -164,7 +164,7 @@ __syncthreads();
 return __curius_id_1_copy;
 }
 
-#error ""FileLocalType_ManagedBody.cs(146,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in Curius GPU kernels""
+#error ""FileLocalType_ManagedBody.cs(146,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal and has no tuple type (a user-defined Deconstruct method has no device form: read the fields into locals instead)' is not supported in Curius GPU kernels""
 
 #ifndef __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
 #define __CURIUS_STRUCT___curius_ty_FileLocalRepro__Ctx__
@@ -1133,7 +1133,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string Deconstruct_Source = @"#error ""FileLocalType_ManagedBody.cs(91,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal or a conditional of tuple literals' is not supported in Curius GPU kernels""
+public const string Deconstruct_Source = @"#error ""FileLocalType_ManagedBody.cs(91,26): CURI0003: The syntax 'deconstruction of a value that is not a tuple literal and has no tuple type (a user-defined Deconstruct method has no device form: read the fields into locals instead)' is not supported in Curius GPU kernels""
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
 public static void WarmupFunctionPointerDeconstruct() => global::FileLocalRepro.LocalKernels.__curius_host.__curius_functions.__curius_hfunc_Deconstruct.Resolve(global::FileLocalRepro.LocalKernels.__curius_host.__curius_sites.Table);

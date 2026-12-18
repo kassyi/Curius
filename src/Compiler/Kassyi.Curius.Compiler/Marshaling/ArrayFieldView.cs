@@ -67,7 +67,7 @@ internal sealed record ArrayFieldView(
     /// with a shadow struct, the CPU only an element whose layouts differ, as for an array field.
     /// </summary>
     /// <exception cref="InvalidOperationException"><paramref name="arrayLike"/> is not an array-like type.</exception>
-    public static ArrayFieldView Create(ITypeSymbol arrayLike, ITranspilerDialect dialect)
+    public static ArrayFieldView Create(ITypeSymbol arrayLike, ITranspilerDialect dialect, AotShadowNames names)
     {
         if (!arrayLike.TryGetArrayLikeElementType(out var element))
         {
@@ -81,34 +81,34 @@ internal sealed record ArrayFieldView(
         return new ArrayFieldView(
             KernelParameterShape.GetContainer(arrayLike),
             element.GetFullyQualifiedCsharpName(),
-            converted ? AotHostNames.GetAotStructPath(element) : null,
-            converted ? AotHostNames.GetMarshalMethodName(element) : null,
-            converted ? AotHostNames.GetUnmarshalMethodName(element) : null,
+            converted ? AotHostNames.GetAotStructPath(element, names) : null,
+            converted ? AotHostNames.GetMarshalMethodName(element, names) : null,
+            converted ? AotHostNames.GetUnmarshalMethodName(element, names) : null,
             !dialect.IsCuda && StructArrayHelperEmitter.HoldsArrays(element)
-                ? PlanCopyArraysStep(element)
+                ? PlanCopyArraysStep(element, names)
                 : null);
     }
 
     /// <summary>Plans the CPU <c>CopyArrays_</c> step for a value of <paramref name="type"/>, or <see langword="null"/> when none is needed.</summary>
-    internal static CopyArraysStep? PlanCopyArraysStep(ITypeSymbol type)
+    internal static CopyArraysStep? PlanCopyArraysStep(ITypeSymbol type, AotShadowNames names)
     {
         if (type is IArrayTypeSymbol arrayType)
         {
             var elementStep = StructArrayHelperEmitter.HoldsArrays(arrayType.ElementType)
-                ? PlanCopyArraysStep(arrayType.ElementType)
+                ? PlanCopyArraysStep(arrayType.ElementType, names)
                 : null;
             return new CopyArraysArrayStep(elementStep);
         }
 
         if (type.IsArrayLikeType() && type.TryGetArrayLikeElementType(out _))
         {
-            var view = Create(type, HostDialects.Cpu);
+            var view = Create(type, HostDialects.Cpu, names);
             return new CopyArraysViewStep(view, view.ElementCopy);
         }
 
         if (HostShadowStructs.HoldsArrayFields(type) || type.IsNullableArrayLike())
         {
-            return new CopyArraysMethodStep(AotHostNames.GetCopyArraysMethodName(type));
+            return new CopyArraysMethodStep(AotHostNames.GetCopyArraysMethodName(type, names));
         }
 
         return null;

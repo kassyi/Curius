@@ -21,6 +21,7 @@ internal class VectorNotExpression([TakesOwnership] IGpuBoolVectorExpression sou
 
     public object GetOperand(int index) => source;
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public VectorResult Apply(GpuWorkspace workspace, scoped in VectorRequest request, VectorResult first,
         VectorResult second) =>
         VectorResult.Of(Apply(workspace, first.Bool));

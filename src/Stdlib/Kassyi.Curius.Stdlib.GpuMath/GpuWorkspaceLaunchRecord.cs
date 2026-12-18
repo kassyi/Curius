@@ -15,7 +15,7 @@ internal sealed class GpuWorkspaceLaunchRecord
     private uint _lastReciprocalMegaGridDim;
     private uint _lastReciprocalMegaSharedMemBytes;
     private long _modPowGraphLaunches;
-    private LadderLaunchShapes _lastInverseSqrtLadderLaunchShapes = new(default, null);
+    private LadderLaunchShapes _lastInverseSqrtLadderLaunchShapes = new(null, null, 0);
 
     /// <summary>
     /// Gets the launch counts of <c>BigIntWideOps.AddSubtract</c> on this workspace, which tests read to see whether
@@ -57,14 +57,17 @@ internal sealed class GpuWorkspaceLaunchRecord
     }
 
     /// <summary>
-    /// The launch shapes of one run of the inverse square root ladder: the launch of the levels that fit one block and
-    /// the launch of the larger levels, which is null when no level is larger.
+    /// The launches of one run of the inverse square root ladder: the levels that ran on the host, the launch of the
+    /// levels that fit one block after them, and the launch of the larger levels. A launch with no level left for it is
+    /// null, and a ladder that ran on the host to its end has none.
     /// </summary>
-    /// <param name="SingleBlock">The launch of one block.</param>
+    /// <param name="SingleBlock">The launch of one block, or null.</param>
     /// <param name="Full">The launch of the larger levels, or null.</param>
+    /// <param name="HostLevels">The number of levels that ran on the host.</param>
     internal sealed record LadderLaunchShapes(
-        CooperativeMegaKernelLauncher.LaunchShape SingleBlock,
-        CooperativeMegaKernelLauncher.LaunchShape? Full);
+        CooperativeMegaKernelLauncher.LaunchShape? SingleBlock,
+        CooperativeMegaKernelLauncher.LaunchShape? Full,
+        int HostLevels);
 
     /// <summary>
     /// Gets the launch shapes of the most recent <c>InverseSqrtLadderMegaKernel</c> run on this workspace, which tests
@@ -73,11 +76,12 @@ internal sealed class GpuWorkspaceLaunchRecord
     internal LadderLaunchShapes LastInverseSqrtLadderLaunchShapes =>
         Volatile.Read(ref _lastInverseSqrtLadderLaunchShapes);
 
-    /// <summary>Records the launch shapes of a run of <c>InverseSqrtLadderMegaKernel</c>.</summary>
+    /// <summary>Records the launches of a run of the inverse square root ladder.</summary>
     internal void RecordInverseSqrtLadderLaunchShapes(
-        CooperativeMegaKernelLauncher.LaunchShape singleBlock,
-        CooperativeMegaKernelLauncher.LaunchShape? full) =>
-        Volatile.Write(ref _lastInverseSqrtLadderLaunchShapes, new LadderLaunchShapes(singleBlock, full));
+        CooperativeMegaKernelLauncher.LaunchShape? singleBlock,
+        CooperativeMegaKernelLauncher.LaunchShape? full,
+        int hostLevels) =>
+        Volatile.Write(ref _lastInverseSqrtLadderLaunchShapes, new LadderLaunchShapes(singleBlock, full, hostLevels));
 
     /// <summary>
     /// Gets the launch shape of the most recent <c>ReciprocalNewtonRaphsonMegaKernel</c> launch on this workspace,

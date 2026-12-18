@@ -98,7 +98,7 @@ public static partial class RefArrayArgumentDifferentialKernels
         }
     }
 
-    /// <summary>Assigns an array that a struct argument holds, which the launchers do not find yet.</summary>
+    /// <summary>Assigns an array that a struct argument holds.</summary>
     [GpuKernel]
     public static void AssignHeldKernel(ref int[] a, RefArrayHolder holder)
     {
@@ -266,6 +266,31 @@ public static partial class RefArrayArgumentDifferentialKernels
     public static void SuppressedAssignKernel(ref int[]? a, int[] other, int[] o)
     {
         (a!, o[0]) = (other, 1);
+    }
+
+    /// <summary><see cref="ReassignKernel"/> with the attribute on the part that has no body.</summary>
+    [GpuKernel]
+    public static partial void ReassignPartialKernel(ref int[] a, int[] other, int[] o);
+
+    public static partial void ReassignPartialKernel(ref int[] a, int[] other, int[] o)
+    {
+        a = other;
+        if (ThreadIndex.X == 0)
+        {
+            o[0] = a.Length;
+        }
+    }
+
+    /// <summary>
+    /// Assigns the field that the caller also passes as <paramref name="a"/>, and reads it there (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static partial void AssignFieldPartialKernel(ref RefArrayHolder holder, ref int[] a, int[] other, int[] o);
+
+    public static partial void AssignFieldPartialKernel(ref RefArrayHolder holder, ref int[] a, int[] other, int[] o)
+    {
+        holder.Items = other;
+        o[0] = a[0];
     }
 }
 

@@ -340,6 +340,13 @@ __device__ __noinline__ void __curius_wait_check(unsigned int* leader, unsigned 
     __builtin_unreachable();
 }
 
+// The first statement of a function that can call itself (RecursionCycles) has no instruction on CUDA: the thread stack
+// is the hardware's, and a thread whose recursion needs more than CU_LIMIT_STACK_SIZE faults with an illegal address,
+// which the host reports with the kernel that reaches recursion (RecursiveLaunchNote). The CPU preludes check the stack
+// pointer here (ErrorChannel.hpp)
+template <typename TSite>
+__device__ __forceinline__ void __curius_ensure_stack(TSite) {}
+
 template <CuriusErrorCode ErrorCode>
 __device__ inline const char* __curius_range_message() {
     if (ErrorCode == CuriusErrorCode::IndexOutOfRange) {
@@ -1179,7 +1186,8 @@ __device__ __forceinline__ A __curius_array_ref(A&& array, S site)
 // is never null, so only the literal null (and default) of a delegate type is this tag, whose call fails as C# throws
 // NullReferenceException (the delegate type is the result type R). __curius_delegate_call(<delegate>)(<site>, <arguments>)
 // calls the delegate; for the tag the call is the trap, so a delegate that is not null costs nothing: no compare and no
-// branch is added to it. The place is as for __curius_array_ref
+// branch is added to it. The place is as for __curius_array_ref. The call operator is not const: a closure that copies
+// a variable is mutable (LambdaCapture), and a const target could not call it
 template <typename R>
 struct __curius_null_delegate {};
 
@@ -1206,7 +1214,7 @@ struct __curius_delegate_target
     F delegate_value;
 
     template <typename S, typename... A>
-    __device__ __forceinline__ typename __curius_delegate_result<F, A...>::type operator()(S site, A&&... args) const
+    __device__ __forceinline__ typename __curius_delegate_result<F, A...>::type operator()(S site, A&&... args)
     {
         if constexpr (__curius_delegate_kind<F>::value == 2)
         {

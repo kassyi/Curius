@@ -160,7 +160,7 @@ When a struct crosses between host and device, Curius selects one of two transfe
 | Transfer Mode | When Used | Runtime Behavior & Diagnostics |
 | :--- | :--- | :--- |
 | **Identical (Block Copy)** | `Sequential` or `Explicit` layout with no array/reference fields, matching total size, and matching offsets/sizes for every member and nested struct. | Zero conversion overhead: single values and struct arrays transfer as one contiguous memory block. |
-| **Converted (`AotContexts`)** | Host and device layouts differ (for example, vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or `T[]` array fields). | Copies members individually through generated `{KernelClass}.AotContexts.{Name}` helpers (name collisions report [CURI0058](../03_bcl_api/diagnostics/CURI0058.md)). Passing a struct array or returning a converted struct warns [CURI0080](../03_bcl_api/diagnostics/CURI0080.md); an array of structs containing `T[]` fields warns [CURI0081](../03_bcl_api/diagnostics/CURI0081.md). |
+| **Converted (`AotContexts`)** | Host and device layouts differ (for example, vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or `T[]` array fields). | Copies members individually through generated `{KernelClass}.AotContexts.{Name}` helpers (structs that would share a name [get names of their own](../02_architecture/01_aot_transpiler.md)). Passing a struct array or returning a converted struct warns [CURI0080](../03_bcl_api/diagnostics/CURI0080.md); an array of structs containing `T[]` fields warns [CURI0081](../03_bcl_api/diagnostics/CURI0081.md). |
 
 ```csharp
 // ✅ Identical (Block Copy): same offsets and the same total size (32 bytes) on host and device

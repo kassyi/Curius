@@ -19,7 +19,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationExpressionSyntax>,
     ISyntaxValidationRule<BaseObjectCreationExpressionSyntax>, ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<ParameterSyntax>, ISyntaxValidationRule<LocalDeclarationStatementSyntax>,
-    ISyntaxValidationRule<VariableDeclarationSyntax>, ISyntaxValidationRule<MethodDeclarationSyntax>
+    ISyntaxValidationRule<VariableDeclarationSyntax>, ISyntaxValidationRule<MethodDeclarationSyntax>,
+    ISyntaxValidationRule<CollectionExpressionSyntax>
 {
     public static readonly ImportedDeviceCodeRule Instance = new();
 
@@ -41,7 +42,32 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             return;
         }
 
-        // An iterator of another assembly is CURI0003 (it is expanded where it is enumerated, from its body)
+        var location = node.Expression switch
+        {
+            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
+            _ => node.Expression.GetLocation()
+        };
+        CheckCall(symbol, location, ref context);
+    }
+
+    // The Add that C# calls for each element of a collection expression of a struct is a call like a written one, and
+    // the user-defined conversion it calls on each item of a spread element a conversion like a written one
+    public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
+    {
+        foreach (var call in ImplicitAddCalls.Of(node, context.SemanticModel))
+        {
+            if (call.ItemConversion is { } conversion)
+            {
+                CheckConversion(conversion, call.Site.GetLocation(), ref context);
+            }
+
+            CheckCall(call.Add, call.Site.GetLocation(), ref context);
+        }
+    }
+
+    // An iterator of another assembly is CURI0003 (it is expanded where it is enumerated, from its body)
+    private static void CheckCall(IMethodSymbol symbol, Location location, ref ValidationContext context)
+    {
         var function = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
         if (!function.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
             !DeviceExportTable.IsOutside(function, context.SemanticModel.Compilation) ||
@@ -50,11 +76,6 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             return;
         }
 
-        var location = node.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            _ => node.Expression.GetLocation()
-        };
         Check(function, function, location, ref context);
     }
 
@@ -66,6 +87,25 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             constructor.ContainingType is { } type && IsImportedStruct(type, context.SemanticModel.Compilation))
         {
             Check(constructor, type, node.NewKeyword.GetLocation(), ref context);
+        }
+
+        // The Add that C# calls for each element of a collection initializer is a call like a written one
+        if (node.Initializer is null)
+        {
+            return;
+        }
+
+        foreach (var descendant in node.Initializer.DescendantNodesAndSelf())
+        {
+            if (descendant is InitializerExpressionSyntax initializer &&
+                initializer.IsKind(SyntaxKind.CollectionInitializerExpression) &&
+                initializer.FirstAncestorOrSelf<BaseObjectCreationExpressionSyntax>() == node)
+            {
+                foreach (var call in ImplicitAddCalls.Of(initializer, context.SemanticModel))
+                {
+                    CheckCall(call.Add, call.Site.GetLocation(), ref context);
+                }
+            }
         }
     }
 
@@ -80,7 +120,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
     }
 
-    // A user-defined conversion operator (implicit or explicit) of an imported struct comes with the struct's record
+    // A user-defined conversion operator (implicit or explicit), or the operator true that a condition calls, of an
+    // imported struct comes with the struct's record. An implicit operator macro conversion of a ref struct has none: the
+    // consumer writes its first-field member itself, as ImportedStructMembers and the exporter leave it out
     public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context)
     {
         if (context.SemanticModel.GetOperation(node) is not { } rootOperation)
@@ -91,14 +133,43 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         foreach (var operation in rootOperation.Descendants())
         {
             if (operation is IConversionOperation { Conversion.IsUserDefined: true } conversion &&
-                (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is
-                    { MethodKind: MethodKind.Conversion, ContainingType: { } type } method &&
-                IsImportedStruct(type, context.SemanticModel.Compilation))
+                (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is { } method)
             {
-                Check(method, method, conversion.Syntax.GetLocation(), ref context);
+                CheckConversion(method, conversion.Syntax.GetLocation(), ref context);
+            }
+            else if (operation is IUnaryOperation
+                     {
+                         OperatorKind: UnaryOperatorKind.True,
+                         IsImplicit: true,
+                         OperatorMethod: { ContainingType: { } truthType } truthOperator
+                     } unary &&
+                     StructTruthOperatorEmitter.IsTruthOperator(truthOperator) &&
+                     IsImportedStruct(truthType, context.SemanticModel.Compilation))
+            {
+                // The operator that C# calls to test a struct in a condition (if, while, ?:)
+                Check(truthOperator, truthOperator, unary.Syntax.GetLocation(), ref context);
             }
         }
     }
+
+    // A user-defined conversion declared in a struct of another assembly
+    private static void CheckConversion(IMethodSymbol method, Location location, ref ValidationContext context)
+    {
+        if (method is { MethodKind: MethodKind.Conversion, ContainingType: { } type } &&
+            !IsFirstFieldMacroConversion(method, type) &&
+            IsImportedStruct(type, context.SemanticModel.Compilation))
+        {
+            Check(method, method, location, ref context);
+        }
+    }
+
+    // An implicit operator macro conversion of a ref struct: the consumer writes it itself as the member that reads or
+    // writes the first field (StructConversionEmitter.WriteRefStructConversionMember), so it needs no record. Any other
+    // operator macro conversion has no C++ member there and is checked as any imported conversion
+    private static bool IsFirstFieldMacroConversion(IMethodSymbol method, INamedTypeSymbol type) =>
+        type.IsRefLikeType &&
+        method.Name == WellKnownMemberNames.ImplicitConversionName &&
+        method.HasAttribute(KnownAttributes.GpuOperatorMacro);
 
     // A struct used as a type (a local, a parameter, a type argument, an array element, a field of the consumer's own
     // struct): its record is imported by its name (or, when it cannot be, the struct is defined from metadata), so
@@ -219,30 +290,39 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     // symbol is what the record is found by (a function, a struct, a constructor); named is what the message names
     private static void Check(ISymbol symbol, ISymbol named, Location location, ref ValidationContext context)
     {
-        var compilation = context.SemanticModel.Compilation;
+        foreach (var problem in FindProblems(symbol, named, context.SemanticModel.Compilation, context.Dialect.IsCuda,
+                     context.NeedsManagedStateMachines, context.BothOnStacks))
+        {
+            ReportProblem(problem, location, ref context);
+        }
+    }
+
+    /// <summary>
+    /// Why <paramref name="symbol"/> of another assembly cannot be used in the dialect: it has no record (CURI0088), its
+    /// record cannot be used (CURI0089, CURI0090), or a record that its text reaches cannot. Empty when it can be used.
+    /// The analyzer reports them at the use; the transpiler fails at a use that no analyzer rule walks.
+    /// </summary>
+    /// <param name="symbol">What the record is found by: a function, a struct, a constructor or a conversion.</param>
+    /// <param name="named">What the message names.</param>
+    /// <param name="compilation">The compilation that uses it.</param>
+    /// <param name="isCuda">Whether the dialect is CUDA.</param>
+    /// <param name="needsManagedStateMachines">Whether the use runs a managed state machine.</param>
+    /// <param name="bothOnStacks">Whether both CPU paths run on the stacks.</param>
+    internal static ImmutableArray<Problem> FindProblems(ISymbol symbol, ISymbol named, Compilation compilation,
+        bool isCuda, bool needsManagedStateMachines = false, bool bothOnStacks = false)
+    {
         var assemblyName = named.ContainingAssembly?.Name ?? "";
         var displayName = FormatName(named);
         if (!DeviceExportTable.TryFind(symbol, out var imported))
         {
-            context.ReportDiagnostic(CuriusDiagnostics.DeviceFunctionNotExported, location, displayName, assemblyName);
-            return;
+            return [new Problem(CuriusDiagnostics.DeviceFunctionNotExported, [displayName, assemblyName])];
         }
 
         var index = s_indices.GetValue(compilation, static c => new ReferenceIndex(c));
-        var problem = index.CheckRecord(imported, displayName, context.Dialect.IsCuda, others: null,
-            context.NeedsManagedStateMachines, context.BothOnStacks);
-        if (problem.Descriptor == null)
-        {
-            // The records that the text reaches, each checked as the record of the use
-            foreach (var dependency in index.CheckDependencies(imported, context.Dialect.IsCuda, context.BothOnStacks))
-            {
-                ReportProblem(dependency, location, ref context);
-            }
-
-            return;
-        }
-
-        ReportProblem(problem, location, ref context);
+        var problem = index.CheckRecord(imported, displayName, isCuda, others: null, needsManagedStateMachines,
+            bothOnStacks);
+        // The records that the text reaches, each checked as the record of the use
+        return problem.Descriptor == null ? index.CheckDependencies(imported, isCuda, bothOnStacks) : [problem];
     }
 
     private static void ReportProblem(Problem problem, Location location, ref ValidationContext context)
@@ -253,7 +333,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
     }
 
-    private static string FormatName(ISymbol symbol) => symbol switch
+    internal static string FormatName(ISymbol symbol) => symbol switch
     {
         IMethodSymbol { MethodKind: MethodKind.Constructor } constructor => constructor.ContainingType.Name,
         IMethodSymbol method when method.ContainingType != null => ExtensionBlocks.GetHostTypeName(method) + "." + method.Name,
@@ -261,7 +341,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     };
 
     /// <summary>A diagnostic to report at the use, with its message arguments; none when the descriptor is null.</summary>
-    private readonly record struct Problem(DiagnosticDescriptor? Descriptor, object[] Arguments);
+    internal readonly record struct Problem(DiagnosticDescriptor? Descriptor, object[] Arguments);
 
     /// <summary>
     /// The records of every assembly that a compilation references, by the C++ names they define, and the problems of
