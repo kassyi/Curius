@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Inlines a pure, non-recursive <c>[GpuDeviceFunction]</c> call at its call site

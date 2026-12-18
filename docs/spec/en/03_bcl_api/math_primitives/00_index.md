@@ -1,6 +1,6 @@
 ---
 title: "Math and BitOperations"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Standard math functions, fast math approximations, and hardware bit operations."
@@ -12,7 +12,7 @@ Standard math functions, fast math approximations, and hardware bit operations.
 
 > [!NOTE]
 > **Device & Host Execution**
-> Because these are standard C# BCL methods (like `System.Math.Sin`), they can naturally be executed on the Host (CPU). GSharp's transpiler extends this capability, allowing them to also be executed seamlessly inside GPU kernels (Device).
+> Because these are standard C# BCL methods (like `System.Math.Sin`), they can naturally be executed on the Host (CPU). Curius's transpiler extends this capability, allowing them to also be executed seamlessly inside GPU kernels (Device).
 
 ## In This Section
 
@@ -44,8 +44,11 @@ These BCL members are also supported in kernels:
 | `BitOperations.Log2`, `BitOperations.RotateLeft`, `BitOperations.RotateRight` | `uint`, `ulong`, `nuint` |
 | `BitOperations.IsPow2` | `int`, `uint`, `long`, `nint`, `ulong`, `nuint` |
 | `BitOperations.RoundUpToPowerOf2` | `uint`, `ulong`, `nuint` |
-| `Math.Clamp` | `float`, `double`, `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, `nuint` (`min > max` throws `ArgumentException` in C#; constant bounds with `min > max` are [GSH0122](../diagnostics/GSH0122.md), and the native CPU build and CUDA do not check bounds known only at run time yet, #718) |
-| `Math.Sign` | `sbyte`, `short`, `int`, `long`, `nint` |
+| `Math.Clamp` | `float`, `double`, `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, `nuint` (`min > max` throws `ArgumentException` in C#; constant bounds with `min > max` are [CURI0122](../diagnostics/CURI0122.md), and the native CPU build and CUDA do not check bounds known only at run time yet, #718) |
+| `Math.Sign` | `sbyte`, `short`, `int`, `long`, `nint`, `float`, `double` (NaN throws `ArithmeticException` except in the release CUDA build) |
+| `Math.BigMul` | `int`, `uint` (the 64-bit product), `long`, `ulong`, `nint`, `nuint` with an `out` low half; the forms that return `Int128` or `UInt128` are not supported |
+| `Math.DivRem` | `int`, `long` with an `out` remainder (the tuple overloads are not supported) |
+| `MathF.CopySign`, `MathF.ILogB`, `MathF.MaxMagnitude`, `MathF.MinMagnitude`, and the same members of `Math`, `float`, and `double` | `float` / `double` |
 | `Math.Floor`, `Math.Ceiling`, `Math.Round` / `MathF.Floor`, `MathF.Ceiling`, `MathF.Round` | `double` / `float` (one-argument `Round`, which rounds half to even) |
 | `Math.Pow` / `MathF.Pow` | `double` / `float` |
 | `float.Max`, `float.Min`, `float.MaxNumber`, `float.MinNumber`, and the same members of `double` | `float` / `double` |

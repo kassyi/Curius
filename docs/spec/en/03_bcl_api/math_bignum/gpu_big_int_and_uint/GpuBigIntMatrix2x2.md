@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntMatrix2x2 Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntMatrix2x2 Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "Represents a 2x2 transition matrix of arbitrary-precision integers allocated in GPU device memory."
@@ -10,8 +10,8 @@ description: "Represents a 2x2 transition matrix of arbitrary-precision integers
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a 2x2 transition matrix of arbitrary-precision integers (`GpuBigUInt`) allocated in GPU device memory.
 
@@ -237,17 +237,17 @@ public void Dispose();
 ### Using Matrix in HGCD Step
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(1024, GpuExecutionEngine.CuriusAot);
 
 using var mat1 = GpuBigIntMatrix2x2.Identity(workspace, 4);
 using var mat2 = GpuBigIntMatrix2x2.Identity(workspace, 4);

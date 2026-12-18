@@ -5,16 +5,16 @@
 // the CPU and memory. This entry checks the Node version and loads the TypeScript modules of job-queue/, which Node
 // runs as they are (type stripping, Node 22.18 / 23.6 and later); `node scripts/human/check-types.js` type-checks them.
 //
-// A scheduler listens on 127.0.0.1 (port 47117, GSHARP_JOB_QUEUE_PORT) and grants slots of a CPU pool (one per 3
-// cores, at least 2, or config.pools; GSHARP_JOB_QUEUE_SLOTS) and, to test runs, their budget of a memory pool (half
-// the physical memory, GSHARP_JOB_QUEUE_MEMORY_MB; computed by plugins from tests/memory-budgets.yml and sent by the
+// A scheduler listens on 127.0.0.1 (port 47117, CURIUS_JOB_QUEUE_PORT) and grants slots of a CPU pool (one per 3
+// cores, at least 2, or config.pools; CURIUS_JOB_QUEUE_SLOTS) and, to test runs, their budget of a memory pool (half
+// the physical memory, CURIUS_JOB_QUEUE_MEMORY_MB; computed by plugins from tests/memory-budgets.yml and sent by the
 // client, with legacyClients fallback on the server). `run` asks for a slot, waits, runs
 // the command itself in the caller's directory (incremental builds keep working), and gives the slot back when the
 // command ends. The scheduler starts on the first
 // `run`, in <main checkout>/tmp/job-queue (so that it never holds a worktree open), and exits after 30 minutes
 // without jobs.
 //
-// Order (--policy, GSHARP_JOB_QUEUE_POLICY): the scheduler records how long each command ran (history.json in the state
+// Order (--policy, CURIUS_JOB_QUEUE_POLICY): the scheduler records how long each command ran (history.json in the state
 // directory, the last 9 runs per command text). With `hrrn` (the default) the waiting jobs are ordered by response
 // ratio, (waited + typical run time) / typical run time: a short job goes first, and a long one rises the longer it
 // waits, so that none starves; then a job that has waited longer than max(10 minutes, its typical run time) goes ahead,
@@ -56,19 +56,19 @@
 // scripts) also takes the budget of the assemblies it names, or of all of them when it names none, from the memory
 // pool, and waits while that does not fit (a run larger than the pool runs alone). A granted job gets
 // cores / slots * weight MSBuild nodes: `-m:<n>` is added to each `dotnet build`, `test`, `msbuild`, `publish` and
-// `pack` of the command that has no -m of its own, and GSHARP_JOB_QUEUE_MSBUILD_ARGS carries it to other callers.
+// `pack` of the command that has no -m of its own, and CURIUS_JOB_QUEUE_MSBUILD_ARGS carries it to other callers.
 // The justfile recipes that build or test queue their command through `run` themselves.
 //
 // GPU: --gpu first waits in the scheduler for its turn at the GPU (one at a time, in the same order as the slots,
 // taking no slots), then takes the GPU lock (scripts/human/gpu-lock.js), under which the command asks for its CPU
 // slots and is granted at once, even over the capacity, so that a job that holds the GPU lock never waits for a slot.
-// The plugins classify whether the run may share the GPU with other shared runs (job-queue-henicos/share-rules.ts:
+// The plugins classify whether the run may share the GPU with other shared runs (job-queue-curius/share-rules.ts:
 // a test run whose filter excludes Stress, Benchmark and GpuTrap tests); the turn takes the lock with --mode shared
 // only when it asked to share and the scheduler's grant says so. --gpu-exclusive (implies --gpu) never shares.
 //
 // Shell: the command runs in the caller's shell: Git Bash on Windows when MSYSTEM or SHELL is set (the Claude Code Bash
 // tool), PowerShell otherwise on Windows (the Claude Code PowerShell tool, Antigravity), /bin/sh elsewhere; --shell
-// overrides it. A command run by a queued job (GSHARP_JOB_QUEUE_JOB is set) that calls `run` again runs at once,
+// overrides it. A command run by a queued job (CURIUS_JOB_QUEUE_JOB is set) that calls `run` again runs at once,
 // without a second slot, with the same MSBuild node limit.
 //
 // Remote CPU offload: machine-local workers are configured in `<mainCheckout>/tmp/job-queue/remotes.local.json`

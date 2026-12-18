@@ -8,7 +8,7 @@
 // whose kernel ends in `trap;` (driver 621.24) grew the tags of the GPU driver by 2 MB and the memory outside any tag
 // not at all. The counters therefore show only that the pools grew, not why; look at the pool tags (poolmon) before
 // blaming a fault. Each fault logs System events of the provider nvlddmkm with the ID 153: one per fault for the plain
-// program, two per fault for a G# test process.
+// program, two per fault for a Curius test process.
 //
 // This script reads:
 //   - the raw pool sizes PoolNonpagedBytes and PoolPagedBytes of Win32_PerfRawData_PerfOS_Memory, through a JScript WMI
@@ -16,7 +16,7 @@
 //     fails and the caller allows it, typeperf instead, which samples for about a second;
 //   - the number of nvlddmkm Event 153 entries since the last boot, through wevtutil (about 0.1 s).
 // The two queries run in parallel in measureAsync(). On other platforms the reading is "not supported".
-// GSHARP_GPU_POOL_WATCH=0 turns the reading off (it then reports "disabled").
+// CURIUS_GPU_POOL_WATCH=0 turns the reading off (it then reports "disabled").
 //
 // gpu-lock.js reads it around the command it runs; test-stability.js and long-checks.js write it into their summaries.
 // They load this file with require(). A reading that fails leaves its value null and says why in `errors`; it never
@@ -48,10 +48,10 @@ const SameBootToleranceMs = 60 * 1000;
 const QueryTimeoutMs = 5000;
 
 /** Turns the reading off when set to 0. */
-const DisableVariable = 'GSHARP_GPU_POOL_WATCH';
+const DisableVariable = 'CURIUS_GPU_POOL_WATCH';
 
 /** Self-tests only: milliseconds every reading waits before it starts. */
-const DelayVariable = 'GSHARP_GPU_POOL_WATCH_TEST_DELAY_MS';
+const DelayVariable = 'CURIUS_GPU_POOL_WATCH_TEST_DELAY_MS';
 
 const repoRoot = path.resolve(__dirname, '..', '..', '..', '..', '..');
 
@@ -492,7 +492,7 @@ function selfTest() {
   const unread = describe({ ...reading(null, null, 3), errors: ['wevtutil timed out'] });
   assert.match(unread, /nonpaged unknown.*\(wevtutil timed out\)$/);
   assert.match(describe({ ...reading(1, 1, 0), supported: false }), /not supported/);
-  assert.match(describe({ ...reading(1, 1, 0), supported: false, disabled: true }), /GSHARP_GPU_POOL_WATCH=0/);
+  assert.match(describe({ ...reading(1, 1, 0), supported: false, disabled: true }), /CURIUS_GPU_POOL_WATCH=0/);
   const grown = compare(reading(2000, 2000, 0), reading(2500, 3000, 200));
   assert.match(warningText(grown), /grew by 1500 MB .*with 200 nvlddmkm Event 153 entries\. .*poolmon/);
 

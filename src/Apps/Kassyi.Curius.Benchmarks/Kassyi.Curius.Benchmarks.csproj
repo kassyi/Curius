@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\Stdlib\Kassyi.Curius.Stdlib.GpuMath\Kassyi.Curius.Stdlib.GpuMath.csproj" />
+    <ProjectReference Include="..\..\Runtime\Kassyi.Curius.Runtime\Kassyi.Curius.Runtime.csproj" />
+    <ProjectReference Include="..\..\ZeroAlloc\Kassyi.ZeroAlloc.Linq\Kassyi.ZeroAlloc.Linq.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CuriusTargetDialect>Cuda</CuriusTargetDialect>
+    <CuriusEmitSource>true</CuriusEmitSource>
+    <DefineConstants>CURIUS_CUDA</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="CuriusTargetDialect" />
+    <CompilerVisibleProperty Include="MSBuildProjectDirectory" />
+    <InternalsVisibleTo Include="Kassyi.Curius.Benchmarks.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Aliased: the compiler shows its internals to the benchmarks, and its polyfills (PolySharp)
+         would clash with the BCL types -->
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler\Kassyi.Curius.Compiler.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="true"
+                      Aliases="CuriusCompiler" />
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler.Generators\Kassyi.Curius.Compiler.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\Compiler\Kassyi.Curius.Compiler.Tasks\Kassyi.Curius.Compiler.Tasks.csproj" />
+  </ItemGroup>
+  
+  <ItemGroup>
+    <NativeBenchmarkCudaSources Include="ComputeBenchmarks\Native\*.cu" />
+    <!-- The YAML module binding of the native kernels that take no [In] / [Out] array (NativeBenchmarkKernels) -->
+    <AdditionalFiles Include="ComputeBenchmarks\Native\native_benchmarks.yml" CuriusApi="true" />
+  </ItemGroup>
+
+  <!-- Not in a design-time build, as CuriusCompileCuda: CuriusAddGeneratedItemsToOutputDirectory runs there too -->
+  <Target Name="CompileNativeBenchmarks" BeforeTargets="CuriusAddGeneratedItemsToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <CompileCudaToFatbinTask CudaSources="@(NativeBenchmarkCudaSources)" CombinedFatbinName="native_benchmarks.cfatbin" OutputDirectory="$(IntermediateOutputPath)CuriusFatbins" TargetArchitectures="$(CuriusTargetArchitectures)">
+      <Output TaskParameter="OutputFatbins" ItemName="_CuriusCompiledFatbins" />
+      <Output TaskParameter="OutputFatbins" ItemName="_NativeBenchmarkFatbins" />
+    </CompileCudaToFatbinTask>
+    <!-- The fatbin, its nvcc command record and the bundle source, so that dotnet clean removes them -->
+    <ItemGroup>
+      <FileWrites Include="@(_NativeBenchmarkFatbins);$(IntermediateOutputPath)CuriusFatbins\native_benchmarks_bundle.cu" />
+      <FileWrites Include="%(_NativeBenchmarkFatbins.NvccCommandFile)" Condition="'%(_NativeBenchmarkFatbins.NvccCommandFile)' != ''" />
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageReference Include="ZLinq" Version="1.5.6" />
+  </ItemGroup>
+
+  <Import Project="..\..\Compiler\Kassyi.Curius.Compiler\build\Kassyi.Curius.Compiler.targets" />
+</Project>

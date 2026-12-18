@@ -67,6 +67,20 @@ export interface LegacyClientsConfig {
   testMemoryMb?: number;
 }
 
+export interface CompilerMemoryConfig {
+  /** MB assumed for the compile memory of a command with no learned value anywhere. Default 3800. */
+  unknownMb?: number;
+  /**
+   * MB of the machine's free memory kept back from the grants of jobs that compile (memory headroom). Default 2048.
+   */
+  reserveMb?: number;
+  /**
+   * False: a job is granted by the slots and the test memory pool alone, as before the memory headroom (a way back that
+   * needs no code change). Default true.
+   */
+  grant?: boolean;
+}
+
 export interface QueueConfig {
   /** Config format version. Currently 1. */
   version: 1;
@@ -86,6 +100,7 @@ export interface QueueConfig {
   resources?: Record<string, ResourceConfig>;
   remotes?: Record<string, RemoteWorkerConfig>;
   legacyClients?: LegacyClientsConfig;
+  compilerMemory?: CompilerMemoryConfig;
 }
 
 export interface LoadConfigOptions {
@@ -120,6 +135,7 @@ const TopLevelKeys = new Set([
   "resources",
   "remotes",
   "legacyClients",
+  "compilerMemory",
 ]);
 const PluginKeys = new Set(["name", "options"]);
 const PoolsKeys = new Set(["coresPerSlot", "minimumSlots", "memoryShare", "defaultTestMemoryMb"]);
@@ -127,6 +143,7 @@ const ResourceKeys = new Set(["slots", "lock", "probe", "holderWatch"]);
 const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
+const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -353,6 +370,47 @@ function validateLegacyClients(raw: unknown, warn: (message: string) => void): L
   return legacy;
 }
 
+function validateCompilerMemory(raw: unknown, warn: (message: string) => void): CompilerMemoryConfig {
+  if (!isPlainObject(raw)) {
+    throw new Error("config compilerMemory must be an object");
+  }
+  warnUnknownKeys(raw, CompilerMemoryKeys, "compilerMemory", warn);
+  const compilerMemory: CompilerMemoryConfig = {};
+  if (raw.unknownMb !== undefined) {
+    if (typeof raw.unknownMb !== "number" || !Number.isFinite(raw.unknownMb) || raw.unknownMb < 0) {
+      throw new Error("config compilerMemory.unknownMb must be a non-negative finite number");
+    }
+    compilerMemory.unknownMb = raw.unknownMb;
+  }
+  if (raw.reserveMb !== undefined) {
+    if (typeof raw.reserveMb !== "number" || !Number.isFinite(raw.reserveMb) || raw.reserveMb < 0) {
+      throw new Error("config compilerMemory.reserveMb must be a non-negative finite number");
+    }
+    compilerMemory.reserveMb = raw.reserveMb;
+  }
+  if (raw.grant !== undefined) {
+    if (typeof raw.grant !== "boolean") {
+      throw new Error("config compilerMemory.grant must be a boolean");
+    }
+    compilerMemory.grant = raw.grant;
+  }
+  return compilerMemory;
+}
+
+/** Plugin ids that were renamed, each with the id that replaced it: a saved config must name the new one. */
+const RenamedPlugins: ReadonlyMap<string, string> = new Map([
+  ["./scripts/human/job-queue-henicos", "./scripts/human/job-queue-curius"], // curius-rename: keep
+]);
+
+/**
+ * A plugin id in the one spelling the RenamedPlugins keys use. The folder resolver also accepts backslashes, a
+ * trailing slash and `.` segments, so the former id written with a trailing slash names the same former folder.
+ */
+function renamedPluginKey(name: string): string {
+  const normalized = path.posix.normalize(name.replace(/\\/g, "/")).replace(/\/+$/, "");
+  return name.startsWith("./") || name.startsWith(".\\") ? `./${normalized}` : normalized;
+}
+
 /**
  * Validates a raw parsed config object.
  * Unknown keys emit warnings via `warn` and are ignored for forward compatibility.
@@ -379,6 +437,10 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
     warnUnknownKeys(item, PluginKeys, `plugins[${index}]`, warn);
     if (!isNonEmptyString(item.name)) {
       throw new Error(`config plugins[${index}].name must be a non-empty string`);
+    }
+    const renamed = RenamedPlugins.get(renamedPluginKey(item.name));
+    if (renamed !== undefined) {
+      throw new Error(`config plugins[${index}].name ${item.name} was renamed to ${renamed}; update the config`);
     }
     if (item.options !== undefined && !isPlainObject(item.options)) {
       throw new Error(`config plugins[${index}].options must be an object`);
@@ -447,6 +509,9 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
   }
   if (raw.legacyClients !== undefined) {
     config.legacyClients = validateLegacyClients(raw.legacyClients, warn);
+  }
+  if (raw.compilerMemory !== undefined) {
+    config.compilerMemory = validateCompilerMemory(raw.compilerMemory, warn);
   }
   return config;
 }

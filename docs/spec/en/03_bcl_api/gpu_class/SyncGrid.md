@@ -1,6 +1,6 @@
 ---
-title: "Gpu.SyncGrid Method (G#)"
-site: "G# Documentation"
+title: "Gpu.SyncGrid Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-26T00:00:00.000Z"
 language: "en"
 description: "Synchronizes all threads across a cooperative thread grid."
@@ -10,8 +10,8 @@ description: "Synchronizes all threads across a cooperative thread grid."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Synchronizes all threads across a cooperative thread grid.
 
@@ -33,7 +33,7 @@ public static void SyncGrid(GridSyncMode mode = GridSyncMode.Deterministic);
 #### Parameters
 
 `mode` _GridSyncMode_<br>
-What the barrier does after a thread of the launch failed. Must be a compile-time constant ([GSH0012](../diagnostics/GSH0012.md)); a constant that names no member of `GridSyncMode` is [GSH0003](../diagnostics/GSH0003.md).
+What the barrier does after a thread of the launch failed. Must be a compile-time constant ([CURI0012](../diagnostics/CURI0012.md)); a constant that names no member of `GridSyncMode` is [CURI0003](../diagnostics/CURI0003.md).
 
 | Mode | After a thread of the launch failed |
 | :--- | :--- |
@@ -42,7 +42,7 @@ What the barrier does after a thread of the launch failed. Must be a compile-tim
 
 In both modes, the launch throws the recorded exception and no thread hangs at the barrier; only results written in the extra interval of `Fast` may vary between runs ([Semantics Charter §6.3](../../01_language/06_semantics.md#63-undefined-behavior-is-an-error)). That interval may read unwritten data from the failing block, so a loop whose bound comes from such data can run for a long time before exiting—use `GridSyncMode.Deterministic` when code after the barrier depends on it.
 
-CUDA calls a dedicated barrier for each mode with no run-time branch. The native CPU and managed paths run cooperative kernels in grid phases and treat both modes identically.
+CUDA calls a dedicated barrier for each mode with no run-time branch on the mode. A launch of one block still synchronizes all of its threads at the barrier; on sm_70 and later it does not wait on other blocks, as described in [the runtime loader](../../02_architecture/02_runtime_loader.md). In a launch of one block, when a thread failed before the barrier, no thread runs the code after it, in both modes. The native CPU and managed paths run cooperative kernels in grid phases and treat both modes identically.
 
 ```csharp
 Gpu.SyncGrid();                    // Deterministic
@@ -74,22 +74,22 @@ Thrown when evaluated on the host CPU.
 
 ## Remarks
 
-The `Gpu.SyncGrid` method acts as a barrier at which all threads in a cooperative grid must wait before any thread is allowed to proceed. On sm_70 and later it is transpiled to the G# grid barrier of the prelude (`__gsharp_grid_sync();`, or `__gsharp_grid_sync_fast();` for `GridSyncMode.Fast`), which uses the barrier counter of the Cooperative Groups grid workspace; before sm_70 both are `cg::this_grid().sync();`. The barriers that `Gpu.SyncGrid(Action)` inserts are `Deterministic`.
+The `Gpu.SyncGrid` method acts as a barrier at which all threads in a cooperative grid must wait before any thread is allowed to proceed. On sm_70 and later it is transpiled to the Curius grid barrier of the prelude (`__curius_grid_sync();`, or `__curius_grid_sync_fast();` for `GridSyncMode.Fast`), which uses the barrier counter of the Cooperative Groups grid workspace; before sm_70 both are `cg::this_grid().sync();`. The barriers that `Gpu.SyncGrid(Action)` inserts are `Deterministic`.
 
-The `Gpu.SyncGrid(Action)` overload requires an inline lambda expression. Passing a delegate variable or method group is a compiler error, [GSH0003](../diagnostics/GSH0003.md).
+The `Gpu.SyncGrid(Action)` overload requires an inline lambda expression. Passing a delegate variable or method group is a compiler error, [CURI0003](../diagnostics/CURI0003.md).
 
 ```csharp
 Gpu.SyncGrid(() => { Step1(); Step2(); });   // ✅ inline lambda
-Gpu.SyncGrid(body);                          // ❌ delegate variable (GSH0003)
+Gpu.SyncGrid(body);                          // ❌ delegate variable (CURI0003)
 ```
 
-`SyncGrid` requires the kernel to be launched as a cooperative kernel. Using it in a non-cooperative kernel is a compiler error, [GSH0030](../diagnostics/GSH0030.md). GSH0030 checks the body of the kernel only. A grid sync that a non-cooperative kernel reaches through a device function is an error at run time on the CPU paths (see [On the CPU Paths](#on-the-cpu-paths)).
+`SyncGrid` requires the kernel to be launched as a cooperative kernel. Using it in a non-cooperative kernel is a compiler error, [CURI0030](../diagnostics/CURI0030.md). CURI0030 checks the body of the kernel only. A grid sync that a non-cooperative kernel reaches through a device function is an error at run time on the CPU paths (see [On the CPU Paths](#on-the-cpu-paths)).
 
 Every thread in the grid must execute each `SyncGrid` statement; divergent control flow causes GPU deadlocks. Do not place `SyncGrid` inside a conditional statement (`if`) unless the condition evaluates identically for all threads in the grid. Make sure no thread returns early before it reaches the barrier. A `return` inside a `Gpu.SyncGrid(() => { ... })` body is different: the thread still takes part in the automatic barriers of the body (see [Return in a Body](#return-in-a-body)).
 
 ### Runtime Deadlock Traps
 
-While the compiler ensures your kernel is capable of grid synchronization (via `GSH0030`), **you must also ensure that all threads in the grid reach the barrier at runtime**.
+While the compiler ensures your kernel is capable of grid synchronization (via `CURI0030`), **you must also ensure that all threads in the grid reach the barrier at runtime**.
 
 **Divergent If Statements**:
 
@@ -157,12 +157,12 @@ Where the GPU would never complete the grid sync, or does not define it, the CPU
 
 | Case | Message |
 | :--- | :--- |
-| A block finishes while other blocks wait at `Gpu.SyncGrid` (every thread of the block returned before it) | `G#: block (0,0,0) of Kernels.EarlyExitKernel finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes` |
-| Thread 0 of a block finishes while the other threads of its block wait at `Gpu.SyncGrid` (the GPU's grid sync waits for thread 0 of every block) | `G#: thread (0,0,0) of block (1,0,0) of Kernels.Kernel finished while other threads of its block wait at Gpu.SyncGrid; on the GPU the grid sync never completes` |
-| A thread waits at `Gpu.SyncThreads` while another thread of its block waits at `Gpu.SyncGrid` (managed execution on the stack model, `GSharpManagedBarrierModel=Stack`, only; the other CPU paths do not check it yet) | `G#: thread (0,0,0) of block (0,0,0) of Kernels.MixedKernel waits at Gpu.SyncThreads at Kernels.cu.cs(13,33) while thread (1,0,0) of its block waits at Gpu.SyncGrid at Kernels.cu.cs(14,9); every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly` |
-| A kernel that is not `[GpuKernel(Cooperative = true)]` reaches `Gpu.SyncGrid` through a device function | `G#: Gpu.SyncGrid reached in Kernels.Kernel, which is not [GpuKernel(Cooperative = true)]` |
+| A block finishes while other blocks wait at `Gpu.SyncGrid` (every thread of the block returned before it) | `Curius: block (0,0,0) of Kernels.EarlyExitKernel finished while other blocks wait at Gpu.SyncGrid; on the GPU the grid sync never completes` |
+| Thread 0 of a block finishes while the other threads of its block wait at `Gpu.SyncGrid` (the GPU's grid sync waits for thread 0 of every block) | `Curius: thread (0,0,0) of block (1,0,0) of Kernels.Kernel finished while other threads of its block wait at Gpu.SyncGrid; on the GPU the grid sync never completes` |
+| A thread waits at `Gpu.SyncThreads` while another thread of its block waits at `Gpu.SyncGrid` (every CPU path: native, managed and the managed stack model) | `Curius: thread (0,0,0) of block (0,0,0) of Kernels.MixedKernel waits at Gpu.SyncThreads at Kernels.cu.cs(13,33) while thread (1,0,0) of its block waits at Gpu.SyncGrid at Kernels.cu.cs(14,9); every thread of a block must wait at the same barrier, or the GPU may never complete the launch. Move Gpu.SyncThreads out of the branch that depends on the thread; remove it only where Gpu.SyncGrid follows it directly` |
+| A kernel that is not `[GpuKernel(Cooperative = true)]` reaches `Gpu.SyncGrid` through a device function | `Curius: Gpu.SyncGrid reached in Kernels.Kernel, which is not [GpuKernel(Cooperative = true)]` |
 
-The first two are what the GPU leaves waiting forever; the CPU paths report the block that finished first. Other threads of a block that finish before a grid sync are not checked. The split between `Gpu.SyncThreads` and `Gpu.SyncGrid` is reported for the first block that stops with threads at both, naming the lowest-numbered thread of each kind and the place of its barrier; a thread that has finished is not counted at the block barrier.
+The first two are what the GPU leaves waiting forever; the CPU paths report the block that finished first. Other threads of a block that finish before a grid sync are not checked. The split between `Gpu.SyncThreads` and `Gpu.SyncGrid` is reported for the lowest-numbered block that stops with threads at both, naming the lowest-numbered thread of each kind and the place of its barrier; a thread that has finished is not counted at the block barrier. When a lower block is split and a higher block has a thread 0 that finished, the split is named, and the other way round the finished thread, on every CPU path. The managed stack model knows the place where each thread waits. The native and managed paths that run the kernel as a state machine do not record it: they name the `Gpu.SyncThreads` and the `Gpu.SyncGrid` calls that the kernel reaches (in its own body and in the device functions it calls), as candidates. With one candidate of a kind the thread waits there, so its place is named; with N of a kind the text reads `one of N places, the first <place>`. A device function of another assembly is a candidate at its call, as its export record says that it reaches a barrier but not where; a call of one that reaches a grid sync is a candidate of the block barriers too, after the calls that are known to be one. The error slot of a native launch keeps 511 bytes of a message: when a long kernel name and several places do not leave room for the last sentence of the text (the advice), every path leaves that sentence out.
 
 ```csharp
 [GpuKernel(Cooperative = true)]
@@ -181,10 +181,10 @@ public static void EarlyExitKernel(int[] a)
 
 ### Automatic Grid Syncs in a Body
 
-When using the delegate-based syntax (`Gpu.SyncGrid(() => { ... })`), the compiler inserts a grid synchronization barrier (`__gsharp_grid_sync();`) between the top-level statements of the body.
+When using the delegate-based syntax (`Gpu.SyncGrid(() => { ... })`), the compiler inserts a grid synchronization barrier (`__curius_grid_sync();`) between the top-level statements of the body.
 
 > [!IMPORTANT]
-> Automatic grid barriers are inserted **only between** consecutive top-level executable statements of the lambda body—never after the final statement, and never inside nested blocks. The exception is the body of a nested `Gpu.SyncGrid(() => { ... })`, which gets barriers between its own statements wherever it is in the kernel body. One that is itself a top-level statement is flattened into the enclosing body (see [Nested Flattening](#nested-flattening)); one inside a uniform loop syncs within each iteration (Example 4). A barrier inside a local function is [GSH0037](../diagnostics/GSH0037.md), also in the body of a nested `Gpu.SyncGrid` there. Prepare variables outside the block to avoid unintended grid stalls.
+> Automatic grid barriers are inserted **only between** consecutive top-level executable statements of the lambda body—never after the final statement, and never inside nested blocks. The exception is the body of a nested `Gpu.SyncGrid(() => { ... })`, which gets barriers between its own statements wherever it is in the kernel body. One that is itself a top-level statement is flattened into the enclosing body (see [Nested Flattening](#nested-flattening)); one inside a uniform loop syncs within each iteration (Example 4). A barrier inside a local function is [CURI0037](../diagnostics/CURI0037.md), also in the body of a nested `Gpu.SyncGrid` there. Prepare variables outside the block to avoid unintended grid stalls.
 
 There is no barrier after the final statement: barriers go strictly **between** consecutive top-level statements. If code outside the block needs all threads to finish the final statement, call `Gpu.SyncGrid();` right after the block (Example 1).
 
@@ -192,7 +192,7 @@ A nested block counts as one statement. This covers a `for` or `if` statement, t
 
 Every executable statement triggers a barrier. Local variable declarations (`var args = ...;`) and assignments (`args.Buffer = temp;`) are executable statements and trigger interleaved barriers. Prepare parameter structs and locals outside the block, and keep only GPU calls inside (Example 2). Empty statements (including labeled `L: ;`) and local function declarations do not run and add no barrier, and no automatic barrier is placed next to an explicit `Gpu.SyncGrid();`.
 
-Parallel-dependent constructs such as `Gpu.GridStrideLoop` inside a single-thread block trigger [GSH0035](../diagnostics/GSH0035.md) (Example 3).
+Parallel-dependent constructs such as `Gpu.GridStrideLoop` inside a single-thread block trigger [CURI0035](../diagnostics/CURI0035.md) (Example 3).
 
 On the native and managed CPU paths, each barrier ends a state-machine phase and waits for the whole grid before any thread continues (see [On the CPU Paths](#on-the-cpu-paths)). Barriers occur at exactly the same points as on CUDA.
 
@@ -203,7 +203,7 @@ On the native and managed CPU paths, each barrier ends a state-machine phase and
 Gpu.SyncGrid(() =>
 {
     ExecuteStep1();
-    ExecuteStep2(); // ❌ __gsharp_grid_sync() is NOT inserted here!
+    ExecuteStep2(); // ❌ __curius_grid_sync() is NOT inserted here!
 });
 // If another kernel or subsequent statement expects Step2 to be fully finished across all blocks,
 // threads might diverge or race without an explicit barrier.
@@ -224,11 +224,11 @@ Gpu.SyncGrid(); // Explicitly ensures all grid blocks finish Step2() before cont
 Gpu.SyncGrid(() =>
 {
     var args = new TransformArgs { Length = 1024 };
-    // __gsharp_grid_sync() is inserted after the local variable declaration!
+    // __curius_grid_sync() is inserted after the local variable declaration!
     ExecuteForwardNtt(args);
-    // __gsharp_grid_sync() is inserted after kernel invocation
+    // __curius_grid_sync() is inserted after kernel invocation
     args.Buffer = tempBuffer;
-    // __gsharp_grid_sync() is inserted after assignment!
+    // __curius_grid_sync() is inserted after assignment!
     ExecuteInverseNtt(args);
 });
 
@@ -243,13 +243,13 @@ Gpu.SyncGrid(() =>
 });
 ```
 
-#### Example 3: Parallel-Dependent Calls (GSH0035 Guard)
+#### Example 3: Parallel-Dependent Calls (CURI0035 Guard)
 
 ```csharp
-// ❌ Compiler Error (GSH0035): GridStrideLoop invoked from single-thread context
+// ❌ Compiler Error (CURI0035): GridStrideLoop invoked from single-thread context
 Gpu.SingleThread(() =>
 {
-    // GSH0035: Cannot invoke parallel-dependent method from single-thread context
+    // CURI0035: Cannot invoke parallel-dependent method from single-thread context
     Gpu.GridStrideLoop(1024, i => data[i] = 0);
 });
 
@@ -298,7 +298,7 @@ A `return` in a nested body ends only that body. A `return` in a lambda or a loc
 
 A local declared after a `return` stays visible to the statements after it, and so does an `out` variable (`Read(out var x);`). Its initializer does not run on the threads that returned.
 
-Some forms after a `return` are reported as [GSH0003](../diagnostics/GSH0003.md): a `ref`, `scoped` or `using` local, a deconstruction (`var (a, b) = ...`), a pattern variable (`if (x is int v)`) that stays in scope after its statement, and a local of a `SharedMemory<T>`, array-like or iterator type. Anywhere in the body, a `goto` to a label outside its own statement is also reported as GSH0003.
+Some forms after a `return` are reported as [CURI0003](../diagnostics/CURI0003.md): a `ref`, `scoped` or `using` local, a deconstruction (`var (a, b) = ...`), a pattern variable (`if (x is int v)`) that stays in scope after its statement, and a local of a `SharedMemory<T>`, array-like or iterator type. Anywhere in the body, a `goto` to a label outside its own statement is also reported as CURI0003.
 
 ```csharp
 [GpuKernel(Cooperative = true)]
@@ -324,7 +324,7 @@ If a `SyncGrid` block contains no executable statements, the compiler will compl
 ### Interleaved Statement Barriers
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 Gpu.SyncGrid(() =>
@@ -340,9 +340,9 @@ Transpiled CUDA C++ output:
 ```cpp
 {
     Kernel1();
-    __gsharp_grid_sync();
+    __curius_grid_sync();
     Kernel2();
-    __gsharp_grid_sync();
+    __curius_grid_sync();
     Kernel3();
     // Note: No synchronization barrier is inserted after the last statement.
 }
@@ -368,7 +368,7 @@ Will be transpiled as flattened sequential statements with barriers safely inser
 ```cpp
 {
     statement1();
-    __gsharp_grid_sync();
+    __curius_grid_sync();
     {
         statement2();
     }
@@ -396,8 +396,8 @@ Gpu.SyncGrid(() => { }); // No-op
 ### Transpiler Diagnostics
 
 - [Diagnostic Reference Catalog](../diagnostics/00_index.md)
-- [GSH0030: SyncGrid requires a cooperative kernel](../diagnostics/GSH0030.md)
-- [GSH0003: Unsupported syntax in GPU kernel](../diagnostics/GSH0003.md)
+- [CURI0030: SyncGrid requires a cooperative kernel](../diagnostics/CURI0030.md)
+- [CURI0003: Unsupported syntax in GPU kernel](../diagnostics/CURI0003.md)
 
 ### Guides
 

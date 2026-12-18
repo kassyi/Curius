@@ -1,6 +1,6 @@
 ---
-title: "GpuBigFloat Operators (G#)"
-site: "G# Documentation"
+title: "GpuBigFloat Operators (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Reference for standard arithmetic operators on GpuBigFloat."
@@ -10,8 +10,8 @@ description: "Reference for standard arithmetic operators on GpuBigFloat."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 [`GpuBigFloat`](GpuBigFloat.md) and [`GpuBigUFloat`](GpuBigUFloat.md) are `readonly struct` types that overload the C# arithmetic operators `+`, `-`, `*` and `/`. Each operator returns a `BinaryExpr<T, TOp>` value (`TOp` is `AddOp`, `SubOp`, `MulOp` or `DivOp`, see [FloatExpressions](../gpu_big_int_and_uint/expressions/FloatExpressions.md)) that holds the two operands. Assigning it to `GpuBigFloat` or `GpuBigUFloat` evaluates it through an implicit conversion, which runs the operation on the GPU of the operands' `GpuWorkspace` (in CPU fallback mode, on the host) with a `GpuBigFloatExpressionVisitor`.
 
@@ -121,15 +121,15 @@ An expression that computes the quotient when it is converted to `GpuBigFloat`.
 ### Arithmetic on the GPU from the host
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU); the operations run on the GPU
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 // 150 * 2^0 and 50 * 2^0
 using var a = new GpuBigFloat(new GpuBigUInt(workspace, [150u, 0u]), exponent: 0, isNegative: false);
@@ -153,4 +153,4 @@ Floating-point addition and subtraction require exponent alignment. The visitor 
 ### BCL API > Math Bignum
 
 - [Standard Math Library (Stdlib.Math)](../00_index.md)
-- [GpuBigFloat Struct (G#)](GpuBigFloat.md)
+- [GpuBigFloat Struct (Curius)](GpuBigFloat.md)

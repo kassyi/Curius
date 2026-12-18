@@ -106,7 +106,7 @@ function checks(assert, { createEngine }) {
 
     const denied = [
       'dotnet test tests/X.csproj',
-      'cd tmp/w && dotnet build Henicos.slnx -nodeReuse:false',
+      'cd tmp/w && dotnet build Curius.slnx -nodeReuse:false',
       'DiffEngine_Disabled=true dotnet test',
       '& dotnet test',
       '"C:\\Program Files\\dotnet\\dotnet.exe" build',
@@ -141,7 +141,7 @@ function checks(assert, { createEngine }) {
       'do { dotnet test } while ($false)',
       'dotnet publish -c Release',
       'dotnet vstest x.dll',
-      'msbuild Henicos.slnx',
+      'msbuild Curius.slnx',
       "cat > tmp/a.md <<'EOF'\nnot a command\nEOF\ndotnet test",
       'Set-Location x; dotnet test',
       'dotnet \\\n  test --filter X',
@@ -196,7 +196,7 @@ function checks(assert, { createEngine }) {
       'dotnet build-server shutdown',
       'dotnet --info',
       'msg="fix: dotnet build failure"; git commit -m "$msg"',
-      'dotnet run --project src/Compiler/Kassyi.GSharp.Compiler.Generators -- demangle log.txt',
+      'dotnet run --project src/Compiler/Kassyi.Curius.Compiler.Generators -- demangle log.txt',
       'dotnet test --help',
       'dotnet tool list',
       'dotnet tool restore',
@@ -206,7 +206,7 @@ function checks(assert, { createEngine }) {
       'grep -E "foo|dotnet test" justfile',
       'rg "x; dotnet build" docs',
       'echo "a && dotnet test"',
-      "cat > tmp/notes.md <<'EOF'\ndotnet build Henicos.slnx\njust test\nEOF",
+      "cat > tmp/notes.md <<'EOF'\ndotnet build Curius.slnx\njust test\nEOF",
       'cat > tmp/notes.md <<-EOF\n\tdotnet build x\n\tEOF',
       "$body = @'\ndotnet test\n'@\ngh issue comment 1 --body $body",
       '$msg = "fix; dotnet test now"; git commit -m $msg',
@@ -266,7 +266,7 @@ function checks(assert, { createEngine }) {
       'dotnet build',
       'dotnet test tests/X.csproj --filter "A|B"',
       'dotnet -d build -p:Foo="a b"',
-      'msbuild Henicos.slnx',
+      'msbuild Curius.slnx',
     ];
     for (const build of builds) {
       for (const t of Templates.runsBash) {
@@ -292,7 +292,7 @@ function checks(assert, { createEngine }) {
       ['dotnet stryker', 'bash', [{ tool: 'dotnet', verb: 'stryker', text: 'dotnet stryker' }]],
       ['dotnet-stryker --since main', 'bash', [{ tool: 'stryker', verb: '', text: 'dotnet-stryker' }]],
       ['dotnet tool run dotnet-stryker', 'bash', [{ tool: 'stryker', verb: '', text: 'dotnet-stryker' }]],
-      ['msbuild Henicos.slnx', 'bash', [{ tool: 'msbuild', verb: '', text: 'msbuild' }]],
+      ['msbuild Curius.slnx', 'bash', [{ tool: 'msbuild', verb: '', text: 'msbuild' }]],
       [
         'dotnet test A && echo $(dotnet test B) && dotnet build',
         'bash',

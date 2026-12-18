@@ -1,21 +1,21 @@
 ---
 title: "3. Type System and Mapping"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "This document specifies the strict mapping rules between C# primitive types and CUDA C++ types, as well as the pointer and memory semantics enforced by the G# framework."
+description: "This document specifies the strict mapping rules between C# primitive types and CUDA C++ types, as well as the pointer and memory semantics enforced by the Curius framework."
 ---
 
 # 3. Type System and Mapping
 
-This document specifies how G# maps C# primitive types, custom structs, arrays, pointers, and constants to CUDA C++, along with the memory and initialization rules enforced on device code.
+This document specifies how Curius maps C# primitive types, custom structs, arrays, pointers, and constants to CUDA C++, along with the memory and initialization rules enforced on device code.
 
 ## 3.1 Primitive Type Mappings
 
 > [!NOTE]
-> `nint` and `nuint` are supported as 64-bit integers on every path (arithmetic, conversions, struct fields, stack-array elements, parameters, kernel parameters, and results). Their static members (`nint.MaxValue`, `nint.Zero`, `nint.Size`) report [GSH0065](../03_bcl_api/diagnostics/GSH0065.md) (#2524).
+> `nint` and `nuint` are supported as 64-bit integers on every path (arithmetic, conversions, struct fields, stack-array elements, parameters, kernel parameters, and results). Their static members (`nint.MaxValue`, `nint.Zero`, `nint.Size`) report [CURI0065](../03_bcl_api/diagnostics/CURI0065.md) (#2524).
 
-G# maps .NET `SpecialType` primitives directly to CUDA C++ types. Any type outside this mapping or the supported struct and vector types reports a compile-time error.
+Curius maps .NET `SpecialType` primitives directly to CUDA C++ types. Any type outside this mapping or the supported struct and vector types reports a compile-time error.
 
 | C# Type | .NET SpecialType | CUDA C++ Type | Size (Bytes) |
 | :--- | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ G# maps .NET `SpecialType` primitives directly to CUDA C++ types. Any type outsi
 
 ### 3.1.1 Arithmetic Conversions
 
-G# follows C# numeric promotions rather than C++ usual arithmetic conversions. Where `uint` meets a signed type (`int`, `short`, `sbyte`), C# promotes to `long` (64 bits), negates `uint` as `long`, and converts both branches of a target-typed conditional to its type. The transpiler emits explicit casts so the GPU and CPU paths produce the C# result.
+Curius follows C# numeric promotions rather than C++ usual arithmetic conversions. Where `uint` meets a signed type (`int`, `short`, `sbyte`), C# promotes to `long` (64 bits), negates `uint` as `long`, and converts both branches of a target-typed conditional to its type. The transpiler emits explicit casts so the GPU and CPU paths produce the C# result.
 
 | C# | Type in C# | Generated C++ |
 | :--- | :--- | :--- |
@@ -64,36 +64,36 @@ uint sum = u + (uint)n;         // uint + uint: 32-bit arithmetic
 
 ## 3.2 Custom Structs (User-Defined Types)
 
-G# supports custom C# `struct` types (including `readonly struct`, `record struct`, `readonly record struct`, and `ref struct`). When device code uses a struct as a parameter, local variable, or array element, the transpiler emits an equivalent C++ struct in dependency order and handles namespace collisions automatically.
+Curius supports custom C# `struct` types (including `readonly struct`, `record struct`, `readonly record struct`, and `ref struct`). When device code uses a struct as a parameter, local variable, or array element, the transpiler emits an equivalent C++ struct in dependency order and handles namespace collisions automatically.
 
 ### 3.2.1 Supported Struct Members
 
 | Member / Feature | Status | Rules & Diagnostics |
 | :--- | :--- | :--- |
-| Primitive, enum, vector, and nested struct fields | Supported | Emitted in dependency order. Types with no device form (such as `decimal` or `DateTime`) report [GSH0079](../03_bcl_api/diagnostics/GSH0079.md). |
-| 1D managed array fields (`T[]`) | Supported | Marshaled automatically via deep struct marshaling; `Length` is available on the device (bounds checks follow [6. Semantics](06_semantics.md)). Other reference fields (`class`, `string`, field-like `event`) report [GSH0078](../03_bcl_api/diagnostics/GSH0078.md). |
-| Private / internal fields | Supported | Cross host–device boundaries like public fields. Every field type must be accessible from the kernel's class; a private nested field type reports [GSH0108](../03_bcl_api/diagnostics/GSH0108.md). |
-| Constructors & primary constructors | Supported | Supported for structs declared in the compilation. Constructors without source bodies (for example, from another assembly without exported device code) report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). |
-| Auto-properties, computed properties, `field` properties | Supported | Accessors run as in C#. Passing a `field`-backed property to a macro that writes by reference reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). |
-| `[GpuDeviceFunction]` instance methods | Supported (non-generic structs) | Ordinary, non-suspending methods follow C# receiver semantics (mutating or `readonly`, with defensive copies when needed). Generic structs, classes, non-ordinary methods, or methods reaching barriers/warp collectives report [GSH0066](../03_bcl_api/diagnostics/GSH0066.md). Unmarked calls report [GSH0107](../03_bcl_api/diagnostics/GSH0107.md). Method groups (`Func<int> f = s.Get;`) report [GSH0003](../03_bcl_api/diagnostics/GSH0003.md). |
-| User-defined conversions & `Dispose()` | Supported | Explicit/implicit conversions and `Dispose()` invoked by `using` are transpiled. Other user-defined operators report [GSH0060](../03_bcl_api/diagnostics/GSH0060.md). (`operator true`/`false` currently fails native/CUDA builds without a diagnostic, #2176.) |
+| Primitive, enum, vector, and nested struct fields | Supported | Emitted in dependency order. Types with no device form (such as `decimal` or `DateTime`) report [CURI0079](../03_bcl_api/diagnostics/CURI0079.md). |
+| 1D managed array fields (`T[]`) | Supported | Marshaled automatically via deep struct marshaling; `Length` is available on the device (bounds checks follow [6. Semantics](06_semantics.md)). Other reference fields (`class`, `string`, field-like `event`) report [CURI0078](../03_bcl_api/diagnostics/CURI0078.md). |
+| Private / internal fields | Supported | Cross host–device boundaries like public fields. Every field type must be accessible from the kernel's class; a private nested field type reports [CURI0108](../03_bcl_api/diagnostics/CURI0108.md). |
+| Constructors & primary constructors | Supported | Supported for structs declared in the compilation. Constructors without source bodies (for example, from another assembly without exported device code) report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). |
+| Auto-properties, computed properties, `field` properties | Supported | Accessors run as in C#. Passing a `field`-backed property to a macro that writes by reference reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). |
+| `[GpuDeviceFunction]` instance methods | Supported (non-generic structs) | Ordinary, non-suspending methods follow C# receiver semantics (mutating or `readonly`, with defensive copies when needed). Generic structs, classes, non-ordinary methods, or methods reaching barriers/warp collectives report [CURI0066](../03_bcl_api/diagnostics/CURI0066.md). Unmarked calls report [CURI0107](../03_bcl_api/diagnostics/CURI0107.md). Method groups (`Func<int> f = s.Get;`) report [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). |
+| User-defined conversions & `Dispose()` | Supported | Explicit/implicit conversions and `Dispose()` invoked by `using` are transpiled. Other user-defined operators report [CURI0060](../03_bcl_api/diagnostics/CURI0060.md). (`operator true`/`false` currently fails native/CUDA builds without a diagnostic, #2176.) |
 
 > [!NOTE]
-> **Pass-by-Value Limit:** CUDA kernel parameter space holds at most 32,764 bytes. Exceeding this limit reports [GSH0064](../03_bcl_api/diagnostics/GSH0064.md); pass large structs in an array or buffer instead.
+> **Pass-by-Value Limit:** CUDA kernel parameter space holds at most 32,764 bytes. Exceeding this limit reports [CURI0064](../03_bcl_api/diagnostics/CURI0064.md); pass large structs in an array or buffer instead.
 
 ### 3.2.2 Inline Arrays and Fixed Buffers
 
-G# supports fixed-size, stack-allocated arrays inside structs for fast local memory access. An `[InlineArray(N)]` struct supports device-side indexing (`arr[i]`). An `unsafe fixed` buffer such as `public fixed uint Buffer[16];` maps to a fixed-size C++ array and supports indexing and pointer arithmetic.
+Curius supports fixed-size, stack-allocated arrays inside structs for fast local memory access. An `[InlineArray(N)]` struct supports device-side indexing (`arr[i]`). An `unsafe fixed` buffer such as `public fixed uint Buffer[16];` maps to a fixed-size C++ array and supports indexing and pointer arithmetic.
 
 ### 3.2.3 Struct Instantiation, `with`, and `field` Properties
 
 Device code can instantiate structs with `new MyStruct()`, target-typed `new()`, object initializers, primary constructors, and `with` expressions. Arguments are evaluated in the written order, and `new S()` without a declared parameterless constructor evaluates to `default(S)`.
 
-`with` expressions copy the struct once, assign the specified fields or properties (calling `set`/`init` accessors where defined), and leave the original value unchanged. Using `with` on a `class`/`record class` or assigning a `[GpuReadOnly]` member reports [GSH0003](../03_bcl_api/diagnostics/GSH0003.md).
+`with` expressions copy the struct once, assign the specified fields or properties (calling `set`/`init` accessors where defined), and leave the original value unchanged. Using `with` on a `class`/`record class` or assigning a `[GpuReadOnly]` member reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
 
 ```csharp
 // Execution Context: Device (GPU)
-public partial record struct Point(float X, float Y) // partial: it declares device functions (GSH0036)
+public partial record struct Point(float X, float Y) // partial: it declares device functions (CURI0036)
 {
     public float Scale
     {
@@ -133,34 +133,34 @@ public partial struct BadStruct
     [GpuDeviceFunction]
     public void SyncInsideMethod()
     {
-        Gpu.SyncThreads(); // ❌ GSH0066: instance [GpuDeviceFunction] cannot reach a barrier
+        Gpu.SyncThreads(); // ❌ CURI0066: instance [GpuDeviceFunction] cannot reach a barrier
     }
 }
 
 [GpuKernel]
 public static void InvalidUsage(BadStruct s)
 {
-    int a = s.Unmarked();            // ❌ GSH0107: missing [GpuDeviceFunction]
-    Func<int> f = s.Unmarked;        // ❌ GSH0003: method group on struct instance
+    int a = s.Unmarked();            // ❌ CURI0107: missing [GpuDeviceFunction]
+    Func<int> f = s.Unmarked;        // ❌ CURI0003: method group on struct instance
 }
 ```
 
 ### 3.2.4 Struct Layout and Host-Device Transfer
 
-G# supports `[StructLayout]` with `LayoutKind.Sequential` (default), `LayoutKind.Explicit` (with `[FieldOffset]`), and `LayoutKind.Auto`, as well as `Pack` and `Size`.
+Curius supports `[StructLayout]` with `LayoutKind.Sequential` (default), `LayoutKind.Explicit` (with `[FieldOffset]`), and `LayoutKind.Auto`, as well as `Pack` and `Size`.
 
 `Pack` caps field alignment on both host and device. CUDA vector types (`Float2`, `Float4`, `Double2`, and similar) are the exception: `nvcc` does not lower their alignment under `#pragma pack`.
 
-With `[FieldOffset]`, fields that share an offset map to a C++ `union`. Partially overlapping fields, misaligned offsets, union arms with mismatched host/device layouts, and non-array reference fields report [GSH0078](../03_bcl_api/diagnostics/GSH0078.md). Unsupported field types report [GSH0079](../03_bcl_api/diagnostics/GSH0079.md).
+With `[FieldOffset]`, fields that share an offset map to a C++ `union`. Partially overlapping fields, misaligned offsets, union arms with mismatched host/device layouts, and non-array reference fields report [CURI0078](../03_bcl_api/diagnostics/CURI0078.md). Unsupported field types report [CURI0079](../03_bcl_api/diagnostics/CURI0079.md).
 
 `Size` sets a minimum byte size. On the device, the total size is rounded up to a multiple of the struct's alignment.
 
-When a struct crosses between host and device, G# selects one of two transfer strategies:
+When a struct crosses between host and device, Curius selects one of two transfer strategies:
 
 | Transfer Mode | When Used | Runtime Behavior & Diagnostics |
 | :--- | :--- | :--- |
 | **Identical (Block Copy)** | `Sequential` or `Explicit` layout with no array/reference fields, matching total size, and matching offsets/sizes for every member and nested struct. | Zero conversion overhead: single values and struct arrays transfer as one contiguous memory block. |
-| **Converted (`AotContexts`)** | Host and device layouts differ (for example, vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or `T[]` array fields). | Copies members individually through generated `{KernelClass}.AotContexts.{Name}` helpers (name collisions report [GSH0058](../03_bcl_api/diagnostics/GSH0058.md)). Passing a struct array or returning a converted struct warns [GSH0080](../03_bcl_api/diagnostics/GSH0080.md); an array of structs containing `T[]` fields warns [GSH0081](../03_bcl_api/diagnostics/GSH0081.md). |
+| **Converted (`AotContexts`)** | Host and device layouts differ (for example, vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or `T[]` array fields). | Copies members individually through generated `{KernelClass}.AotContexts.{Name}` helpers (structs that would share a name [get names of their own](../02_architecture/01_aot_transpiler.md)). Passing a struct array or returning a converted struct warns [CURI0080](../03_bcl_api/diagnostics/CURI0080.md); an array of structs containing `T[]` fields warns [CURI0081](../03_bcl_api/diagnostics/CURI0081.md). |
 
 ```csharp
 // ✅ Identical (Block Copy): same offsets and the same total size (32 bytes) on host and device
@@ -181,7 +181,7 @@ public struct TaggedParticle
 public struct PaddedParticle
 {
     public byte Tag;        // offset 0
-    public Float4 Position; // host offset 4, device offset 16 -> GSH0080 on arrays/returns
+    public Float4 Position; // host offset 4, device offset 16 -> CURI0080 on arrays/returns
 }
 ```
 
@@ -189,7 +189,7 @@ For compiler-internal details on layout verification, shadow structs, and metada
 
 ### 3.2.5 Vector Value Types and Alignment
 
-G# maps vector structs in `Kassyi.GSharp.Core` (`Float2/3/4`, `Int2/3/4`, `UInt2/3/4`, `Double2/3/4`, `Long2/3/4`, `ULong2/3/4`) and `System.Numerics` (`Vector2`, `Vector3`, `Vector4`) directly to native CUDA vector types (`float2`, `float4`, `double4`, and so on) for wide coalesced memory loads and stores.
+Curius maps vector structs in `Kassyi.Curius.Core` (`Float2/3/4`, `Int2/3/4`, `UInt2/3/4`, `Double2/3/4`, `Long2/3/4`, `ULong2/3/4`) and `System.Numerics` (`Vector2`, `Vector3`, `Vector4`) directly to native CUDA vector types (`float2`, `float4`, `double4`, and so on) for wide coalesced memory loads and stores.
 
 C# uppercase fields (`.X`, `.Y`, `.Z`, `.W`) map to CUDA lowercase fields (`.x`, `.y`, `.z`, `.w`). Device alignment follows the target dialect. A 2-component vector aligns to its total size, a 3-component vector to its element size, and a 4-component vector to 16 bytes:
 
@@ -224,13 +224,13 @@ public static void VectorLoadStore(Float4* input, Float4* output)
 
 You can group kernel parameters into a context struct that holds 1D managed arrays (`T[]`) alongside scalars and nested structs.
 
-A struct containing array fields is always transferred in **Converted** mode. The generated launcher pins host arrays, copies data to and from the device, deduplicates aliased array fields so they share one device buffer on CUDA, and releases all device allocations when the launch completes. Passing an array of structs that contain array fields warns [GSH0081](../03_bcl_api/diagnostics/GSH0081.md).
+A struct containing array fields is always transferred in **Converted** mode. The generated launcher pins host arrays, copies data to and from the device, deduplicates aliased array fields so they share one device buffer on CUDA, and releases all device allocations when the launch completes. Passing an array of structs that contain array fields warns [CURI0081](../03_bcl_api/diagnostics/CURI0081.md).
 
 For runnable examples, see [Deep Struct Marshaling Guide](../04_guides/11_deep_struct_marshaling_guide.md). For marshaling internals, see [Generator Architecture](../02_architecture/01_aot_transpiler.md).
 
 ## 3.3 Memory Model and Pointers
 
-G# enforces strict rules on memory access to ensure valid device pointer dereferencing and thread safety.
+Curius enforces strict rules on memory access to ensure valid device pointer dereferencing and thread safety.
 
 ### 3.3.1 Arrays as Pointers
 
@@ -245,7 +245,7 @@ Array-like kernel arguments (`T[]`, `Span<T>`, `Memory<T>`, `ArraySegment<T>`, `
 | Argument Value | `is null` / `== null` | `Length`, Indexing, `foreach` | Notes |
 | :--- | :--- | :--- | :--- |
 | `null` array (`int[]`) | `true` (never throws) | Throws `NullReferenceException` with source location | Converting a `null` array to `Span<T>` does not throw and yields an empty span. |
-| Empty array (`Array.Empty<int>()`) | `false` | `Length == 0`; indexing throws `IndexOutOfRangeException` in managed execution. On CUDA an `int` index is not checked in any build, and a `uint`, `long` or `ulong` index is checked only in a checked build (`GSharpCheckedBuild=true`). The native CPU path checks a `uint`, `long` or `ulong` index in every build, but not an `int` index yet (#718). Do not rely on the exception outside managed execution ([§6.2](06_semantics.md#62-which-definition-wins)) | Distinct from `null` on both host and device. |
+| Empty array (`Array.Empty<int>()`) | `false` | `Length == 0`; indexing throws `IndexOutOfRangeException` in managed execution. On CUDA an `int` index is not checked in any build, and a `uint`, `long` or `ulong` index is checked only in a checked build (`CuriusCheckedBuild=true`). The native CPU path checks a `uint`, `long` or `ulong` index in every build, but not an `int` index yet (#718). Do not rely on the exception outside managed execution ([§6.2](06_semantics.md#62-which-definition-wins)) | Distinct from `null` on both host and device. |
 | `default(ImmutableArray<T>)` | `IsDefault` is `true` | Throws `NullReferenceException` | Matches C# `ImmutableArray<T>` behavior. |
 | `Span<T>` / `Memory<T>` / `ArraySegment<T>` / `ImmutableArray<T>` over an empty array | Not `default` (unequal to `null`). A `default` view is empty too; empty does not imply `default` | `Length == 0` | `(Memory<T>?)Memory<T>.Empty` has a value (`HasValue == true`). |
 
@@ -271,16 +271,16 @@ Explicit pointer variables (`int* ptr`) inside `unsafe` blocks are supported for
 ## 3.4 Implicit Typing (`var`)
 
 > [!WARNING]
-> G# prohibits initializing `var` with untyped bare numeric literals ([GSH0009](../03_bcl_api/diagnostics/GSH0009.md)). This prevents silent signedness or precision bugs in C++ `auto` inference. Always include a decimal point, an exponent, or a `u`/`U`/`l`/`L` suffix (`2f` alone still reports GSH0009).
+> Curius prohibits initializing `var` with untyped bare numeric literals ([CURI0009](../03_bcl_api/diagnostics/CURI0009.md)). This prevents silent signedness or precision bugs in C++ `auto` inference. Always include a decimal point, an exponent, or a `u`/`U`/`l`/`L` suffix (`2f` alone still reports CURI0009).
 >
 > ```csharp
-> var count = 0;         // ❌ GSH0009
+> var count = 0;         // ❌ CURI0009
 > var limit = 0u;        // ✅ Explicitly uint
 > var magnitude = 1.0f;  // ✅ Explicitly float
-> var scale = 2f;        // ❌ GSH0009: no decimal point or exponent
+> var scale = 2f;        // ❌ CURI0009: no decimal point or exponent
 > ```
 
-G# supports `var` for local variables and maps it to C++ `auto`.
+Curius supports `var` for local variables and maps it to C++ `auto`.
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -294,7 +294,7 @@ Device code cannot allocate on the heap. `new` cannot instantiate classes or oth
 
 ```csharp
 // Execution Context: Device (GPU)
-var list = new List<int>();   // ❌ GSH0001: reference-type allocation
+var list = new List<int>();   // ❌ CURI0001: reference-type allocation
 int[] a = new int[10];        // ✅ Thread-local stack array
 ```
 
@@ -304,7 +304,7 @@ Perform all dynamic heap allocations on the host before launching the kernel.
 
 ## 3.6 Local Initialization and `[SkipLocalsInit]`
 
-C# zero-fills `stackalloc T[N]` without an initializer and `new T[N]`. G# preserves this behavior on every dialect by emitting value-initialized C++ arrays.
+C# zero-fills `stackalloc T[N]` without an initializer and `new T[N]`. Curius preserves this behavior on every dialect by emitting value-initialized C++ arrays.
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -313,7 +313,7 @@ ReadOnlySpan<int> r = stackalloc int[4];  // zero-filled: const int r[4]{};
 int[] a = new int[4];                     // zero-filled: int a[4]{};
 ```
 
-`[SkipLocalsInit]` omits the zero fill for `stackalloc T[N]` without an initializer (`int s[4];`). Reading an element before writing it is undefined behavior in emitted C++, so initialize every element before reading. G# checks for `[SkipLocalsInit]` on the same scopes as Roslyn: the method, property, enclosing method of a local function or lambda, containing types, and module.
+`[SkipLocalsInit]` omits the zero fill for `stackalloc T[N]` without an initializer (`int s[4];`). Reading an element before writing it is undefined behavior in emitted C++, so initialize every element before reading. Curius checks for `[SkipLocalsInit]` on the same scopes as Roslyn: the method, property, enclosing method of a local function or lambda, containing types, and module.
 
 Two forms are always zeroed, even under `[SkipLocalsInit]`: `new T[N]`, and `ReadOnlySpan<T>` over `stackalloc`, which emits a `const` C++ array.
 
@@ -325,7 +325,7 @@ Explicit initializers (`Pair p = default;`, `default(Pair)`, `new Pair()`, `new(
 
 ## 3.7 Constants (`const`)
 
-G# supports `const` fields and local variables by evaluating compile-time constant values during transpilation:
+Curius supports `const` fields and local variables by evaluating compile-time constant values during transpilation:
 
 | C# form | Generated C++ |
 | :--- | :--- |
@@ -338,7 +338,7 @@ G# supports `const` fields and local variables by evaluating compile-time consta
 ### BCL API > Attributes
 
 - [Attributes](../03_bcl_api/attributes/00_index.md)
-- [ConstantAttribute Class (G#)](../03_bcl_api/attributes/ConstantAttribute.md)
+- [ConstantAttribute Class (Curius)](../03_bcl_api/attributes/ConstantAttribute.md)
 
 ### BCL API > Math Primitives
 

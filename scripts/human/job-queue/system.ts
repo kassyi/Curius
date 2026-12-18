@@ -5,7 +5,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createRequire } from "node:module";
-import { KillGraceMs, StateDirectoryVariable } from "./constants.ts";
+import { KillGraceMs, PortVariable, StateDirectoryVariable } from "./constants.ts";
 import { findMarkedProcesses, stopMarkedWindows } from "./command-marker.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import type { MainCheckoutModule, ProcessEntry, ProcessLivenessModule } from "./lib/types.ts";
@@ -71,9 +71,29 @@ export function currentSchedulerFiles(configPath: string): SchedulerFiles {
   });
 }
 
+/** Queue overrides under the former project name, each with the name that replaced it. */
+const FormerQueueVariables = [
+  ["GSHARP_JOB_QUEUE_STATE_DIR", StateDirectoryVariable], // curius-rename: keep
+  ["GSHARP_JOB_QUEUE_PORT", PortVariable], // curius-rename: keep
+] as const;
+
+/**
+ * The refusal when a queue override is still set under the former project name, or null. The client reads only the
+ * new names, so it would otherwise ignore the override and join the main checkout's scheduler.
+ */
+export function formerQueueVariableError(env: Readonly<NodeJS.ProcessEnv> = process.env): string | null {
+  for (const [former, current] of FormerQueueVariables) {
+    const value = env[former];
+    if (value !== undefined && value !== "") {
+      return `${former} is set, but Curius reads ${current}. Rename the variable to ${current}.`;
+    }
+  }
+  return null;
+}
+
 /**
  * The main checkout's tmp/job-queue, whichever worktree runs the script (as gpu-lock.js finds its lock);
- * GSHARP_JOB_QUEUE_STATE_DIR overrides it (self-test).
+ * CURIUS_JOB_QUEUE_STATE_DIR overrides it (self-test).
  */
 export function resolveStateDirectory(): string {
   const configured = process.env[StateDirectoryVariable];

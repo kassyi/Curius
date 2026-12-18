@@ -11,10 +11,10 @@ Every design, compiler change and new diagnostic follows it. The full user-facin
 
 ## 1. Principles
 
-1. **The GPU is the target**: the G in G# is the GPU. The CPU paths exist for evaluation: they reproduce the GPU result and check it. Never make the GPU slower to match the CPU.
+1. **The GPU is the target**: the G in Curius is the GPU. The CPU paths exist for evaluation: they reproduce the GPU result and check it. Never make the GPU slower to match the CPU.
 2. **What you write is what runs**: each GPU thread executes the C# it was given. Never implicitly add work or synchronization, or change how many times something runs.
 3. **Extra meaning needs a marker**: syntax sugar is welcome, but only behind a marker the user wrote (an API such as `AsParallel()` or `Gpu.SyncGrid(body)`, an attribute, a modifier such as `async`). With the marker, the compiler may use the fastest form that keeps the promised result.
-4. **Undefined behavior is an error**: when neither C# nor the GPU defines the result, G# does not pick a meaning; it reports an error.
+4. **Undefined behavior is an error**: when neither C# nor the GPU defines the result, Curius does not pick a meaning; it reports an error.
 
 ## 2. Which definition wins
 
@@ -23,7 +23,7 @@ Every design, compiler change and new diagnostic follows it. The full user-facin
 | Defines the result | Same result | No conflict |
 | Defines the result | Undefined | C#, on the GPU and the CPU: shift counts, signed overflow, division by zero, out-of-range index, order of evaluation |
 | Defines the result | Defines a different result | The GPU (math accuracy, FMA, denormals), except value contracts C# fixes exactly (`Math.Round` to even, comparisons, conversions), which follow C# |
-| Does not define it (G#-specific APIs) | Defines the result | The GPU, even where the CPU leaves it undefined or gives a different result |
+| Does not define it (Curius-specific APIs) | Defines the result | The GPU, even where the CPU leaves it undefined or gives a different result |
 | Does not define it | Undefined | Error (§3) |
 
 ## 3. Undefined behavior (treated like `1 / 0`)

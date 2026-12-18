@@ -1,6 +1,6 @@
 ---
-title: "IGpuBigIntVectorExpression Interface (G#)"
-site: "G# Documentation"
+title: "IGpuBigIntVectorExpression Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-10-12T00:00:00.000Z"
 language: "en"
 description: "Defines an expression node that evaluates to a contiguous array of GPU big integers."
@@ -10,8 +10,8 @@ description: "Defines an expression node that evaluates to a contiguous array of
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines an expression AST node that evaluates to a contiguous array of GPU big integers (`GpuBigIntArray`).
 
@@ -128,18 +128,18 @@ A borrowed view of exactly the evaluated length: the node's own result buffers (
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 #nullable enable
 // Execution Context: Host (CPU)
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 
 using var array = new GpuBigIntArray(workspace, length: 4, wordsPerElement: 2);
 using var scalar = new GpuBigUInt(workspace, new uint[] { 5, 0 });

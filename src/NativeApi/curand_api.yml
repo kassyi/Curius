@@ -1,7 +1,7 @@
 # cuRAND host API bindings (showcase for the YAML native API plugin architecture).
-# Consumed by Kassyi.GSharp.Runtime via <AdditionalFiles GSharpApi="true" />.
+# Consumed by Kassyi.Curius.Runtime via <AdditionalFiles CuriusApi="true" />.
 # Generators write into device memory (IntPtr outputPtr), e.g. GpuBuffer<T>.DevicePointer.
-namespace: Kassyi.GSharp.Runtime.Interop
+namespace: Kassyi.Curius.Runtime.Interop
 className: CuRandApi
 libraryName: curand
 libraryNames:

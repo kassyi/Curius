@@ -1,4 +1,4 @@
-# Known issues of the G# compiler that the differential fuzzer (tools/fuzz-diff) steers around, read by
+# Known issues of the Curius compiler that the differential fuzzer (tools/fuzz-diff) steers around, read by
 # KnownIssueFilter.LoadEntries. An "avoid" entry keeps the generator from emitting the shape on the listed profiles, so
 # the fuzzer finds other bugs instead of the same one again; --allow-issue <n> turns one back on. Each "avoid" entry
 # needs an avoidance handler in KnownIssueFilter / ScalarFuzzGenerator (ScalarFuzzGeneratorTests checks it). The pull
@@ -51,7 +51,7 @@
 
 - issue: 1102
   kind: avoid
-  summary: "Nested tuple deconstruction and a conditional expression on the right of a deconstruction fail with GSH0003"
+  summary: "Nested tuple deconstruction and a conditional expression on the right of a deconstruction fail with CURI0003"
   profiles: [M, C, G]
   paths: [Managed, Native, Cuda]
   avoidedShape: "Nested tuple deconstruction targets or values ((a, (b, c)) = (x, (y, z))) and conditional expressions on the right-hand side of a deconstruction ((a, b) = cond ? (x, y) : (y, z))."

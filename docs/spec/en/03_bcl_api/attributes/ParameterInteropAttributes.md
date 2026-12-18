@@ -1,9 +1,9 @@
 ---
 title: "System.Runtime.InteropServices: [In] and [Out] Attributes"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "Standard .NET attributes used in G# to optimize memory transfers across the PCIe bus."
+description: "Standard .NET attributes used in Curius to optimize memory transfers across the PCIe bus."
 ---
 
 ## Parameter Interop Attributes (`[In]`, `[Out]`)
@@ -16,9 +16,9 @@ description: "Standard .NET attributes used in G# to optimize memory transfers a
 Controls host-to-device and device-to-host memory transfers for array and view parameters in `[GpuKernel]` methods.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 [GpuKernel]
 public static void VectorAdd([In] float[] a, [In] float[] b, [Out] float[] c, int n)
@@ -30,7 +30,7 @@ Applying `[In]` and `[Out]` eliminates redundant PCIe transfers in performance-c
 
 ### Transfer Directions
 
-By default, G# treats array parameters as read/write (`[In, Out]`). Use `[In]`, `[Out]`, or read-only containers to restrict transfer direction.
+By default, Curius treats array parameters as read/write (`[In, Out]`). Use `[In]`, `[Out]`, or read-only containers to restrict transfer direction.
 
 | Annotation / Type | Host -> Device | Device -> Host | Notes |
 | :--- | :---: | :---: | :--- |
@@ -44,7 +44,7 @@ By default, G# treats array parameters as read/write (`[In, Out]`). Use `[In]`, 
 When a kernel never reassigns a `ref` array-like parameter (`ref T[]`, `ref Span<T>`, ...), the launcher passes it like a plain array parameter. Element writes follow the transfer table above.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void SelectSlice(int[] a, int[] b, bool useSecond, out Span<int> chosen)
 {
@@ -53,21 +53,62 @@ public static void SelectSlice(int[] a, int[] b, bool useSecond, out Span<int> c
 }
 ```
 
-A kernel may reassign the parameter when it is `out`, when the kernel assigns it, passes it as `ref`/`out`, or takes a `ref` to it, or when it aliases an assigned parameter of the same type. Shadowed lambda and local-function parameters do not count.
+A kernel may reassign the parameter when it is `out`, when the kernel assigns it, passes it as `ref`/`out`, or takes a `ref` to it, or when it aliases an assigned parameter of the same type. It also does when the caller may pass it a field of a `ref` struct argument and the kernel writes that field: by an assignment, through a pointer to the struct, or through a member that runs code of the struct (a method, a setter, or a getter that does more than read). Shadowed lambda and local-function parameters do not count.
 
 Such a parameter goes through a slot. The launcher reads the slot back after the element data returns to the host. Parameters that share one caller variable share one slot, so a write through one is visible through the other.
 
-The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, or a launch array-like argument of the same element type (or a slice of one). Assigning anything else, including an array stored inside a struct argument, throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [GSH0091](../diagnostics/GSH0091.md).
+The device cannot allocate arrays, so the assigned value must be `null`, the parameter's own value, a launch array-like argument of the same element type, an array that a struct argument holds (at any depth, also in an element of an array of structs), or a slice of one of them. The caller's variable gets that array, sliced as C# slices it. On the native CPU path and on CUDA that is the caller's own array also when the argument is `[In]`; managed execution returns the copy that the kernel worked on. An array passed to a `ref` parameter that is itself `[In]` is the exception: on the native CPU path the caller gets the copy. Assigning anything else throws `InvalidOperationException` naming the kernel and parameter. Assigning a stack-allocated array to a `ref`/`out` array parameter is compile error [CURI0091](../diagnostics/CURI0091.md).
+
+A `ref` struct argument that holds a field of the parameter's type may be passed beside it (`K(ref s, ref s.Items)`, `K(ref s, out s.Items)`). The parameter is then that field, so an assignment through one is what the other reads. A field of an array element (`K(hs, ref hs[0].Items)`) is not supported: the kernel does not see an assignment through one in the other.
+
+In C# a parameter is an alias of the caller's variable, so a kernel that fails with a run-time error has already made its assignments. When the exception arrives, the caller's variable holds what the kernel assigned, on every path, and the exception is the kernel's own. An assigned array that is none of the arguments leaves the variable unchanged instead of throwing the exception above. This holds when one thread assigns the parameter or every thread assigns the same array; threads that assign different arrays race, and the result is not defined.
+
+A failure that the driver reports, or one whose error record another synchronization took, is thrown before the assignments: a `ref` variable keeps the caller's array and an `out` variable keeps its prior value. An `out` parameter that the kernel never assigns keeps the value the variable had before the call. Several empty arrays among the arguments stay apart: the caller gets the empty array the kernel assigned.
 
 Reading the slot back requires synchronization. So a launch on a stream that is being captured into a CUDA Graph throws `InvalidOperationException` before launch. No node is added, and caller variables (including `out`) remain unchanged.
 
-The `Launch{Kernel}Ptr` overload accepts the parameter as `ref GSharpArrayProxy` and returns the proxy left by the kernel. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
+The `Launch{Kernel}Ptr` overload accepts the parameter as `ref CuriusArrayProxy` and returns the proxy left by the kernel, also when the kernel failed. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
 
 Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
 
+### `T[]` Fields That the Kernel Assigns
+
+```csharp
+// Execution Context: Curius Kernel (GPU)
+public struct Holder { public int[] Items; }
+
+[GpuKernel]
+public static void PickItems(ref Holder h, int[] a, int[] b, bool useSecond)
+{
+    // ✅ Valid: the caller's h.Items holds b (or a) after the launch
+    h.Items = useSecond ? b : a;
+}
+```
+
+A kernel may assign an array field of a `ref` struct argument, or of an element of an array of structs, as C# lets it. After the launch the caller's field holds the array the kernel assigned: `null`, or one of the launch's arrays (an array argument, or an array that a struct argument holds), found as for a `ref` array parameter.
+
+The elements the kernel wrote go back to the array that the field held before the launch, so a write made before the assignment reaches that array, as in C#. An array that is none of the launch's throws `InvalidOperationException` naming the kernel and the field, after the launch's own error. A kernel that failed reports its own error, and the fields it assigned before it failed hold the arrays it assigned.
+
+On CUDA an empty array has an address but no memory. When the launcher resolves such an assignment or the kernel has a `ref` or `out` array parameter, each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
+
+A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
+
+The launcher records and resolves the launch's arrays only when such an assignment can reach the caller:
+
+- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]`;
+- an array, span or memory of such structs (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
+- a struct that holds such an array;
+- a `ref` / `out` array parameter of the element type a struct argument holds.
+
+A struct passed by value or `in` is the kernel's copy, and a launchable result type is unmanaged and holds no array, so neither needs it. Any other launch is unchanged.
+
+Every struct keeps `Unmarshal_<S>(ref host, ref native, IntPtr hStream = default)`. A struct of a kernel class with such a kernel also has `Unmarshal_<S>(ref host, ref native, ILaunchArrayRegions? launchArrays, IntPtr hStream = default)`, which the launchers call with the launch's arrays.
+
+A hand-written call of a generated `Unmarshal_` (after `Launch{Kernel}Ptr`) uses the first form, since only the launcher has those arrays. The second form with `null` does the same, except that a field whose array length changed, or a `null` field that the kernel gave an array, throws `InvalidOperationException`, having nothing to find the array among. Such a call resolves nothing: the field keeps the array it held, or becomes `null` when the kernel assigned `null`, and on CUDA (and for converted elements on the CPU) receives the elements at the field's address after the launch. It is right only when the kernel did not assign the field; use `Launch{Kernel}` when the kernel may assign such a field.
+
 ### Shared Arrays and Overlapping Memory Aliasing
 
-In C#, two parameters receiving the same array—or overlapping slices of one array—refer to the same memory. G# preserves this aliasing across parameters, struct fields, and converted elements.
+In C#, two parameters receiving the same array—or overlapping slices of one array—refer to the same memory. Curius preserves this aliasing across parameters, struct fields, and converted elements.
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -86,7 +127,9 @@ Overlapping views are grouped by address range into one device region addressed 
 
 Views with different element types share raw bytes, as on the host. Overlapping members whose host and device layouts differ are converted element by element into one device-layout buffer addressed by element offset. Launches without overlap allocate and copy normally.
 
-Three overlapping forms cannot share one device region and throw `NotSupportedException` naming the offending arguments:
+Arguments that the kernel only reads (`ReadOnlySpan<T>`, `ReadOnlyMemory<T>`, `ImmutableArray<T>`, `in` parameters) never join a group with each other. Each is copied apart, so overlapping read-only views work whatever their element types, offsets and layouts, and the kernel reads the same values as C#. They join a group only through an argument the kernel can write (`Span<T>`, `Memory<T>`, `[In]` arrays and views, `ref`, `out`). An argument that the kernel pins (`fixed (int* p = span)`), takes the address of, passes on (to a device function, as a slice or through `MemoryMarshal`), or reaches through a property, indexer or `GetEnumerator` that you wrote (their bodies may pin and write; auto-properties and the members of `System` types do not count) is treated as writable, because a pointer or a reference can write the memory; it joins a group with every argument it overlaps, as a writable one does.
+
+Three overlapping forms that include a writable argument cannot share one device region and throw `NotSupportedException` naming the offending arguments. Read-only arguments are copied apart only from each other: a writable argument that overlaps them takes them into its group. So pass the arguments that the kernel only reads as `ReadOnlySpan<T>`, and copy a writable argument that overlaps them yourself:
 
 | Overlapping Form | Reason | Mitigation |
 | :--- | :--- | :--- |
@@ -101,7 +144,7 @@ On CPU paths, an all-`[In]` overlapping group receives one shared copy: `Span<T>
 C# passes `in` parameters by reference, so a write through any alias (`ref` of another type, `Unsafe.As`, `MemoryMarshal.Cast`, or an explicit-layout union) is visible through the `in` parameter.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 [GpuKernel]
 public static void ReadAliased(in int src, ref int dst)
 {
@@ -124,17 +167,17 @@ On the launcher, every `in` / `ref readonly` kernel parameter that is not an arr
 ### Optimizing Vector Addition Transfers
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Runtime.InteropServices;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU)
 Console.WriteLine("VectorKernels defined with [In] and [Out] transfer attributes.");
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 public static partial class VectorKernels
 {
     [GpuKernel]
@@ -149,7 +192,7 @@ public static partial class VectorKernels
 }
 ```
 
-Host code invokes the generated launcher (it needs the G# compiler package in the project, which writes the launcher); only `a` and `b` are copied to the GPU, and only `c` is copied back:
+Host code invokes the generated launcher (it needs the Curius compiler package in the project, which writes the launcher); only `a` and `b` are copied to the GPU, and only `c` is copied back:
 
 ```csharp
 // Execution Context: Host (CPU)

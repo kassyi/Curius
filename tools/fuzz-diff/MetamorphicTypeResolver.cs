@@ -1,14 +1,14 @@
 using System.Collections.Immutable;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Builds and updates Roslyn <see cref="CSharpCompilation"/> and <see cref="SemanticModel"/> instances
-/// using the G# <c>Core</c> and runtime metadata references, and resolves expression and symbol types
+/// using the Curius <c>Core</c> and runtime metadata references, and resolves expression and symbol types
 /// via <see cref="SemanticModel.GetTypeInfo(SyntaxNode, System.Threading.CancellationToken)"/>.
 /// </summary>
 internal static class MetamorphicTypeResolver
@@ -212,7 +212,7 @@ internal static class MetamorphicTypeResolver
     private static SyntaxTree CreateAuxiliaryFuzzTypesTree()
     {
         using var writer = new SourceWriter();
-        FuzzCaseEmitter.AppendKernelsFileHeader(writer, "Kassyi.GSharp.Tests.Shared.Differential");
+        FuzzCaseEmitter.AppendKernelsFileHeader(writer, "Kassyi.Curius.Tests.Shared.Differential");
         ScalarFuzzGenerator.AppendEnumDeclarations(writer);
         writer.AppendLine();
         FuzzCompositeModel.AppendCompositeStructDeclarations(writer);

@@ -21,6 +21,19 @@ export const NoticeIntervalMs = 5 * 60 * 1000;
 export const ReasonNoticeMs = 30 * 1000;
 export const StartupGraceMs = 1500;
 export const OrphanPollMs = 2000;
+/** How often the memory sampler reads the processes of the external memory holders (the compiler servers). */
+export const MemorySampleMs = 2000;
+/** The compile memory of a command with no learned value anywhere, in MB (about what one Tests.Cpu compile adds). */
+export const DefaultCompilerUnknownMb = 3800;
+/** The free memory of the machine kept back from the grants of jobs that compile, in MB (memory headroom). */
+export const DefaultCompilerReserveMb = 2048;
+/**
+ * How long the first waiting job may wait for the machine's free memory before the grants behind it stop, in ms: the
+ * running jobs then drain and the job is granted alone (memory held outside the queue never comes back by itself).
+ */
+export const HeadroomDrainMs = 10 * 60 * 1000;
+/** The share of the distance to a lower sample that a learned compile memory moves (a higher one is taken at once). */
+export const CompileMemoryDecay = 0.2;
 export const LogRotateBytes = 5 * 1024 * 1024;
 export const CancelledExitCode = 4;
 export const UsageExitCode = 2;
@@ -61,56 +74,63 @@ export const KeptOutcomes = 500; // the outcomes of ended jobs kept for --after 
  */
 export const ClientGraceMs = 60 * 1000;
 
-export const JobVariable = "GSHARP_JOB_QUEUE_JOB";
+export const JobVariable = "CURIUS_JOB_QUEUE_JOB";
 /**
  * In the environment of every process of a queued command: `<scheduler port>:<job id>`. A cancel finds the processes
  * that left the process tree (msys forks, WSL, setsid) by this exact entry (command-marker.ts).
  */
-export const MarkVariable = "GSHARP_JOB_QUEUE_MARK";
+export const MarkVariable = "CURIUS_JOB_QUEUE_MARK";
 /**
  * The markers of the jobs that enclose a run that queues a job inside another job's command (comma separated, nearest
  * first), so that a stop of the outer job also finds the inner job's processes. The inner job's own stop never uses it.
  */
-export const OuterMarksVariable = "GSHARP_JOB_QUEUE_OUTER_MARKS";
+export const OuterMarksVariable = "CURIUS_JOB_QUEUE_OUTER_MARKS";
 /**
  * Set by the client of a --gpu turn for gpu-lock.js: the marker of the turn, which the holder that runs the command
  * inside the lock gives the command, so that a stop of the turn finds it. gpu-lock.js itself carries no MarkVariable and
  * is never stopped by a search for it.
  */
-export const TurnMarkVariable = "GSHARP_JOB_QUEUE_TURN_MARK";
+export const TurnMarkVariable = "CURIUS_JOB_QUEUE_TURN_MARK";
 /**
  * Set by the client of a --gpu turn for gpu-lock.js: the markers of the jobs around the turn (comma separated, as
  * OuterMarksVariable), which gpu-lock.js must not carry as a marker (a stop of those jobs would kill it and leave its lock
  * behind). The holder gives them to the command inside the lock as its OuterMarksVariable. No search matches this name.
  */
-export const TurnOuterVariable = "GSHARP_JOB_QUEUE_TURN_OUTER";
+export const TurnOuterVariable = "CURIUS_JOB_QUEUE_TURN_OUTER";
 /** Unix: a command that ignores SIGTERM gets SIGKILL for its process group after this long. */
 export const KillGraceMs = 2000;
 /** The longest a search for marked processes may take in one step (Git Bash, one WSL distribution). */
 export const SweepTimeoutMs = 15000;
-export const InGpuLockVariable = "GSHARP_JOB_QUEUE_IN_GPU_LOCK";
+export const InGpuLockVariable = "CURIUS_JOB_QUEUE_IN_GPU_LOCK";
 /**
  * The id of the --gpu run whose turn started gpu-lock.js: the GPU holder that its command registers names it, so that a
  * cancel of the holder cancels the run.
  */
-export const TurnVariable = "GSHARP_JOB_QUEUE_GPU_TURN";
+export const TurnVariable = "CURIUS_JOB_QUEUE_GPU_TURN";
 /** Set by gpu-lock.js for the command it runs (the lock directory): that command already holds the GPU lock. */
-export const GpuLockHeldVariable = "GSHARP_GPU_LOCK_HELD";
-export const CommandVariable = "GSHARP_JOB_QUEUE_COMMAND";
-export const MsbuildArgsVariable = "GSHARP_JOB_QUEUE_MSBUILD_ARGS";
-export const CpusVariable = "GSHARP_JOB_QUEUE_CPUS";
+export const GpuLockHeldVariable = "CURIUS_GPU_LOCK_HELD";
+export const CommandVariable = "CURIUS_JOB_QUEUE_COMMAND";
+export const MsbuildArgsVariable = "CURIUS_JOB_QUEUE_MSBUILD_ARGS";
+export const CpusVariable = "CURIUS_JOB_QUEUE_CPUS";
 /** "0": run takes no digest of the worktree (contentDigest), as for the self-test's clients in a developer's worktree. */
-export const DigestVariable = "GSHARP_JOB_QUEUE_DIGEST";
-export const StateDirectoryVariable = "GSHARP_JOB_QUEUE_STATE_DIR";
-export const ShellVariable = "GSHARP_JOB_QUEUE_SHELL";
-export const PolicyVariable = "GSHARP_JOB_QUEUE_POLICY";
-export const PortVariable = "GSHARP_JOB_QUEUE_PORT";
-export const SlotsVariable = "GSHARP_JOB_QUEUE_SLOTS";
-export const MemoryVariable = "GSHARP_JOB_QUEUE_MEMORY_MB";
+export const DigestVariable = "CURIUS_JOB_QUEUE_DIGEST";
+export const StateDirectoryVariable = "CURIUS_JOB_QUEUE_STATE_DIR";
+export const ShellVariable = "CURIUS_JOB_QUEUE_SHELL";
+export const PolicyVariable = "CURIUS_JOB_QUEUE_POLICY";
+export const PortVariable = "CURIUS_JOB_QUEUE_PORT";
+export const SlotsVariable = "CURIUS_JOB_QUEUE_SLOTS";
+export const MemoryVariable = "CURIUS_JOB_QUEUE_MEMORY_MB";
+/** "0": the scheduler does not sample the memory of the compiler servers (the self-test's schedulers set it). */
+export const MemoryWatchVariable = "CURIUS_JOB_QUEUE_MEMORY_WATCH";
+/**
+ * "0": the scheduler does not count the machine's free memory in its grants (memory headroom; the self-test's
+ * schedulers set it, as the machine's memory is no business of their checks).
+ */
+export const MemoryHeadroomVariable = "CURIUS_JOB_QUEUE_MEMORY_HEADROOM";
 /** "0": disable transparent remote offload; "1": allow (default when configured). */
-export const OffloadVariable = "GSHARP_JOB_QUEUE_OFFLOAD";
+export const OffloadVariable = "CURIUS_JOB_QUEUE_OFFLOAD";
 /** "0": keep --disable-build-servers / -nodeReuse:false on remote Linux runs instead of keeping VBCSCompiler warm. */
-export const KeepBuildServersWarmVariable = "GSHARP_JOB_QUEUE_REMOTE_WARM_SERVERS";
+export const KeepBuildServersWarmVariable = "CURIUS_JOB_QUEUE_REMOTE_WARM_SERVERS";
 
 export const RemoteModes = ["prefer-remote", "remote-only", "spillover", "off"] as const;
 export type RemoteMode = (typeof RemoteModes)[number];

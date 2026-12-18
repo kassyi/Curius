@@ -7,8 +7,9 @@ blame_crash := "--blame-crash --blame-crash-dump-type mini"
 
 # The recipes that build, test, fuzz or benchmark run their command through the job queue
 # (scripts/human/job-queue.js, .agents/rules/job-queue.md): it waits for free slots of the machine and adds the
-# MSBuild node limit (-m:<n>) to each dotnet build / test of the command. --gpu takes the GPU lock first. Inside a job
-# the queue already granted (an agent's job-queue.js run -- "just test") the command runs at once, in that job.
+# MSBuild node limit (-m:<n>) to each dotnet build / test of the command. With --gpu it builds as a CPU job first and
+# then waits for the GPU turn. Run the recipes as they are: inside job-queue.js run --gpu the build would run inside the
+# GPU turn.
 queue := "node scripts/human/job-queue.js run"
 
 # The filter of a normal run: no Stress, Benchmark or GpuTrap tests
@@ -30,26 +31,26 @@ coverage-diff base="main":
 
 # Differential tests: C# oracle vs managed vs native CPU (no GPU)
 test-differential-cpu *args="":
-    {{queue}} -- dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj \
+    {{queue}} -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj \
         --filter "Category=Differential&Category!=Stress" {{blame_crash}} {{args}}
 
 # Build Tests.Cpu with native sanitizers (ASan/UBSan on Linux, ASan on Windows) and run Differential + Execution tests
 test-sanitized *args="":
     {{queue}} -- node scripts/human/test-sanitized.js {{args}}
 
-# Build Tests.Cpu with one stack per GPU thread on the native path (GSharpNativeBarrierModel=Stack) into
+# Build Tests.Cpu with one stack per GPU thread on the native path (CuriusNativeBarrierModel=Stack) into
 # bin/<os>-stack and obj/<os>-stack, and run its Differential and Execution tests
 test-native-stack *args="":
-    {{queue}} -- dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj \
-        -p:GSharpNativeBarrierModel=Stack -p:GSharpOutputVariant=stack \
+    {{queue}} -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj \
+        -p:CuriusNativeBarrierModel=Stack -p:CuriusOutputVariant=stack \
         --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark" \
         {{blame_crash}} {{args}}
 
-# Build Tests.Cpu with one OS thread per GPU thread on the managed path (GSharpManagedBarrierModel=Stack) into
+# Build Tests.Cpu with one OS thread per GPU thread on the managed path (CuriusManagedBarrierModel=Stack) into
 # bin/<os>-managed-stack and obj/<os>-managed-stack, and run its Differential and Execution tests (no GPU)
 test-managed-stack *args="":
-    {{queue}} -- dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cpu/Kassyi.GSharp.Tests.Cpu.csproj \
-        -p:GSharpOutputVariant=managed-stack -p:GSharpManagedBarrierModel=Stack \
+    {{queue}} -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj \
+        -p:CuriusOutputVariant=managed-stack -p:CuriusManagedBarrierModel=Stack \
         --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark" \
         {{blame_crash}} {{args}}
 
@@ -64,24 +65,24 @@ time-barrier-models runs="3" config="Release" *args="":
 
 # Differential tests: C# oracle vs CUDA
 test-differential-cuda *args="":
-    {{queue}} --gpu -- dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj \
+    {{queue}} --gpu -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj \
         --filter "Category=Differential&Category!=Stress&Category!=Benchmark&Category!=GpuTrap" {{blame_crash}} {{args}}
 
 # Tests.Cuda built checked (C#'s checks in the device code), in an output folder of its own. A filter narrows the run
 # (dotnet test takes one --filter, so it is joined to the fixed one): `just test-checked "FullyQualifiedName~X"`.
 # Arguments without a filter go after an empty one: `just test-checked "" --no-build`
 test-checked filter="" *args="":
-    {{queue}} --gpu-exclusive -- dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj \
-        -p:GSharpCheckedBuild=true -p:GSharpOutputVariant=checked \
+    {{queue}} --gpu-exclusive -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj \
+        -p:CuriusCheckedBuild=true -p:CuriusOutputVariant=checked \
         --filter "{{normal_tests}}{{ if filter == "" { "" } else { "&(" + filter + ")" } }}" \
         {{blame_crash}} {{args}}
 
 # Tests that raise a real GPU fault (a CUDA trap of a cooperative launch or an mbarrier wait), each in a child process,
 # one at a time pause_ms apart, plus the CUDA fault seeds of the differential tests that CUDA does not check
 test-gpu-trap pause_ms="3000" *args="":
-    {{queue}} --gpu-exclusive -- dotnet test tests/Compiler/Kassyi.GSharp.Tests.Cuda/Kassyi.GSharp.Tests.Cuda.csproj \
+    {{queue}} --gpu-exclusive -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cuda/Kassyi.Curius.Tests.Cuda.csproj \
         --filter "(Category=GpuTrap|Category=Differential)&Category!=Stress" \
-        -e GSHARP_CUDA_TRAP_TESTS=1 -e GSHARP_CUDA_TRAP_PAUSE_MS={{pause_ms}} {{blame_crash}} {{args}}
+        -e CURIUS_CUDA_TRAP_TESTS=1 -e CURIUS_CUDA_TRAP_PAUSE_MS={{pause_ms}} {{blame_crash}} {{args}}
 
 # Run differential kernel fuzzer (profile: M|C|G or managed|cpu|all); it takes the GPU lock itself for its GPU steps
 fuzz-diff profile="cpu" minutes="5" *args="":
@@ -105,7 +106,7 @@ test-stability count="10" continue_on_error="false" shuffle="true" seed="" *args
 test-category category *args="":
     {{queue}} --gpu-exclusive -- dotnet test --filter "Category={{category}}" {{blame_crash}} {{args}}
 
-# e.g. `just test-memory Kassyi.GSharp.Tests.Cpu -c Release --filter "Category!=GpuExecution"`; test-memory.js --help
+# e.g. `just test-memory Kassyi.Curius.Tests.Cpu -c Release --filter "Category!=GpuExecution"`; test-memory.js --help
 # One run of a test project: its memory peak, the tests that raised it, dotnet-counters and a gcdump at the end; a
 # Cuda project runs under the GPU lock
 test-memory project *args="":
@@ -114,14 +115,14 @@ test-memory project *args="":
 
 # Run compute benchmarks (sgemm, sha256, bs, reduce, all)
 bench suite="all" *args="":
-    {{queue}} --gpu-exclusive -- dotnet run --project src/Apps/Henicos.Benchmarks -c Release -- compute-bench {{suite}} {{args}}
+    {{queue}} --gpu-exclusive -- dotnet run --project src/Apps/Kassyi.Curius.Benchmarks -c Release -- compute-bench {{suite}} {{args}}
 
 update-agents:
     npx --yes "git+ssh://git@github.com/kassyi/antigravity-global-agents.git" --copy
 
 # Run GPU Pi Benchmark (e.g. `just bench-pi 100k`, `just bench-pi 1M`, `just bench-pi 1M --hex`)
 bench-pi digits="100k" *args="":
-    {{queue}} --gpu-exclusive -- dotnet run --project src/Apps/Henicos.Benchmarks -c Release -- gpu-pi {{digits}} {{args}}
+    {{queue}} --gpu-exclusive -- dotnet run --project src/Apps/Kassyi.Curius.Benchmarks -c Release -- gpu-pi {{digits}} {{args}}
 
 # Run a C# code snippet as a DocTest with explicitly defined dependencies
 doctest file_path assemblies="":
@@ -130,15 +131,15 @@ doctest file_path assemblies="":
 # e.g. `just mutate gpumath`, `just mutate compiler main`, `just mutate compiler "" -m "**/Layout/**/*.cs"`
 # Mutation testing with Stryker.NET. phase: gpumath | compiler | compiler-cuda (the CUDA dialect snapshots only).
 # since: a git ref to mutate only files changed after it (empty = all files). Reports go to tmp/tool-owned/stryker/<phase>.
-# The test host heap is capped at 8 GB (GSharpTestHeapHardLimit in bytes; set it to override), so a mutant that
+# The test host heap is capped at 8 GB (CuriusTestHeapHardLimit in bytes; set it to override), so a mutant that
 # allocates without bound fails instead of exhausting memory.
 mutate phase="gpumath" since="" *args="":
     {{queue}} {{ if phase != "gpumath" { "" } else if since + args == "" { "--gpu" } else { "--gpu-exclusive" } }} -- node scripts/human/mutate.js --phase "{{phase}}" \
         {{ if since != "" { '--since "' + since + '"' } else { "" } }} -- {{args}}
 
-# Demangle C++ / G# identifiers in a build/runtime log (pass file path, "-" for stdin, or "help" / "-- --help" for usage)
-gsharp-demangle log_path="-" symbols_path="":
-    dotnet run --project src/Compiler/Kassyi.GSharp.Compiler.Generators -- demangle "{{log_path}}" "{{symbols_path}}"
+# Demangle C++ / Curius identifiers in a build/runtime log (pass file path, "-" for stdin, or "help" / "-- --help" for usage)
+curius-demangle log_path="-" symbols_path="":
+    dotnet run --project src/Compiler/Kassyi.Curius.Compiler.Generators -- demangle "{{log_path}}" "{{symbols_path}}"
 
 # The job queue live, one line per job with its timeline (arrows select, c cancel, s start, m move, w slots, ? keys)
 queue-watch:
@@ -189,4 +190,4 @@ long-checks *args="":
 # Compare the BenchmarkDotNet *-report-full.json reports of a base and a head run with a Mann-Whitney U test;
 # exits 1 on a significant slowdown (options: --threshold <percent>, --pvalue <p>, --json-out <file>)
 bench-compare base head *args="":
-    {{queue}} -- dotnet run --project src/Apps/Henicos.Benchmarks -c Release -- bench-compare {{base}} {{head}} {{args}}
+    {{queue}} -- dotnet run --project src/Apps/Kassyi.Curius.Benchmarks -c Release -- bench-compare {{base}} {{head}} {{args}}

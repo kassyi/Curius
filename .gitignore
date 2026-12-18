@@ -104,8 +104,8 @@ dist-ssr/
 /.claude/commands/write-bcl-xml-comment.ja.prompt.md
 /.claude/rules/agent-scripts.md
 /.claude/rules/coding-style.md
+/.claude/rules/curius-naming-conventions.md
 /.claude/rules/generator-invariants.md
-/.claude/rules/gsharp-naming-conventions.md
 /.claude/rules/job-queue.md
 /.claude/rules/semantics-charter.md
 /.claude/rules/spec-writing.md
@@ -119,13 +119,17 @@ dist-ssr/
 /.claude/skills/code-review/
 /.claude/skills/commit.en/
 /.claude/skills/commit.ja/
+/.claude/skills/cross-path-parity/
+/.claude/skills/csharp-cpp-divergence/
+/.claude/skills/curius-transpiler-guidelines/
+/.claude/skills/design-and-review-gates/
 /.claude/skills/design-pattern-cva/
 /.claude/skills/design-pattern-plan/
 /.claude/skills/design-pattern-refactor/
 /.claude/skills/file-enumerator/
+/.claude/skills/form-coverage-matrix/
 /.claude/skills/gpu-code-review/
 /.claude/skills/grill-you.ja/
-/.claude/skills/gsharp-transpiler-guidelines/
 /.claude/skills/kickoff/
 /.claude/skills/make-pr/
 /.claude/skills/phased-session-manager/
@@ -137,13 +141,17 @@ dist-ssr/
 /.claude/skills/qodo.ja/
 /.claude/skills/qodo/
 /.claude/skills/review-probing/
+/.claude/skills/tooling-state-and-command-parsing/
 /.claude/skills/write-csharp-xml-comment.en/
 /.claude/skills/write-csharp-xml-comment.ja/
 # --- END Antigravity global AGENTS MANAGED FILES ---
 
+# Verify writes a failed snapshot next to it as *.received.*; it is test output, never committed
+*.received.*
+
 # DocTest runtime files
-/tests/Compiler/Kassyi.GSharp.DocTest/Program.cs
-/tests/Compiler/Kassyi.GSharp.DocTest/*.csproj.user
+/tests/Compiler/Kassyi.Curius.DocTest/Program.cs
+/tests/Compiler/Kassyi.Curius.DocTest/*.csproj.user
 
 # Kassyi.ZeroAlloc.Linq sources copied into the compiler project by IncludeEmbeddedStackLinq
-/src/Compiler/Kassyi.GSharp.Compiler/StackLinqEmbedded/
+/src/Compiler/Kassyi.Curius.Compiler/StackLinqEmbedded/

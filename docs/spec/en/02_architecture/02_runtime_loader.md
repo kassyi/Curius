@@ -1,12 +1,12 @@
 ---
-title: "2. Runtime Execution and AOT Loader Pipeline (`Kassyi.GSharp.Runtime`)"
-site: "G# Documentation"
+title: "2. Runtime Execution and AOT Loader Pipeline (`Kassyi.Curius.Runtime`)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "This document defines the internal architecture of the runtime loader, context management, and the native hardware execution pipeline for AOT-compi..."
 ---
 
-# 2. Runtime Execution and AOT Loader Pipeline (`Kassyi.GSharp.Runtime`)
+# 2. Runtime Execution and AOT Loader Pipeline (`Kassyi.Curius.Runtime`)
 
 This document defines the internal architecture of the runtime loader, context management, and the native hardware execution pipeline for AOT-compiled kernels.
 
@@ -26,7 +26,7 @@ GPU use then throws a `NotSupportedException` with that message. This covers `En
 
 ## 2.2 AOT Module Loading and Validation
 
-G# eliminates all runtime compilation overhead by requiring all C# kernels to be compiled into native NVIDIA Fatbins during the MSBuild AOT phase. The runtime operates exclusively as a secure, lightweight module loader, with zero dependencies on local toolchains.
+Curius eliminates all runtime compilation overhead by requiring all C# kernels to be compiled into native NVIDIA Fatbins during the MSBuild AOT phase. The runtime operates exclusively as a secure, lightweight module loader, with zero dependencies on local toolchains.
 
 ### 2.2.1 GPU AOT Kernel Loading (`GpuKernelLoader.LoadAotKernel`)
 
@@ -41,7 +41,7 @@ The compute capability check parses the Fatbin header. It verifies that the Fatb
 
 The driver may still refuse the module with `CUDA_ERROR_NO_BINARY_FOR_GPU`, for example for an architecture-specific `sm_90a` CUBIN or a desktop CUBIN on Tegra 8.7. The loader then throws `InvalidOperationException` naming the device and listing the Fatbin images.
 
-If the driver is older than the CUDA Toolkit that emitted the PTX (`CUDA_ERROR_UNSUPPORTED_PTX_VERSION`), the loader throws `InvalidOperationException` too. The message names the cause and both fixes: update the driver, or add the GPU's architecture to `GSharpTargetArchitectures`.
+If the driver is older than the CUDA Toolkit that emitted the PTX (`CUDA_ERROR_UNSUPPORTED_PTX_VERSION`), the loader throws `InvalidOperationException` too. The message names the cause and both fixes: update the driver, or add the GPU's architecture to `CuriusTargetArchitectures`.
 
 ### 2.2.2 CPU AOT Kernel Loading (`CpuKernelLoader.LoadAotKernel`)
 
@@ -94,7 +94,7 @@ The stub only determines `gridDim` and `blockDim`, then immediately constructs t
 
 ## 2.4 Telemetry and Logging Architecture
 
-The diagnostic logging system (`Kassyi.GSharp.Core.Logger`) writes synchronously to standard output (`Console.WriteLine` / `Console.Error.WriteLine`), delegating actual I/O buffering and persistence responsibility to the console host. This design eliminates background queue contention and prevents log truncation or dropped entries under extreme parallel test and kernel execution workloads.
+The diagnostic logging system (`Kassyi.Curius.Core.Logger`) writes synchronously to standard output (`Console.WriteLine` / `Console.Error.WriteLine`), delegating actual I/O buffering and persistence responsibility to the console host. This design eliminates background queue contention and prevents log truncation or dropped entries under extreme parallel test and kernel execution workloads.
 
 Console output can be suppressed per flow. `Logger.WriteToConsole` is backed by `AsyncLocal<bool>`, so an asynchronous test flow can suppress console output without affecting concurrent workers.
 
@@ -104,7 +104,7 @@ Console output can be suppressed per flow. `Logger.WriteToConsole` is backed by 
 
 ### 2.5.1 `GpuBuffer<T>` (Native Memory Wrapper)
 
-G# introduces the `GpuBuffer<T>` abstraction in the Runtime space to provide a safe, strongly-typed unmanaged memory wrapper over raw CUDA device pointers. It enables zero-allocation device memory management and seamless Host-to-Device/Device-to-Host transfers.
+Curius introduces the `GpuBuffer<T>` abstraction in the Runtime space to provide a safe, strongly-typed unmanaged memory wrapper over raw CUDA device pointers. It enables zero-allocation device memory management and seamless Host-to-Device/Device-to-Host transfers.
 
 ```csharp
 // Execution Context: Host (CPU)
@@ -136,17 +136,17 @@ Console.WriteLine($"Kernel executed in: {timer.ElapsedMilliseconds()} ms");
 
 ## 2.6 Device Exception Channel (`DeviceErrorSlot`)
 
-G# surfaces GPU device traps, hardware assertions, and sequence errors as standard .NET exceptions (such as `ArgumentOutOfRangeException`, `IndexOutOfRangeException`, and `InvalidOperationException`) carrying exact source locations and 3D thread/block coordinates (#729).
+Curius surfaces GPU device traps, hardware assertions, and sequence errors as standard .NET exceptions (such as `ArgumentOutOfRangeException`, `IndexOutOfRangeException`, and `InvalidOperationException`) carrying exact source locations and 3D thread/block coordinates (#729).
 
 ### 2.6.1 Process-Wide Single Error Slot Architecture
 
-A single pinned, host-mapped memory slot (`GSharpDeviceErrorSlot`, 24 bytes) is shared process-wide across all CUDA modules, streams, and execution contexts.
+A single pinned, host-mapped memory slot (`CuriusDeviceErrorSlot`, 24 bytes) is shared process-wide across all CUDA modules, streams, and execution contexts.
 
 On the device, only the thread that wins the slot writes it. When a device trap occurs on any thread, the warp elects a single leader via active mask ballot. The leader executes an atomic CAS on the slot's error code to claim first-writer status.
 
 The winning leader records the error site ID, the module ID, the packed 3D thread coordinates, and the direct 3D block coordinates (`blockIdx.x` and packed `blockIdx.y | (blockIdx.z << 16)`). The error site ID is a 31-bit hash of the file name, the start and end line and column, and the trap kind. The leader executes double system memory fences before and after setting the ready bit.
 
-On `sm_70` and newer, a failing thread does not end the CUDA context: failing G# threads record their error and execute `exit` without faulting the GPU or invalidating the CUDA context (§2.6.2, §2.6.4). Only a real GPU fault or hardware `trap` invalidates the CUDA context and causes subsequent operations on it to fail.
+On `sm_70` and newer, a failing thread does not end the CUDA context: failing Curius threads record their error and execute `exit` without faulting the GPU or invalidating the CUDA context (§2.6.2, §2.6.4). Only a real GPU fault or hardware `trap` invalidates the CUDA context and causes subsequent operations on it to fail.
 
 The host consumes the slot. When host synchronization or driver error handling runs (`CudaDriverApi.ThrowIfError`, stream completion, or `ThrowIfDeviceError`), the slot is atomically consumed and reset by whichever check runs first. Loading a module (`GetOrLoadModule`) intentionally does not check or reset the error slot, so an unrelated module load cannot consume an in-flight kernel's trap details.
 
@@ -157,10 +157,12 @@ Generated launchers isolate errors using per-launch epochs (`LaunchErrorRecords`
 | Mode | Error Storage & Consumption | Abort-Word Handling (Cooperative / mbarrier Kernels) |
 | :--- | :--- | :--- |
 | **Per-Launch Ring (epochs 0..255)** | Each launch owns a slot in the 256-entry ring; its own launcher reads and throws its error. | Failing threads set the launch's abort word so barrier waiters exit cleanly; no extra pre-launch node is needed. |
-| **CUDA Graph Capture (bit 31)** | Captured launches keep their arguments across replays and write to the shared slot; synchronization after `cuGraphLaunch` throws it (checked builds skip synchronization during capture). | Barrier-waiting kernels take a capture epoch (bit 31) and enqueue a 1-thread `__gsharp_clear_capture_abort` node before the kernel (~0.8 us/replay vs 7–15 us for a 4-byte memset on RTX 3070 Ti, driver 621.14). Other captured kernels use epoch 0 and add no node. |
-| **Shared Range Fallback (>256 in-flight or unallocated)** | Used when the ring is unallocated or 256 launches are in flight; takes a bit-31 epoch and writes to the shared slot. The launcher throws its own matching record if still present, or `InvalidOperationException` naming the kernel if only its abort word remains. | Enqueues `__gsharp_clear_capture_abort` before barrier-waiting kernels (preventing stale words from 2^31 epochs earlier). Launchers returning reassigned `ref`/`out` arrays also clear and re-read the abort word to avoid returning failed assignments. |
+| **CUDA Graph Capture (bit 31)** | Captured launches keep their arguments across replays and write to the shared slot; synchronization after `cuGraphLaunch` throws it (checked builds skip synchronization during capture). | Barrier-waiting kernels take a capture epoch (bit 31) and enqueue a 1-thread `__curius_clear_capture_abort` node before the kernel (~0.8 us/replay vs 7–15 us for a 4-byte memset on RTX 3070 Ti, driver 621.14). Other captured kernels use epoch 0 and add no node. |
+| **Shared Range Fallback (>256 in-flight or unallocated)** | Used when the ring is unallocated or 256 launches are in flight; takes a bit-31 epoch and writes to the shared slot. The launcher throws its own matching record if still present, or `InvalidOperationException` naming the kernel if only its abort word remains. | Enqueues `__curius_clear_capture_abort` before barrier-waiting kernels (preventing stale words from 2^31 epochs earlier). Launchers returning reassigned `ref`/`out` arrays also clear and re-read the abort word to avoid returning failed assignments. |
 
 Blocks that leave a grid barrier after a failure take back their arrival while the barrier is incomplete. On driver 621.14, a graph preserves cooperative grid workspace across replays, so an unremoved arrival would let the next replay pass barriers early; taking it back is also safe if a driver clears the workspace.
+
+A launch of one block does not wait on the arrival counter (sm_70 and later). The block barriers inside the grid barrier already wait for every thread, so the leader only reads the abort word: in `Deterministic` it neither adds nor polls, and in `Fast` its add of 2^31 completes the barrier by itself, so it skips only the poll. The leader recognizes the launch by its add (only the single block of a one-block launch adds exactly 2^31) and tests it in the same branch as the abort word, so a launch of several blocks takes no extra instruction.
 
 These modes have the following known limits.
 
@@ -170,7 +172,7 @@ The first error wins on the shared slot. When multiple captured or shared-range 
 
 Capture epochs alias modulo 4096. Capture epochs are never released. Two live graphs of the same module (or a live graph and a shared-range launch) whose epochs differ by a multiple of 4096 share an abort word. So a concurrent pre-launch clear can clear the other's abort word and stall barrier waiters until TDR.
 
-Duplicate graph instantiations share epochs. When two executable graphs are instantiated from the same captured graph, a failure in one releases barriers in the other. The other may then finish with partial results without throwing. G# instantiates each captured graph once.
+Duplicate graph instantiations share epochs. When two executable graphs are instantiated from the same captured graph, a failure in one releases barriers in the other. The other may then finish with partial results without throwing. Curius instantiates each captured graph once.
 
 Shared-range launches that return `ref`/`out` arrays have a race window. Suppose a shared-range launch has no matching record in the shared slot, and a concurrent mod-4096 graph replay or shared-range pre-launch clears its abort word before the launcher reads it. Then the launcher sees no failure and returns the reassigned array reference.
 
@@ -180,13 +182,13 @@ The epoch counter wraps around every 2^31 launches. At that point the host clear
 
 ### 2.6.3 Native CPU Consistency
 
-The native CPU execution path (`CpuKernelLoader`) mirrors this architecture using thread-local `GSharpErrorSlot` instances exporting `__gsharp_consume_last_error_details`. The runtime unpacks thread and block coordinates with identical layout decoding, producing uniform exception types, messages, and `Exception.Data` key-value pairs across CUDA GPU and native CPU targets.
+The native CPU execution path (`CpuKernelLoader`) mirrors this architecture using thread-local `CuriusErrorSlot` instances exporting `__curius_consume_last_error_details`. The runtime unpacks thread and block coordinates with identical layout decoding, producing uniform exception types, messages, and `Exception.Data` key-value pairs across CUDA GPU and native CPU targets.
 
 ### 2.6.4 Kernel Pools and GPU Faults on Windows
 
-A failing G# thread records its error and exits, so an ordinary device error (such as an out-of-range index or failed switch expression) does not fault the GPU and costs nothing beyond the exception.
+A failing Curius thread records its error and exits, so an ordinary device error (such as an out-of-range index or failed switch expression) does not fault the GPU and costs nothing beyond the exception.
 
-A real GPU fault is different: a hardware `trap` that ends the CUDA context (the overflow cases in §2.6.2, or a launch without error records) or an illegal memory access in a release build. On Windows, each real fault logs `nvlddmkm` Event 153 entries in the System event log (one for a plain CUDA program, two for a G# test process), resets the GPU engine, and writes a live kernel dump.
+A real GPU fault is different: a hardware `trap` that ends the CUDA context (the overflow cases in §2.6.2, or a launch without error records) or an illegal memory access in a release build. On Windows, each real fault logs `nvlddmkm` Event 153 entries in the System event log (one for a plain CUDA program, two for a Curius test process), resets the GPU engine, and writes a live kernel dump.
 
 The following was measured on one Windows 11 machine (WDDM).
 
@@ -204,7 +206,7 @@ Do not retry a faulting kernel in a loop. Fix the fault, or run the kernel throu
 
 ### Getting Started
 
-- [0. Getting Started with G# (GSharp)](../00_getting_started/00_index.md)
+- [0. Getting Started with Curius](../00_getting_started/00_index.md)
 - [1. Prerequisites & Installation](../00_getting_started/01_prerequisites.md)
 
 ### Architecture

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntMulKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntMulKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for large integer multiplication using Number Theoretic Transform (NTT), Comba, and Karatsuba algorithms."
@@ -10,8 +10,8 @@ description: "CUDA kernel implementations for large integer multiplication using
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Defines CUDA GPU device kernels for large-integer multiplication using a Global Non-Cooperative Number Theoretic Transform (NTT) approach, as well as Comba and Karatsuba algorithms via partial declarations.
 
@@ -252,15 +252,15 @@ public static void MultiplyNttKernel(
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
-// Configure an NttUnpackContext for launching MultiplyNttUnpackKernel via the G# execution pipeline.
+// Execution Context: Curius Kernel (GPU)
+// Configure an NttUnpackContext for launching MultiplyNttUnpackKernel via the Curius execution pipeline.
 var ctx = new GpuBigIntMulKernels.NttUnpackContext
 {
     OperandA = new GpuBigIntMulKernels.NttUnpackOperandContext { NumWords = 128 },
@@ -272,7 +272,7 @@ Console.WriteLine($"NttUnpackContext configured: M={ctx.Grid.M}");
 
 ## Remarks
 
-This class contains `[GpuKernel]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

@@ -1,6 +1,6 @@
 ---
-title: "KernelAdvancedMathHandler Class (G#)"
-site: "G# Documentation"
+title: "KernelAdvancedMathHandler Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Dispatches advanced arbitrary-precision arithmetic operations (NTT multiplication, Lehmer GCD, ModInverse, and Newton-Raphson mega-kernels) to GPU device kernels."
@@ -10,10 +10,10 @@ description: "Dispatches advanced arbitrary-precision arithmetic operations (NTT
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Implements [`IGpuAdvancedMathProvider`](IGpuExecutionProvider.md) by dispatching high-complexity multi-precision arithmetic operations—including four-step NTT convolution, Lehmer GCD macro-kernels, Extended Binary GCD modular inversion, and cooperative Newton-Raphson reciprocal/inverse-square-root mega-kernels—to compiled G# CUDA kernels.
+Implements [`IGpuAdvancedMathProvider`](IGpuExecutionProvider.md) by dispatching high-complexity multi-precision arithmetic operations—including four-step NTT convolution, Lehmer GCD macro-kernels, Extended Binary GCD modular inversion, and cooperative Newton-Raphson reciprocal/inverse-square-root mega-kernels—to compiled Curius CUDA kernels.
 
 ```csharp
 public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
@@ -265,7 +265,9 @@ Scratch of at least `operand.NumWords + 1` words.
 
 ## ExecuteModPowNttMegaKernel(GpuWorkspace, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, GpuBigUInt, Int32, Int32, UInt32, UInt32)
 
-Executes `GpuBigIntDivRemKernels.ModPowNttMegaKernel` in 8-word (256-bit) exponent chunks with per-chunk stream synchronization to prevent OS Timeout Detection and Recovery (TDR) watchdog resets during long modular exponentiations.
+Executes `GpuBigIntDivRemKernels.ModPowNttMegaKernel` in 8-word (256-bit) exponent chunks with per-chunk stream synchronization to prevent OS Timeout Detection and Recovery (TDR) watchdog resets during long modular exponentiations. The block size and the transform length are checked first, before any wait for the stream. Then the bit length of the exponent is computed on the device and read back (one wait for the stream; no word of the exponent is copied to the host), and only the words up to its top set bit are walked, so zero words above the exponent cost nothing.
+
+`GpuBigIntDivRem.ModPow` does not go through this method: its host controller takes the bit length of the modulus and of the exponent in one wait for the stream, and starts the launches from them.
 
 ```csharp
 public void ExecuteModPowNttMegaKernel(
@@ -327,13 +329,13 @@ Thrown when cooperative kernel execution or stream synchronization fails.
 ### Instantiating KernelAdvancedMathHandler
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 IGpuAdvancedMathProvider handler = new KernelAdvancedMathHandler();
 Console.WriteLine($"Initialized handler: {handler.GetType().Name}");
@@ -344,5 +346,5 @@ Console.WriteLine($"Initialized handler: {handler.GetType().Name}");
 ### BCL API > Math (BigNum)
 
 - [Arbitrary-Precision Integers (GpuBigInt)](../00_index.md)
-- [GSharpKernelProvider](GSharpKernelProvider.md)
+- [CuriusKernelProvider](CuriusKernelProvider.md)
 - [IGpuExecutionProvider](IGpuExecutionProvider.md)

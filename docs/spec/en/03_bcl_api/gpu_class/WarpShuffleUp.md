@@ -1,6 +1,6 @@
 ---
-title: "Warp.ShuffleUpSync Method (G#)"
-site: "G# Documentation"
+title: "Warp.ShuffleUpSync Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Exchanges a variable by shifting data up by a specified delta."
@@ -10,8 +10,8 @@ description: "Exchanges a variable by shifting data up by a specified delta."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Exchanges a variable by shifting data up by a specified delta.
 
@@ -44,7 +44,7 @@ The variable to exchange.
 The offset to shift the lane ID up by. Only its low 5 bits are used, as on the GPU (33 shifts by 1).
 
 `width` <i>int</i><br>
-The logical warp width: 1, 2, 4, 8, 16 or 32 (default is 32). Any other width is undefined on CUDA: a constant one is reported as [GSH0095](../diagnostics/GSH0095.md), and the CPU paths throw `InvalidOperationException` for one known only at run time.
+The logical warp width: 1, 2, 4, 8, 16 or 32 (default is 32). Any other width is undefined on CUDA: a constant one is reported as [CURI0095](../diagnostics/CURI0095.md), and the CPU paths throw `InvalidOperationException` for one known only at run time.
 
 #### Returns
 
@@ -77,7 +77,7 @@ The variable to exchange.
 The offset to shift the lane ID up by. Only its low 5 bits are used, as on the GPU (33 shifts by 1).
 
 `width` <i>int</i><br>
-The logical warp width: 1, 2, 4, 8, 16 or 32 (default is 32). Any other width is undefined on CUDA: a constant one is reported as [GSH0095](../diagnostics/GSH0095.md), and the CPU paths throw `InvalidOperationException` for one known only at run time.
+The logical warp width: 1, 2, 4, 8, 16 or 32 (default is 32). Any other width is undefined on CUDA: a constant one is reported as [CURI0095](../diagnostics/CURI0095.md), and the CPU paths throw `InvalidOperationException` for one known only at run time.
 
 #### Returns
 
@@ -110,7 +110,7 @@ The variable to exchange.
 The offset to shift the lane ID up by. Only its low 5 bits are used, as on the GPU (33 shifts by 1).
 
 `width` <i>int</i><br>
-The logical warp width: 1, 2, 4, 8, 16 or 32 (default is 32). Any other width is undefined on CUDA: a constant one is reported as [GSH0095](../diagnostics/GSH0095.md), and the CPU paths throw `InvalidOperationException` for one known only at run time.
+The logical warp width: 1, 2, 4, 8, 16 or 32 (default is 32). Any other width is undefined on CUDA: a constant one is reported as [CURI0095](../diagnostics/CURI0095.md), and the CPU paths throw `InvalidOperationException` for one known only at run time.
 
 #### Returns
 
@@ -158,12 +158,12 @@ In practice, choosing `mask` follows three common patterns:
 ### Warp-Level Inclusive Scan (Prefix Sum)
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 try {
     uint mask = 0xFFFFFFFF;
@@ -195,7 +195,7 @@ Two forms are undefined on CUDA, which returns an unspecified value without an e
   example lanes 9 to 31 of a block of 9 threads).
 
 The CPU paths (the native CPU build and the managed fallback) check both and throw `InvalidOperationException` with the
-place of the shuffle, for example `G#: Warp.ShuffleDownSync at Kernels.cu.cs(6,13) reads lane 16 of warp 0, which does
+place of the shuffle, for example `Curius: Warp.ShuffleDownSync at Kernels.cu.cs(6,13) reads lane 16 of warp 0, which does
 not exist in a block of 9 threads (CUDA leaves the value undefined. ...)`; the rest of the message says how to avoid the
 read. Run a kernel on the CPU dialect to find these shuffles; the release CUDA build does not check them.
 
@@ -215,7 +215,7 @@ does not limit which lane is read, and CUDA still leaves the value undefined.
 ### BCL API > Gpu Class
 
 - [Gpu Class](00_index.md)
-- [Gpu.SyncThreads Method (G#)](SyncThreads.md)
+- [Gpu.SyncThreads Method (Curius)](SyncThreads.md)
 
 ### Guides
 

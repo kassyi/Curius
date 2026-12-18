@@ -1,23 +1,23 @@
 ---
-title: "1. Generator Architecture (`Kassyi.GSharp.Compiler`)"
-site: "G# Documentation"
+title: "1. Generator Architecture (`Kassyi.Curius.Compiler`)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "This document defines the internal architecture of the Ahead-Of-Time (AOT) transpilation layer implemented via Roslyn Source Generators."
 ---
 
-# 1. Generator Architecture (`Kassyi.GSharp.Compiler`)
+# 1. Generator Architecture (`Kassyi.Curius.Compiler`)
 
 This document defines the internal architecture of the Ahead-Of-Time (AOT) transpilation layer implemented via Roslyn Source Generators.
 
 ## 1.1 Pipeline Overview
 
-The `Kassyi.GSharp.Compiler` project intercepts the MSBuild compilation process, analyzes the C# Abstract Syntax Tree
+The `Kassyi.Curius.Compiler` project intercepts the MSBuild compilation process, analyzes the C# Abstract Syntax Tree
 (AST), and generates both the intermediary C++ source strings and the C# execution stubs.
 
 ```mermaid
 flowchart TD
-    A[MSBuild Process] --> B(Kassyi.GSharp.Compiler)
+    A[MSBuild Process] --> B(Kassyi.Curius.Compiler)
     B --> C[Syntax Receiver]
     C -->|"Detects [GpuKernel]"| D[RoslynToCudaVisitor]
     D -->|AST Translation| E[CUDA C++ Source String]
@@ -30,7 +30,7 @@ flowchart TD
 1. **Syntax Receiver**: Scans for methods decorated with the `[GpuKernel]` attribute.
 2. **AST Translation**: Delegates the syntax node of the decorated method to `RoslynToCudaVisitor`.
 3. **Source Construction**: Converts the C# AST into a raw CUDA C++ string.
-4. **Stub Emission**: Injects a new `.g.cs` file into the host project containing a launcher method that interfaces with the G# Runtime (`GpuKernelLoader`).
+4. **Stub Emission**: Injects a new `.g.cs` file into the host project containing a launcher method that interfaces with the Curius Runtime (`GpuKernelLoader`).
 
 ## 1.2 Translation Algorithm (`RoslynToCudaVisitor`)
 
@@ -40,28 +40,28 @@ The core translation logic resides in the `RoslynToCudaVisitor` class, inheritin
 
 During AST traversal, if the transpiler encounters a user-defined custom `struct` (whether passed by value, by pointer, or used as an array element), it tracks it in a `_usedStructs` set. Before generating the final C++ method, the transpiler dynamically emits the C++ equivalent of all collected `struct` definitions at the top of the source string to ensure type definitions are valid in CUDA.
 
-Structs with the same name in different C# namespaces never share a C++ name: the C++ name is derived from the full C# path (e.g., a C# struct `Math.Vector2` becomes `__gsharp_ty_Math__Vector2`; see [1.2.6](#126-identifier-naming-cppnameresolver)).
+Structs with the same name in different C# namespaces never share a C++ name: the C++ name is derived from the full C# path (e.g., a C# struct `Math.Vector2` becomes `__curius_ty_Math__Vector2`; see [1.2.6](#126-identifier-naming-cppnameresolver)).
 
 > [!NOTE]
-> To prevent Multiple Definition errors (e.g., `class has already been defined`) when multiple kernels utilizing the same struct are JIT-compiled together in a shared dynamic source string, the generator automatically wraps every emitted struct definition with a preprocessor header guard named after the struct's C++ name (e.g., `#ifndef __GSHARP_STRUCT___gsharp_ty_Math__Vector2__`).
+> To prevent Multiple Definition errors (e.g., `class has already been defined`) when multiple kernels utilizing the same struct are JIT-compiled together in a shared dynamic source string, the generator automatically wraps every emitted struct definition with a preprocessor header guard named after the struct's C++ name (e.g., `#ifndef __CURIUS_STRUCT___curius_ty_Math__Vector2__`).
 
 #### Struct Construction and Member Lowering
 
 | C# Construct | Lowered C++ Form | Notes |
 | :--- | :--- | :--- |
-| Declared struct constructor (including primary constructor) | `__gsharp_ctor_*(...)` | Runs field and property initializers in declaration order, then the constructor body. Captured primary-constructor parameters are stored at C#'s hidden-field offsets. |
+| Declared struct constructor (including primary constructor) | `__curius_ctor_*(...)` | Runs field and property initializers in declaration order, then the constructor body. Captured primary-constructor parameters are stored at C#'s hidden-field offsets. |
 | `Vector2/3/4`, `Float2/3/4` component constructors | C++ brace init (`float3{x, y, z}`) | Scalar-broadcast and composite `Vector` constructors call dialect prelude functions. |
 | `new S()` (no declared parameterless constructor) | `default(S)` | No initializers run. Inside generic structs, `new T()` invokes the type argument's parameterless constructor when declared. |
 | Object initializer (`new() { X = 1 }`) and `with` expression | IIFE lambda (`[&]() { ... }()`) | Constructs or copies a temporary once, assigns members in written order, and returns the result. |
-| `field`-keyword property | Backing field `__gsharp_bf_*` + accessor member functions | Constructors and initializers targeting getter-only properties write the backing field directly; compound assignments read via the getter and write the backing field. |
+| `field`-keyword property | Backing field `__curius_bf_*` + accessor member functions | Constructors and initializers targeting getter-only properties write the backing field directly; compound assignments read via the getter and write the backing field. |
 
-Named arguments written out of parameter order are evaluated in written order via sequencing temporaries (§1.6.1). Constructors without a body in the compilation (for example, a non-exported constructor from another assembly or `new Vector3(span)`) are reported as **GSH0003**.
+Named arguments written out of parameter order are evaluated in written order via sequencing temporaries (§1.6.1). Constructors without a body in the compilation (for example, a non-exported constructor from another assembly or `new Vector3(span)`) are reported as **CURI0003**.
 
 #### Struct Layout Computation and Host-Device Verification
 
-G# computes both CLR host layout and C++ device layout from a single ordered member list: instance fields, auto-property backing fields, `fixed` buffers, `[InlineArray(N)]` elements, captured primary-constructor hidden fields, and field-like event backing fields (rejected as [GSH0078](../03_bcl_api/diagnostics/GSH0078.md) because delegates have no device representation).
+Curius computes both CLR host layout and C++ device layout from a single ordered member list: instance fields, auto-property backing fields, `fixed` buffers, `[InlineArray(N)]` elements, captured primary-constructor hidden fields, and field-like event backing fields (rejected as [CURI0078](../03_bcl_api/diagnostics/CURI0078.md) because delegates have no device representation).
 
-For a struct from a referenced assembly, G# reads the layout from ECMA-335 metadata. `[StructLayout]` and `[FieldOffset]` are pseudo-custom attributes, and Roslyn's `GetAttributes()` omits them on metadata symbols. So G# reads layout kind, `Pack`, `Size`, and field offsets directly from the referenced assembly's `TypeDef`, `ClassLayout`, and `FieldLayout` metadata tables.
+For a struct from a referenced assembly, Curius reads the layout from ECMA-335 metadata. `[StructLayout]` and `[FieldOffset]` are pseudo-custom attributes, and Roslyn's `GetAttributes()` omits them on metadata symbols. So Curius reads layout kind, `Pack`, `Size`, and field offsets directly from the referenced assembly's `TypeDef`, `ClassLayout`, and `FieldLayout` metadata tables.
 
 The C++ struct follows these layout settings:
 
@@ -75,7 +75,7 @@ CUDA `__align__` vector types ignore `#pragma pack` in nvcc, which causes host/d
 
 A struct whose layout is the same on host and device is block-copied ("identical"). This needs a statically known layout (`Sequential` or `Explicit`, no array or reference fields), a matching size and member offset/size on host and device, and identical nested structs. At first launch, the generated launcher runs `LayoutGuard` once per kernel (`Unsafe.SizeOf<T>()` and `Unsafe.ByteOffset` per accessible non-pointer field). It throws `InvalidOperationException` if the CLR layout diverges.
 
-A struct whose host and device layouts differ is converted through `AotContexts`. The causes are vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or array fields. G# then emits a `LayoutKind.Explicit` shadow struct in `AotContexts` (§1.4.4). Arrays of converted structs marshal through pooled `ArrayPool<byte>` buffers and report [GSH0080](../03_bcl_api/diagnostics/GSH0080.md).
+A struct whose host and device layouts differ is converted through `AotContexts`. The causes are vector alignment padding, `Size` rounding, `LayoutKind.Auto`, or array fields. Curius then emits a `LayoutKind.Explicit` shadow struct in `AotContexts` (§1.4.4). Arrays of converted structs marshal through pooled `ArrayPool<byte>` buffers and report [CURI0080](../03_bcl_api/diagnostics/CURI0080.md).
 
 For a converted struct, the launcher copies some fields without invoking accessors: hidden primary-constructor fields, `field`-keyword backing fields, and inaccessible (`private` / cross-assembly `internal`) fields. To copy them, it uses a generated mirror struct with matching layout kind, `Pack`, `Size`, and `[FieldOffset]`, after verifying its size and field offsets against the original struct.
 
@@ -87,23 +87,23 @@ The `[GpuConstexpr]` attribute (`GpuConstexprAttribute`) marks a kernel paramete
 
 ### 1.2.3 Transpiler Dialect Architecture (Two-Tier Design)
 
-A defining and powerful feature of the G# Transpiler is its "Two-Tier Architecture." The core AST traversal and logical analysis (e.g., semantic resolution, hoisting, control flow) are entirely decoupled from the target language's syntax generation.
+A defining and powerful feature of the Curius Transpiler is its "Two-Tier Architecture." The core AST traversal and logical analysis (e.g., semantic resolution, hoisting, control flow) are entirely decoupled from the target language's syntax generation.
 
 This separation of concerns is achieved through the `ITranspilerDialect` interface. The `RoslynToCudaVisitor` does not hardcode C++ strings directly; instead, it delegates syntax formatting to the active Dialect.
 
-Dialects are not manually implemented in C#. Instead, the transpiler uses a data-driven YAML generation system (`YamlDialectGenerator`). Dialects are defined in `.yml` files that specify the Backend, Capabilities, Types, and Intrinsics. These files are compiled into `ITranspilerDialect` C# classes (e.g., `GSharpCudaDialect.g.cs`) at build time.
+Dialects are not manually implemented in C#. Instead, the transpiler uses a data-driven YAML generation system (`YamlDialectGenerator`). Dialects are defined in `.yml` files that specify the Backend, Capabilities, Types, and Intrinsics. These files are compiled into `ITranspilerDialect` C# classes (e.g., `CuriusCudaDialect.g.cs`) at build time.
 
 Today the transpiler uses two dialects during the build process. Both share core responsibilities like converting C# `ref` to C++ pointers, pointer-arithmetic array accesses, and resolving custom struct dependencies.
 
-`StandardCppDialect` serves the CPU paths. It transpiles C# into standard C++17, compiled as a shared library for the native CPU path, which reproduces the GPU result to check it. OpenMP (`#pragma omp parallel for`) runs the blocks of the grid in parallel. The threads of each block run in turn inside its iteration, as state machines that stop at each barrier when the kernel has barriers or warp operations. This is the default model; `GSharpNativeBarrierModel=Stack` (§1.5.5) runs each GPU thread on its own native stack instead. Barrier synchronization (`Gpu.SyncThreads()`) and warp shuffle operations (`Warp.ShuffleSync`) are supported via `StateMachineLowerer` and `WarpInstructionRewriter`.
+`StandardCppDialect` serves the CPU paths. It transpiles C# into standard C++17, compiled as a shared library for the native CPU path, which reproduces the GPU result to check it. OpenMP (`#pragma omp parallel for`) runs the blocks of the grid in parallel. The threads of each block run in turn inside its iteration, as state machines that stop at each barrier when the kernel has barriers or warp operations. This is the default model; `CuriusNativeBarrierModel=Stack` (§1.5.5) runs each GPU thread on its own native stack instead. Barrier synchronization (`Gpu.SyncThreads()`) and warp shuffle operations (`Warp.ShuffleSync`) are supported via `StateMachineLowerer` and `WarpInstructionRewriter`.
 
-`GSharpCudaDialect` serves hardware execution and layers G# over NVIDIA's CUDA C++. It translates C# syntax into valid CUDA C++ equivalents, maps mathematical built-ins to fast PTX hardware intrinsics (e.g., `__expf`), and manages execution grid dimensions. The compiled CUDA Fatbin payload is signed with a trailing 64-byte Ed25519 digital signature.
+`CuriusCudaDialect` serves hardware execution and layers Curius over NVIDIA's CUDA C++. It translates C# syntax into valid CUDA C++ equivalents, maps mathematical built-ins to fast PTX hardware intrinsics (e.g., `__expf`), and manages execution grid dimensions. The compiled CUDA Fatbin payload is signed with a trailing 64-byte Ed25519 digital signature.
 
-Because of this decoupling, G# can "speak" other languages. By defining a new dialect (e.g., `OpenCLDialect`, `MetalDialect`, or `HlslDialect`) and swapping the `ITranspilerDialect` implementation, the exact same C# kernel can be natively compiled for AMD, Apple Silicon, or DirectX backends without rewriting the core AST transpilation engine.
+Because of this decoupling, Curius can "speak" other languages. By defining a new dialect (e.g., `OpenCLDialect`, `MetalDialect`, or `HlslDialect`) and swapping the `ITranspilerDialect` implementation, the exact same C# kernel can be natively compiled for AMD, Apple Silicon, or DirectX backends without rewriting the core AST transpilation engine.
 
 ### 1.2.4 Structural Macro Expansion (`MacroTranspiler`)
 
-To provide C# developers with idiomatic, high-level control structures without incurring runtime delegate invocation overhead, the G# compiler incorporates a dedicated `MacroTranspiler` subsystem based on extensible transpiler rules.
+To provide C# developers with idiomatic, high-level control structures without incurring runtime delegate invocation overhead, the Curius compiler incorporates a dedicated `MacroTranspiler` subsystem based on extensible transpiler rules.
 
 Instead of translating AST nodes directly into literal C++ function calls, the `MacroTranspiler` intercepts specific method invocations (such as `Gpu.GridStrideLoop` and `Gpu.ForUnroll`) and performs deep structural rewriting of the AST at compile-time (e.g., lambda inlining and native CUDA `for` loop emission).
 
@@ -131,7 +131,7 @@ For an omitted optional parameter (`IParameterSymbol.HasExplicitDefaultValue`), 
 
 For `params` array arguments, the trailing positional arguments keep the caller's order.
 
-The written order of evaluation is kept. C# evaluates the arguments in the written order; C++ evaluates them in an unspecified order. When an argument changes what another reads (a `ref` argument, an increment, a call that writes memory), or a constructor's arguments are written in another order than its parameters, the call is emitted as an immediately invoked lambda. The lambda stores the arguments in `__gsharp_seq_<n>` temporaries in the written order and then calls the function (§1.6).
+The written order of evaluation is kept. C# evaluates the arguments in the written order; C++ evaluates them in an unspecified order. When an argument changes what another reads (a `ref` argument, an increment, a call that writes memory), or a constructor's arguments are written in another order than its parameters, the call is emitted as an immediately invoked lambda. The lambda stores the arguments in `__curius_seq_<n>` temporaries in the written order and then calls the function (§1.6).
 
 ### 1.2.6 Identifier Naming (`CppNameResolver`)
 
@@ -139,23 +139,23 @@ The transpiler derives the C++ name of every user declaration from its symbol ra
 
 | Declaration | Generated name |
 | :--- | :--- |
-| Parameter, local, `out var`, `foreach` variable, label, local function, lambda parameter | `__gsharp_id_{ordinal}_{name}`, where `ordinal` is the declaration's position within the containing method |
-| Instance field or property of a struct that G# emits | `__gsharp_mb_{name}` |
-| Backing field of a property of such a struct whose accessors use the `field` keyword | `__gsharp_bf_{property name}` (the accessors keep `__gsharp_mb_{name}`) |
-| Struct that G# emits | `__gsharp_ty_{path}` |
-| Type parameter | `__gsharp_tp_{name}` |
-| Static `[GpuDeviceFunction]` method | `__gsharp_fn_{path}` |
-| `[GpuKernel]` entry point | `__gsharp_k_{path}`; the CPU dialect also emits `__gsharp_launch_{path}` (exported launcher) and `__gsharp_context_{path}` (per-thread context), and the managed CPU path `__gsharp_statemachine_{path}` |
-| `[GpuDeviceFunction]` on the managed CPU path | `__gsharp_statemachine_{path}` and `__gsharp_frame_{path}` for a function that suspends; `__gsharp_managed_{path}` (the managed version) for one that does not and expands an operator macro, directly or through a call |
+| Parameter, local, `out var`, `foreach` variable, label, local function, lambda parameter | `__curius_id_{ordinal}_{name}`, where `ordinal` is the declaration's position within the containing method |
+| Instance field or property of a struct that Curius emits | `__curius_mb_{name}` |
+| Backing field of a property of such a struct whose accessors use the `field` keyword | `__curius_bf_{property name}` (the accessors keep `__curius_mb_{name}`) |
+| Struct that Curius emits | `__curius_ty_{path}` |
+| Type parameter | `__curius_tp_{name}` |
+| Static `[GpuDeviceFunction]` method | `__curius_fn_{path}` |
+| `[GpuKernel]` entry point | `__curius_k_{path}`; the CPU dialect also emits `__curius_launch_{path}` (exported launcher) and `__curius_context_{path}` (per-thread context), and the managed CPU path `__curius_statemachine_{path}` |
+| `[GpuDeviceFunction]` on the managed CPU path | `__curius_statemachine_{path}` and `__curius_frame_{path}` for a function that suspends; `__curius_managed_{path}` (the managed version) for one that does not and expands an operator macro, directly or through a call |
 | Members of dialect-mapped types (`float4.x`), prelude types, external names | unchanged |
 
-The ordinal keeps distinct symbols distinct even when lowering flattens their scopes, for example when the CPU dialect hoists locals into the per-thread context struct. [GSH0055](../03_bcl_api/diagnostics/GSH0055.md) rejects `__` in user identifiers, so these names cannot collide with user code. Because every name is derived, a C++ keyword is an ordinary method or type name ([GSH0056](../03_bcl_api/diagnostics/GSH0056.md) is retired).
+The ordinal keeps distinct symbols distinct even when lowering flattens their scopes, for example when the CPU dialect hoists locals into the per-thread context struct. [CURI0055](../03_bcl_api/diagnostics/CURI0055.md) rejects `__` in user identifiers, so these names cannot collide with user code. Because every name is derived, a C++ keyword is an ordinary method or type name ([CURI0056](../03_bcl_api/diagnostics/CURI0056.md) is retired).
 
 #### Global names
 
 Types, device functions and kernels share one C++ scope. So their names encode the whole C# path of the declaration, and two different declarations never get the same name.
 
-The path is the namespaces, the containing types and the declaration itself, joined with `__`. `N1.Outer.Inner` becomes `N1__Outer__Inner`, and a device function `Math.Clamp` becomes `__gsharp_fn_Math__Clamp`. Inside one segment, `_` is written as `_u`, and any character other than an ASCII letter or digit as `_x` followed by six hexadecimal digits. So `A.B_C` (`A__B_uC`) and `A.B.C` (`A__B__C`) stay apart.
+The path is the namespaces, the containing types and the declaration itself, joined with `__`. `N1.Outer.Inner` becomes `N1__Outer__Inner`, and a device function `Math.Clamp` becomes `__curius_fn_Math__Clamp`. Inside one segment, `_` is written as `_u`, and any character other than an ASCII letter or digit as `_x` followed by six hexadecimal digits. So `A.B_C` (`A__B_uC`) and `A.B.C` (`A__B__C`) stay apart.
 
 A segment may carry markers after the name:
 
@@ -171,13 +171,13 @@ A constructed generic struct uses the name of its definition; the type arguments
 
 The generated wrapper source of a kernel class is added under the encoded path of the class (`N1__K.g.cs`), so kernel classes with the same name in different namespaces can coexist.
 
-When nvcc or the host C++ compiler fails, the build log adds a line that maps the generated names in its output back to C# names (`__gsharp_id_0_data = data`, `__gsharp_fn_Math__Clamp = Math.Clamp`).
+When nvcc or the host C++ compiler fails, the build log adds a line that maps the generated names in its output back to C# names (`__curius_id_0_data = data`, `__curius_fn_Math__Clamp = Math.Clamp`).
 
 C# names written inside a `Gpu.InlinePtx` string literal are not renamed; reference C# values through interpolation holes instead (see [Gpu.InlinePtx](../03_bcl_api/gpu_class/InlinePtx.md)).
 
 ## 1.3 Output Buffer Contract & Auto-Allocation
 
-Traditionally, standard C# methods can return arbitrary values, while GPU kernels are required to return `void`. G# bridges this gap by offering two approaches to outputting data.
+Traditionally, standard C# methods can return arbitrary values, while GPU kernels are required to return `void`. Curius bridges this gap by offering two approaches to outputting data.
 
 The first is an explicit output buffer, for `void` kernels. This is the recommended approach for strict zero-allocation environments:
 
@@ -188,11 +188,11 @@ The first is an explicit output buffer, for `void` kernels. This is the recommen
 The second is an auto-allocated return, for developer ergonomics. `[GpuKernel]` methods can return unmanaged value types or single-dimensional arrays. When a kernel specifies a non-void return type:
 
 1. The `Launch` method dynamically allocates an output array of size `gridDim * blockDim` on the host.
-2. Under the hood, the transpiler injects an implicit `__gsharp_auto_result` device pointer into the kernel signature.
-3. Each thread evaluates the `return` statement and assigns the result directly into `__gsharp_auto_result[tid]`.
+2. Under the hood, the transpiler injects an implicit `__curius_auto_result` device pointer into the kernel signature.
+3. Each thread evaluates the `return` statement and assigns the result directly into `__curius_auto_result[tid]`.
 4. The `Launch` wrapper returns the populated array.
 
-When the returned struct lays out differently on the device ([GSH0080](../03_bcl_api/diagnostics/GSH0080.md)), the device writes it in its own layout into a shadow array. The launcher converts it back element by element (`Unmarshal_`) before returning.
+When the returned struct lays out differently on the device ([CURI0080](../03_bcl_api/diagnostics/CURI0080.md)), the device writes it in its own layout into a shadow array. The launcher converts it back element by element (`Unmarshal_`) before returning.
 
 ## 1.4 Stub Emission (`GpuKernelGenerator`)
 
@@ -200,7 +200,7 @@ Once the CUDA C++ string is constructed, `GpuKernelGenerator` injects a launcher
 
 ### 1.4.1 Generated Host API Specifications
 
-The generator emits the host launcher into the user's kernel class. The class must be declared with the `partial` modifier (enforced by `GSH0036`). The Source Generator adds launcher methods and nested interop contexts directly into `[ContainingType]` (e.g., `MyKernels`).
+The generator emits the host launcher into the user's kernel class. The class must be declared with the `partial` modifier (enforced by `CURI0036`). The Source Generator adds launcher methods and nested interop contexts directly into `[ContainingType]` (e.g., `MyKernels`).
 
 The generated method name is always `Launch` followed by the original kernel name (e.g., `Launch[KernelName]`). For raw pointer / device-memory dispatch, a companion overload `Launch[KernelName]Ptr` is generated.
 
@@ -208,7 +208,7 @@ The CUDA and the CPU dialect emit the same launchers with the same signatures an
 
 For an overloaded kernel, `Launch[KernelName]` stays a C# overload with the kernel's own parameter types. The `IntPtr` form of `Launch[KernelName]Ptr` would erase the element types. So an overloaded kernel's public `Launch[KernelName]Ptr` takes each array-like and `ref` / `out` parameter as a typed `GpuBuffer<T>` and forwards to a private `IntPtr` implementation. The other per-kernel host members are keyed `[KernelName]__o{n}`.
 
-Kernels whose launch wrappers or warmup methods still get the same name and parameter types are reported as [GSH0059](../03_bcl_api/diagnostics/GSH0059.md). Examples are overloads such as `int[]` and `ref int`, or the kernels `Scale(ref S)` and `ScalePtr(nint)`, whose `LaunchScalePtr` both take an `IntPtr`.
+Kernels whose launch wrappers or warmup methods still get the same name and parameter types are reported as [CURI0059](../03_bcl_api/diagnostics/CURI0059.md). Examples are overloads such as `int[]` and `ref int`, or the kernels `Scale(ref S)` and `ScalePtr(nint)`, whose `LaunchScalePtr` both take an `IntPtr`.
 
 The generator appends eight implicit trailing parameters to every launcher method. They control CUDA execution dimensions, dynamic shared memory, and compile-time macro definitions:
 
@@ -263,7 +263,7 @@ The managed path stores per-thread contexts in one array, so a launch with more 
 
 The CUDA path (`DynamicSharedMemoryOptIn`) checks `sharedMemBytes` against the real device. For kernels with `AllowOversizedSharedMemory`, the launcher calls `DynamicSharedMemoryOptIn.Prepare` with `allowsOversizedSharedMemory: true`. This sets `CU_FUNC_ATTRIBUTE_SHARED_MEMORY_MODE` to `ALLOW_OVERSIZED_SHARED_MEMORY` once per function when the device reports a sufficient `CuDeviceAttribute.MaxOversizedSharedMemoryPerBlock`.
 
-The CPU paths check against the target GPUs instead (`LaunchLimits.CheckTargetSharedMemory` / `CheckCpuLaunch`). Native, managed, and C# execution launchers check `sharedMemBytes` plus static shared memory (currently 0) against the smallest opt-in limit over the target GPUs in `GSharpTargetArchitectures` (§1.5.1). They throw `ArgumentOutOfRangeException` (`ParamName: sharedMemBytes`) before any thread runs.
+The CPU paths check against the target GPUs instead (`LaunchLimits.CheckTargetSharedMemory` / `CheckCpuLaunch`). Native, managed, and C# execution launchers check `sharedMemBytes` plus static shared memory (currently 0) against the smallest opt-in limit over the target GPUs in `CuriusTargetArchitectures` (§1.5.1). They throw `ArgumentOutOfRangeException` (`ParamName: sharedMemBytes`) before any thread runs.
 
 With `AllowOversizedSharedMemory`, the CPU check uses each target GPU's oversized limit when available (334848 bytes on compute capability 10.7). It raises the CPU constant only when every target GPU supports it. Kernels without the property keep the standard limit, and name the property in the error message whenever the two limits differ.
 
@@ -279,7 +279,7 @@ If a parameter is an array, the launcher computes its byte size, allocates GPU m
 
 ### 1.4.4 Deep Struct Marshaling & `AotContexts` Architecture
 
-For structs whose host and device layouts diverge—including context structs containing managed arrays (`T[]`)—the generator emits a nested `AotContexts` static partial class inside the user's `partial` kernel class (enforced by `GSH0036`):
+For structs whose host and device layouts diverge—including context structs containing managed arrays (`T[]`)—the generator emits a nested `AotContexts` static partial class inside the user's `partial` kernel class (enforced by `CURI0036`):
 
 ```csharp
 namespace UserNamespace
@@ -309,9 +309,9 @@ namespace UserNamespace
 }
 ```
 
-Each converted struct is emitted as a `LayoutKind.Explicit` shadow struct (`AotContexts.<Name>`). The name is that of the C# struct with any trailing `Context` suffix, namespace, and type arguments stripped; name collisions report [GSH0058](../03_bcl_api/diagnostics/GSH0058.md). Every `T[]` field becomes a 16-byte `GSharpArrayProxy` (device pointer, length, and flags) on the host and a 16-byte `GSharpArray<T>` in emitted C++.
+Each converted struct is emitted as a `LayoutKind.Explicit` shadow struct (`AotContexts.<Name>`). The name is that of the C# struct with any trailing `Context` suffix and the namespace stripped. A constructed generic struct, or a struct nested in a constructed class, appends the key of each type argument, so that constructions get shadows of their own: `Box<int>` is `AotContexts.Box_Int32`, `Box<long>` is `AotContexts.Box_Int64`, and `Pair<Q<int>, int>` is `AotContexts.Pair_Q1_Int32_Int32` (a type argument that is itself constructed names its arity). A struct nested in a constructed generic struct is nested in that struct's shadow: `P<int>.Inner` is `AotContexts.P_Int32.Inner`. A struct nested in a class inside a generic struct is not, so the type arguments of the struct are part of its name: `S<long>.C.Leaf` is `AotContexts.Leaf_Int64`. A name that is also the name of a member of the shadow (a field or its `DebugName_{field}` constant), of the shadow around it or of a member of that shadow gets a trailing `_` until it is none of them: the shadow of `Box<int>` gets one when `Box<T>` has a field `Box_Int32`. These readable names carry no namespace, so two structs of one kernel class can share one: `N1.Pair` and `N2.Pair`, `FooContext` and `Foo`, `Box<N1.S>` and `Box<N2.S>`. Each of them then takes the name of its C++ type instead, which spells the whole C# path (`AotContexts.__curius_ty_N1__Pair`), and so does a shadow that would have the name of a helper of another struct (`Marshal_Box<int>` next to `Box<int>`, whose helper is `Marshal_Box_Int32`). The kernels of a class decide the names together, also across the files of a partial class. Two structs with the same C# path in two assemblies report [CURI0058](../03_bcl_api/diagnostics/CURI0058.md). Every `T[]` field becomes a 16-byte `CuriusArrayProxy` (device pointer, length, and flags) on the host and a 16-byte `CuriusArray<T>` in emitted C++.
 
-On CUDA, `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table, so aliased fields across struct members or arguments share one device buffer. It allocates via `cuMemAllocAsync` and pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`). It frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [GSH0081](../03_bcl_api/diagnostics/GSH0081.md).
+On CUDA, `Marshal_<Key>` tracks host arrays by reference in the launch's `DeviceArrayRegions` table, so aliased fields across struct members or arguments share one device buffer. It allocates via `cuMemAllocAsync` and pins each host array with `GCHandle.Alloc(..., GCHandleType.Pinned)` around `cuMemcpyHtoDAsync_v2` (and `cuMemcpyDtoHAsync_v2` in `Unmarshal_<Key>`). It frees all device regions in the launcher's `finally` block via `DeviceArrayRegions.Free`. Arrays of structs containing array fields warn [CURI0081](../03_bcl_api/diagnostics/CURI0081.md).
 
 On the native CPU path, `Marshal_<Key>` pins each non-null host array (or converted element shadow array) with `GCHandle.Alloc(..., GCHandleType.Pinned)`. It records the handle in a per-argument `List<IntPtr>`, passes the pinned address in place, and frees every handle in `finally`.
 
@@ -320,11 +320,11 @@ Most callers use `Launch*` and never touch `AotContexts`. Advanced callers using
 > [!IMPORTANT]
 > Implicit deep marshaling applies **only to the standard `Launch*` (host-array) path**. The zero-allocation
 > `Launch*Ptr` overload takes the native shadow struct (`AotContexts.<Name>`), whose array fields are 16-byte
-> `GSharpArrayProxy` descriptors holding pre-allocated device pointers, so a struct containing managed arrays (`T[]`)
+> `CuriusArrayProxy` descriptors holding pre-allocated device pointers, so a struct containing managed arrays (`T[]`)
 > does not convert to its parameter type and the call does not compile.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // Example: A struct containing a managed array field
 public struct AdvancedContext
 {
@@ -361,7 +361,7 @@ For execution and cleanup, the launcher runs these steps:
 
 When the transpiler is configured to use the `StandardCppDialect` (Standard C++), the generator automatically invokes
 `WriteCpuLauncher`. This process emits a standard `extern "C"` C++ wrapper function named
-`__gsharp_launch_<Namespace>__<Type>__<Kernel>` (e.g., `__gsharp_launch_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics`
+`__curius_launch_<Namespace>__<Type>__<Kernel>` (e.g., `__curius_launch_DebugReduc__ComprehensiveSpecKernel__ProcessPhysics`
 for the kernel of [the comprehensive example](03_comprehensive_example.md)). The wrapper
 runs the blocks of the grid in an OpenMP `parallel for` and, inside each block, runs its threads in turn (in rounds of
 a state machine when the kernel has barriers or warp operations). This enables the generated native binary to be
@@ -379,20 +379,20 @@ The `GpuKernelGenerator` reads several MSBuild properties via `AnalyzerConfigOpt
 
 | Property | Meaning | Default when unset |
 | :--- | :--- | :--- |
-| `GSharpTargetDialect` | The target transpilation dialect (e.g., `Cuda` or `Cpu`) |  |
-| `GSharpEmitSource` | If `true`, the compiler embeds the generated C++ source in the assembly as string constants | `false` |
+| `CuriusTargetDialect` | The target transpilation dialect (e.g., `Cuda` or `Cpu`) |  |
+| `CuriusEmitSource` | If `true`, the compiler embeds the generated C++ source in the assembly as string constants | `false` |
 | `IntermediateOutputPath` | Where to output generated artifacts and intermediate files |  |
-| `GSharpExportDeviceCode` | If `false`, the assembly writes no device code records for other assemblies and no managed state machines for them (§1.7) | `true` |
-| `GSharpNativeBarrierModel` | How the native CPU path executes kernels that reach block barriers or warp collectives: `StateMachine` or `Stack` (§1.5.5) | `StateMachine` |
-| `GSharpNativeStackBytes` | Per-GPU-thread reserved stack size in bytes when `GSharpNativeBarrierModel=Stack` (§1.5.5; integer multiple of `65536` from `131072` to `1073741824`) | `1048576` |
+| `CuriusExportDeviceCode` | If `false`, the assembly writes no device code records for other assemblies and no managed state machines for them (§1.7) | `true` |
+| `CuriusNativeBarrierModel` | How the native CPU path executes kernels that reach block barriers or warp collectives: `StateMachine` or `Stack` (§1.5.5) | `StateMachine` |
+| `CuriusNativeStackBytes` | Per-GPU-thread reserved stack size in bytes when `CuriusNativeBarrierModel=Stack` (§1.5.5; integer multiple of `65536` from `131072` to `1073741824`) | `1048576` |
 
-`GSharpEmitSource` embeds the constants `{Kernel}_Source` and the shared `Source` of the prelude and device code classes. A user who needs the whole translation unit concatenates the shared prelude, the shared device code and `{Kernel}_Source`.
+`CuriusEmitSource` embeds the constants `{Kernel}_Source` and the shared `Source` of the prelude and device code classes. A user who needs the whole translation unit concatenates the shared prelude, the shared device code and `{Kernel}_Source`.
 
-Set `GSharpExportDeviceCode` to `false` in an application or a test assembly that no other assembly calls into; a library keeps the default.
+Set `CuriusExportDeviceCode` to `false` in an application or a test assembly that no other assembly calls into; a library keeps the default.
 
-### 1.5.1 Target GPU Architectures (`GSharpTargetArchitectures`)
+### 1.5.1 Target GPU Architectures (`CuriusTargetArchitectures`)
 
-`GSharpTargetArchitectures` selects the GPU code that nvcc puts into the fatbin and sets the per-block shared memory limit written into CPU launchers (`LaunchLimits.CheckTargetSharedMemory`). Both the `GSharpCompileCuda` target and the source generator (`build_property.GSharpTargetArchitectures`) read this `;`-separated list.
+`CuriusTargetArchitectures` selects the GPU code that nvcc puts into the fatbin and sets the per-block shared memory limit written into CPU launchers (`LaunchLimits.CheckTargetSharedMemory`). Both the `CuriusCompileCuda` target and the source generator (`build_property.CuriusTargetArchitectures`) read this `;`-separated list.
 
 Each entry uses one of the forms below. `code=sm_XY` adds native SASS for compute capability X.Y, and `code=compute_XY` adds PTX that the driver JIT-compiles at load time. `XY` is the compute capability without the dot (`89`, `100`), optionally followed by `a` or `f` (`sm_90a`, which keeps the suffix on PTX as well).
 
@@ -402,7 +402,7 @@ Each entry uses one of the forms below. `code=sm_XY` adds native SASS for comput
 | `sm_XY` | `-gencode arch=compute_XY,code=sm_XY -gencode arch=compute_XY,code=compute_XY` (what `nvcc -arch=sm_XY` means) |
 | `compute_XY` | `-gencode arch=compute_XY,code=compute_XY` |
 
-Any other entry (a typo, an `arch,code` pair whose `arch` is an `sm_` architecture, a missing half) stops the build with error `GS0004`, which names the entry. The `GSharpValidateCudaArchitectures` target checks the entries in every build that sets the property, also when the CUDA compilation is skipped (no nvcc, `GSharpSkipCudaCompilation`, a project without kernels); it does not run nvcc.
+Any other entry (a typo, an `arch,code` pair whose `arch` is an `sm_` architecture, a missing half) stops the build with error `CURI5004`, which names the entry. The `CuriusValidateCudaArchitectures` target checks the entries in every build that sets the property, also when the CUDA compilation is skipped (no nvcc, `CuriusSkipCudaCompilation`, a project without kernels); it does not run nvcc.
 
 When the property is empty, the default is `compute_86,sm_86;compute_86,compute_86` (`CompileCudaToFatbinTask.DefaultTargetArchitectures`):
 
@@ -416,19 +416,19 @@ Both default entries come from one compute_86 PTX, so the PTX costs only its spa
 
 ```xml
 <PropertyGroup>
-  <GSharpTargetArchitectures>compute_75,sm_75;compute_80,sm_80;compute_86,sm_86;compute_86,compute_86</GSharpTargetArchitectures>
+  <CuriusTargetArchitectures>compute_75,sm_75;compute_80,sm_80;compute_86,sm_86;compute_86,compute_86</CuriusTargetArchitectures>
 </PropertyGroup>
 ```
 
 Each additional SASS architecture runs ptxas once more and adds its code to the fatbin. Keep the compute_86 PTX entry so that newer GPUs can still JIT-compile the module. A kernel that uses an instruction an older architecture lacks fails to build for that architecture.
 
-Next to each fatbin, the build writes `<fatbin>.nvcc`, a record of the nvcc options, the source list, the public key the fatbin is signed with (`GSHARP_SIGNING_KEY`) and the nvcc version used. A fatbin is rebuilt when its sources are newer or when the record differs from the current command, so changing `GSharpTargetArchitectures` (or the default, the signing key or the CUDA Toolkit) rebuilds the fatbin on the next build without cleaning `obj/`. For the fatbins that `GSharpCompileCuda` builds, the record is listed in `FileWrites`, so `dotnet clean` removes it.
+Next to each fatbin, the build writes `<fatbin>.nvcc`, a record of the nvcc options, the source list, the public key the fatbin is signed with (`CURIUS_SIGNING_KEY`) and the nvcc version used. A fatbin is rebuilt when its sources are newer or when the record differs from the current command, so changing `CuriusTargetArchitectures` (or the default, the signing key or the CUDA Toolkit) rebuilds the fatbin on the next build without cleaning `obj/`. For the fatbins that `CuriusCompileCuda` builds, the record is listed in `FileWrites`, so `dotnet clean` removes it.
 
 The record does not cover the `NVCC_PREPEND_FLAGS` / `NVCC_APPEND_FLAGS` environment variables, the version of the host C++ compiler, or the headers that the generated source includes. After changing one of them, rebuild (`dotnet build --no-incremental`) or delete the fatbins under `obj/`.
 
 #### Shared Memory Limit of the Target GPUs
 
-From `GSharpTargetArchitectures`, the generator finds every compute capability in its table (`GpuArchitectureLimits.Table`) that the fatbin may run on (SASS runs on its own major version from its minor version up, except Tegra `8.7`; an `a` suffix (`sm_90a`) runs on that compute capability only; an `f` suffix (`sm_100f`) runs on its family; PTX `compute_XY` runs on `X.Y` and every newer GPU) and takes the smallest per-block shared memory limit with opt-in over them (with the default setting, `sm_86`'s 99 KB = 101376 bytes):
+From `CuriusTargetArchitectures`, the generator finds every compute capability in its table (`GpuArchitectureLimits.Table`) that the fatbin may run on (SASS runs on its own major version from its minor version up, except Tegra `8.7`; an `a` suffix (`sm_90a`) runs on that compute capability only; an `f` suffix (`sm_100f`) runs on its family; PTX `compute_XY` runs on `X.Y` and every newer GPU) and takes the smallest per-block shared memory limit with opt-in over them (with the default setting, `sm_86`'s 99 KB = 101376 bytes):
 
 | Compute capability | Shared memory per block (with opt-in) |
 | :--- | :--- |
@@ -438,37 +438,41 @@ From `GSharpTargetArchitectures`, the generator finds every compute capability i
 | 9.0, 10.0, 10.3, 10.7, 11.0 | 227 KB (232448 bytes; on 10.7, the 327 KB oversized mode requires a kernel marker) |
 | 12.0, 12.1 | 99 KB (101376 bytes) |
 
-When `GSharpTargetArchitectures` names a compute capability that is not in the table, the generator reports warning [GSH0114](../03_bcl_api/diagnostics/GSH0114.md) once per project with kernels. If no known compute capability is reached, only the fixed dimension limits (`LaunchLimits.CheckLaunch`) are emitted.
+When `CuriusTargetArchitectures` names a compute capability that is not in the table, the generator reports warning [CURI0114](../03_bcl_api/diagnostics/CURI0114.md) once per project with kernels. If no known compute capability is reached, only the fixed dimension limits (`LaunchLimits.CheckLaunch`) are emitted.
 
 ### 1.5.2 Native Sources and the Artifact Manifest
 
-Each time the generator writes the native module (`Kassyi.GSharp.Kernels_{assembly}.g.cu` or `.g.cpp`, with the assembly name escaped as the generated names are (`Henicos.Benchmarks` gives `Kassyi.GSharp.Kernels_Henicos_x00002eBenchmarks`), with its `.gsym.json`), it also writes `$(IntermediateOutputPath)Kassyi.GSharp.Kernels.artifacts`, which lists the file name of that module. An assembly without kernels gets an empty list. The `GSharpCompileCuda` and `GSharpCompileCpu` targets compile only the listed `.cu` and `.cpp` files, not every such file under `obj/`, and add them, the manifest and the symbol files to `FileWrites`.
+Each time the generator writes the native module (`Kassyi.Curius.Kernels_{assembly}.g.cu` or `.g.cpp`, with the assembly name escaped as the generated names are (`Kassyi.Curius.Benchmarks` gives `Kassyi.Curius.Kernels_Kassyi_x00002eCurius_x00002eBenchmarks`), with its `.csym.json`), it also writes `$(IntermediateOutputPath)Kassyi.Curius.Kernels.artifacts`, which lists the file name of that module. An assembly without kernels gets an empty list. The `CuriusCompileCuda` and `CuriusCompileCpu` targets compile only the listed `.cu` and `.cpp` files, not every such file under `obj/`, and add them, the manifest and the symbol files to `FileWrites`.
 
-A source that an earlier build wrote and the current one did not (the other dialect after `GSharpTargetDialect` changed, an old assembly name, kernels that were all removed) is therefore not compiled again, and MSBuild's `IncrementalClean` deletes it together with its fatbin or native library at the end of the build. The generator writes nothing in an IDE design-time build, so the manifest of the last real build stays in place.
+A source that an earlier build wrote and the current one did not (the other dialect after `CuriusTargetDialect` changed, an old assembly name, kernels that were all removed) is therefore not compiled again, and MSBuild's `IncrementalClean` deletes it together with its fatbin or native library at the end of the build. The generator writes nothing in an IDE design-time build, so the manifest of the last real build stays in place.
 
-### 1.5.3 Minimum .NET SDK Version Check (GS0005)
+### 1.5.3 Minimum .NET SDK Version Check (CURI5005)
 
-G# builds its Roslyn source generator against Roslyn 5.9, which is bundled in .NET SDK 10.0.400 and later. Building a project that references G# with an older .NET SDK (such as SDK 10.0.303 / Roslyn 5.6) stops the build before C# compilation begins with error `GS0005`:
+Curius builds its Roslyn source generator against Roslyn 5.9, which is bundled in .NET SDK 10.0.400 and later. Building a project that references Curius with an older .NET SDK (such as SDK 10.0.303 / Roslyn 5.6) stops the build before C# compilation begins with error `CURI5005`:
 
 ```
-error GS0005: G# needs the .NET SDK 10.0.400 or later (Roslyn 5.9) because its source generator is built against Roslyn 5.9; this build uses <version>.
+error CURI5005: Curius needs the .NET SDK 10.0.400 or later (Roslyn 5.9) because its source generator is built against Roslyn 5.9; this build uses <version>.
 ```
 
-The `GSharpCheckMinimumSdkVersion` target in `Kassyi.GSharp.Compiler.targets` checks `$(NETCoreSdkVersion)` before `CoreCompile` using `[MSBuild]::VersionLessThan`.
+The `CuriusCheckMinimumSdkVersion` target in `Kassyi.Curius.Compiler.targets` checks `$(NETCoreSdkVersion)` before `CoreCompile` using `[MSBuild]::VersionLessThan`.
 
-### 1.5.4 Minimum CUDA Toolkit Version Check (GS0006)
+### 1.5.4 Minimum CUDA Toolkit Version Check (CURI5006)
 
-The CUDA build needs the CUDA Toolkit 13.0 or later. `CompileCudaToFatbinTask` runs `nvcc --version` before it compiles, reads the release from the line `Cuda compilation tools, release <major>.<minor>, ...`, and stops the build with error `GS0006` when the major release is below 13. For nvcc 12.0 found as `nvcc` on `PATH`, the message is `G# needs the CUDA Toolkit 13.0 or later; the nvcc run as 'nvcc' is CUDA 12.0. Put a newer nvcc first on PATH, or set GSHARP_TEST_NO_CUDA=1 to build without CUDA.`
+The CUDA build needs the CUDA Toolkit 13.0 or later. `CompileCudaToFatbinTask` runs `nvcc --version` before it compiles, reads the release from the line `Cuda compilation tools, release <major>.<minor>, ...`, and stops the build with error `CURI5006` when the major release is below 13. For nvcc 12.0 found as `nvcc` on `PATH`, the message is `Curius needs the CUDA Toolkit 13.0 or later; the nvcc run as 'nvcc' is CUDA 12.0. Put a newer nvcc first on PATH, or set CURIUS_TEST_NO_CUDA=1 to build without CUDA.`
 
-An older nvcc is not only unsupported: in the reported runs with CUDA 12.0, the build of `Kassyi.GSharp.Stdlib.GpuMath` did not finish, and cicc ran for more than 20 minutes without output. Without the check the build therefore hangs instead of failing. An output without a readable release line passes the check. The Ubuntu package `nvidia-cuda-toolkit` installs CUDA 12.0 (Ubuntu 24.04) at `/usr/bin/nvcc`; see the prerequisites for the NVIDIA repository.
+An older nvcc is not only unsupported: in the reported runs with CUDA 12.0, the build of `Kassyi.Curius.Stdlib.GpuMath` did not finish, and cicc ran for more than 20 minutes without output. Without the check the build therefore hangs instead of failing. An output without a readable release line passes the check. The Ubuntu package `nvidia-cuda-toolkit` installs CUDA 12.0 (Ubuntu 24.04) at `/usr/bin/nvcc`; see the prerequisites for the NVIDIA repository.
 
-### 1.5.5 Native CPU Barrier Model and Stack Sizing (`GSharpNativeBarrierModel`, `GSharpNativeStackBytes`)
+### 1.5.5 Native CPU Barrier Model and Stack Sizing (`CuriusNativeBarrierModel`, `CuriusNativeStackBytes`)
 
-`GSharpNativeBarrierModel` accepts `StateMachine` (default) or `Stack`; `GSharpValidateNativeBarrierModel` validates it before `CoreCompile`. Under `Stack` on the CPU dialect, each GPU thread in a block runs its body on its own native stack. On Windows the stacks are Windows Fibers. On x86-64 Linux they use `mmap` with `MAP_NORESERVE` and a 64 KiB `PROT_NONE` guard page, compiled with `-fstack-clash-protection` on GCC/Clang. The property is ignored on the CUDA dialect.
+`CuriusNativeBarrierModel` accepts `StateMachine` (default) or `Stack`; `CuriusValidateNativeBarrierModel` validates it before `CoreCompile`. Under `Stack` on the CPU dialect, each GPU thread in a block runs its body on its own native stack. On Windows the stacks are Windows Fibers. On x86-64 Linux they use `mmap` with `MAP_NORESERVE` and a 64 KiB `PROT_NONE` guard page, compiled with `-fstack-clash-protection` on GCC/Clang. The property is ignored on the CUDA dialect.
 
-`GSharpNativeStackBytes` sets the virtual address space reserved per GPU thread stack (in bytes) when `GSharpNativeBarrierModel=Stack` on the CPU dialect. It defaults to `1048576` (1 MiB, `#define __GSHARP_STACK_RESERVE_BYTES (1024u * 1024u)`). It must be an integer multiple of `65536` from `131072` (128 KiB) to `1073741824` (1 GiB) on all OSes. `GSharpValidateNativeStackBytes` in `Kassyi.GSharp.Compiler.targets` validates it before `CoreCompile`. Linux places a 64 KiB `PROT_NONE` guard region at the low end of every stack, so `131072` is the minimum on every OS.
+`CuriusNativeStackBytes` sets the virtual address space reserved per GPU thread stack (in bytes) when `CuriusNativeBarrierModel=Stack` on the CPU dialect. It defaults to `1048576` (1 MiB, `#define __CURIUS_STACK_RESERVE_BYTES (1024u * 1024u)`). It must be an integer multiple of `65536` from `131072` (128 KiB) to `1073741824` (1 GiB) on all OSes. `CuriusValidateNativeStackBytes` in `Kassyi.Curius.Compiler.targets` validates it before `CoreCompile`. Linux places a 64 KiB `PROT_NONE` guard region at the low end of every stack, so `131072` is the minimum on every OS.
 
-A stack overflow ends only the thread that overflows. A GPU thread that hits its stack guard on the native CPU stack model records `GSharpErrorCode.InsufficientExecutionStack` and ends without terminating the process. The remaining threads of the block continue. The host launcher then throws `InsufficientExecutionStackException` naming the thread, block, kernel, reserved stack size in KiB, and `GSharpNativeStackBytes`.
+A stack overflow ends only the thread that overflows. A GPU thread that hits its stack guard on the native CPU stack model records `CuriusErrorCode.InsufficientExecutionStack` and ends without terminating the process. The remaining threads of the block continue. The host launcher then throws `InsufficientExecutionStackException` naming the thread, block, kernel, reserved stack size in KiB, and `CuriusNativeStackBytes`.
+
+A device function that can call itself (`RecursionCycles.IsRecursive`: a cycle of constructed methods in the call graph, a struct member and a local function included) starts with `__curius_ensure_stack(<site>)`. On the native CPU path it compares the frame address with a per-thread floor, the low end of the stack plus a margin of at most 128 KiB (half the stack when that is less), and fails the thread with the same error code before the guard is reached. This also covers the state-machine model and plain loops, where the floor is that of the OS thread. The managed path calls `RuntimeHelpers.TryEnsureSufficientExecutionStack` in the managed copy of the function. The CUDA release prelude defines the function empty, so the release build has no extra instruction. The margin bounds what runs between two checks: the frame of the recursive function, the deepest chain of non-recursive functions it calls and the `Dispose` calls that run while the exception unwinds. Raising the exception takes stack of its own below the last frame (on Windows x64 the catch runs before the stack is unwound), so the documented limit for their sum is 64 KiB, half the margin. The C++ compiler can inline functions that call each other into one frame, so the frames of all functions of one cycle count together. GCC would also inline a recursive function into itself and put several levels into one frame; `GccClangToolchain` passes `--param=large-stack-frame-growth=0`, which stops inlining that makes a large frame larger. When their sum exceeds it (very large locals, or a call of a function with such a frame), the stack guard can be reached first: under the native stack model the guard fails the thread with the same exception, outside it (the OS thread of the state-machine model or a plain loop) the process can end, and for a function with such a frame that does not recurse itself the managed path can end the process as well. A recursive function with a `using` disposes its resources in a way that needs no stack at each level: the catch keeps the exception, the dispose runs outside the catch, and the exception is rethrown. A launch that fails with an illegal address gets a note naming the last kernel submitted to that CUDA context through its generated launcher that reaches such a function and its functions, whichever kernel faulted. Each context keeps its own note, the one written last when two threads launch into it at once. `GpuKernelLoader.DestroyContext` drops the note of its context and `GpuKernelLoader.Shutdown` drops every note. A note also keeps the ID of its context (`cuCtxGetId`), so a later context that gets the handle of a context that ended another way does not inherit its note. A launch captured into a CUDA graph is noted when it is captured, and a graph replay is not tracked. The note is given because the CUDA thread stack (`CU_LIMIT_STACK_SIZE` of the context, which the driver raises for a launch that needs more and does not lower again) is a likely cause.
+
+The stacks outlive the launch. When a launch ends, each OS thread keeps the stacks it used, up to 256 stacks and 256 MiB of reserved address space, and its next launch reuses them: the OS creates and deletes stacks one at a time for the whole process, so creating them for every launch stops the launch from scaling with threads. On Windows x64 a fiber whose stack has committed more than 64 KiB is not kept. On Linux the stacks that all threads keep take at most a quarter of `vm.max_map_count`. On Windows, and on Linux with Clang or `-fno-gnu-unique`, each native module has its own kept stacks and its own quarter; with the default GCC the kept stacks and their total are shared by all native modules, so the cap is per thread across modules, and a module with another stack size discards the stacks of the others. A thread frees its stacks when it ends.
 
 ## 1.6 Expression Lowering (IIFE)
 
@@ -498,10 +502,10 @@ temporaries, up to the last one that interferes:
 // Execution Context: Generated C++ (GPU)
 // C#: a[i] = Next(ref i);   C++17 would evaluate Next(&i) before a[i]
 ([&]() {
-auto __gsharp_seq_0 = a;
-auto __gsharp_seq_1 = i;
-int __gsharp_seq_2 = Next(&i);
-return __gsharp_array_at(__gsharp_seq_0, __gsharp_seq_1, <site>) = __gsharp_seq_2;
+auto __curius_seq_0 = a;
+auto __curius_seq_1 = i;
+int __curius_seq_2 = Next(&i);
+return __curius_array_at(__curius_seq_0, __curius_seq_1, <site>) = __curius_seq_2;
 }());
 ```
 
@@ -518,9 +522,9 @@ interferes with a read, or with a write to a local, which ends with the thread t
 // Execution Context: Generated C++ (CPU)
 // C#: o[0] = Bump(o) + a.Length;   MSVC would check a before it calls Bump
 ([&]() {
-auto __gsharp_seq_0 = Bump(o);
-auto __gsharp_seq_1 = __gsharp_array_ref(a, <site>).length;
-return __gsharp_add_i32(__gsharp_seq_0,__gsharp_seq_1);
+auto __curius_seq_0 = Bump(o);
+auto __curius_seq_1 = __curius_array_ref(a, <site>).length;
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 ```
 
@@ -530,24 +534,24 @@ A kernel can call a `[GpuDeviceFunction]` of a referenced assembly and use its s
 
 | Side / Aspect | Mechanism |
 | :--- | :--- |
-| **Library side** | Emits one `[assembly: GpuDeviceExport(...)]` per device function and struct in `GSharpSharedDeviceExports.g.cs`, storing CUDA and C++ text, referenced and defined global names (`__gsharp_ctor_*`), and consumer analysis facts (barrier suspension, block barriers, parallel execution / GSH0035, dynamic shared memory, write effects). Structs not recorded by any G# assembly (e.g., `Kassyi.GSharp.Core` vectors) remain inline under their include guards. |
-| **Consumer side** | Reads records from assembly metadata (zero file I/O), traverses referenced `__gsharp_fn_` / `__gsharp_ty_` / `__gsharp_ctor_` names, and emits only reachable declarations, structs, `Dispose` definitions, and bodies before local device code (placing suspending callees before callers on CPU dialects). |
-| **Versioning** | Each record carries a hash of the preludes, `InternalNames.yml`, and record format. Records from another G# version or failed dialect transpilations are skipped. |
-| **Diagnostics** | Unimportable transitive uses report at the call/use site: missing record ([GSH0088](../03_bcl_api/diagnostics/GSH0088.md)), version mismatch or dialect failure ([GSH0089](../03_bcl_api/diagnostics/GSH0089.md)), duplicate C++ name across assemblies ([GSH0090](../03_bcl_api/diagnostics/GSH0090.md)), or cross-assembly iterator ([GSH0003](../03_bcl_api/diagnostics/GSH0003.md)). |
+| **Library side** | Emits one `[assembly: GpuDeviceExport(...)]` per device function and struct in `CuriusSharedDeviceExports.g.cs`, storing CUDA and C++ text, referenced and defined global names (`__curius_ctor_*`), and consumer analysis facts (barrier suspension, block barriers, parallel execution / CURI0035, dynamic shared memory, write effects). Structs not recorded by any Curius assembly (e.g., `Kassyi.Curius.Core` vectors) remain inline under their include guards. |
+| **Consumer side** | Reads records from assembly metadata (zero file I/O), traverses referenced `__curius_fn_` / `__curius_ty_` / `__curius_ctor_` names, and emits only reachable declarations, structs, `Dispose` definitions, and bodies before local device code (placing suspending callees before callers on CPU dialects). |
+| **Versioning** | Each record carries a hash of the preludes, `InternalNames.yml`, and record format. Records from another Curius version or failed dialect transpilations are skipped. |
+| **Diagnostics** | Unimportable transitive uses report at the call/use site: missing record ([CURI0088](../03_bcl_api/diagnostics/CURI0088.md)), version mismatch or dialect failure ([CURI0089](../03_bcl_api/diagnostics/CURI0089.md)), duplicate C++ name across assemblies ([CURI0090](../03_bcl_api/diagnostics/CURI0090.md)), or cross-assembly iterator ([CURI0003](../03_bcl_api/diagnostics/CURI0003.md)). |
 
-For the managed fallback, the library emits a managed state machine for each suspending function. It goes in the declaring `partial` class, with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private`. The library then exports `__gsharp_number_frame_` and `__gsharp_enter_` entry points (`PrivateManagedFrame`), which let consumers hold the frame as `object?`.
+For the managed fallback, the library emits a managed state machine for each suspending function. It goes in the declaring `partial` class, with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private`. The library then exports `__curius_number_frame_` and `__curius_enter_` entry points (`PrivateManagedFrame`), which let consumers hold the frame as `object?`.
 
-A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [GSH0089](../03_bcl_api/diagnostics/GSH0089.md). Non-suspending functions that expand an operator macro emit `__gsharp_managed_{path}` (`ManagedVersion`) for managed callers.
+A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [CURI0089](../03_bcl_api/diagnostics/CURI0089.md). Non-suspending functions that expand an operator macro emit `__curius_managed_{path}` (`ManagedVersion`) for managed callers.
 
-## 1.8 Build Properties (`GSharpCheckedBuild`)
+## 1.8 Build Properties (`CuriusCheckedBuild`)
 
-The MSBuild property `<GSharpCheckedBuild>true</GSharpCheckedBuild>` configures the transpiler and launcher stubs for synchronized device assertion and exception checking.
+The MSBuild property `<CuriusCheckedBuild>true</CuriusCheckedBuild>` configures the transpiler and launcher stubs for synchronized device assertion and exception checking.
 
 In checked builds, the CUDA launcher synchronizes right after launch. It calls `LaunchErrorRecords.SynchronizeAndThrowIfLaunchError(hStream, epoch)` to synchronize the stream and throw any device error as a .NET exception before returning.
 
 During CUDA graph capture, the launch has not executed while the stream is capturing. So the launcher neither synchronizes nor reads a record; replay errors throw on post-graph synchronization (as in release builds). Owned launch epochs are only acquired outside capture, so only launches without one query `cuStreamIsCapturing`.
 
-The compiler defines `#define GSHARP_CHECKED 1` at the beginning of the emitted native module prelude. This enables device-side bounds checks and assertions.
+The compiler defines `#define CURIUS_CHECKED 1` at the beginning of the emitted native module prelude. This enables device-side bounds checks and assertions.
 
 Some prelude headers are added on demand. A type of the base class library that only some modules use (a `string`, held as a view of UTF-16 code units) is defined in its own header. The header is appended to the prelude of a module only when the module's device code names that type. A module that does not use it compiles not one byte more.
 

@@ -3,7 +3,7 @@ namespace Kassyi.ZeroAlloc.Linq;
 public static partial class StackLinqExtensions
 {
     // Host-only operations: add to a caller-owned collection, run an action per element, flatten, and searches that
-    // report whether they found anything. A G# kernel reports GSH0003 for them.
+    // report whether they found anything. A Curius kernel reports CURI0003 for them.
 
     /// <summary>
     /// Adds every element of a stack-allocated sequence to a collection the caller owns.

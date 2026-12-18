@@ -1,6 +1,6 @@
 ---
-title: "GpuExecution Class and KernelExecution Enum (G#)"
-site: "G# Documentation"
+title: "GpuExecution Class and KernelExecution Enum (Curius)"
+site: "Curius Documentation"
 published: "2026-11-12T00:00:00.000Z"
 language: "en"
 description: "Selects how the generated launchers run kernels inside a scope: the default path, the managed CPU path, or the kernel's C# body one GPU thread at a time."
@@ -10,8 +10,8 @@ description: "Selects how the generated launchers run kernels inside a scope: th
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Selects how the generated `Launch{Kernel}` methods run kernels for the code inside a scope, the launches that libraries
 make included.
@@ -41,7 +41,7 @@ public readonly struct GpuExecutionScope : IDisposable
 | Name | What a launch inside the scope does |
 | --- | --- |
 | `Default` | The build's own path: the GPU on a CUDA build; the native CPU library on a CPU build, or the managed CPU path when the library is not there. |
-| `Managed` | The managed CPU path on a CPU build, even when the native CPU library is there: the C# state machine that G# generates for the kernel, which reproduces barriers, warp intrinsics and shared memory. A CUDA build still runs on the GPU. |
+| `Managed` | The managed CPU path on a CPU build, even when the native CPU library is there: the C# state machine that Curius generates for the kernel, which reproduces barriers, warp intrinsics and shared memory. A CUDA build still runs on the GPU. |
 | `CSharp` | The kernel's own C# method, once per GPU thread of the launch, one thread after another: the value that C# gives for each thread. |
 
 ## Members
@@ -57,11 +57,11 @@ public readonly struct GpuExecutionScope : IDisposable
 ### Running a Kernel's C# Body as the Reference Result
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core, Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Core, Kassyi.Curius.Runtime
 
 ```csharp
-using Kassyi.GSharp.Core;
-using Kassyi.GSharp.Runtime;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Runtime;
 
 // Execution Context: Host
 
@@ -106,7 +106,7 @@ selection, also the launches that a library makes on its own.
 ### What `KernelExecution.CSharp` Computes
 
 The launcher checks its arguments and the launch dimensions as it always does, then calls the kernel method that the
-user wrote, not the code that G# generates from it, once per GPU thread of the launch. The threads run one after
+user wrote, not the code that Curius generates from it, once per GPU thread of the launch. The threads run one after
 another, in the order of their linear index (x fastest, then y and z; the blocks in the same order), on a host thread
 of their own, each with its coordinates set, so `ThreadIndex`, `BlockIndex`, `BlockDimension` and `GridDimension` read
 the values of that thread. The result is the value that C# gives for each thread when no other thread runs at the same
@@ -154,8 +154,8 @@ and no thread context, and a GPU intrinsic in it throws `GpuOnlyException`. Such
 responsibility; `GpuExecution` affects only the generated launchers.
 
 The thread context that the C# execution sets is the one of [`ManagedGpuContext`](ManagedGpuContext.md), whose
-members the code G# generates writes from the user's assembly. They stay public, hidden from IntelliSense only; code
-that writes them itself changes what the intrinsics read on that thread, which G# does not support.
+members the code Curius generates writes from the user's assembly. They stay public, hidden from IntelliSense only; code
+that writes them itself changes what the intrinsics read on that thread, which Curius does not support.
 
 ## See also
 
@@ -167,8 +167,8 @@ that writes them itself changes what the intrinsics read on that thread, which G
 
 ### BCL API > Host Runtime
 
-- [CpuKernelLoader Class (G#)](../host_runtime/CpuKernelLoader.md)
+- [CpuKernelLoader Class (Curius)](../host_runtime/CpuKernelLoader.md)
 
 ### BCL API > Diagnostics
 
-- [GSH0031: Direct invocation of [GpuKernel] is prohibited](../diagnostics/GSH0031.md)
+- [CURI0031: Direct invocation of [GpuKernel] is prohibited](../diagnostics/CURI0031.md)

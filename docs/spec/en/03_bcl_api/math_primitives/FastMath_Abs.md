@@ -1,6 +1,6 @@
 ---
 title: "FastMath.Abs Method"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
 description: "Returns the absolute value of a specified number using hardware fast-math."
@@ -10,8 +10,8 @@ description: "Returns the absolute value of a specified number using hardware fa
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Returns the absolute value of a specified number using hardware fast-math.
 
@@ -34,13 +34,13 @@ The absolute value of `x`.
 ### Computing Fast Absolute Value
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU) or Host (CPU fallback)
+// Execution Context: Curius Kernel (GPU) or Host (CPU fallback)
 float f = FastMath.Abs(-5.5f);
 Console.WriteLine($"FastMath.Abs(-5.5f) = {f:F1}");
 ```

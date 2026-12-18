@@ -11,7 +11,7 @@ import { isValidRemoteWorkspace, MaxRemoteSlots } from "./spec.ts";
 export interface RemoteWorkerConfig {
   /** SSH host (e.g. "jobrunner@ubuntu-server.lan"). */
   host: string;
-  /** Remote workspace directory (e.g. "~/henicos"). */
+  /** Remote workspace directory (e.g. "~/curius"). */
   workspace: string;
   /** Maximum concurrent jobs on this remote worker. Default 1. */
   slots?: number;

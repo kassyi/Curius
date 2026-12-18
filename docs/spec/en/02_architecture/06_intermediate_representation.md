@@ -1,6 +1,6 @@
 ---
 title: "6. Intermediate Representation (IR)"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-12-02T00:00:00.000Z"
 language: "en"
 description: "A map of the compiler's intermediate representation: why it exists, the passes in order, the folder and first type to open for each pass, and how it is tested."
@@ -8,7 +8,7 @@ description: "A map of the compiler's intermediate representation: why it exists
 
 # 6. Intermediate Representation (IR)
 
-This page is a map of the intermediate representation (IR) under `src/Compiler/Kassyi.GSharp.Compiler/Ir/` and of the writers that read it under `src/Compiler/Kassyi.GSharp.Compiler/Backends/`. It says what each pass does to what, and where to start reading. It does not list the C# forms that are supported: that list changes with every pull request, and the test files in section 6.7 are its source of truth.
+This page is a map of the intermediate representation (IR) under `src/Compiler/Kassyi.Curius.Compiler/Ir/` and of the writers that read it under `src/Compiler/Kassyi.Curius.Compiler/Backends/`. It says what each pass does to what, and where to start reading. It does not list the C# forms that are supported: that list changes with every pull request, and the test files in section 6.7 are its source of truth.
 
 *Note: You do not need to understand this to write kernels. The design record, with the plan of pull requests, is GitHub issue 1561.*
 
@@ -54,8 +54,8 @@ Today the IR writer is opt-in, and the syntax transpiler remains the default for
 
 | Route | Activation | Scope & Status |
 | :--- | :--- | :--- |
-| **Native C++** (`GSharpIrCpp=true`) | MSBuild property `GSharpIrCpp=true` | Routes eligible native C++ device functions written as declared (without a state machine) to `IrCppBodyWriter`. |
-| **CUDA** (test-only) | Internal test switch (`gsharp-ir-cuda`); no MSBuild property yet | Routes device functions written as declared, including suspending ones (barriers and warp operations emit as ordinary calls), excluding functions that reach dynamic `SharedMemory<T>`. |
+| **Native C++** (`CuriusIrCpp=true`) | MSBuild property `CuriusIrCpp=true` | Routes eligible native C++ device functions written as declared (without a state machine) to `IrCppBodyWriter`. |
+| **CUDA** (test-only) | Internal test switch (`curius-ir-cuda`); no MSBuild property yet | Routes device functions written as declared, including suspending ones (barriers and warp operations emit as ordinary calls), excluding functions that reach dynamic `SharedMemory<T>`. |
 | **CPU State Machine** (not targeted) | None | Not targeted by an IR writer; CPU paths migrate to one stack per GPU thread (issue 2105), and the state machine is removed with the syntax transpiler (issue 2315). |
 
 ## 6.3 The stages
@@ -78,7 +78,7 @@ The check is `IrInvariants.Verify`, which covers positions, value categories, ar
 
 Folder: `Ir/Classifying/`. Open `IrClassifier.Classify`.
 
-The classifier takes the built tree and returns the same tree, where every `IrCall` carries an `IrCallClassification`. The classification says whether the call is a split point of the CPU paths: a barrier, a warp operation or a suspending device function (`IrSplitClassifier`). It also says what the call may write (`DeviceFunctionEffects`). Opaque nodes record whether their syntax holds a split (`IrOpaqueSplit`).
+The classifier takes the built tree and returns the same tree, where every `IrCall` carries an `IrCallClassification`. The classification says whether the call is a split point of the CPU paths: a barrier, a warp operation or a suspending device function (`IrSplitClassifier`). It also says what the call may write (`DeviceFunctionEffects`) and whether it may throw (`DeviceFunctionTraps`). Opaque nodes record whether their syntax holds a split (`IrOpaqueSplit`).
 
 Later passes read the classification from the node and never ask the symbol again. A call that reaches a later pass unclassified is an internal error.
 
@@ -146,7 +146,7 @@ The writer reaches the legacy transpiler only through the `IIrCppEnvironment` in
 
 ### Switch
 
-`IrRouteSwitch.RequestedRoutes` reads which routes are requested. A test asks in its own flow of execution (`IrRouteSwitch.Request`). A project asks through parse-option features that `GSharpIrCpp=true` sets in `build/Kassyi.GSharp.Compiler.targets`. The plan is made once and keeps its routes.
+`IrRouteSwitch.RequestedRoutes` reads which routes are requested. A test asks in its own flow of execution (`IrRouteSwitch.Request`). A project asks through parse-option features that `CuriusIrCpp=true` sets in `build/Kassyi.Curius.Compiler.targets`. The plan is made once and keeps its routes.
 
 ### Split planning (CPU syntax lowering only; transitional)
 
@@ -210,23 +210,27 @@ A folder may reference the rows below it, not the rows above it. The target mode
 
 ## 6.6 Naming
 
-Every top-level type under `Ir/` starts with `Ir`, and so do the types under `Backends/` that read the IR. The prefix keeps the IR types apart from the Roslyn types of the same name that sit beside them in the same files (`IrConversion` and Roslyn's `Conversion`). The rule is in the repository file .agents/rules/gsharp-naming-conventions.md.
+Every top-level type under `Ir/` starts with `Ir`, and so do the types under `Backends/` that read the IR. The prefix keeps the IR types apart from the Roslyn types of the same name that sit beside them in the same files (`IrConversion` and Roslyn's `Conversion`). The rule is in the repository file .agents/rules/curius-naming-conventions.md.
 
 ## 6.7 How it is tested
 
-Tests of the IR are mostly agreements with the syntax route, which is the oracle. They live in `tests/Compiler/Kassyi.GSharp.Tests.Shared/Transpiler/Ir/` (comparers and expected files) and in `tests/Compiler/Kassyi.GSharp.Tests.Cpu/Backends/Cpp/` and `tests/Compiler/Kassyi.GSharp.Tests.Cpu/Transpiler/Ir/` (the tests that run them). The corpus is every GPU method of the test cases and the differential kernels.
+Tests of the IR are mostly agreements with the syntax route, which is the oracle. They live in `tests/Compiler/Kassyi.Curius.Tests.Shared/Transpiler/Ir/` (comparers and expected files) and in `tests/Compiler/Kassyi.Curius.Tests.Cpu/Backends/Cpp/` and `tests/Compiler/Kassyi.Curius.Tests.Cpu/Transpiler/Ir/` (the tests that run them). The corpus is every GPU method of the test cases and the differential kernels.
 
 | Check | Where to look | What it compares |
 | :--- | :--- | :--- |
-| Spelling table | `IrCppSpellingComparer`, `IrCppSpelling.NativePlain.expected.yml`, `IrCppSpelling.Cuda.expected.yml` | Each expression the writer supports, spelled from the IR and by the syntax rules of the same dialect; the counts must match the file |
+| Spelling table | `IrCppSpellingComparer`, `IrCppSpelling.NativePlain.expected.yml`, `IrCppSpelling.Cuda.expected.yml` | Each expression the writer supports, spelled from the IR and by the syntax rules of the same dialect; nested by file and method, one line per key with the count of each outcome (`matched`, `mismatched`, `legacyFailed`, `unobservable`); the counts must match the file |
 | Route differences | `IrCppRouteComparer`, `IrCppRouteDifferences.NativePlain.expected.yml`, `IrCppRouteDifferences.Cuda.expected.yml` | The C++ of whole methods generated both ways; a difference must fit a kind listed, with a reason, in the file |
-| Eligibility table | `IrBodyEligibilityTests`, `IrEligibility.NativePlain.expected.yml`, `IrEligibility.Cuda.expected.yml` | Which methods take the IR route and why the others do not (`IrBodyIneligibility`); the first node the writer cannot spell, per method |
+| Eligibility table | `IrBodyEligibilityTests`, `IrEligibility.NativePlain.expected.yml`, `IrEligibility.Cuda.expected.yml`, `IrEligibility.Managed.expected.yml` | Which methods take the IR route and why the others do not (`IrBodyIneligibility`); one line per method of the population with its reason and detail, one per method and node the writer cannot spell, one per method with its emission kind (the plain native file only, for every GPU method), and for CUDA one per method that only the plain native route takes |
 | Opaque coverage | `IrCoverageTests`, `IrOpaqueCoverage.expected.yml` | The nodes the builder keeps opaque, per method; also builds every method and runs `IrInvariants` |
 | Agreement of decisions | `IrNullAgreementComparer`, `IrSequenceAgreementTests`, `IrSpillEquivalence` | Decisions, sequences and split plans against the syntax passes they replace |
 
 Each test rebuilds its table from the current corpus and compares it against the expected file without modifying it. On a mismatch, the test writes a received file to the scratch folder (`IrExpectedFiles.ReceivedPath`) and prints its path; review the diff and copy it over the expected file only when every change is intended.
 
-Because these files count the whole corpus, teaching a writer a new form changes expected files (showing what became supported), and adding new test cases shifts totals as well. Verify that only the counts explained by the new cases changed.
+The expected files of the spelling, eligibility and opaque-coverage tables are written per method. A pull request that adds or changes a method changes the lines of that method only, so pull requests that touch different methods usually merge without a conflict. Two pull requests still conflict when they add methods in the same sorted gap, or when one changes the last line of a method and the other adds the method sorted right after it. Methods of a file with the same name share one entry. The test output holds the totals over the whole corpus, which the files do not.
+
+The eligibility and opaque-coverage files (`IrCorpusCounts`) are flat: one flow mapping per line with the file, the method, the fields of the category and a count, sorted by file and method. The spelling files (`IrNestedCorpusCounts`) are nested: a mapping per file, in it a mapping per method, in it one line per key with its outcomes, such as `"IrBinary/Helper": {matched: 5, unobservable: 2}`. An outcome with no count is not written.
+
+When the writer learns a form, the lines of the methods it affects change. Check that only the lines explained by the change moved.
 
 The layer gate is `CompilerLayerArchitectureTests`. `Ir/`, `Semantics/`, `Dialects/` and `Backends/` must hold no direct reference to a type or extension method declared in `Transpiler/` or `Lowering/`. References that reach them through other folders, such as `Analysis/`, are listed in `CompilerLayerIndirect.expected.yml`. The test compares that list for equality: an added reference and a removed one both fail it until the file is updated the same way as above, so a new indirect reference cannot pass unseen, and a reference that disappears must be taken out of the file.
 

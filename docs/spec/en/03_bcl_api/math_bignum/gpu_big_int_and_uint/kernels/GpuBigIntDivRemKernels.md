@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntDivRemKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntDivRemKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "CUDA cooperative mega-kernels and Barrett correction kernels for Newton-Raphson division and NTT modular exponentiation."
@@ -10,10 +10,10 @@ description: "CUDA cooperative mega-kernels and Barrett correction kernels for N
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) cooperative mega-kernels and Barrett reduction correction kernels used by `GpuBigIntDivRem` for Newton-Raphson reciprocal computation, division with remainder, and NTT-accelerated modular exponentiation (`ModPow`).
+Contains native Curius (CUDA) cooperative mega-kernels and Barrett reduction correction kernels used by `GpuBigIntDivRem` for Newton-Raphson reciprocal computation, division with remainder, and NTT-accelerated modular exponentiation (`ModPow`).
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -30,6 +30,13 @@ The correction status codes that a correction writes to `status[1]` (after addin
 | `ReciprocalCorrectionFailed` | 2 | The reciprocal correction |
 | `InverseSqrtCorrectionFailed` | 3 | The inverse square root correction |
 | `SqrtCorrectionFailed` | 4 | The integer square root correction |
+| `NWordBarrettCorrectionFailed` | 5 | `NWordBarrettCorrectionKernel`: the remainder is negative or not below the modulus after 2 subtractions |
+
+The step limit of the n-word Barrett correction:
+
+| Name | Value | Meaning |
+| --- | --- | --- |
+| `NWordBarrettMaxCorrections` | 2 | The most subtractions of the modulus that `NWordBarrettCorrectionKernel` makes; a remainder that still is not below the modulus then is reported as `NWordBarrettCorrectionFailed` |
 
 ## Methods
 
@@ -39,8 +46,8 @@ The correction status codes that a correction writes to `status[1]` (after addin
 | [BarrettCorrectionKernel(uint[], uint[], uint[], int, int, uint[])](#barrettcorrectionkerneluint-uint-uint-int-int-uint) | A GPU kernel (`[GpuKernel]`) that corrects the remainder `diff = a - q * b` into `[0, b)` and the quotient by the same number of steps. |
 | `CorrectIntoDivisorRange(uint[], uint[], int, int, int, uint[], uint)` | A GPU device function (`[GpuDeviceFunction]`) that moves a signed remainder into `[0, divisor)` one divisor at a time and returns the steps to add to the quotient. |
 | `ExecuteNttMultiplyMacro(NewtonRaphsonContext, uint[], uint[], uint[], int, int, int, int)` | A GPU device function (`[GpuDeviceFunction]`) that multiplies two operands by NTT inside the Newton-Raphson mega-kernels. Overwrites `core.Workspace.NttScratch.Product` and `Kept1`. |
-| `InitializeOneModuloKernel(uint[], uint[], int)` | A GPU kernel (`[GpuKernel]`) that writes the low word of `1 mod m` into `result[0]`; the caller clears the other words. Launch with one block of one thread. |
 | [ModPowNttMegaKernel(ModPowNttContext)](#modpownttmegakernelmodpownttcontext) | A cooperative GPU mega-kernel (`[GpuKernel(Cooperative = true)]`) that executes multi-bit binary exponentiation with dual-prime NTT multiplication and Barrett reduction on the GPU. |
+| [NWordBarrettCorrectionKernel(uint[], int, uint[], int, uint[])](#nwordbarrettcorrectionkerneluint-int-uint-int-uint) | A GPU kernel (`[GpuKernel]`) that moves the remainder of an n-word Barrett step into `[0, modulus)` with at most 2 subtractions of the modulus. |
 | [ReciprocalNewtonRaphsonMegaKernel(NewtonRaphsonContext)](#reciprocalnewtonraphsonmegakernelnewtonraphsoncontext) | A cooperative GPU mega-kernel (`[GpuKernel(Cooperative = true)]`) that executes iterative Newton-Raphson reciprocal refinement using grid-wide synchronization and NTT multiplication. |
 | `TruncatedBoundCorrectionKernel(uint[], int, uint[], int, uint[], int)` | A GPU kernel (`[GpuKernel]`) that subtracts 1 from `estimate` when `product` is greater than `bound`: the correction of a quotient or an inverse square root computed from a truncated operand. |
 
@@ -80,6 +87,8 @@ A cooperative GPU mega-kernel (`[GpuKernel(Cooperative = true)]`) that executes 
 
 Slices of one exponent must be launched in order starting from word 0 (`StartWord == 0`) with the same context: the first launch initializes the running state and pre-transforms `ReciprocalMod` into `Kept2` and the modulus into `Kept3`, and later launches read those slots directly without re-reading `ReciprocalMod`. Nothing else may write the context's `Iteration` or `NttScratch` buffers between slices.
 
+The walk covers the words `0` to `Exponent.TopWord` and, in the top word, the bits `0` to `Exponent.TopBit` (the exponent 0 has `TopWord` and `TopBit` of -1: no word is walked or read, and its one launch has an `EndWord` of 0). The launch whose `EndWord` is `TopWord + 1` is the last one and copies the result out. The squaring after the top bit is skipped, because the squared base is not read again.
+
 ```csharp
 [GpuKernel(Cooperative = true)]
 public static void ModPowNttMegaKernel(ModPowNttContext ctx);
@@ -89,6 +98,33 @@ public static void ModPowNttMegaKernel(ModPowNttContext ctx);
 
 `ctx` _ModPowNttContext_<br>
 The context struct containing NTT buffers, precomputed modulus reciprocal, exponent words, and workspace buffers.
+
+## NWordBarrettCorrectionKernel(uint[], int, uint[], int, uint[])
+
+A GPU kernel (`[GpuKernel]`) that moves the remainder `a - q * modulus` of an n-word Barrett step into `[0, modulus)` by subtracting `modulus` at most `NWordBarrettMaxCorrections` (2) times. Launched with one block; runs on the stream without a host synchronization. A remainder that is negative, or that is not below `modulus` after the subtractions, writes `NWordBarrettCorrectionFailed` to `status`: the result is then wrong, and the next read of the workspace stream throws `InvalidOperationException`. The quotient is not touched.
+
+```csharp
+[GpuKernel]
+public static void NWordBarrettCorrectionKernel(uint[] remainder, int remainderWords,
+    [GpuReadOnly] uint[] modulus, int modulusWords, uint[] status);
+```
+
+#### Parameters
+
+`remainder` _uint[]_<br>
+The remainder in `[0, 3 * modulus)`, corrected in place; its top word is 0 afterwards.
+
+`remainderWords` _int_<br>
+The word count of `remainder`: `modulusWords + 1`.
+
+`modulus` _uint[]_<br>
+The modulus; it does not overlap `remainder`.
+
+`modulusWords` _int_<br>
+The word count of `modulus`.
+
+`status` _uint[]_<br>
+The workspace's correction status words.
 
 ## ReciprocalNewtonRaphsonMegaKernel(NewtonRaphsonContext)
 
@@ -109,13 +145,13 @@ The context struct containing NTT twiddle factors, operand buffers, and iteratio
 ### Referencing GpuBigIntDivRemKernels Endpoints
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: Host (CPU) or G# Kernel (GPU)
+// Execution Context: Host (CPU) or Curius Kernel (GPU)
 // GpuBigIntDivRemKernels provides cooperative mega-kernels launched by GpuBigIntDivRem.
 Console.WriteLine($"DivRem mega-kernel container: {typeof(GpuBigIntDivRemKernels).Name}");
 ```

@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUIntArrayView Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigUIntArrayView Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-28T00:00:00.000Z"
 language: "en"
 description: "A borrowed, stack-only view of a range of elements of a GpuBigUIntArray."
@@ -10,8 +10,8 @@ description: "A borrowed, stack-only view of a range of elements of a GpuBigUInt
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A borrowed view of a contiguous range of elements of a [`GpuBigUIntArray`](GpuBigUIntArray.md), returned by `GpuBigUIntArray.Slice`.
 
@@ -52,15 +52,15 @@ The rules of [`GpuBigUIntView`](GpuBigUIntView.md) apply: the view lives only in
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var array = new GpuBigUIntArray(workspace, length: 4, wordsPerElement: 2);
 using var seed = new GpuBigUInt(workspace, [77u]);
 

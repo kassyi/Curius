@@ -6,7 +6,7 @@ import * as net from "node:net";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { unmarkedEnvironment } from "./command-marker.ts";
-import { LogRotateBytes, type Policy } from "./constants.ts";
+import { LogRotateBytes, MemoryHeadroomVariable, MemoryWatchVariable, type Policy } from "./constants.ts";
 import { errorCode, errorMessage } from "./history.ts";
 import {
   onMessages,
@@ -241,6 +241,13 @@ export class SchedulerLauncher {
       args.push("--memory-mb", String(endpoint.memoryMb));
     }
     args.push("--state-dir", stateDirectory);
+    // A scheduler started through WMI does not inherit the environment, so the switch goes on its command line
+    if (process.env[MemoryWatchVariable] === "0") {
+      args.push("--no-memory-watch");
+    }
+    if (process.env[MemoryHeadroomVariable] === "0") {
+      args.push("--no-memory-headroom");
+    }
     // A scheduler started from inside a job must not carry that job's marker: a cancel of the job would stop it
     const env = unmarkedEnvironment();
     if (files.configPath) {
@@ -299,7 +306,7 @@ export class SchedulerLauncher {
       "$ErrorActionPreference = 'Stop'; " +
       "$s = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ ShowWindow = [uint16]0 }; " +
       "$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ " +
-      "CommandLine = $env:GSHARP_JOB_QUEUE_WMI_COMMAND; CurrentDirectory = $env:GSHARP_JOB_QUEUE_WMI_DIRECTORY; " +
+      "CommandLine = $env:CURIUS_JOB_QUEUE_WMI_COMMAND; CurrentDirectory = $env:CURIUS_JOB_QUEUE_WMI_DIRECTORY; " +
       "ProcessStartupInformation = $s }; " +
       "if ($null -eq $r -or $null -eq $r.ReturnValue) { exit 1 }; exit [int]$r.ReturnValue";
     const result = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
@@ -307,8 +314,8 @@ export class SchedulerLauncher {
       timeout: 8000, // well inside the 15 s that connectOrStart waits, so that the fallback still has time
       env: {
         ...process.env,
-        GSHARP_JOB_QUEUE_WMI_COMMAND: commandLine,
-        GSHARP_JOB_QUEUE_WMI_DIRECTORY: stateDirectory,
+        CURIUS_JOB_QUEUE_WMI_COMMAND: commandLine,
+        CURIUS_JOB_QUEUE_WMI_DIRECTORY: stateDirectory,
       },
     });
     if (result.error || result.status !== 0) {

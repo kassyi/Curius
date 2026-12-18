@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.AddIf Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.AddIf Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Adds the elements that satisfy a condition to a collection the caller owns."
@@ -89,7 +89,7 @@ Thrown when `destination` or `predicate` is `null`.
 
 `AddIf` replaces a `foreach` loop that tests each element and adds the matches to a list. With a `HashSet<T>` as the state and `seen.Add(x)` as the predicate, it keeps the first occurrence of each value in order, which removes duplicates without `Distinct` (not implemented by StackLinq).
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for both overloads.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for both overloads.
 
 ## Examples
 

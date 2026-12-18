@@ -1,6 +1,6 @@
 ---
-title: "CudaLibraryTypes Enums (G#)"
-site: "G# Documentation"
+title: "CudaLibraryTypes Enums (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Status and operation enumerations for NVIDIA cuBLAS and cuRAND native library interop."
@@ -10,8 +10,8 @@ description: "Status and operation enumerations for NVIDIA cuBLAS and cuRAND nat
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Interop`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Interop`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Provides status codes, matrix transpose operation selectors, and random number generator algorithm enumerations for NVIDIA cuBLAS and cuRAND native library interop.
 
@@ -113,11 +113,11 @@ public enum CuRandRngType
 ### Selecting cuBLAS and cuRAND Options
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime.Interop;
+using Kassyi.Curius.Runtime.Interop;
 
 // Execution Context: Host (CPU)
 Console.WriteLine($"cuBLAS Op: {CuBlasOperation.Transpose}, cuRAND RNG: {CuRandRngType.PseudoPhilox4x32x10}");
