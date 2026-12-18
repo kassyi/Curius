@@ -6,9 +6,9 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 // Properties checked here (property-test-design §1), for the switch between the mega-kernel and the precision doubling
 // of the inverse square root:
 // - Sqrt is the floor on both sides of the threshold, and a root takes the doubling exactly when it is wider than
-//   GpuWorkspace.SqrtPrecisionDoublingThresholdWords, also at the default of a new workspace (11914 root words).
+//   GpuWorkspace.SqrtPrecisionDoublingThresholdWords, also at the default of a new workspace (262142 root words).
 // - Only the operand of SqrtFloor (bit length 32w or 32w - 1, its margin) takes the doubling.
-// - The threshold rejects a negative value and starts at 11914.
+// - The threshold rejects a negative value and starts at 262142.
 // The path is read from GpuWorkspace.InverseSqrtDoublingRuns; every expected value is computed on the host.
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Stdlib)]
@@ -66,8 +66,8 @@ public class GpuBigIntSqrtDoublingThresholdTests
         Assert.Equal(rootWords > thresholdWords ? 1 : 0, ctx.InverseSqrtDoublingRuns - runsBefore);
     }
 
-    /// <summary>The roots of exactly the default threshold and one word more, with the kind of operand.</summary>
-    public static TheoryData<int, string> DefaultThresholdInputs()
+    /// <summary>The roots of exactly 11914 words and one word more, with the kind of operand.</summary>
+    public static TheoryData<int, string> WideThresholdInputs()
     {
         var data = new TheoryData<int, string>();
         foreach (var rootWords in new[] { 11914, 11915 })
@@ -81,20 +81,20 @@ public class GpuBigIntSqrtDoublingThresholdTests
         return data;
     }
 
-    // On a workspace nobody configured (default 11914 root words), a root of 11914 words keeps the mega-kernel and a
-    // root of 11915 words takes the doubling, and both give the floor for the operands at the ends of the range: bit
+    // With the threshold at 11914 root words, a root of 11914 words keeps the ladder and a root of 11915 words takes
+    // the doubling, and both give the floor for the operands at the ends of the range: bit
     // length 64r and 64r - 1, all ones, the lowest value, the square of the largest root and one below it, and a
     // negative D in a wide stage.
-    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 11914;` -> `} = 11913;` (11914 counts a doubling run)
     // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `>` -> `>=` (11914 counts a doubling run)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
-    [MemberData(nameof(DefaultThresholdInputs))]
-    public void Sqrt_DefaultThresholdAt11914And11915RootWords_IsFloorAndSwitchesPath(int rootWords, string kind)
+    [MemberData(nameof(WideThresholdInputs))]
+    public void Sqrt_ThresholdAt11914And11915RootWords_IsFloorAndSwitchesPath(int rootWords, string kind)
     {
         CudaCapability.EnsureGpuAvailable();
         var a = GpuBigIntInverseSqrtDoublingTests.BuildRootOperand(kind, rootWords);
         using var ctx = new GpuWorkspace(2 * rootWords * 8, GpuExecutionEngine.CuriusAot);
+        ctx.SqrtPrecisionDoublingThresholdWords = 11914;
         using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
         using var result = new GpuBigUInt(ctx, 2 * rootWords);
         var runsBefore = ctx.InverseSqrtDoublingRuns;
@@ -102,8 +102,36 @@ public class GpuBigIntSqrtDoublingThresholdTests
         GpuBigIntDivRem.Sqrt(operand, result);
 
         GpuBigIntSqrtTests.AssertIsFloorSquareRoot(a, result.ToBigInteger(), $"{kind} r={rootWords}");
-        // The path follows the default: one doubling run above 11914 root words, none at 11914.
+        // The path follows the threshold: one doubling run above 11914 root words, none at 11914.
         Assert.Equal(rootWords > 11914 ? 1 : 0, ctx.InverseSqrtDoublingRuns - runsBefore);
+        ctx.ThrowIfDeviceErrors();
+    }
+
+    // On a workspace nobody configured, a root of 262142 words takes the ladder and a root of 262143 words takes the
+    // doubling, and both give the floor.
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 262142;` -> `} = 262141;` (262142 counts a doubling run)
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 262142;` -> `} = 262143;` (262143 counts no doubling run)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(262142, "AllOnes")]
+    [InlineData(262142, "Random")]
+    [InlineData(262143, "AllOnes")]
+    [InlineData(262143, "Random")]
+    public void Sqrt_DefaultThreshold_IsFloorAndSwitchesPath(int rootWords, string kind)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var a = GpuBigIntInverseSqrtDoublingTests.BuildRootOperand(kind, rootWords);
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
+        using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
+        using var result = new GpuBigUInt(ctx, rootWords);
+        var doublingBefore = ctx.InverseSqrtDoublingRuns;
+        var laddersBefore = ctx.InverseSqrtLadderRuns;
+
+        GpuBigIntDivRem.Sqrt(operand, result);
+
+        GpuBigIntSqrtTests.AssertIsFloorSquareRootByDefinition(a, result.ToBigInteger(), $"{kind} r={rootWords}");
+        Assert.Equal(rootWords > 262142 ? 1 : 0, ctx.InverseSqrtDoublingRuns - doublingBefore);
+        Assert.Equal(rootWords > 262142 ? 0 : 1, ctx.InverseSqrtLadderRuns - laddersBefore);
         ctx.ThrowIfDeviceErrors();
     }
 
@@ -166,16 +194,16 @@ public class GpuBigIntSqrtDoublingThresholdTests
         Assert.True(a < (r + 1) * (r + 1), "the root is below the floor");
     }
 
-    // A new workspace starts at the documented default of 11914 root words, the largest root whose mega-kernel
-    // transforms fit 65536 points.
-    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 11914;` -> `} = 11913;`
+    // A new workspace starts at the documented default of 262142 root words, the largest root whose ladder
+    // transforms fit 524288 points.
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 262142;` -> `} = 262141;`
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
-    public void SqrtPrecisionDoublingThresholdWords_NewWorkspace_Is11914()
+    public void SqrtPrecisionDoublingThresholdWords_NewWorkspace_Is262142()
     {
         CudaCapability.EnsureGpuAvailable();
         using var ctx = new GpuWorkspace(16, GpuExecutionEngine.CuriusAot);
 
-        Assert.Equal(11914, ctx.SqrtPrecisionDoublingThresholdWords);
+        Assert.Equal(262142, ctx.SqrtPrecisionDoublingThresholdWords);
     }
 }
