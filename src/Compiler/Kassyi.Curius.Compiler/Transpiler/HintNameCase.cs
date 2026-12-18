@@ -98,7 +98,7 @@ internal static class HintNameCase
             case INamespaceSymbol parent:
                 foreach (var member in parent.GetMembers())
                 {
-                    if (member is INamespaceOrTypeSymbol && IsDeclaredInSource(member) &&
+                    if (member is INamespaceOrTypeSymbol && member.IsDeclaredInSource() &&
                         DiffersInCaseOnly(member.Name, symbol.Name))
                     {
                         return true;
@@ -109,7 +109,7 @@ internal static class HintNameCase
             case INamedTypeSymbol parent:
                 foreach (var member in parent.GetTypeMembers())
                 {
-                    if (IsDeclaredInSource(member) && DiffersInCaseOnly(member.Name, symbol.Name))
+                    if (member.IsDeclaredInSource() && DiffersInCaseOnly(member.Name, symbol.Name))
                     {
                         return true;
                     }
@@ -119,19 +119,6 @@ internal static class HintNameCase
             default:
                 return false;
         }
-    }
-
-    private static bool IsDeclaredInSource(ISymbol symbol)
-    {
-        foreach (var location in symbol.Locations)
-        {
-            if (location.IsInSource)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // [WHY] The encoding turns every character that is not an ASCII letter or digit into an escape of lower-case hex digits,
