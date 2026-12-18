@@ -10,4 +10,15 @@ internal readonly record struct SqrtScratch(
     GpuBigUInt Diff,
     GpuBigUInt NextXUnshifted,
     GpuBigUInt NextXShifted,
-    GpuBigUInt CarryBuffer);
+    GpuBigUInt CarryBuffer)
+{
+    /// <summary>The scratch numbers as the kernel's argument; the carry word is a separate one.</summary>
+    public GpuBigIntSqrtKernels.AotContexts.IterationScratch ToIterationScratch() => new()
+    {
+        XSquared = XSquared.ToProxy(),
+        AxSquared = AxSquared.ToProxy(),
+        Diff = Diff.ToProxy(),
+        NextXUnshifted = NextXUnshifted.ToProxy(),
+        NextXShifted = NextXShifted.ToProxy()
+    };
+}
