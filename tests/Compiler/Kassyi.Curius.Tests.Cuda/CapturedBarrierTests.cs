@@ -76,11 +76,14 @@ public sealed class CapturedBarrierTests
                 blockDimX: Threads, hStream: stream));
     }
 
-    // [WHY] While the stream is being captured, the launch is not what the limit is measured against, so the error of
-    // the driver stays as it is and no occupancy query explains it
-    [SkippableFact]
+    // [WHY] The limit is read with queries that do not depend on the stream, so a launch that the GPU rejects while the
+    // stream is being captured fails with the same readable exception; the failed capture ends and the context stays
+    // usable. Global mode also makes other threads' unsafe calls fail, which is why the test runs alone.
+    [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
-    public void CooperativeLaunch_GridTooLargeDuringCapture_KeepsTheCudaException()
+    [InlineData(CUstreamCaptureMode.ThreadLocal)]
+    [InlineData(CUstreamCaptureMode.Global)]
+    public void CooperativeLaunch_GridTooLargeDuringCapture_ThrowsTheReadableException(CUstreamCaptureMode mode)
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         const int ThreadsPerBlock = 256;
@@ -89,11 +92,11 @@ public sealed class CapturedBarrierTests
         using var stream = new CudaStream();
         using var dBuffer = new GpuBuffer<int>(2 * TooManyBlocks * ThreadsPerBlock);
 
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, CUstreamCaptureMode.ThreadLocal));
-        CudaException thrown;
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream.Handle, mode));
+        ArgumentOutOfRangeException thrown;
         try
         {
-            thrown = Assert.Throws<CudaException>(() => GridBarrierKernels.LaunchGridSyncRoundsKernelPtr(
+            thrown = Assert.Throws<ArgumentOutOfRangeException>(() => GridBarrierKernels.LaunchGridSyncRoundsKernelPtr(
                 dBuffer.ToProxy(), 1, gridDimX: TooManyBlocks, blockDimX: ThreadsPerBlock, hStream: stream.Handle));
         }
         finally
@@ -105,7 +108,9 @@ public sealed class CapturedBarrierTests
             }
         }
 
-        Assert.Equal(CUresult.CudaErrorCooperativeLaunchTooLarge, thrown.Result);
+        Assert.Equal("gridDimX", thrown.ParamName);
+        Assert.Contains("the cooperative launch has 4096 blocks", thrown.Message);
+        Assert.Contains("CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE (GridBarrierKernels.GridSyncRoundsKernel)", thrown.Message);
         AssertContextUsable();
     }
 

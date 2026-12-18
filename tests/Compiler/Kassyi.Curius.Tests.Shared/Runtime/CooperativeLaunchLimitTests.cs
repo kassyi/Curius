@@ -41,13 +41,27 @@ public class CooperativeLaunchLimitTests
         Assert.Contains("at most 4294967294 fit", message);
     }
 
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void FormatNoBlockFits_BlockOf1024Threads_NamesTheBlockSizeAndTheSharedMemory()
+    {
+        var message = CooperativeLaunchLimit.FormatNoBlockFits(32, 8, 4, 40000, "K.Coop");
+
+        Assert.Equal(
+            "Curius: no block of 1024 threads (blockDimX 32, blockDimY 8, blockDimZ 4) with 40000 bytes of dynamic " +
+            "shared memory fits on a multiprocessor of this GPU, so no grid of this cooperative kernel can launch; " +
+            "lower the block size or sharedMemBytes; the GPU rejects the launch with " +
+            "CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE (K.Coop).",
+            message);
+    }
+
     // [WHY] A successful launch queries nothing: no function, stream or driver is needed to return
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void ThrowIfError_Success_DoesNothing()
     {
-        var thrown = Record.Exception(() => CooperativeLaunchLimit.ThrowIfError(CUresult.CudaSuccess, IntPtr.Zero,
-            IntPtr.Zero, 4096, 1, 1, 1, 1, 1, 0, "K.Coop"));
+        var thrown = Record.Exception(() => CooperativeLaunchLimit.ThrowIfError(CUresult.CudaSuccess, IntPtr.Zero, 4096,
+            1, 1, 1, 1, 1, 0, "K.Coop"));
 
         Assert.Null(thrown);
     }
@@ -58,8 +72,8 @@ public class CooperativeLaunchLimitTests
     [InlineData(CUresult.CudaErrorLaunchOutOfResources)]
     public void ThrowIfError_OtherError_ThrowsCudaException(CUresult result)
     {
-        var ex = Assert.Throws<CudaException>(() => CooperativeLaunchLimit.ThrowIfError(result, IntPtr.Zero,
-            IntPtr.Zero, 4096, 1, 1, 1, 1, 1, 0, "K.Coop"));
+        var ex = Assert.Throws<CudaException>(() => CooperativeLaunchLimit.ThrowIfError(result, IntPtr.Zero, 4096, 1, 1,
+            1, 1, 1, 0, "K.Coop"));
 
         Assert.Equal(result, ex.Result);
     }

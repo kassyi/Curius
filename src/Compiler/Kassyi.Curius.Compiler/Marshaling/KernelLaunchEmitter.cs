@@ -957,7 +957,7 @@ internal static class KernelLaunchEmitter
             {
                 writer.AppendLine(",");
                 writer.Append(
-                    $"{FunctionHandle}, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, " +
+                    $"{FunctionHandle}, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, " +
                     $"sharedMemBytes, {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}");
             }
         }
