@@ -189,7 +189,7 @@ async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now, ti
 
 /**
  * The results of an ended batch by `custom_id`: the text of the answer for a request that succeeded, or an object
- * {error} for one that did not (errored, canceled, expired). The order of the lines means nothing.
+ * {error} for one that did not (errored, canceled, expired) or that stopped before its end (max_tokens, refusal). The order of the lines means nothing.
  * @returns {Promise<Map<string, {text: string} | {error: string}>>}
  */
 async function fetchResults(fetchFn, key, id, clock) {
@@ -210,7 +210,9 @@ async function fetchResults(fetchFn, key, id, clock) {
       continue; // a broken line holds no answer; the request then counts as missing
     }
     const outcome = entry.result ?? {};
-    if (outcome.type === 'succeeded' && outcome.message && Array.isArray(outcome.message.content)) {
+    if (outcome.type === 'succeeded' && outcome.message && outcome.message.stop_reason !== 'end_turn') {
+      results.set(String(entry.custom_id), { error: `incomplete:${outcome.message.stop_reason ?? 'no stop reason'}` });
+    } else if (outcome.type === 'succeeded' && outcome.message && Array.isArray(outcome.message.content)) {
       const text = outcome.message.content.filter((block) => block.type === 'text').map((block) => block.text).join('\n');
       results.set(String(entry.custom_id), { text });
     } else {

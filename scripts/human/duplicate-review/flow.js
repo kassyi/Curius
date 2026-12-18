@@ -206,7 +206,7 @@ async function runReview(options, deps) {
       addedMethods += result.added;
       if (result.file) {
         const context = deps.readContext(result.file);
-        withCandidates.push({ pr, number: pr.number, context, size: context.length + deps.prompt.length + 8 });
+        withCandidates.push({ pr, number: pr.number, context, methods: result.candidates ?? 0, size: context.length + deps.prompt.length + 8 });
       }
     }
     const { taken, left, total } = fitInput(withCandidates);
@@ -294,6 +294,7 @@ async function runReview(options, deps) {
     // and so is an answer without one readable line (the prompt asks for a line per added method, unrelated ones too),
     // but the answers that did come are still read and reported
     let failed = 0;
+    let unread = 0;
     for (const item of taken) {
       const result = results.get(`pr-${item.number}`);
       if (!result || 'error' in result) {
@@ -307,6 +308,10 @@ async function runReview(options, deps) {
         note(`  no answer for ${describePullRequest(item.pr)}: no line in the requested form`);
         continue;
       }
+      if (entries.length < item.methods) {
+        unread += item.methods - entries.length;
+        note(`  Warning: the answer for ${describePullRequest(item.pr)} has a readable line for ${entries.length} of ${item.methods} methods`);
+      }
       for (const entry of keepFindings(entries)) {
         // Both methods must still be in main now: a later change may have merged them
         if (deps.existsAtHead(entry.added) && (!entry.existing || deps.existsAtHead(entry.existing))) {
@@ -318,7 +323,14 @@ async function runReview(options, deps) {
     note(`Answers: ${taken.length - failed} of ${taken.length}; findings still in main: ${findings.length}`);
     const exitFor = (code) => finish(failed > 0 ? 1 : code);
     if (findings.length === 0) {
-      note(failed > 0 ? `Duplicate review: nothing found in the answers, but ${failed} requests did not succeed.` : 'Duplicate review: nothing found.');
+      const gaps = [];
+      if (failed > 0) {
+        gaps.push(`${failed} requests did not succeed`);
+      }
+      if (unread > 0) {
+        gaps.push(`${unread} methods have no readable line`);
+      }
+      note(gaps.length > 0 ? `Duplicate review: nothing found in the answers, but ${gaps.join(' and ')}.` : 'Duplicate review: nothing found.');
       return exitFor(0);
     }
     const issue = (env.DUPLICATE_REVIEW_ISSUE ?? '').trim();

@@ -184,15 +184,15 @@ function fakeApi({ creditless = [], failCreateWith = 0, endsAfterPolls = 1, resu
   return { fetchFn, calls, clock, timers, pending };
 }
 
-const resultLine = (number, text) => JSON.stringify({
+const resultLine = (number, text, stopReason = 'end_turn') => JSON.stringify({
   custom_id: `pr-${number}`,
-  result: { type: 'succeeded', message: { content: [{ type: 'thinking', thinking: '...' }, { type: 'text', text }] } },
+  result: { type: 'succeeded', message: { stop_reason: stopReason, content: [{ type: 'thinking', thinking: '...' }, { type: 'text', text }] } },
 });
 
 // Both pull requests of the harness with candidates (11 and 9) are answered, the second with nothing worth keeping
 const answersOf = (answerOf11) => [resultLine(11, answerOf11), resultLine(9, 'a.cs:1 A | unrelated | - | - | Different questions.')].join('\n');
 
-function harness({ env, api, merges, existing = () => true, dryRun = false, maxMs = 3600000, postFails = false }) {
+function harness({ env, api, merges, existing = () => true, dryRun = false, maxMs = 3600000, postFails = false, candidates = 1 }) {
   const log = [];
   const summary = [];
   const comments = [];
@@ -202,7 +202,7 @@ function harness({ env, api, merges, existing = () => true, dryRun = false, maxM
   const deps = {
     prompt: 'PROMPT',
     listMerges: () => merges,
-    candidatesFor: (pr) => ({ added: 3, file: pr.number % 2 === 0 ? null : `ctx-${pr.number}.md` }),
+    candidatesFor: (pr) => ({ added: 3, candidates, file: pr.number % 2 === 0 ? null : `ctx-${pr.number}.md` }),
     readContext: (file) => `context of ${file}`,
     existsAtHead: existing,
     postComment: (issue, body) => {
@@ -613,8 +613,8 @@ const GeminiKeyOne = 'AIzaSyFakeKeyOne0123456789abcdefghij-g1H2';
 const GeminiKeyTwo = 'AIzaSyFakeKeyTwo9876543210zyxwvutsrq-k9M0';
 
 function fakeGeminiApi({
-  creditless = [], endsAfterPolls = 1, answerOf11 = '', expectedModel = 'gemini-4-neon', expectedThinkingLevel = 'HIGH',
-  anthropicHasCredit = false, createFailure = null, pollFailures = [], finished = null, resultOf9 = null,
+  creditless = [], refused = [], endsAfterPolls = 1, answerOf11 = '', expectedModel = 'gemini-4-neon', expectedThinkingLevel = 'HIGH',
+  anthropicHasCredit = false, createFailure = null, pollFailures = [], pollReplies = [], hang = false, finished = null, resultOf9 = null,
 }) {
   const calls = [];
   const clock = { t: Date.UTC(2026, 11, 3, 18, 0, 0) };
@@ -640,6 +640,7 @@ function fakeGeminiApi({
       }
       return reply(400, { type: 'error', error: { type: 'invalid_request_error', message: `Your credit balance is too low (${key})` } });
     }
+    assert.equal(parsedUrl.search, '', 'nothing, and no key, goes into the query');
     const key = init.headers['x-goog-api-key'];
     const route = `${init.method} ${parsedUrl.pathname}`;
     calls.push({ route, key });
@@ -648,6 +649,12 @@ function fakeGeminiApi({
       const reqs = body.batch.input_config.requests.requests;
       assert.equal(reqs[0].request.generationConfig.thinkingConfig.thinkingLevel, expectedThinkingLevel);
       assert.equal(reqs[0].request.generationConfig.maxOutputTokens, 65536);
+      assert.deepEqual(reqs.map((req) => [req.metadata.key, req.request.contents[0].parts[0].text]), [
+        ['pr-9', 'context of ctx-9.md\n\n---\n\nPROMPT'], ['pr-11', 'context of ctx-11.md\n\n---\n\nPROMPT'],
+      ]);
+      if (refused.includes(key)) {
+        return reply(403, { error: { status: 'PERMISSION_DENIED', message: `Your project has been denied access (${key})` } });
+      }
       if (createFailure) {
         return reply(createFailure.status, { error: { status: createFailure.code, message: `${createFailure.message} (${key})` } });
       }
@@ -657,8 +664,26 @@ function fakeGeminiApi({
       return reply(200, { name: 'batches/gem_batch_1', done: false, metadata: { state: 'JOB_STATE_PENDING' } });
     }
     if (route === 'GET /v1beta/batches/gem_batch_1') {
+      if (hang) {
+        return new Promise((resolve, reject) => {
+          init.signal.addEventListener('abort', () => reject(new Error('The operation was aborted')));
+          queueMicrotask(() => {
+            const [timer] = pending;
+            pending.delete(timer);
+            clock.t = timer.at;
+            timer.fn();
+          });
+        });
+      }
+      if (pollReplies.length > 0) {
+        return reply(200, { name: 'batches/gem_batch_1', ...pollReplies.shift() });
+      }
       if (pollFailures.length > 0) {
-        return reply(pollFailures.shift(), { error: { status: 'UNAVAILABLE', message: 'busy' } });
+        const failure = pollFailures.shift();
+        if (failure === 'network') {
+          throw new Error('connection reset');
+        }
+        return reply(failure, { error: { status: 'UNAVAILABLE', message: 'busy' } });
       }
       polls++;
       if (polls <= endsAfterPolls) {
@@ -784,10 +809,13 @@ test('Gemini transient 429 quota errors are not classified as no-credit, and emp
 });
 
 const GeminiAnswer = '`a/One.cs:5 Foo` | duplicate | `a/Two.cs:9 Foo` | - | Same body.';
-const geminiHarness = (options, env = {}) => harness({
+// Not only the number of comments: the notice of a batch that did not end is a comment as well
+const assertPosted = (h) => assert.deepEqual(h.comments.map((comment) => comment.body.includes('a/One.cs:5 Foo')), [true], h.log.join('\n'));
+const geminiHarness = (options, env = {}, settings = {}) => harness({
   env: { GEMINI_API_KEY: GeminiKeyOne, DUPLICATE_REVIEW_ISSUE: '77', ...env },
   api: fakeGeminiApi({ answerOf11: GeminiAnswer, ...options }),
   merges: Merges,
+  ...settings,
 });
 
 test('an answer without one line in the requested form is a failed request, whichever model gave it', async () => {
@@ -831,9 +859,11 @@ test('the answers of a Gemini batch are read from both places its documentation 
   });
   const answers = { inlinedResponses: [entry(11, GeminiAnswer), entry(9, 'a.cs:1 A | unrelated | - | - | Different questions.')] };
   for (const response of [{ inlinedResponses: answers }, { output: { inlinedResponses: answers } }]) {
-    const h = geminiHarness({ finished: { done: true, response } });
-    assert.equal(await h.run(), 0, h.log.join('\n'));
-    assert.equal(h.comments.length, 1);
+    for (const finished of [{ done: true, response }, { metadata: { state: 'JOB_STATE_SUCCEEDED' }, response }]) {
+      const h = geminiHarness({ finished });
+      assert.equal(await h.run(), 0, h.log.join('\n'));
+      assertPosted(h);
+    }
   }
 });
 
@@ -863,7 +893,7 @@ test('a Gemini request that failed, was blocked or was cut off fails the run, an
   for (const [resultOf9, expected] of results) {
     const h = geminiHarness({ resultOf9 });
     assert.equal(await h.run(), 1, expected);
-    assert.equal(h.comments.length, 1, expected);
+    assertPosted(h);
     assert.ok(h.summary.join('\n').includes(`no answer for #9 (fix: the ninth): ${expected}`), h.summary.join('\n'));
   }
 });
@@ -873,6 +903,7 @@ test('a Gemini key without credit or that is invalid is skipped; a limit or a wr
     [402, 'FAILED_PRECONDITION', 'Prepaid balance is used up', 0, 'skipped (no-credit)'],
     [400, 'INVALID_ARGUMENT', 'API key not valid. Please pass a valid API key.', 0, 'skipped (unauthorized)'],
     [400, 'INVALID_ARGUMENT', 'The value is not valid', 1, 'HTTP 400'],
+    [401, 'UNAUTHENTICATED', 'Request had invalid credentials', 0, 'skipped (unauthorized)'],
     [403, 'PERMISSION_DENIED', 'The service is disabled in this project', 1, 'HTTP 403'],
     [429, 'RESOURCE_EXHAUSTED', 'Quota exceeded', 1, 'HTTP 429'],
   ];
@@ -893,9 +924,67 @@ test('a Gemini key of another shape is hidden as well', async () => {
 });
 
 test('a Gemini poll that fails for a moment is asked again', async () => {
-  const h = geminiHarness({ pollFailures: [429, 503] });
+  const h = geminiHarness({ pollFailures: [429, 503, 'network'] });
   assert.equal(await h.run(), 0, h.log.join('\n'));
-  assert.equal(h.comments.length, 1);
+  assertPosted(h);
+});
+
+test('a Gemini batch that says it succeeded is asked again until it is done', async () => {
+  const h = geminiHarness({ pollReplies: [{ metadata: { state: 'BATCH_STATE_SUCCEEDED' } }, { metadata: { state: 'JOB_STATE_SUCCEEDED' } }] });
+  assert.equal(await h.run(), 0, h.log.join('\n'));
+  assertPosted(h);
+});
+
+test('a refused Gemini key leaves the next one its turn, and is an error when no other key works', async () => {
+  const keys = { GEMINI_API_KEYS: `${GeminiKeyOne}\n${GeminiKeyTwo}` };
+  const next = geminiHarness({ refused: [GeminiKeyOne] }, keys);
+  assert.equal(await next.run(), 0, next.log.join('\n'));
+  assertPosted(next);
+  assert.ok(next.log.join('\n').includes('gemini key 1 (...g1H2): skipped (refused)'), next.log.join('\n'));
+
+  const none = geminiHarness({ refused: [GeminiKeyOne], creditless: [GeminiKeyTwo] }, keys);
+  assert.equal(await none.run(), 1);
+  const text = none.summary.join('\n');
+  assert.ok(text.includes('gemini key 1 (...g1H2): creating the batch failed with HTTP 403'), text);
+  assert.ok(!text.includes('no API credit'), text);
+  assertNoKeyLeak([...next.log, ...none.log, ...none.summary], [GeminiKeyOne, GeminiKeyTwo]);
+});
+
+test('methods without a readable line are counted in a warning, and the run does not claim that nothing was found', async () => {
+  const answer = 'a.cs:1 A | unrelated | - | - | Different questions.\n- `a/One.cs:5 Foo` | duplicate | `a/Two.cs:9 Foo` | - | Same body.';
+  const h = harness({
+    env: { ANTHROPIC_API_KEYS: KeyOne }, merges: Merges, candidates: 2,
+    api: fakeApi({ results: [resultLine(11, answer), resultLine(9, 'a.cs:1 A | unrelated | - | - | x.\na.cs:2 B | unrelated | - | - | y.')].join('\n') }),
+  });
+  assert.equal(await h.run(), 0);
+  const text = h.summary.join('\n');
+  assert.ok(text.includes('Warning: the answer for #11 (feat: the eleventh) has a readable line for 1 of 2 methods'), text);
+  assert.ok(!text.includes('the answer for #9'), text);
+  assert.ok(text.includes('nothing found in the answers, but 1 methods have no readable line.'), text);
+});
+
+test('an answer of Claude that stopped before its end is a failed request', async () => {
+  const line = 'a.cs:1 A | unrelated | - | - | Different questions.';
+  for (const [stopReason, expected] of [['max_tokens', 'incomplete:max_tokens'], ['refusal', 'incomplete:refusal'], [null, 'incomplete:no stop reason']]) {
+    const api = fakeApi({ results: [resultLine(11, line, stopReason), resultLine(9, line)].join('\n') });
+    const h = harness({ env: { ANTHROPIC_API_KEYS: KeyOne }, api, merges: Merges });
+    assert.equal(await h.run(), 1, expected);
+    assert.ok(h.summary.join('\n').includes(`no answer for #11 (feat: the eleventh): ${expected}`), h.summary.join('\n'));
+  }
+});
+
+test('a Gemini batch that does not end, hangs or keeps failing stops inside the deadline', async () => {
+  for (const options of [{ endsAfterPolls: 100000 }, { hang: true }]) {
+    const h = geminiHarness(options, {}, { maxMs: 600000 });
+    assert.equal(await h.run(), 0, h.log.join('\n'));
+    assert.ok(h.comments[0].body.includes('did not end before the time limit'), h.comments[0].body);
+    assert.ok(h.comments[0].body.includes('while the batch job is retained'), h.comments[0].body);
+    assert.ok(h.api.clock.t <= h.startedAt + 600000);
+  }
+  const failing = geminiHarness({ pollFailures: Array(50).fill(503) });
+  assert.equal(await failing.run(), 1);
+  assert.ok(failing.summary.join('\n').includes('reading the batch failed: HTTP 503'), failing.summary.join('\n'));
+  assert.equal(failing.api.calls.length, 6, 'one create and five polls');
 });
 
 /** Runs every test; returns the number that failed. */

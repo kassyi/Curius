@@ -12,11 +12,12 @@ const BaseUrl = 'https://generativelanguage.googleapis.com';
 const DefaultModel = 'gemini-4-neon';
 const DefaultThinkingLevel = 'HIGH';
 // Thinking tokens count towards this limit, and an answer that reaches it is cut off but still billed: this is the
-// most the model allows. To spend less, lower the thinking level, not this number.
+// documented maximum without long decode. To spend less, lower the thinking level, not this number.
 const MaxOutputTokens = 65536;
 
-// The batch guide of Google writes JOB_STATE_*, its REST reference BATCH_STATE_*
-const TerminalState = /^(?:JOB|BATCH)_STATE_(?:SUCCEEDED|FAILED|CANCELLED|EXPIRED)$/;
+// The batch guide of Google writes JOB_STATE_*, its REST reference BATCH_STATE_*. A batch that succeeded is not in the
+// list: it has ended when it is `done` or holds its answers.
+const FailedState = /^(?:JOB|BATCH)_STATE_(?:FAILED|CANCELLED|EXPIRED)$/;
 
 const ValidThinkingLevels = new Set(['LOW', 'MEDIUM', 'HIGH', 'XHIGH']);
 
@@ -86,8 +87,8 @@ function errorOf(response) {
 
 /**
  * Why a Gemini API key cannot be used for the review, or '' when the response is not a key/credit failure.
- * A 429 is a rate limit and a 403 that names neither the key nor the billing is a wrong setting: both fail the run
- * instead of being reported as a lack of credit.
+ * 'refused' is a 403 that names neither the key nor the billing: the project of this key may not use the API, the one
+ * of the next key may. A 429 is a rate limit, not a lack of credit.
  */
 function keyFailureOf(response) {
   const { message } = errorOf(response);
@@ -102,6 +103,9 @@ function keyFailureOf(response) {
   }
   if (response.status === 403 && /billing|credit|budget|paid tier/i.test(message)) {
     return 'no-credit';
+  }
+  if (response.status === 403) {
+    return 'refused';
   }
   return '';
 }
@@ -121,7 +125,8 @@ function batchRequest(number, context, prompt, { thinkingLevel = DefaultThinking
 }
 
 /**
- * Creates a Gemini inline batch with the first key that can.
+ * Creates a Gemini inline batch with the first key that can. When none can and one was refused, that is an error: it is
+ * a wrong setting, which must not read like a lack of credit.
  * @returns {Promise<{index: number, key: string, id: string} | {tried: number}>}
  */
 async function createBatch(fetchFn, keys, requests, label, log, clock, { model = DefaultModel } = {}) {
@@ -134,6 +139,7 @@ async function createBatch(fetchFn, keys, requests, label, log, clock, { model =
     },
   };
   const urlPath = `/v1beta/models/${encodeURIComponent(model)}:batchGenerateContent`;
+  let refusal = '';
   for (let index = 0; index < keys.length; index++) {
     const name = label(index);
     let response;
@@ -148,13 +154,19 @@ async function createBatch(fetchFn, keys, requests, label, log, clock, { model =
     if (response.status >= 200 && response.status < 300 && response.json && response.json.name) {
       return { index, key: keys[index], id: String(response.json.name) };
     }
-    const failure = keyFailureOf(response);
-    if (failure) {
-      log(`${name}: skipped (${failure})`);
-      continue;
-    }
     const { status, message } = errorOf(response);
-    throw new ApiError(`${name}: creating the batch failed with HTTP ${response.status} ${status} ${message}`.trim());
+    const problem = `${name}: creating the batch failed with HTTP ${response.status} ${status} ${message}`.trim();
+    const failure = keyFailureOf(response);
+    if (!failure) {
+      throw new ApiError(problem);
+    }
+    log(`${name}: skipped (${failure})`);
+    if (failure === 'refused') {
+      refusal ||= problem;
+    }
+  }
+  if (refusal) {
+    throw new ApiError(refusal);
   }
   return { tried: keys.length };
 }
@@ -208,7 +220,7 @@ async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now, ti
       throw error;
     }
     const state = String(batch.metadata?.state ?? batch.state ?? '');
-    if (batch.done === true || TerminalState.test(state)) {
+    if (batch.done === true || batch.response || FailedState.test(state)) {
       return { ended: true, batch };
     }
     if (now() + pollMs >= deadline) {
