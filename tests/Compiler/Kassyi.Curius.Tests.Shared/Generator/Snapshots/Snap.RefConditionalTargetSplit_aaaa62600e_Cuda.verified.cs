@@ -59,8 +59,8 @@ public const string Source = @"inline __device__ int __curius_fn_Kassyi__Curius_
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore(CuriusArray<int> __curius_id_0_log, int __curius_id_1_i){
 __syncthreads();
-__curius_array_at(__curius_id_0_log, __curius_id_1_i, ""Curius: a null array is read at RefConditionalTargetSplitDifferentialKernels.cs(31,9)"")=__curius_add_i32(__curius_mul_i32(__curius_array_at(__curius_id_0_log, __curius_id_1_i, ""Curius: a null array is read at RefConditionalTargetSplitDifferentialKernels.cs(31,18)""),10),2);
-return __curius_add_i32(__curius_array_at(__curius_id_0_log, __curius_id_1_i, ""Curius: a null array is read at RefConditionalTargetSplitDifferentialKernels.cs(32,16)""),100);
+__curius_array_at(__curius_id_0_log, __curius_id_1_i, ""Curius: a null array is read at RefConditionalTargetSplitDifferentialKernels.cs(33,9)"")=__curius_add_i32(__curius_mul_i32(__curius_array_at(__curius_id_0_log, __curius_id_1_i, ""Curius: a null array is read at RefConditionalTargetSplitDifferentialKernels.cs(33,18)""),10),2);
+return __curius_add_i32(__curius_array_at(__curius_id_0_log, __curius_id_1_i, ""Curius: a null array is read at RefConditionalTargetSplitDifferentialKernels.cs(34,16)""),100);
 }
 
 ";
@@ -122,24 +122,24 @@ throw new global::System.InvalidOperationException("The device function state ma
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 31, 9, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 31, 18, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 32, 16, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 33, 9, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 33, 18, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 34, 16, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore);
 
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static int __curius_stackmodel_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore(int[] log, int i)
 {
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("RefConditionalTargetSplitDifferentialKernels.cs(30,9)");
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_stack_block_barrier("RefConditionalTargetSplitDifferentialKernels.cs(32,9)");
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(log, i, global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in log[i], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore + 1) * 10 + 2, __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore);
 return global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in log[i], __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore + 2) + 100;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 31, 9, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 31, 18, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
-new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 32, 16, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 33, 9, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 33, 18, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
+new global::Kassyi.Curius.Core.ManagedRaceSite("RefConditionalTargetSplitDifferentialKernels.cs", 34, 16, "SyncStore", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_stack_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore);
 
@@ -171,35 +171,37 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1551616674u, "RefConditionalTargetSplitDifferentialKernels.cs", 42, 20, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1275734876u, "RefConditionalTargetSplitDifferentialKernels.cs", 42, 31, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(447211972u, "RefConditionalTargetSplitDifferentialKernels.cs", 43, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(472581068u, "RefConditionalTargetSplitDifferentialKernels.cs", 43, 25, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2051849726u, "RefConditionalTargetSplitDifferentialKernels.cs", 44, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1541465608u, "RefConditionalTargetSplitDifferentialKernels.cs", 44, 25, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(488256684u, "RefConditionalTargetSplitDifferentialKernels.cs", 49, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1980488376u, "RefConditionalTargetSplitDifferentialKernels.cs", 50, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(148051464u, "RefConditionalTargetSplitDifferentialKernels.cs", 54, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1766175942u, "RefConditionalTargetSplitDifferentialKernels.cs", 55, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(316408568u, "RefConditionalTargetSplitDifferentialKernels.cs", 58, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1204422238u, "RefConditionalTargetSplitDifferentialKernels.cs", 59, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(853147800u, "RefConditionalTargetSplitDifferentialKernels.cs", 63, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(880158322u, "RefConditionalTargetSplitDifferentialKernels.cs", 64, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1274659110u, "RefConditionalTargetSplitDifferentialKernels.cs", 66, 20, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(77656540u, "RefConditionalTargetSplitDifferentialKernels.cs", 66, 31, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(86610394u, "RefConditionalTargetSplitDifferentialKernels.cs", 66, 66, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1539438864u, "RefConditionalTargetSplitDifferentialKernels.cs", 67, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(923587142u, "RefConditionalTargetSplitDifferentialKernels.cs", 67, 26, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1996593050u, "RefConditionalTargetSplitDifferentialKernels.cs", 68, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1290030850u, "RefConditionalTargetSplitDifferentialKernels.cs", 68, 26, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(866711054u, "RefConditionalTargetSplitDifferentialKernels.cs", 71, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(482066068u, "RefConditionalTargetSplitDifferentialKernels.cs", 72, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(714605628u, "RefConditionalTargetSplitDifferentialKernels.cs", 75, 23, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2048482442u, "RefConditionalTargetSplitDifferentialKernels.cs", 75, 34, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(955547748u, "RefConditionalTargetSplitDifferentialKernels.cs", 76, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(856382170u, "RefConditionalTargetSplitDifferentialKernels.cs", 76, 26, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(721388286u, "RefConditionalTargetSplitDifferentialKernels.cs", 77, 9, "TargetsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(998902912u, "RefConditionalTargetSplitDifferentialKernels.cs", 77, 26, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1934364746u, "RefConditionalTargetSplitDifferentialKernels.cs", 44, 20, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1074562648u, "RefConditionalTargetSplitDifferentialKernels.cs", 44, 31, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1757724684u, "RefConditionalTargetSplitDifferentialKernels.cs", 45, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(669999304u, "RefConditionalTargetSplitDifferentialKernels.cs", 45, 25, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2005246242u, "RefConditionalTargetSplitDifferentialKernels.cs", 46, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(472438980u, "RefConditionalTargetSplitDifferentialKernels.cs", 46, 25, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1496061550u, "RefConditionalTargetSplitDifferentialKernels.cs", 51, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(643428716u, "RefConditionalTargetSplitDifferentialKernels.cs", 52, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(306380084u, "RefConditionalTargetSplitDifferentialKernels.cs", 56, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1747972846u, "RefConditionalTargetSplitDifferentialKernels.cs", 57, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(58186122u, "RefConditionalTargetSplitDifferentialKernels.cs", 60, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1786778904u, "RefConditionalTargetSplitDifferentialKernels.cs", 61, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1175543920u, "RefConditionalTargetSplitDifferentialKernels.cs", 65, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(737130942u, "RefConditionalTargetSplitDifferentialKernels.cs", 66, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1282696190u, "RefConditionalTargetSplitDifferentialKernels.cs", 68, 20, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2003162960u, "RefConditionalTargetSplitDifferentialKernels.cs", 68, 31, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(175043234u, "RefConditionalTargetSplitDifferentialKernels.cs", 68, 66, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(262764168u, "RefConditionalTargetSplitDifferentialKernels.cs", 69, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(871381038u, "RefConditionalTargetSplitDifferentialKernels.cs", 69, 26, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(875534392u, "RefConditionalTargetSplitDifferentialKernels.cs", 70, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1070861574u, "RefConditionalTargetSplitDifferentialKernels.cs", 70, 26, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1060324126u, "RefConditionalTargetSplitDifferentialKernels.cs", 73, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1938710384u, "RefConditionalTargetSplitDifferentialKernels.cs", 74, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1353486756u, "RefConditionalTargetSplitDifferentialKernels.cs", 77, 23, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1252497990u, "RefConditionalTargetSplitDifferentialKernels.cs", 77, 34, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1126761384u, "RefConditionalTargetSplitDifferentialKernels.cs", 78, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1811319270u, "RefConditionalTargetSplitDifferentialKernels.cs", 78, 26, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1326980910u, "RefConditionalTargetSplitDifferentialKernels.cs", 79, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1846738572u, "RefConditionalTargetSplitDifferentialKernels.cs", 79, 26, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(922143628u, "RefConditionalTargetSplitDifferentialKernels.cs", 92, 9, "TargetsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(972595934u, "RefConditionalTargetSplitDifferentialKernels.cs", 93, 9, "TargetsKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -228,53 +230,69 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__TargetsKernel(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_b, CuriusArray<int> __curius_id_2_c, CuriusArray<int> __curius_id_3_d, CuriusArray<int> __curius_id_4_log, CuriusArray<int> __curius_id_5_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_6_i = (int)threadIdx.x;
-int __curius_id_7_o = __curius_mul_i32(__curius_id_6_i,16);
+int __curius_id_7_o = __curius_mul_i32(__curius_id_6_i,18);
 bool __curius_id_8_odd = (__curius_id_6_i&1)!=0;
 ([&]() {
-auto&& __curius_seq_0 = ((*(__curius_id_8_odd?&__curius_array_at(__curius_id_0_a, __curius_id_6_i, 1551616674u):&__curius_array_at(__curius_id_1_b, __curius_id_6_i, 1275734876u))));
+auto&& __curius_seq_0 = ((*(__curius_id_8_odd?&__curius_array_at(__curius_id_0_a, __curius_id_6_i, 1934364746u):&__curius_array_at(__curius_id_1_b, __curius_id_6_i, 1074562648u))));
 int __curius_seq_1 = __shfl_xor_sync(4294967295U,__curius_mul_i32(__curius_id_6_i,3),1,32);
 return __curius_seq_0 = __curius_seq_1;
 }());
-__curius_array_at(__curius_id_5_output, __curius_id_7_o+0, 447211972u)=__curius_array_at(__curius_id_0_a, __curius_id_6_i, 472581068u);
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,1), 2051849726u)=__curius_array_at(__curius_id_1_b, __curius_id_6_i, 1541465608u);
+__curius_array_at(__curius_id_5_output, __curius_id_7_o+0, 1757724684u)=__curius_array_at(__curius_id_0_a, __curius_id_6_i, 669999304u);
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,1), 2005246242u)=__curius_array_at(__curius_id_1_b, __curius_id_6_i, 472438980u);
 int __curius_id_9_x = (-1);
 int __curius_id_10_y = (-2);
 ((*(__curius_id_8_odd?&__curius_id_9_x:&__curius_id_10_y)))=__shfl_xor_sync(4294967295U,__curius_mul_i32(__curius_id_6_i,5),1,32);
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,2), 488256684u)=__curius_id_9_x;
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,3), 1980488376u)=__curius_id_10_y;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,2), 1496061550u)=__curius_id_9_x;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,3), 643428716u)=__curius_id_10_y;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefConditionalFields __curius_id_11_fields = {};
 ((*(__curius_id_6_i%3==0?&__curius_id_11_fields.__curius_mb_A:&__curius_id_11_fields.__curius_mb_B)))=__reduce_add_sync(4294967295U,__curius_id_6_i);
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,4), 148051464u)=__curius_id_11_fields.__curius_mb_A;
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,5), 1766175942u)=__curius_id_11_fields.__curius_mb_B;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,4), 306380084u)=__curius_id_11_fields.__curius_mb_A;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,5), 1747972846u)=__curius_id_11_fields.__curius_mb_B;
 ((*&__curius_id_9_x))=__shfl_xor_sync(4294967295U,__curius_mul_i32(__curius_id_6_i,7),1,32);
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,6), 316408568u)=__curius_id_9_x;
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,7), 1204422238u)=__curius_id_10_y;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,6), 58186122u)=__curius_id_9_x;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,7), 1786778904u)=__curius_id_10_y;
 ((*(__curius_id_8_odd?&__curius_id_9_x:&__curius_id_10_y)))=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__RefConditionalTargetSplitDifferentialKernels__SyncStore(__curius_id_4_log,__curius_id_6_i);
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,8), 853147800u)=__curius_id_9_x;
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,9), 880158322u)=__curius_id_10_y;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,8), 1175543920u)=__curius_id_9_x;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,9), 737130942u)=__curius_id_10_y;
 ([&]() {
-auto&& __curius_seq_2 = ((*(__curius_id_8_odd?&__curius_array_at(__curius_id_2_c, __curius_id_6_i, 1274659110u):&__curius_array_at(__curius_id_3_d, __curius_id_6_i, 77656540u))));
+auto&& __curius_seq_2 = ((*(__curius_id_8_odd?&__curius_array_at(__curius_id_2_c, __curius_id_6_i, 1282696190u):&__curius_array_at(__curius_id_3_d, __curius_id_6_i, 2003162960u))));
 auto __curius_seq_3 = __curius_seq_2;
-auto __curius_seq_4 = __shfl_xor_sync(4294967295U,__curius_array_at(__curius_id_2_c, __curius_id_6_i, 86610394u),1,32);
+auto __curius_seq_4 = __shfl_xor_sync(4294967295U,__curius_array_at(__curius_id_2_c, __curius_id_6_i, 175043234u),1,32);
 return __curius_seq_2 = (int)__curius_add_i32(__curius_seq_3,__curius_seq_4);
 }());
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,10), 1539438864u)=__curius_array_at(__curius_id_2_c, __curius_id_6_i, 923587142u);
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,11), 1996593050u)=__curius_array_at(__curius_id_3_d, __curius_id_6_i, 1290030850u);
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,10), 262764168u)=__curius_array_at(__curius_id_2_c, __curius_id_6_i, 871381038u);
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,11), 875534392u)=__curius_array_at(__curius_id_3_d, __curius_id_6_i, 1070861574u);
 ([&]() {
 auto&& __curius_seq_5 = ((*(__curius_id_8_odd?&__curius_id_9_x:&__curius_id_10_y)));
 auto __curius_seq_6 = __curius_seq_5;
 auto __curius_seq_7 = __shfl_xor_sync(4294967295U,__curius_id_9_x,1,32);
 return __curius_seq_5 = (int)__curius_sub_i32(__curius_seq_6,__curius_seq_7);
 }());
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,12), 866711054u)=__curius_id_9_x;
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,13), 482066068u)=__curius_id_10_y;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,12), 1060324126u)=__curius_id_9_x;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,13), 1938710384u)=__curius_id_10_y;
 ([&]() {
-auto&& __curius_seq_8 = ((*(__curius_id_6_i>=0?&__curius_array_at(__curius_id_0_a, __curius_id_6_i, 714605628u):&__curius_array_at(__curius_id_2_c, __curius_add_i32(__curius_id_6_i,32), 2048482442u))));
+auto&& __curius_seq_8 = ((*(__curius_id_6_i>=0?&__curius_array_at(__curius_id_0_a, __curius_id_6_i, 1353486756u):&__curius_array_at(__curius_id_2_c, __curius_add_i32(__curius_id_6_i,32), 1252497990u))));
 int __curius_seq_9 = __curius_add_i32(__shfl_xor_sync(4294967295U,__curius_add_i32(__curius_id_6_i,40),1,32),1);
 return __curius_seq_8 = __curius_seq_9;
 }());
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,14), 955547748u)=__curius_array_at(__curius_id_0_a, __curius_id_6_i, 856382170u);
-__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,15), 721388286u)=__curius_array_at(__curius_id_4_log, __curius_id_6_i, 998902912u);
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,14), 1126761384u)=__curius_array_at(__curius_id_0_a, __curius_id_6_i, 1811319270u);
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,15), 1326980910u)=__curius_array_at(__curius_id_4_log, __curius_id_6_i, 1846738572u);
+System_Nullable<int> __curius_id_12_picked = nullptr;
+if(__curius_id_8_odd)
+{
+__curius_id_12_picked=__curius_id_6_i;
+}
+int __curius_id_13_p = (-3);
+int __curius_id_14_q = (-4);
+((*((!__curius_id_12_picked.HasValue)?&__curius_id_13_p:&__curius_id_14_q)))=__shfl_xor_sync(4294967295U,__curius_mul_i32(__curius_id_6_i,11),1,32);
+([&]() {
+auto&& __curius_seq_10 = ((*((__curius_id_12_picked.HasValue)?&__curius_id_13_p:&__curius_id_14_q)));
+auto __curius_seq_11 = __curius_seq_10;
+auto __curius_seq_12 = __shfl_xor_sync(4294967295U,__curius_mul_i32(__curius_id_6_i,13),1,32);
+return __curius_seq_10 = (int)__curius_add_i32(__curius_seq_11,__curius_seq_12);
+}());
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,16), 922143628u)=__curius_id_13_p;
+__curius_array_at(__curius_id_5_output, __curius_add_i32(__curius_id_7_o,17), 972595934u)=__curius_id_14_q;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
