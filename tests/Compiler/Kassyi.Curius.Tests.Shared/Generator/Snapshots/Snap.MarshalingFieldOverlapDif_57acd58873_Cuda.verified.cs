@@ -14227,7 +14227,7 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-int* __curius_id_3_p = __curius_id_0_bag.__curius_mb_Data;
+int* __curius_id_3_p = __curius_pinned_data(__curius_id_0_bag.__curius_mb_Data);
 {
 __curius_id_3_p[0]=99;
 }
@@ -14461,7 +14461,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffPinningMemor
 {
 CuriusArray<int> __curius_mb_Data;
 __device__ inline int __curius_mb_Poke() {
-int* __curius_id_0_p = __curius_mb_Data;
+int* __curius_id_0_p = __curius_pinned_data(__curius_mb_Data);
 {
 __curius_id_0_p[0]=99;
 }
@@ -14708,7 +14708,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffPartialPinni
 {
 CuriusArray<int> __curius_mb_Data;
 __device__ inline int __curius_mb_Poke() {
-int* __curius_id_0_p = __curius_mb_Data;
+int* __curius_id_0_p = __curius_pinned_data(__curius_mb_Data);
 {
 __curius_id_0_p[0]=99;
 }
