@@ -83,6 +83,27 @@ public static partial class NestedFailingGridHelper
     public static int Touch(int x) => x;
 }
 
+[SkipSnapshotConsistency("Verified by NestedManagedLaunchTests")]
+public static partial class NestedModeHelper
+{
+    [GpuDeviceFunction]
+    public static int Touch(int x) => x;
+}
+
+[SkipSnapshotConsistency("Verified by NestedManagedLaunchTests")]
+public static partial class NestedSecondLevelHelper
+{
+    [GpuDeviceFunction]
+    public static int Touch(int x) => x;
+}
+
+[SkipSnapshotConsistency("Verified by NestedManagedLaunchTests")]
+public static partial class NestedThirdLevelHelper
+{
+    [GpuDeviceFunction]
+    public static int Touch(int x) => x;
+}
+
 /// <summary>
 /// A struct whose constructor declares shared memory, one region per type argument. <c>Value</c> is what the region
 /// held before. The type argument is part of the key of the region, which a nested launch must not lose.
@@ -151,6 +172,31 @@ public static partial class NestedOuterKernels
         var readInt = new NestedSalted<int>(0, 33);
         values[0] = readFloat.Value;
         values[1] = readInt.Value;
+    }
+
+    [GpuKernel]
+    public static void ModeOuterKernel(int[] values)
+    {
+        int touched = NestedModeHelper.Touch(0);
+        values[BlockIndex.X * BlockDimension.X + ThreadIndex.X] = touched + 10 * BlockIndex.X +
+            100 * GridDimension.X + 1000 * BlockDimension.X;
+    }
+
+    // The first of three launches, each started from inside the one before
+    [GpuKernel]
+    public static void FirstLevelKernel(int[] values)
+    {
+        int touched = NestedSecondLevelHelper.Touch(0);
+        values[BlockIndex.X * BlockDimension.X + ThreadIndex.X] = touched + 10 * BlockIndex.X +
+            100 * GridDimension.X + 1000 * BlockDimension.X;
+    }
+
+    [GpuKernel]
+    public static void SecondLevelKernel(int[] values)
+    {
+        int touched = NestedThirdLevelHelper.Touch(0);
+        values[BlockIndex.X * BlockDimension.X + ThreadIndex.X] = touched + 10 * BlockIndex.X +
+            100 * GridDimension.X + 1000 * BlockDimension.X;
     }
 
     [GpuKernel]

@@ -132,9 +132,47 @@ public sealed class NestedManagedLaunchTests
         Assert.False(ManagedThreadContext.IsCSharpExecution);
     }
 
+    // Shared memory throws in a C# execution. The inner launch is a managed one and declares shared memory in a generic
+    // constructor, so it fails if the mode of the outer launch is still on
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_InnerLaunchDeclaresSharedMemoryInsideCSharpExecution_InnerLaunchGivesItsValues()
+    {
+        var values = new int[8];
+
+        using (GpuExecution.Use(KernelExecution.CSharp))
+        {
+            NestedOuterKernels.LaunchModeOuterKernel(values, gridDimX: 2, blockDimX: 4);
+        }
+
+        Assert.Equal([77, 11], NestedModeHelper.Salted);
+        Assert.Equal([4200, 4200, 4200, 4200, 4210, 4210, 4210, 4210], values);
+    }
+
+    // Three launches, each inside the one before and with a grid of its own. The host has no context after the first
+    // one: an inner launch must not replace what the outer launch saved
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Launch_ThreeLevelsDeep_EachLevelKeepsItsCoordinatesAndTheHostHasNone()
+    {
+        ResetContext();
+        var values = new int[8];
+
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedOuterKernels.LaunchFirstLevelKernel(values, gridDimX: 2, blockDimX: 4);
+        }
+
+        var contextAfter = ReadContext();
+        ResetContext();
+        Assert.Equal([4200, 4200, 4200, 4200, 4210, 4210, 4210, 4210], values);
+        Assert.Equal([2300, 2300, 2310, 2310, 2320, 2320], NestedSecondLevelHelper.Values);
+        Assert.Equal([1001, 1002, 1003, 1004, 1005, 1006, 1007, 1000], NestedThirdLevelHelper.InnerValues);
+        Assert.Equal((false, default(GpuThreadContext), false, false), contextAfter);
+    }
+
     // A launch is not a C# execution, whatever the launch it interrupted was: the C# execution of the caller is off for
-    // the grid and comes back with the rest of the context. Nothing in a generated managed launch reads it, so this is
-    // checked at the level of the runner, from the C# execution of a host body
+    // the grid and comes back with the rest of the context
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Grid_BeginsInsideCSharpExecution_IsNotOneAndGivesTheModeBack()
@@ -158,6 +196,27 @@ public sealed class NestedManagedLaunchTests
         Assert.False(during);
         Assert.True(after);
         Assert.True(activeAfter);
+    }
+
+    // The managed path runs a kernel it cannot generate as C#. Only the error message tells that mode from a C#
+    // execution the user asked for, so the message shows whether the mode came back
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Grid_BeginsInsideAManagedFallback_GivesTheFallbackModeBack()
+    {
+        string before = "";
+        string after = "";
+
+        CSharpKernelRunner.RunAsManagedFallback(1, 1, 1, 1, 1, 1, _ =>
+        {
+            before = ReadSharedMemoryError();
+            ManagedGpuContext.InitializeGrid(1);
+            ManagedGpuContext.EndGrid();
+            after = ReadSharedMemoryError();
+        });
+
+        Assert.Contains("file-local", before, StringComparison.Ordinal);
+        Assert.Equal(before, after);
     }
 
     // Without a kernel: a launch that changes every member of the context gives each one back
@@ -251,6 +310,9 @@ public sealed class NestedManagedLaunchTests
             ResetContext();
         }
     }
+
+    private static string ReadSharedMemoryError() =>
+        Assert.Throws<CSharpExecutionUnsupportedException>(static () => { _ = new SharedMemory<int>(1); }).Message;
 
     private static (bool IsActive, GpuThreadContext Coordinates, bool GridSync, bool BlockBarrier) ReadContext() => (
         ManagedGpuContext.IsActive,

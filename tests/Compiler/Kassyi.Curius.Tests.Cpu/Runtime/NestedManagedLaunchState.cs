@@ -98,3 +98,42 @@ public static partial class NestedMaskHelper
         }
     }
 }
+
+public static partial class NestedModeHelper
+{
+    public static readonly int[] Salted = new int[2];
+
+    static NestedModeHelper()
+    {
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedOuterKernels.LaunchSaltOuterKernel(Salted, 0, blockDimX: 1);
+        }
+    }
+}
+
+public static partial class NestedSecondLevelHelper
+{
+    public static readonly int[] Values = new int[6];
+
+    static NestedSecondLevelHelper()
+    {
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedOuterKernels.LaunchSecondLevelKernel(Values, gridDimX: 3, blockDimX: 2);
+        }
+    }
+}
+
+public static partial class NestedThirdLevelHelper
+{
+    public static readonly int[] InnerValues = new int[8];
+
+    static NestedThirdLevelHelper()
+    {
+        using (GpuExecution.Use(KernelExecution.Managed))
+        {
+            NestedInnerKernels.LaunchRotateKernel(InnerValues, gridDimX: 1, blockDimX: 8);
+        }
+    }
+}
