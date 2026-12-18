@@ -3,8 +3,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 /// <summary>
 /// Reports a kernel whose static shared memory (its own <c>SharedMemory&lt;T&gt;</c> declarations with a constant count,
 /// those of the device functions it reaches, and what Curius itself uses) is more than the 48 KB that a block has on every
-/// GPU (CURI0129). The CUDA build of such a kernel fails in ptxas unless the CUDA compiler removes declarations that the
-/// kernel never reads, and the CPU paths build and run it.
+/// GPU (CURI0129). The CUDA build of such a kernel fails in ptxas unless the CUDA compiler removes declarations that its
+/// result does not need, and the CPU paths build and run it.
 /// </summary>
 /// <remarks>
 /// <see cref="SharedMemorySizeRule"/> warns about each declaration over 32 KB on its own; this rule counts the kernel as a
