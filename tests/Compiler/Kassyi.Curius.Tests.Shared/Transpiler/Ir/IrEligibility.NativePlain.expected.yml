@@ -10836,6 +10836,11 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/DeviceFunctionConsumer.cs", method: "ForwardKernels.Forward", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/DeviceFunctionConsumer.cs", method: "ForwardKernels.Forward", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/DivergentCallConsumer.cs", method: "DivergentCallKernels.DivergentCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierConsumer.cs", method: "GridConsumerKernels.CallsBlockSync", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierConsumer.cs", method: "GridConsumerKernels.CallsGridSync", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierConsumer.cs", method: "GridConsumerKernels.CooperativeCallsGridSync", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.BlockSync", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.Sync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/HelperLibrary.cs", method: "LibMath.Helper", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/HelperLibrary.cs", method: "LibMath.Helper", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ImplicitNewConsumer.cs", method: "ConsumerKernels.CallKernel", kind: "Kernel", count: 1}
@@ -12354,6 +12359,26 @@
 - {file: "TestCases/Diagnostics/SwitchSectionLocals.cu.cs", method: "SwitchSectionLocalDiagnosticKernels.TryHold", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Diagnostics/SyncGridGapBarrier.cu.cs", method: "SyncGridGapBarrierKernels.DivergentBarrierBeforeGapKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/SyncGridGapBarrier.cu.cs", method: "SyncGridGapBarrierKernels.DivergentBarrierInLastStatementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Barrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.BlockBarrierOnly", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.BlockOnly", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.CooperativeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Identity", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.InLocalFunction", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.MethodGroupOnly", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.MutualRecursion", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.NestedCalls", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.One", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Ping", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Ping", reason: "SplitCall", detail: "SuspendingCall", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Pong", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Pong", reason: "SplitCall", detail: "SuspendingCall", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.ThroughDispose", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.ThroughOneFunction", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.ThroughStructMethod", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.ThroughTwoFunctions", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Two", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.TwoCallsOfOneFunction", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ThrowForms.cu.cs", method: "ThrowFormsKernels.NonConstantMessageKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ThrowForms.cu.cs", method: "ThrowFormsKernels.RethrowKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/ThrowForms.cu.cs", method: "ThrowFormsKernels.ThrowVariableKernel", kind: "Kernel", count: 1}

@@ -33379,6 +33379,32 @@
   "SwitchSectionLocalDiagnosticKernels.TryHold":
     "IrConstant/Value": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+"TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs":
+  "SyncGridReachCases.CooperativeKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SyncGridReachCases.Identity":
+    "IrVariableReference/Parameter": {matched: 1}
+  "SyncGridReachCases.MethodGroupOnly":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SyncGridReachCases.MutualRecursion":
+    "IrConstant/Literal": {matched: 1}
+  "SyncGridReachCases.NestedCalls":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SyncGridReachCases.Ping":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SyncGridReachCases.Pong":
+    "IrVariableReference/Parameter": {matched: 1}
+  "SyncGridReachCases.ThroughDispose":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SyncGridReachCases.ThroughStructMethod":
+    "IrVariableReference/Local": {matched: 1}
 "TestCases/Diagnostics/ThrowForms.cu.cs":
   "ThrowFormsKernels.NonConstantMessageKernel":
     "IrBinary/Plain": {unobservable: 1}

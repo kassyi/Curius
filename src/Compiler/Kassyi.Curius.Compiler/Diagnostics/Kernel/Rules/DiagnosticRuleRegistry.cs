@@ -6,6 +6,7 @@ internal static class DiagnosticRuleRegistry
         ActiveMaskScopeRule.Instance,
         CallTargetRule.Instance,
         CapturedVariableOutlivesScopeRule.Instance,
+        CooperativeReachRule.Instance,
         CopyAsyncRule.Instance,
         CppReservedIdentifierRule.Instance,
         DelegateRepresentationRule.Instance,
