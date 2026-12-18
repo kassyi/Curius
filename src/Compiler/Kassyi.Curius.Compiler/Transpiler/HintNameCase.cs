@@ -15,50 +15,57 @@ internal static class HintNameCase
     /// type on its path has a sibling that differs from it only in case.
     /// </summary>
     /// <param name="type">The class whose hint name is built.</param>
-    /// <param name="hintBody">The encoded, shortened path of the class, which the suffix follows.</param>
+    /// <param name="path">The encoded path of the class, before it is shortened; the suffix follows it.</param>
     /// <remarks>
-    /// The suffix is <c>.c</c> followed by one hexadecimal digit for every four ASCII letters of <paramref name="hintBody"/>:
+    /// The suffix is <c>.c</c> followed by one hexadecimal digit for every four ASCII letters of <paramref name="path"/>:
     /// the first letter of a group is bit 0, and a bit is set for an upper-case letter. Two names that are equal without
     /// regard to case have the same letters in the same places and differ only in which of them are upper case, so their
     /// suffixes differ. A name without a case sibling keeps its plain hint name, and a third spelling of a name never
     /// changes the hint names of the other two.
     /// </remarks>
-    public static string GetSuffix(INamedTypeSymbol type, string hintBody) =>
-        HasCaseSibling(type) ? GetCaseMask(hintBody) : string.Empty;
+    public static string GetSuffix(INamedTypeSymbol type, string path) =>
+        HasCaseSibling(type) ? GetCaseMask(path) : string.Empty;
 
     /// <summary>The <c>.c</c> suffix for the case pattern of the ASCII letters in <paramref name="name"/>.</summary>
     internal static string GetCaseMask(string name)
     {
-        var builder = new StringBuilder(".c");
-        var group = 0;
-        var bit = 0;
+        var letters = 0;
         foreach (var c in name)
         {
-            if (c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z'))
+            if (IsAsciiLetter(c))
+            {
+                letters++;
+            }
+        }
+
+        var mask = new char[2 + (letters + 3) / 4];
+        mask[0] = '.';
+        mask[1] = 'c';
+        var index = 0;
+        foreach (var c in name)
+        {
+            if (!IsAsciiLetter(c))
             {
                 continue;
             }
 
             if (c is >= 'A' and <= 'Z')
             {
-                group |= 1 << bit;
+                mask[2 + index / 4] = (char)(mask[2 + index / 4] | (1 << (index % 4)));
             }
 
-            if (++bit == 4)
-            {
-                builder.Append(HexDigits[group]);
-                group = 0;
-                bit = 0;
-            }
+            index++;
         }
 
-        if (bit > 0)
+        for (var i = 2; i < mask.Length; i++)
         {
-            builder.Append(HexDigits[group]);
+            mask[i] = HexDigits[mask[i]];
         }
 
-        return builder.ToString();
+        return new string(mask);
     }
+
+    private static bool IsAsciiLetter(char c) => c is >= 'a' and <= 'z' or >= 'A' and <= 'Z';
 
     private const string HexDigits = "0123456789abcdef";
 

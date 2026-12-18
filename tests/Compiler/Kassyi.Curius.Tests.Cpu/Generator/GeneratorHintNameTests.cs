@@ -199,10 +199,11 @@ public class GeneratorHintNameTests
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
 
-    // Only the names of the source count: the same class names in another file of the compilation and in no other place
+    // Names above the shortening threshold: the case suffix goes into the shortened name, so the hint name stays within
+    // the threshold and its extension (a file name above 255 characters fails with CS0016 when generated files are written)
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void HintName_LongNamesDifferingOnlyInCase_ProducesDistinctHintNames()
+    public void HintName_LongNamesDifferingOnlyInCase_ProducesDistinctShortHintNames()
     {
         var longName = new string('x', 150) + "Kernels" + new string('y', 150);
         var upper = "A" + longName;
@@ -234,7 +235,8 @@ public class GeneratorHintNameTests
         var names = result.GeneratedSources.Select(static s => s.HintName)
             .Where(static n => n.StartsWith("P__", StringComparison.Ordinal)).ToArray();
         Assert.Equal(2, names.Length);
-        Assert.Equal(2, names.Select(static n => n.ToLowerInvariant()).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(2, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        Assert.All(names, static n => Assert.InRange(n.Length, 1, GlobalCppNames.ShortenThreshold + ".g.cs".Length));
         Assert.DoesNotContain(output.GetDiagnostics(), d => d.Severity == DiagnosticSeverity.Error);
     }
 
@@ -243,8 +245,11 @@ public class GeneratorHintNameTests
     [Scenario(TestScenario.Boundary)]
     public void HintName_TwinAddedInLaterRun_KeepsHintNamesDistinct()
     {
-        var first = RoslynTestUtility.ReadTestCase("Generator/HintName_SameNamedKernelClasses.cu.cs");
-        var compilation = RoslynTestUtility.CreateCompilation(first);
+        var withTwin = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Generator/HintName_SameNamedKernelClasses.cu.cs"),
+            RoslynTestUtility.ReadTestCase("Generator/HintName_LateCaseTwin.cu.cs"));
+        var twin = withTwin.SyntaxTrees.Single(static tree => tree.ToString().Contains("class k", StringComparison.Ordinal));
+        var compilation = withTwin.RemoveSyntaxTrees(twin);
         var generator = new GpuKernelGenerator();
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             generators: [generator.AsSourceGenerator()],
@@ -252,22 +257,11 @@ public class GeneratorHintNameTests
             optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu", null));
         driver = driver.RunGenerators(compilation);
 
-        var twin = CSharpSyntaxTree.ParseText("""
-            using Kassyi.Curius.Core;
-            namespace n1
-            {
-                public static partial class k
-                {
-                    [GpuKernel]
-                    public static void Run(int[] data) { data[ThreadIndex.X] = 3; }
-                }
-            }
-            """, new CSharpParseOptions(LanguageVersion.Preview));
-        driver = driver.RunGenerators(compilation.AddSyntaxTrees(twin));
+        driver = driver.RunGenerators(withTwin);
         var result = driver.GetRunResult().Results.Single();
 
         Assert.Null(result.Exception);
         var names = result.GeneratedSources.Select(static s => s.HintName).ToArray();
-        Assert.Equal(names.Length, names.Select(static n => n.ToLowerInvariant()).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(names.Length, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
     }
 }

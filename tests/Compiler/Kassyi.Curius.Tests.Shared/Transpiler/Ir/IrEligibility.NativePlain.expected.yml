@@ -11652,6 +11652,7 @@
 - {file: "TestCases/Generator/HintName_CaseOnlyOuterClasses.cu.cs", method: "K.Run1", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HintName_CaseOnlyOuterClasses.cu.cs", method: "K.Run2", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HintName_GlobalNamespaceKernelClass.cu.cs", method: "TopLevel_Kernels.Run", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/HintName_LateCaseTwin.cu.cs", method: "k.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HintName_SameNamedKernelClasses.cu.cs", method: "K.Run", kind: "Kernel", count: 2}
 - {file: "TestCases/Generator/HintName_ThreeCaseVariants.cu.cs", method: "AB.Run3", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/HintName_ThreeCaseVariants.cu.cs", method: "Ab.Run1", kind: "Kernel", count: 1}

@@ -277,12 +277,13 @@ internal static class GlobalCppNames
     /// <remarks>
     /// Roslyn compares hint names without regard to case, so a class with a namespace, outer type or sibling that differs
     /// from it only in case gets a suffix for its case pattern (<see cref="HintNameCase"/>): <c>N__K.c3.g.cs</c> and
-    /// <c>N__k.c1.g.cs</c>. Every other class keeps its plain name.
+    /// <c>N__k.c1.g.cs</c>. Every other class keeps its plain name. The suffix is added before the name is shortened, so
+    /// a long name with its suffix still fits in <see cref="ShortenThreshold"/> characters before the extension.
     /// </remarks>
     public static string GetHintName(INamedTypeSymbol kernelClass, string extension = ".g.cs")
     {
-        var body = Shorten(string.Empty, CuriusNameEncoding.Encode(GetTypePath(kernelClass)));
-        return body + HintNameCase.GetSuffix(kernelClass, body) + extension;
+        var path = CuriusNameEncoding.Encode(GetTypePath(kernelClass));
+        return Shorten(string.Empty, path + HintNameCase.GetSuffix(kernelClass, path)) + extension;
     }
 
     /// <summary>Returns <c>__curius_tp_{name}</c>.</summary>
