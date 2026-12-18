@@ -536,16 +536,21 @@ __device__ __noinline__ void __curius_record_site(CuriusErrorCode code, unsigned
 __curius_record_site_body(code, site_id);
 }
 
-// A failed check inside the scope of a using: records the failure as __curius_trap_site does, disposes the guards
-// of the scopes the check leaves, the innermost first, as C# runs the finally blocks while the exception leaves,
-// and ends the thread. [WHY] The thread ends with exit, which runs no destructor, so the guards are called here.
-// The guards are the ones that the C++ block of the check can see, so the call costs the code that does not fail
-// nothing
+// A failed check inside the scope of a using: disposes the guards of the scopes the check leaves, the innermost first,
+// as C# runs the finally blocks while the exception leaves, records the failure as __curius_trap_site does and ends the
+// thread. [WHY] The thread ends with exit, which runs no destructor, so the guards are called here. The guards are the
+// ones that the C++ block of the check can see, so the call costs the code that does not fail nothing. [WHY] The record
+// comes after the disposals: a Dispose that fails records and ends the thread first, and __curius_record_error keeps the
+// first record, so the failure of the Dispose replaces the failure in flight as C# replaces it when a finally block
+// throws. [WHY] The abort word is set by the record and not before it: a wait inside a Dispose of this thread
+// (__curius_wait_check) takes a set abort word to mean that a failure is recorded and exits, so a word set before the
+// record would let the thread leave without recording anything and the launch would end with no exception. The threads
+// that wait at a barrier counting a fixed number of arrivals leave when the record is made, after the disposals.
 template <class... Guards>
 [[noreturn]] __device__ __forceinline__ void __curius_trap_unwind(CuriusErrorCode code, unsigned int site_id,
 Guards&... guards) {
-__curius_record_site(code, site_id);
 (guards.__curius_unwind(), ...);
+__curius_record_site(code, site_id);
 __curius_exit_thread();
 }
 
@@ -555,7 +560,9 @@ __curius_exit_thread();
 
 // Called every 1024 polls by a thread that waits at a barrier counting a fixed number of arrivals (the Curius grid barrier,
 // an mbarrier); the arrival it waits for may belong to a thread that failed and exited. When the abort word of its
-// launch holds the launch's epoch, a thread of this launch failed and recorded its error, so the waiter leaves: the
+// launch holds the launch's epoch, a thread of this launch failed and recorded its error (the abort word is set by
+// the record, so a thread that waits in the Dispose of its own unwinding, which runs before it records, does not see it
+// for its own failure; __curius_trap_unwind), so the waiter leaves: the
 // arriving thread of the grid barrier writes __CURIUS_WAIT_LEAVE into its block's elected rank (leader) and returns,
 // and the barrier lets the whole block exit (__curius_grid_barrier); an mbarrier waiter (leader is null) exits like the
 // failing thread. The launch completes and the host throws the record. The arriving thread of the grid barrier first
@@ -1578,6 +1585,37 @@ if (array.data == nullptr)
 __curius_inline_trap(CuriusErrorCode::NullReference, __curius_inline_site(site));
 }
 return array[index];
+}
+// The element segment[index] of an ArraySegment<T> as a location: ArgumentOutOfRangeException for an index outside
+// [0, Count), as the indexer of the C# type throws it (a default segment has no elements, so every index fails). Only
+// the checked build checks, as for the other bounds. The segment and the index are both evaluated before the check, as
+// for __curius_array_at
+template <typename A, typename I, typename S>
+__device__ __forceinline__ decltype(auto) __curius_segment_at(A&& segment, I index, S site)
+{
+#ifdef CURIUS_CHECKED
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(segment.length))
+{
+__curius_inline_trap(CuriusErrorCode::ArgumentOutOfRange, __curius_inline_site(site));
+}
+#endif
+return segment[index];
+}
+// The index of an element of a fixed-size array, a stack array (T name[N]) or an [InlineArray] struct: C# throws
+// IndexOutOfRangeException for an index outside [0, length) when it reads or stores the element, and a negative index
+// is a large unsigned one. The index is returned as it was written, so that the element is still array[index]. Only
+// the checked build checks, as for the other bounds (the release build keeps three checks, section 3 of the semantics
+// charter). The place is as for __curius_array_ref
+template <typename I, typename S>
+__device__ __forceinline__ I __curius_element_index(I index, int length, S site)
+{
+#ifdef CURIUS_CHECKED
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(length))
+{
+__curius_inline_trap(CuriusErrorCode::IndexOutOfRange, __curius_inline_site(site));
+}
+#endif
+return index;
 }
 // The array of Gpu.NotNull(array): a null array fails as the C# method throws NullReferenceException
 template <typename A, typename S>

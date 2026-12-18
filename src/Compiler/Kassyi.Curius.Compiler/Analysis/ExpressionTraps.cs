@@ -141,6 +141,52 @@ internal static class ExpressionTraps
         return false;
     }
 
+    /// <summary>
+    /// Whether the only errors that evaluating <paramref name="expression"/> may raise are those of naming an element of
+    /// an array, a span or an inline array (a null array, an index out of range). An expression that raises nothing
+    /// qualifies; one without an operation does not.
+    /// </summary>
+    internal static bool MayTrapOnElementsOnly(ExpressionSyntax expression, SemanticModel model) =>
+        !HasLoweredArrayCheck(expression) &&
+        // Parentheses have no operation of their own
+        GetOperation(expression.UnwrapParentheses(), model) is { } operation &&
+        MayTrapOnElementsOnly(WithImplicitConversion(operation));
+
+    private static bool MayTrapOnElementsOnly(IOperation operation)
+    {
+        if (!MayTrap(operation, written: false))
+        {
+            return true;
+        }
+
+        if (!IsTrapFree(operation) && !IsElementAccess(operation))
+        {
+            return false;
+        }
+
+        foreach (var child in operation.ChildOperations)
+        {
+            if (!MayTrapOnElementsOnly(child))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // An index that C# converts to ulong may raise OverflowException (conv.ovf.i.un), so it is no element error
+    private static bool IsElementAccess(IOperation operation) => operation switch
+    {
+        IArrayElementReferenceOperation element => element.Indices
+            .AsStackEnumerable()
+            .All(static index => index.Type?.SpecialType != SpecialType.System_UInt64),
+        IInlineArrayAccessOperation => true,
+        IPropertyReferenceOperation { Property: { IsIndexer: true, ContainingType: var container } } =>
+            container.IsSpanOrReadOnlySpan(),
+        _ => false
+    };
+
     // The constant null pattern, or not null
     private static bool IsNullPattern(IPatternOperation pattern) => pattern switch
     {
