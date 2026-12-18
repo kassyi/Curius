@@ -55,6 +55,25 @@ internal static class DeviceFunctionReach
         MethodDeclarationSyntax declaration, Compilation compilation)
     {
         var names = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var function in GetReachedFunctions(kernel, declaration, compilation))
+        {
+            if (GetEmittedName(function, compilation) is { } name)
+            {
+                names.Add(name);
+            }
+        }
+
+        return names.ToImmutableArray().AsEquatableArray();
+    }
+
+    /// <summary>
+    /// The functions that <paramref name="kernel"/> (declared by <paramref name="declaration"/>) reaches, each once, as
+    /// the symbols its callers name (a generic function once per construction), in the order the walk meets them.
+    /// </summary>
+    public static ImmutableArray<IMethodSymbol> GetReachedFunctions(IMethodSymbol kernel,
+        MethodDeclarationSyntax declaration, Compilation compilation)
+    {
+        var reached = ImmutableArray.CreateBuilder<IMethodSymbol>();
         var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         var pending = new Stack<CallPathStep>();
         var body = (SyntaxNode?)declaration.Body ?? declaration.ExpressionBody;
@@ -75,10 +94,7 @@ internal static class DeviceFunctionReach
             }
 
             visited.Add(step.Function);
-            if (GetEmittedName(step.Function, compilation) is { } name)
-            {
-                names.Add(name);
-            }
+            reached.Add(step.Function);
 
             GetDirectCallees(step.Function, compilation)
                 .AsStackEnumerable()
@@ -88,7 +104,7 @@ internal static class DeviceFunctionReach
                 );
         }
 
-        return names.ToImmutableArray().AsEquatableArray();
+        return reached.ToImmutable();
     }
 
     private static ImmutableArray<IMethodSymbol> GetDirectCallees(IMethodSymbol function, Compilation compilation) =>

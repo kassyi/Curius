@@ -1160,6 +1160,9 @@
     "IrVariableReference/Parameter": {matched: 5}
   "SharedMemoryCreationOrderKernels.StoreAndLoadLast":
     "IrVariableReference/Parameter": {matched: 5}
+"Core/SharedMemoryExactFitKernels.cu.cs":
+  "SharedMemoryExactFitKernels.ExactFitKernel":
+    "IrConstant/Value": {matched: 1}
 "Core/SharedMemoryFieldKernels.cu.cs":
   "SharedMemoryFieldKernels.FieldFromLocalKernel":
     "IrBinary/Helper": {matched: 1}
@@ -30579,6 +30582,24 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/StaticSharedConsumer.cs":
+  "SharedConsumerKernels.ImportedAbove48K":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs":
+  "SharedLib.Shared30KCore":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedLib.Shared40K":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedLib.ViaFirst":
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedLib.ViaSecond":
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/CrossAssembly/TruthOperatorKernelConsumer.cs":
   "ConsumerKernels.ConvertKernel":
     "IrConditional/Plain": {unobservable: 1}
@@ -33185,6 +33206,77 @@
   "StaticMemberAccessTwiceKernels.Run":
     "IrBinary/Helper": {unobservable: 1}
     "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs":
+  "StaticSharedCases.CallsShared40K":
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.DeclarationInCalledFunction":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StaticSharedCases.DynamicCount":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StaticSharedCases.ExactlyFortyEightK":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.GridBarrier":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.GridBarrierReservationFits":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StaticSharedCases.GridBarrierReservationOverflows":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StaticSharedCases.JustFitsWithEpoch":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.OversizedStillReports":
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.SameFunctionCalledTwice":
+    "IrVariableReference/Parameter": {matched: 2}
+  "StaticSharedCases.Shared16K":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.Shared30K":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.Shared32K":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.Shared40KInside":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.Shared64KNotCalled":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.SmallFunctionCalled":
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.TwoDeclarationsAbove48K":
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StaticSharedCases.TwoInstantiationsOfAGenericFunction":
+    "IrVariableReference/Parameter": {matched: 2}
+  "StaticSharedCases.TwoLevelsOfFunctions":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StaticSharedCases.ZeroCount":
+    "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/StringTypeUsages.cu.cs":
   "StringTypeUsageKernels.StringTypeInBodyKernel":

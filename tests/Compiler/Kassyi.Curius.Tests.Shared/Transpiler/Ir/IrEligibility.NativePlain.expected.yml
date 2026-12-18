@@ -364,6 +364,7 @@
 - {file: "Core/SharedMemoryCreationOrderKernels.cu.cs", method: "SharedMemoryCreationOrderKernels.StoreAndLoadLast", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryCreationOrderKernels.cu.cs", method: "SharedMemoryCreationOrderKernels.StoreAndLoadLast", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryCreationOrderKernels.cu.cs", method: "SharedMemoryCreationOrderKernels.StoreAndLoadLast", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
+- {file: "Core/SharedMemoryExactFitKernels.cu.cs", method: "SharedMemoryExactFitKernels.ExactFitKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.FieldFromLocalKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.FieldPassedByInKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryFieldKernels.cu.cs", method: "SharedMemoryFieldKernels.FieldPassedByRefKernel", kind: "Kernel", count: 1}
@@ -10873,6 +10874,19 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/SpreadConversionConsumer.cs", method: "ConsumerKernels.SpreadConvertKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SpreadConversionConsumer.cs", method: "MetersBag.Add", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SpreadConversionConsumer.cs", method: "MetersBag.Add", reason: "OpaqueNode", detail: "Invalid/AddAssignmentExpression", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedConsumer.cs", method: "SharedConsumerKernels.ImportedAbove48K", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedConsumer.cs", method: "SharedConsumerKernels.ImportedDiamond", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedConsumer.cs", method: "SharedConsumerKernels.ImportedDiamondAndDirectCall", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.Shared30KCore", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.Shared30KCore", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.Shared40K", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.Shared40K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaFirst", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaSecond", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaSecond", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaSecond", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/TruthOperatorKernelConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/TruthOperatorMemberConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/TypeUseConsumer.cs", method: "TypeUseKernels.CallKernel", kind: "Kernel", count: 1}
@@ -12254,6 +12268,36 @@
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.SwitchConvertedToNullableAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.TupleArrayAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StaticMemberAccessTwice.cu.cs", method: "StaticMemberAccessTwiceKernels.Run", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.DeclarationInCalledFunction", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.DeclarationInLoop", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.DynamicCount", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.ExactlyFortyEightK", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GenericKernelWithUnresolvedElement", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GenericShared", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GridBarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GridBarrierReservationFits", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GridBarrierReservationOverflows", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.JustFitsWithEpoch", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.OversizedStillReports", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.SameFunctionCalledTwice", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared16K", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared16K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared30K", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared30K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared32K", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared32K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared40KInside", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared40KInside", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared64KNotCalled", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared64KNotCalled", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.SmallFunctionCalled", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.TwoDeclarationsAbove48K", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.TwoInstantiationsOfAGenericFunction", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.TwoLevelsOfFunctions", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.ZeroCount", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StringTypeUsages.cu.cs", method: "StringTypeUsageKernels.StringTypeInBodyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StructConstructorUnsupported.cu.cs", method: "StructConstructorUnsupportedKernels.MetadataStructKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StructConstructorUnsupported.cu.cs", method: "StructConstructorUnsupportedKernels.SpanVectorKernel", kind: "Kernel", count: 1}
