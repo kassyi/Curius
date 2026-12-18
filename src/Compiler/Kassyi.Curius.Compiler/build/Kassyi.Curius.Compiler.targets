@@ -73,6 +73,42 @@
   </Target>
 
   <!--
+    `dotnet publish` with the no-build option collects the files of this project without CuriusCompileCuda and
+    CuriusCompileCpu, so every build records the modules it made, and that publish reads the record. It does not run the
+    compile targets: they can need nvcc and a C++ compiler, which a machine that only publishes may not have. A
+    design-time build compiles nothing and keeps the record of the last build.
+  -->
+  <Target Name="CuriusRecordBuiltModules" AfterTargets="CuriusAddGeneratedItemsToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules"
+                      Lines="@(_CuriusCompiledFatbins->'CuriusFatbins/%(Filename)%(Extension)');@(_CuriusCompiledDlls->'CuriusNativeDlls/%(Filename)%(Extension)')"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" />
+    </ItemGroup>
+  </Target>
+
+  <!-- A module that is in the record but not on the disk stops the publish with MSB3030 -->
+  <Target Name="CuriusAddBuiltModulesToPublish" BeforeTargets="GetCopyToPublishDirectoryItems"
+          DependsOnTargets="CuriusReadArtifactManifest"
+          Condition="'$(NoBuild)' == 'true'">
+    <Error Condition="'@(_CuriusAotArtifactNames)' != '' and !Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules')"
+           Text="The list of the built kernel modules, '$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules', is missing. Build '$(MSBuildProjectName)' again before publishing it without a build." />
+    <ReadLinesFromFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules"
+                       Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules')">
+      <Output TaskParameter="Lines" ItemName="_CuriusBuiltModules" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <ContentWithTargetPath Include="@(_CuriusBuiltModules->'$(IntermediateOutputPath)%(Identity)')">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+    </ItemGroup>
+  </Target>
+
+  <!--
     The generator lists the native sources it wrote (one file name per line, relative to the intermediate output path) in
     Kassyi.Curius.Kernels.artifacts (AotArtifactWriter.ManifestFileName). Only those are compiled, not every .cu / .cpp
     under obj/. A source of an earlier build (the other dialect, an older assembly name) is then missing from FileWrites,
