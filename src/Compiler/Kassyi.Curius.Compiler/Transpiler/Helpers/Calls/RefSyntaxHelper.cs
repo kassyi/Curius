@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Analysis;
 using Kassyi.Curius.Compiler.Backends.Cpp;
 using Microsoft.CodeAnalysis.Operations;
 
@@ -68,10 +69,10 @@ internal static class RefSyntaxHelper
     // the two types have one C++ type, the C++ expression can be the variable itself, so the value needs a copy
     private static bool IsConvertedVariable(ExpressionSyntax expression, SemanticModel model)
     {
-        var current = UnwrapParensAndChecked(expression);
+        var current = UnwrapValueWrappers(expression);
         while (current is CastExpressionSyntax cast)
         {
-            current = UnwrapParensAndChecked(cast.Expression);
+            current = UnwrapValueWrappers(cast.Expression);
         }
 
         return ClassifyStorage(current, model) is not CppLocation.None;
@@ -209,7 +210,8 @@ internal static class RefSyntaxHelper
     /// </summary>
     public static CppLocation ClassifyStorage(ExpressionSyntax expression, SemanticModel model)
     {
-        return expression.UnwrapParentheses() switch
+        // x! is the variable x in C# as well
+        return expression.UnwrapParenthesesAndNullForgiving() switch
         {
             DeclarationExpressionSyntax => CppLocation.Storage,
             ThisExpressionSyntax => CppLocation.Storage,
@@ -230,6 +232,8 @@ internal static class RefSyntaxHelper
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => CppLocation.Storage,
             ConditionalExpressionSyntax { WhenTrue: RefExpressionSyntax } or ConditionalExpressionSyntax { WhenFalse: RefExpressionSyntax } => CppLocation.Storage,
             InvocationExpressionSyntax invocation => ClassifyInvocation(invocation, model),
+            var keyword when FieldKeywordExpression.TryGetBackingField(keyword, model, out var backingField) =>
+                ClassifySymbol(backingField),
             _ => CppLocation.None
         };
     }
@@ -335,12 +339,12 @@ internal static class RefSyntaxHelper
             return true;
         }
 
-        var current = UnwrapParensAndChecked(expression);
+        var current = UnwrapValueWrappers(expression);
         while (current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
         {
             if (current is MemberAccessExpressionSyntax access)
             {
-                current = UnwrapParensAndChecked(access.Expression);
+                current = UnwrapValueWrappers(access.Expression);
             }
             else if (current is ElementAccessExpressionSyntax element)
             {
@@ -363,7 +367,7 @@ internal static class RefSyntaxHelper
                     }
                 }
 
-                current = UnwrapParensAndChecked(element.Expression);
+                current = UnwrapValueWrappers(element.Expression);
             }
         }
 
@@ -372,11 +376,12 @@ internal static class RefSyntaxHelper
         return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
     }
 
-    private static ExpressionSyntax UnwrapParensAndChecked(ExpressionSyntax expression)
+    // Strips (x), x! and checked(x), which have the value of x
+    private static ExpressionSyntax UnwrapValueWrappers(ExpressionSyntax expression)
     {
         while (true)
         {
-            expression = expression.UnwrapParentheses();
+            expression = expression.UnwrapParenthesesAndNullForgiving();
             if (expression is CheckedExpressionSyntax checkedExpression)
             {
                 expression = checkedExpression.Expression;

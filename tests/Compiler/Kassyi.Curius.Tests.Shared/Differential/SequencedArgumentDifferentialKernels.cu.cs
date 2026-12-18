@@ -279,6 +279,78 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
         o[0] = packed.Inner.AddAfterAssign((int)i, ref i);
     }
 
+    // x! is the variable x, so the callee sees its own write to x through the in parameter
+    [GpuKernel]
+    public static void SuppressedToUnalignedReceiverKernel(int[] o, int x)
+    {
+        int i = x;
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = 1;
+        o[0] = packed.Inner.AddAfterAssign(i!, ref i);
+    }
+
+    [GpuKernel]
+    public static void InSuppressedToUnalignedReceiverKernel(int[] o, int x)
+    {
+        int i = x;
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = 1;
+        o[0] = packed.Inner.AddAfterAssign(in i!, ref i);
+    }
+
+    [GpuKernel]
+    public static void MemberOfSuppressedToUnalignedReceiverKernel(int[] o, int x)
+    {
+        var pair = new SequencedArgumentPair { X = x };
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = 1;
+        o[0] = packed.Inner.AddAfterAssign(pair!.X, ref pair.X);
+    }
+
+    [GpuKernel]
+    public static void NullableSuppressedToUnalignedReceiverKernel(int[] o, int x)
+    {
+        int? i = x;
+        var packed = new SequencedArgumentUnaligned();
+        packed.Inner.Y = 1;
+        o[0] = packed.Inner.AddNullableAfterAssign(i!, ref i);
+    }
+
+    // The keyword field names the backing field, a variable too
+    [GpuKernel]
+    public static void FieldKeywordToUnalignedReceiverKernel(int[] o, int x)
+    {
+        var holder = new SequencedArgumentFieldKeyword();
+        holder.Property = x;
+        o[0] = holder.Result;
+    }
+
+    // A cast is a value, also with ! inside or around it
+    [GpuKernel]
+    public static void CastOfSuppressedWrittenByCalleeKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = ReadAfterSet((int)i!, ref i);
+    }
+
+    [GpuKernel]
+    public static void SuppressedCastWrittenByCalleeKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = ReadAfterSet(((int)i)!, ref i);
+    }
+
+    [GpuDeviceFunction]
+    private static int Increment(ref int variable) => ++variable;
+
+    // ref i! is a write to i, which the arguments beside it read
+    [GpuKernel]
+    public static void SuppressedWrittenByArgumentKernel(int[] o, int x)
+    {
+        int i = x;
+        o[0] = Digits(i, Increment(ref i!), i);
+    }
+
     // A nint converted to long is a value as well; both are one type in C++
     [GpuKernel]
     public static void ConvertedWrittenByCalleeKernel(int[] o, int x)
@@ -421,6 +493,14 @@ public partial struct SequencedArgumentInner
         Y += value * 10 + variable;
         return Y;
     }
+
+    [GpuDeviceFunction]
+    public int AddNullableAfterAssign(in int? value, ref int? variable)
+    {
+        variable = 9;
+        Y += value.GetValueOrDefault() * 10 + variable.GetValueOrDefault();
+        return Y;
+    }
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
@@ -428,6 +508,23 @@ public struct SequencedArgumentUnaligned
 {
     public byte Head;
     public SequencedArgumentInner Inner;
+}
+
+public struct SequencedArgumentFieldKeyword
+{
+    public int Result;
+
+    public int Property
+    {
+        get;
+        set
+        {
+            field = value;
+            var packed = new SequencedArgumentUnaligned();
+            packed.Inner.Y = 1;
+            Result = packed.Inner.AddAfterAssign(in field, ref field);
+        }
+    }
 }
 
 public struct SequencedArgumentCreated

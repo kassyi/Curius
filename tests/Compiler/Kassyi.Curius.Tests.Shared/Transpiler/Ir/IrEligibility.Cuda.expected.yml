@@ -1249,6 +1249,8 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DigitsUnless", reason: "UnsupportedForm", detail: "Cuda:IrNullTest/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.DigitsUnless", unsupported: "Cuda:IrNullTest/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.HundredsIn", reason: "None", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Increment", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Increment", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Larger", reason: "UnsupportedForm", detail: "Cuda:IrConditional/RefConditional", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Larger", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.MaxOf", reason: "UnsupportedForm", detail: "Cuda:IrConditional/RefConditional", count: 1}
@@ -1281,6 +1283,13 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddAfterAssign", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddAfterAssign", unsupported: "Cuda:IrFieldReference/-", count: 2}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddAfterAssign", unsupported: "Cuda:IrVariableReference/This", count: 2}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrVariableReference/This", count: 2}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.ConditionalRefWriteDevice", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}

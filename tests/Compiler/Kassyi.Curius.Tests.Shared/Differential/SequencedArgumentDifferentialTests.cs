@@ -154,6 +154,62 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchCastToUnalignedReceiverKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // C#: i! is the variable, 9 once the callee assigned it: 1 + 9 * 10 + 9
+    internal static readonly DifferentialCase s_suppressedToUnalignedReceiver = Create(
+        nameof(K.SuppressedToUnalignedReceiverKernel),
+        values: [(5, 100), (0, 100)],
+        launch: static (b, s) => K.LaunchSuppressedToUnalignedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: in i! is the variable, 9 once the callee assigned it: 1 + 9 * 10 + 9
+    internal static readonly DifferentialCase s_inSuppressedToUnalignedReceiver = Create(
+        nameof(K.InSuppressedToUnalignedReceiverKernel),
+        values: [(5, 100), (0, 100)],
+        launch: static (b, s) => K.LaunchInSuppressedToUnalignedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: pair!.X is the variable, 9 once the callee assigned it: 1 + 9 * 10 + 9
+    internal static readonly DifferentialCase s_memberOfSuppressedToUnalignedReceiver = Create(
+        nameof(K.MemberOfSuppressedToUnalignedReceiverKernel),
+        values: [(5, 100), (0, 100)],
+        launch: static (b, s) => K.LaunchMemberOfSuppressedToUnalignedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: i! is the variable, 9 once the callee assigned it: 1 + 9 * 10 + 9
+    internal static readonly DifferentialCase s_nullableSuppressedToUnalignedReceiver = Create(
+        nameof(K.NullableSuppressedToUnalignedReceiverKernel),
+        values: [(5, 100), (0, 100)],
+        launch: static (b, s) => K.LaunchNullableSuppressedToUnalignedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: field is the variable, 9 once the callee assigned it: 1 + 9 * 10 + 9
+    internal static readonly DifferentialCase s_fieldKeywordToUnalignedReceiver = Create(
+        nameof(K.FieldKeywordToUnalignedReceiverKernel),
+        values: [(5, 100), (0, 100)],
+        launch: static (b, s) => K.LaunchFieldKeywordToUnalignedReceiverKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: (int)i! is a copy of i, which the callee does not change: 5 * 10 + 9
+    internal static readonly DifferentialCase s_castOfSuppressedWrittenByCallee = Create(
+        nameof(K.CastOfSuppressedWrittenByCalleeKernel),
+        values: [(5, 59), (0, 9)],
+        launch: static (b, s) => K.LaunchCastOfSuppressedWrittenByCalleeKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: ((int)i)! is a copy of i, which the callee does not change: 5 * 10 + 9
+    internal static readonly DifferentialCase s_suppressedCastWrittenByCallee = Create(
+        nameof(K.SuppressedCastWrittenByCalleeKernel),
+        values: [(5, 59), (0, 9)],
+        launch: static (b, s) => K.LaunchSuppressedCastWrittenByCalleeKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: a = 5, then ref i! makes i 6, so b = 6 and c = 6
+    internal static readonly DifferentialCase s_suppressedWrittenByArgument = Create(
+        nameof(K.SuppressedWrittenByArgumentKernel),
+        values: [(5, 566), (0, 11)],
+        launch: static (b, s) => K.LaunchSuppressedWrittenByArgumentKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     // C#: the in parameter is a copy of n, 5, which the callee does not change: 5 * 10 + 9
     internal static readonly DifferentialCase s_convertedWrittenByCallee = Create(
         nameof(K.ConvertedWrittenByCalleeKernel),
@@ -307,6 +363,38 @@ public class SequencedArgumentDifferentialTests
     [SkippableFact]
     public void Call_SameTypeCastPassedByInToAnUnalignedReceiver_PassesACopy() =>
         DifferentialRunner.Run(s_castToUnalignedReceiver);
+
+    [SkippableFact]
+    public void Call_SuppressedVariablePassedByInToAnUnalignedReceiver_PassesTheVariable() =>
+        DifferentialRunner.Run(s_suppressedToUnalignedReceiver);
+
+    [SkippableFact]
+    public void Call_SuppressedVariableWrittenWithInToAnUnalignedReceiver_PassesTheVariable() =>
+        DifferentialRunner.Run(s_inSuppressedToUnalignedReceiver);
+
+    [SkippableFact]
+    public void Call_MemberOfASuppressedVariableToAnUnalignedReceiver_PassesTheVariable() =>
+        DifferentialRunner.Run(s_memberOfSuppressedToUnalignedReceiver);
+
+    [SkippableFact]
+    public void Call_SuppressedNullablePassedByInToAnUnalignedReceiver_PassesTheVariable() =>
+        DifferentialRunner.Run(s_nullableSuppressedToUnalignedReceiver);
+
+    [SkippableFact]
+    public void Call_FieldKeywordPassedByInToAnUnalignedReceiver_PassesTheVariable() =>
+        DifferentialRunner.Run(s_fieldKeywordToUnalignedReceiver);
+
+    [SkippableFact]
+    public void Call_CastOfASuppressedVariableWrittenByTheCallee_PassesACopy() =>
+        DifferentialRunner.Run(s_castOfSuppressedWrittenByCallee);
+
+    [SkippableFact]
+    public void Call_SuppressedCastWrittenByTheCallee_PassesACopy() =>
+        DifferentialRunner.Run(s_suppressedCastWrittenByCallee);
+
+    [SkippableFact]
+    public void Call_SuppressedVariableWrittenByAnArgument_KeepsTheOrder() =>
+        DifferentialRunner.Run(s_suppressedWrittenByArgument);
 
     [SkippableFact]
     public void Call_ConvertedVariablePassedByInAndWrittenByTheCallee_PassesACopy() =>

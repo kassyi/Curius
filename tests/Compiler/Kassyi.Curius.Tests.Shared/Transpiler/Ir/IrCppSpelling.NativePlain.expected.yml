@@ -10051,6 +10051,11 @@
   "SequencedArgumentDifferentialKernels.Bump":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.CastOfSuppressedWrittenByCalleeKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.CastToUnalignedReceiverKernel":
     "IrConstant/Literal": {matched: 2}
     "IrConversion/Cast": {matched: 1}
@@ -10130,10 +10135,20 @@
     "IrConstant/Literal": {matched: 2}
     "IrUnary/Folded": {matched: 1}
     "IrVariableReference/Parameter": {matched: 3}
+  "SequencedArgumentDifferentialKernels.FieldKeywordToUnalignedReceiverKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.HundredsIn":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.InSuppressedToUnalignedReceiverKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.Increment":
+    "IrVariableReference/RefParameter": {matched: 1}
   "SequencedArgumentDifferentialKernels.Larger":
     "IrBinary/Plain": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 4}
@@ -10149,6 +10164,10 @@
     "IrVariableReference/RefParameter": {matched: 4}
   "SequencedArgumentDifferentialKernels.MaxOfThree":
     "IrVariableReference/RefParameter": {matched: 3}
+  "SequencedArgumentDifferentialKernels.MemberOfSuppressedToUnalignedReceiverKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.NamedArgumentsKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
@@ -10163,6 +10182,10 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.NullableSuppressedToUnalignedReceiverKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1, unobservable: 1}
   "SequencedArgumentDifferentialKernels.OutVariableKernel":
     "IrBinary/Plain": {matched: 1}
     "IrConditional/Plain": {matched: 1}
@@ -10271,6 +10294,19 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.SuppressedCastWrittenByCalleeKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.SuppressedToUnalignedReceiverKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.SuppressedWrittenByArgumentKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.ValueReceiverKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
@@ -10286,6 +10322,11 @@
   "SequencedArgumentInner.AddAfterAssign":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 3}
+  "SequencedArgumentInner.AddNullableAfterAssign":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/RefParameter": {matched: 3}
 "Differential/SpillOrderMutatingGetterKernels.cu.cs":
   "SpillOrderMutatingGetterKernels.Bump":
