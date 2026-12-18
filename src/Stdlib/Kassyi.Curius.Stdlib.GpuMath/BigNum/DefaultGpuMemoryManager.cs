@@ -190,9 +190,13 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         // Return to pool based on total size
         var bag = _tempPool.GetOrAdd(buffer.TotalWords,
             static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
-        bag.Add(buffer);
+
+        // The counters are raised before the bag takes the buffer, never after: a drain between the two would take the
+        // buffer and subtract its words first, and the addition below would then leave the counters high for good. The
+        // other order is safe, because a count without a buffer in the bag only lasts until the line below.
         Interlocked.Increment(ref _pooledBuffers);
         Interlocked.Add(ref _pooledWords, buffer.TotalWords);
+        bag.Add(buffer);
 
         // A Dispose that ran concurrently may already have drained the pool; release what it could not see
         if (Volatile.Read(ref _disposed) == 1)
@@ -259,9 +263,11 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
             provider.ClearMemoryAsync(buffer.Pointer, buffer.TotalWords, stream);
             var bag = _tempPool.GetOrAdd(buffer.TotalWords,
                 static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
-            bag.Add(buffer);
+
+            // Counted before the bag takes it, for the reason given in Free
             Interlocked.Increment(ref _pooledBuffers);
             Interlocked.Add(ref _pooledWords, buffer.TotalWords);
+            bag.Add(buffer);
         }
 
         if (Volatile.Read(ref _disposed) == 1)
