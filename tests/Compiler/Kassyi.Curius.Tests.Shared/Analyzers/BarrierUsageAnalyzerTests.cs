@@ -508,6 +508,9 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // mutant: ValueWritesMemory without the ref argument check drops the report of MatchAllSync
     // mutant: IsPlainSelection without the null pattern check reports the null tests of PlainOperationsKernel
     // mutant: IsNullPattern returning true drops the report of the pattern i is 5
+    // survives: the null test without the check of its operand still reports a getter, a user conversion or a call as
+    // the operand, since ExpressionEffects counts a call as a read of memory, which the split writes; the check stays
+    // as the closed list of IsPlainSelection
     [Theory]
     [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112 })]
     [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108 })]
