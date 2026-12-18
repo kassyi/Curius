@@ -43,7 +43,7 @@ public static partial class ManagedGpuContext
     // machine form declares it again on resume, the stack form does not run the declarations again, so the regions the
     // block declared in an earlier phase are registered here
     private static void BeginRaceBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY,
-        int linearBlock)
+        long linearBlock)
     {
         if (t_blockState is not { Race: { Active: true } race } state)
         {
@@ -73,12 +73,12 @@ public static partial class ManagedGpuContext
         }
     }
 
-    private static void RegisterResumedRegions(ManagedBlockState state, int linearBlock)
+    private static void RegisterResumedRegions(ManagedBlockState state, long linearBlock)
     {
         if (state.PerBlockRegions is { } blockRegions &&
             state.PerBlockRegionCount is { } regionCounts &&
-            (uint)linearBlock < (uint)blockRegions.Length &&
-            (uint)linearBlock < (uint)regionCounts.Length &&
+            (ulong)linearBlock < (ulong)blockRegions.Length &&
+            (ulong)linearBlock < (ulong)regionCounts.Length &&
             blockRegions[linearBlock] is { } regions)
         {
             for (var i = 0; i < regionCounts[linearBlock]; i++)
@@ -91,7 +91,7 @@ public static partial class ManagedGpuContext
         }
 
         if (state.PerBlockDynamic is { } dynamicBlocks &&
-            (uint)linearBlock < (uint)dynamicBlocks.Length &&
+            (ulong)linearBlock < (ulong)dynamicBlocks.Length &&
             dynamicBlocks[linearBlock] is { } dynamic)
         {
             for (var i = 0; i < dynamic.RegionCount; i++)

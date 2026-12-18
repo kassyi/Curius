@@ -170,8 +170,20 @@ public static class LaunchLimits
     }
 
     /// <summary>
-    /// The number of thread contexts of a launch on the managed CPU path, which keeps one for every thread of the
-    /// grid in one array. For generated code only.
+    /// The index of a block in the grid, x fastest, counted in 64 bits: a grid has up to 2^31 - 1 times 65535 times
+    /// 65535 blocks, far past what an <see cref="int"/> or a <see cref="uint"/> product of the grid dimensions holds.
+    /// For generated code only.
+    /// </summary>
+    /// <param name="block">The linear index of the block, from 0 to the number of blocks minus 1.</param>
+    /// <param name="gridDimX">The number of blocks in x.</param>
+    /// <param name="gridDimY">The number of blocks in y.</param>
+    /// <returns>The index of the block in x, y and z.</returns>
+    public static (int X, int Y, int Z) GetBlockIndex(long block, uint gridDimX, uint gridDimY) =>
+        ((int)(block % gridDimX), (int)(block / gridDimX % gridDimY), (int)(block / ((long)gridDimX * gridDimY)));
+
+    /// <summary>
+    /// The number of thread contexts of a launch of a cooperative kernel on the managed CPU path, which keeps one for
+    /// every thread of the grid in one array. For generated code only.
     /// </summary>
     /// <param name="totalBlocks">The number of blocks, from <see cref="CheckLaunch"/>.</param>
     /// <param name="blockDimX">The number of threads per block in x.</param>
@@ -181,7 +193,8 @@ public static class LaunchLimits
     /// <returns>The number of threads of the launch.</returns>
     /// <exception cref="NotSupportedException">
     /// The launch has more threads than one array holds (<see cref="Array.MaxLength"/>), a limit of the managed
-    /// path only.
+    /// path only. Every block of a cooperative kernel is running at once, so the contexts of all of them exist at once;
+    /// the other kernels keep the contexts of one block.
     /// </exception>
     public static int GetManagedContextCount(long totalBlocks, uint blockDimX, uint blockDimY, uint blockDimZ,
         string kernelName)
@@ -192,10 +205,10 @@ public static class LaunchLimits
         {
             throw new NotSupportedException(
                 $"Curius: the launch has {totalBlocks} blocks of {threadsPerBlock} threads, more than the " +
-                $"{Array.MaxLength} threads that the managed CPU path can run in one launch ({kernelName}). " +
-                "This is a limit of the managed path, which keeps a context for every thread of the grid in one " +
-                "array; the native CPU path and the GPU run the launch. " +
-                "See https://github.com/kassyi/Curius/issues/1443 .");
+                $"{Array.MaxLength} threads that the managed CPU path can run in one cooperative launch " +
+                $"({kernelName}). " +
+                "Every block of a cooperative kernel is running at once, so the managed path keeps a context for " +
+                "every thread of the grid in one array.");
         }
 
         return (int)(totalBlocks * threadsPerBlock);
