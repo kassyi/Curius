@@ -66,15 +66,17 @@ internal static class ManagedWarningRestore
                     {
                         foreach (var errorCode in pragma.ErrorCodes)
                         {
-                            var code = errorCode.ToString().Trim();
-                            if (code.Length > 0)
+                            // The warnings of the file header are never restored (GeneratedWarningCodes)
+                            if (GeneratedWarningCodes.IsHeaderCode(errorCode) || GetCodeText(errorCode) is not { } code)
                             {
-                                warningCodes ??= ImmutableArray.CreateBuilder<string>();
-                                seenCodes ??= new HashSet<string>(StringComparer.Ordinal);
-                                if (seenCodes.Add(code))
-                                {
-                                    warningCodes.Add(code);
-                                }
+                                continue;
+                            }
+
+                            warningCodes ??= ImmutableArray.CreateBuilder<string>();
+                            seenCodes ??= new HashSet<string>(StringComparer.Ordinal);
+                            if (seenCodes.Add(code))
+                            {
+                                warningCodes.Add(code);
                             }
                         }
                     }
@@ -93,8 +95,9 @@ internal static class ManagedWarningRestore
         return new ManagedWarningRestorePlan(hasDisableAll, codes, hasNullableDirective);
     }
 
-    // #pragma warning restore <id1>, <id2>
+    // #pragma warning restore <id1>, <id2>             (without the warnings of the file header)
     // #pragma warning restore
+    // #pragma warning disable CS0162, CS0164, ...      (after a restore without codes)
     // #nullable restore
     /// <summary>
     /// Appends warning and nullable restore directives according to the specified plan.
@@ -125,7 +128,9 @@ internal static class ManagedWarningRestore
 
         if (plan.HasDisableAll)
         {
+            // The restore without codes also restores the warnings of the file header
             writer.AppendLine("#pragma warning restore");
+            writer.AppendLine(GeneratedWarningCodes.DisableDirective);
         }
 
         if (plan.HasNullableDirective)
@@ -133,4 +138,87 @@ internal static class ManagedWarningRestore
             writer.AppendLine("#nullable restore");
         }
     }
+
+    /// <summary>
+    /// Keeps the warnings of the file header disabled where a copied body restores them: the codes of a
+    /// <c>#pragma warning restore</c> lose the header codes (the directive goes when none is left), and a restore without
+    /// codes is followed by the header's disable. Applied to the finished tree of a body, so that the code that the
+    /// lowering generates after a restore of the user (the states of a state machine) does not warn either, and the
+    /// rewrites that copy the trivia of a node onto the node they make (WithTriviaFrom) cannot bring a restore back.
+    /// </summary>
+    internal static SyntaxNode KeepHeaderWarningsDisabled(SyntaxNode node) =>
+        node.ContainsDirectives ? HeaderWarningsRewriter.Instance.Visit(node) ?? node : node;
+
+    private sealed class HeaderWarningsRewriter : CSharpSyntaxRewriter
+    {
+        public static readonly HeaderWarningsRewriter Instance = new();
+
+        public override SyntaxToken VisitToken(SyntaxToken token) =>
+            token.ContainsDirectives ? token.WithLeadingTrivia(Rewrite(token.LeadingTrivia)) : token;
+    }
+
+    private static SyntaxTriviaList Rewrite(SyntaxTriviaList trivia)
+    {
+        if (!NeedsRewrite(trivia))
+        {
+            return trivia;
+        }
+
+        var result = ImmutableArray.CreateBuilder<SyntaxTrivia>(trivia.Count + 1);
+        foreach (var item in trivia)
+        {
+            if (item.GetStructure() is not PragmaWarningDirectiveTriviaSyntax pragma ||
+                !pragma.DisableOrRestoreKeyword.IsKind(SyntaxKind.RestoreKeyword))
+            {
+                result.Add(item);
+                continue;
+            }
+
+            if (pragma.ErrorCodes.Count == 0)
+            {
+                result.Add(item);
+                result.Add(GeneratedWarningCodes.CreateDisableTrivia());
+                continue;
+            }
+
+            var kept = pragma.ErrorCodes
+                .AsStackEnumerable()
+                .Where(static code => !GeneratedWarningCodes.IsHeaderCode(code))
+                .ToArray();
+            if (kept.Length == pragma.ErrorCodes.Count)
+            {
+                result.Add(item);
+            }
+            else if (kept.Length > 0)
+            {
+                result.Add(SyntaxFactory.Trivia(pragma.WithErrorCodes(SyntaxFactory.SeparatedList(kept))));
+            }
+        }
+
+        return SyntaxFactory.TriviaList(result);
+    }
+
+    // A restore that names a header code, or none
+    private static bool NeedsRewrite(SyntaxTriviaList trivia)
+    {
+        foreach (var item in trivia)
+        {
+            if (item.GetStructure() is PragmaWarningDirectiveTriviaSyntax pragma &&
+                pragma.DisableOrRestoreKeyword.IsKind(SyntaxKind.RestoreKeyword) &&
+                (pragma.ErrorCodes.Count == 0 || pragma.ErrorCodes.AsStackEnumerable().Any(GeneratedWarningCodes.IsHeaderCode)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // The code as the user wrote it: an identifier (CS0168) or a number (168); a pragma accepts nothing else
+    private static string? GetCodeText(ExpressionSyntax code) => code switch
+    {
+        IdentifierNameSyntax identifier => identifier.Identifier.Text,
+        LiteralExpressionSyntax literal => literal.Token.Text,
+        _ => null,
+    };
 }
