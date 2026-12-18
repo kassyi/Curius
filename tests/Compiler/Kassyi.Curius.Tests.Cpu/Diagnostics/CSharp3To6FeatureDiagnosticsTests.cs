@@ -83,18 +83,22 @@ public class CSharp3To6FeatureDiagnosticsTests
                 .ToList());
     }
 
-    // The Add of the struct is an instance [GpuDeviceFunction]: each element is reported, as the Add is not one that Curius emits
+    // The Add of the struct is an instance [GpuDeviceFunction]: C# calls it for each element, and so does Curius (the values
+    // are checked by CollectionExpressionAddDifferentialTests), so no element is reported
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task CollectionInitializer_InstanceAddOfAStruct_ReportsCuri0003AtEachElement(string dialect)
+    [Scenario(TestScenario.HappyPath)]
+    public async Task CollectionInitializer_InstanceAddOfAStruct_ReportsNothingAtTheElements(string dialect)
     {
         var diagnostics = await RunAsync(dialect);
 
-        Assert.Equal(
-            [(Analyzer, 74, 42, 74, 43), (Analyzer, 74, 45, 74, 46), (Analyzer, 74, 48, 74, 50)],
-            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "a collection initializer element"));
+        Assert.DoesNotContain(
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id),
+            static range => range.StartLine == 74);
+        Assert.DoesNotContain(
+            diagnostics.Ranges(CuriusDiagnostics.UnmarkedMethodCalledFromGpuCode.Id),
+            static range => range.StartLine == 74);
     }
 
     // x?.GetHashCode() on an int?: the call has no device implementation

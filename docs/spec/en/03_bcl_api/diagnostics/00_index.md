@@ -124,6 +124,7 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0122](CURI0122.md) | Error | Math.Clamp is called with a constant min greater than its constant max |
 | [CURI0123](CURI0123.md) | Error | A generic device function cannot be compiled for the GPU |
 | [CURI0126](CURI0126.md) | Error | A generic struct creates a larger construction of itself without end |
+| [CURI0127](CURI0127.md) | Error | A captured variable outlives the scope that declares it |
 | [CURI0128](CURI0128.md) | Warning | A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution |
 | [CURI0129](CURI0129.md) | Warning | A kernel has more than 48 KB of static shared memory |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |

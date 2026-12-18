@@ -19,7 +19,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationExpressionSyntax>,
     ISyntaxValidationRule<BaseObjectCreationExpressionSyntax>, ISyntaxValidationRule<MemberAccessExpressionSyntax>,
     ISyntaxValidationRule<ParameterSyntax>, ISyntaxValidationRule<LocalDeclarationStatementSyntax>,
-    ISyntaxValidationRule<VariableDeclarationSyntax>, ISyntaxValidationRule<MethodDeclarationSyntax>
+    ISyntaxValidationRule<VariableDeclarationSyntax>, ISyntaxValidationRule<MethodDeclarationSyntax>,
+    ISyntaxValidationRule<CollectionExpressionSyntax>
 {
     public static readonly ImportedDeviceCodeRule Instance = new();
 
@@ -41,7 +42,32 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             return;
         }
 
-        // An iterator of another assembly is CURI0003 (it is expanded where it is enumerated, from its body)
+        var location = node.Expression switch
+        {
+            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
+            _ => node.Expression.GetLocation()
+        };
+        CheckCall(symbol, location, ref context);
+    }
+
+    // The Add that C# calls for each element of a collection expression of a struct is a call like a written one, and
+    // the user-defined conversion it calls on each item of a spread element a conversion like a written one
+    public void Analyze(CollectionExpressionSyntax node, ref ValidationContext context)
+    {
+        foreach (var call in ImplicitAddCalls.Of(node, context.SemanticModel))
+        {
+            if (call.ItemConversion is { } conversion)
+            {
+                CheckConversion(conversion, call.Site.GetLocation(), ref context);
+            }
+
+            CheckCall(call.Add, call.Site.GetLocation(), ref context);
+        }
+    }
+
+    // An iterator of another assembly is CURI0003 (it is expanded where it is enumerated, from its body)
+    private static void CheckCall(IMethodSymbol symbol, Location location, ref ValidationContext context)
+    {
         var function = (symbol.ReducedFrom ?? symbol).OriginalDefinition;
         if (!function.HasAttribute(KnownAttributes.GpuDeviceFunction) ||
             !DeviceExportTable.IsOutside(function, context.SemanticModel.Compilation) ||
@@ -50,11 +76,6 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             return;
         }
 
-        var location = node.Expression switch
-        {
-            MemberAccessExpressionSyntax access => access.Name.GetLocation(),
-            _ => node.Expression.GetLocation()
-        };
         Check(function, function, location, ref context);
     }
 
@@ -66,6 +87,25 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             constructor.ContainingType is { } type && IsImportedStruct(type, context.SemanticModel.Compilation))
         {
             Check(constructor, type, node.NewKeyword.GetLocation(), ref context);
+        }
+
+        // The Add that C# calls for each element of a collection initializer is a call like a written one
+        if (node.Initializer is null)
+        {
+            return;
+        }
+
+        foreach (var descendant in node.Initializer.DescendantNodesAndSelf())
+        {
+            if (descendant is InitializerExpressionSyntax initializer &&
+                initializer.IsKind(SyntaxKind.CollectionInitializerExpression) &&
+                initializer.FirstAncestorOrSelf<BaseObjectCreationExpressionSyntax>() == node)
+            {
+                foreach (var call in ImplicitAddCalls.Of(initializer, context.SemanticModel))
+                {
+                    CheckCall(call.Add, call.Site.GetLocation(), ref context);
+                }
+            }
         }
     }
 
@@ -93,12 +133,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         foreach (var operation in rootOperation.Descendants())
         {
             if (operation is IConversionOperation { Conversion.IsUserDefined: true } conversion &&
-                (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is
-                    { MethodKind: MethodKind.Conversion, ContainingType: { } type } method &&
-                !IsFirstFieldMacroConversion(method, type) &&
-                IsImportedStruct(type, context.SemanticModel.Compilation))
+                (conversion.Conversion.MethodSymbol ?? conversion.OperatorMethod) is { } method)
             {
-                Check(method, method, conversion.Syntax.GetLocation(), ref context);
+                CheckConversion(method, conversion.Syntax.GetLocation(), ref context);
             }
             else if (operation is IUnaryOperation
                      {
@@ -112,6 +149,17 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
                 // The operator that C# calls to test a struct in a condition (if, while, ?:)
                 Check(truthOperator, truthOperator, unary.Syntax.GetLocation(), ref context);
             }
+        }
+    }
+
+    // A user-defined conversion declared in a struct of another assembly
+    private static void CheckConversion(IMethodSymbol method, Location location, ref ValidationContext context)
+    {
+        if (method is { MethodKind: MethodKind.Conversion, ContainingType: { } type } &&
+            !IsFirstFieldMacroConversion(method, type) &&
+            IsImportedStruct(type, context.SemanticModel.Compilation))
+        {
+            Check(method, method, location, ref context);
         }
     }
 

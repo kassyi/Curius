@@ -5,9 +5,6 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 internal static class CollectionExpressionTranspiler
 {
-    private const string StructWithAddNotSupportedYet =
-        "a collection expression whose target is a struct with Add (not supported yet)";
-
     /// <summary>
     /// Writes <paramref name="node"/>: storage filled by the statement prelude, a braced list, or a placeholder with a
     /// diagnostic for a target that device code cannot represent.
@@ -25,10 +22,9 @@ internal static class CollectionExpressionTranspiler
                     GpuCodeConstraints.FormatCollectionExpressionTarget(target.Type));
                 context.Visitor.AppendUnsupportedPlaceholder(node);
                 return;
-            // A braced list would not call Add: it is a wrong value or a build error
+            // A braced list would not call Add: the struct is created and C# calls Add for each element
             case CollectionExpressionTargetKind.AddCalls:
-                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, StructWithAddNotSupportedYet);
-                context.Visitor.AppendUnsupportedPlaceholder(node);
+                Rules.ExpressionRules.CollectionExpressionAddCalls.Append(node, target, ref context);
                 return;
             case CollectionExpressionTargetKind.TypeParameter:
                 throw new InvalidOperationException(
