@@ -260,7 +260,8 @@ internal static class SpanWriteClassifier
     private static bool IsRank1Array(ITypeSymbol type) =>
         type is IArrayTypeSymbol { Rank: 1 };
 
-    private static bool IsWritableSpan(ITypeSymbol? type) =>
+    /// <summary>Whether <paramref name="type"/> is <see cref="Span{T}"/>, not <see cref="ReadOnlySpan{T}"/>.</summary>
+    internal static bool IsWritableSpan(ITypeSymbol? type) =>
         type is INamedTypeSymbol { IsGenericType: true, Name: TypeConstants.SpanType } named &&
         named.ContainingNamespace.IsSystemNamespace();
 

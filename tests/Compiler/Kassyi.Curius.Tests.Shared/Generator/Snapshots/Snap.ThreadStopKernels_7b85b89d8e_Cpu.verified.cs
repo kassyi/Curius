@@ -3400,7 +3400,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_array_at(__curius_id_1_dst, 0, 1893783112u)=1;
-__curius_sort(__curius_id_0_data.AsSpan(),[&](auto __curius_id_3_a, auto __curius_id_4_b) {
+__curius_sort(__curius_id_0_data.AsSpan(),[&](int __curius_id_3_a, int __curius_id_4_b) {
 return __curius_add_i32((__curius_id_3_a<__curius_id_4_b?(-1):((__curius_id_3_a>__curius_id_4_b?1:0))),__curius_fn_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__FirstOf(__curius_id_0_data,__curius_id_2_count));
 }
 );

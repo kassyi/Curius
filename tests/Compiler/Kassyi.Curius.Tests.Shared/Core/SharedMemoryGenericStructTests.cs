@@ -108,6 +108,34 @@ public class SharedMemoryGenericStructTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]
     [InlineData(true)]
+    public void GenericStructConstructor_EmptyCollectionExpression_WritesTheBufferOfItsClosedType(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchEmptyBagKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GenericStructConstructor_CreationBesideTheCollectionExpressions_WritesTheBufferOfItsClosedType(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericStructKernels.LaunchCreationBagKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), output);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void GenericStructGetter_NullConditional_UsesTheBufferOfItsClosedType(bool forceManaged)
     {
         EnsureCapability(DialectCapabilities.SharedMemory);

@@ -48,20 +48,9 @@ internal static class ObjectCreationHelper
             return;
         }
 
-        var constructor = context.Query.SemanticModel.GetSymbol(node) as IMethodSymbol ??
-                          FindSubstitutedParameterlessConstructor(node, typeSymbol, ref context);
-        if (constructor != null && typeSymbol is INamedTypeSymbol { IsGenericType: true } constructedStruct &&
-            !constructedStruct.IsEqualTo(constructor.ContainingType))
-        {
-            foreach (var candidate in constructedStruct.InstanceConstructors)
-            {
-                if (candidate.OriginalDefinition.IsEqualTo(constructor.OriginalDefinition))
-                {
-                    constructor = candidate;
-                    break;
-                }
-            }
-        }
+        var constructor = RebindConstructor(typeSymbol,
+            context.Query.SemanticModel.GetSymbol(node) as IMethodSymbol ??
+            FindSubstitutedParameterlessConstructor(node, typeSymbol, ref context));
 
         // IsSupportedObjectCreation leaves only a struct here
         if (initializer != null)
@@ -73,6 +62,28 @@ internal static class ObjectCreationHelper
         {
             AppendStructCreation(node, typeSymbol, constructor, argumentList, ref context);
         }
+    }
+
+    /// <summary>
+    /// The constructor of <paramref name="type"/> that <paramref name="constructor"/> stands for: inside a generic
+    /// struct the type is replaced by the construction being emitted, while the bound constructor still belongs to the
+    /// definition, whose C++ name differs.
+    /// </summary>
+    internal static IMethodSymbol? RebindConstructor(ITypeSymbol? type, IMethodSymbol? constructor)
+    {
+        if (constructor != null && type is INamedTypeSymbol { IsGenericType: true } constructedStruct &&
+            !constructedStruct.IsEqualTo(constructor.ContainingType))
+        {
+            foreach (var candidate in constructedStruct.InstanceConstructors)
+            {
+                if (candidate.OriginalDefinition.IsEqualTo(constructor.OriginalDefinition))
+                {
+                    return candidate;
+                }
+            }
+        }
+
+        return constructor;
     }
 
     // [WHY] new T() on a type parameter binds to no constructor (Roslyn's ITypeParameterObjectCreationOperation), and C#
@@ -112,7 +123,7 @@ internal static class ObjectCreationHelper
     }
 
     // __curius_ctor_<T>(args) | <mapped>(args) | T{args} (named arguments reordered by AppendBraces)
-    private static void AppendStructCreation(BaseObjectCreationExpressionSyntax node, ITypeSymbol typeSymbol,
+    internal static void AppendStructCreation(SyntaxNode node, ITypeSymbol typeSymbol,
         IMethodSymbol? constructor, ArgumentListSyntax? argumentList, ref TranspileContext context)
     {
         switch (Classify(typeSymbol, constructor, ref context, out var mappedFunction))
@@ -145,21 +156,7 @@ internal static class ObjectCreationHelper
             context.Emitter.Writer.Append("[&]() ");
             using (context.Emitter.Writer.Scope())
             {
-                context.Emitter.Dialect.AppendType(ref context, typeSymbol);
-                context.Emitter.Writer.Append(' ').Append(CuriusInternalNames.Lowering.AggregateTemp);
-                if (Classify(typeSymbol, constructor, ref context, out _) == StructCreationKind.Braces &&
-                    (constructor == null || IsInParameterOrder(constructor, argumentList)))
-                {
-                    TranspileArgumentListAsBraces(constructor, argumentList, ref context);
-                }
-                else
-                {
-                    context.Emitter.Writer.Append(" = ");
-                    AppendStructCreation(node, typeSymbol, constructor, argumentList, ref context);
-                }
-
-                context.Emitter.Writer.Append(';');
-                context.Emitter.Writer.Append(' ');
+                AppendAggregateTempDeclaration(node, typeSymbol, constructor, argumentList, ref context);
 
                 ObjectInitializerAssignments.Append(initializer, lineBreaks: false, ref context);
 
@@ -168,6 +165,28 @@ internal static class ObjectCreationHelper
 
             context.Emitter.Writer.Append("()");
         }
+    }
+
+    // <T> __curius_tmp<{args} | = <creation>>;  (a space follows)
+    // The value that an initializer or a collection expression fills; <node> reports a constructor without a device form
+    internal static void AppendAggregateTempDeclaration(SyntaxNode node, ITypeSymbol typeSymbol,
+        IMethodSymbol? constructor, ArgumentListSyntax? argumentList, ref TranspileContext context)
+    {
+        context.Emitter.Dialect.AppendType(ref context, typeSymbol);
+        context.Emitter.Writer.Append(' ').Append(CuriusInternalNames.Lowering.AggregateTemp);
+        if (Classify(typeSymbol, constructor, ref context, out _) == StructCreationKind.Braces &&
+            (constructor == null || IsInParameterOrder(constructor, argumentList)))
+        {
+            TranspileArgumentListAsBraces(constructor, argumentList, ref context);
+        }
+        else
+        {
+            context.Emitter.Writer.Append(" = ");
+            AppendStructCreation(node, typeSymbol, constructor, argumentList, ref context);
+        }
+
+        context.Emitter.Writer.Append(';');
+        context.Emitter.Writer.Append(' ');
     }
 
     internal static void TranspileConstructorCall(ITypeSymbol typeSymbol, IMethodSymbol constructor,

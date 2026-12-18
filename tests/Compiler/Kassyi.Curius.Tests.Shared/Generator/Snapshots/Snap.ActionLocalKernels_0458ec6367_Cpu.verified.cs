@@ -693,7 +693,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_t = (int)threadIdx.x;
-std::function<void(int)> __curius_id_2_f = [&](auto __curius_id_3_v) {
+std::function<void(int)> __curius_id_2_f = [&](int __curius_id_3_v) {
 return __curius_array_at(__curius_id_0_dst, __curius_id_1_t, 1506144490u)=__curius_add_i32(__curius_id_3_v,1);
 }
 ;
