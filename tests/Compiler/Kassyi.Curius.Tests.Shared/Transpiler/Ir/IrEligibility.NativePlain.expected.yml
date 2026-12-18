@@ -393,9 +393,11 @@
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedGenericFormsCreation.CreateOfShort", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ConditionalInForHeadKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.ConstructorSetterFormKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.CreationBagKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.DeconstructionSetterKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.DeconstructionWithAutoPropertyKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.DeviceFunctionUseKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.EmptyBagKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.GetterKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.NestedInitializerFormKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericStructKernels.cu.cs", method: "SharedMemoryGenericStructKernels.NestedTypeKernel", kind: "Kernel", count: 1}

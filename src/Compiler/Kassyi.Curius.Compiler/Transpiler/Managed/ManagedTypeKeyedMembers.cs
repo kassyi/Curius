@@ -40,7 +40,7 @@ internal static class ManagedTypeKeyedMembers
             return other is null ? first : null;
         }
 
-        if (use is BaseObjectCreationExpressionSyntax or WithExpressionSyntax)
+        if (use is BaseObjectCreationExpressionSyntax or WithExpressionSyntax or CollectionExpressionSyntax)
         {
             return TypeKeyedCreations.FindScopeStruct(use, model, out _, out _);
         }

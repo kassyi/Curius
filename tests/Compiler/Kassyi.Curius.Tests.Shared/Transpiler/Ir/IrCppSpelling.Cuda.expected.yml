@@ -1231,6 +1231,11 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryGenericStructKernels.CreationBagKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryGenericStructKernels.DeconstructionSetterKernel":
     "IrBinary/Helper": {matched: 1, unobservable: 2}
     "IrConstant/Literal": {matched: 3}
@@ -1248,6 +1253,11 @@
     "IrConstant/Literal": {matched: 1}
     "IrConstant/Value": {matched: 1}
     "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryGenericStructKernels.EmptyBagKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryGenericStructKernels.GetterKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 1}

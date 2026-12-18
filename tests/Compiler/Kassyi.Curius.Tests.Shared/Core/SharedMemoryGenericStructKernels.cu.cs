@@ -1,4 +1,6 @@
 // ReSharper disable All
+using System;
+using System.Collections;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Core;
@@ -238,6 +240,33 @@ public struct SharedPlainCell
             return memory[Lane];
         }
     }
+}
+
+/// <summary>
+/// A generic struct with <c>Add</c> whose parameterless constructor writes the one buffer of <c>Stored</c>, so that a
+/// collection expression runs a member that reaches a declaration.
+/// </summary>
+public struct SharedGenericBag<T> : IEnumerable where T : unmanaged
+{
+    public int Added;
+
+    public SharedGenericBag()
+    {
+        Added = 0;
+        Buffer[ThreadIndex.X] = 100 + ThreadIndex.X;
+    }
+
+    public SharedMemory<int> Buffer => new SharedMemory<int>(32);
+
+    public int Stored
+    {
+        get => Buffer[ThreadIndex.X];
+        set => Buffer[ThreadIndex.X] = value;
+    }
+
+    public void Add(int value) => Added += value;
+
+    IEnumerator IEnumerable.GetEnumerator() => throw new NotSupportedException();
 }
 
 /// <summary>
@@ -810,5 +839,39 @@ public static partial class SharedMemoryGenericStructKernels
         var read = default(SharedPlainCell);
         read.Lane = lane;
         output[lane] = read.Cell + bad;
+    }
+
+    [GpuKernel]
+    public static void EmptyBagKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericBag<byte>);
+        first.Stored = 0;
+        var second = default(SharedGenericBag<short>);
+        second.Stored = 200 + lane;
+        Gpu.SyncThreads();
+
+        SharedGenericBag<byte> created = [];
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericBag<byte>);
+        output[lane] = read.Stored + created.Added;
+    }
+
+    [GpuKernel]
+    public static void CreationBagKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        var first = default(SharedGenericBag<byte>);
+        first.Stored = 0;
+        var second = default(SharedGenericBag<short>);
+        second.Stored = 200 + lane;
+        Gpu.SyncThreads();
+
+        SharedGenericBag<byte> created = new();
+        Gpu.SyncThreads();
+
+        var read = default(SharedGenericBag<byte>);
+        output[lane] = read.Stored + created.Added;
     }
 }
