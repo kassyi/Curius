@@ -17,16 +17,25 @@ internal static class TupleConversions
     /// Whether the conversion of <paramref name="source"/> to <paramref name="target"/> runs a user-defined operator,
     /// at the top or for an element of a tuple at any depth (a tuple conversion is not user-defined itself).
     /// </summary>
-    public static bool HasUserDefinedConversion(ITypeSymbol source, ITypeSymbol target, Compilation compilation) =>
-        AddUserDefinedOperators(source, target, compilation, null);
+    public static bool HasUserDefinedConversion(ITypeSymbol source, ITypeSymbol target, Compilation compilation)
+    {
+        ImmutableArray<IMethodSymbol>.Builder? none = null;
+        return FindUserDefinedOperators(source, target, compilation, collect: false, ref none);
+    }
 
     /// <summary>
     /// Adds to <paramref name="operators"/> the user-defined operators that the conversion of <paramref name="source"/>
     /// to <paramref name="target"/> runs, at the top or for the elements of a tuple at any depth; returns whether there
-    /// is one. <see langword="null"/> <paramref name="operators"/> stops at the first.
+    /// is one. The builder is made by the first operator that is added, so that it stays <see langword="null"/> for a
+    /// conversion that runs none.
     /// </summary>
     public static bool AddUserDefinedOperators(ITypeSymbol source, ITypeSymbol target, Compilation compilation,
-        List<IMethodSymbol>? operators)
+        ref ImmutableArray<IMethodSymbol>.Builder? operators) =>
+        FindUserDefinedOperators(source, target, compilation, collect: true, ref operators);
+
+    // Without collect, the search stops at the first operator
+    private static bool FindUserDefinedOperators(ITypeSymbol source, ITypeSymbol target, Compilation compilation,
+        bool collect, ref ImmutableArray<IMethodSymbol>.Builder? operators)
     {
         if (SymbolEqualityComparer.Default.Equals(source, target))
         {
@@ -36,9 +45,10 @@ internal static class TupleConversions
         var conversion = compilation.ClassifyConversion(source, target);
         if (conversion.IsUserDefined)
         {
-            if (conversion.MethodSymbol is { } method)
+            if (collect && conversion.MethodSymbol is { } method)
             {
-                operators?.Add(method);
+                operators ??= ImmutableArray.CreateBuilder<IMethodSymbol>();
+                operators.Add(method);
             }
 
             return true;
@@ -48,7 +58,8 @@ internal static class TupleConversions
         // (long, int)? runs the operator of Wrapped for a value that is present (Append unwraps it the same way)
         if (IsNullable(source) || IsNullable(target))
         {
-            return AddUserDefinedOperators(source.UnwrapNullable(), target.UnwrapNullable(), compilation, operators);
+            return FindUserDefinedOperators(source.UnwrapNullable(), target.UnwrapNullable(), compilation, collect,
+                ref operators);
         }
 
         if (source is not INamedTypeSymbol { IsTupleType: true } sourceTuple ||
@@ -61,11 +72,11 @@ internal static class TupleConversions
         var found = false;
         for (var i = 0; i < sourceTuple.TupleElements.Length; i++)
         {
-            if (AddUserDefinedOperators(sourceTuple.TupleElements[i].Type, targetTuple.TupleElements[i].Type,
-                    compilation, operators))
+            if (FindUserDefinedOperators(sourceTuple.TupleElements[i].Type, targetTuple.TupleElements[i].Type,
+                    compilation, collect, ref operators))
             {
                 found = true;
-                if (operators == null)
+                if (!collect)
                 {
                     return true;
                 }

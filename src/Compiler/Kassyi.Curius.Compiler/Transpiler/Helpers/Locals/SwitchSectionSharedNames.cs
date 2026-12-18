@@ -33,8 +33,8 @@ internal static class SwitchSectionSharedNames
     /// </param>
     /// <param name="Functions">The local functions that another section calls, or that a shared one calls.</param>
     internal sealed record SharedNames(
-        List<SingleVariableDesignationSyntax> Variables,
-        List<SingleVariableDesignationSyntax> Unsupported,
+        ImmutableArray<SingleVariableDesignationSyntax> Variables,
+        ImmutableArray<SingleVariableDesignationSyntax> Unsupported,
         HashSet<LocalFunctionStatementSyntax> Functions);
 
     /// <summary>
@@ -74,7 +74,7 @@ internal static class SwitchSectionSharedNames
                 GpuCodeConstraints.SwitchSectionLocalNotDeclarable);
         }
 
-        return shared.Variables.Count > 0 || shared.Functions.Count > 0;
+        return shared.Variables.Length > 0 || shared.Functions.Count > 0;
     }
 
     /// <summary>
@@ -98,14 +98,13 @@ internal static class SwitchSectionSharedNames
         }
 
         // The plan orders the shared functions by what they call, and writes the recursive ones as groups
-        List<StatementSyntax> functions = [];
-        AllFunctions(switchStatement)
+        var functions = AllFunctions(switchStatement)
             .AsStackEnumerable()
             .Where(shared.Functions, static (function, set) => set.Contains(function))
             .Select(static function => (StatementSyntax)function)
-            .AddTo(functions);
+            .ToArray();
         var order = LocalFunctionOrder.Create(functions, 0, context.Query.SemanticModel);
-        for (var i = 0; i < functions.Count; i++)
+        for (var i = 0; i < functions.Length; i++)
         {
             order?.TryWriteStatement(i, ref context);
         }
@@ -126,8 +125,9 @@ internal static class SwitchSectionSharedNames
     private static SharedNames Build(SwitchStatementSyntax switchStatement, SemanticModel model)
     {
         var functions = FindFunctions(switchStatement, model);
-        List<SingleVariableDesignationSyntax> variables = [];
-        List<SingleVariableDesignationSyntax> unsupported = [];
+        // Most switches share no expression variable, so the builders are made when the first one is found
+        ImmutableArray<SingleVariableDesignationSyntax>.Builder? variables = null;
+        ImmutableArray<SingleVariableDesignationSyntax>.Builder? unsupported = null;
         foreach (var (section, designation) in ExpressionVariables(switchStatement))
         {
             var identity = SwitchSectionLocals.LocalIdentity.Of(designation, designation.Identifier.ValueText, model);
@@ -140,15 +140,17 @@ internal static class SwitchSectionSharedNames
             if (model.GetDeclaredSymbol<ILocalSymbol>(designation) is { } local &&
                 SwitchSectionLocals.CanDeclareLocal(local, initializer: null))
             {
+                variables ??= ImmutableArray.CreateBuilder<SingleVariableDesignationSyntax>();
                 variables.Add(designation);
             }
             else
             {
+                unsupported ??= ImmutableArray.CreateBuilder<SingleVariableDesignationSyntax>();
                 unsupported.Add(designation);
             }
         }
 
-        return new SharedNames(variables, unsupported, functions);
+        return new SharedNames(variables?.ToImmutable() ?? [], unsupported?.ToImmutable() ?? [], functions);
     }
 
     // The section of a statement that leaks its expression variables into the switch block: an expression statement
@@ -232,22 +234,19 @@ internal static class SwitchSectionSharedNames
     }
 
     // The local functions declared directly in a section, in the order of the source
-    private static List<LocalFunctionStatementSyntax> AllFunctions(SwitchStatementSyntax switchStatement)
-    {
-        List<LocalFunctionStatementSyntax> functions = [];
+    private static LocalFunctionStatementSyntax[] AllFunctions(SwitchStatementSyntax switchStatement) =>
         switchStatement.Sections
             .AsStackEnumerable()
             .SelectMany(static section => section.Statements.AsStackEnumerable())
             .OfType<LocalFunctionStatementSyntax>()
-            .AddTo(functions);
-        return functions;
-    }
+            .ToArray();
 
     // Each expression variable of an expression statement or a local declaration directly in a section
-    private static List<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>
+    private static ImmutableArray<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>
         ExpressionVariables(SwitchStatementSyntax switchStatement)
     {
-        List<(SwitchSectionSyntax, SingleVariableDesignationSyntax)> found = [];
+        // Most switches declare no expression variable, so the builder is made when the first one is found
+        ImmutableArray<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>.Builder? found = null;
         foreach (var section in switchStatement.Sections)
         {
             foreach (var statement in section.Statements)
@@ -265,12 +264,14 @@ internal static class SwitchSectionSharedNames
                         TryGetSection(designation, out var own) &&
                         own == section)
                     {
+                        found ??= ImmutableArray
+                            .CreateBuilder<(SwitchSectionSyntax Section, SingleVariableDesignationSyntax Designation)>();
                         found.Add((section, designation));
                     }
                 }
             }
         }
 
-        return found;
+        return found?.ToImmutable() ?? [];
     }
 }

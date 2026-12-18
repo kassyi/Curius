@@ -59,6 +59,8 @@ internal sealed class LocalFunctionPlan
         var reach = FindReach(isFunction, uses);
         var groups = new int[count][];
         var recursive = new bool[count];
+        // A group holds each statement at most once
+        var group = new int[count];
         for (var i = 0; i < count; i++)
         {
             if (!isFunction[i])
@@ -68,16 +70,16 @@ internal sealed class LocalFunctionPlan
             }
 
             recursive[i] = reach[i, i];
-            List<int> group = [];
+            var groupCount = 0;
             for (var j = 0; j < count; j++)
             {
                 if (j == i || (isFunction[j] && reach[i, j] && reach[j, i]))
                 {
-                    group.Add(j);
+                    group[groupCount++] = j;
                 }
             }
 
-            groups[i] = [.. group];
+            groups[i] = group.AsSpan(0, groupCount).ToArray();
         }
 
         var writePosition = LocalFunctionWriteOrder.FindPositions(isFunction, uses);
@@ -168,7 +170,7 @@ internal sealed class LocalFunctionPlan
 
     private static int[][] FindUses(IReadOnlyList<StatementSyntax> statements, SemanticModel model)
     {
-        var byName = new Dictionary<string, List<int>>();
+        var byName = new Dictionary<string, ImmutableArray<int>.Builder>();
         for (var i = 0; i < statements.Count; i++)
         {
             if (statements[i] is LocalFunctionStatementSyntax function)
@@ -176,7 +178,7 @@ internal sealed class LocalFunctionPlan
                 var name = function.Identifier.ValueText;
                 if (!byName.TryGetValue(name, out var indices))
                 {
-                    byName[name] = indices = [];
+                    byName[name] = indices = ImmutableArray.CreateBuilder<int>();
                 }
 
                 indices.Add(i);
@@ -184,15 +186,16 @@ internal sealed class LocalFunctionPlan
         }
 
         var uses = new int[statements.Count][];
+        // A statement uses each local function at most once
+        var used = new int[statements.Count];
         for (var s = 0; s < statements.Count; s++)
         {
-            List<IdentifierNameSyntax> identifiers = [];
-            statements[s]
+            var identifiers = statements[s]
                 .DescendantNodesAndSelf()
                 .AsStackEnumerable()
                 .OfType<IdentifierNameSyntax>()
-                .AddTo(identifiers);
-            List<int> used = [];
+                .ToArray();
+            var usedCount = 0;
             foreach (var identifier in identifiers)
             {
                 if (!byName.TryGetValue(identifier.Identifier.ValueText, out var candidates))
@@ -200,17 +203,18 @@ internal sealed class LocalFunctionPlan
                     continue;
                 }
 
-                foreach (var function in candidates)
+                for (var c = 0; c < candidates.Count; c++)
                 {
-                    if (!used.Contains(function) && Names(statements[function], identifier, model))
+                    var function = candidates[c];
+                    if (Array.IndexOf(used, function, 0, usedCount) < 0 && Names(statements[function], identifier, model))
                     {
-                        used.Add(function);
+                        used[usedCount++] = function;
                     }
                 }
             }
 
-            used.Sort();
-            uses[s] = [.. used];
+            Array.Sort(used, 0, usedCount);
+            uses[s] = used.AsSpan(0, usedCount).ToArray();
         }
 
         return uses;

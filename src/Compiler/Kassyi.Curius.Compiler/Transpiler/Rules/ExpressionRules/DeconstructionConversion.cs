@@ -58,21 +58,22 @@ internal readonly record struct DeconstructionConversion(ITypeSymbol Source, ITy
             return;
         }
 
-        var operators = new List<IMethodSymbol>();
+        // Most conversions run no operator, so the builder is made by the first one
+        ImmutableArray<IMethodSymbol>.Builder? operators = null;
         var from = Cast ?? Source;
         if (!Common.IsDefault)
         {
             foreach (var common in Common)
             {
-                TupleConversions.AddUserDefinedOperators(from, common, model.Compilation, operators);
+                TupleConversions.AddUserDefinedOperators(from, common, model.Compilation, ref operators);
                 from = common;
             }
         }
 
-        TupleConversions.AddUserDefinedOperators(from, Target, model.Compilation, operators);
-        foreach (var method in operators)
+        TupleConversions.AddUserDefinedOperators(from, Target, model.Compilation, ref operators);
+        for (var i = 0; operators is not null && i < operators.Count; i++)
         {
-            effects.Add(ExpressionEffects.OfCall(method, null, model));
+            effects.Add(ExpressionEffects.OfCall(operators[i], null, model));
         }
     }
 }
