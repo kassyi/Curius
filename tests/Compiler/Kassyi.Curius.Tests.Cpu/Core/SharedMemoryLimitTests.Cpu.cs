@@ -1,7 +1,10 @@
 #nullable enable
 using System;
 using System.Linq;
+using System.Runtime.ExceptionServices;
+using System.Threading;
 using Kassyi.Curius.Runtime;
+using Kassyi.Curius.Tests.Cpu.Core;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Core;
@@ -107,6 +110,35 @@ public partial class SharedMemoryLimitTests
         Assert.True(allocated < 16L << 20, $"the launch allocated {allocated} bytes");
     }
 
+    // A kernel that is not cooperative runs each block to its end, so the managed path gives the static declarations
+    // of the blocks one region in turn instead of one per block for the grid: 2000 blocks of 4 KB would allocate about
+    // 8 MB. The state of a launch stays on the thread that ran it, so the launches run on a thread of their own, which
+    // no earlier test has given regions. The bytes are those of that thread: other tests run at the same time, so the
+    // bytes of the process say nothing. The build with one stack per GPU thread declares on the threads of the stacks,
+    // which this does not count; the code that holds the regions is the same in both
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StaticDeclaration_ManyBlocks_UsesOneRegion()
+    {
+        const int Blocks = 2000;
+        var output = new int[Blocks];
+        long allocated = 0;
+
+        RunOnNewThread(() =>
+        {
+            using (GpuExecution.Use(KernelExecution.Managed))
+            {
+                StaticSharedMemoryReuseKernels.LaunchFillBlockKernel(new int[1], gridDimX: 1, blockDimX: 1);
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                StaticSharedMemoryReuseKernels.LaunchFillBlockKernel(output, gridDimX: Blocks, blockDimX: 1);
+                allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            }
+        });
+
+        Assert.Equal(Enumerable.Range(1, Blocks), output);
+        Assert.True(allocated < 2L << 20, $"the launch allocated {allocated} bytes");
+    }
+
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(false)]
@@ -137,5 +169,24 @@ public partial class SharedMemoryLimitTests
             Run(true, () => SharedMemoryHugeStaticKernels.LaunchHugeStaticKernel(output, blockDimX: 1)));
 
         Assert.Equal("Curius: the static shared memory of a declaration could not be allocated", exception.Message);
+    }
+
+    private static void RunOnNewThread(Action body)
+    {
+        ExceptionDispatchInfo? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                body();
+            }
+            catch (Exception exception)
+            {
+                failure = ExceptionDispatchInfo.Capture(exception);
+            }
+        });
+        thread.Start();
+        thread.Join();
+        failure?.Throw();
     }
 }

@@ -79,7 +79,8 @@ public class LaunchLimitsTests
         Assert.Equal((int)LaunchLimits.MaxThreadsPerBlock, LaunchDimension.MaxThreadsPerBlock);
     }
 
-    // The managed path holds the contexts of the grid in one array of at most Array.MaxLength elements (#1443)
+    // A cooperative launch on the managed path holds the contexts of the whole grid in one array of at most
+    // Array.MaxLength elements
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1u, 1u, 1u)]
@@ -112,7 +113,7 @@ public class LaunchLimitsTests
             LaunchLimits.GetManagedContextCount(blocks, blockX, blockY, blockZ, Kernel));
 
         Assert.Contains("managed CPU path", exception.Message);
-        Assert.Contains("https://github.com/kassyi/Curius/issues/1443", exception.Message);
+        Assert.Contains("cooperative", exception.Message);
         Assert.Contains(Kernel, exception.Message);
     }
 
@@ -126,6 +127,21 @@ public class LaunchLimitsTests
     {
         Assert.Throws<NotSupportedException>(() => LaunchLimits.GetManagedContextCount(blocks, 1, 1, 1, Kernel));
         Assert.Throws<NotSupportedException>(() => LaunchLimits.GetManagedContextCount(blocks, 1024, 1, 1, Kernel));
+    }
+
+    // The index of a block counted in 64 bits: the product of the grid dimensions as a uint wrapped to 0 at 2^32 blocks
+    // (a DivideByZeroException) and to a negative int at 2^32 - 2 of a grid of (2^31 - 1) x 2 blocks
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0L, 1u, 1u, 0, 0, 0)]
+    [InlineData(1L << 31, int.MaxValue, 2u, 1, 1, 0)]
+    [InlineData((1L << 32) - 2, int.MaxValue, 2u, 0, 0, 1)]
+    [InlineData((1L << 32) - 1, 1u << 20, 4096u, 1048575, 4095, 0)]
+    [InlineData(1L << 32, 1u << 20, 4096u, 0, 0, 1)]
+    [InlineData(int.MaxValue * 65535L * 65535L - 1, int.MaxValue, 65535u, 2147483646, 65534, 65534)]
+    public void GetBlockIndex_LargeGrids_CountsIn64Bits(long block, uint gridDimX, uint gridDimY, int x, int y, int z)
+    {
+        Assert.Equal((x, y, z), LaunchLimits.GetBlockIndex(block, gridDimX, gridDimY));
     }
 
     [Theory]
