@@ -17,8 +17,8 @@ internal enum CSharpArgumentKind
     Ref,
 
     /// <summary>
-    /// The same for an <c>out</c> argument (<c>out Span&lt;T&gt;</c> included), which the launcher has set to
-    /// <c>default</c>.
+    /// The same for an <c>out</c> argument (<c>out Span&lt;T&gt;</c> included): the kernel assigns the caller's variable
+    /// itself.
     /// </summary>
     Out,
 
