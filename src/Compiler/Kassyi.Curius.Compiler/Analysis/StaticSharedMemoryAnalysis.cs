@@ -26,6 +26,7 @@ internal static class StaticSharedMemoryAnalysis
     // checked against the text of the prelude by a test, so a new variable of the prelude cannot be forgotten.
     private static readonly PreludeSharedReservation[] s_preludeReservations =
     [
+        // Counted for every kernel, but not certain: the CUDA compiler removes it from a module in which nothing reads it
         new(CuriusInternalNames.Prelude.LaunchEpoch, 4, PreludeSharedCondition.Always),
         new("leader", 4, PreludeSharedCondition.GridBarrier),
         // The block reduction of a fused StackLinq reduction in a cooperative kernel: 33 elements per instantiation, not
@@ -284,16 +285,16 @@ internal readonly record struct StaticSharedTotal(long Own, long Callees, long I
 /// <summary>A <c>__shared__</c> variable of the prelude and when a kernel pays for it.</summary>
 /// <param name="Name">The name of the variable in <c>Prelude.cu</c>.</param>
 /// <param name="Bytes">Its size in bytes.</param>
-/// <param name="Condition">When a kernel pays for it.</param>
+/// <param name="Condition">For which kernels it is counted.</param>
 internal readonly record struct PreludeSharedReservation(string Name, long Bytes, PreludeSharedCondition Condition);
 
-/// <summary>When a kernel pays for a <c>__shared__</c> variable of the prelude.</summary>
+/// <summary>For which kernels a <c>__shared__</c> variable of the prelude is counted.</summary>
 internal enum PreludeSharedCondition
 {
-    /// <summary>Every kernel does.</summary>
+    /// <summary>Every kernel.</summary>
     Always,
 
-    /// <summary>A kernel that reaches the grid barrier does.</summary>
+    /// <summary>A kernel that reaches the grid barrier.</summary>
     GridBarrier,
 
     /// <summary>Only a form that the analysis does not follow uses it: it is not counted.</summary>
