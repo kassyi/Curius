@@ -360,7 +360,7 @@ internal static class ThrowTranspiler
 
     private static bool TryAppendQualified(INamedTypeSymbol type, SourceWriter writer)
     {
-        AppendNestedName(writer, type);
+        writer.AppendMetadataTypeName(type);
         // The type arguments of the type and of the types around it, the outermost first, in one bracket
         var written = 0;
         if (!TryAppendTypeArguments(type, writer, ref written))
@@ -371,23 +371,6 @@ internal static class ThrowTranspiler
         writer.AppendIf(written > 0, "]");
         writer.Append(", ").Append(type.ContainingAssembly.MetadataName);
         return true;
-    }
-
-    // Ns.Outer`1+Nested`1: the namespace once, then each type from the outermost with its arity (MetadataName is the CLR
-    // name of the type itself, Name`1)
-    private static void AppendNestedName(SourceWriter writer, INamedTypeSymbol type)
-    {
-        if (type.ContainingType is { } outer)
-        {
-            AppendNestedName(writer, outer);
-            writer.Append('+');
-        }
-        else if (type.ContainingNamespace is { IsGlobalNamespace: false } ns)
-        {
-            writer.Append(ns.GetMetadataNamespaceName()).Append('.');
-        }
-
-        writer.Append(type.MetadataName);
     }
 
     // [[Argument, Assembly],[Argument, Assembly]] of the types around type first, then of type; false for an argument

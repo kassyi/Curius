@@ -162,7 +162,9 @@ internal static class ManagedConditionalAccess
     {
         var type = semanticModel.GetTypeSymbol(node) ??
                    throw new InvalidOperationException($"The type of the access '{node}' did not resolve.");
-        // Nullable<T> spelled out: the managed source is printed by NormalizeWhitespace, which writes (int? )
+        // Only the outermost Nullable<T> is spelled out: the managed source is printed by NormalizeWhitespace, which
+        // writes (int? ) for a cast to int?. A nullable inside another type (an array, a tuple element) keeps its T?
+        // form, which the printer spaces the same way and the compiler accepts
         var typeSyntax = type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n
             ? CreateNullableType(n)
             : type.ToCsharpTypeSyntax();
