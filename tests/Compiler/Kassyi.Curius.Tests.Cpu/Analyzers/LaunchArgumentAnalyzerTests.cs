@@ -18,7 +18,8 @@ public class LaunchArgumentAnalyzerTests
     private const string Cases = "Analyzers/LaunchArgumentCases.cs";
     private const string ArchitecturesKey = "build_property.CuriusTargetArchitectures";
 
-    // Fill has no static shared memory but the 4 bytes of the launch epoch; Staged has a 32 KB declaration as well
+    // Fill has no static shared memory but the 4 bytes of the launch epoch; Staged has a 32 KB declaration as well, and
+    // Grid the 4 bytes of the grid barrier
     private const string KernelSource = """
         using Kassyi.Curius.Core;
 
@@ -41,6 +42,17 @@ public class LaunchArgumentAnalyzerTests
             [GpuKernel(AllowOversizedSharedMemory = true)]
             public static void Big(int[] data)
             {
+                data[ThreadIndex.X] = 1;
+            }
+
+            [GpuKernel(Cooperative = true)]
+            public static void Grid(int[] data)
+            {
+                if (data.Length < 0)
+                {
+                    Gpu.SyncGrid();
+                }
+
                 data[ThreadIndex.X] = 1;
             }
         }
@@ -151,6 +163,11 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cuda", "compute_86,sm_86", "Staged", 101372, "CURI0131")]
     [InlineData("Cuda", "compute_86,sm_86", "Staged", 101373, "CURI0130")]
     [InlineData("Cuda", null, "Staged", 68605, "CURI0131")]
+    // The 4 bytes of the grid barrier only warn as well: the CUDA compiler removes a barrier that never runs
+    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101368, null)]
+    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101369, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101372, "CURI0131")]
+    [InlineData("Cuda", "compute_86,sm_86", "Grid", 101373, "CURI0130")]
     // The CPU launch check counts the dynamic bytes alone, whatever PTX the fatbin carries
     [InlineData("Cpu", null, "Fill", 101376, null)]
     [InlineData("Cpu", null, "Fill", 101377, "CURI0130")]
@@ -188,7 +205,8 @@ public class LaunchArgumentAnalyzerTests
 
         Assert.Equal(
             "The launch of 'Kernels.Staged' requests 102772 bytes of shared memory per block (70000 dynamic plus 32772 static), " +
-            "more than the 101376 bytes of the target GPU sm_86 (CuriusTargetArchitectures); that GPU rejects the launch",
+            "more than the 101376 bytes of the target GPU sm_86 (CuriusTargetArchitectures); that GPU rejects the launch " +
+            "unless the CUDA compiler removes static declarations whose values the kernel never uses",
             Assert.Single(diagnostics).GetMessage());
     }
 
@@ -249,6 +267,94 @@ public class LaunchArgumentAnalyzerTests
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal("CURI0130", diagnostic.Id);
         Assert.Contains("'Kernels.BigPtr'", diagnostic.GetMessage(), StringComparison.Ordinal);
+    }
+
+    // LaunchBigPtr is the pointer launcher of Big and the array launcher of BigPtr, which allow different amounts, so
+    // neither limit is applied
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cuda")]
+    [InlineData("Cpu")]
+    public async Task LaunchArgument_NameFittingTwoKernels_SharedMemoryIsNotJudged(string dialect)
+    {
+        const string source = """
+            using Kassyi.Curius.Core;
+
+            public static partial class Kernels
+            {
+                [GpuKernel]
+                public static void Big(int[] data)
+                {
+                    data[ThreadIndex.X] = 1;
+                }
+
+                [GpuKernel(AllowOversizedSharedMemory = true)]
+                public static void BigPtr(int[] data)
+                {
+                    data[ThreadIndex.X] = 1;
+                }
+            }
+
+            public static class Caller
+            {
+                public static void Run() =>
+                    Kernels.LaunchBigPtr(new int[1], gridDimX: 1, blockDimX: 32, sharedMemBytes: 300000);
+            }
+            """;
+
+        Assert.Empty(await RunAsync(source, dialect, "compute_107,sm_107"));
+    }
+
+    // The launchers of a library carry the limits of the library's own targets, and BigPtr, which is private there, is
+    // not visible to the caller, where LaunchBigPtr would look like the pointer launcher of Big. Only the dimensions are
+    // judged
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cuda", "compute_86,sm_86")]
+    [InlineData("Cpu", "compute_86,sm_86")]
+    [InlineData("Cpu", null)]
+    [InlineData("Cpu", "compute_107,sm_107")]
+    public async Task LaunchArgument_KernelOfALibrary_SharedMemoryIsNotJudged(string dialect, string? architectures)
+    {
+        const string librarySource = """
+            using Kassyi.Curius.Core;
+
+            public static partial class LibKernels
+            {
+                [GpuKernel]
+                public static void Big(int[] data)
+                {
+                    data[ThreadIndex.X] = 1;
+                }
+
+                [GpuKernel(AllowOversizedSharedMemory = true)]
+                private static void BigPtr(int[] data)
+                {
+                    data[ThreadIndex.X] = 1;
+                }
+            }
+            """;
+        const string source = """
+            public static class Caller
+            {
+                public static void Run()
+                {
+                    LibKernels.LaunchBig(new int[1], gridDimX: 1, blockDimX: 32, sharedMemBytes: 150000);
+                    LibKernels.LaunchBigPtr(new int[1], gridDimX: 1, blockDimX: 32, sharedMemBytes: 300000);
+                    LibKernels.LaunchBig(new int[1], gridDimX: 1, blockDimX: 2048, sharedMemBytes: 150000);
+                }
+            }
+            """;
+        var library = DeviceLibraryBuilder.Build("LaunchLib",
+            new Dictionary<string, string> { [ArchitecturesKey] = "compute_107,sm_107" }, librarySource);
+        var consumer = DeviceLibraryBuilder.CreateConsumer(source, library);
+        Assert.Empty(consumer.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+
+        var diagnostics = await AnalyzeAsync(consumer, dialect, CreateOptions(architectures));
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal("CURI0130", diagnostic.Id);
+        Assert.Equal(Range(source, "blockDimX: 2048"), ToRange(diagnostic));
     }
 
     // A [CudaImport] launcher runs its own fatbin: the driver checks sharedMemBytes against the device, and the target
@@ -345,15 +451,23 @@ public class LaunchArgumentAnalyzerTests
     private static async Task<ImmutableArray<Diagnostic>> RunAsync(string source, string dialect,
         string? architectures = null)
     {
-        Dictionary<string, string>? options = architectures is null
-            ? null
-            : new Dictionary<string, string> { [ArchitecturesKey] = architectures };
+        var options = CreateOptions(architectures);
         var (_, output, _) = GeneratorTestRunner.RunGenerator(source, dialect, options);
+        return await AnalyzeAsync(output, dialect, options);
+    }
+
+    private static Dictionary<string, string>? CreateOptions(string? architectures) => architectures is null
+        ? null
+        : new Dictionary<string, string> { [ArchitecturesKey] = architectures };
+
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(Compilation compilation, string dialect,
+        Dictionary<string, string>? options)
+    {
         var analyzerOptions = new AnalyzerOptions(
             ImmutableArray<AdditionalText>.Empty,
             new TestAnalyzerConfigOptionsProvider(dialect, options));
 
-        var diagnostics = await output
+        var diagnostics = await compilation
             .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new LaunchArgumentAnalyzer()), analyzerOptions)
             .GetAnalyzerDiagnosticsAsync();
         return diagnostics

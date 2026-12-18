@@ -924,7 +924,7 @@
 - name: LaunchSharedMemoryAboveTarget
   id: CURI0131
   title: "A launch asks for more shared memory than a target GPU has"
-  messageFormat: "The launch of '{0}' requests {1} bytes of shared memory per block ({2} dynamic plus {3} static), more than the {4} bytes of the target GPU {5} (CuriusTargetArchitectures); that GPU rejects the launch"
+  messageFormat: "The launch of '{0}' requests {1} bytes of shared memory per block ({2} dynamic plus {3} static), more than the {4} bytes of the target GPU {5} (CuriusTargetArchitectures); that GPU rejects the launch unless the CUDA compiler removes static declarations whose values the kernel never uses"
   category: CuriusTranspiler
   defaultSeverity: Warning
   isEnabledByDefault: true

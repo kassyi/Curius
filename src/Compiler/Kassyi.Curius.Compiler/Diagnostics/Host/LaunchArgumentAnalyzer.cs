@@ -127,8 +127,10 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
 
         // [WHY] Only a kernel of this type that the launcher's name names alone is checked: a [CudaImport] launcher runs a
         // fatbin of its own and is checked against the device at run time, and a name that fits two kernels (Big and
-        // BigPtr) leaves AllowOversizedSharedMemory unknown
-        if (sharedMemArgument is { } sharedSyntax && sharedMemBytes >= 0 && kernel is not null && limits.IsKnown)
+        // BigPtr) leaves AllowOversizedSharedMemory unknown. A kernel of another assembly was built for the targets of
+        // that assembly, and its private kernels, which a launcher may name, are not visible here
+        if (sharedMemArgument is { } sharedSyntax && sharedMemBytes >= 0 && limits.IsKnown && kernel is not null &&
+            SymbolEqualityComparer.Default.Equals(kernel.ContainingAssembly, context.Compilation.Assembly))
         {
             ReportSharedMemory(context, sharedSyntax, sharedMemBytes, kernel, name, limits, isCuda);
         }
@@ -194,8 +196,7 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        var counted = GetStaticBytes(kernel, context.Compilation);
-        var staticBytes = counted.Total;
+        var staticBytes = StaticSharedMemoryAnalysis.GetKernelBytes(kernel, context.Compilation).Total;
         var total = dynamicBytes + staticBytes;
         if (total <= plan.MaxBytes)
         {
@@ -207,17 +208,18 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             : limits.MaxSharedMemoryPerBlockOptInAnyTarget;
         // A GPU that the table does not know (an unknown architecture, or one newer than the PTX is compiled for) may
         // have more, so only a launch that every known target rejects is an error. The static declarations of the kernel
-        // count only toward the warning: the CUDA compiler removes one that nothing reads (CURI0129), and only the bytes
-        // that Curius itself uses are certain to stay
-        var certain = dynamicBytes + counted.Internal;
+        // and the grid barrier count only toward the warning: the CUDA compiler removes a declaration whose values
+        // nothing uses (CURI0129) and a barrier that never runs, and only the launch epoch is certain to stay
+        var certain = dynamicBytes + StaticSharedMemoryAnalysis.LaunchEpochBytes;
         if (certain > maxAnyTarget && limits.UnknownArchitectures.IsDefaultOrEmpty && !limits.HasPtx)
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 CuriusDiagnostics.LaunchArgumentOutOfRange,
                 argument.GetLocation(),
                 name,
-                $"the {certain} bytes of shared memory per block ({dynamicBytes} dynamic plus {counted.Internal} that " +
-                $"Curius uses) are more than the {maxAnyTarget} bytes of every target GPU (CuriusTargetArchitectures)"));
+                $"the {certain} bytes of shared memory per block ({dynamicBytes} dynamic plus " +
+                $"{StaticSharedMemoryAnalysis.LaunchEpochBytes} that Curius uses) are more than the {maxAnyTarget} bytes " +
+                "of every target GPU (CuriusTargetArchitectures)"));
             return;
         }
 
@@ -231,13 +233,6 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             plan.MaxBytes,
             plan.Architecture));
     }
-
-    // The static shared memory of a kernel that is declared in this compilation; a kernel of a reference is counted as 0,
-    // which never adds a false report
-    private static StaticSharedTotal GetStaticBytes(IMethodSymbol kernel, Compilation compilation) =>
-        kernel.DeclaringSyntaxReferences.Length > 0
-            ? StaticSharedMemoryAnalysis.GetKernelBytes(kernel, compilation)
-            : default;
 
     private static bool IsLauncher(IMethodSymbol method) =>
         method.HasAttribute(KnownAttributes.CudaImport) || IsGeneratedLauncher(method);
