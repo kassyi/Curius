@@ -69,13 +69,14 @@ internal sealed partial class ManagedExecutionRewriter(
 
         // The site number is taken before the nodes inside are visited, so that the numbers follow the source order
         var report = PlanRaceReport(node);
-        var visited = base.Visit(node);
+        // A report of a location takes the wrapped reference; a wrapped value holds its report
+        var visited = WrapTypeKeyedMemberUse(node, base.Visit(node), byReference: true);
         if (report is { } access && node is not null)
         {
             visited = WrapRaceReport(node, visited, access);
         }
 
-        return ManagedSegmentSource.Rewrite(node, visited);
+        return ManagedSegmentSource.Rewrite(node, WrapTypeKeyedMemberUse(node, visited, byReference: false));
     }
 
     // A loop that PreLoweringExpander made of a barrier-bearing ForUnroll already uses these names. Its variable lives
@@ -198,8 +199,19 @@ internal sealed partial class ManagedExecutionRewriter(
                       _nextDivisionCurrentId++.ToString(CultureInfo.InvariantCulture);
         var name = property.Name.Identifier.ValueText;
         var receiverTypeSyntax = receiverType.ToCsharpTypeSyntax();
-        var valueTypeSyntax = SyntaxFactory.PredefinedType(SyntaxFactory.Token(
-            valueType.SpecialType == SpecialType.System_Int64 ? SyntaxKind.LongKeyword : SyntaxKind.IntKeyword));
+        // int, long or nint, or int?, long? or nint? for a lifted assignment, which takes the Nullable overloads of the
+        // helpers: the setter takes the type of the property, so that the helper infers it for the value and the setter
+        TypeSyntax valueTypeSyntax = valueType.UnwrapNullable().SpecialType switch
+        {
+            SpecialType.System_Int64 => SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.LongKeyword)),
+            SpecialType.System_IntPtr => SyntaxFactory.IdentifierName("nint"),
+            _ => SyntaxFactory.PredefinedType(SyntaxFactory.Token(SyntaxKind.IntKeyword))
+        };
+        if (valueType.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+        {
+            valueTypeSyntax = SyntaxFactory.NullableType(valueTypeSyntax);
+        }
+
         var byReference = plan.Form == ManagedDivisionForm.PropertyByReference;
         var getter = CreatePropertyGetter(receiverTypeSyntax, name, byReference);
         var setter = CreatePropertySetter(receiverTypeSyntax, valueTypeSyntax, name, byReference);
@@ -318,13 +330,7 @@ internal sealed partial class ManagedExecutionRewriter(
             return shared;
         }
 
-        visited = AddCallerInfoArguments(node, visited);
-        if (TryWrapGenericStructConstructor(node, visited) is { } wrapped)
-        {
-            return wrapped;
-        }
-
-        return visited;
+        return AddCallerInfoArguments(node, visited);
     }
 
     private SyntaxNode? TryRewriteSharedMemory(BaseObjectCreationExpressionSyntax node, SyntaxNode? visited)
@@ -336,66 +342,6 @@ internal sealed partial class ManagedExecutionRewriter(
         }
 
         return null;
-    }
-
-    private SyntaxNode? TryWrapGenericStructConstructor(BaseObjectCreationExpressionSyntax node, SyntaxNode? visited)
-    {
-        // A generic struct constructor is monomorphized per closed struct type on CUDA and on the native CPU path (#543),
-        // so the managed path wraps the creation in a type-key scope that salts any SharedMemory<T> declared inside it.
-        if (visited is ExpressionSyntax rewrittenExpr &&
-            semanticModel.GetTypeSymbol(node) is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: true } structType &&
-            semanticModel.GetSymbol(node) is IMethodSymbol ctor &&
-            StructConstructorEmitter.IsEmittedStructConstructor(ctor, semanticModel.Compilation) &&
-            DeclaresSharedMemoryInStruct(structType, semanticModel.Compilation))
-        {
-            using var typeNameWriter = new SourceWriter();
-            typeNameWriter.AppendCsharpTypeName(structType);
-            var typeSyntax = SyntaxFactory.ParseTypeName(typeNameWriter.ToString());
-            var typeArgs = SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(typeSyntax));
-            var beginCall = SyntaxFactory.InvocationExpression(
-                ManagedNames.CreateMemberAccess(
-                    SyntaxFactory.GenericName(SyntaxFactory.Identifier("BeginTypeKeyScope"), typeArgs)
-                )
-            );
-            // <context>.EndTypeKeyScope<<struct>>(<context>.BeginTypeKeyScope<<struct>>(), <creation>)
-            // The type argument is spelled: a target-typed new(...) has no type of its own as an argument, so C# could
-            // not infer it (CS0411, #1255)
-            return SyntaxFactory.InvocationExpression(
-                ManagedNames.CreateMemberAccess(
-                    SyntaxFactory.GenericName(SyntaxFactory.Identifier("EndTypeKeyScope"), typeArgs)
-                ),
-                SyntaxFactory.ArgumentList(
-                    SyntaxFactory.SeparatedList<ArgumentSyntax>(
-                    [
-                        SyntaxFactory.Argument(beginCall),
-                        SyntaxFactory.Argument(rewrittenExpr.WithoutTrivia())
-                    ])
-                )
-            ).WithTriviaFrom(rewrittenExpr);
-        }
-
-        return null;
-    }
-
-    private static bool DeclaresSharedMemoryInStruct(INamedTypeSymbol structType, Compilation compilation)
-    {
-        foreach (var syntaxRef in structType.OriginalDefinition.DeclaringSyntaxReferences)
-        {
-            if (syntaxRef.GetSyntax() is TypeDeclarationSyntax typeDecl)
-            {
-                var model = compilation.GetCachedSemanticModel(syntaxRef.SyntaxTree);
-                foreach (var node in typeDecl.DescendantNodes())
-                {
-                    if (node is BaseObjectCreationExpressionSyntax creation &&
-                        model.GetTypeSymbol(creation).IsSharedMemoryType())
-                    {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
     }
 
     public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node)

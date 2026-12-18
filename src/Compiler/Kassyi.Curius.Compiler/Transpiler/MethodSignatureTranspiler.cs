@@ -208,7 +208,7 @@ internal static class MethodSignatureTranspiler
             {
                 context.Emitter.Writer.Append(", ");
                 // A SharedMemory<T> result slot is a T*, as the frame slot the caller passes (#2406)
-                SharedMemoryStorageType.Append(ref context, methodSymbol.ReturnType);
+                context.Emitter.Dialect.AppendType(ref context, methodSymbol.ReturnType);
                 context.Emitter.Writer.Append($"* {CuriusInternalNames.SuspendingCall.Result}");
             }
         }

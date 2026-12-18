@@ -6,18 +6,18 @@ internal static class StructMarshalMethodEmitter
 {
     // With resolves, the CPU method records the arrays it pins in the launch's HostArrayRegions and gives two fields that
     // hold one array of converted elements one shadow (HeldArrayGate); a launch that passes a plain list gets neither
-    internal static void WriteMarshalMethod(SourceWriter writer, INamedTypeSymbol s, StructLayoutInfo structLayout,
-        ITranspilerDialect dialect, IAssemblySymbol launcherAssembly, bool resolves)
+    internal static void WriteMarshalMethod(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
+        StructLayoutInfo structLayout, ITranspilerDialect dialect, IAssemblySymbol launcherAssembly, bool resolves)
     {
         var hasMirror = NativeStructEmitter.NeedsHostMirror(s, structLayout, launcherAssembly);
         writer.Append("public static unsafe void ");
-        writer.AppendMarshalMethodName(s);
+        writer.AppendMarshalMethodName(s, names);
         using (writer.Parentheses())
         {
             writer.Append("ref ");
             writer.AppendFullyQualifiedCsharpName(s);
             writer.Append(hasMirror ? $" {StructMarshalingEmitter.MirroredHostParameter}, ref " : " host, ref ");
-            writer.AppendAotStructPath(s);
+            writer.AppendAotStructPath(s, names);
             // CUDA records one device region per host array (DeviceArrayRegions, #707); the CPU records GCHandles
             writer.Append(" native, ");
             writer.Append(dialect.IsCuda
@@ -34,7 +34,7 @@ internal static class StructMarshalMethodEmitter
                 writer.Append($"native = {HostTypeNames.Unsafe}.As<");
                 writer.AppendFullyQualifiedCsharpName(s);
                 writer.Append(", ");
-                writer.AppendAotStructPath(s);
+                writer.AppendAotStructPath(s, names);
                 writer.AppendLine(">(ref host);");
             }
             else
@@ -42,12 +42,12 @@ internal static class StructMarshalMethodEmitter
                 // [WHY] The native value may be a reused ArrayPool shadow: a member that is not written (a null array
                 // field) must read as empty, not as a device pointer that an earlier launch freed
                 writer.AppendLine("native = default;");
-                StructBlockCopyEmitter.WriteHostMirrorBinding(writer, s, hasMirror);
+                StructBlockCopyEmitter.WriteHostMirrorBinding(writer, names, s, hasMirror);
                 foreach (var field in structLayout.DeviceFields)
                 {
                     if (field.IsCopied)
                     {
-                        WriteMarshalMember(writer, field.Member, dialect, resolves);
+                        WriteMarshalMember(writer, names, field.Member, dialect, resolves);
                     }
                 }
             }
@@ -61,8 +61,8 @@ internal static class StructMarshalMethodEmitter
     //   for (...) CopyArrays_<E>(ref host.<array>[i]); } CopyArrays_<nested>(ref host.<struct>);
     //   for (int k = 0; k < <N>; k++) { <the same for host[k]> } }
 
-    private static void WriteMarshalMember(SourceWriter writer, StructAbiMember member, ITranspilerDialect dialect,
-        bool resolves)
+    private static void WriteMarshalMember(SourceWriter writer, AotShadowNames names, StructAbiMember member,
+        ITranspilerDialect dialect, bool resolves)
     {
         // CURI0078 reports the member; the shadow struct leaves it out
         if (NativeStructEmitter.IsOmittedFromShadow(member))
@@ -74,13 +74,13 @@ internal static class StructMarshalMethodEmitter
         switch (kind)
         {
             case NativeFieldKind.FixedBuffer:
-                StructBlockCopyEmitter.WriteBlockCopy(writer, member, toNative: true, dialect, resolves);
+                StructBlockCopyEmitter.WriteBlockCopy(writer, names, member, toNative: true, dialect, resolves);
                 break;
             case NativeFieldKind.ArrayProxy:
-                WriteMarshalArrayProxy(writer, member, dialect, resolves);
+                WriteMarshalArrayProxy(writer, names, member, dialect, resolves);
                 break;
             case NativeFieldKind.UserStruct:
-                WriteMarshalUserStruct(writer, member, dialect);
+                WriteMarshalUserStruct(writer, names, member, dialect);
                 break;
             case NativeFieldKind.DirectValue:
                 StructBlockCopyEmitter.WriteDirectCopy(writer, member, toNative: true);
@@ -94,18 +94,19 @@ internal static class StructMarshalMethodEmitter
         }
     }
 
-    private static void WriteMarshalArrayProxy(SourceWriter writer, StructAbiMember member, ITranspilerDialect dialect,
-        bool resolves)
+    private static void WriteMarshalArrayProxy(SourceWriter writer, AotShadowNames names, StructAbiMember member,
+        ITranspilerDialect dialect, bool resolves)
     {
         var name = member.Name.ToCSharpIdentifier();
-        WriteMarshalArrayLikeMember(writer, $"host.{name}", $"native.{name}", member.Type, dialect, resolves);
+        WriteMarshalArrayLikeMember(writer, names, $"host.{name}", $"native.{name}", member.Type, dialect, resolves);
     }
 
-    private static void WriteMarshalUserStruct(SourceWriter writer, StructAbiMember member, ITranspilerDialect dialect)
+    private static void WriteMarshalUserStruct(SourceWriter writer, AotShadowNames names, StructAbiMember member,
+        ITranspilerDialect dialect)
     {
         var name = member.Name.ToCSharpIdentifier();
         var arrays = StructArrayHelperEmitter.ArraysParameter(dialect);
-        writer.AppendMarshalMethodName(member.Type);
+        writer.AppendMarshalMethodName(member.Type, names);
         using (writer.Parentheses())
         {
             writer.Append($"ref host.{name}, ref native.{name}, {arrays}, hStream");
@@ -117,26 +118,26 @@ internal static class StructMarshalMethodEmitter
     private const string ArrayProxy = "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy";
 
     // An array field, or the view of another array-like field (Memory<T>, ArraySegment<T>, ..., #1267)
-    internal static void WriteMarshalArrayLikeMember(SourceWriter writer, string host, string native,
-        ITypeSymbol arrayLikeType, ITranspilerDialect dialect, bool resolves)
+    internal static void WriteMarshalArrayLikeMember(SourceWriter writer, AotShadowNames names, string host,
+        string native, ITypeSymbol arrayLikeType, ITranspilerDialect dialect, bool resolves)
     {
         if (arrayLikeType is not IArrayTypeSymbol { ElementType: var elementType })
         {
-            var view = ArrayFieldView.Create(arrayLikeType, dialect);
+            var view = ArrayFieldView.Create(arrayLikeType, dialect, names);
             ArrayViewFieldEmitter.WriteMarshal(writer, view, host, native, dialect);
             return;
         }
 
         if (!dialect.IsCuda)
         {
-            WriteCpuMarshalArrayMember(writer, host, native, elementType, dialect, resolves);
+            WriteCpuMarshalArrayMember(writer, names, host, native, elementType, dialect, resolves);
             return;
         }
 
         writer.AppendLine($"if ({host} != null)");
         using (writer.Scope())
         {
-            StructBlockCopyEmitter.WriteArrayElementSize(writer, host, elementType);
+            StructBlockCopyEmitter.WriteArrayElementSize(writer, names, host, elementType);
 
             writer.AppendLine("if (size > 0)");
             using (writer.Scope())
@@ -145,7 +146,7 @@ internal static class StructMarshalMethodEmitter
                 writer.AppendLine("else");
                 using (writer.Scope())
                 {
-                    WriteDeviceArrayCopy(writer, host, native, elementType);
+                    WriteDeviceArrayCopy(writer, names, host, native, elementType);
                 }
             }
 
@@ -185,7 +186,8 @@ internal static class StructMarshalMethodEmitter
 
     // cuMemAllocAsync(out <native>.Data, size); deviceArrays?.Add(<host>, <native>.Data); <copy the elements>
     // The region is recorded before the elements are marshaled, so an element that holds the same array finds it
-    private static void WriteDeviceArrayCopy(SourceWriter writer, string host, string native, ITypeSymbol elementType)
+    private static void WriteDeviceArrayCopy(SourceWriter writer, AotShadowNames names, string host, string native,
+        ITypeSymbol elementType)
     {
         writer.AppendLine(
             $"{HostTypeNames.CudaException}.ThrowIfError({HostTypeNames.CudaDriverApi}.cuMemAllocAsync(" +
@@ -198,12 +200,12 @@ internal static class StructMarshalMethodEmitter
             return;
         }
 
-        WriteShadowArray(writer, "tempArray", host, elementType);
+        WriteShadowArray(writer, names, "tempArray", host, elementType);
 
         writer.AppendLine($"for (int i = 0; i < {host}.Length; i++)");
         using (writer.Scope())
         {
-            writer.AppendMarshalMethodName(elementType);
+            writer.AppendMarshalMethodName(elementType, names);
             writer.AppendLine(
                 $"(ref {host}[i], ref tempArray[i], {StructMarshalingEmitter.CudaArraysParameter}, hStream);");
         }
@@ -213,11 +215,12 @@ internal static class StructMarshalMethodEmitter
 
 
     // <element shadow>[] <local> = new <element shadow>[<host>.Length];
-    internal static void WriteShadowArray(SourceWriter writer, string local, string host, ITypeSymbol elementType)
+    internal static void WriteShadowArray(SourceWriter writer, AotShadowNames names, string local, string host,
+        ITypeSymbol elementType)
     {
-        writer.AppendAotStructPath(elementType);
+        writer.AppendAotStructPath(elementType, names);
         writer.Append($"[] {local} = new ");
-        writer.AppendAotStructPath(elementType);
+        writer.AppendAotStructPath(elementType, names);
         writer.AppendLine($"[{host}.Length];");
     }
 
@@ -225,8 +228,8 @@ internal static class StructMarshalMethodEmitter
     // kernel writes the host array itself, and two fields that hold one array see one array, as in C# (design L5). An
     // element that lays out differently goes through a pinned shadow array. The launcher frees every handle in its
     // finally block; a missing list would leak the pins, so it throws before pinning anything.
-    private static void WriteCpuMarshalArrayMember(SourceWriter writer, string host, string native,
-        ITypeSymbol elementType, ITranspilerDialect dialect, bool resolves)
+    private static void WriteCpuMarshalArrayMember(SourceWriter writer, AotShadowNames names, string host,
+        string native, ITypeSymbol elementType, ITranspilerDialect dialect, bool resolves)
     {
         const string GcHandle = HostTypeNames.GCHandle;
         const string Handles = StructMarshalingEmitter.CpuArraysParameter;
@@ -246,11 +249,11 @@ internal static class StructMarshalMethodEmitter
             var pinned = host;
             if (KernelParameterShape.IsConverted(elementType, dialect))
             {
-                WriteShadowArray(writer, "shadow", host, elementType);
+                WriteShadowArray(writer, names, "shadow", host, elementType);
                 writer.AppendLine($"for (int i = 0; i < {host}.Length; i++)");
                 using (writer.Scope())
                 {
-                    writer.AppendMarshalMethodName(elementType);
+                    writer.AppendMarshalMethodName(elementType, names);
                     writer.AppendLine($"(ref {host}[i], ref shadow[i], {StructMarshalingEmitter.CpuArraysParameter}, hStream);");
                 }
 

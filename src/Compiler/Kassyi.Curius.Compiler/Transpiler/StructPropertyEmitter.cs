@@ -47,9 +47,9 @@ internal static class StructPropertyEmitter
         if ((property.ReturnsByRef || property.ReturnsByRefReadonly) &&
             property.Type is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory && sharedMemory.IsSharedMemoryType())
         {
-            // A reference to a SharedMemory<T> is the pointer that a field's wrapper holds (RefSyntaxHelper
-            // .AppendSharedMemoryFieldPointer), as for a ref-returning method (MethodSignatureTranspiler): T*& or, readonly
-            // on the handle and not on the elements, T* const&
+            // A reference to a SharedMemory<T> is a reference to the T* that a field is (StructMemberEmitter), as for a
+            // ref-returning method (MethodSignatureTranspiler): T*& or, readonly on the handle and not on the elements,
+            // T* const&
             context.Emitter.Dialect.AppendType(ref context, sharedMemory.TypeArguments[0]);
             context.Emitter.Writer.Append('*');
             context.Emitter.Writer.AppendIf(property.ReturnsByRefReadonly, " const");

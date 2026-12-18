@@ -186,7 +186,7 @@ internal static class DirectCallees
     // The implementation of member in type; member itself when type is of the compilation and does not implement it
     // with a member of its own (a default interface member, or a type parameter not replaced); null for a type outside
     // the compilation without one
-    private static IMethodSymbol? FindImplementation(IMethodSymbol member, ITypeSymbol type, Compilation compilation)
+    internal static IMethodSymbol? FindImplementation(IMethodSymbol member, ITypeSymbol type, Compilation compilation)
     {
         // [WHY] FindImplementationForInterfaceMember requires the unconstructed generic method (ConstructedFrom keeps
         // any constructed generic interface type such as IActionOf<BarrierAction>); construct the implementation with

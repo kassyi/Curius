@@ -44,26 +44,23 @@ internal static class StructMarshalingEmitter
     /// </remarks>
     internal static EquatableArray<StructHostSource> RenderStructs(IMethodSymbol kernel)
     {
-        var structTypes = CollectUniqueStructs([kernel], null);
-        var cpuStructs = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
-        kernel.Parameters
-            .AsStackEnumerable()
-            .Do(
-                cpuStructs,
-                static (parameter, structs) => CollectParameterStructs(parameter.Type, HostDialects.Cpu, structs)
-            );
-        CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, cpuStructs);
+        var names = AotShadowNames.Of(kernel.ContainingType);
+        var structTypes = CollectUniqueStructs([kernel], names, null);
+        var declaredOnCpu = CollectCpuStructs(kernel);
 
         var sources = ImmutableArray.CreateBuilder<StructHostSource>(structTypes.Length);
         var launcherAssembly = kernel.ContainingAssembly;
         var resolves = HeldArrayGate.Resolves(kernel);
         foreach (var s in structTypes)
         {
-            var hasCpu = cpuStructs.Contains(s);
+            // The CPU may reach the struct only under other tuple element names
+            var hasCpu = declaredOnCpu
+                .AsStackEnumerable()
+                .Any(s, static (declared, type) => AotShadowNames.IsSameStruct(declared, type));
             sources.Add(new StructHostSource(
-                AotHostNames.GetAotStructPath(s),
-                RenderStructForDialect(s, HostDialects.Cuda, launcherAssembly, resolves),
-                hasCpu ? RenderStructForDialect(s, HostDialects.Cpu, launcherAssembly, resolves) : string.Empty,
+                AotHostNames.GetAotStructPath(s, names),
+                RenderStructForDialect(s, names, HostDialects.Cuda, launcherAssembly, resolves),
+                hasCpu ? RenderStructForDialect(s, names, HostDialects.Cpu, launcherAssembly, resolves) : string.Empty,
                 GeneratedMemberAccessibility.OfShadowed(s).ChooseIn(kernel.ContainingType),
                 resolves,
                 resolves && hasCpu));
@@ -74,78 +71,162 @@ internal static class StructMarshalingEmitter
 
     // [WHY] The overloads that resolve the arrays a kernel assigned come after the others, which every launch whose
     // kernel cannot show such an assignment to its caller calls as before (HeldArrayGate)
-    private static string RenderStructForDialect(INamedTypeSymbol s, ITranspilerDialect dialect,
-        IAssemblySymbol launcherAssembly, bool resolves)
+    private static string RenderStructForDialect(INamedTypeSymbol s, AotShadowNames names,
+        ITranspilerDialect dialect, IAssemblySymbol launcherAssembly, bool resolves)
     {
         if (HostShadowStructs.TryGetNullableValue(s, out _))
         {
-            return NullableShadowEmitter.Render(NullableShadowPlan.Create(s, dialect), dialect, resolves);
+            return NullableShadowEmitter.Render(NullableShadowPlan.Create(s, dialect, names), dialect, resolves);
         }
 
+        var helpers = StructHelperMethods.Of(s, dialect);
         var structLayout = TypeLayoutCalculator.GetStructLayout(s, dialect);
         using var writer = new SourceWriter();
-        NativeStructEmitter.WriteNativeStructDeclaration(writer, s, structLayout, dialect, launcherAssembly);
-        StructMarshalMethodEmitter.WriteMarshalMethod(writer, s, structLayout, dialect, launcherAssembly, resolves);
-        StructUnmarshalMethodEmitter.WriteUnmarshalMethod(writer, s, structLayout, dialect, launcherAssembly,
-            resolves: false);
-        StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, s, structLayout, dialect, launcherAssembly,
-            resolves: false);
+        NativeStructEmitter.WriteNativeStructDeclaration(writer, names, s, structLayout, dialect, launcherAssembly);
+        StructMarshalMethodEmitter.WriteMarshalMethod(writer, names, s, structLayout, dialect, launcherAssembly,
+            resolves);
+        WriteUnmarshalMethods(writer, names, s, structLayout, dialect, launcherAssembly, helpers, resolves: false);
         if (resolves)
         {
-            StructUnmarshalMethodEmitter.WriteUnmarshalMethod(writer, s, structLayout, dialect, launcherAssembly,
-                resolves: true);
-            StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, s, structLayout, dialect, launcherAssembly,
-                resolves: true);
+            WriteUnmarshalMethods(writer, names, s, structLayout, dialect, launcherAssembly, helpers, resolves: true);
         }
 
-        StructArrayHelperEmitter.WriteAliasHeldArraysMethod(writer, s, structLayout, dialect, launcherAssembly);
-        if (!dialect.IsCuda)
+        if (helpers.Has(StructHelpers.HeldArrays))
         {
-            StructArrayHelperEmitter.WriteCopyArraysMethod(writer, s, structLayout, launcherAssembly);
-            StructArrayHelperEmitter.WriteHoldsArrayMethods(writer, s, structLayout, launcherAssembly);
+            StructArrayHelperEmitter.WriteAliasHeldArraysMethod(writer, names, s, structLayout, dialect,
+                launcherAssembly);
+        }
+
+        if (helpers.Has(StructHelpers.CopyArrays))
+        {
+            StructArrayHelperEmitter.WriteCopyArraysMethod(writer, names, s, structLayout, launcherAssembly);
+        }
+
+        if (helpers.Has(StructHelpers.HoldsArray))
+        {
+            StructArrayHelperEmitter.WriteHoldsArrayMethods(writer, names, s, structLayout, launcherAssembly);
         }
 
         return writer.ToString();
     }
 
+    // Unmarshal_, and UnmarshalArrays_ for a struct that holds arrays
+    private static void WriteUnmarshalMethods(SourceWriter writer, AotShadowNames names, INamedTypeSymbol s,
+        StructLayoutInfo structLayout, ITranspilerDialect dialect, IAssemblySymbol launcherAssembly,
+        StructHelpers helpers, bool resolves)
+    {
+        StructUnmarshalMethodEmitter.WriteUnmarshalMethod(writer, names, s, structLayout, dialect, launcherAssembly,
+            resolves);
+        if (helpers.Has(StructHelpers.HeldArrays))
+        {
+            StructUnmarshalMethodEmitter.WriteUnmarshalArraysMethod(writer, names, s, structLayout, dialect,
+                launcherAssembly, resolves);
+        }
+    }
+
     /// <summary>
-    /// Collects the custom structs of the kernel signatures, one per <c>AotContexts</c> name. A struct that maps to a
-    /// name that another struct already has is skipped and, when <paramref name="duplicates"/> is given, recorded.
+    /// Collects the custom structs of the kernel signatures, one per name in <paramref name="names"/>. Two structs that
+    /// still share one have the same C# path in two assemblies: the second is skipped and, when
+    /// <paramref name="duplicates"/> is given, recorded (CURI0058).
     /// </summary>
-    /// <remarks>
-    /// Two constructions of one generic struct (<c>Box&lt;int&gt;</c>, <c>Box&lt;long&gt;</c>) are also duplicates:
-    /// the native declaration is not generic, so each construction needs its own layout under the same name.
-    /// </remarks>
     internal static ImmutableArray<INamedTypeSymbol> CollectUniqueStructs(IEnumerable<IMethodSymbol> kernels,
+        AotShadowNames names,
         ImmutableArray<(INamedTypeSymbol Kept, INamedTypeSymbol Duplicate, string Name)>.Builder? duplicates)
     {
         var structTypes = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
         foreach (var kernel in kernels)
         {
-            kernel.Parameters
-                .AsStackEnumerable()
-                .Do(structTypes, static (parameter, structs) => CollectParameterStructs(parameter.Type, structs));
-            CollectReturnStruct(kernel.ReturnType, HostDialects.Cuda, structTypes);
-            CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structTypes);
+            structTypes.UnionWith(CollectStructs(kernel));
         }
 
         var byName = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
         var unique = ImmutableArray.CreateBuilder<INamedTypeSymbol>(structTypes.Count);
         foreach (var s in structTypes)
         {
-            var name = AotHostNames.GetAotStructPath(s);
+            var name = AotHostNames.GetAotStructPath(s, names);
             if (!byName.TryGetValue(name, out var kept))
             {
                 byName.Add(name, s);
                 unique.Add(s);
             }
-            else
+            else if (!AotShadowNames.IsSameStruct(kept, s))
             {
                 duplicates?.Add((kept, s, name));
             }
         }
 
         return unique.ToImmutable();
+    }
+
+    /// <summary>
+    /// Collects the structs whose shadows a launcher of <paramref name="kernel"/> declares, in either dialect.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A set of its own for each kernel: the walk takes a construction that grows out of one it has met
+    /// (<c>V&lt;V&lt;int&gt;&gt;</c> after <c>V&lt;int&gt;</c>) for an endless one, and another kernel may have met it.
+    /// </remarks>
+    internal static HashSet<INamedTypeSymbol> CollectStructs(IMethodSymbol kernel)
+    {
+        var structs = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Do(structs, static (parameter, collected) => CollectParameterStructs(parameter.Type, collected));
+        CollectReturnStruct(kernel.ReturnType, HostDialects.Cuda, structs);
+        CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structs);
+        CollectBufferStructs(kernel, structs);
+        return structs;
+    }
+
+    /// <summary>
+    /// Collects the structs whose shadows the CPU launcher of <paramref name="kernel"/> declares.
+    /// </summary>
+    internal static HashSet<INamedTypeSymbol> CollectCpuStructs(IMethodSymbol kernel)
+    {
+        var structs = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        kernel.Parameters
+            .AsStackEnumerable()
+            .Do(structs, static (parameter, collected) =>
+                CollectParameterStructs(parameter.Type, HostDialects.Cpu, collected));
+        CollectReturnStruct(kernel.ReturnType, HostDialects.Cpu, structs);
+        CollectBufferStructs(kernel, structs);
+        return structs;
+    }
+
+    // The typed Launch{Name}Ptr of an overloaded kernel takes a GpuBuffer of the shadow of each element,
+    // converted or not. An array that the kernel assigns has no buffer (KernelParameterShape.BufferElementTypeName)
+    private static void CollectBufferStructs(IMethodSymbol kernel, HashSet<INamedTypeSymbol> structs)
+    {
+        if (!IsOverloaded(kernel))
+        {
+            return;
+        }
+
+        foreach (var parameter in kernel.Parameters)
+        {
+            var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
+            if (!ArrayReferenceParameters.IsWritten(parameter) &&
+                type.TryGetArrayLikeElementType(out var element) &&
+                KernelParameterShape.IsShadowStructElement(element))
+            {
+                HostShadowStructs.Collect(element, structs);
+            }
+        }
+    }
+
+    // The rule of KernelClassModel.IsOverloaded. [WHY] The kernels are counted and not compared with this one: the
+    // members of a type hold the defining part of a partial method, and kernel can be the implementing part
+    private static bool IsOverloaded(IMethodSymbol kernel)
+    {
+        var count = 0;
+        foreach (var member in kernel.ContainingType.GetMembers(kernel.Name))
+        {
+            if (member is IMethodSymbol method && method.HasAttribute(KnownAttributes.GpuKernel))
+            {
+                count++;
+            }
+        }
+
+        return count > 1;
     }
 
     // An array-like parameter whose element a launcher (CUDA or CPU) converts goes through the element's shadow

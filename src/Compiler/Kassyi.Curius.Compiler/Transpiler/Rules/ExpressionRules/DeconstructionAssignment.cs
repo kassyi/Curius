@@ -30,38 +30,25 @@ namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 /// </remarks>
 internal static class DeconstructionAssignment
 {
-    /// <summary>The CURI0003 text for a deconstruction whose right side has no tuple literal to take the elements from.</summary>
+    /// <summary>
+    /// The CURI0003 text for a deconstruction whose right side is neither a tuple nor a tuple literal.
+    /// </summary>
     public const string ValueNotATuple =
-        "deconstruction of a value that is not a tuple literal or a conditional of tuple literals";
+        "deconstruction of a value that is not a tuple literal and has no tuple type " +
+        "(a user-defined Deconstruct method has no device form: read the fields into locals instead)";
 
     /// <summary>The CURI0003 text for a deconstruction assignment whose value (a tuple) is used.</summary>
     public const string ValueUsed = "deconstruction assignment whose value is used";
 
+    /// <summary>The CURI0003 text for a tuple cast whose element conversion is a user-defined operator.</summary>
+    public const string ElementUserDefinedCast =
+        "tuple conversion that converts an element with a user-defined operator (convert the elements one by one)";
+
     /// <summary>The CURI0003 text for a conditional whose element type C++ cannot declare before the branches.</summary>
     public const string UndeclarableElementType = "deconstruction of a conditional whose element type is generic";
 
-    // A target of the flattened left side: an expression or a designation that names the location, or null for a discard
-    // IsRefProperty: the target is a property that returns a ref; naming its location runs the getter, which the
-    // effects of the location do not show
-    private readonly record struct Target(
-        SyntaxNode? Node, ExpressionEffects Location, VariableSet Root, bool IsRefProperty = false);
-
-    // The right side, paired with the shape of the left side
-    private abstract record Value;
-
-    private sealed record LeafValue(ExpressionSyntax Expression, int TargetIndex) : Value;
-
-    private sealed record TupleValue(ImmutableArray<Value> Elements) : Value;
-
-    // The types of the targets FirstTarget.. that both branches assign, from the tuple type of the conditional (default
-    // when it has none)
-    private sealed record ConditionalValue(ExpressionSyntax Condition, Value WhenTrue, Value WhenFalse,
-        ImmutableArray<ITypeSymbol> ElementTypes, int FirstTarget) : Value;
-
     // The bound temporary of a computed property target is its receiver's, which the store writes by visiting it
     private const int ReceiverBound = int.MaxValue;
-
-    private readonly record struct Plan(ImmutableArray<Target> Targets, Value Value);
 
     /// <summary>Whether <paramref name="node"/> is a deconstruction (its left side is a tuple or a <c>var (...)</c>).</summary>
     public static bool IsDeconstruction(AssignmentExpressionSyntax node) =>
@@ -93,188 +80,25 @@ internal static class DeconstructionAssignment
             return;
         }
 
-        var targets = ImmutableArray.CreateBuilder<Target>();
-        var next = 0;
-        if (CreateValue(node.Left, node.Right, targets, model, ref next) is not { } value)
+        if (DeconstructionPlanner.Create(node, model) is not { } plan)
         {
             Fail(node.Right, ValueNotATuple, ref context);
             return;
         }
 
-        if (FindUndeclarableType(value) is { } conditional)
+        if (DeconstructionPlanner.FindUndeclarableType(plan.Value) is { } conditional)
         {
             Fail(conditional, UndeclarableElementType, ref context);
             return;
         }
 
-        Emit(new Plan(targets.ToImmutable(), value), ref context);
+        Emit(in plan, ref context);
     }
 
-    // Pairs the shape of the left side with the right side; null when a nested left side meets a value that is not a
-    // tuple literal or a conditional. The targets are numbered from <next> in source order and added to <targets> the
-    // first time (the second branch of a conditional assigns the same ones; <targets> is then null)
-    private static Value? CreateValue(SyntaxNode left, ExpressionSyntax right, ImmutableArray<Target>.Builder? targets,
-        SemanticModel model, ref int next)
+    private static void Emit(in DeconstructionPlan plan, ref TranspileContext context)
     {
-        var shape = GetShape(left);
-        if (shape.IsDefault)
-        {
-            targets?.Add(CreateTarget(left, model));
-            return new LeafValue(right, next++);
-        }
-
-        right = right.UnwrapParentheses();
-        switch (right)
-        {
-            case TupleExpressionSyntax tuple when tuple.Arguments.Count == shape.Length:
-            {
-                var elements = ImmutableArray.CreateBuilder<Value>(shape.Length);
-                for (var i = 0; i < shape.Length; i++)
-                {
-                    if (CreateValue(shape[i], tuple.Arguments[i].Expression, targets, model, ref next) is not
-                        { } element)
-                    {
-                        return null;
-                    }
-
-                    elements.Add(element);
-                }
-
-                return new TupleValue(elements.MoveToImmutable());
-            }
-            case ConditionalExpressionSyntax conditional:
-            {
-                var firstTarget = next;
-                if (CreateValue(left, conditional.WhenTrue, targets, model, ref next) is not { } whenTrue)
-                {
-                    return null;
-                }
-
-                var end = next;
-                next = firstTarget;
-                if (CreateValue(left, conditional.WhenFalse, null, model, ref next) is not { } whenFalse)
-                {
-                    return null;
-                }
-
-                var types = ImmutableArray.CreateBuilder<ITypeSymbol>(end - firstTarget);
-                AddElementTypes(left, model.GetTypeSymbol(conditional) ?? model.GetConvertedTypeSymbol(conditional),
-                    types);
-                return new ConditionalValue(conditional.Condition, whenTrue, whenFalse,
-                    types.Count == end - firstTarget ? types.MoveToImmutable() : default, firstTarget);
-            }
-            default:
-                return null;
-        }
-    }
-
-    // The elements of a nested left side, or default for a single target
-    private static ImmutableArray<SyntaxNode> GetShape(SyntaxNode left)
-    {
-        switch (left)
-        {
-            case TupleExpressionSyntax tuple:
-            {
-                var elements = ImmutableArray.CreateBuilder<SyntaxNode>(tuple.Arguments.Count);
-                foreach (var argument in tuple.Arguments)
-                {
-                    elements.Add(argument.Expression);
-                }
-
-                return elements.MoveToImmutable();
-            }
-            case DeclarationExpressionSyntax { Designation: ParenthesizedVariableDesignationSyntax designation }:
-                return GetShape(designation);
-            case ParenthesizedVariableDesignationSyntax designation:
-            {
-                var elements = ImmutableArray.CreateBuilder<SyntaxNode>(designation.Variables.Count);
-                foreach (var variable in designation.Variables)
-                {
-                    elements.Add(variable);
-                }
-
-                return elements.MoveToImmutable();
-            }
-            default:
-                return default;
-        }
-    }
-
-    private static Target CreateTarget(SyntaxNode node, SemanticModel model) => node switch
-    {
-        DiscardDesignationSyntax => default,
-        ExpressionSyntax expression when model.IsDiscard(expression) => default,
-        // A variable declared by the deconstruction: its location is found without evaluating anything
-        SingleVariableDesignationSyntax or DeclarationExpressionSyntax => new Target(node, default, default),
-        // C# names every target location (an array element with its null and bounds check, ldelema) before it evaluates
-        // the values, unlike a simple assignment, which checks its element when it stores
-        ExpressionSyntax expression => new Target(expression, ExpressionEffects.OfLocation(expression, model),
-            ExpressionEffects.RootOf(expression, model), MemberEffects.IsRefPropertyAccess(expression, model)),
-        _ => default
-    };
-
-    // The element types of a tuple type, flattened as the left side is nested
-    private static void AddElementTypes(SyntaxNode left, ITypeSymbol? type, ImmutableArray<ITypeSymbol>.Builder types)
-    {
-        var shape = GetShape(left);
-        if (shape.IsDefault)
-        {
-            if (type != null)
-            {
-                types.Add(type);
-            }
-
-            return;
-        }
-
-        if (type is not INamedTypeSymbol { IsTupleType: true, TupleElements: var elements } ||
-            elements.Length != shape.Length)
-        {
-            return;
-        }
-
-        for (var i = 0; i < shape.Length; i++)
-        {
-            AddElementTypes(shape[i], elements[i].Type, types);
-        }
-    }
-
-    // The first conditional whose element temporaries C++ cannot declare before its branches
-    private static ExpressionSyntax? FindUndeclarableType(Value value)
-    {
-        switch (value)
-        {
-            case TupleValue tuple:
-                foreach (var element in tuple.Elements)
-                {
-                    if (FindUndeclarableType(element) is { } found)
-                    {
-                        return found;
-                    }
-                }
-
-                return null;
-            case ConditionalValue conditional:
-                if (conditional.ElementTypes.IsDefault ||
-                    !conditional.ElementTypes
-                        .AsStackEnumerable()
-                        .All(static type => TypeMapping.HasDirectCppType(type)))
-                {
-                    return conditional.Condition.Parent as ExpressionSyntax;
-                }
-
-                return FindUndeclarableType(conditional.WhenTrue) ?? FindUndeclarableType(conditional.WhenFalse);
-            default:
-                return null;
-        }
-    }
-
-    private static void Emit(in Plan plan, ref TranspileContext context)
-    {
-        var model = context.Query.SemanticModel;
         var targets = plan.Targets;
-        var values = ImmutableArray.CreateBuilder<ExpressionEffects>();
-        AddValueEffects(plan.Value, model, values);
+        var values = DeconstructionEffects.OfValues(plan.Value, context.Query.SemanticModel);
         var boundTargets = ArrayPool<int>.Shared.Rent(targets.Length);
         var boundPaths = new UnalignedMemberPath?[targets.Length];
         var spilled = context.Emitter.SpilledExpressions;
@@ -285,7 +109,8 @@ internal static class DeconstructionAssignment
             {
                 for (var i = 0; i < targets.Length; i++)
                 {
-                    boundTargets[i] = targets[i].Node is ExpressionSyntax target && NeedsBinding(i, targets, values)
+                    boundTargets[i] = targets[i].Node is ExpressionSyntax target &&
+                                      DeconstructionEffects.NeedsBinding(i, targets, values)
                         ? BindTarget(target, ref context, out boundPaths[i])
                         : -1;
                 }
@@ -317,9 +142,8 @@ internal static class DeconstructionAssignment
     }
 
     // A target is bound to a reference (auto&& __curius_seq_<n> = <target>); a property whose setter is called cannot
-    // be, so its
-    // receiver is, and the setter is called on it. Returns the temporary, or ReceiverBound for a receiver (the store
-    // visits the target, which writes the receiver's temporary)
+    // be, so its receiver is, and the setter is called on it. Returns the temporary, or ReceiverBound for a receiver
+    // (the store visits the target, which writes the receiver's temporary)
     private static int BindTarget(ExpressionSyntax target, ref TranspileContext context,
         out UnalignedMemberPath? path)
     {
@@ -407,12 +231,14 @@ internal static class DeconstructionAssignment
     }
 
     // auto __curius_tuple_<i> = <value>; in order, (void)(<value>); for a discard, and the if of a conditional
-    private static void EmitValue(Value value, in Plan plan, bool declared, ref TranspileContext context)
+    // <slots> holds the types of the temporaries that a conditional declared before its branches (default outside one)
+    private static void EmitValue(DeconstructionValue value, in DeconstructionPlan plan, bool declared,
+        ref TranspileContext context, ConditionalSlots slots = default)
     {
         var writer = context.Emitter.Writer;
         switch (value)
         {
-            case LeafValue leaf:
+            case DeconstructionValue.Leaf leaf:
                 if (plan.Targets[leaf.TargetIndex].Node == null)
                 {
                     writer.Append("(void)");
@@ -426,22 +252,51 @@ internal static class DeconstructionAssignment
                     writer.Append(declared
                         ? $"{CuriusInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = "
                         : $"auto {CuriusInternalNames.Lowering.TupleTempPrefix}{leaf.TargetIndex} = ");
-                    context.Visitor.Visit(leaf.Expression);
+                    AppendLeafValue(leaf, slots.TypeOf(leaf.TargetIndex), ref context);
                 }
 
                 writer.AppendLine(";");
                 return;
-            case TupleValue tuple:
+            case DeconstructionValue.Tuple tuple:
                 foreach (var element in tuple.Elements)
                 {
-                    EmitValue(element, plan, declared, ref context);
+                    EmitValue(element, plan, declared, ref context, slots);
                 }
 
                 return;
-            case ConditionalValue conditional:
+            case DeconstructionValue.TupleSource source:
+                writer.Append($"auto {CuriusInternalNames.Lowering.TupleTempPrefix}src_{source.Id} = ");
+                context.Visitor.Visit(source.Source);
+                writer.AppendLine(";");
+                EmitValue(source.Elements, plan, declared, ref context, slots);
+                return;
+            case DeconstructionValue.Path path:
+                if (plan.Targets[path.TargetIndex].Node == null)
+                {
+                    // [WHY] C# converts the element of a tuple cast before it drops it, and a user-defined cast runs
+                    // its operator; a conversion without one has no effect on a discarded value
+                    if (path.Conversion.HasUserDefinedCast(context.Query.SemanticModel.Compilation))
+                    {
+                        Fail(path.Conversion.Origin, ElementUserDefinedCast, ref context);
+                        writer.AppendLine(";");
+                        return;
+                    }
+
+                    writer.AppendLine($"(void){path.Text};");
+                    return;
+                }
+
+                writer.Append(declared
+                    ? $"{CuriusInternalNames.Lowering.TupleTempPrefix}{path.TargetIndex} = "
+                    : $"auto {CuriusInternalNames.Lowering.TupleTempPrefix}{path.TargetIndex} = ");
+                AppendConvertedElement(path, ref context);
+                writer.AppendLine(";");
+                return;
+            case DeconstructionValue.Conditional conditional:
                 if (!declared)
                 {
                     DeclareElements(conditional, plan, ref context);
+                    slots = new ConditionalSlots(conditional.ElementTypes, conditional.FirstTarget);
                 }
 
                 writer.Append("if");
@@ -453,21 +308,99 @@ internal static class DeconstructionAssignment
                 writer.AppendLine();
                 using (writer.Scope())
                 {
-                    EmitValue(conditional.WhenTrue, plan, declared: true, ref context);
+                    EmitValue(conditional.WhenTrue, plan, declared: true, ref context, slots);
                 }
 
                 writer.AppendLine("else");
                 using (writer.Scope())
                 {
-                    EmitValue(conditional.WhenFalse, plan, declared: true, ref context);
+                    EmitValue(conditional.WhenFalse, plan, declared: true, ref context, slots);
                 }
 
                 return;
         }
     }
 
+    // The value of a target of a tuple literal; in a conditional's temporary of another tuple type (a slot that the
+    // other branch writes converted to its variable, FindConvertedTarget) it is converted element by element, as C++
+    // cannot convert one System_ValueTuple to another
+    private static void AppendLeafValue(DeconstructionValue.Leaf leaf, ITypeSymbol? slotType,
+        ref TranspileContext context)
+    {
+        var expression = leaf.Expression;
+        var model = context.Query.SemanticModel;
+        if (slotType != null &&
+            (model.GetConvertedTypeSymbol(expression) ?? model.GetTypeSymbol(expression)) is { } valueType &&
+            TupleElementConversion.ConvertsElements(valueType, slotType))
+        {
+            TupleConversions.Append(valueType, slotType, (ref TranspileContext ctx) => ctx.Visitor.Visit(expression),
+                ref context);
+            return;
+        }
+
+        context.Visitor.Visit(expression);
+    }
+
+    // The types of the temporaries __curius_tuple_<First>.. that a conditional declares before its branches
+    private readonly record struct ConditionalSlots(ImmutableArray<ITypeSymbol> Types, int First)
+    {
+        public ITypeSymbol? TypeOf(int index) =>
+            !Types.IsDefault && index >= First && index - First < Types.Length ? Types[index - First] : null;
+    }
+
+    // The element as C# converts it on its way to the target: an explicit conversion of a tuple cast (element by
+    // element for a tuple, the Value of a Nullable, a saturating helper for a float to an integer: TupleConversions),
+    // the conversions to the element types of the conditionals around it, then the implicit conversion to the variable,
+    // which C++ makes by itself unless it is a user-defined one (a call of its function) or one of a tuple to a tuple
+    // of other element types (built element by element)
+    private static void AppendConvertedElement(DeconstructionValue.Path element, ref TranspileContext context)
+    {
+        var conversion = element.Conversion;
+        var compilation = context.Query.SemanticModel.Compilation;
+        var current = conversion.Source;
+        var path = element.Text;
+        UserDefinedConversionHelper.WriteOperand writePath =
+            (ref TranspileContext ctx) => ctx.Emitter.Writer.Append(path);
+        if (conversion.Cast != null && !SymbolEqualityComparer.Default.Equals(conversion.Cast, current))
+        {
+            if (conversion.HasUserDefinedCast(compilation))
+            {
+                Fail(conversion.Origin, ElementUserDefinedCast, ref context);
+                return;
+            }
+
+            var source = current;
+            var castType = conversion.Cast;
+            var readPath = writePath;
+            writePath = (ref TranspileContext ctx) => TupleConversions.Append(source, castType, readPath, ref ctx);
+            current = castType;
+        }
+
+        if (!conversion.Common.IsDefault)
+        {
+            foreach (var common in conversion.Common)
+            {
+                var from = current;
+                var readValue = writePath;
+                writePath = (ref TranspileContext ctx) => TupleConversions.Append(from, common, readValue, ref ctx);
+                current = common;
+            }
+        }
+
+        if (conversion.Target != null && conversion.ConvertsToTarget(compilation))
+        {
+            // A user-defined conversion is a call of its function, a tuple (or a Nullable tuple) one is built element
+            // by element; TupleConversions.Append makes both
+            TupleConversions.Append(current, conversion.Target, writePath, ref context);
+            return;
+        }
+
+        writePath(ref context);
+    }
+
     // <T> __curius_tuple_<i>{}; for each target that the conditional assigns
-    private static void DeclareElements(ConditionalValue conditional, in Plan plan, ref TranspileContext context)
+    private static void DeclareElements(DeconstructionValue.Conditional conditional, in DeconstructionPlan plan,
+        ref TranspileContext context)
     {
         for (var k = 0; k < conditional.ElementTypes.Length; k++)
         {
@@ -480,76 +413,6 @@ internal static class DeconstructionAssignment
             context.Emitter.Dialect.AppendType(ref context, conditional.ElementTypes[k]);
             context.Emitter.Writer.AppendLine($" {CuriusInternalNames.Lowering.TupleTempPrefix}{index}{{}};");
         }
-    }
-
-    // The effects of every value and condition, in evaluation order
-    private static void AddValueEffects(Value value, SemanticModel model, ImmutableArray<ExpressionEffects>.Builder effects)
-    {
-        switch (value)
-        {
-            case LeafValue leaf:
-                effects.Add(ExpressionEffects.Of(leaf.Expression, model));
-                return;
-            case TupleValue tuple:
-                foreach (var element in tuple.Elements)
-                {
-                    AddValueEffects(element, model, effects);
-                }
-
-                return;
-            case ConditionalValue conditional:
-                effects.Add(ExpressionEffects.Of(conditional.Condition, model));
-                AddValueEffects(conditional.WhenTrue, model, effects);
-                AddValueEffects(conditional.WhenFalse, model, effects);
-                return;
-        }
-    }
-
-    private static bool NeedsBinding(int index, ImmutableArray<Target> targets,
-        ImmutableArray<ExpressionEffects>.Builder values)
-    {
-        // C# names the location of a ref property (runs its getter) before it evaluates the values
-        if (targets[index].IsRefProperty)
-        {
-            return true;
-        }
-
-        var current = targets[index].Location;
-        if (current.IsEmpty)
-        {
-            return false;
-        }
-
-        if (!current.Writes.IsEmpty)
-        {
-            return true;
-        }
-
-        for (var j = 0; j < index; j++)
-        {
-            if (current.Reads.Overlaps(targets[j].Root))
-            {
-                return true;
-            }
-        }
-
-        for (var j = 0; j < targets.Length; j++)
-        {
-            if (j != index && current.InterferesWith(targets[j].Location))
-            {
-                return true;
-            }
-        }
-
-        foreach (var value in values)
-        {
-            if (current.InterferesWith(value))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>Reports CURI0003 with <paramref name="message"/> at <paramref name="node"/> and writes the placeholder for it.</summary>

@@ -182,6 +182,7 @@ internal static class EvaluationOrder
     {
         if (!reference && type is not { TypeKind: TypeKind.Enum } && TypeMapping.HasDirectCppType(type))
         {
+            // A SharedMemory<T> temporary is the T* that a local holds, not the CPU wrapper type (#2295)
             context.Emitter.Dialect.AppendType(ref context, type);
         }
         else
@@ -189,6 +190,17 @@ internal static class EvaluationOrder
             context.Emitter.Writer.Append(reference ? "auto&&" : "auto");
         }
 
+        return AppendDeclaredName(ref context);
+    }
+
+    /// <summary>
+    /// Writes <c>&lt;type&gt; __curius_seq_&lt;n&gt; = </c> and returns <c>n</c>; the caller writes the value and
+    /// <c>;</c>. The temporary has <paramref name="type"/> whatever the type of the value, so that C++ converts it as
+    /// C# does (a <c>Nullable&lt;short&gt;</c> to <c>Nullable&lt;int&gt;</c>).
+    /// </summary>
+    public static int BeginTypedDeclaration(ref TranspileContext context, ITypeSymbol type)
+    {
+        context.Emitter.Dialect.AppendType(ref context, type);
         return AppendDeclaredName(ref context);
     }
 
@@ -626,8 +638,7 @@ internal static class EvaluationOrder
         {
             writer.Append("auto&&");
         }
-        // A SharedMemory<T> parameter is the pointer to the memory (T*), while its C++ type names the wrapper of a field
-        // (StructMemberEmitter), which a pointer does not convert to
+        // A SharedMemory<T> parameter is the pointer to the memory (T*), which auto keeps whatever the argument spells
         else if (parameter == null || parameter.Type is IPointerTypeSymbol ||
                  !TypeMapping.HasDirectCppType(parameter.Type) || parameter.Type.IsSharedMemoryType())
         {
@@ -641,14 +652,9 @@ internal static class EvaluationOrder
         var temp = AppendDeclaredName(ref context);
         if (isCall && byReference)
         {
+            // A SharedMemory<T> field is the T* itself, the location that the call takes the address of
+            // (RefSyntaxHelper.TranspileAsByRefArgument)
             context.Visitor.Visit(argument.Expression);
-
-            // The location of a SharedMemory<T> field is the pointer that its wrapper holds, which the call takes the
-            // address of (RefSyntaxHelper.TranspileAsByRefArgument)
-            if (asLocation)
-            {
-                RefSyntaxHelper.AppendSharedMemoryFieldPointer(ref context, argument.Expression);
-            }
         }
         else
         {

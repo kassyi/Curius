@@ -71,7 +71,7 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0055](CURI0055.md) | Error | Identifier containing '__' is reserved |
 | [CURI0056](CURI0056.md) | Error | GPU method name is a C++ keyword (Deprecated) |
 | [CURI0057](CURI0057.md) | Error | Malformed trusted key line |
-| [CURI0058](CURI0058.md) | Error | Two structs share one AotContexts name |
+| [CURI0058](CURI0058.md) | Error | Structs of two assemblies share one AotContexts name |
 | [CURI0059](CURI0059.md) | Error | A kernel declares or makes Curius generate a member that its class already has |
 | [CURI0060](CURI0060.md) | Error | User-defined operators are not supported in GPU code |
 | [CURI0061](CURI0061.md) | Error | Device functions that reach a barrier cannot be recursive |
@@ -125,6 +125,7 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0123](CURI0123.md) | Error | A generic device function cannot be compiled for the GPU |
 | [CURI0126](CURI0126.md) | Error | A generic struct creates a larger construction of itself without end |
 | [CURI0127](CURI0127.md) | Error | A captured variable outlives the scope that declares it |
+| [CURI0128](CURI0128.md) | Warning | A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |
 

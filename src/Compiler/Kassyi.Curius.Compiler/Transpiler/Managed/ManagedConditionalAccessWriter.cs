@@ -18,7 +18,8 @@ internal sealed class ManagedConditionalAccessWriter(SemanticModel semanticModel
 
     /// <summary>
     /// <c>(a is { } t ? (R)(global::N.C.M(t[i])) : default(R))</c> for <paramref name="node"/>, or
-    /// <see langword="null"/> when it stays a null-conditional access (the caller visits it as usual).
+    /// <see langword="null"/> when it stays a null-conditional access (the caller visits it as usual). In the head of a
+    /// <c>for</c>, which takes no <c>?:</c> expression, it is the argument of a call that drops it.
     /// </summary>
     public SyntaxNode? TryVisitAccess(ConditionalAccessExpressionSyntax node)
     {
@@ -36,7 +37,9 @@ internal sealed class ManagedConditionalAccessWriter(SemanticModel semanticModel
 
         var receiver = VisitReceiver(node);
         var whenNotNull = VisitWhenNotNull(node);
-        return ManagedConditionalAccess.CreateValue(node, receiver, whenNotNull, NextReceiverName(), semanticModel)
+        var value = ManagedConditionalAccess.CreateValue(
+            node, receiver, whenNotNull, NextReceiverName(), semanticModel);
+        return (ManagedConditionalAccess.IsInForHead(node, semanticModel) ? Discard(value) : value)
             .WithTriviaFrom(node);
     }
 
@@ -84,6 +87,13 @@ internal sealed class ManagedConditionalAccessWriter(SemanticModel semanticModel
             _bodyStatement = null;
         }
     }
+
+    // <context>.Discard(<value>)
+    // [WHY] Not _ = <value>: where the user's code has a variable named _, that assigns to it
+    private static ExpressionSyntax Discard(ExpressionSyntax value) =>
+        SyntaxFactory.InvocationExpression(
+            ManagedNames.CreateMemberAccess(SyntaxFactory.IdentifierName("Discard")),
+            SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(value))));
 
     // The visited local function or lambda with block in place of its expression body
     private static SyntaxNode WithBlockBody(SyntaxNode? visited, BlockSyntax block) =>
