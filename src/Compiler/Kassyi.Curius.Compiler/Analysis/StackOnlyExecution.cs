@@ -85,7 +85,8 @@ internal static class StackOnlyExecution
         string whySentence) =>
         $"because the kernel '{kernelMessageName}' runs on the CPU state machine: {pathLabel} path, {whySentence}.";
 
-    private static bool IsKernel(IMethodSymbol method) =>
+    // A partial kernel carries the attribute on either declaration
+    internal static bool IsKernel(IMethodSymbol method) =>
         method.HasAttribute(KnownAttributes.GpuKernel) ||
         method.PartialDefinitionPart?.HasAttribute(KnownAttributes.GpuKernel) == true ||
         method.PartialImplementationPart?.HasAttribute(KnownAttributes.GpuKernel) == true;
