@@ -2795,6 +2795,7 @@ internal static class __curius_sites
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(679512134u, "CSharp1And2ArraysKernels.cs", 232, 13, "ArrayNewLocalKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1934220409u, "CSharp1And2ArraysKernels.cs", 229, 48, "ArrayNewLocalKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1267509476u, "CSharp1And2ArraysKernels.cs", 239, 13, "ArrayNewLocalCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(776040143u, "CSharp1And2ArraysKernels.cs", 239, 37, "ArrayNewLocalCallKernel", "Curius: a null array is passed to the non-nullable parameter 'a' of ArrayNewLocal. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
 };
@@ -2825,7 +2826,7 @@ int __curius_id_2_t = (int)threadIdx.x;
 int __curius_id_3_x[4]{};
 for(int __curius_id_4_i = 0;__curius_id_4_i<4;__curius_id_4_i=__curius_add_i32(__curius_id_4_i,1))
 {
-__curius_id_3_x[__curius_id_4_i]=__curius_mul_i32(__curius_id_4_i,__curius_id_2_t);
+__curius_id_3_x[__curius_element_index(__curius_id_4_i, 4, 1934220409u)]=__curius_mul_i32(__curius_id_4_i,__curius_id_2_t);
 }
 int __curius_id_5_r = __curius_add_i32(__curius_id_3_x[3],4);
 __curius_array_at(__curius_id_0_o, __curius_id_2_t, 679512134u)=__curius_id_5_r;
