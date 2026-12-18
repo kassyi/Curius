@@ -240,6 +240,8 @@ The CPU paths (native, managed and C# execution, and the C# execution of a CUDA 
 Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared memory per block of the target GPU sm_86 (CuriusTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE (Kernels.TileKernel).
 ```
 
+A constant launch argument that the launcher rejects on every path is reported when the project is built: a dimension that is 0 or above the limit of every GPU, a block of more than 1024 threads, and a `sharedMemBytes` that no target GPU has ([CURI0130](../diagnostics/CURI0130.md)). A constant `sharedMemBytes` that only some target GPUs have is the warning [CURI0131](../diagnostics/CURI0131.md), and so is one that no target GPU has when a CUDA project also builds PTX, as it does by default: a newer GPU may have the memory.
+
 #### Growing a declaration
 
 A declaration reached again with a larger count grows its region. On CUDA and the CPU, while the region is the last one placed, it grows in place and keeps its contents. A region first reached with a count of 0 starts at the current end of the buffer, so it can grow in place as long as no other region is placed after it.

@@ -48,28 +48,31 @@ internal static class GpuArchitectureLimits
             : CudaArchitectureList.DefaultTargetArchitectures;
         var reached = new HashSet<GpuArchitecture>();
         var unknown = ImmutableArray.CreateBuilder<string>();
+        var hasPtx = false;
         var rest = text.AsSpan();
         while (CudaArchitectureList.TryReadEntry(ref rest, out var entry))
         {
             var count = CudaArchitectureList.ReadGencodes(entry, out var first, out var second);
             if (count >= 1)
             {
-                Reach(first.Code, reached, unknown);
+                Reach(first.Code, reached, unknown, ref hasPtx);
             }
 
             if (count == 2)
             {
-                Reach(second.Code, reached, unknown);
+                Reach(second.Code, reached, unknown, ref hasPtx);
             }
         }
 
-        return Combine(reached, unknown.ToImmutable());
+        return Combine(reached, unknown.ToImmutable(), hasPtx);
     }
 
     // Adds the rows that run the code; records the code when its own compute capability is not a row
-    private static void Reach(string code, HashSet<GpuArchitecture> reached, ImmutableArray<string>.Builder unknown)
+    private static void Reach(string code, HashSet<GpuArchitecture> reached, ImmutableArray<string>.Builder unknown,
+        ref bool hasPtx)
     {
         var target = GencodeTarget.Read(code);
+        hasPtx |= target is { IsPtx: true };
         if (target is not { } known || !IsInTable(known.Major, known.Minor))
         {
             if (!unknown.Contains(code))
@@ -91,7 +94,7 @@ internal static class GpuArchitectureLimits
         .AsStackEnumerable()
         .Any((major, minor), static (row, version) => row.Major == version.major && row.Minor == version.minor);
 
-    private static TargetLimits Combine(HashSet<GpuArchitecture> reached, ImmutableArray<string> unknown)
+    private static TargetLimits Combine(HashSet<GpuArchitecture> reached, ImmutableArray<string> unknown, bool hasPtx)
     {
         var rows = ImmutableArray.Create(Table
             .AsStackEnumerable()
@@ -104,7 +107,8 @@ internal static class GpuArchitectureLimits
                 ImmutableArray<GpuArchitecture>.Empty.AsEquatableArray(),
                 0,
                 unknown.AsEquatableArray(),
-                0
+                0,
+                hasPtx
             );
         }
 
@@ -124,7 +128,8 @@ internal static class GpuArchitectureLimits
             rows.AsEquatableArray(),
             optInMin,
             unknown.AsEquatableArray(),
-            oversizedMin
+            oversizedMin,
+            hasPtx
         );
     }
 }

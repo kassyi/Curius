@@ -127,6 +127,8 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0127](CURI0127.md) | Error | A captured variable outlives the scope that declares it |
 | [CURI0128](CURI0128.md) | Warning | A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution |
 | [CURI0129](CURI0129.md) | Warning | A kernel has more than 48 KB of static shared memory |
+| [CURI0130](CURI0130.md) | Error | A constant launch argument makes the launch fail |
+| [CURI0131](CURI0131.md) | Warning | A launch asks for more shared memory than a target GPU has |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |
 
