@@ -33,6 +33,13 @@ function estimate(inputChars, requestCount, provider = 'anthropic') {
   return { inputTokens, outputTokens, dollars };
 }
 
+/** The estimated cost of a run in dollars, with whose prices it uses. The output size was measured with Claude. */
+function describeCost(inputChars, requestCount, provider) {
+  const { dollars } = estimate(inputChars, requestCount, provider);
+  const prices = provider === 'gemini' ? 'Gemini prices, thinking tokens not counted' : 'Anthropic prices';
+  return `estimated cost $${dollars.toFixed(2)} with the Batch API (${prices})`;
+}
+
 /**
  * Which of the pull requests with candidates fit into one run, oldest first: the rest are left out.
  * @param {{number: number, size: number}[]} items
@@ -182,7 +189,7 @@ async function runReview(options, deps) {
       ? candidates[0].provider
       : (providerMode === 'gemini' ? 'gemini' : 'anthropic');
     const geminiModel = (env.GEMINI_MODEL ?? '').trim() || geminiApi.DefaultModel;
-    const geminiThinkingLevel = (candidates.some((c) => c.provider === 'gemini') || (env.GEMINI_THINKING_LEVEL ?? '').trim())
+    const geminiThinkingLevel = candidates.some((c) => c.provider === 'gemini')
       ? geminiApi.normalizeThinkingLevel(env.GEMINI_THINKING_LEVEL)
       : geminiApi.DefaultThinkingLevel;
 
@@ -205,7 +212,7 @@ async function runReview(options, deps) {
     const { taken, left, total } = fitInput(withCandidates);
     const cost = estimate(total, taken.length, primaryProvider);
     note(`Methods added: ${addedMethods}; pull requests with candidates: ${withCandidates.length}; sent: ${taken.length}`);
-    note(`Input: ${total} characters (about ${cost.inputTokens} tokens); estimated output ${cost.outputTokens} tokens; estimated cost $${cost.dollars.toFixed(2)} with the Batch API`);
+    note(`Input: ${total} characters (about ${cost.inputTokens} tokens); estimated output ${cost.outputTokens} tokens; ${describeCost(total, taken.length, primaryProvider)}`);
     for (const item of taken) {
       note(`  sent: ${describePullRequest(item.pr)}, ${item.size} characters`);
     }
@@ -251,6 +258,9 @@ async function runReview(options, deps) {
     const createdLabel = active.label(created.index);
     const providerDetail = active.provider === 'gemini' ? ` (Gemini ${geminiModel}, thinking=${geminiThinkingLevel})` : '';
     note(`Batch ${created.id} created with ${createdLabel}${providerDetail}.`);
+    if (active.provider !== primaryProvider) {
+      note(`Fell back to ${active.provider}: ${describeCost(total, taken.length, active.provider)}`);
+    }
 
     const clock = { deadline: options.deadline, now: deps.now, sleep: deps.sleep, timers: deps.timers };
     // The batch id is written where a person finds it, and a comment that cannot be posted is a failure
@@ -281,6 +291,7 @@ async function runReview(options, deps) {
     }
     let findings = [];
     // A request that did not succeed (errored, canceled, expired, or missing from the results) is a failure of the run,
+    // and so is an answer without one readable line (the prompt asks for a line per added method, unrelated ones too),
     // but the answers that did come are still read and reported
     let failed = 0;
     for (const item of taken) {
@@ -290,7 +301,13 @@ async function runReview(options, deps) {
         note(`  no answer for ${describePullRequest(item.pr)}: ${result ? result.error : 'missing'}`);
         continue;
       }
-      for (const entry of keepFindings(parseVerdictLines(result.text))) {
+      const entries = parseVerdictLines(result.text);
+      if (entries.length === 0) {
+        failed++;
+        note(`  no answer for ${describePullRequest(item.pr)}: no line in the requested form`);
+        continue;
+      }
+      for (const entry of keepFindings(entries)) {
         // Both methods must still be in main now: a later change may have merged them
         if (deps.existsAtHead(entry.added) && (!entry.existing || deps.existsAtHead(entry.existing))) {
           findings.push({ pr: item.pr, entry });

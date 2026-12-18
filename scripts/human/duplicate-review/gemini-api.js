@@ -11,15 +11,12 @@ const { ApiError, DeadlineReached } = require('./api');
 const BaseUrl = 'https://generativelanguage.googleapis.com';
 const DefaultModel = 'gemini-4-neon';
 const DefaultThinkingLevel = 'HIGH';
-const MaxOutputTokens = 16000;
+// Thinking tokens count towards this limit, and an answer that reaches it is cut off but still billed: this is the
+// most the model allows. To spend less, lower the thinking level, not this number.
+const MaxOutputTokens = 65536;
 
-const TerminalStates = new Set([
-  'JOB_STATE_SUCCEEDED',
-  'JOB_STATE_FAILED',
-  'JOB_STATE_CANCELLED',
-  'JOB_STATE_EXPIRED',
-  'JOB_STATE_PARTIALLY_SUCCEEDED',
-]);
+// The batch guide of Google writes JOB_STATE_*, its REST reference BATCH_STATE_*
+const TerminalState = /^(?:JOB|BATCH)_STATE_(?:SUCCEEDED|FAILED|CANCELLED|EXPIRED)$/;
 
 const ValidThinkingLevels = new Set(['LOW', 'MEDIUM', 'HIGH', 'XHIGH']);
 
@@ -89,24 +86,22 @@ function errorOf(response) {
 
 /**
  * Why a Gemini API key cannot be used for the review, or '' when the response is not a key/credit failure.
- * Transient 429 rate-limit / per-minute quota errors are intentionally NOT classified as 'no-credit' so callers retry them.
+ * A 429 is a rate limit and a 403 that names neither the key nor the billing is a wrong setting: both fail the run
+ * instead of being reported as a lack of credit.
  */
 function keyFailureOf(response) {
-  const { status, message } = errorOf(response);
+  const { message } = errorOf(response);
   if (response.status === 401) {
     return 'unauthorized';
   }
   if (response.status === 402) {
     return 'no-credit';
   }
-  if ((response.status === 400 || response.status === 403) && /api[_ ]key|not valid|unauthenticated/i.test(message)) {
+  if ((response.status === 400 || response.status === 403) && /api[_ ]key|unauthenticated/i.test(message)) {
     return 'unauthorized';
   }
   if (response.status === 403 && /billing|credit|budget|paid tier/i.test(message)) {
     return 'no-credit';
-  }
-  if (response.status === 403 && status === 'PERMISSION_DENIED') {
-    return 'unauthorized';
   }
   return '';
 }
@@ -213,7 +208,7 @@ async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now, ti
       throw error;
     }
     const state = String(batch.metadata?.state ?? batch.state ?? '');
-    if (batch.done === true || TerminalStates.has(state)) {
+    if (batch.done === true || TerminalState.test(state)) {
       return { ended: true, batch };
     }
     if (now() + pollMs >= deadline) {
@@ -225,22 +220,23 @@ async function waitForBatch(fetchFn, key, id, { pollMs, deadline, sleep, now, ti
 
 /**
  * Extracts and validates the non-thought text of a GenerateContentResponse.
- * Rejects incomplete finish reasons (anything other than STOP) and empty/whitespace-only output.
+ * Rejects a blocked prompt, every finish reason other than STOP (a missing one means the model had not stopped) and empty/whitespace-only output.
  * @returns {{text: string} | {error: string}}
  */
 function extractCandidateResult(response) {
   const candidates = response && Array.isArray(response.candidates) ? response.candidates : [];
   if (candidates.length === 0) {
-    return { error: 'empty' };
+    const blocked = response?.promptFeedback?.blockReason;
+    return { error: blocked ? `blocked:${blocked}` : 'empty' };
   }
   const candidate = candidates[0];
   const finishReason = candidate && candidate.finishReason ? String(candidate.finishReason) : '';
-  if (finishReason && finishReason !== 'STOP') {
-    return { error: `incomplete:${finishReason}` };
+  if (finishReason !== 'STOP') {
+    return { error: `incomplete:${finishReason || 'no finish reason'}` };
   }
   const parts = candidate?.content?.parts;
   if (!Array.isArray(parts)) {
-    return { error: finishReason || 'empty' };
+    return { error: 'empty' };
   }
   const text = parts
     .filter((part) => !part.thought && typeof part.text === 'string')
@@ -262,7 +258,8 @@ async function fetchResults(fetchFn, key, id, clock, completedBatch) {
   if (batch.error && !batch.response) {
     throw new ApiError(`batch failed: ${batch.error.status ?? ''} ${batch.error.message ?? 'unknown error'}`.trim());
   }
-  const container = batch.response?.inlinedResponses;
+  // The batch guide of Google shows the answers in response.inlinedResponses, its REST reference in response.output
+  const container = batch.response?.inlinedResponses ?? batch.response?.output?.inlinedResponses;
   const items = Array.isArray(container?.inlinedResponses)
     ? container.inlinedResponses
     : (Array.isArray(container) ? container : null);
@@ -286,12 +283,8 @@ async function fetchResults(fetchFn, key, id, clock, completedBatch) {
 }
 
 module.exports = {
-  ApiError,
-  DeadlineReached,
-  BaseUrl,
   DefaultModel,
   DefaultThinkingLevel,
-  MaxOutputTokens,
   normalizeThinkingLevel,
   keyFailureOf,
   batchRequest,

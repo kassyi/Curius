@@ -3,7 +3,8 @@
 
 // The weekly duplicate review: for each pull request merged to main in the last seven days, the Generators mode
 // `duplicate-candidates` lists the methods it added together with the existing methods that may be the same helper;
-// a model (Claude Sonnet 5.5 through the Message Batches API) judges them; what it calls a duplicate, or a difference
+// a model (Claude Sonnet 5.5 through the Message Batches API, or Gemini through its Batch API when no Anthropic key has
+// credit) judges them; what it calls a duplicate, or a difference
 // that looks like an oversight, and what is still in main, is commented on a standing issue.
 //
 // Usage: node scripts/human/duplicate-review.js [--since <time>] [--dry-run] [--no-build]
