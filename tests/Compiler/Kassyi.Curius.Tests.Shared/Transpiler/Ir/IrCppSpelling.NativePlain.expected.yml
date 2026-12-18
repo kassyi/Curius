@@ -33811,14 +33811,74 @@
   "TwoLeafArrays.Run":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs":
+  "Ops.Exchange":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "Ops.RunUpper":
+    "IrVariableReference/Parameter": {matched: 1}
+  "ops.Exchange":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "ops.RunLower":
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generator/HintName_CaseOnlyKernelClasses.cu.cs":
+  "K.RunUpper":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Solo.RunSolo":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "k.RunLower":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generator/HintName_CaseOnlyNamespaceAndType.cu.cs":
+  "C.Run1":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "C.Run2":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generator/HintName_CaseOnlyNamespaces.cu.cs":
+  "K.Run":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Generator/HintName_CaseOnlyNestedClasses.cu.cs":
+  "K.Run1":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "k.Run2":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generator/HintName_CaseOnlyOuterClasses.cu.cs":
+  "K.Run1":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "K.Run2":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generator/HintName_GlobalNamespaceKernelClass.cu.cs":
   "TopLevel_Kernels.Run":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Generator/HintName_LateCaseTwin.cu.cs":
+  "k.Run":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generator/HintName_SameNamedKernelClasses.cu.cs":
   "K.Run":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Generator/HintName_ThreeCaseVariants.cu.cs":
+  "AB.Run3":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Ab.Run1":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ab.Run2":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Generator/InArrayLauncherCalls.cs":
   "Kernels.InKernel":
     "IrConstant/Literal": {matched: 2}
