@@ -54,6 +54,7 @@ internal abstract class VectorUnaryExpressionBase(
         var elements = vecResult.Count.IsStatic ? evalCount : vecResult.Count.Read(workspace);
         if (elements > 0)
         {
+            CaptureChecks.ThrowIfCapturing(workspace, "The sign of an element of SelectSqrt or SelectDivideByUInt32");
             EvaluateElements(workspace, vecResult.Storage, output.Destination, elements);
         }
 

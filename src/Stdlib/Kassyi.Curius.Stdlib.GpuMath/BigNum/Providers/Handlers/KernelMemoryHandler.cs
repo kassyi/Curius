@@ -89,6 +89,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         fixed (uint* pHost = hostData)
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
+            CaptureChecks.ThrowIfCapturing(stream);
             CudaException.ThrowIfError(
                 CudaDriverApi.cuMemcpyDtoHAsync_v2((IntPtr)pHost, devicePointer, numWords * 4, stream));
 
@@ -132,6 +133,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         // Ordered on 'stream' only. The destination is pageable stack memory, so the host must wait for the stream
         // before reading it; that wait covers this stream and does not involve any other stream.
         using var scope = new GpuKernelLoader.CudaContextScope();
+        CaptureChecks.ThrowIfCapturing(stream);
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2(ptr, source, 4, stream));
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
@@ -176,7 +178,12 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
-        InvokeCuda(() => CudaDriverApi.cuStreamSynchronize(stream));
+        using (new GpuKernelLoader.CudaContextScope())
+        {
+            CaptureChecks.ThrowIfCapturing(stream);
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        }
+
         GpuKernelLoader.ThrowIfDeviceError();
     }
 

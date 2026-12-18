@@ -115,6 +115,7 @@ internal static class FloatVectorElementwiseHelper
 
         public static HostWords Read(GpuWorkspace workspace, GpuBigFloatArrayView view, int count)
         {
+            CaptureChecks.ThrowIfCapturing(workspace, "The exponent and sign of an element");
             var words = new HostWords(count);
             var stream = workspace.Stream;
             workspace.Provider.CopyDeviceToHost(words._exponents, view.Exponents.DevicePointer, count, stream);

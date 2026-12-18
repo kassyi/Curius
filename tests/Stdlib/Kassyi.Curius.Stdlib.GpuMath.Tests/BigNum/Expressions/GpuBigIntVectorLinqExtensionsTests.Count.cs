@@ -260,8 +260,9 @@ public partial class GpuBigIntVectorLinqExtensionsTests
         // The checks of the chain read the device, which a capture cannot record: one NotSupportedException before any
         // work (the square root would otherwise invalidate the capture with a raw CUDA error), and the workspace still
         // counts the same chain without a graph.
-        // mutant: DeviceCounted.EvaluateIfMayThrow without ThrowIfCapturingChecks (SelectSqrt(): AggregateException
-        // with CudaErrorStreamCaptureUnsupported; SelectDivide(3): the NotSupportedException of the scalar zero test)
+        // mutant: DeviceCounted.EvaluateIfMayThrow without ThrowIfCapturingChecks (SelectSqrt(): the
+        // NotSupportedException of the sign read; SelectDivide(3): the one of the scalar zero test; the message check
+        // fails for both)
         var error = Assert.Throws<NotSupportedException>(() => count.CompileToGraph(Context));
         Assert.StartsWith("The check of a division, a square root or the lengths of a counted vector", error.Message);
 
