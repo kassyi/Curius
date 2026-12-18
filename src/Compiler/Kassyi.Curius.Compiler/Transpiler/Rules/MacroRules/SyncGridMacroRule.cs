@@ -299,6 +299,10 @@ internal sealed class SyncGridMacroRule : IMacroTranspilerRule
             }
 
             node = SyncGridBody.RewriteOutVariables(rewritten, moved);
+            if (node is StatementSyntax written)
+            {
+                UnrollPragma.Move(statement, written, ref context);
+            }
         }
 
         context.Visitor.Visit(node);

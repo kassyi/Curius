@@ -38155,6 +38155,10 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.PreludeLoopsKernel":
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "UnrollPragmaKernels.SwitchSectionKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
@@ -38170,6 +38174,14 @@
     "IrConstant/Literal": {matched: 5}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs":
+  "UnrollPragmaSyncGridKernels.RewrittenLoopsKernel":
+    "IrBinary/Helper": {unobservable: 2}
+  "UnrollPragmaSyncGridKernels.TryNext":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
 "TestCases/Transpiler/EvaluationOrderCases.cs":
   "Order.Apply":
     "IrVariableReference/Parameter": {matched: 1}

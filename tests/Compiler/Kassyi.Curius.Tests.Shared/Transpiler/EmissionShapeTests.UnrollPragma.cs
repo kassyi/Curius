@@ -12,6 +12,8 @@ public partial class EmissionShapeTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("Cpu", "LabeledLoopsKernel", 5)]
     [InlineData("Cuda", "LabeledLoopsKernel", 5)]
+    [InlineData("Cpu", "PreludeLoopsKernel", 3)]
+    [InlineData("Cuda", "PreludeLoopsKernel", 3)]
     [InlineData("Cpu", "SwitchSectionKernel", 2)]
     [InlineData("Cuda", "SwitchSectionKernel", 2)]
     [InlineData("Cpu", "LocalFunctionAfterLoopKernel", 1)]
@@ -24,7 +26,24 @@ public partial class EmissionShapeTests
     [InlineData("Cuda", "HintInSwitchSectionLocalFunctionKernel", 2)]
     public void UnrollPragma_IsFollowedByTheLoopKeyword(string dialect, string kernel, int hints)
     {
-        var source = KernelSource(Generate("UnrollPragmaKernels", dialect), kernel);
+        AssertPragmasLeadLoops(KernelSource(Generate("UnrollPragmaKernels", dialect), kernel), hints);
+    }
+
+    // A loop of a Gpu.SyncGrid body is written from a rewritten copy when it returns or moves an out variable
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void UnrollPragma_LoopRewrittenInASyncGridBody_KeepsItsPragma()
+    {
+        var source = KernelSource(Generate("UnrollPragmaSyncGridKernels", "Cuda"), "RewrittenLoopsKernel");
+
+        AssertPragmasLeadLoops(source, 3);
+        Assert.Matches(@"(?m)^#pragma unroll 61\nfor\(", source);
+        Assert.Matches(@"(?m)^#pragma unroll 62\nwhile\(", source);
+        Assert.Matches(@"(?m)^#pragma unroll 63\ndo\n", source);
+    }
+
+    private static void AssertPragmasLeadLoops(string source, int hints)
+    {
         var lines = source.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
         var pragmas = 0;

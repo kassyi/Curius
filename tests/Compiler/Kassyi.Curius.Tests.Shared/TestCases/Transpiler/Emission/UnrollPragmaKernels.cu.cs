@@ -61,6 +61,34 @@ public static partial class UnrollPragmaKernels
         data[1] = acc;
     }
 
+    // The declarations of the out variables come before the loop keyword of a do and a for loop as well
+    [GpuKernel]
+    public static void PreludeLoopsKernel(int[] data)
+    {
+        int acc = 0;
+#pragma warning disable CURI0033 // Dynamic control flow inside Gpu.Hint.Unroll is the subject of this test
+        Gpu.Hint.Unroll(51);
+        do
+        {
+            acc++;
+        } while (TryNext(data, out var next) && next < acc);
+
+        Gpu.Hint.Unroll(52);
+        for (int i = 0; TryNext(data, out var value) && i < value; i++)
+        {
+            acc += value;
+        }
+
+        Gpu.Hint.Unroll(53);
+        for (int i = 0; i < 4; TryNext(data, out var ignored), i++)
+        {
+            acc += i;
+        }
+#pragma warning restore CURI0033
+
+        data[1] = acc;
+    }
+
     // The statements of a switch section are written one by one, with the statements of the active mask between them
     [GpuKernel]
     public static void SwitchSectionKernel(int[] data, int k)
