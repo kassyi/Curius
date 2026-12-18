@@ -163,7 +163,7 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cuda", "compute_86,sm_86", "Staged", 101372, "CURI0131")]
     [InlineData("Cuda", "compute_86,sm_86", "Staged", 101373, "CURI0130")]
     [InlineData("Cuda", null, "Staged", 68605, "CURI0131")]
-    // The 4 bytes of the grid barrier only warn as well: the CUDA compiler removes a barrier that never runs
+    // The 4 bytes of the grid barrier only warn as well: the CUDA compiler removes a barrier it proves unreachable
     [InlineData("Cuda", "compute_86,sm_86", "Grid", 101368, null)]
     [InlineData("Cuda", "compute_86,sm_86", "Grid", 101369, "CURI0131")]
     [InlineData("Cuda", "compute_86,sm_86", "Grid", 101372, "CURI0131")]
@@ -206,7 +206,7 @@ public class LaunchArgumentAnalyzerTests
         Assert.Equal(
             "The launch of 'Kernels.Staged' requests 102772 bytes of shared memory per block (70000 dynamic plus 32772 static), " +
             "more than the 101376 bytes of the target GPU sm_86 (CuriusTargetArchitectures); that GPU rejects the launch " +
-            "unless the CUDA compiler removes static declarations whose values the kernel never uses",
+            "if the CUDA compiler keeps every static byte",
             Assert.Single(diagnostics).GetMessage());
     }
 

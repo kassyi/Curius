@@ -208,8 +208,8 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             : limits.MaxSharedMemoryPerBlockOptInAnyTarget;
         // A GPU that the table does not know (an unknown architecture, or one newer than the PTX is compiled for) may
         // have more, so only a launch that every known target rejects is an error. The static declarations of the kernel
-        // and the grid barrier count only toward the warning: the CUDA compiler removes a declaration whose values
-        // nothing uses (CURI0129) and a barrier that never runs, and only the launch epoch is certain to stay
+        // and the grid barrier count only toward the warning: the CUDA compiler removes a declaration that the result
+        // does not need (CURI0129) and a barrier it proves unreachable, and only the launch epoch is certain to stay
         var certain = dynamicBytes + StaticSharedMemoryAnalysis.LaunchEpochBytes;
         if (certain > maxAnyTarget && limits.UnknownArchitectures.IsDefaultOrEmpty && !limits.HasPtx)
         {

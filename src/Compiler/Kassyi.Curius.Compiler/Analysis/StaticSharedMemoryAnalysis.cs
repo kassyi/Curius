@@ -24,7 +24,7 @@ internal static class StaticSharedMemoryAnalysis
 
     /// <summary>
     /// The bytes of the launch epoch, the one variable of the prelude that the CUDA compiler keeps in every kernel. The
-    /// grid barrier of a branch that never runs is removed with the branch, so its bytes are not certain.
+    /// grid barrier of a branch that it proves unreachable is removed with the branch, so its bytes are not certain.
     /// </summary>
     public const long LaunchEpochBytes = 4;
 
