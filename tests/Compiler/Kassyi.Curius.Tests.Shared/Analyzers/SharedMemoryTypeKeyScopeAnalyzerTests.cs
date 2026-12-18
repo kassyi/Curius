@@ -26,7 +26,8 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
         // In order: the other closed type in a getter, a method, an initializer in a method, a member named alone in a
         // device function, another struct's getter, five calls of a device function from members that run as written,
         // an initializer and a deconstruction of two closed types, and four more calls: behind 511 generic functions,
-        // through a type parameter, and behind two searches that only the limits end
+        // through a type parameter, and behind two searches that only the limits end; last, a collection expression
+        // whose constructor reaches a declaration
         // mutant: no AnalyzeCall (the five calls are missing)
         Assert.All(diagnostics, diagnostic => Assert.Equal("CURI0128", diagnostic.Id));
         Assert.Equal(
@@ -35,7 +36,7 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
                 "055:20-055:30", "065:48-065:56", "067:58-067:69", "069:56-069:70",
                 "071:56-071:77", "073:56-073:67", "128:20-128:90", "139:9-139:45",
                 "170:64-170:72", "172:66-172:96",
-                "174:65-174:81", "176:63-176:77"
+                "174:65-174:81", "176:63-176:77", "258:53-258:55"
             ],
             diagnostics.Select(diagnostic => Describe(diagnostic)).OrderBy(line => line, StringComparer.Ordinal));
     }

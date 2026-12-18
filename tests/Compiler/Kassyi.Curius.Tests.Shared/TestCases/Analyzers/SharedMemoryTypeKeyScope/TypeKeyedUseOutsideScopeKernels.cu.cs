@@ -235,3 +235,25 @@ public static partial class OutsideScopeManyFunctions
     public static int Fork<T>(int lane) where T : unmanaged =>
         lane == 0 ? 0 : Fork<OutsideScopeLeft<T>>(lane - 1) + Fork<OutsideScopeRight<T>>(lane - 1);
 }
+
+public struct OutsideScopeBag<T> : System.Collections.IEnumerable where T : unmanaged
+{
+    public OutsideScopeBag()
+    {
+        var memory = new SharedMemory<int>(32);
+        memory[ThreadIndex.X] = 1;
+    }
+
+    public void Add(int value)
+    {
+    }
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
+        throw new System.NotSupportedException();
+}
+
+public struct OutsideScopeBagMaker
+{
+    // CURI0128: the collection expression runs the constructor in the scope of whatever called the method
+    public static OutsideScopeBag<byte> Create() => [];
+}

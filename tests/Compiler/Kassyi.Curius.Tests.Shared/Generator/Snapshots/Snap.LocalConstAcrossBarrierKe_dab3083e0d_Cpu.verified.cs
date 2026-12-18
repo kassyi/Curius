@@ -7977,7 +7977,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_5_g=[&](auto __curius_id_6_v) {
+__curius_ctx->__curius_id_5_g=[&](int __curius_id_6_v) {
 return __curius_add_i32(__curius_id_6_v,1);
 }
 ;
