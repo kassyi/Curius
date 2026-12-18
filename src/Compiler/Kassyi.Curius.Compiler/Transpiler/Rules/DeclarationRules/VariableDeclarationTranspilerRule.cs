@@ -514,7 +514,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         // array of length zero: CuriusArray<T> name{}. An empty array is CURI0003 (GetStackArrayShapeProblem)
         if (count == 0 ||
             (sizeExpr != null &&
-             context.Query.SemanticModel.GetSafeConstantValue(sizeExpr) is { HasValue: true, Value: 0 }))
+             StackArrayLocals.TryGetConstantSize(sizeExpr, context.Query.SemanticModel, out var size) && size == 0))
         {
             context.Emitter.Dialect.AppendType(ref context, typeSymbol);
             context.Emitter.Writer.Append(' ');
@@ -598,7 +598,8 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         }
 
         // [WHY] A zero-length array is ill-formed in C++ (MSVC C2466, nvcc): the local is an empty span instead
-        if (context.Query.SemanticModel.GetSafeConstantValue(sizeExpr) is { HasValue: true, Value: 0 } &&
+        var hasConstantSize = StackArrayLocals.TryGetConstantSize(sizeExpr, context.Query.SemanticModel, out var size);
+        if (hasConstantSize && size == 0 &&
             context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(variable) is { } local)
         {
             context.Emitter.Dialect.AppendType(ref context, local.Type);
@@ -612,7 +613,7 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         using (context.Emitter.Writer.Brackets())
         {
             // [WHY] The value, not the expression: a const local is an ordinary C++ variable, which is no array size
-            if (context.Query.SemanticModel.GetSafeConstantValue(sizeExpr) is { HasValue: true, Value: int size })
+            if (hasConstantSize)
             {
                 context.Emitter.Writer.Append(size);
             }

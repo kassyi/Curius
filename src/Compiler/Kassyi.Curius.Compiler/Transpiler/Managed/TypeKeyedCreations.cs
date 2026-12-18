@@ -1,8 +1,11 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
-/// The type-key scope of a creation or a <c>with</c> expression in managed execution (#543): its constructor and the
-/// properties and indexers that its initializer writes run inside the expression, which is wrapped as a whole
+/// The type-key scope of a creation, a <c>with</c> or a collection expression in managed execution (#543): its
+/// constructor and the properties and indexers that its initializer writes run inside the expression, which is wrapped
+/// as a whole
 /// (<see cref="ManagedTypeKeyedMembers"/>).
 /// </summary>
 internal static class TypeKeyedCreations
@@ -22,8 +25,15 @@ internal static class TypeKeyedCreations
             WithExpressionSyntax with => with.Initializer,
             _ => null
         };
-        if (creation is BaseObjectCreationExpressionSyntax &&
-            model.GetSymbol(creation) is IMethodSymbol constructor &&
+        // A collection expression of a struct with Add ([] or [x, y]) creates the struct by the constructor that C#
+        // binds for it, which no 'new' names
+        var called = creation switch
+        {
+            BaseObjectCreationExpressionSyntax => model.GetSymbol(creation) as IMethodSymbol,
+            CollectionExpressionSyntax collection => GetConstructMethod(collection, model),
+            _ => null
+        };
+        if (called is { } constructor &&
             StructConstructorEmitter.IsEmittedStructConstructor(constructor, model.Compilation) &&
             ManagedTypeKeyedMembers.AsScopeStruct(constructor.ContainingType, model.Compilation) is { } constructed &&
             SharedMemoryReach.MayReach(constructor, model.Compilation))
@@ -38,6 +48,12 @@ internal static class TypeKeyedCreations
 
         return other is null ? first : null;
     }
+
+    private static IMethodSymbol? GetConstructMethod(CollectionExpressionSyntax collection, SemanticModel model) =>
+        model.TryGetOriginalNode(collection, out var original, out var originalModel) &&
+        originalModel.GetOperation(original) is ICollectionExpressionOperation operation
+            ? operation.ConstructMethod
+            : null;
 
     // { Stored = 4, [0] = 5, Inner = { Stored = 6 } }: each target is a member of the created value, or of a field of
     // it

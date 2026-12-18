@@ -60,6 +60,8 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(138539502u, "SpanSortKernels.cs", 135, 25, "SortSegmentsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(590135038u, "SpanSortKernels.cs", 141, 13, "SortSegmentsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1565766581u, "SpanSortKernels.cs", 135, 13, "SortSegmentsKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1185204335u, "SpanSortKernels.cs", 141, 49, "SortSegmentsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(166922133u, "SpanSortKernels.cs", 277, 33, "SortTrappingComparisonKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(451616303u, "SpanSortKernels.cs", 277, 33, "SortTrappingComparisonKernel", "Value cannot be null. (Parameter 'source')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(506488466u, "SpanSortKernels.cs", 277, 74, "SortTrappingComparisonKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
@@ -2228,7 +2230,7 @@ int __curius_id_2_buffer[33]{};
 for(int __curius_id_3_i = 0;__curius_id_3_i<33;__curius_id_3_i=__curius_add_i32(__curius_id_3_i,1))
 {
 ([&]() {
-auto&& __curius_seq_0 = __curius_id_2_buffer[__curius_id_3_i];
+auto&& __curius_seq_0 = __curius_id_2_buffer[__curius_element_index(__curius_id_3_i, 33, 1565766581u)];
 int __curius_seq_1 = __curius_array_at(__curius_id_0_data, __curius_add_i32(__curius_mul_i32(__curius_id_1_segment,33),__curius_id_3_i), 138539502u);
 return __curius_seq_0 = __curius_seq_1;
 }());
@@ -2236,7 +2238,7 @@ return __curius_seq_0 = __curius_seq_1;
 __curius_sort(__curius_id_2_buffer);
 for(int __curius_id_4_i = 0;__curius_id_4_i<33;__curius_id_4_i=__curius_add_i32(__curius_id_4_i,1))
 {
-__curius_array_at(__curius_id_0_data, __curius_add_i32(__curius_mul_i32(__curius_id_1_segment,33),__curius_id_4_i), 590135038u)=__curius_id_2_buffer[__curius_id_4_i];
+__curius_array_at(__curius_id_0_data, __curius_add_i32(__curius_mul_i32(__curius_id_1_segment,33),__curius_id_4_i), 590135038u)=__curius_id_2_buffer[__curius_element_index(__curius_id_4_i, 33, 1185204335u)];
 }
 __curius_state=-1;
 return;
@@ -3203,7 +3205,7 @@ __curius_switch_1_state_0:
 {
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__curius_sort(__curius_id_0_data,[&](auto __curius_id_2_a, auto __curius_id_3_b) {
+__curius_sort(__curius_id_0_data,[&](int __curius_id_2_a, int __curius_id_3_b) {
 return ((__curius_id_2_a&__curius_id_1_mask)<(__curius_id_3_b&__curius_id_1_mask)?(-1):(((__curius_id_2_a&__curius_id_1_mask)>(__curius_id_3_b&__curius_id_1_mask)?1:0)));
 }
 );
@@ -5471,7 +5473,7 @@ __curius_switch_1_state_0:
 {
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__curius_sort_pairs(__curius_id_0_keys,__curius_id_1_items,[&](auto __curius_id_3_a, auto __curius_id_4_b) {
+__curius_sort_pairs(__curius_id_0_keys,__curius_id_1_items,[&](int __curius_id_3_a, int __curius_id_4_b) {
 return ((__curius_id_3_a&__curius_id_2_mask)<(__curius_id_4_b&__curius_id_2_mask)?(-1):(((__curius_id_3_a&__curius_id_2_mask)>(__curius_id_4_b&__curius_id_2_mask)?1:0)));
 }
 );
@@ -6846,7 +6848,7 @@ __curius_switch_1_state_0:
 {
 if(((int)threadIdx.x|(int)threadIdx.y|(int)threadIdx.z|(int)blockIdx.x|(int)blockIdx.y|(int)blockIdx.z)==0)
 {
-__curius_sort(__curius_id_0_data,[&](auto __curius_id_2_a, auto __curius_id_3_b) {
+__curius_sort(__curius_id_0_data,[&](int __curius_id_2_a, int __curius_id_3_b) {
 return (([&]() {
 auto __curius_seq_0 = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_1_table, 451616303u)),__curius_id_2_a,166922133u);
 auto __curius_seq_1 = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_1_table, 2088338615u)),__curius_id_3_b,506488466u);
