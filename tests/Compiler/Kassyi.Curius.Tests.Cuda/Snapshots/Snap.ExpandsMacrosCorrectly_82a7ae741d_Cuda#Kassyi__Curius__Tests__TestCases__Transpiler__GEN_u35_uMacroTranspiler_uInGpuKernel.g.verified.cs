@@ -176,7 +176,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GEN_35_MacroTranspiler_InGpuKernel.MyKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GEN_35_MacroTranspiler_InGpuKernel.MyKernel");
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
 }
@@ -211,7 +211,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GEN_35_MacroTranspiler_InGpuKernel.MyKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GEN_35_MacroTranspiler_InGpuKernel.MyKernel");
 }
 finally
 {

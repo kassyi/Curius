@@ -259,7 +259,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -311,7 +311,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierKernel");
 }
 finally
 {
@@ -376,7 +376,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierAfterGridSyncKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierAfterGridSyncKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -428,7 +428,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierAfterGridSyncKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierAfterGridSyncKernel");
 }
 finally
 {
@@ -492,7 +492,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.ExitedLaneThenBarrierKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.ExitedLaneThenBarrierKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -544,7 +544,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.ExitedLaneThenBarrierKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.ExitedLaneThenBarrierKernel");
 }
 finally
 {
@@ -607,7 +607,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInDeviceFunctionKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInDeviceFunctionKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -659,7 +659,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInDeviceFunctionKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInDeviceFunctionKernel");
 }
 finally
 {
@@ -725,7 +725,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierBeforeGridSyncBodyKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierBeforeGridSyncBodyKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -777,7 +777,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierBeforeGridSyncBodyKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierBeforeGridSyncBodyKernel");
 }
 finally
 {
@@ -844,7 +844,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInGridSyncBodyKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInGridSyncBodyKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -896,7 +896,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInGridSyncBodyKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.MixedBarrierInGridSyncBodyKernel");
 }
 finally
 {
@@ -963,7 +963,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedThenMixedBarrierKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedThenMixedBarrierKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1015,7 +1015,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedThenMixedBarrierKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedThenMixedBarrierKernel");
 }
 finally
 {
@@ -1078,7 +1078,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierInOneBlockKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierInOneBlockKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1130,7 +1130,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierInOneBlockKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierInOneBlockKernel");
 }
 finally
 {
@@ -1195,7 +1195,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierAfterGridSyncWithFinishedLaneKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierAfterGridSyncWithFinishedLaneKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1247,7 +1247,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierAfterGridSyncWithFinishedLaneKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BarrierAfterGridSyncWithFinishedLaneKernel");
 }
 finally
 {
@@ -1310,7 +1310,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BothBlocksSplitKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BothBlocksSplitKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1362,7 +1362,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BothBlocksSplitKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.BothBlocksSplitKernel");
 }
 finally
 {
@@ -1426,7 +1426,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitInOneTwoDimensionalBlockKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitInOneTwoDimensionalBlockKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1478,7 +1478,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitInOneTwoDimensionalBlockKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitInOneTwoDimensionalBlockKernel");
 }
 finally
 {
@@ -1545,7 +1545,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitBelowFinishedRepresentativeKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitBelowFinishedRepresentativeKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1597,7 +1597,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitBelowFinishedRepresentativeKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitBelowFinishedRepresentativeKernel");
 }
 finally
 {
@@ -1664,7 +1664,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedRepresentativeBelowSplitKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedRepresentativeBelowSplitKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1716,7 +1716,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedRepresentativeBelowSplitKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.FinishedRepresentativeBelowSplitKernel");
 }
 finally
 {
@@ -1781,7 +1781,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitWithSeveralBarriersAndGridSyncsInAKernelWithAnUnusuallyLongNameKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitWithSeveralBarriersAndGridSyncsInAKernelWithAnUnusuallyLongNameKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1833,7 +1833,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitWithSeveralBarriersAndGridSyncsInAKernelWithAnUnusuallyLongNameKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitWithSeveralBarriersAndGridSyncsInAKernelWithAnUnusuallyLongNameKernel");
 }
 finally
 {
@@ -1897,7 +1897,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitRowOfOneTwoDimensionalBlockKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitRowOfOneTwoDimensionalBlockKernel");
 // Copy back array: a
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -1949,7 +1949,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitRowOfOneTwoDimensionalBlockKernel");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "BarrierSplitKernels.SplitRowOfOneTwoDimensionalBlockKernel");
 }
 finally
 {

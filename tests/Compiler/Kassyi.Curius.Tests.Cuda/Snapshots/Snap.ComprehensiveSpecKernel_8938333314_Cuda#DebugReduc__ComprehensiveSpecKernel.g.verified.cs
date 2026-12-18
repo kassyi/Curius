@@ -637,7 +637,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ComprehensiveSpecKernel.CooperativePhysicsProcess");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ComprehensiveSpecKernel.CooperativePhysicsProcess");
 // Copy back array: data
 if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
 {
@@ -689,7 +689,7 @@ sharedMemBytes, // Shared mem
 hStream, // Stream
 __curius_kernel_params
 ),
-__curius_hfunc, hStream, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ComprehensiveSpecKernel.CooperativePhysicsProcess");
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ComprehensiveSpecKernel.CooperativePhysicsProcess");
 }
 finally
 {
