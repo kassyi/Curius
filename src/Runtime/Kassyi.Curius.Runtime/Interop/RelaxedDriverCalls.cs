@@ -12,6 +12,12 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// to <see cref="CudaDriverApi"/> is not changed.
 /// </para>
 /// <para>
+/// Two kinds of calls are not covered. The first load of a module while another stream captures still uses
+/// legacy-stream calls and invalidates that capture. The launch methods that Curius generates for kernels with array
+/// arguments call <c>cuMemAllocAsync</c>, <c>cuMemFreeAsync</c> and <c>cuStreamSynchronize</c> directly, which the
+/// call-site test cannot see because it scans only the text of <c>src/Runtime</c> and <c>src/Stdlib</c>.
+/// </para>
+/// <para>
 /// A wrapper never throws: when the mode cannot be exchanged it returns that failure and does not make the call, so
 /// that a finalizer can use it. The wait for the stream that is being captured stays refused in relaxed mode too.
 /// </para>
