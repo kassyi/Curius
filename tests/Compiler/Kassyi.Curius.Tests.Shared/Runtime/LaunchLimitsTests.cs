@@ -114,6 +114,8 @@ public class LaunchLimitsTests
 
         Assert.Contains("managed CPU path", exception.Message);
         Assert.Contains("cooperative", exception.Message);
+        Assert.Contains("state machine", exception.Message);
+        Assert.Contains("issues/1443", exception.Message);
         Assert.Contains(Kernel, exception.Message);
     }
 
