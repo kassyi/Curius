@@ -102,7 +102,8 @@ public partial class EmissionShapeTests
         Assert.Contains(
             "__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(bias) ? " +
             "global::System.IntPtr.Zero : " +
-            "(global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;",
+            "(global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + " +
+            "global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 2;",
             launcher,
             StringComparison.Ordinal
         );

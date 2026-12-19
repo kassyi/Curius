@@ -69,7 +69,7 @@ Reading the slot back requires synchronization. So a launch on a stream that is 
 
 The `Launch{Kernel}Ptr` overload accepts the parameter as `ref CuriusArrayProxy` and returns the proxy left by the kernel, also when the kernel failed. Passing one proxy variable for two parameters of different types (`int[]` and `Span<int>`, or `int[]` and `float[]`) throws `ArgumentException` before launch.
 
-Launchers take `in` and `ref readonly` arrays by value. The kernel gets the array that the caller's variable held at the call.
+Launchers take `in` and `ref readonly` arrays and spans by value. The kernel gets the array or span that the caller's variable held at the call, also when it assigns the same variable through a `ref` parameter.
 
 ### `T[]` Fields That the Kernel Assigns
 
@@ -89,7 +89,7 @@ A kernel may assign an array field of a `ref` struct argument, or of an element 
 
 The elements the kernel wrote go back to the array that the field held before the launch, so a write made before the assignment reaches that array, as in C#. An array that is none of the launch's throws `InvalidOperationException` naming the kernel and the field, after the launch's own error. A kernel that failed reports its own error, and the fields it assigned before it failed hold the arrays it assigned.
 
-On CUDA an empty array has an address but no memory. When the launcher resolves such an assignment or the kernel has a `ref` or `out` array parameter, each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
+On CUDA an empty array has an address but no memory. When the launcher resolves such an assignment or the kernel has several array parameters or a `ref` or `out` one, each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
 
 A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
 
