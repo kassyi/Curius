@@ -14,8 +14,9 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// a context before it is destroyed, because the driver may give its handle to a later context.
 /// </para>
 /// <para>
-/// <see cref="CurrentContextId"/> numbers the contexts so that a cache outside this class (a launcher's last function,
-/// device memory of a library) can tell a later context that reuses a handle from the destroyed one.
+/// <see cref="CurrentContextId"/> is the number of the context (<see cref="CudaContextLifetime.Id"/>), so that a cache
+/// outside this class (a launcher's last function, device memory of a library) can tell a later context that reuses a
+/// handle from the destroyed one.
 /// </para>
 /// </remarks>
 internal static class CudaModuleCache
@@ -27,8 +28,6 @@ internal static class CudaModuleCache
         ConcurrentDictionary<(IntPtr Context, AotSignatureValidator.Hash256 Hash, string KernelName), IntPtr>
         s_functions = new();
 
-    private static readonly ConcurrentDictionary<IntPtr, long> s_contextIds = new();
-    private static long s_lastContextId;
     private static long s_generation;
 
     /// <summary>
@@ -56,8 +55,7 @@ internal static class CudaModuleCache
                 return 0;
             }
 
-            return s_contextIds.GetOrAdd(GpuKernelLoader.CudaContextScope.DefaultTarget,
-                static _ => Interlocked.Increment(ref s_lastContextId));
+            return GpuKernelLoader.CudaContextScope.DefaultLifetime.Id;
         }
     }
 
@@ -141,12 +139,11 @@ internal static class CudaModuleCache
     }
 
     /// <summary>
-    /// Drops the modules, functions and number of <paramref name="context"/>, which is about to be destroyed; its
-    /// modules go with it.
+    /// Drops the modules and functions of <paramref name="context"/>, which is about to be destroyed; its modules go with
+    /// it.
     /// </summary>
     public static void ForgetContext(IntPtr context)
     {
-        s_contextIds.TryRemove(context, out _);
         foreach (var key in s_modules.Keys)
         {
             if (key.Context == context)

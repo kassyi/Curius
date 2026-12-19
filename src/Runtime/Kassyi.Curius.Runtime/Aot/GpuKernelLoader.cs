@@ -11,6 +11,7 @@ public static unsafe class GpuKernelLoader
     private static volatile bool s_isGlobalInit;
     private static IntPtr s_globalContext;
     private static ulong s_globalContextId;
+    private static volatile CudaContextLifetime? s_globalLifetime;
     private static readonly Lock s_initLock = new();
     private static CudaDriverState s_driverState;
     private static string? s_driverUnavailableReason;
@@ -36,6 +37,21 @@ public static unsafe class GpuKernelLoader
         {
             EnsureInitialized();
             return s_globalContext;
+        }
+    }
+
+    // The global context never closes, so a scope on it takes no lock
+    internal static CudaContextLifetime GlobalLifetime
+    {
+        get
+        {
+            if (s_globalLifetime is { } lifetime)
+            {
+                return lifetime;
+            }
+
+            EnsureInitialized();
+            throw new InvalidOperationException("The global CUDA context is not available.");
         }
     }
 
@@ -65,23 +81,51 @@ public static unsafe class GpuKernelLoader
     /// <summary>
     /// Scoped RAII structure that activates a CUDA context on the current thread and restores the previous context upon disposal.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A scope keeps what it needs to restore the previous context as lifetimes of the contexts, not as handles: the
+    /// driver gives the address of a destroyed context to a later one, and it ends the process when a destroyed handle is
+    /// passed to it. A scope passes a handle to the driver only after it has found the context open, under the lock that
+    /// <see cref="DestroyContext"/> takes to close it, so a context that another thread destroys never meets a scope that
+    /// is about to make it current.
+    /// </para>
+    /// <para>
+    /// Opening a scope on a context that <see cref="DestroyContext"/> destroyed throws <see cref="CudaException"/>, as
+    /// the driver has no context at the handle; a scope that is opened for an object that kept the context (a
+    /// <see cref="GpuBuffer{T}"/>) throws <see cref="ObjectDisposedException"/>. Closing a scope whose previous context
+    /// was destroyed meanwhile makes the shared context current in its place.
+    /// </para>
+    /// <para>
+    /// A context that is destroyed while a thread has it open (a thread other than the one that calls
+    /// <see cref="DestroyContext"/>) stays current on that thread, and the driver fails the calls that use it. The thread
+    /// must not use it again: see <see cref="DestroyContext"/>.
+    /// </para>
+    /// </remarks>
     public readonly struct CudaContextScope : IDisposable
     {
         [ThreadStatic]
-        private static IntPtr t_activeContext;
+        private static CudaContextLifetime? t_activeContext;
 
         /// <summary>The context that a scope opened without a custom context activates on this thread.</summary>
-        internal static IntPtr DefaultTarget => t_activeContext != IntPtr.Zero ? t_activeContext : s_globalContext;
+        internal static CudaContextLifetime DefaultLifetime => Default(t_activeContext, GlobalLifetime);
+
+        /// <summary>The active context of the thread, or the shared one when none is active or it was destroyed.</summary>
+        private static CudaContextLifetime Default(CudaContextLifetime? active, CudaContextLifetime global) =>
+            active is { IsClosed: false } ? active : global;
+
+        /// <summary>The handle of <see cref="DefaultLifetime"/>.</summary>
+        internal static IntPtr DefaultTarget => DefaultLifetime.Handle;
 
         private readonly IntPtr _prevContext;
-        private readonly IntPtr _targetContext;
-        private readonly IntPtr _prevActiveContext;
-        private readonly bool _isFallback;
+        private readonly CudaContextLifetime? _prevLifetime;
+        private readonly CudaContextLifetime? _target;
+        private readonly CudaContextLifetime? _prevActiveContext;
+        private readonly bool _restoresActive;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="CudaContextScope"/> struct using the global primary context.
         /// </summary>
-        public CudaContextScope() : this(IntPtr.Zero)
+        public CudaContextScope() : this(IntPtr.Zero, null)
         {
         }
 
@@ -92,7 +136,21 @@ public static unsafe class GpuKernelLoader
         /// <exception cref="NotSupportedException">
         /// The NVIDIA driver is older than the CUDA 13.0 driver and <see cref="ForceCpuFallback"/> is not set.
         /// </exception>
-        public CudaContextScope(IntPtr customContext)
+        /// <exception cref="CudaException">
+        /// The driver has no context at <paramref name="customContext"/>, as after <see cref="DestroyContext"/>.
+        /// </exception>
+        /// <exception cref="ObjectDisposedException">
+        /// <see cref="DestroyContext"/> closed the context at <paramref name="customContext"/> and is still destroying it.
+        /// </exception>
+        public CudaContextScope(IntPtr customContext) : this(customContext, null)
+        {
+        }
+
+        internal CudaContextScope(CudaContextLifetime context) : this(IntPtr.Zero, context)
+        {
+        }
+
+        private CudaContextScope(IntPtr customContext, CudaContextLifetime? customLifetime)
         {
             var use = CudaDriverStatus.DecideGpuUse(ForceCpuFallback, s_getDriverState);
             if (use == GpuUse.Unsupported)
@@ -102,59 +160,123 @@ public static unsafe class GpuKernelLoader
 
             if (use == GpuUse.Cpu)
             {
-                _isFallback = true;
-                _prevContext = IntPtr.Zero;
-                _targetContext = IntPtr.Zero;
-                _prevActiveContext = IntPtr.Zero;
                 return;
             }
 
-            _isFallback = false;
-            _prevActiveContext = t_activeContext;
-
-            _targetContext = customContext != IntPtr.Zero ? customContext : DefaultTarget;
-            if (_targetContext == s_globalContext)
+            var explicitContext = customLifetime ??
+                                  (customContext != IntPtr.Zero ? CudaContextLifetime.Of(customContext) : null);
+            var active = t_activeContext;
+            _prevActiveContext = active;
+            var global = GlobalLifetime;
+            var target = explicitContext ?? Default(active, global);
+            if (target == global || explicitContext is not null)
             {
+                // The device error slot that each launch and copy reads is memory of the global context, also when the
+                // scope is on another context
                 ThrowIfGlobalContextReset();
             }
 
             CudaDriverApi.cuCtxGetCurrent(out _prevContext);
-            if (_prevContext != _targetContext)
+            if (_prevContext != target.Handle)
             {
-                CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(_targetContext));
+                // Kept as a lifetime, because the handle may be destroyed before this scope closes
+                _prevLifetime = _prevContext == IntPtr.Zero || _prevContext == s_globalContext
+                    ? null
+                    : active?.Handle == _prevContext
+                        ? active
+                        : CudaContextLifetime.Find(_prevContext);
+                MakeCurrent(target);
+            }
+            else if (target.IsClosed)
+            {
+                throw CudaContextLifetime.Gone();
             }
 
             // After the last call that can throw: a scope that fails to open must leave the default of the thread as it was
-            t_activeContext = _targetContext;
+            _target = target;
+            // No active context means the global one, so the usual launch (global, nothing active) writes nothing here
+            if (target != (active ?? global))
+            {
+                t_activeContext = target;
+                _restoresActive = true;
+            }
         }
+
+        /// <summary>Gets the context that this scope made current.</summary>
+        /// <remarks>Not available for a scope opened in CPU fallback mode, which has no context.</remarks>
+        internal CudaContextLifetime Lifetime =>
+            _target ?? throw new InvalidOperationException("A scope in CPU fallback mode has no CUDA context.");
 
         /// <inheritdoc/>
         public void Dispose()
         {
-            // A fallback scope and default(CudaContextScope) opened no context; a real scope never targets the zero handle
-            if (_isFallback || _targetContext == IntPtr.Zero)
+            if (_target is not { } target)
             {
                 return;
             }
 
-            // DestroyContext destroyed the context of this scope and of the scope around it: the default of the thread
-            // is none, and the context that this scope saved is the destroyed one. The default of the thread stays as
-            // it is, but a context that was current before this scope (set by a native call) is made current again.
-            if (t_activeContext == IntPtr.Zero && _prevActiveContext == _targetContext)
+            if (_restoresActive)
             {
-                if (_prevContext != _targetContext)
-                {
-                    CudaDriverApi.cuCtxSetCurrent(_prevContext);
-                }
+                t_activeContext = _prevActiveContext;
+            }
 
+            if (_prevContext != target.Handle)
+            {
+                RestorePrevious();
+            }
+        }
+
+        // The check that the context is open and the call that passes its handle to the driver, under the lock of the
+        // context that DestroyContext takes before it destroys it. The global context is never destroyed.
+        private static void MakeCurrent(CudaContextLifetime target)
+        {
+            if (target == s_globalLifetime)
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(target.Handle));
                 return;
             }
 
-            t_activeContext = _prevActiveContext;
+            if (!target.TryEnterToUse())
+            {
+                throw CudaContextLifetime.Gone();
+            }
 
-            if (_prevContext != _targetContext)
+            CUresult result;
+            try
+            {
+                result = CudaDriverApi.cuCtxSetCurrent(target.Handle);
+            }
+            finally
+            {
+                target.Exit();
+            }
+
+            CudaException.ThrowIfError(result);
+        }
+
+        private void RestorePrevious()
+        {
+            if (_prevLifetime is not { } saved)
             {
                 CudaDriverApi.cuCtxSetCurrent(_prevContext);
+                return;
+            }
+
+            if (!saved.TryEnterToUse())
+            {
+                // The saved context was destroyed. The shared context takes its place, so that the depth of the
+                // context stack stays what the scopes around this one expect.
+                CudaDriverApi.cuCtxSetCurrent(s_globalContext);
+                return;
+            }
+
+            try
+            {
+                CudaDriverApi.cuCtxSetCurrent(_prevContext);
+            }
+            finally
+            {
+                saved.Exit();
             }
         }
 
@@ -165,17 +287,16 @@ public static unsafe class GpuKernelLoader
         /// An open scope has replaced the top of the context stack with its context, and <c>cuCtxDestroy</c> of the
         /// current context pops it, so the scope would later replace the context below it with the one it saved.
         /// Making the shared context current first leaves the context to destroy off the stack, and the scope closes
-        /// without a change. Nothing happens when no scope of this thread holds <paramref name="context"/>, and for
-        /// the zero handle, which no scope holds.
+        /// without a change. Nothing happens when no scope of this thread holds <paramref name="context"/>.
         /// </remarks>
-        internal static void LeaveBeforeDestroy(IntPtr context)
+        internal static void LeaveBeforeDestroy(CudaContextLifetime context)
         {
-            if (context == IntPtr.Zero || t_activeContext != context)
+            if (t_activeContext != context || CudaDriverApi.cuCtxGetCurrent(out var current) != CUresult.CudaSuccess ||
+                current != context.Handle)
             {
                 return;
             }
 
-            t_activeContext = IntPtr.Zero;
             CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(s_globalContext));
         }
     }
@@ -295,6 +416,7 @@ public static unsafe class GpuKernelLoader
             CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxRetain(out s_globalContext, device));
             CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(s_globalContext));
             CudaException.ThrowIfError(CudaDriverApi.cuCtxGetId(s_globalContext, out s_globalContextId));
+            s_globalLifetime = CudaContextLifetime.OfGlobal(s_globalContext, s_globalContextId);
             DeviceErrorSlot.AllocateInCurrentContext();
             // Immediately pop to avoid poisoning the ThreadPool thread
             CudaException.ThrowIfError(CudaDriverApi.cuCtxPopCurrent_v2(out _));
@@ -537,7 +659,10 @@ public static unsafe class GpuKernelLoader
     /// Faults every pending stream wait on <paramref name="context"/>, then destroys the context with <c>cuCtxDestroy</c>.
     /// </summary>
     /// <param name="context">A context created with <c>cuCtxCreate</c>. It must not be used after this call.</param>
-    /// <exception cref="CudaException"><c>cuCtxDestroy</c> failed.</exception>
+    /// <exception cref="CudaException">
+    /// <c>cuCtxDestroy</c> failed, or another thread is destroying the same context through this method (error 709,
+    /// <c>CUDA_ERROR_CONTEXT_IS_DESTROYED</c>).
+    /// </exception>
     /// <exception cref="TimeoutException">A watchdog tick did not leave the driver in time; the context was not destroyed.</exception>
     /// <remarks>
     /// <para>
@@ -547,7 +672,26 @@ public static unsafe class GpuKernelLoader
     /// context through this method detaches those waits before the driver call.
     /// </para>
     /// <para>
-    /// Destroying a context with <c>cuCtxDestroy</c> directly bypasses this protection while a wait is pending.
+    /// Destroying a context with <c>cuCtxDestroy</c> directly bypasses this protection while a wait is pending. It also
+    /// bypasses the next one: Curius does not know that the context is gone. The release of a <see cref="GpuBuffer{T}"/>
+    /// asks the driver and does nothing when the driver answers that the context is gone, and a scope that opens on it
+    /// throws <see cref="CudaException"/> then. The driver does not define a call with a destroyed handle: it may end
+    /// the process instead of answering, more likely some time after the destroy than right after it.
+    /// </para>
+    /// <para>
+    /// The method marks the context as destroyed, under a lock that a <see cref="CudaContextScope"/> and the release of a
+    /// <see cref="GpuBuffer{T}"/> take for their one driver call, and then calls <c>cuCtxDestroy</c>. Afterwards the
+    /// objects of the context behave as follows. A <see cref="GpuBuffer{T}"/> of the context throws
+    /// <see cref="ObjectDisposedException"/> when it is read or written, and does nothing when it is disposed or
+    /// finalized (the driver released its memory with the context). A <see cref="CudaContextScope"/> opened on the
+    /// context throws <see cref="ObjectDisposedException"/>. A scope that is open on another thread stays open and its
+    /// thread keeps working: when it closes, the shared context is made current in the place of the destroyed one.
+    /// </para>
+    /// <para>
+    /// <b>[NOTE]:</b> the caller must make sure that no other thread is inside an operation on the context (a launch, a copy,
+    /// a synchronization, a read or write of a buffer, a dispose of one of its objects) while it calls this method, as
+    /// <c>cuCtxDestroy</c> requires; a call that is in progress finds its stream and memory gone and can end the process.
+    /// The method does not wait for such an operation and does not protect against it.
     /// </para>
     /// <para>
     /// If <paramref name="context"/> is the active context of the calling thread (an open <c>CudaContextScope</c> of
@@ -563,10 +707,25 @@ public static unsafe class GpuKernelLoader
     public static void DestroyContext(IntPtr context)
     {
         CudaStreamCompletionSource.AbandonContext(context);
+
+        // Only a context that a scope or an object of Curius uses has a lifetime. For any other handle (the zero handle
+        // and a destroyed one included) and for the global context, the driver decides what cuCtxDestroy does, as it
+        // did before, without a query that a handle of a destroyed context could end the process with. A known handle
+        // is checked against the driver, as the instance may be of an older context at the same address
+        var lifetime = context == s_globalContext || CudaContextLifetime.Find(context) is null
+            ? null
+            : CudaContextLifetime.Of(context);
+        lifetime?.Close();
         CudaModuleCache.ForgetContext(context);
         RecursiveLaunchNote.ForgetContext(context);
-        CudaContextScope.LeaveBeforeDestroy(context);
-        CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
+        if (lifetime is null)
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
+            return;
+        }
+
+        CudaContextScope.LeaveBeforeDestroy(lifetime);
+        CudaException.ThrowIfError(lifetime.Destroy());
     }
 
     /// <summary>

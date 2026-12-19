@@ -61,6 +61,37 @@ public class GlobalContextTests
         AssertRefused();
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Scope_OnOtherContextAfterPrimaryContextReset_ThrowsInvalidOperation()
+    {
+        // Each launch and copy reads the device error slot, which is memory of the global context, so a scope on a
+        // context of its own (the context of an isolated workspace) is refused after a reset too.
+        // mutant: GpuKernelLoader.cs:CudaContextScope the `|| explicitContext is not null` of the reset check removed
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(Scope_OnOtherContextAfterPrimaryContextReset_ThrowsInvalidOperation);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GlobalContextTests), Name);
+            return;
+        }
+
+        var isolated = IsolatedContext.Create();
+        try
+        {
+            AssertAddKernelAdds();
+            CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+            CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxReset_v2(device));
+
+            var refused = Assert.Throws<InvalidOperationException>(() => isolated.Run(static () => { }));
+            Assert.Contains("was reset", refused.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            isolated.Dispose();
+        }
+    }
+
     private static void AssertRefused()
     {
         var thrown = Record.Exception(AssertAddKernelAdds);

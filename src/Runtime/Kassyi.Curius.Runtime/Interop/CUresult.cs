@@ -38,6 +38,7 @@ public enum CUresult
     CudaErrorLaunchOutOfResources = 701,
     CudaErrorLaunchTimeout = 702,
     CudaErrorLaunchIncompatibleTexturing = 703,
+    CudaErrorContextIsDestroyed = 709,
     CudaErrorAssert = 710,
     CudaErrorIllegalInstruction = 715,
     CudaErrorLaunchFailed = 719,
