@@ -183,7 +183,7 @@ internal static class ManagedWarningRestore
 
             var kept = pragma.ErrorCodes
                 .AsStackEnumerable()
-                .Where(static code => !GeneratedWarningCodes.IsHeaderCode(code))
+                .Where(static code => !DropsFromRestore(code))
                 .ToArray();
             if (kept.Length == pragma.ErrorCodes.Count)
             {
@@ -198,14 +198,14 @@ internal static class ManagedWarningRestore
         return SyntaxFactory.TriviaList(result);
     }
 
-    // A restore that names a header code, or none
+    // A restore that names a header code or a code the parser had to invent, or none
     private static bool NeedsRewrite(SyntaxTriviaList trivia)
     {
         foreach (var item in trivia)
         {
             if (item.GetStructure() is PragmaWarningDirectiveTriviaSyntax pragma &&
                 pragma.DisableOrRestoreKeyword.IsKind(SyntaxKind.RestoreKeyword) &&
-                (pragma.ErrorCodes.Count == 0 || pragma.ErrorCodes.AsStackEnumerable().Any(GeneratedWarningCodes.IsHeaderCode)))
+                (pragma.ErrorCodes.Count == 0 || pragma.ErrorCodes.AsStackEnumerable().Any(DropsFromRestore)))
             {
                 return true;
             }
@@ -214,11 +214,20 @@ internal static class ManagedWarningRestore
         return false;
     }
 
+    // The parser recovers from a code that is not an identifier or a number ("CS0168", a block comment, an empty element of
+    // "CS0162,,") with an identifier of no text. A restore that kept it would restore every warning
+    private static bool IsMissingCode(ExpressionSyntax code) => code.IsMissing;
+
+    private static bool DropsFromRestore(ExpressionSyntax code) =>
+        IsMissingCode(code) || GeneratedWarningCodes.IsHeaderCode(code);
+
     // The code as the user wrote it: an identifier (CS0168) or a number (168); a pragma accepts nothing else
-    private static string? GetCodeText(ExpressionSyntax code) => code switch
-    {
-        IdentifierNameSyntax identifier => identifier.Identifier.Text,
-        LiteralExpressionSyntax literal => literal.Token.Text,
-        _ => null,
-    };
+    private static string? GetCodeText(ExpressionSyntax code) => IsMissingCode(code)
+        ? null
+        : code switch
+        {
+            IdentifierNameSyntax identifier => identifier.Identifier.Text,
+            LiteralExpressionSyntax literal => literal.Token.Text,
+            _ => null,
+        };
 }

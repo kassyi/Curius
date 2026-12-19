@@ -15,24 +15,37 @@ namespace Kassyi.Curius.Tests.Cpu.Generator;
 public class GeneratedWarningPragmaTests
 {
     private const string CasesPath = "Generators/GeneratedWarningPragmaCases.cs";
+    private const string BrokenCasesPath = "Generators/GeneratedWarningPragmaBrokenCases.cs";
     private const string CaseNamespacePrefix = "GeneratedWarningPragmaCases__";
 
     private static readonly HashSet<string> s_headerCodes =
         new(["CS0162", "CS0164", "CS0219", "CS0649", "CS1718"], StringComparer.Ordinal);
 
     private static readonly string s_source = RoslynTestUtility.ReadTestCase(CasesPath);
+    private static readonly string s_brokenSource = RoslynTestUtility.ReadTestCase(BrokenCasesPath);
 
     private static readonly Dictionary<string, Lazy<GeneratedRun>> s_runs = new(StringComparer.Ordinal)
     {
-        ["Cpu"] = new(static () => Run("Cpu", barrierModel: null)),
-        ["CpuStack"] = new(static () => Run("Cpu", barrierModel: "Stack")),
-        ["Cuda"] = new(static () => Run("Cuda", barrierModel: null)),
+        ["Cpu"] = new(static () => Run(s_source, "Cpu", barrierModel: null, brokenSource: false)),
+        ["CpuStack"] = new(static () => Run(s_source, "Cpu", barrierModel: "Stack", brokenSource: false)),
+        ["Cuda"] = new(static () => Run(s_source, "Cuda", barrierModel: null, brokenSource: false)),
     };
 
-    public static TheoryData<string, string> Cases()
+    private static readonly Dictionary<string, Lazy<GeneratedRun>> s_brokenRuns = new(StringComparer.Ordinal)
+    {
+        ["Cpu"] = new(static () => Run(s_brokenSource, "Cpu", barrierModel: null, brokenSource: true)),
+        ["CpuStack"] = new(static () => Run(s_brokenSource, "Cpu", barrierModel: "Stack", brokenSource: true)),
+        ["Cuda"] = new(static () => Run(s_brokenSource, "Cuda", barrierModel: null, brokenSource: true)),
+    };
+
+    public static TheoryData<string, string> Cases() => GetCases(CasesPath, s_runs);
+
+    public static TheoryData<string, string> BrokenCases() => GetCases(BrokenCasesPath, s_brokenRuns);
+
+    private static TheoryData<string, string> GetCases(string path, Dictionary<string, Lazy<GeneratedRun>> runs)
     {
         var data = new TheoryData<string, string>();
-        var tree = RoslynTestUtility.GetTestCaseContext(CasesPath).Tree;
+        var tree = RoslynTestUtility.GetTestCaseContext(path).Tree;
         foreach (var declaration in tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>())
         {
             var name = declaration.Identifier.ValueText;
@@ -41,7 +54,7 @@ public class GeneratedWarningPragmaTests
                 continue;
             }
 
-            foreach (var configuration in s_runs.Keys)
+            foreach (var configuration in runs.Keys)
             {
                 data.Add(configuration, name);
             }
@@ -66,6 +79,38 @@ public class GeneratedWarningPragmaTests
         Assert.True(warnings.Count == 0, string.Join(Environment.NewLine, warnings));
     }
 
+    [Theory]
+    [MemberData(nameof(BrokenCases))]
+    [Scenario(TestScenario.SadPath)]
+    public void GeneratedFiles_PragmaWithBrokenCodeList_ReportNoneOfTheFiveHeaderWarnings(string configuration, string className)
+    {
+        var run = s_brokenRuns[configuration].Value;
+
+        Assert.True(run.FilesByCase.ContainsKey(className), $"No generated file for {className} ({configuration})");
+        var warnings = run.HeaderWarnings.Where(w => w.Case == className).Select(static w => w.Text).ToList();
+
+        Assert.True(warnings.Count == 0, string.Join(Environment.NewLine, warnings));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("CpuStack")]
+    [Scenario(TestScenario.SadPath)]
+    public void GeneratedFiles_DisableWithEmptyElements_RestoreOnlyTheNamedCode(string configuration)
+    {
+        var run = s_brokenRuns[configuration].Value;
+
+        var restores = run.Texts["DisableEmptyElements"]
+            .SelectMany(static text => text.Split('\n'))
+            .Select(static line => line.Trim())
+            .Where(static line => line.StartsWith("#pragma warning restore", StringComparison.Ordinal))
+            .ToList();
+
+        // One restore of the code the user named, with no separator after it
+        Assert.Contains("#pragma warning restore CS0168", restores);
+        Assert.DoesNotContain(restores, static line => line.EndsWith(',') || line == "#pragma warning restore");
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void GeneratedFiles_NonHeaderCodeDisabledInOneBody_StillWarnsInTheNextBody()
@@ -82,20 +127,39 @@ public class GeneratedWarningPragmaTests
         Assert.DoesNotContain(warned, static text => text.Contains("unusedFirst", StringComparison.Ordinal));
     }
 
-    private static GeneratedRun Run(string dialect, string? barrierModel)
+    // brokenSource: the pragmas of the source do not parse, so the compilation has errors of its own
+    private static GeneratedRun Run(string source, string dialect, string? barrierModel, bool brokenSource)
     {
         var options = barrierModel is null
             ? null
             : new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = barrierModel };
-        var (driver, output, diagnostics) = GeneratorTestRunner.RunGenerator(s_source, dialect, options);
+        var (driver, output, diagnostics) = GeneratorTestRunner.RunGenerator(source, dialect, options);
 
         var result = driver.GetRunResult().Results.Single();
         Assert.Null(result.Exception);
-        Assert.Empty(diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
-        Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        if (!brokenSource)
+        {
+            Assert.Empty(diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
+            Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        }
 
         var generatedPaths = result.GeneratedSources.Select(static s => s.SyntaxTree.FilePath).ToHashSet(StringComparer.Ordinal);
         var filesByCase = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var texts = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        foreach (var generated in result.GeneratedSources)
+        {
+            if (GetCase(generated.SyntaxTree.FilePath) is { } generatedOwner)
+            {
+                if (!texts.TryGetValue(generatedOwner, out var list))
+                {
+                    list = [];
+                    texts[generatedOwner] = list;
+                }
+
+                list.Add(generated.SourceText.ToString());
+            }
+        }
+
         foreach (var path in generatedPaths)
         {
             var owner = GetCase(path);
@@ -127,7 +191,7 @@ public class GeneratedWarningPragmaTests
             }
         }
 
-        return new GeneratedRun(filesByCase, warnings);
+        return new GeneratedRun(filesByCase, warnings, texts);
     }
 
     // The warning and the lines before it, which show the directives that decide whether it is reported
@@ -159,8 +223,11 @@ public class GeneratedWarningPragmaTests
 
     private sealed record CaseWarning(string Case, string Id, string Text);
 
-    private sealed class GeneratedRun(Dictionary<string, List<string>> filesByCase, List<CaseWarning> allWarnings)
+    private sealed class GeneratedRun(
+        Dictionary<string, List<string>> filesByCase, List<CaseWarning> allWarnings, Dictionary<string, List<string>> texts)
     {
+        public Dictionary<string, List<string>> Texts { get; } = texts;
+
         public Dictionary<string, List<string>> FilesByCase { get; } = filesByCase;
 
         public List<CaseWarning> AllWarnings { get; } = allWarnings;
