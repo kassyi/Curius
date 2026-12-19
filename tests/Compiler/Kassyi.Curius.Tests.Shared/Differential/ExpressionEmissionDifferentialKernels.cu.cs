@@ -405,4 +405,107 @@ public static partial class ExpressionEmissionDifferentialKernels
         var constructed = new DiffInitWithConstructor(v & 0xFF) { I = { B = 5 } };
         dst[col + 3] = constructed.I.A * 1000 + constructed.I.B * 10 + constructed.K;
     }
+
+    // -------------------------------------------------------------------------
+    // 6. The literal 0 that C# converts to an enum: an arm of a switch expression, whatever the underlying type is
+    // -------------------------------------------------------------------------
+    private const int ZeroConstant = 0;
+
+    [GpuDeviceFunction]
+    private static long ByteEnumValue(DiffByteEnum e) => (long)e;
+
+    [GpuDeviceFunction]
+    private static DiffLongEnum LongEnumOfArm(int v) => (v & 3) switch
+    {
+        1 => DiffLongEnum.One,
+        _ => 0
+    };
+
+    [GpuKernel]
+    public static void SwitchArmZeroOfNarrowEnumKernel(int[] a, long[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = a[t];
+        int col = t * 24;
+        int pick = v & 3;
+
+        // Cols 0-7: the discard arm is the literal 0, for an enum of every underlying type
+        DiffByteEnum byteEnum = pick switch { 1 => DiffByteEnum.One, 2 => DiffByteEnum.Max, _ => 0 };
+        DiffSByteEnum sbyteEnum = pick switch { 1 => DiffSByteEnum.Min, 2 => DiffSByteEnum.Max, _ => 0 };
+        DiffShortEnum shortEnum = pick switch { 1 => DiffShortEnum.Min, 2 => DiffShortEnum.Max, _ => 0 };
+        DiffUShortEnum ushortEnum = pick switch { 1 => DiffUShortEnum.One, 2 => DiffUShortEnum.Max, _ => 0 };
+        DiffIntEnum intEnum = pick switch { 1 => DiffIntEnum.Min, 2 => DiffIntEnum.Max, _ => 0 };
+        DiffUIntEnum uintEnum = pick switch { 1 => DiffUIntEnum.One, 2 => DiffUIntEnum.Max, _ => 0 };
+        DiffLongEnum longEnum = pick switch { 1 => DiffLongEnum.Min, 2 => DiffLongEnum.Max, _ => 0 };
+        DiffULongEnum ulongEnum = pick switch { 1 => DiffULongEnum.One, 2 => DiffULongEnum.Max, _ => 0 };
+        dst[col + 0] = (long)byteEnum;
+        dst[col + 1] = (long)sbyteEnum;
+        dst[col + 2] = (long)shortEnum;
+        dst[col + 3] = (long)ushortEnum;
+        dst[col + 4] = (long)intEnum;
+        dst[col + 5] = (long)uintEnum;
+        dst[col + 6] = (long)longEnum;
+        dst[col + 7] = (long)ulongEnum;
+
+        // Cols 8-9: the arm of 0 comes first, so the first return of the lambda is the one of the literal
+        DiffByteEnum firstByte = pick switch { 0 => 0, 1 => DiffByteEnum.One, _ => DiffByteEnum.Max };
+        DiffLongEnum firstLong = pick switch { 0 => 0, 1 => DiffLongEnum.Min, _ => DiffLongEnum.Max };
+        dst[col + 8] = (long)firstByte;
+        dst[col + 9] = (long)firstLong;
+
+        // Cols 10-11: the switch expression is assigned to a variable that exists
+        DiffByteEnum assignedByte = DiffByteEnum.One;
+        DiffLongEnum assignedLong = DiffLongEnum.One;
+        assignedByte = pick switch { 1 => DiffByteEnum.Max, _ => 0 };
+        assignedLong = pick switch { 1 => DiffLongEnum.Max, _ => 0 };
+        dst[col + 10] = (long)assignedByte;
+        dst[col + 11] = (long)assignedLong;
+
+        // Cols 12-13: a constant that is 0 but not the literal, and the default literal
+        DiffByteEnum constantByte = pick switch { 1 => DiffByteEnum.Max, _ => ZeroConstant };
+        DiffLongEnum defaultLong = pick switch { 1 => DiffLongEnum.Max, _ => default };
+        dst[col + 12] = (long)constantByte;
+        dst[col + 13] = (long)defaultLong;
+
+        // Cols 14-15: a nested switch expression whose inner arm is the literal 0
+        DiffByteEnum nestedByte = (v & 4) switch
+        {
+            0 => (v & 8) switch { 0 => DiffByteEnum.One, _ => 0 },
+            _ => DiffByteEnum.Max
+        };
+        DiffULongEnum nestedULong = (v & 4) switch
+        {
+            0 => (v & 8) switch { 0 => DiffULongEnum.Max, _ => 0 },
+            _ => DiffULongEnum.One
+        };
+        dst[col + 14] = (long)nestedByte;
+        dst[col + 15] = (long)nestedULong;
+
+        // Cols 16-17: the input of the switch expression is a double, which is compared with each constant in turn
+        double x = (v & 1) == 0 ? 0.5 : 1.5;
+        DiffByteEnum compareByte = x switch { 0.5 => DiffByteEnum.Max, _ => 0 };
+        DiffUIntEnum compareUInt = x switch { 1.5 => DiffUIntEnum.Max, _ => 0 };
+        dst[col + 16] = (long)compareByte;
+        dst[col + 17] = (long)compareUInt;
+
+        // Cols 18-19: an argument of a device function and the result of a device function
+        dst[col + 18] = ByteEnumValue(pick switch { 1 => DiffByteEnum.Max, _ => 0 });
+        dst[col + 19] = (long)LongEnumOfArm(v);
+
+        // Cols 20-21: the operand of a cast to the enum, and a branch of a conditional expression
+        dst[col + 20] = 1 + (long)(DiffShortEnum)(pick switch { 1 => DiffShortEnum.Min, _ => 0 });
+        DiffByteEnum chosen = (v & 1) == 0 ? (pick switch { 1 => DiffByteEnum.Max, _ => 0 }) : DiffByteEnum.One;
+        dst[col + 21] = (long)chosen;
+
+        // Cols 22-23: the arms that are 0 and the others are the same enum member
+        DiffSByteEnum sameSByte = pick switch { 1 => DiffSByteEnum.Zero, _ => 0 };
+        DiffLongEnum sameLong = pick switch { 1 => DiffLongEnum.Zero, _ => 0 };
+        dst[col + 22] = (long)sameSByte;
+        dst[col + 23] = (long)sameLong;
+    }
 }
