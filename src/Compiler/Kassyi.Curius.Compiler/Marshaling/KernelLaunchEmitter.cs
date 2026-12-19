@@ -597,11 +597,11 @@ internal static class KernelLaunchEmitter
     // [WHY] A null array (or a span-like value over none) is a null pointer, and an empty array a non-null one that is
     // never dereferenced, so that the device tells them apart as C# does; a copied array replaces it with its region.
     // Where several arguments are the only holders of arrays, or with a ref / out array in the launch, each empty
-    // argument has an address of its own (ArraySharingPlan.SeparatesEmptyArguments): two empty arrays are two objects in
-    // C#, so the kernel compares them as unequal, and the launcher finds the array that the kernel assigned by its
+    // argument has an address of its own (ArraySharingPlan.SeparatesEmptyArguments): two empty arrays are two objects
+    // in C#, so the kernel compares them as unequal, and the launcher finds the array that the kernel assigned by its
     // address (ArrayReferenceMatch). The plain EmptyArrayData is left out of the offsets (the first parameter has one
-    // stride on it): an empty array that a struct argument holds has it, and no argument that is another array may share
-    // it. The offset is a constant: a non-empty array costs nothing.
+    // stride on it): an empty array that a struct argument holds has it, and no argument that is another array may
+    // share it. The offset is a constant: a non-empty array costs nothing.
     // An out array has no value for the kernel to read: its slot starts as the unassigned marker, which tells a kernel
     // that stopped before it assigned the parameter from one that assigned null.
     private static void WriteArrayReference(SourceWriter writer, in ArraySharingPlan plan,
@@ -624,7 +624,8 @@ internal static class KernelLaunchEmitter
     // hold the array (a private field, the element of a struct array): there every holder goes through the table
     // (DeviceArrayRegions.ShareEmptyArray, which the Marshal_ methods call too), which gives each empty array object
     // one address of its own, also in a launch without a ref / out array, and the same address to every holder of it.
-    // Without the table only the arguments hold arrays, and WriteArrayReference gave each of them an address of its own.
+    // Without the table only the arguments hold arrays, and WriteArrayReference gave each of them an address of its
+    // own.
     private static void WriteEmptyArrayFolding(SourceWriter writer, in ArraySharingPlan plan,
         in KernelParameterShape shape, string proxy)
     {

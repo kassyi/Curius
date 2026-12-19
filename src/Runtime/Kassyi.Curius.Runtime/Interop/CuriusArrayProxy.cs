@@ -46,8 +46,8 @@ public struct CuriusArrayProxy
     public const nint UnassignedArrayData = 128;
 
     /// <summary>
-    /// The shared empty array on CUDA, as <see cref="Array.Empty{T}"/> is in C#: not null, length 0, and equal to itself
-    /// wherever it is passed. Every empty <see cref="GpuBuffer{T}"/> converts to it. It owns no device memory.
+    /// The shared empty array on CUDA, as <see cref="Array.Empty{T}"/> is in C#: not null, length 0, and equal to
+    /// itself wherever it is passed. Every empty <see cref="GpuBuffer{T}"/> converts to it. It owns no device memory.
     /// </summary>
     public static CuriusArrayProxy Empty => new(EmptyArrayData, 0);
 
