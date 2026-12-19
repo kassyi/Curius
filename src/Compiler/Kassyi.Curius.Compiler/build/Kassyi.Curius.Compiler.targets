@@ -112,7 +112,8 @@
     </ItemGroup>
     <!-- The runtime libraries (libomp.dll of clang-cl) are files of the toolchain, outside obj: a list of full paths of
          their own. Written first, so that the list of modules, whose presence says the build finished, comes last. The
-         list exists also when it is empty, so that a publish can tell "no library" from "list lost" -->
+         list exists also when it is empty, so that a publish can tell "no library" from "list lost". WriteLinesToFile
+         writes an empty file for no lines; Touch keeps that true should a later MSBuild delete it instead -->
     <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes"
                       Lines="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')"
                       Overwrite="true" />
