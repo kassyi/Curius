@@ -87,7 +87,6 @@ internal static class CppTypeWriter
                 : parameterSymbol.IsPassedByPointer(isKernel: false))
             : isPassedByAddress;
 
-        var isReadOnly = parameterSymbol is not null && parameterSymbol.HasAttribute(KnownAttributes.GpuReadOnly);
         var isArray = typeSymbol.TryGetArrayLikeElementType(out var elementType);
 
         if (typeSymbol.IsSharedMemoryType())
@@ -117,11 +116,6 @@ internal static class CppTypeWriter
         else if (isArray)
         {
             context.Writer.Append("CuriusArray<");
-            if (isReadOnly)
-            {
-                context.Writer.Append("const ");
-            }
-
             AppendType(in context, elementType);
             context.Writer.Append(">");
         }

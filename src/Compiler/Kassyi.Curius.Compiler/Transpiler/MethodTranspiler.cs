@@ -484,8 +484,7 @@ public static class MethodTranspiler
     // The branches a thread can be inside at once (ManagedGpuContext keeps as many)
     private const string WarpRegionCapacity = "16";
 
-    // <parameter type> <name>; typed as the parameter is declared, so that a [GpuReadOnly] array keeps its const
-    // elements and the copy on the first entry compiles
+    // <parameter type> <name>; typed as the parameter is declared, so that the copy on the first entry compiles
     private static void WriteCopiedParameterMember(IParameterSymbol parameter, ref TranspileContext context)
     {
         var name = CppNameResolver.Resolve(parameter, parameter.Name, context.Emitter.Dialect);

@@ -74,14 +74,16 @@ public partial class EmissionShapeTests
     [Scenario(TestScenario.HappyPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public void GpuReadOnlyMembers_AreConst(string dialect)
+    public void GpuReadOnlyMembers_AreNotConst(string dialect)
     {
         var source = Generate("StructShapeKernels", dialect);
 
         AssertContainsLines(source,
-            "const int __curius_mb_Limit;",
-            "CuriusArray<const int> __curius_mb_Table;",
+            "int __curius_mb_Limit;",
+            "CuriusArray<int> __curius_mb_Table;",
             "int __curius_mb_Plain;");
+        Assert.DoesNotContain("const int __curius_mb_Limit;", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("CuriusArray<const int> __curius_mb_Table;", source, StringComparison.Ordinal);
     }
 
     // The result buffer follows the parameters with a comma only when something precedes it; an expression body

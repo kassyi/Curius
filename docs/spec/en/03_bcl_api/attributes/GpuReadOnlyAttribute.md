@@ -3,7 +3,7 @@ title: "GpuReadOnlyAttribute Class (Curius)"
 site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
-description: "Marks a kernel parameter, field, or property as read-only for the whole launch; an array keeps const elements, and writing it is error CURI0118."
+description: "Marks a kernel parameter, field, or property as read-only for the whole launch; a write to such an array is error CURI0118, and the generated C++ adds no const."
 ---
 
 ## GpuReadOnlyAttribute Class
@@ -13,7 +13,7 @@ description: "Marks a kernel parameter, field, or property as read-only for the 
 **Namespace:** `Kassyi.Curius.Core`  
 **Assembly:** `Kassyi.Curius.Core.dll`
 
-Marks a kernel parameter, field, or property as read-only for the whole launch. It is emitted with the `const` qualifier in the generated C++ source (an array, span or other array-like value with `const` elements).
+Marks a kernel parameter, field, or property as read-only for the whole launch. On an array it is a promise about the array the host passed. The generated C++ declares the slot as it declares any other, without `const`.
 
 ```csharp
 [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Field | AttributeTargets.Property)]
@@ -60,18 +60,20 @@ On an array, the attribute is a promise: **no thread writes the array while the 
 
 Curius cannot see the same host array passed to a `[GpuReadOnly]` parameter and to a writable parameter of one launch. A write there breaks the promise, and the result is undefined.
 
-The attribute does not place anything in constant memory and adds no `__restrict__` today; it changes the type of the C++ declaration. The promise lets a later version read the elements through the read-only data path of the GPU.
+The attribute does not place anything in constant memory and adds no `__restrict__` or `const` today. The promise lets a later version read the elements through the read-only data path of the GPU.
+
+The promise is about the array, not about the slot that holds it, so assigning the slot is valid C# and valid device code. `r = o;` and `s.Scale = 7u;` build and run as in C#.
 
 ### Comparison with [GpuConstexpr]
 
 While both attributes optimize constant values, their underlying mechanics differ:
 
-- **`[GpuReadOnly]` is like an `in` parameter or `readonly` field:** The parameter physically exists in memory and is passed as an argument, but the compiler qualifies it with `const`.
+- **`[GpuReadOnly]` is like an `in` parameter or `readonly` field for an array:** The parameter physically exists in memory and is passed as an argument, and Curius reports a write to the array it holds.
 - **[[GpuConstexpr]](ConstantAttribute.md) marks a compile-time constant:** It marks a kernel parameter whose value is meant to be fixed at compile time. Its candidate values are not used yet: the parameter is still passed as an ordinary runtime argument. A later release compiles one `constexpr` specialization per candidate value.
 
 #### [GpuReadOnly]
 
-Emits the standard `const` keyword in C++. The variable remains in the C++ method signature. It protects state: a write to a `[GpuReadOnly]` array is rejected as CURI0118.
+Emits no `const`. The variable remains in the C++ method signature. It protects state: a write to a `[GpuReadOnly]` array is rejected as CURI0118.
 
 **C# Source:**
 
@@ -82,7 +84,7 @@ public static unsafe void ProcessData(float* data, [GpuReadOnly] float scaleFact
 **Emitted CUDA C++:**
 
 ```cpp
-__global__ void ProcessData(float* data, const float scaleFactor)
+__global__ void ProcessData(float* data, float scaleFactor)
 ```
 
 #### [[GpuConstexpr]](ConstantAttribute.md)
