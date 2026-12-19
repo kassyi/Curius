@@ -22,10 +22,14 @@ const DefinesKey =
 const ImportsParent =
   "<Project><Import Project=\"$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))\" /></Project>";
 
-/** The scheduler reads the compiler servers and the test hosts: without the latter a test budget is counted twice. */
+/**
+ * The scheduler reads the compiler servers, the test hosts and the compilers a build runs without the server: without
+ * the test hosts a test budget is counted twice, and without the compilers such a build's compile memory stays reserved
+ * to its end and is never learned.
+ */
 export function checkDotnetSampledNames(assert: AssertModule): void {
   assert.strictEqual(validateHolder(holder), holder);
-  assert.deepStrictEqual(sampledNames([holder]), ["VBCSCompiler", "testhost"]);
+  assert.deepStrictEqual(sampledNames([holder]), ["VBCSCompiler", "testhost", "csc"]);
 }
 
 /** The worktree a command builds for: the folder of the Directory.Build.targets above its projects, or undefined. */

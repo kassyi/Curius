@@ -22,6 +22,7 @@ import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
 import { RunHistory, type CompileMemory } from "./history.ts";
+import { learnedCompile } from "./memory-tracker.ts";
 import {
   compilesField,
   idField,
@@ -415,7 +416,9 @@ export class JobServer {
         const growth = this.memory.tracker.creditedGrowthMb(job.id) ?? 0;
         // What its test hosts hold is gone from the free memory already
         const test = Math.max(0, (job.memoryMb ?? 0) - this.memory.tracker.budgetTakenMb(job.id));
-        return test + Math.max(0, this.compileChargeMb(job) - growth);
+        // And so is what its own compilers (a build without the server) hold now
+        const own = this.memory.tracker.compileTakenMb(job.id);
+        return test + Math.max(0, this.compileChargeMb(job) - growth - own);
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
     };
@@ -626,9 +629,7 @@ export class JobServer {
         actualMs,
       );
       const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-      // The growth of the worktree's compiler server is learned only from a run that had it to itself; a failed run
-      // often stops before the whole compile, so it may raise the learned value but not lower it
-      const compileMb = compile !== null && !compile.shared ? (compile.growthMb ?? undefined) : undefined;
+      const learned = learnedCompile(compile, outcome === "succeeded");
       targetHistory.record(
         job.command,
         actualMs,
@@ -636,8 +637,8 @@ export class JobServer {
         Date.now(),
         context,
         job.keys,
-        compileMb,
-        outcome === "succeeded",
+        learned?.mb,
+        learned?.mayLower,
       );
     }
     this.scheduler.detach(job);
