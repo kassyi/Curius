@@ -241,6 +241,37 @@ public class GenericInstantiationExpansionTests
         Assert.All(driver.GetRunResult().Results, static result => Assert.Null(result.Exception));
     }
 
+    // Dispose runs where a using statement ends: two structs that dispose a larger construction of the other close a cycle
+    // of type parameters through ordinary methods, which the graph of the emitted bodies does not contain. The first
+    // struct is reported, and the using that names the larger construction (the ring of three and the kernel without a
+    // barrier end the same way; the finite kernel reports nothing)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_DisposeCycleOfTwoStructs_ReportsCURI0126AtTheUsing(string dialect)
+    {
+        // mutant: GenericExpansion.GetSuccessors does not follow the nodes of ordinary methods (the run overflows the stack)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(DisposeExpansion, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 9, 15, 9, 27), (Analyzer, 28, 16, 28, 19), (Analyzer, 35, 15, 35, 31),
+                (Analyzer, 67, 16, 67, 19), (Analyzer, 74, 15, 74, 35), (Analyzer, 93, 16, 93, 19)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void RunGenerator_DisposeCycleOfTwoStructs_DoesNotCrash()
+    {
+        // mutant: GenericExpansion.GetSuccessors does not follow the nodes of ordinary methods (the run overflows the stack)
+        var (driver, _, _) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.ReadTestCase(DisposeExpansion));
+
+        Assert.All(driver.GetRunResult().Results, static result => Assert.Null(result.Exception));
+    }
+
     private const string MemberExpansion = "Diagnostics/GenericMemberExpansion.cu.cs";
 
     // The line of the first struct under "Endless" in MemberExpansion
@@ -265,6 +296,8 @@ public class GenericInstantiationExpansionTests
             .ToList();
         return (reported.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id), errors);
     }
+
+    private const string DisposeExpansion = "Diagnostics/GenericDisposeExpansion.cu.cs";
 
     // The generator alone writes every definition that the kernels discover, also after the limit has been reported
     [Theory]

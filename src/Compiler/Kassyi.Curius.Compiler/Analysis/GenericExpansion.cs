@@ -83,7 +83,11 @@ internal static class GenericExpansion
             var expanding = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
             GetEdges(d, compilation)
                 .AsStackEnumerable()
-                .Where(components, static (edge, graph) => edge.Expansive && graph.AreConnected(edge.From, edge.To))
+                .Where((Graph: components, Method: d, Compilation: compilation), static (edge, state) => edge.Expansive &&
+                    GetTargets(edge, state.Compilation)
+                        .AsStackEnumerable()
+                        .Any((state.Graph, From: GetNode(state.Method, edge.From)),
+                            static (target, own) => own.Graph.AreOnCycle(own.From, target)))
                 .Select(static edge => edge.Callee)
                 .AddTo(expanding);
             return expanding.ToImmutableArray();
@@ -146,7 +150,8 @@ internal static class GenericExpansion
         bool Expansive,
         IMethodSymbol Callee,
         IMethodSymbol Target,
-        bool ThroughArgument);
+        bool ThroughArgument,
+        bool ReachesMembers);
 
     /// <summary>
     /// The edges of the calls written in the bodies of <paramref name="definition"/>, with the parameterless constructor
@@ -156,10 +161,10 @@ internal static class GenericExpansion
         s_edges.For(compilation).GetOrAdd(GetCanonicalDefinition(definition), d =>
         {
             var edges = ImmutableArray.CreateBuilder<TypeParameterEdge>();
-            var pending = new Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument)>();
+            var pending = new Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument, bool ReachesMembers)>();
             DirectCallees.GetWrittenCallees(d, compilation)
                 .AsStackEnumerable()
-                .Do(pending, static (call, stack) => stack.Push((call, GetCanonicalDefinition(call), false)));
+                .Do(pending, static (call, stack) => stack.Push((call, GetCanonicalDefinition(call), false, false)));
             while (pending.Count > 0)
             {
                 AddCallEdges(pending.Pop(), compilation, edges, pending);
@@ -170,11 +175,11 @@ internal static class GenericExpansion
 
     // The edges of one call, taken as a call of callee; a constructor that the call runs through new Q() is pushed as
     // part of the same call (its type arguments are parts of this call's, so the pushing ends)
-    private static void AddCallEdges((IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument) site,
+    private static void AddCallEdges((IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument, bool ReachesMembers) site,
         Compilation compilation, ImmutableArray<TypeParameterEdge>.Builder edges,
-        Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument)> pending)
+        Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument, bool ReachesMembers)> pending)
     {
-        var (call, callee, throughArgument) = site;
+        var (call, callee, throughArgument, reachesMembers) = site;
         var arguments = GetTypeArguments(call);
         var target = GetCanonicalDefinition(call);
         var parameters = GetTypeParameters(target);
@@ -187,7 +192,8 @@ internal static class GenericExpansion
             {
                 var isExpansive = !(arguments[i] is ITypeParameterSymbol argumentParameter &&
                                     GetCanonicalTypeParameter(argumentParameter).IsEqualTo(from));
-                edges.Add(new TypeParameterEdge(from, parameters[i], isExpansive, callee, target, throughArgument));
+                edges.Add(new TypeParameterEdge(from, parameters[i], isExpansive, callee, target, throughArgument,
+                    reachesMembers));
             }
 
             if (arguments[i] is INamedTypeSymbol { TypeKind: TypeKind.Struct } argument &&
@@ -196,7 +202,7 @@ internal static class GenericExpansion
                 ((use & TypeParameterUse.Reached) != 0 || !constructor.IsImplicitlyDeclared))
             {
                 // A member of the argument runs: its type arguments flow as in a call of any member of it
-                pending.Push((constructor, callee, true));
+                pending.Push((constructor, callee, true, (use & TypeParameterUse.Reached) != 0));
             }
         }
     }
@@ -301,21 +307,87 @@ internal static class GenericExpansion
         _ => null
     };
 
-    // The edges that leave parameter: those of the methods whose bodies can use it
-    private static IEnumerable<ITypeParameterSymbol> GetSuccessors(ITypeParameterSymbol parameter,
-        Compilation compilation)
+    // A type parameter of a struct, as all bodies that the definition of the struct writes use it (Method is null), or as
+    // the body of one ordinary method without a device attribute uses it (Dispose, CompareTo, Add, ...). [WHY] The device
+    // runs such a method only where a construct of C# calls it, so it is a node of its own: what it calls belongs to a
+    // cycle only when the cycle goes through a call of it, and a method that only host code runs closes none
+    private readonly struct Node(IMethodSymbol? method, ITypeParameterSymbol parameter) : IEquatable<Node>
+    {
+        public IMethodSymbol? Method { get; } = method;
+
+        public ITypeParameterSymbol Parameter { get; } = parameter;
+
+        public bool Equals(Node other) =>
+            SymbolEqualityComparer.Default.Equals(Method, other.Method) && Parameter.IsEqualTo(other.Parameter);
+
+        public override bool Equals(object? obj) => obj is Node other && Equals(other);
+
+        public override int GetHashCode() =>
+            ((Method is null ? 0 : SymbolEqualityComparer.Default.GetHashCode(Method)) * 397) ^
+            SymbolEqualityComparer.Default.GetHashCode(Parameter);
+    }
+
+    // The node of parameter in the body of method
+    private static Node GetNode(IMethodSymbol method, ITypeParameterSymbol parameter)
     {
         var canonical = GetCanonicalTypeParameter(parameter);
-        foreach (var method in GetScope(canonical, compilation))
+        return new Node(canonical.DeclaringMethod is null && IsUnmarkedStructMethod(method)
+            ? GetCanonicalDefinition(method)
+            : null, canonical);
+    }
+
+    private static bool IsUnmarkedStructMethod(IMethodSymbol method) =>
+        method is { MethodKind: MethodKind.Ordinary, ContainingType.TypeKind: TypeKind.Struct } &&
+        !method.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
+        !method.HasAttribute(KnownAttributes.GpuKernel);
+
+    // The nodes that the edges of node lead to
+    private static IEnumerable<Node> GetSuccessors(Node node, Compilation compilation)
+    {
+        var methods = node.Method is { } own ? ImmutableArray.Create(own) : GetScope(node.Parameter, compilation);
+        foreach (var method in methods)
         {
             foreach (var edge in GetEdges(method, compilation))
             {
-                if (edge.From.IsEqualTo(canonical))
+                if (!edge.From.IsEqualTo(node.Parameter))
                 {
-                    yield return edge.To;
+                    continue;
+                }
+
+                foreach (var target in GetTargets(edge, compilation))
+                {
+                    yield return target;
                 }
             }
         }
+    }
+
+    // The nodes that edge leads to. A call of an unmarked method names its struct as well, whose definition writes the
+    // other bodies; a callee that reaches its type argument through an interface (the Dispose of a using of a T) may run
+    // any unmarked method of it
+    private static ImmutableArray<Node> GetTargets(TypeParameterEdge edge, Compilation compilation)
+    {
+        var target = GetNode(edge.Target, edge.To);
+        if (target.Method is null && !edge.ReachesMembers)
+        {
+            return ImmutableArray.Create(target);
+        }
+
+        var targets = ImmutableArray.CreateBuilder<Node>();
+        targets.Add(target);
+        targets.Add(new Node(null, target.Parameter));
+        if (edge.ReachesMembers)
+        {
+            foreach (var member in edge.Target.ContainingType.OriginalDefinition.GetMembers())
+            {
+                if (member is IMethodSymbol method && IsUnmarkedStructMethod(method))
+                {
+                    targets.Add(GetNode(method, edge.To));
+                }
+            }
+        }
+
+        return targets.ToImmutable();
     }
 
     // The methods whose bodies can use parameter: its method, or every method of its type and of the types in it
@@ -350,10 +422,7 @@ internal static class GenericExpansion
                 // [WHY] An ordinary method of a struct that no device attribute marks is host code: the device never
                 // runs it, so the creations in it add no edge to the graph (the constructors, accessors, conversions and
                 // operators are the bodies that the struct definition emits)
-                case IMethodSymbol { MethodKind: MethodKind.Ordinary } hostMethod
-                    when type.TypeKind == TypeKind.Struct &&
-                         !hostMethod.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
-                         !hostMethod.HasAttribute(KnownAttributes.GpuKernel):
+                case IMethodSymbol hostMethod when IsUnmarkedStructMethod(hostMethod):
                     break;
                 case IMethodSymbol method:
                     methods.Add(GetCanonicalDefinition(method));
@@ -421,23 +490,23 @@ internal static class GenericExpansion
     private sealed class Components(Compilation compilation)
     {
         private readonly object _gate = new();
-        private readonly Dictionary<ITypeParameterSymbol, int> _component = new(SymbolEqualityComparer.Default);
-        private readonly Dictionary<ITypeParameterSymbol, int> _index = new(SymbolEqualityComparer.Default);
-        private readonly Dictionary<ITypeParameterSymbol, int> _lowLink = new(SymbolEqualityComparer.Default);
-        private readonly HashSet<ITypeParameterSymbol> _onStack = new(SymbolEqualityComparer.Default);
-        private readonly Stack<ITypeParameterSymbol> _stack = new();
+        private readonly Dictionary<Node, int> _component = new();
+        private readonly Dictionary<Node, int> _index = new();
+        private readonly Dictionary<Node, int> _lowLink = new();
+        private readonly HashSet<Node> _onStack = new();
+        private readonly Stack<Node> _stack = new();
         private int _nextIndex;
         private int _nextComponent;
 
         // Whether from and to are in one component: whether to reaches from again
-        public bool AreConnected(ITypeParameterSymbol from, ITypeParameterSymbol to)
+        public bool AreOnCycle(Node from, Node to)
         {
             lock (_gate)
             {
                 try
                 {
-                    return GetComponent(GetCanonicalTypeParameter(from)) ==
-                           GetComponent(GetCanonicalTypeParameter(to));
+                    return GetComponent(from) ==
+                           GetComponent(to);
                 }
                 catch (Exception)
                 {
@@ -460,7 +529,7 @@ internal static class GenericExpansion
             _nextComponent = 0;
         }
 
-        private int GetComponent(ITypeParameterSymbol parameter)
+        private int GetComponent(Node parameter)
         {
             if (!_component.ContainsKey(parameter))
             {
@@ -471,9 +540,9 @@ internal static class GenericExpansion
         }
 
         // Tarjan's algorithm from root, with an explicit stack of the successors still to visit
-        private void Visit(ITypeParameterSymbol root)
+        private void Visit(Node root)
         {
-            var work = new Stack<(ITypeParameterSymbol Node, IEnumerator<ITypeParameterSymbol> Successors)>();
+            var work = new Stack<(Node Node, IEnumerator<Node> Successors)>();
             Open(root, work);
             while (work.Count > 0)
             {
@@ -507,8 +576,8 @@ internal static class GenericExpansion
             }
         }
 
-        private void Open(ITypeParameterSymbol node,
-            Stack<(ITypeParameterSymbol Node, IEnumerator<ITypeParameterSymbol> Successors)> work)
+        private void Open(Node node,
+            Stack<(Node Node, IEnumerator<Node> Successors)> work)
         {
             _index[node] = _nextIndex;
             _lowLink[node] = _nextIndex;
@@ -519,16 +588,16 @@ internal static class GenericExpansion
         }
 
         // Pops the component whose root is node
-        private void Close(ITypeParameterSymbol node)
+        private void Close(Node node)
         {
-            ITypeParameterSymbol member;
+            Node member;
             do
             {
                 member = _stack.Pop();
                 _onStack.Remove(member);
                 _component[member] = _nextComponent;
             }
-            while (!member.IsEqualTo(node));
+            while (!member.Equals(node));
 
             _nextComponent++;
         }
