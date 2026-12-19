@@ -15,6 +15,7 @@ public class MSBuildPublishNoBuildTests : IDisposable
 {
     private const string ManifestFileName = "Kassyi.Curius.Kernels.artifacts";
     private const string RecordFileName = "Kassyi.Curius.Kernels.modules";
+    private const string RuntimeLibraryName = "libomp.dll";
 
     private static readonly string[] s_noBuild = ["-t:Publish", "-p:NoBuild=true"];
 
@@ -205,6 +206,41 @@ public class MSBuildPublishNoBuildTests : IDisposable
         result.Stdout.Should().Contain("X.cfatbin");
     }
 
+    // A runtime library of the toolchain (libomp.dll of clang-cl) lies outside obj, and a publish without a build takes it
+    // as a publish with one does
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task Publish_NoBuildWithRuntimeLibrary_CopiesTheLibrary()
+    {
+        var library = WriteRuntimeLibrary();
+        WriteSources("Producer", "Y.g.cpp");
+
+        await RunAsync("Producer", "-t:Publish");
+        var withBuild = File.Exists(Path.Combine(PublishDirectory("Producer"), RuntimeLibraryName));
+        Directory.Delete(PublishDirectory("Producer"), true);
+        await RunAsync("Producer", s_noBuild);
+
+        withBuild.Should().BeTrue();
+        File.ReadAllText(Path.Combine(PublishDirectory("Producer"), RuntimeLibraryName))
+            .Should().Be(File.ReadAllText(library));
+    }
+
+    // A runtime library removed after the build (the toolchain uninstalled) stops the publish, as a missing module does
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Publish_NoBuildWithDeletedRuntimeLibrary_Fails()
+    {
+        var library = WriteRuntimeLibrary();
+        WriteSources("Producer", "Y.g.cpp");
+        await RunAsync("Producer");
+        File.Delete(library);
+
+        var result = await BuildAsync("Producer", s_noBuild);
+
+        result.ExitCode.Should().NotBe(0);
+        result.Stdout.Should().Contain(RuntimeLibraryName);
+    }
+
     // Without the record (a build by an older version of the package) the publish stops instead of leaving modules out
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -250,8 +286,26 @@ public class MSBuildPublishNoBuildTests : IDisposable
                       Condition="'$(FailNativeCompile)' == 'true'">
                 <Error Text="The native compile fails" />
               </Target>
+              <!-- Stands in for the runtime library that the clang-cl toolchain reports, which mock compilation does not -->
+              <Target Name="AddRuntimeLibrary" AfterTargets="CuriusCompileCpu"
+                      Condition="'$(TestRuntimeLibrary)' != ''">
+                <ItemGroup>
+                  <_CuriusNativeRuntimeLibraries Include="$(TestRuntimeLibrary)" />
+                </ItemGroup>
+              </Target>
             </Project>
             """);
+    }
+
+    // The library lies in a toolchain folder of its own, outside the project, and the producer is written to report it
+    private string WriteRuntimeLibrary()
+    {
+        var directory = Path.Combine(_root, "toolchain", "bin");
+        Directory.CreateDirectory(directory);
+        var library = Path.Combine(directory, RuntimeLibraryName);
+        File.WriteAllText(library, "runtime library");
+        WriteProject("Producer", reference: null, $"<TestRuntimeLibrary>{library}</TestRuntimeLibrary>");
+        return library;
     }
 
     private void WriteSources(string project, params string[] names) =>

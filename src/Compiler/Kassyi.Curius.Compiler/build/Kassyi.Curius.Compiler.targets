@@ -90,7 +90,7 @@
   -->
   <!-- Before csc: a target of the project that fails after csc and before the native compile must not leave the record -->
   <Target Name="CuriusDeleteModuleRecord" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
-    <Delete Files="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" />
+    <Delete Files="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules;$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" />
     <PropertyGroup>
       <_CuriusModulesCompiled>true</_CuriusModulesCompiled>
     </PropertyGroup>
@@ -108,7 +108,13 @@
       <_CuriusModulePaths Include="$([MSBuild]::MakeRelative('$(_CuriusModuleRoot)', '%(_CuriusBuiltModules.Identity)'))"
                           Condition="'%(_CuriusBuiltModules.Identity)' != ''" />
       <FileWrites Include="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" />
+      <FileWrites Include="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" />
     </ItemGroup>
+    <!-- The runtime libraries (libomp.dll of clang-cl) are files of the toolchain, outside obj: a list of full paths of
+         their own. Written first, so that the list of modules, whose presence says the build finished, comes last -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes"
+                      Lines="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')"
+                      Overwrite="true" />
     <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules"
                       Lines="@(_CuriusModulePaths)"
                       Overwrite="true" />
@@ -127,18 +133,29 @@
     <ReadLinesFromFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules')">
       <Output TaskParameter="Lines" ItemName="_CuriusModuleRecordLines" />
     </ReadLinesFromFile>
+    <ReadLinesFromFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes')">
+      <Output TaskParameter="Lines" ItemName="_CuriusRuntimeRecordLines" />
+    </ReadLinesFromFile>
     <ItemGroup>
       <_CuriusModulesToPublish Include="@(_CuriusModuleRecordLines->'$(IntermediateOutputPath)%(Identity)')" />
       <_CuriusMissingModules Include="@(_CuriusModulesToPublish)"
                              Condition="!Exists('%(_CuriusModulesToPublish.FullPath)')" />
+      <_CuriusMissingModules Include="@(_CuriusRuntimeRecordLines)"
+                             Condition="!Exists('%(_CuriusRuntimeRecordLines.FullPath)')" />
     </ItemGroup>
     <Error Condition="'@(_CuriusMissingModules)' != ''"
-           Text="Kernel modules of the last build of '$(MSBuildProjectName)' are missing: @(_CuriusMissingModules, ', '). Build the project again before publishing it." />
+           Text="Kernel modules or runtime libraries of the last build of '$(MSBuildProjectName)' are missing: @(_CuriusMissingModules, ', '). Build the project again before publishing it." />
     <ItemGroup>
       <ContentWithTargetPath Include="@(_CuriusModulesToPublish)">
         <TargetPath>%(Filename)%(Extension)</TargetPath>
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+      <!-- IfDifferent, as in CuriusAddGeneratedItemsToOutputDirectory -->
+      <ContentWithTargetPath Include="@(_CuriusRuntimeRecordLines)">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+        <CopyToOutputDirectory>IfDifferent</CopyToOutputDirectory>
+        <CopyToPublishDirectory>IfDifferent</CopyToPublishDirectory>
       </ContentWithTargetPath>
     </ItemGroup>
   </Target>
