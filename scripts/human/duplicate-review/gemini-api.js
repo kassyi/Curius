@@ -14,6 +14,9 @@ const DefaultThinkingLevel = 'HIGH';
 // Thinking tokens count towards this limit, and an answer that reaches it is cut off but still billed: this is the
 // documented maximum without long decode. To spend less, lower the thinking level, not this number.
 const MaxOutputTokens = 65536;
+// A batch creation refused with 429 is asked again after 5 s, 10 s and 15 s before the next key has its turn
+const CreateAttempts = 4;
+const CreateRetryPauseMs = 5000;
 
 // The batch guide of Google writes JOB_STATE_*, its REST reference BATCH_STATE_*. A batch that succeeded is not in the
 // list: it has ended when it is `done` or holds its answers.
@@ -125,8 +128,9 @@ function batchRequest(number, context, prompt, { thinkingLevel = DefaultThinking
 }
 
 /**
- * Creates a Gemini inline batch with the first key that can. When none can and one was refused, that is an error: it is
- * a wrong setting, which must not read like a lack of credit.
+ * Creates a Gemini inline batch with the first key that can. A rate limit (429) is asked again after a pause, and when
+ * it stays, the next key has its turn: a 429 is never a lack of credit. When no key can and one was refused or limited,
+ * that is an error, which must not read like a lack of credit.
  * @returns {Promise<{index: number, key: string, id: string} | {tried: number}>}
  */
 async function createBatch(fetchFn, keys, requests, label, log, clock, { model = DefaultModel } = {}) {
@@ -143,19 +147,33 @@ async function createBatch(fetchFn, keys, requests, label, log, clock, { model =
   for (let index = 0; index < keys.length; index++) {
     const name = label(index);
     let response;
-    try {
-      response = await send(fetchFn, keys[index], 'POST', urlPath, payload, clock);
-    } catch (error) {
-      if (error instanceof DeadlineReached) {
-        throw new ApiError(`${name}: the batch was not created before the time limit of this run`);
+    // Only a 429 is asked again: it says that no batch was created. After a 5xx or a lost connection a batch may exist,
+    // and a second one would be billed again
+    for (let attempt = 1; ; attempt++) {
+      try {
+        response = await send(fetchFn, keys[index], 'POST', urlPath, payload, clock);
+      } catch (error) {
+        if (error instanceof DeadlineReached) {
+          throw new ApiError(`${name}: the batch was not created before the time limit of this run`);
+        }
+        throw new ApiError(`${name}: the request could not be sent (${error.message})`);
       }
-      throw new ApiError(`${name}: the request could not be sent (${error.message})`);
+      const pause = attempt * CreateRetryPauseMs;
+      if (response.status !== 429 || attempt >= CreateAttempts || clock.now() + pause >= clock.deadline) {
+        break;
+      }
+      await clock.sleep(pause);
     }
     if (response.status >= 200 && response.status < 300 && response.json && response.json.name) {
       return { index, key: keys[index], id: String(response.json.name) };
     }
     const { status, message } = errorOf(response);
     const problem = `${name}: creating the batch failed with HTTP ${response.status} ${status} ${message}`.trim();
+    if (response.status === 429) {
+      log(`${name}: skipped (rate limited)`);
+      refusal ||= problem;
+      continue;
+    }
     const failure = keyFailureOf(response);
     if (!failure) {
       throw new ApiError(problem);

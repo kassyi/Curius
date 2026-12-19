@@ -614,7 +614,7 @@ const GeminiKeyTwo = 'AIzaSyFakeKeyTwo9876543210zyxwvutsrq-k9M0';
 
 function fakeGeminiApi({
   creditless = [], refused = [], endsAfterPolls = 1, answerOf11 = '', expectedModel = 'gemini-4-neon', expectedThinkingLevel = 'HIGH',
-  anthropicHasCredit = false, createFailure = null, pollFailures = [], pollReplies = [], hang = false, finished = null, resultOf9 = null,
+  anthropicHasCredit = false, createFailure = null, createFailures = [], limited = [], pollFailures = [], pollReplies = [], hang = false, finished = null, resultOf9 = null,
 }) {
   const calls = [];
   const clock = { t: Date.UTC(2026, 11, 3, 18, 0, 0) };
@@ -654,6 +654,13 @@ function fakeGeminiApi({
       ]);
       if (refused.includes(key)) {
         return reply(403, { error: { status: 'PERMISSION_DENIED', message: `Your project has been denied access (${key})` } });
+      }
+      if (limited.includes(key)) {
+        return reply(429, { error: { status: 'RESOURCE_EXHAUSTED', message: `Quota exceeded (${key})` } });
+      }
+      if (createFailures.length > 0) {
+        const failure = createFailures.shift();
+        return reply(failure.status, { error: { status: failure.code, message: `${failure.message} (${key})` } });
       }
       if (createFailure) {
         return reply(createFailure.status, { error: { status: createFailure.code, message: `${createFailure.message} (${key})` } });
@@ -912,6 +919,46 @@ test('a Gemini key without credit or that is invalid is skipped; a limit or a wr
     assert.equal(await h.run(), exit, message);
     assert.ok(h.log.join('\n').includes(expected), h.log.join('\n'));
     assertNoKeyLeak([...h.log, ...h.summary], [GeminiKeyOne]);
+  }
+});
+
+test('a Gemini batch creation limited with 429 is asked again, then the next key has its turn', async () => {
+  const quota = { status: 429, code: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded' };
+  const again = geminiHarness({ createFailures: [quota, quota] });
+  assert.equal(await again.run(), 0, again.log.join('\n'));
+  assertPosted(again);
+  const posts = (h) => h.api.calls.filter((call) => call.route.startsWith('POST'));
+  assert.equal(posts(again).length, 3);
+
+  const keys = { GEMINI_API_KEYS: `${GeminiKeyOne}\n${GeminiKeyTwo}` };
+  const next = geminiHarness({ limited: [GeminiKeyOne] }, keys);
+  assert.equal(await next.run(), 0, next.log.join('\n'));
+  assertPosted(next);
+  assert.deepEqual(posts(next).map((call) => call.key), [GeminiKeyOne, GeminiKeyOne, GeminiKeyOne, GeminiKeyOne, GeminiKeyTwo]);
+  assert.ok(next.log.join('\n').includes('gemini key 1 (...g1H2): skipped (rate limited)'), next.log.join('\n'));
+
+  const none = geminiHarness({ limited: [GeminiKeyOne, GeminiKeyTwo] }, keys);
+  assert.equal(await none.run(), 1);
+  const text = none.summary.join('\n');
+  assert.ok(text.includes('gemini key 1 (...g1H2): creating the batch failed with HTTP 429'), text);
+  assert.ok(!text.includes('no API credit'), text);
+  assertNoKeyLeak([...again.log, ...next.log, ...none.log, ...none.summary], [GeminiKeyOne, GeminiKeyTwo]);
+});
+
+test('a Gemini batch creation that fails with 503 is not sent again, because a batch may exist', async () => {
+  const h = geminiHarness({ createFailures: [{ status: 503, code: 'UNAVAILABLE', message: 'busy' }] });
+  assert.equal(await h.run(), 1);
+  assert.equal(h.api.calls.filter((call) => call.route.startsWith('POST')).length, 1);
+});
+
+test('a provider chosen by name without its key fails the run instead of skipping it', async () => {
+  for (const [provider, env] of [['gemini', { ANTHROPIC_API_KEYS: KeyOne }], ['anthropic', { GEMINI_API_KEY: GeminiKeyOne }]]) {
+    const api = fakeGeminiApi({ answerOf11: GeminiAnswer });
+    const h = harness({ env: { ...env, DUPLICATE_REVIEW_PROVIDER: provider }, api, merges: Merges });
+    assert.equal(await h.run(), 1, provider);
+    const text = h.summary.join('\n');
+    assert.ok(text.includes(`DUPLICATE_REVIEW_PROVIDER is ${provider}, but no ${provider} API key is set.`), text);
+    assert.equal(api.calls.length, 0, provider);
   }
 });
 

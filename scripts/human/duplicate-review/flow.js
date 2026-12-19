@@ -193,6 +193,12 @@ async function runReview(options, deps) {
       ? geminiApi.normalizeThinkingLevel(env.GEMINI_THINKING_LEVEL)
       : geminiApi.DefaultThinkingLevel;
 
+    // A provider chosen by name without a key is a wrong setting, not a lack of credit
+    const chosenKeys = providerMode === 'gemini' ? geminiKeys : anthropicKeys;
+    if (!options.dryRun && providerMode !== 'auto' && chosenKeys.length === 0) {
+      note(`DUPLICATE_REVIEW_PROVIDER is ${providerMode}, but no ${providerMode} API key is set.`);
+      return finish(1);
+    }
     if (!options.dryRun && candidates.length === 0) {
       note(SkipMessage(0));
       return finish(0);
@@ -239,7 +245,7 @@ async function runReview(options, deps) {
       const attempt = candidate.provider === 'gemini'
         ? await geminiApi.createBatch(
             deps.fetchFn, candidate.keys, requests, label, say,
-            { deadline: options.deadline, now: deps.now, timers: deps.timers }, { model: geminiModel })
+            { deadline: options.deadline, now: deps.now, sleep: deps.sleep, timers: deps.timers }, { model: geminiModel })
         : await api.createBatch(
             deps.fetchFn, candidate.keys, requests, label, say,
             { deadline: options.deadline, now: deps.now, timers: deps.timers });
