@@ -312,7 +312,20 @@ function logInsideRepo() {
 // its edits would pass the clean-tree checks. The run stops on such a file.
 function hiddenFromStatus() {
     const hidden = git('ls-files', '-v', '-z').split('\0').filter(e => /^([a-z]|S) /.test(e)).map(e => e.slice(2));
-    if (hidden.length) die(`git status does not show edits of ${hidden.length} file(s) marked assume-unchanged or skip-worktree: ${hidden.slice(0, 5).join(', ')}\n  Clear the marks first (git update-index --no-assume-unchanged --no-skip-worktree <file>).`);
+    if (hidden.length) die(`git status does not show edits of ${hidden.length} file(s) marked assume-unchanged or skip-worktree: ${hidden.slice(0, 5).join(', ')}\n  Clear the marks first: git update-index --no-assume-unchanged <file>, then git update-index --no-skip-worktree <file>.`);
+}
+// Whether the file system of the checkout ignores case, read from it (core.ignorecase can be false on such a file
+// system): a tracked file is found under its name with the case of its letters swapped, and that name is not listed.
+function foldsCase(files) {
+    const tracked = new Set(files);
+    for (const f of files) {
+        const dir = path.posix.dirname(f), base = path.posix.basename(f);
+        const swapped = [...base].map(c => c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()).join('');
+        if (swapped === base || tracked.has(path.posix.join(dir, swapped))) continue;
+        const abs = path.join(opt.repo, dir);
+        return fs.existsSync(path.join(abs, swapped)) && !fs.readdirSync(abs).includes(swapped);
+    }
+    return false;
 }
 function fileKind(abs) {
     const st = fs.lstatSync(abs, { throwIfNoEntry: false });
@@ -344,7 +357,7 @@ function preflight(files) {
         const text = readText(abs);
         if (text === null) continue;
         // A file the rename will rewrite must be writable, or the run would stop after the moves.
-        if (opt.apply && !skipContent(f) && OLD.test(text)) {
+        if (opt.apply && !skipContent(f) && OLD.test(text) && mapContent(text) !== text) {
             try { fs.accessSync(abs, fs.constants.W_OK); } catch { die(`${f} cannot be written; make it writable first`); }
         }
         // Old IDs from the text without its kept spans (a kept GS5000 is not renamed, so it cannot overflow or
@@ -427,7 +440,7 @@ function run() {
         for (let i = 0; i < segs.length - 1; i++) if (mapName(segs[i]) !== segs[i]) movedDirs.add(segs.slice(0, i + 1).join('/'));
     }
     // On a file system that ignores case (git sets core.ignorecase there), Curius.txt and curius.TXT are one file.
-    const foldCase = git('config', '--bool', '--default', 'false', 'core.ignorecase').trim() === 'true';
+    const foldCase = git('config', '--bool', '--default', 'false', 'core.ignorecase').trim() === 'true' || foldsCase(files);
     const owner = new Map();
     const claim = (src, to, what) => {
         const k = foldCase ? to.toLowerCase() : to;
@@ -496,7 +509,14 @@ function run() {
         const c = category(f);
         perCat[c] = (perCat[c] || 0) + 1;
         changed.push(f);
-        if (opt.apply) fs.writeFileSync(abs, out);
+        if (opt.apply) {
+            // A failed write leaves the file as it was: the new contents go to a sibling first, which then replaces it.
+            const tmp = `${abs}.curius-rename-tmp`;
+            try {
+                fs.writeFileSync(tmp, out, { mode: fs.statSync(abs).mode, flag: 'wx' });
+                fs.renameSync(tmp, abs);
+            } catch (e) { fs.rmSync(tmp, { force: true }); throw e; }
+        }
     }
     console.log(`files whose contents ${opt.apply ? 'were' : 'would be'} rewritten: ${changed.length}`);
     for (const [c, n] of Object.entries(perCat).sort((a, b) => b[1] - a[1])) console.log(`  ${c.padEnd(9)} ${n}`);
@@ -580,10 +600,14 @@ function acceptReceived() {
     // is taken, since one would overwrite the other.
     const claims = new Map();
     for (const r of all) claims.set(target(r), (claims.get(target(r)) ?? 0) + 1);
+    // A received file that is the target of another one, or whose target is another received file, is left alone too:
+    // the moves would replace one another's contents.
+    const sources = new Set(all), targets = new Set(all.map(target));
     let accepted = 0;
     for (const r of all) {
         const v = target(r);
         if (claims.get(v) > 1) { console.log(`${path.relative(opt.repo, r)}: another received file also maps to ${path.basename(v)}, left alone`); continue; }
+        if (sources.has(v) || targets.has(r)) { console.log(`${path.relative(opt.repo, r)}: it or ${path.basename(v)} is part of another received pair, left alone`); continue; }
         if (!fs.existsSync(v)) { console.log(`${path.relative(opt.repo, r)}: no ${path.basename(v)} next to it, left alone`); continue; }
         if (edited.has(v) || !tracked.has(v)) { console.log(`${path.relative(opt.repo, v)} has uncommitted changes or is not committed yet; commit or stash it first. Left alone`); continue; }
         console.log(`${path.relative(opt.repo, r)} -> ${path.basename(v)}`);
