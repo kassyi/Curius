@@ -110,7 +110,11 @@ public class RecursionCyclesTests
 
         var parts = description.Split("; ");
         Assert.Equal(5, parts.Length);
-        Assert.All(parts[..4], static part => Assert.Contains(" at ", part, StringComparison.Ordinal));
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.StartsWith($"F{i} at ", parts[i], StringComparison.Ordinal);
+        }
+
         Assert.Equal("and 2 more", parts[4]);
     }
 
