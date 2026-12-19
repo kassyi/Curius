@@ -65,6 +65,23 @@ public class MSBuildNativeRuntimeLibraryTests : IDisposable
         Directory.GetFiles(publishDir, "LibB_*.dll").Should().ContainSingle();
     }
 
+    // The two projects record the same file of the toolchain, so a publish without a build also has one copy
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task PublishNoBuild_TwoKernelProjectsWithOneRuntimeLibrary_PublishesItOnce()
+    {
+        var build = await BuildAsync("llvm1");
+        build.ExitCode.Should().Be(0, Describe(build));
+
+        var result = await BuildAsync("llvm1", "-t:Publish", "-p:NoBuild=true");
+
+        result.ExitCode.Should().Be(0, Describe(result));
+        var publishDir = Path.Combine(_appDir, "bin", "Debug", "net10.0", "publish");
+        File.ReadAllText(Path.Combine(publishDir, "libomp.dll")).Should().Be("first");
+        Directory.GetFiles(publishDir, "LibA_*.dll").Should().ContainSingle();
+        Directory.GetFiles(publishDir, "LibB_*.dll").Should().ContainSingle();
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public async Task Build_RuntimeLibraryReplacedByAnOlderOne_CopiesTheOlderOne()
