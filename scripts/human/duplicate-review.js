@@ -3,7 +3,8 @@
 
 // The weekly duplicate review: for each pull request merged to main in the last seven days, the Generators mode
 // `duplicate-candidates` lists the methods it added together with the existing methods that may be the same helper;
-// a model (Claude Sonnet 5.5 through the Message Batches API) judges them; what it calls a duplicate, or a difference
+// a model (Claude Sonnet 5.5 through the Message Batches API, or Gemini through its Batch API when no Anthropic key has
+// credit) judges them; what it calls a duplicate, or a difference
 // that looks like an oversight, and what is still in main, is commented on a standing issue.
 //
 // Usage: node scripts/human/duplicate-review.js [--since <time>] [--dry-run] [--no-build]
@@ -18,7 +19,9 @@
 //                           call no API and read no key.
 //   --no-build              Do not build the Generators project first (it was built in Release already).
 // Environment: ANTHROPIC_API_KEYS (one key per line; blank lines and lines starting with # are ignored), or the old
-//   ANTHROPIC_API_KEY for a single key; DUPLICATE_REVIEW_ISSUE (the number of the issue that receives the comment);
+//   ANTHROPIC_API_KEY for a single key; GEMINI_API_KEYS / GEMINI_API_KEY for Gemini Batch API fallback (or primary when
+//   DUPLICATE_REVIEW_PROVIDER=gemini; GEMINI_MODEL defaults to gemini-4-neon, GEMINI_THINKING_LEVEL defaults to HIGH);
+//   DUPLICATE_REVIEW_ISSUE (the number of the issue that receives the comment);
 //   GH_TOKEN for `gh`; GITHUB_STEP_SUMMARY (written when set, up to 900,000 bytes; the whole report is always written to
 //   report.md in the work folder, which the workflow uploads as the artifact duplicate-review-report). A run for any GitHub event other than schedule and
 //   workflow_dispatch refuses to start.
