@@ -33,7 +33,8 @@
 // references (it must run when the Curius build or the .NET SDK is broken). A missing tool is reported as "not found".
 // Privacy: no user name, host name, serial numbers or absolute paths under the user profile; CUDA_PATH is only
 // reported as set or unset. The MSVC query repeats MsvcToolchain.ResolveVcvarsEnvironment (src/Compiler/
-// Kassyi.Curius.Compiler.Tasks/Toolchains/MsvcToolchain.cs); keep both in sync.
+// Kassyi.Curius.Compiler.Tasks/Toolchains/MsvcToolchain.cs); the clang-cl line repeats the default place of
+// ClangClLocator; keep both in sync.
 
 using System.Text.Json;
 
