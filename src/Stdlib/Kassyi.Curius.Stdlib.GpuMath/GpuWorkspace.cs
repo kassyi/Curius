@@ -519,6 +519,13 @@ public class GpuWorkspace : IGpuResourceScope
     /// <returns>A snapshot of the counters; see <see cref="GpuMemoryStatistics"/>.</returns>
     internal GpuMemoryStatistics GetMemoryStatistics() => ((DefaultGpuMemoryManager)MemoryManager).GetStatistics();
 
+    /// <summary>The total number of 32-bit words of the freed buffers the pool keeps for reuse.</summary>
+    internal long PooledWords => ((DefaultGpuMemoryManager)MemoryManager).PooledWords;
+
+    /// <summary>Frees the buffers the pool keeps for reuse; see <see cref="PooledWords"/>.</summary>
+    /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
+    internal void TrimMemoryPool() => ((DefaultGpuMemoryManager)MemoryManager).TrimPool();
+
     /// <summary>
     /// Rents a temporary buffer from the pool; the caller owns it and returns it with <c>Dispose</c>.
     /// </summary>

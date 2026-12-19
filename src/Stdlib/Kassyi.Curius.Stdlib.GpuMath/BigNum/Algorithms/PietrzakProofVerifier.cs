@@ -16,7 +16,15 @@ internal static class PietrzakProofVerifier
     /// bound than <see cref="HalfOrderSmoothPart.PrimeBound"/>, so that an exponent whose half order has a prime factor
     /// above a small bound can be forged and refused without the trial division of the full bound.
     /// </summary>
-    public static FermatPrpVerificationResult Verify(FermatPrpProof proof, int primeBound)
+    public static FermatPrpVerificationResult Verify(FermatPrpProof proof, int primeBound) =>
+        Verify(proof, primeBound, HalfGcdOptions.Default);
+
+    /// <summary>
+    /// Verifies <paramref name="proof"/> as <see cref="Verify(FermatPrpProof, int)"/> with the gcd of the unit check
+    /// changing method at <paramref name="gcdOptions"/>. Only tests pass other sizes than
+    /// <see cref="HalfGcdOptions.Default"/>, so that the subquadratic gcd runs on small proofs.
+    /// </summary>
+    internal static FermatPrpVerificationResult Verify(FermatPrpProof proof, int primeBound, HalfGcdOptions gcdOptions)
     {
         ArgumentNullException.ThrowIfNull(proof);
         var stopwatch = Stopwatch.StartNew();
@@ -80,7 +88,8 @@ internal static class PietrzakProofVerifier
 
         var verdict = math.ComputeEndpointVerdict(proof);
         if (verdict.IsProbablePrime &&
-            ProbablePrimeError(header, math.MultiplyAll(ys), modulus.GetModulus()) is { } probablePrimeError)
+            ProbablePrimeError(header, math.MultiplyAll(ys), modulus.GetModulus(), gcdOptions) is
+                { } probablePrimeError)
         {
             return FermatPrpVerificationResult.Invalid(math.Squarings, stopwatch.Elapsed, probablePrimeError);
         }
@@ -119,14 +128,24 @@ internal static class PietrzakProofVerifier
     /// </list>
     /// For <c>E &gt;= 32</c> a probable-prime verdict that passes both checks is still only as good as the prover.
     /// The checks never refuse an honest proof: its values are powers of <c>a</c>, a unit, and then
-    /// <c>a^(N-1) = 1</c>.
+    /// <c>a^(N-1) = 1</c>. The gcd is <see cref="HalfGcd"/>, subquadratic; a divisor it reports is checked to divide
+    /// both values before the verdict is refused.
     /// </summary>
-    private static string? ProbablePrimeError(FermatPrpProofHeader header, uint[] claimProduct, BigInteger n)
+    private static string? ProbablePrimeError(FermatPrpProofHeader header, uint[] claimProduct, BigInteger n,
+        HalfGcdOptions gcdOptions)
     {
         var product = new BigInteger(MemoryMarshal.AsBytes(claimProduct.AsSpan()), isUnsigned: true);
-        var divisor = BigInteger.GreatestCommonDivisor(product, n);
+        var divisor = HalfGcd.GreatestCommonDivisor(product, n, gcdOptions);
         if (!divisor.IsOne)
         {
+            // A refusal must rest on a real common factor, never on a defect of the gcd
+            if (!HalfGcd.Divides(divisor, n, gcdOptions) || !HalfGcd.Divides(divisor, product, gcdOptions))
+            {
+                throw new InvalidOperationException(
+                    "The gcd of the unit check returned a value that does not divide both operands: " +
+                    "an internal error.");
+            }
+
             // The divisor is N itself when the product is 0 modulo N (Y_0 = N / 3 and Y_1 = 3 for an even E, where 3
             // divides N), so it is described by its size and its low bits: a decimal string of an N-sized value takes
             // time quadratic in its length.

@@ -143,10 +143,10 @@ public sealed class FermatAlgorithm : IDisposable
     /// <c>2 * (bitLength(L) - 1)</c> when the verdict is composite, where <c>L</c> is the part of <c>(N - 1) / 2</c>
     /// made of primes up to <c>2^28</c> (see <see cref="FermatPrpVerificationResult.IsValid"/>). A composite verdict
     /// first computes <c>L</c> by trial division of <c>(N - 1) / 2</c> by the primes up to <c>2^28</c>, which takes
-    /// seconds on one thread and is done once per exponent. A probable-prime verdict instead takes one
-    /// <see cref="BigInteger.GreatestCommonDivisor"/> of a residue with <c>N</c>, whose time grows with the square of
-    /// the digit count (about 18 seconds at <c>E = 3,000,000</c>, measured once; hours near <see cref="MaxExponent"/>),
-    /// and, for <c>E &lt;= 31</c>, a direct <c>a^(N-1) mod N</c>.
+    /// seconds on one thread and is done once per exponent. A probable-prime verdict instead takes one gcd of a residue
+    /// with <c>N</c>, a subquadratic half-gcd on the GPU numbers (measured once each: 3.5 seconds at
+    /// <c>E = 3,000,000</c>, 14 seconds at <c>E = 10,000,000</c>, 2 minutes at <c>E = 71,428,571</c>), and, for
+    /// <c>E &lt;= 31</c>, a direct <c>a^(N-1) mod N</c>.
     /// </summary>
     /// <param name="proof">The Pietrzak proof to verify.</param>
     /// <returns>The proof validity, probable-prime verdict, 64-bit residues and modular squaring count.</returns>
