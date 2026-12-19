@@ -56,6 +56,58 @@ internal static class LocalFunctionWriteOrder
     }
 
     /// <summary>
+    /// Adds each local function whose lambda a <c>goto</c> of the list jumps past to the uses of the statement of the
+    /// goto, so that the lambda is written in front of it: C++ leaves a lambda that is jumped past uninitialized
+    /// (g++ and MSVC reject the jump, nvcc only warns).
+    /// </summary>
+    public static void AddJumps(IReadOnlyList<StatementSyntax> statements, bool[] isFunction, int[][] uses)
+    {
+        for (var changed = true; changed;)
+        {
+            changed = false;
+            var position = FindPositions(isFunction, uses);
+            for (var from = 0; from < statements.Count && !changed; from++)
+            {
+                foreach (var node in statements[from].DescendantNodesAndSelf(static n =>
+                             n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+                {
+                    if (node is not GotoStatementSyntax { RawKind: (int)SyntaxKind.GotoStatement, Expression: IdentifierNameSyntax target })
+                    {
+                        continue;
+                    }
+
+                    var to = IndexOfLabel(statements, target.Identifier.ValueText);
+                    for (var function = 0; function < statements.Count; function++)
+                    {
+                        if (isFunction[function] && from < position[function] && position[function] <= to)
+                        {
+                            uses[from] = [.. uses[from], function];
+                            position[function] = from;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static int IndexOfLabel(IReadOnlyList<StatementSyntax> statements, string name)
+    {
+        for (var i = 0; i < statements.Count; i++)
+        {
+            for (var statement = statements[i]; statement is LabeledStatementSyntax labeled; statement = labeled.Statement)
+            {
+                if (labeled.Identifier.ValueText == name)
+                {
+                    return i;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>
     /// The index of the statement that each local function is written in front of: its own, or the first statement
     /// that uses it, directly or through the local functions that use it.
     /// </summary>

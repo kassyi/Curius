@@ -58,6 +58,14 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
             ValidateAndTrackVariableType(typeSymbol, declaration.Type, ref context);
         }
 
+        // C++ cannot declare a using variable before the lambda of a local function that captures it, so the lambda
+        // would name the variable above its declaration
+        if (declaration.Parent is LocalDeclarationStatementSyntax statement &&
+            LocalFunctionPlan.IsDeclaredAhead(statement, context.Query.SemanticModel))
+        {
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, variable, GpuCodeConstraints.CapturedLocalNotDeclarable);
+        }
+
         WriteDeclaredType(variable, typeSymbol, declaration.Type.IsVar, ref context);
         context.Emitter.Writer.Append(' ');
         CppNameResolver.AppendDeclaredName(variable, variable.Identifier, ref context);
@@ -145,7 +153,23 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
             hasEmittedAny = true;
             if (declaredAhead)
             {
+                if (SplitStackArray.TryCreate(v, context.Query.SemanticModel, out var ahead))
+                {
+                    ahead.WriteFill(v, ref context);
+                    continue;
+                }
+
                 WriteDeclaredAheadAssignment(v, ref context);
+                continue;
+            }
+
+            // C++ rejects a jump past a declaration with an initializer, so a stack array that a goto can jump over is
+            // declared without one and filled where C# evaluates the initializer
+            if (IsJumpedOver(v) && SplitStackArray.TryCreate(v, context.Query.SemanticModel, out var jumped))
+            {
+                jumped.WriteStorage(v, ref context);
+                context.Emitter.Writer.AppendLine(";");
+                jumped.WriteFill(v, ref context);
                 continue;
             }
 
