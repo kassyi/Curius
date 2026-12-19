@@ -111,10 +111,12 @@
       <FileWrites Include="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" />
     </ItemGroup>
     <!-- The runtime libraries (libomp.dll of clang-cl) are files of the toolchain, outside obj: a list of full paths of
-         their own. Written first, so that the list of modules, whose presence says the build finished, comes last -->
+         their own. Written first, so that the list of modules, whose presence says the build finished, comes last. The
+         list exists also when it is empty, so that a publish can tell "no library" from "list lost" -->
     <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes"
                       Lines="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')"
                       Overwrite="true" />
+    <Touch Files="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" AlwaysCreate="true" />
     <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules"
                       Lines="@(_CuriusModulePaths)"
                       Overwrite="true" />
@@ -133,6 +135,8 @@
     <ReadLinesFromFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules')">
       <Output TaskParameter="Lines" ItemName="_CuriusModuleRecordLines" />
     </ReadLinesFromFile>
+    <Error Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules') and !Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes')"
+           Text="The list of runtime libraries '$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes' is missing beside the list of kernel modules. Build the project '$(MSBuildProjectName)' again before publishing it." />
     <ReadLinesFromFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes')">
       <Output TaskParameter="Lines" ItemName="_CuriusRuntimeRecordLines" />
     </ReadLinesFromFile>

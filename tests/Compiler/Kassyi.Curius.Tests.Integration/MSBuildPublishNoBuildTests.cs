@@ -1,6 +1,7 @@
 #nullable enable
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using FluentAssertions;
 using Xunit.Abstractions;
 
@@ -16,6 +17,7 @@ public class MSBuildPublishNoBuildTests : IDisposable
     private const string ManifestFileName = "Kassyi.Curius.Kernels.artifacts";
     private const string RecordFileName = "Kassyi.Curius.Kernels.modules";
     private const string RuntimeLibraryName = "libomp.dll";
+    private const string RuntimeRecordFileName = "Kassyi.Curius.Kernels.runtimes";
 
     private static readonly string[] s_noBuild = ["-t:Publish", "-p:NoBuild=true"];
 
@@ -160,7 +162,8 @@ public class MSBuildPublishNoBuildTests : IDisposable
 
         await RunAsync("Consumer", "-t:Publish", "-p:Profile=true");
 
-        PublishedModules("Consumer").Should().Equal("Y_x64.dll", "Z_x64.dll");
+        var architecture = HostArchitecture();
+        PublishedModules("Consumer").Should().Equal($"Y_{architecture}.dll", $"Z_{architecture}.dll");
     }
 
     // An optimized publish of .NET 11 compiles the project and does not copy to the output directory: the record must
@@ -241,6 +244,22 @@ public class MSBuildPublishNoBuildTests : IDisposable
         result.Stdout.Should().Contain(RuntimeLibraryName);
     }
 
+    // The list of runtime libraries lost while the list of modules stays: the publish cannot tell which libraries it
+    // needs, so it stops
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Publish_NoBuildWithoutRuntimeRecord_Fails()
+    {
+        WriteSources("Producer", "Y.g.cpp");
+        await RunAsync("Producer");
+        File.Delete(Path.Combine(ProducerObj, RuntimeRecordFileName));
+
+        var result = await BuildAsync("Producer", s_noBuild);
+
+        result.ExitCode.Should().NotBe(0);
+        result.Stdout.Should().Contain(RuntimeRecordFileName);
+    }
+
     // Without the record (a build by an older version of the package) the publish stops instead of leaving modules out
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -307,6 +326,10 @@ public class MSBuildPublishNoBuildTests : IDisposable
         WriteProject("Producer", reference: null, $"<TestRuntimeLibrary>{library}</TestRuntimeLibrary>");
         return library;
     }
+
+    // Mock compilation builds for the host, as a build without CuriusMultiTarget does
+    private static string HostArchitecture() =>
+        RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
 
     private void WriteSources(string project, params string[] names) =>
         WriteSourcesTo(Path.Combine(_root, project, "obj", "Debug", "net10.0"), names);
