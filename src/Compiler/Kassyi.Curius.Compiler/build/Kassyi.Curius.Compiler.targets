@@ -59,6 +59,11 @@
         <TargetPath>%(Filename)%(Extension)</TargetPath>
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </AllItemsFullPathWithTargetPath>
+      <!-- IfDifferent: the libomp.dll of another LLVM can be older than the one copied before -->
+      <AllItemsFullPathWithTargetPath Include="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+        <CopyToOutputDirectory>IfDifferent</CopyToOutputDirectory>
+      </AllItemsFullPathWithTargetPath>
       
       <!-- For self project copy -->
       <ContentWithTargetPath Include="@(_CuriusCompiledFatbins->'%(FullPath)')">
@@ -68,6 +73,10 @@
       <ContentWithTargetPath Include="@(_CuriusCompiledDlls->'%(FullPath)')">
         <TargetPath>%(Filename)%(Extension)</TargetPath>
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </ContentWithTargetPath>
+      <ContentWithTargetPath Include="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+        <CopyToOutputDirectory>IfDifferent</CopyToOutputDirectory>
       </ContentWithTargetPath>
     </ItemGroup>
   </Target>
@@ -126,6 +135,18 @@
                      and '$(CuriusNativeBarrierModel)' != 'StateMachine'
                      and '$(CuriusNativeBarrierModel)' != 'Stack'">
     <Error Text="CuriusNativeBarrierModel value '$(CuriusNativeBarrierModel)' is invalid. Supported values are 'StateMachine' and 'Stack'." />
+  </Target>
+
+  <Target Name="CuriusValidateNativeCompiler" BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_CuriusNativeCompilerNormalized>$([System.String]::Copy('$(CuriusNativeCompiler)').Trim().ToLowerInvariant())</_CuriusNativeCompilerNormalized>
+      <_CuriusNativeInstructionSetNormalized>$([System.String]::Copy('$(CuriusNativeInstructionSet)').Trim().ToLowerInvariant())</_CuriusNativeInstructionSetNormalized>
+    </PropertyGroup>
+    <Error Condition="'$(_CuriusNativeCompilerNormalized)' != '' and '$(_CuriusNativeCompilerNormalized)' != 'msvc' and '$(_CuriusNativeCompilerNormalized)' != 'clangcl'"
+           Text="CuriusNativeCompiler value '$(CuriusNativeCompiler)' is invalid. Supported values are 'Msvc' and 'ClangCl'." />
+    <Error Condition="'$(_CuriusNativeInstructionSetNormalized)' != '' and '$(_CuriusNativeInstructionSetNormalized)' != 'x86-64' and '$(_CuriusNativeInstructionSetNormalized)' != 'x86-64-v3' and '$(_CuriusNativeInstructionSetNormalized)' != 'x86-64-v4'"
+           Text="CuriusNativeInstructionSet value '$(CuriusNativeInstructionSet)' is invalid. Supported values are 'x86-64', 'x86-64-v3' and 'x86-64-v4'." />
   </Target>
 
   <Target Name="CuriusValidateNativeStackBytes" BeforeTargets="CoreCompile"
@@ -195,16 +216,23 @@
         ObjectDirectory="$(IntermediateOutputPath)CuriusNativeObjs"
         CuriusMultiTarget="$(CuriusMultiTarget)"
         CuriusNativeSanitizers="$(CuriusNativeSanitizers)"
-        CuriusNativeBarrierModel="$(CuriusNativeBarrierModel)" >
+        CuriusNativeBarrierModel="$(CuriusNativeBarrierModel)"
+        CuriusNativeCompiler="$(CuriusNativeCompiler)"
+        CuriusNativeInstructionSet="$(CuriusNativeInstructionSet)"
+        CuriusClangClPath="$(CuriusClangClPath)" >
       <Output TaskParameter="OutputDlls" ItemName="_CuriusCompiledDlls" />
+      <Output TaskParameter="OutputRuntimeLibraries" ItemName="_CuriusNativeRuntimeLibraries" />
       <Output TaskParameter="OutputIntermediateFiles" ItemName="_CuriusCompiledIntermediates" />
     </CompileCppToNativeTask>
 
-    <!-- Register all native inputs and outputs to FileWrites for MSBuild clean -->
+    <!-- Register all native inputs and outputs to FileWrites for MSBuild clean. Not _CuriusNativeRuntimeLibraries: they
+         are files of the LLVM installation. -->
     <ItemGroup>
       <FileWrites Include="@(_CuriusCppSources);@(_CuriusCompiledDlls);@(_CuriusCompiledIntermediates)" />
       <FileWrites Include="@(_CuriusCompiledDlls->'%(RootDir)%(Directory)%(Filename).pdb')"
                   Condition="Exists('%(RootDir)%(Directory)%(Filename).pdb')" />
+      <!-- The CPU level guard of a clang-cl build (source, object, command record) sits in the object folder of the architecture -->
+      <FileWrites Include="$(IntermediateOutputPath)CuriusNativeObjs\**\curius-cpu-guard*" />
     </ItemGroup>
   </Target>
 </Project>

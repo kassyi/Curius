@@ -58,6 +58,25 @@ internal struct PietrzakArithmetic(ISquaringModulus modulus)
     }
 
     /// <summary>
+    /// Returns <c>prod values[i] mod N</c>, canonical, using only <see cref="SquaringRegister.CheckAux"/> and
+    /// <see cref="SquaringRegister.Verdict"/>, so a multiplication costs one modular product of the modulus (an NTT
+    /// product on the device stage) instead of a host <see cref="BigInteger"/> product of <c>N</c>-sized values.
+    /// </summary>
+    /// <param name="values">Residues below <c>N</c>; at least one.</param>
+    public readonly uint[] MultiplyAll(ReadOnlySpan<uint[]> values)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(values.Length);
+        modulus.Write(SquaringRegister.Verdict, values[0]);
+        for (var i = 1; i < values.Length; i++)
+        {
+            modulus.Write(SquaringRegister.CheckAux, values[i]);
+            modulus.Multiply(SquaringRegister.Verdict, SquaringRegister.Verdict, SquaringRegister.CheckAux);
+        }
+
+        return modulus.ReadCanonical(SquaringRegister.Verdict);
+    }
+
+    /// <summary>
     /// Folds <c>m</c> claims <c>(X_j, Y_j)</c> and their witnesses <c>mu_j</c> into
     /// <see cref="PietrzakSchedule.Repetitions"/> new claims: copy <c>i</c> is
     /// <c>(|mu_(i mod m) * prod_j X_j^c[i][j]|, |Y_(i mod m) * prod_j mu_j^c[i][j]|)</c> with <c>c[i][j]</c> at
