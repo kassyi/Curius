@@ -8,8 +8,8 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// [WHY] Inside a loop, <c>Warp.ActiveMask()</c> holds only the lanes that are in the same iteration (the specification,
 /// section 6.5). A callee cannot see the loop keys of its caller, so the caller passes the lanes of its own iteration
 /// as an argument and the callee keeps the lanes of <c>__activemask()</c> that were passed the same set (a lane that
-/// made the call in another iteration was passed another set). A kernel has no caller: it passes 0, which means that no
-/// loop tells the iterations apart.
+/// made the call in another iteration was passed another set). A kernel has no caller and no mask of its own: its call
+/// that no loop keys passes 0, which means that no loop tells the iterations apart.
 /// <para>
 /// The answer for a device function of another assembly is the <c>ReachesActiveMask</c> trait of its export record, the
 /// same answer that decided whether its text takes the parameter; a record written by another Curius is not imported at
