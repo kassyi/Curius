@@ -7,8 +7,13 @@
 # Verify snapshots (*.verified.*) are generator output: the change to review is in the generator that writes them, and
 # the snapshot tests compare them in CI. A change to the emitted code touches hundreds of them, which pushes a pull
 # request past CodeRabbit's file limit (300) and makes it skip the review of the code as well.
+#
+# A review is started by hand with `@coderabbitai review`, once, just before a merge. The setting in the CodeRabbit
+# web app does not stop the automatic review while this file exists, so it is turned off here.
 language: en-US
 reviews:
+  auto_review:
+    enabled: false
   high_level_summary: true
   high_level_summary_in_walkthrough: true
   path_filters:

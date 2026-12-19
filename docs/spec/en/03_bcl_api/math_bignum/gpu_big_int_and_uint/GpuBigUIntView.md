@@ -1,6 +1,6 @@
 ---
-title: "GpuBigUIntView Struct (G#)"
-site: "G# Documentation"
+title: "GpuBigUIntView Struct (Curius)"
+site: "Curius Documentation"
 published: "2026-10-28T00:00:00.000Z"
 language: "en"
 description: "A borrowed, stack-only view of an arbitrary-precision unsigned integer in GPU device memory."
@@ -10,8 +10,8 @@ description: "A borrowed, stack-only view of an arbitrary-precision unsigned int
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 A borrowed view of an arbitrary-precision unsigned integer in GPU device memory: an element of a [`GpuBigUIntArray`](GpuBigUIntArray.md), a range of words, or a [`GpuBigUInt`](GpuBigUInt.md) passed to an operation.
 
@@ -43,7 +43,7 @@ A `GpuBigUInt` converts to a view implicitly, as `T[]` converts to `Span<T>`. Th
 
 A view has no expression operators. `a.GetElement(0) + b` does not compile; build expressions from owned values.
 
-`ToProxy()` returns the `GSharpArrayProxy`: the raw pointer and length for kernel arguments. The conversion is explicit only, so that `object o = view;` does not compile by boxing the proxy. The proxy is a plain struct outside the ownership rules, like the pointer of a pinned `Memory<T>`.
+`ToProxy()` returns the `CuriusArrayProxy`: the raw pointer and length for kernel arguments. The conversion is explicit only, so that `object o = view;` does not compile by boxing the proxy. The proxy is a plain struct outside the ownership rules, like the pointer of a pinned `Memory<T>`.
 
 ```csharp
 using var array = new GpuBigUIntArray(workspace, 4, 8);
@@ -74,7 +74,7 @@ using var kept = array.GetElement(2).ToOwned();                      // a copy t
 | `Clear(...)`, `ClearWord(int)`, `CopyFrom(scoped GpuBigUIntView, ...)` | Write to the viewed words, as on `GpuBigUInt`. |
 | `ToHostArray()`, `GetTopWords(int)`, `ToBigInteger(bool)` | Read the value back to the host. |
 | `PadTo(int)`, `ModInverse(scoped GpuBigUIntView)`, `DivideByUInt32(uint)` | Return a new owned `GpuBigUInt`. |
-| `ToProxy()` | The `GSharpArrayProxy` of the viewed words. |
+| `ToProxy()` | The `CuriusArrayProxy` of the viewed words. |
 | `ToString()` | Returns the word count and the buffer handle, for debugging; it does not read device memory. |
 
 The asynchronous members of `GpuBigUInt` (`ToHostArrayAsync` and others) are not on the view: a `ref struct` cannot be used by an `async` method. Call them on the owner.
@@ -88,15 +88,15 @@ The asynchronous members of `GpuBigUInt` (`ToHostArrayAsync` and others) are not
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var array = new GpuBigUIntArray(workspace, length: 2, wordsPerElement: 4);
 using var a = new GpuBigUInt(workspace, [10u]);
 using var b = new GpuBigUInt(workspace, [32u]);

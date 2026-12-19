@@ -1,7 +1,7 @@
 using System.Globalization;
-using static Kassyi.GSharp.Tools.FuzzDiff.FuzzSplitKernelEmitter;
+using static Kassyi.Curius.Tools.FuzzDiff.FuzzSplitKernelEmitter;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// One shape of split statement: whether it needs the stack array, and how it is written.

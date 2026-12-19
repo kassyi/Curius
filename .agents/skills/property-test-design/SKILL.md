@@ -5,7 +5,7 @@ description: Guidelines for designing or reviewing numeric and algorithm tests (
 
 # Property Test Design
 
-Use this skill when you write or review tests for numeric code and algorithms: BigInt / BigFloat / NTT / radix conversion and similar code in `tests/Stdlib/Kassyi.GSharp.Stdlib.GpuMath.Tests`, and comparisons between a CPU and a GPU implementation.
+Use this skill when you write or review tests for numeric code and algorithms: BigInt / BigFloat / NTT / radix conversion and similar code in `tests/Stdlib/Kassyi.Curius.Stdlib.GpuMath.Tests`, and comparisons between a CPU and a GPU implementation.
 Snapshot tests of transpiler output (Verify) are out of scope; follow [test-architecture.md](../../rules/test-architecture.md) for those.
 
 A test is only as strong as its checks. A test that calls an API and does not look at the result, or a check that passes whatever you break, adds to the test count and protects nothing. This procedure prevents that by collecting two pieces of evidence for each property:
@@ -27,7 +27,7 @@ Before you write a test, list the following for the API under test. If the speci
    | Agrees with a reference | Same result as `System.Numerics.BigInteger`, `ReferenceNTT` or the CPU provider |
    | Round trip | `FromDecimal(ToDecimal(x)) == x`, `InverseNtt(Ntt(x)) == x` |
    | Algebraic identity | `q * b + r == a` and `0 <= r < b`; `s * s <= a < (s + 1) * (s + 1)` |
-   | Two paths agree | `GSharpAot` and the CPU implementation agree; fused and unfused kernels agree |
+   | Two paths agree | `CuriusAot` and the CPU implementation agree; fused and unfused kernels agree |
    | Output bound | Word count of the result, floating-point error (write the bound as a formula) |
 
 Agreement with a reference misses a bug that shares an assumption with the reference. Where possible, also check an identity (`q * b + r == a`).
@@ -74,6 +74,9 @@ Branches that numeric code often misses:
 - A reused pool buffer: fill it with a non-zero pattern before the call, since a zero-filled buffer hides values left from an earlier use
 - Graph capture where a host buffer lives shorter than the capture
 - A partial warp: the last grid-stride round, where only some lanes of a warp are active
+- Each hard-coded cap that ends a computation (term or iteration count, `Math.Clamp` / `Math.Min` bound, a `diff == 0` stop): derive it from the precision or size, add an input just past it, and when reaching it prevents a correct result, fail loudly instead of returning the current value; a cap that only splits valid work (threads per tile) is not one (#628: Exp's integer part fixed at 14 words; #602: correction loops capped at 1000 steps returned silently, dd732c139; #192: Heron's `diff == 0` never converged at huge widths)
+- Buffer ownership as a state table: record for each buffer API whether it owns, views, rents or is handed a target; for a disposable type test `Dispose`, a struct copy's second `Dispose`, a larger re-evaluation and a capture; for a view, which has no `Dispose`, test that the owner stays alive, that a read changes nothing, and that a write changes exactly the range the view covers; then allocate the same size and assert that the pointer overlaps no live owner and that owner values are unchanged (the pool may hand back a released pointer) (#630: element views freed the owner's memory; #635; #631)
+- Graph capture covers every host read, not only lifetimes: each node that reads a result back to the host (`CompareTo`, counts, signs) moves to the device or makes `CompileToGraph` throw; where capture succeeds, change the inputs so the warm-up branch is wrong and replay; where it is refused, assert the exception (#1185: `CompareTo` read back during capture; #633: host loops lacked the capture check `Materialize` had)
 
 Recompute constants (NTT primes, Barrett factors, CRT coefficients) with `python -I -c` and write the results into the test as expected values; take expected values from `System.Numerics.BigInteger` or Python integers, never from another function of the same library.
 
@@ -91,7 +94,7 @@ For each property, find one one-line change (a mutant) that breaks the property,
 
 ```csharp
 // The remainder is smaller than the divisor.
-// mutant: src/Stdlib/Kassyi.GSharp.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder `if (cmp >= 0)` -> `if (cmp > 0)`
+// mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/GpuBigIntDivRem.cs:CorrectRemainder `if (cmp >= 0)` -> `if (cmp > 0)`
 // input: DivisorEqualsTopWords
 Assert.True(gpuR.ToBigInteger() < expectedB);
 ```
@@ -110,6 +113,7 @@ No tool runs this procedure automatically yet; it is manual. Whether to add a mu
 
 A normal test finishes in seconds. Bound every loop and size that comes from the input. Move large inputs (thousands of words or more, long random iterations) to `[Category(TestCategory.Stress)]` ([test-execution.md](../../rules/test-execution.md)).
 Do not shrink a size that the property needs, for example the size that crosses the threshold into NTT.
+A deep chain of one-word values is small and stays in the normal suite: when a fix changes the shape of an expression tree (balanced to left-deep, one capture or wrapper per level), build a chain of depth 10,000 on a thread with a 1 MB stack, require it to finish (an evaluator with a documented depth limit, such as `VectorExpressionRecursion`, is tested at the limit and one past it instead), and count node visits: visits at 2N within 2.5 times the visits at N. Wall-clock ratios belong in a benchmark, not in a normal test. Check every type that has its own `Evaluate`, `Dispose` or visitor recursion (#1329: the left fold made chains as deep as the sequence and `NumWords` reread both children per level; #1608: the vector expressions are a separate tree from the scalar ones fixed earlier; #1559: capture chains re-walked per splice).
 
 ## 8. Review checklist
 
@@ -135,4 +139,4 @@ When you finish a test, or when you review existing tests, confirm:
 ## Attribution
 
 The ideas in §1–§7 (decide the properties first, write checks that always run instead of `assert`, coverage witnesses, mutants, determinism, input bounds) are adapted from §1 and §3 of `.claude/skills/add-project/SKILL.md` in Theorem Labs' [OSS Verify](https://github.com/theorem-labs/oss-verify) (Apache License 2.0).
-The original targets fuzz targets in C / C++ / Rust and other languages that enroll in OSS Verify. This skill rewrites those ideas for G# xUnit tests and leaves out the enrollment steps, the build port and the licence-line rules.
+The original targets fuzz targets in C / C++ / Rust and other languages that enroll in OSS Verify. This skill rewrites those ideas for Curius xUnit tests and leaves out the enrollment steps, the build port and the licence-line rules.

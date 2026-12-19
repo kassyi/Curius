@@ -1,6 +1,6 @@
 ---
 title: "4.11 Deep Struct Marshaling, AOT Contexts, and Argument Hell Elimination Guide"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-30T00:00:00.000Z"
 language: "en"
 description: "A comprehensive guide to eliminating Argument Hell using deep struct marshaling, AOT Contexts, named arguments, default parameters, and zero-allocation struct passing."
@@ -16,8 +16,8 @@ In traditional CUDA C++ and C# P/Invoke interop:
 - Developers are forced to flatten every buffer into individual method arguments, manually pin each array on the host, manage device allocations, and track error cleanup.
 - Refactoring or adding a new scratch buffer requires modifying dozens of call sites across host and device code.
 
-G# fundamentally eradicates Argument Hell through two complementary architectural pillars:
-1. **Deep Struct Marshaling & AOT Contexts**: Package complex buffers and scalars into cohesive C# structs. The G# Source Generator transparently maps host arrays to device pointers, orchestrates automatic Host-to-Device (HtoD) and Device-to-Host (DtoH) transfers, and safely reclaims GPU resources.
+Curius fundamentally eradicates Argument Hell through two complementary architectural pillars:
+1. **Deep Struct Marshaling & AOT Contexts**: Package complex buffers and scalars into cohesive C# structs. The Curius Source Generator transparently maps host arrays to device pointers, orchestrates automatic Host-to-Device (HtoD) and Device-to-Host (DtoH) transfers, and safely reclaims GPU resources.
 2. **Call-Site Syntactic Sugar**: Device-side support for **Named Arguments** (`param: value`), **Default / Optional Parameters** (`int stride = 1`), and the **"Base-Struct-and-Copy"** pattern.
 
 ---
@@ -53,7 +53,7 @@ public static void FermatMegaKernel(
 
 ### The Clean AOT Context & Modern Call Pattern (After)
 
-With G# context structs combined with **default parameters** and **named arguments**, parameters are grouped logically
+With Curius context structs combined with **default parameters** and **named arguments**, parameters are grouped logically
 into clean value types and calls become concise and self-documenting:
 
 ```csharp
@@ -123,14 +123,14 @@ LaunchFermatMegaKernel(new FermatContext
 
 ### How It Works Under the Hood
 
-When a kernel accepts a custom struct containing arrays (or whose host and device layouts differ), the G# Source
+When a kernel accepts a custom struct containing arrays (or whose host and device layouts differ), the Curius Source
 Generator synthesizes three key artifacts at compile time:
 
 1. **Native Shadow Struct (`{KernelClass}.AotContexts.{Name}`) and C++ Device Struct**:
    Inside `{KernelClass}.AotContexts`, the generator emits a `LayoutKind.Explicit` C# shadow struct named after the
    context struct with any trailing `Context` suffix stripped (for example, `FermatContext` becomes
-   `AotContexts.Fermat`). Managed array fields (`T[]`) become 16-byte `GSharpArrayProxy` fields (`Data`, `Length`,
-   `Flags`) on the host and `GSharpArray<T>` values (`T* data`, `int length`, `int flags`) in the emitted C++ struct.
+   `AotContexts.Fermat`). Managed array fields (`T[]`) become 16-byte `CuriusArrayProxy` fields (`Data`, `Length`,
+   `Flags`) on the host and `CuriusArray<T>` values (`T* data`, `int length`, `int flags`) in the emitted C++ struct.
 2. **Marshaling Routine (`AotContexts.Marshal_...`)**:
    Loops through the struct fields on the host. On CUDA, for every non-null, non-empty array:
    - Queries array length and calculates byte size.
@@ -147,7 +147,7 @@ Generator synthesizes three key artifacts at compile time:
    - On the native CPU path, `Marshal_` pins each non-null array via `GCHandle.Alloc(..., GCHandleType.Pinned)`, records
      the handle in a per-argument `List<IntPtr>`, and passes the pinned host pointer in `native.<Field>.Data`.
    - A `Nullable<T>` (a parameter, an element, a returned value or a field) has a shadow of its own,
-     `AotContexts.__gsharp_nullable_of_<T>`, with the device layout of `System_Nullable<T>`: `HasValue` in its first byte
+     `AotContexts.__curius_nullable_of_<T>`, with the device layout of `System_Nullable<T>`: `HasValue` in its first byte
      and the value at the value's device alignment (byte 8 for `Vector2?` on CUDA, where .NET puts it at byte 4). Its
      `Marshal_` reads `HasValue` and `GetValueOrDefault()` and writes the value through the value's own shadow, so a
      `MyStruct?` whose struct holds arrays carries them as `MyStruct` does. When the host and device layouts are the
@@ -170,7 +170,7 @@ Generator synthesizes three key artifacts at compile time:
 sequenceDiagram
     autonumber
     participant Host as C# Host Caller
-    participant Launcher as G# Host Launcher (partial class)
+    participant Launcher as Curius Host Launcher (partial class)
     participant Driver as CUDA Driver API
     participant GPU as Device Kernel
 
@@ -208,14 +208,14 @@ sequenceDiagram
 
 ## 3. Call-Site Syntactic Sugar: Default & Named Arguments
 
-In addition to grouping arguments into structs, G# provides first-class support for C# call-site syntactic sugar directly inside device-side kernel and helper calls.
+In addition to grouping arguments into structs, Curius provides first-class support for C# call-site syntactic sugar directly inside device-side kernel and helper calls.
 
 ### 3.1 Default and Optional Parameters
 
-In standard CUDA C++, function declarations with default parameters can suffer from declaration-order dependencies and header synchronization issues. G# resolves this at **compile-time AST transpilation**.
+In standard CUDA C++, function declarations with default parameters can suffer from declaration-order dependencies and header synchronization issues. Curius resolves this at **compile-time AST transpilation**.
 
 When a `[GpuDeviceFunction]` method declares parameters with default values, the call site can omit any trailing or
-optional arguments. The G# Transpiler (`InvocationExpressionTranspilerRule`) inspects the callee's semantic symbol,
+optional arguments. The Curius Transpiler (`InvocationExpressionTranspilerRule`) inspects the callee's semantic symbol,
 retrieves the default constant literal or syntax node, and **automatically fills in the omitted arguments into the
 generated C++ invocation**.
 
@@ -260,7 +260,7 @@ public static void KernelWithDefaults(VectorContext ctx)
 
 In complex math routines, boolean flags like `isInverse: true` or configuration numbers like `stride: 2` are hazardous when passed positionally because adjacent parameters often share the same type (`int` or `bool`).
 
-G# supports C# named arguments (`parameterName: value`). The transpiler maps each argument by name using `arg.NameColon`, matches it against the callee's parameter symbols, and reorders the arguments to match the C++ function signature:
+Curius supports C# named arguments (`parameterName: value`). The transpiler maps each argument by name using `arg.NameColon`, matches it against the callee's parameter symbols, and reorders the arguments to match the C++ function signature:
 
 #### Example: Combining Named Arguments with Default Arguments
 
@@ -331,14 +331,14 @@ When designing AOT Context structures, follow this type support specification:
 | Type Category | Examples | Support Status | GPU Device Representation | Host Marshaling Behavior |
 | :--- | :--- | :--- | :--- | :--- |
 | **Primitive Scalars** | `int`, `uint`, `long`, `ulong`, `float`, `double`, `bool` | **Supported** | Blittable value type | Direct value copy |
-| **G# Vector Types** | `Float2`, `Float4` | **Supported** | CUDA vector (`float4`) | Copy or `AotContexts` shadow |
-| **1D Managed Arrays** | `uint[]`, `float[]` | **Supported** | `GSharpArray<T>` | `GSharpArrayProxy` + `GCHandle` pin |
+| **Curius Vector Types** | `Float2`, `Float4` | **Supported** | CUDA vector (`float4`) | Copy or `AotContexts` shadow |
+| **1D Managed Arrays** | `uint[]`, `float[]` | **Supported** | `CuriusArray<T>` | `CuriusArrayProxy` + `GCHandle` pin |
 | **Raw Pointers** | `uint*`, `void*`, `IntPtr` | **Supported** | Device pointer (`T*`) | Raw pointer pass (for pre-allocated buffers) |
 | **Nested Structs** | Custom user structs | **Supported** | Nested C++ `struct` | Recursive marshaling & unmarshaling |
 | **Enums** | `enum MyEnum : int` | **Supported** | Integral scalar type | Cast to underlying integer type |
-| **Nullable Values** | `Vector2?`, `MyStruct?`, `int?` | **Supported** | `System_Nullable<T>` (`HasValue`, then the value at its device alignment) | Copy when both layouts match, else the `AotContexts.__gsharp_nullable_of_<T>` shadow through `HasValue` and `GetValueOrDefault()` |
-| **Null Arrays** | `uint[]? buf = null` | **Supported** | `GSharpArray<T>` | Skipped; `is null`, read throws (§7) |
-| **Reference Classes** | `class MyClass { ... }` | **Prohibited** | N/A | Compile-time diagnostic error (**GSH0078**) |
+| **Nullable Values** | `Vector2?`, `MyStruct?`, `int?` | **Supported** | `System_Nullable<T>` (`HasValue`, then the value at its device alignment) | Copy when both layouts match, else the `AotContexts.__curius_nullable_of_<T>` shadow through `HasValue` and `GetValueOrDefault()` |
+| **Null Arrays** | `uint[]? buf = null` | **Supported** | `CuriusArray<T>` | Skipped; `is null`, read throws (§7) |
+| **Reference Classes** | `class MyClass { ... }` | **Prohibited** | N/A | Compile-time diagnostic error (**CURI0078**) |
 | **Multi-dimensional Arrays** | `int[,]`, `float[,,]` | **Prohibited** | N/A | Must flatten to 1D `int[]` |
 | **Jagged Arrays** | `int[][]` | **Prohibited** | N/A | Must flatten to 1D `int[]` |
 | **Strings & Objects** | `string`, `object` | **Prohibited** | N/A | Managed heap objects not allowed on GPU |
@@ -354,7 +354,7 @@ When designing AOT Context structures, follow this type support specification:
 
 ## 5. Struct Passing Semantics: Value vs Reference
 
-G# supports both pass-by-value and pass-by-reference semantics for context structures:
+Curius supports both pass-by-value and pass-by-reference semantics for context structures:
 
 ### Pass-by-Value (`MyContext ctx`) — *Recommended*
 
@@ -372,11 +372,11 @@ public static void Compute(MyContext ctx) { ... }
 [GpuKernel]
 public static void Compute(ref MyContext ctx) { ... }
 ```
-- **Device Mechanics**: G# allocates a GPU buffer for the native shadow struct (`{KernelClass}.AotContexts.My`, with
+- **Device Mechanics**: Curius allocates a GPU buffer for the native shadow struct (`{KernelClass}.AotContexts.My`, with
   trailing `Context` stripped) on the launch stream (`cuMemAllocAsync` of `sizeof(AotContexts.My)` on `hStream`),
   copies the shadow struct to device memory (`cuMemcpyHtoDAsync_v2`), passes the device pointer (`MyContext*` in C++) to
-  the kernel, and frees that buffer in `finally` via `cuMemFreeAsync(__gsharp_d_<ordinal>, hStream)`, where
-  `__gsharp_d_<ordinal>` is the launcher's device pointer local of the parameter (array fields are freed through
+  the kernel, and frees that buffer in `finally` via `cuMemFreeAsync(__curius_d_<ordinal>, hStream)`, where
+  `__curius_d_<ordinal>` is the launcher's device pointer local of the parameter (array fields are freed through
   `DeviceArrayRegions.Free`).
 - **Post-Kernel Sync**: After kernel execution, the updated shadow struct is copied back from GPU device memory via `cuMemcpyDtoHAsync_v2` (and unmarshaled into the `ref` host struct).
 - **Use Case**: Used when GPU kernel threads need to update scalar metadata (e.g., dynamic error codes, counter offsets, converged iteration counts) that must be read back on the host.
@@ -394,12 +394,12 @@ However, in high-throughput hot loops (e.g., 10,000 iterations per second), repe
 1. **Host Array Mode (`LaunchKernel(ctx)`)**:
    Pass a struct containing managed `T[]` arrays. Zero boilerplate, full automatic round-trip.
 2. **Device Pointer Mode (`LaunchKernelPtr(...)`)**:
-   Pass pre-allocated device memory as `GSharpArrayProxy` values, which carry the length the kernel sees:
-   `GpuBuffer<T>.ToProxy()`, or `new GSharpArrayProxy(pointer, length)` for memory you manage yourself.
+   Pass pre-allocated device memory as `CuriusArrayProxy` values, which carry the length the kernel sees:
+   `GpuBuffer<T>.ToProxy()`, or `new CuriusArrayProxy(pointer, length)` for memory you manage yourself.
 
 > [!WARNING]
 > **Device Pointer Mode Constraint**:
-> `LaunchKernelPtr` takes the native struct (`AotContexts.<Struct>`), whose array fields are `GSharpArrayProxy` values,
+> `LaunchKernelPtr` takes the native struct (`AotContexts.<Struct>`), whose array fields are `CuriusArrayProxy` values,
 > so a struct that contains managed arrays (`T[]`) cannot be passed to it (the call does not compile). Fill each array
 > field with a proxy of the device buffer (`Field = buffer.ToProxy()`); a raw `IntPtr` does not convert, because the
 > kernel would see `Length == 0`.
@@ -420,11 +420,11 @@ public struct SolverContext
 }
 ```
 
-G# natively handles `null` array members:
+Curius natively handles `null` array members:
 - On the host, if `ctx.DebugTelemetry == null`, the generator **skips** `cuMemAllocAsync` and `cuMemcpyHtoDAsync_v2`.
 - In the native shadow struct, `native.DebugTelemetry` remains `default` (`Data == IntPtr.Zero`, `Length == 0`).
 - An empty array (`new float[0]`, `[]`) is not `null`: it has no allocation either, but its device pointer is
-  `GSharpArrayProxy.EmptyArrayData`, a non-null address that is never dereferenced (the native CPU build passes the
+  `CuriusArrayProxy.EmptyArrayData`, a non-null address that is never dereferenced (the native CPU build passes the
   pinned address of the empty array). On every path `ctx.DebugTelemetry is null` is false for it and `Length` is 0.
 - The launch passes a struct argument as a C# call passes it, whatever the nullable annotation of its fields: a
   `null` in a non-nullable field (`float[]` in a `#nullable enable` context) reaches the kernel, which throws
@@ -436,14 +436,14 @@ G# natively handles `null` array members:
 - A device function parameter follows the same contract: when a call passes an array that may be `null` to a
   non-nullable array parameter (or a struct whose non-nullable array fields may be `null`), the call checks it once and
   throws `NullReferenceException` there, and the function reads the parameter without a check. A nullable parameter
-  (`float[]?`) is checked where it is read. In C# a `null` in a non-nullable place throws only when it is read; in G# it
+  (`float[]?`) is checked where it is read. In C# a `null` in a non-nullable place throws only when it is read; in Curius it
   throws at the call, earlier, and only for a `null` in a non-nullable parameter.
 - To read a nullable field many times without a check per read, read it once through
   [`Gpu.NotNull`](../03_bcl_api/gpu_class/NotNull.md) into a local:
   `float[] telemetry = Gpu.NotNull(ctx.DebugTelemetry);` throws `NullReferenceException` at that call when the field
   is `null`, and the reads of `telemetry` carry no check.
 - Reading a `null` array field (`Length`, an element, `foreach`) follows C# and throws `NullReferenceException` on
-  every path: on CUDA and the native CPU build with the place in your source (`Exception.Data["GSharp.SourceLocation"]`
+  every path: on CUDA and the native CPU build with the place in your source (`Exception.Data["Curius.SourceLocation"]`
   holds `Kernels.cu.cs(12,17)`; inside a device function the native CPU message names the place instead), and on the
   managed path as .NET throws it. On CUDA the failing thread stops the kernel with `trap`, which leaves the CUDA
   context unusable for the rest of the process, as any device fault does. The same holds for an array local, a device
@@ -475,7 +475,7 @@ public static void Solve(SolverContext ctx)
 A common concern when refactoring a legacy codebase to use Context structures is whether existing helper functions taking raw pointers (`uint*`, `float*`) need to be rewritten.
 
 **No rewriting of the helper is required.** Pin the context's array fields with a standard C# `fixed` statement; on the
-device, each `GSharpArray<T>` field converts directly to its `T*` data pointer:
+device, each `CuriusArray<T>` field converts directly to its `T*` data pointer:
 
 ```csharp
 // Existing device function expecting loose pointers
@@ -505,7 +505,7 @@ Here is a complete, runnable example illustrating context definition, device hel
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 namespace MyProject.GpuDemo;
 
@@ -600,5 +600,5 @@ public static partial class VectorMathKernels
 
 ### BCL API > Attributes
 
-- [GpuKernelAttribute Class (G#)](../03_bcl_api/attributes/GpuKernelAttribute.md)
-- [GpuDeviceFunctionAttribute Class (G#)](../03_bcl_api/attributes/GpuDeviceFunctionAttribute.md)
+- [GpuKernelAttribute Class (Curius)](../03_bcl_api/attributes/GpuKernelAttribute.md)
+- [GpuDeviceFunctionAttribute Class (Curius)](../03_bcl_api/attributes/GpuDeviceFunctionAttribute.md)

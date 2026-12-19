@@ -1,6 +1,6 @@
 ---
-title: "BbpAlgorithm Class (G#)"
-site: "G# Documentation"
+title: "BbpAlgorithm Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Implements the Bailey-Borwein-Plouffe (BBP) spigot algorithm for direct extraction of arbitrary hexadecimal Pi digits."
@@ -10,8 +10,8 @@ description: "Implements the Bailey-Borwein-Plouffe (BBP) spigot algorithm for d
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Implements the Bailey-Borwein-Plouffe (BBP) spigot algorithm for direct extraction of arbitrary hexadecimal $\pi$ (Pi) digits without computing preceding digits.
 
@@ -64,11 +64,11 @@ using modular binary exponentiation ($16^{d-k} \bmod (8k+m)$) in chunks of up to
 ### Extracting Hexadecimal Digits of Pi
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 // Execution Context: Host (CPU)
 string hexPi = BbpAlgorithm.ExtractHexDigits(id: 0, digitCount: 8);

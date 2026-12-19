@@ -1,6 +1,6 @@
 ---
-title: "GpuKernelLoader Class (G#)"
-site: "G# Documentation"
+title: "GpuKernelLoader Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Manages CUDA driver initialization, thread-scoped CUDA contexts, and verified AOT Fatbin module loading."
@@ -10,8 +10,8 @@ description: "Manages CUDA driver initialization, thread-scoped CUDA contexts, a
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Runtime.Aot`  
-**Assembly:** `Kassyi.GSharp.Runtime.dll`
+**Namespace:** `Kassyi.Curius.Runtime.Aot`  
+**Assembly:** `Kassyi.Curius.Runtime.dll`
 
 Runtime AOT loader engine that manages thread contexts, CPU fallback detection, and verified GPU Fatbin module loading.
 
@@ -36,7 +36,7 @@ Gets the global CUDA context handle, initializing the driver if necessary.
 public static IntPtr GlobalContext { get; }
 ```
 
-The global context is the primary context of device 0 (`cuDevicePrimaryCtxRetain`), retained until the process ends. It is the context the CUDA Runtime and the libraries built on it (cuBLAS, cuFFT) use, so their streams and events can be passed to G# directly (device memory could already be shared across contexts of the same device). A library that resets the device (`cudaDeviceReset`, `cuDevicePrimaryCtxReset`) destroys it as well, with the device memory, modules and page-locked memory of G#. G# records the context ID (`cuCtxGetId`) when it initializes the context and checks it whenever it makes the global context current; after a reset every such call throws `InvalidOperationException`, also once the CUDA Runtime has initialized the primary context again under the same handle.
+The global context is the primary context of device 0 (`cuDevicePrimaryCtxRetain`), retained until the process ends. It is the context the CUDA Runtime and the libraries built on it (cuBLAS, cuFFT) use, so their streams and events can be passed to Curius directly (device memory could already be shared across contexts of the same device). A library that resets the device (`cudaDeviceReset`, `cuDevicePrimaryCtxReset`) destroys it as well, with the device memory, modules and page-locked memory of Curius. Curius records the context ID (`cuCtxGetId`) when it initializes the context and checks it whenever it makes the global context current; after a reset every such call throws `InvalidOperationException`, also once the CUDA Runtime has initialized the primary context again under the same handle.
 
 A potentially unsafe driver call (an allocation, a free, an event query) made while a stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal` fails in this context with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture. In a context created with `cuCtxCreate`, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead (NVIDIA bug 7081224, driver 621.14 on Windows).
 
@@ -76,7 +76,7 @@ public static bool IsDriverAvailable { get; }
 | [SynchronizeDevice()](#synchronizedevice) | Blocks until the device has completed all preceding requested tasks in the current context. |
 | [Shutdown()](#shutdown) | Unloads all cached GPU modules and clears the module cache. A later launch loads its module again. |
 | [DestroyContext(IntPtr)](#destroycontextintptr) | Faults every pending stream wait on a context, then destroys the context with `cuCtxDestroy`. |
-| [RegisterErrorSites(ReadOnlySpan\<byte\>, ReadOnlySpan\<GSharpErrorSite\>)](#registererrorsitesreadonlyspanbyte-readonlyspangsharperrorsite) | Registers the error site table of an AOT Fatbin. |
+| [RegisterErrorSites(ReadOnlySpan\<byte\>, ReadOnlySpan\<CuriusErrorSite\>)](#registererrorsitesreadonlyspanbyte-readonlyspancuriuserrorsite) | Registers the error site table of an AOT Fatbin. |
 | [ThrowIfDeviceError(Exception)](#throwifdeviceerrorexception) | Consumes any recorded device error and throws the corresponding .NET exception. |
 | [CreateExceptionForDriverError(CUresult, string)](#createexceptionfordrivererrorcuresult-string) | Creates the exception for a failed driver call, taking a recorded device error into account. |
 
@@ -209,6 +209,9 @@ Unloads all cached GPU modules and clears the module cache. A later launch loads
 public static void Shutdown();
 ```
 
+It also drops the recursion note of every context (`RecursiveLaunchNote`), so a later illegal address fault names only a
+kernel submitted after the call.
+
 Do not call it while another thread launches a kernel or loads a module: such a launch can still use a function of a
 module that is being unloaded.
 
@@ -235,14 +238,14 @@ A watchdog tick did not leave the driver in time; the context was not destroyed.
 
 The awaiters of the faulted waits observe an `ObjectDisposedException`. The GPU work they were waiting for is not canceled; it is drained or torn down together with the context.
 
-<a id="registererrorsitesreadonlyspanbyte-readonlyspangsharperrorsite"></a>
+<a id="registererrorsitesreadonlyspanbyte-readonlyspancuriuserrorsite"></a>
 
-## RegisterErrorSites(ReadOnlySpan\<byte\>, ReadOnlySpan\<GSharpErrorSite\>)
+## RegisterErrorSites(ReadOnlySpan\<byte\>, ReadOnlySpan\<CuriusErrorSite\>)
 
 Registers the error site table of an AOT Fatbin, so that a device error recorded by its kernels is reported with its source location. The generated launchers call it; user code does not need to.
 
 ```csharp
-public static void RegisterErrorSites(ReadOnlySpan<byte> aotFatbin, ReadOnlySpan<GSharpErrorSite> sites);
+public static void RegisterErrorSites(ReadOnlySpan<byte> aotFatbin, ReadOnlySpan<CuriusErrorSite> sites);
 ```
 
 #### Parameters
@@ -250,7 +253,7 @@ public static void RegisterErrorSites(ReadOnlySpan<byte> aotFatbin, ReadOnlySpan
 `aotFatbin` _ReadOnlySpan\<byte\>_<br>
 The raw bytes of the AOT Fatbin binary.
 
-`sites` _ReadOnlySpan\<GSharpErrorSite\>_<br>
+`sites` _ReadOnlySpan\<CuriusErrorSite\>_<br>
 The 1-based error site table.
 
 ## ThrowIfDeviceError(Exception)
@@ -294,11 +297,11 @@ The exception to throw.
 ### Managing Context Scopes and Fallback Mode
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Runtime
+> Requires assemblies: Kassyi.Curius.Runtime
 
 ```csharp
 using System;
-using Kassyi.GSharp.Runtime.Aot;
+using Kassyi.Curius.Runtime.Aot;
 
 // Execution Context: Host (CPU)
 
@@ -330,5 +333,5 @@ public readonly struct CudaContextScope : IDisposable
 ### BCL API > Host Runtime
 
 - [Host Runtime](00_index.md)
-- [CpuKernelLoader Class (G#)](CpuKernelLoader.md)
-- [CudaStream Class (G#)](CudaStream.md)
+- [CpuKernelLoader Class (Curius)](CpuKernelLoader.md)
+- [CudaStream Class (Curius)](CudaStream.md)

@@ -399,7 +399,7 @@ function runHook(directory, input, env = {}) {
   return spawnSync(process.execPath, [Script, '--hook'], {
     input,
     encoding: 'utf8',
-    env: { ...process.env, GSHARP_CHAT_STATUS_DIR: directory, ...env },
+    env: { ...process.env, CURIUS_CHAT_STATUS_DIR: directory, ...env },
     timeout: 20000,
     windowsHide: true,
   });
@@ -441,7 +441,7 @@ checks.push(...require('./self-test-antigravity.js').antigravityChecks(summaryHe
 
 function selfTest() {
   // No check may reach the real Claude Code CLI: summaries are off unless a check names its fake CLI
-  process.env.GSHARP_CHAT_STATUS_SUMMARY = '0';
+  process.env.CURIUS_CHAT_STATUS_SUMMARY = '0';
   const root = path.join(RepositoryRoot, 'tmp', `chat-status-self-test-${process.pid}`);
   fs.rmSync(root, { recursive: true, force: true });
   fs.mkdirSync(root, { recursive: true });

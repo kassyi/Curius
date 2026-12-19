@@ -1,6 +1,6 @@
 ---
-title: "GpuWorkspace Class (G#)"
-site: "G# Documentation"
+title: "GpuWorkspace Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Represents a GPU execution workspace managing memory allocation pools, device workspaces, resource tracking, and backend providers for large integer computations."
@@ -10,15 +10,15 @@ description: "Represents a GPU execution workspace managing memory allocation po
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a GPU execution workspace managing memory allocation pools, device workspaces, composite resource tracking, and backend providers for large integer computations.
 
 ```csharp
 public enum GpuExecutionEngine
 {
-    GSharpAot
+    CuriusAot
 }
 
 public class GpuWorkspace : IGpuResourceScope, IDisposable
@@ -37,7 +37,7 @@ Initializes a new instance of the `GpuWorkspace` class with the specified limb c
 ```csharp
 public GpuWorkspace(
     int maxWords,
-    GpuExecutionEngine engine = GpuExecutionEngine.GSharpAot,
+    GpuExecutionEngine engine = GpuExecutionEngine.CuriusAot,
     bool useIsolatedContext = false);
 ```
 
@@ -47,7 +47,7 @@ public GpuWorkspace(
 The maximum word count for BigInteger operations.
 
 `engine` _GpuExecutionEngine_<br>
-The GPU execution backend engine to utilize (`GSharpAot`).
+The GPU execution backend engine to utilize (`CuriusAot`).
 
 `useIsolatedContext` _Boolean_<br>
 Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. Do not make a potentially unsafe call (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, or an event query) while the workspace stream of an isolated context captures in global or thread-local mode: in a created context the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224). Relaxed mode is not affected.
@@ -114,7 +114,7 @@ public int PolyAlgorithmThreshold { get; set; }
 
 ## Provider
 
-Gets the active GPU arithmetic execution provider implementation (`GSharpKernelProvider.Instance`).
+Gets the active GPU arithmetic execution provider implementation (`CuriusKernelProvider.Instance`).
 
 ```csharp
 public IGpuExecutionProvider Provider { get; }
@@ -122,15 +122,17 @@ public IGpuExecutionProvider Provider { get; }
 
 ## SqrtPrecisionDoublingThresholdWords
 
-Gets or sets the size of a square root, in 32-bit words, above which its square root takes an inverse square root of half the root's precision by precision doubling driven from the host and one Karp-Markstein step, instead of a full-precision inverse square root in one cooperative mega-kernel. Default is `11914` words.
+Gets or sets the size of a square root, in 32-bit words, above which its square root takes an inverse square root of half the root's precision by precision doubling driven from the host and one Karp-Markstein step, instead of a full-precision inverse square root. Default is `262142` words.
 
 ```csharp
 public int SqrtPrecisionDoublingThresholdWords { get; set; }
 ```
 
-The size is the word count of the root: `r` words for an operand of `2r` words of `GpuBigIntDivRem.Sqrt`, and the significand words of a big-float square root. A root of at most this many words runs every Newton iteration at full width in one cooperative kernel; a wider root runs a chain of ordinary kernel launches whose working precision doubles from two words to half the root, then two products and two squarings at most as wide as the root.
+The size is the word count of the root: `r` words for an operand of `2r` words of `GpuBigIntDivRem.Sqrt`, and the significand words of a big-float square root. A root of at most this many words takes a full-precision inverse square root: the precision-doubling ladder, whose short levels run on the host and the others in one launch, or the Newton-Raphson iterations of one cooperative kernel when the ladder does not apply. A wider root runs a chain of ordinary kernel launches whose working precision doubles from two words to half the root, then two products and two squarings at most as wide as the root.
 
-The result is exactly the same either way; only the time differs. The size at which the two take the same time depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The default, 11914 root words, is where the cooperative mega-kernel stops being the faster path: up to 11914 words its transforms fit 65536 points, and from 11915 words they need 131072 points, where host-driven precision doubling is faster. The value comes from the `arithmetic sqrt-path` benchmark on an idle machine. `0` sends every root to the precision doubling, `int.MaxValue` every root to the mega-kernel.
+The result is exactly the same either way; only the time differs. The size at which the two take the same time depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The default, 262142 root words, is the largest size whose ladder transforms fit 524288 points; from 262143 words they need 1048576 points. Measured on an RTX 3070 Ti with an idle CPU, the ladder is faster or level up to 262140 words. At 262141 and 262142 words its shorter levels also need longer transforms, and it is about 10% slower than the precision doubling. Above 262142 words the precision doubling is faster. `0` sends every root to the host-driven precision doubling, `int.MaxValue` every root to the full-precision inverse square root.
+
+The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a root of 262142 words. Lower the value when device memory matters more than the time of a wide root.
 
 #### Exceptions
 
@@ -272,16 +274,16 @@ Prior to this architecture, GPU data structures required granular, per-field man
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // 1. Create a GpuWorkspace with a specific capacity
-using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(maxWords: 1024, engine: GpuExecutionEngine.CuriusAot);
 
 using (workspace.ActivateContext())
 {

@@ -1,6 +1,6 @@
 ---
-title: "IGpuBigFloatVectorExpression Interface (G#)"
-site: "G# Documentation"
+title: "IGpuBigFloatVectorExpression Interface (Curius)"
+site: "Curius Documentation"
 published: "2026-11-02T00:00:00.000Z"
 language: "en"
 description: "Defines the contract for deferred, vectorized GPU expressions over GpuBigFloatArray."
@@ -10,8 +10,8 @@ description: "Defines the contract for deferred, vectorized GPU expressions over
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Represents a deferred, vectorized GPU expression node operating on batches of arbitrary-precision floating-point numbers (`GpuBigFloatArray`). Each node manages its own pooled intermediate device buffers (`GpuBigFloatArray`) and releases them when disposed.
 
@@ -144,16 +144,16 @@ _bool_<br>
 ### Inspecting Length vs. Capacity on Unfiltered and Filtered Expressions
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
 using var array = new GpuBigFloatArray(workspace, length: 4, wordsPerElement: 4);
 using var zero = new GpuBigFloat(new GpuBigUInt(workspace, 4), exponent: 0, isNegative: false);
 

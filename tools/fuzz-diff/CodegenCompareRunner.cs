@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>One kernel (or the code outside every kernel) of a batch whose generated code differs.</summary>
 /// <param name="Status">Always <c>codegen_diff</c>.</param>

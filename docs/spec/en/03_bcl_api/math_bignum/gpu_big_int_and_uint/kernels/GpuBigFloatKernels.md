@@ -1,6 +1,6 @@
 ---
-title: "GpuBigFloatKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigFloatKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "CUDA kernel implementations for arbitrary-precision floating-point aligned addition and normalization."
@@ -10,10 +10,10 @@ description: "CUDA kernel implementations for arbitrary-precision floating-point
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and context structures for arbitrary-precision floating-point aligned addition/subtraction and significand normalization.
+Contains native Curius (CUDA) kernels and context structures for arbitrary-precision floating-point aligned addition/subtraction and significand normalization.
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -103,11 +103,11 @@ The intra-word bit shift ($0 \le \text{bitShift} < 32$).
 ### Constructing a GpuBigFloatAddContext
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 var ctx = new GpuBigFloatKernels.GpuBigFloatAddContext
 {

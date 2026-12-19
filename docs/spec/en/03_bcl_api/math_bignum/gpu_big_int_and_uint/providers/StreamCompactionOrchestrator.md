@@ -1,6 +1,6 @@
 ---
-title: "StreamCompactionOrchestrator Class (G#)"
-site: "G# Documentation"
+title: "StreamCompactionOrchestrator Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Orchestrates the multi-block Stream Compaction pipeline using recursive Blelloch exclusive prefix sum scans on the GPU."
@@ -10,8 +10,8 @@ description: "Orchestrates the multi-block Stream Compaction pipeline using recu
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Orchestrates the multi-block Stream Compaction pipeline using recursive Blelloch exclusive prefix sum scans on the GPU.
 
@@ -81,16 +81,16 @@ Each thread block processes up to `2048` elements (`1024` threads per block, 2 e
 ## Examples
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 // Execution Context: Host (CPU)
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
-using var workspace = new GpuWorkspace(maxWords: 64, engine: GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(maxWords: 64, engine: GpuExecutionEngine.CuriusAot);
 using var input = new GpuBigUInt(workspace, new uint[] { 1, 0, 1, 1 });
 using var output = new GpuBigUInt(workspace, 4);
 
@@ -111,4 +111,4 @@ Console.WriteLine($"Exclusive scan: [{string.Join(", ", scanned)}]");
 
 - [GpuStreamCompactionKernels Class](../kernels/GpuStreamCompactionKernels.md)
 - [KernelBasicMathHandler Class](KernelBasicMathHandler.md)
-- [GSharpKernelProvider Class](GSharpKernelProvider.md)
+- [CuriusKernelProvider Class](CuriusKernelProvider.md)

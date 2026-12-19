@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>A failure of one stage of a batch (or of one kernel), named by the stage that found it.</summary>
 /// <param name="Stage">The stage name, which names the finding directory.</param>
@@ -118,7 +118,7 @@ internal sealed class FuzzBatchExecutor(RunCommandOptions options, string? cudaA
             ExtraBuildArguments:
             [
                 "--no-dependencies",
-                $"-p:GSharpSkipCpuCompilation={(managedOnly ? "true" : "false")}",
+                $"-p:CuriusSkipCpuCompilation={(managedOnly ? "true" : "false")}",
             ],
             BuildFailurePaths: [firstPath],
             HangPaths: managedOnly ? ["Managed"] : ["Managed", "Native"],

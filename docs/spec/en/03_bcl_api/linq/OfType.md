@@ -1,6 +1,6 @@
 ---
-title: "StackEnumerable.OfType Method (G#)"
-site: "G# Documentation"
+title: "StackEnumerable.OfType Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Filters a stack-allocated sequence down to the elements of a given type."
@@ -37,7 +37,7 @@ A `null` element is never of type `TResult`, so the filter also drops `null`. Af
 
 The result is evaluated lazily by an [OfTypeEnumerator](OfTypeEnumerator.md): $O(1)$ auxiliary space and zero heap allocations. `Cast<TResult>()` is still not implemented.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for it; device code has no runtime type tests.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for it; device code has no runtime type tests.
 
 ## Examples
 

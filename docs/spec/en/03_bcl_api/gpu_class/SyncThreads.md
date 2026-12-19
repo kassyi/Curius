@@ -1,6 +1,6 @@
 ---
-title: "Gpu.SyncThreads Method (G#)"
-site: "G# Documentation"
+title: "Gpu.SyncThreads Method (Curius)"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Synchronizes all threads in a thread block."
@@ -10,8 +10,8 @@ description: "Synchronizes all threads in a thread block."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Synchronizes all threads in a thread block.
 
@@ -43,13 +43,13 @@ thread at a time.
 ### Shared Memory Synchronization
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 
 try {
     // Synchronizes all threads in the current block barrier
@@ -78,7 +78,7 @@ On the CPU paths (the native CPU library and managed execution) the threads of a
 ### BCL API > Memory
 
 - [Memory Management](../memory/00_index.md)
-- [SharedMemory<T> Struct (G#)](../memory/SharedMemory.md)
+- [SharedMemory<T> Struct (Curius)](../memory/SharedMemory.md)
 
 ### Guides
 

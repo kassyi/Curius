@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntFermatKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntFermatKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-09-24T00:00:00.000Z"
 language: "en"
 description: "CUDA kernels of the FermatAlgorithm probable-prime test (the fold modulo 2^(2E+1) - 2^E + 11) and shared NTT helpers."
@@ -10,10 +10,10 @@ description: "CUDA kernels of the FermatAlgorithm probable-prime test (the fold 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains native G# (CUDA) kernels and device functions used by `FermatAlgorithm`: the fold that reduces a square modulo `N = 2^(2E+1) - 2^E + 11 = 2X^2 - X + 11` (`X = 2^E`), and helpers shared with the NTT multiplication (unpacking, shared-memory transposition, shifts).
+Contains native Curius (CUDA) kernels and device functions used by `FermatAlgorithm`: the fold that reduces a square modulo `N = 2^(2E+1) - 2^E + 11 = 2X^2 - X + 11` (`X = 2^E`), and helpers shared with the NTT multiplication (unpacking, shared-memory transposition, shifts).
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -247,13 +247,13 @@ public static void QuadraticFoldPassApplyKernel(QuadraticFoldBlockedApplyContext
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // The sizes of the first fold pass for E = 1000: m = 2E + 1 = 2001 bits.
 const int E = 1000;
 const int M = 2 * E + 1;
@@ -270,7 +270,7 @@ Console.WriteLine($"Fold pass configured: SourceWords={ctx.SourceWords}, ResultW
 
 ## Remarks
 
-This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the G# Roslyn Source Generator and launched via the `GpuWorkspace`.
+This class contains `[GpuKernel]` and `[GpuDeviceFunction]` attributed methods. These methods cannot be executed directly on the CPU (Host). They are transpiled to CUDA PTX/SASS by the Curius Roslyn Source Generator and launched via the `GpuWorkspace`.
 
 ## See also
 

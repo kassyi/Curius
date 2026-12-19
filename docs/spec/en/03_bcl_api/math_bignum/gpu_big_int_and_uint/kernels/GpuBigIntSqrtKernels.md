@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntSqrtKernels Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntSqrtKernels Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "CUDA cooperative mega-kernel implementation for large integer inverse square root using Newton-Raphson iterations and NTT multiplication."
@@ -10,10 +10,10 @@ description: "CUDA cooperative mega-kernel implementation for large integer inve
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
-Contains the cooperative G# (CUDA) mega-kernel used for computing arbitrary-precision inverse square roots via coupled Newton-Raphson iterations ($X_{k+1} = X_k (3 - A X_k^2) / 2$) accelerated by dual-modulus Number Theoretic Transform (NTT) convolutions.
+Contains the cooperative Curius (CUDA) mega-kernel used for computing arbitrary-precision inverse square roots via coupled Newton-Raphson iterations ($X_{k+1} = X_k (3 - A X_k^2) / 2$) accelerated by dual-modulus Number Theoretic Transform (NTT) convolutions.
 
 ```csharp
 [SkipSnapshotConsistency("Tested in separate suites or WIP")]
@@ -70,14 +70,14 @@ public static int CorrectInverseSqrtSlack(uint[] slack, uint[] ax, [GpuReadOnly]
 ### Internal Kernel Usage
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Algorithms;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Kernels;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
-// Execution Context: G# Cooperative Kernel (GPU)
+// Execution Context: Curius Cooperative Kernel (GPU)
 var ctx = new NewtonRaphsonContext
 {
     Dimensions = new DimensionContext { NumberOfWords = 256, Iterations = 8 }

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
 /// Parsed command-line options for <c>fuzz-diff compare</c>.
@@ -26,7 +26,7 @@ public sealed record CompareCommandOptions(
     string RepoRoot);
 
 /// <summary>
-/// Implements the <c>fuzz-diff compare</c> subcommand: generates kernel batches and compares what the G# generator
+/// Implements the <c>fuzz-diff compare</c> subcommand: generates kernel batches and compares what the Curius generator
 /// of a base ref and of the working tree write for them (native module and generated C#), without a GPU.
 /// </summary>
 public sealed class CompareCommand : IFuzzCommand

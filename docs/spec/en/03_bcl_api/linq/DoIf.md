@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.DoIf Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.DoIf Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-23T00:00:00.000Z"
 language: "en"
 description: "Runs an action on the elements of a stack-allocated sequence that satisfy a condition."
@@ -79,7 +79,7 @@ Thrown when `predicate` or `action` is `null`.
 
 `DoIf(predicate, action)` behaves as `Where(predicate).Do(action)` in one call. The state overload exists because the state forms of `Where` and `Do` would otherwise need the state twice.
 
-**Execution Target:** Host-only (CPU). A G# kernel reports `GSH0003` for both overloads.
+**Execution Target:** Host-only (CPU). A Curius kernel reports `CURI0003` for both overloads.
 
 ## Examples
 

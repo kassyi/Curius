@@ -571,8 +571,7 @@ function checkNoProjectImportInEngine(assert, createEngine) {
 
   // Build forbidden pattern dynamically so self-test.js itself contains no literal banned identifiers
   const bannedWords = [
-    'hen' + 'icos',
-    'gsh' + 'arp',
+    'cur' + 'ius',
     'kas' + 'syi',
     'dot' + 'net',
     'msb' + 'uild',
@@ -591,8 +590,8 @@ function checkNoProjectImportInEngine(assert, createEngine) {
     'build-' + 'queue',
   ];
   const bannedPaths = [
-    'project-' + 'hen' + 'icos',
-    'job-queue-' + 'hen' + 'icos',
+    'project-' + 'cur' + 'ius',
+    'job-queue-' + 'cur' + 'ius',
     'target-' + 'dialect',
     'project-' + 'config',
     'compute-' + 'sanitizer',
@@ -603,8 +602,8 @@ function checkNoProjectImportInEngine(assert, createEngine) {
     '[\'"`]' + 'ju' + 'st[\'"`]',
   ];
   const forbiddenEngineRef = new RegExp(`\\b(${bannedWords.join('|')})\\b|${bannedPaths.join('|')}`, 'i');
-  const repoName = 'job-queue-' + 'hen' + 'icos';
-  const legacyFile = 'project-' + 'hen' + 'icos';
+  const repoName = 'job-queue-' + 'cur' + 'ius';
+  const legacyFile = 'project-' + 'cur' + 'ius';
   const dialectFile = 'target-' + 'dialect';
   const forbiddenDep = new RegExp(
     `[\\\\/](plugins|${repoName})[\\\\/]|${legacyFile}\\.js$|${dialectFile}\\.js$|\\.ts$`,
@@ -646,7 +645,7 @@ function checkNoProjectImportInEngine(assert, createEngine) {
 function checkBuiltInPluginIsolation(assert) {
   const entries = fs.readdirSync(PluginsRoot, { withFileTypes: true }).filter((e) => e.isDirectory());
   const pluginNames = entries.map((e) => e.name);
-  const repoPluginRef = 'job-queue-' + 'hen' + 'icos';
+  const repoPluginRef = 'job-queue-' + 'cur' + 'ius';
   for (const dirName of pluginNames) {
     const dirPath = path.join(PluginsRoot, dirName);
     const jsFiles = fs.readdirSync(dirPath).filter((f) => f.endsWith('.js'));

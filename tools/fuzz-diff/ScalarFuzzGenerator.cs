@@ -2,10 +2,10 @@ using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-namespace Kassyi.GSharp.Tools.FuzzDiff;
+namespace Kassyi.Curius.Tools.FuzzDiff;
 
 /// <summary>
-/// Deterministic kernel generator for G# differential fuzzing.
+/// Deterministic kernel generator for Curius differential fuzzing.
 /// Generates type-safe, UB-free C# GPU kernels and companion <c>DifferentialCase</c> definitions
 /// exercising scalar types, nested structs, <see cref="Nullable{T}"/>, <see cref="Span{T}"/>,
 /// <c>switch</c> expressions/statements, <c>ref</c> ternary, tuple deconstruction, bounded loops,

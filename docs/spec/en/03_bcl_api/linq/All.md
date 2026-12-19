@@ -1,6 +1,6 @@
 ---
-title: "StackLinqExtensions.All Method (G#)"
-site: "G# Documentation"
+title: "StackLinqExtensions.All Method (Curius)"
+site: "Curius Documentation"
 published: "2026-10-09T00:00:00.000Z"
 language: "en"
 description: "Determines whether all elements of a sequence satisfy a condition."
@@ -115,7 +115,7 @@ Console.WriteLine($"All even: {allEven}, All >= {minAllowed}: {allAtLeastMin}");
 
 ## Remarks
 
-This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the G# Transpiler.
+This extension method guarantees zero heap allocations by returning a `ref struct` enumerator (or scalar) that is fully inlineable by the Curius Transpiler.
 
 ## See also
 

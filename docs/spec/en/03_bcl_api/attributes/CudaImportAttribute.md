@@ -1,6 +1,6 @@
 ---
-title: "CudaImportAttribute Class (G#)"
-site: "G# Documentation"
+title: "CudaImportAttribute Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Indicates that a method imports an external CUDA kernel or device function defined in a separate CUDA module."
@@ -10,8 +10,8 @@ description: "Indicates that a method imports an external CUDA kernel or device 
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Indicates that a method imports an external CUDA kernel or device function defined in a separate CUDA module.
 
@@ -76,12 +76,12 @@ public bool PackContext { get; set; }
 ### Importing an External CUDA Kernel
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
 using System.Reflection;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
 // Execution Context: Host (CPU) Transpiler Inspection
 
@@ -106,7 +106,7 @@ public static partial class Example
 
 ## Remarks
 
-Applied to a `partial void` method declaration without a body, in `partial` types that are not file-local, for a kernel implemented in an external CUDA source, PTX, or Fatbin file. G# generates the body, which loads the module and launches the kernel; the generated part repeats the declaration, so the method may be an instance or static method of a nested, generic, struct or record type, and its parameters may be named with keywords (`@in`). An `extern` or generic method, a method that returns a value, a method whose body is already written, and a method of a type that is not `partial` or is file-local are reported as [GSH0113](../diagnostics/GSH0113.md), and nothing is generated for them. When `EntryPoint` is omitted or empty, the source generator resolves the target symbol using the C# method name.
+Applied to a `partial void` method declaration without a body, in `partial` types that are not file-local, for a kernel implemented in an external CUDA source, PTX, or Fatbin file. Curius generates the body, which loads the module and launches the kernel; the generated part repeats the declaration, so the method may be an instance or static method of a nested, generic, struct or record type, and its parameters may be named with keywords (`@in`). An `extern` or generic method, a method that returns a value, a method whose body is already written, and a method of a type that is not `partial` or is file-local are reported as [CURI0113](../diagnostics/CURI0113.md), and nothing is generated for them. When `EntryPoint` is omitted or empty, the source generator resolves the target symbol using the C# method name.
 
 Parameters named `gridDimX/Y/Z`, `blockDimX/Y/Z`, `sharedMemBytes` and `stream` configure the launch and are not passed to the kernel. A `sharedMemBytes` above what the kernel currently allows (48 KB minus its static shared memory) opts the kernel in to the device maximum, and a request whose static plus dynamic shared memory is above the device limit throws `ArgumentOutOfRangeException` before the launch, as for a `[GpuKernel]` launch (see [SharedMemory: Size limit per block](../memory/SharedMemory.md#size-limit-per-block)).
 
@@ -122,7 +122,7 @@ in order:
 | A multidimensional array of unmanaged elements (`float[,]`) | A pointer to a device copy of the elements in row-major order (element `[i, j]` of an `m x n` array at `i * n + j`), copied as a one-dimensional array is |
 | A `ref`, `out` or `in` (also `ref readonly`) unmanaged value | A pointer to a one-element device copy of the value; `ref` and `in` copy it to the device, `out` sends `default` and leaves the caller's variable as it was until the launch has run; `ref` and `out` copy it back after the launch, `in` does not |
 
-Any other parameter is reported as [GSH0110](../diagnostics/GSH0110.md), and the generated method throws
+Any other parameter is reported as [CURI0110](../diagnostics/CURI0110.md), and the generated method throws
 `NotSupportedException`: a reference type (`string`, a class, a delegate) or an array of them would reach the kernel as
 a host address, a struct with `LayoutKind.Auto` (a tuple, `DateTime`, or a struct that holds one) may have its fields
 reordered by the runtime, a ref struct cannot leave the launcher's stack, `Nullable<T>` has no counterpart in a kernel,
@@ -138,5 +138,5 @@ the `[CudaImport]` methods must be declared `public static partial` as well (any
 ### BCL API > Attributes
 
 - [Attributes](00_index.md)
-- [GpuKernelAttribute Class (G#)](GpuKernelAttribute.md)
-- [GpuDeviceFunctionAttribute Class (G#)](GpuDeviceFunctionAttribute.md)
+- [GpuKernelAttribute Class (Curius)](GpuKernelAttribute.md)
+- [GpuDeviceFunctionAttribute Class (Curius)](GpuDeviceFunctionAttribute.md)

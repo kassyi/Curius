@@ -1,6 +1,6 @@
 ---
 title: "4. BigNum (BigInt/BigFloat) Internal Architecture"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "This document details the internal compiler implementation, data layout, and mathematical algorithms used under the hood for the `GpuBigInt` and `G..."
@@ -30,7 +30,7 @@ The digits are not in the struct: the significand is a `GpuBigUInt`, a handle to
 
 ```csharp
 // Execution Context: Host (CPU)
-namespace Kassyi.GSharp.Stdlib.GpuMath.BigNum;
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 // A handle to an unsigned big integer whose limbs are in GPU device memory
 [StructLayout(LayoutKind.Sequential)]
@@ -156,7 +156,7 @@ Because floating-point operations ultimately delegate to integer significand ari
 | **Addition / Subtraction** | $\mathcal{O}(N)$ | Highly parallelized across CUDA blocks. |
 | **Multiplication** | $\mathcal{O}(N \log N)$ | Number Theoretic Transform (NTT) / Fast Fourier Transform (FFT). |
 | **Division** | $\mathcal{O}(N \log N)$ | Newton-Raphson Iteration (utilizing NTT Multiplication). |
-| **Square Root** | $\mathcal{O}(N \log N)$ | Newton-Raphson inverse square root (one cooperative mega-kernel up to `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` root words), one multiplication and an exact correction to the floor; above the threshold, a half-precision inverse square root by host-driven precision doubling, one Karp-Markstein step and the same correction. |
+| **Square Root** | $\mathcal{O}(N \log N)$ | Inverse square root by precision doubling (the short stages on the host, the rest in one launch on the full grid, up to `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` root words), one multiplication and an exact correction to the floor; above the threshold, a half-precision inverse square root by host-driven precision doubling with ordinary launches, one Karp-Markstein step and the same correction. |
 | **Power of 10** | $\mathcal{O}(N \log N)$ | Binary Exponentiation (dominated by NTT multiplication). |
 | **Bitwise Operations** | $\mathcal{O}(N)$ | Approaching $\mathcal{O}(1)$ step time due to massive parallelism. |
 | **GCD** | $\mathcal{O}(N^2)$ to $\mathcal{O}(N \log^2 N)$ | Lehmer's GCD algorithm optimized for GPU execution. |
@@ -171,19 +171,19 @@ The module utilizes a highly decoupled **Multi-Engine Execution Model** (`GpuExe
 ```mermaid
 flowchart LR
     Host["C# GpuBigInt (Host Wrapper)"] --> Context["GpuWorkspace"]
-    Context -->|Provider| AOT["GSharpKernelProvider (AOT Fatbin)"]
+    Context -->|Provider| AOT["CuriusKernelProvider (AOT Fatbin)"]
     Context -->|Fallback| CPU["CSharpCpuBigIntProvider (Native CPU)"]
 ```
 
 The host wrapper, C# `GpuBigInt`, is an `IDisposable` `readonly struct` that owns a `GpuBigUInt` (the handle to the GPU device memory) and a sign. It provides the high-level API for the host application to allocate, copy, and invoke operations.
 
-The G# kernel engine (`GpuExecutionEngine.GSharpAot`) is handled by `Providers/GSharpKernelProvider.cs`. It dispatches to compiled G# device kernels, written in C# with `[GpuKernel]` and compiled Ahead-Of-Time into GPU FATBIN modules.
+The Curius kernel engine (`GpuExecutionEngine.CuriusAot`) is handled by `Providers/CuriusKernelProvider.cs`. It dispatches to compiled Curius device kernels, written in C# with `[GpuKernel]` and compiled Ahead-Of-Time into GPU FATBIN modules.
 
 The CPU fallback backend (`CSharpCpuBigIntProvider`) runs purely on the CPU. It executes identical arithmetic logic deterministically on the host CPU, for non-GPU testing and debugging.
 
 ### Precision-Doubling Inverse Square Root
 
-This section applies to a `SqrtFloor` root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`. It computes the inverse square root that the Karp–Markstein step below takes as input. The stages run Newton's method for $1 / \sqrt{A}$, whose correction is proportional to $Y\,(1 - A Y^2)$; each stage roughly doubles the correct bits, so each runs at about twice the precision of the one before.
+This section applies to a `SqrtFloor` root wider than `GpuWorkspace.SqrtPrecisionDoublingThresholdWords`. It computes the half-precision inverse square root that the Karp–Markstein step below takes as input. A root of at most that many words uses the [full-precision ladder](#full-precision-ladder), which doubles the precision in the same way but has its own stages and roundings. The stages run Newton's method for $1 / \sqrt{A}$, whose correction is proportional to $Y\,(1 - A Y^2)$; each stage roughly doubles the correct bits, so each runs at about twice the precision of the one before.
 
 #### Inputs
 
@@ -207,7 +207,7 @@ $$D = \left\lfloor \frac{2^{64p + 60} - A_k S}{2^{32p + 60}} \right\rfloor, \qqu
 
 and sets $Y' = Y + \Delta Y$.
 
-$S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. When $A$ has fewer words than that ($w < p + 1$, only for $n \le 2$), $A_k = A \cdot 2^{32(p + 1 - w)}$ instead, which is exact. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors and the cut of $Y$ to $Y_t$ are the only roundings in a stage; every other product is exact.
+$S$ is $Y^2$ scaled to $p$ words and $A_k$ is $A$ cut to $p + 1$ words. When $A$ has fewer words than that ($w < p + 1$), $A_k = A \cdot 2^{32(p + 1 - w)}$ instead, which is exact. $D$ is the scaled residual $1 - A Y^2$, which can be negative, and $\Delta Y$ is the Newton correction. These four floors and the cut of $Y$ to $Y_t$ are the only roundings in a stage; every other product is exact.
 
 #### Guarantees
 
@@ -215,7 +215,7 @@ The guarantees hold for $w \ge 2$ when the input $Y_0$ of the first stage satisf
 
 $$Y_0 \le Y^\ast(2), \qquad \frac{Y^\ast(2) - Y_0}{Y^\ast(2)} \le 5 \cdot 2^{-32}.$$
 
-The error is relative to $Y^st(2)$, and the bounds below are proved for this form only. The initial guess meets it: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
+The error is relative to $Y^\ast(2)$, and the bounds below are proved for this form only. The initial guess meets it: it is strictly below $Y^\ast(2)$, with a relative error below $5 \cdot 2^{-32} \approx 2^{-29.678}$ (`InitialGuessSquareRootFromLeadingBits`).
 
 **Residual.** In every stage
 
@@ -237,15 +237,46 @@ $y$ is never above the true inverse root and less than $\frac{13}{4} + 2^{-21}$ 
 
 #### Implementation
 
-- The host runs the stages with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`); `ApproximateInverseSqrt` always uses the cooperative mega-kernel.
+- The host runs the stages with ordinary launches (`GpuBigIntDivRem.InverseSqrtDoubling.cs`).
 - The first stage reads `InitialGuessSquareRootFromLeadingBits(A, 16w + 62)` directly into its top two words.
 - The device has only unsigned multiplication, shifts and modular addition. $D$ is therefore stored as $D + 2^{32 d_w - 1}$, which is non-negative by the residual bound, and the product is formed as $Y_t (D + 2^{32 d_w - 1}) - Y_t \cdot 2^{32 d_w - 1}$ modulo $2^{32(p + d_w + 1)}$. No synchronization is needed for the sign.
 - Debug builds check the residual bound on the device (`BigIntWideOps.CheckFitsBits`); release builds launch nothing for it.
 - The last stage feeds the square root step directly, without a full-width shift of $Y$.
 
+### Full-Precision Ladder
+
+This section applies to `ApproximateInverseSqrt` of an operand of two words or more, which `SqrtFloor` calls for a root of at most `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` words (`InverseSqrtLadderMegaKernel`). An operand that is not normalized takes the Newton-Raphson iterations of the cooperative mega-kernel instead. The CPU fallback has no ladder and computes the exact floor in `System.Numerics.BigInteger`.
+
+#### Ladder stages
+
+For an operand of $h$ words and $m$ margin words, the stages have the precisions
+
+$$p_F = \max\left(3, \left\lfloor \frac{h}{2} \right\rfloor + m + 1\right), \qquad p_{k-1} = \left\lfloor \frac{p_k}{2} \right\rfloor + 1,$$
+
+down to a first stage of 2 words (`InverseSqrtLadderSchedule`). For a root of $n$ words, `SqrtFloor` passes $h = n + 1$ and $m = \lceil n / 2 \rceil$. A root of 4 words therefore has the stages 2, 3 and 5.
+
+Here $A$ is the whole operand, so $w = h$. The first stage starts from the same initial guess, and every stage computes $S$, $A_k$ and $D$ by the formulas of the previous section. Only the last step differs:
+
+$$Y' = Y + \left\lfloor \frac{Y_q D}{2^{32 q + 1}} \right\rfloor - 1,$$
+
+where $Y_q$ is the result of the stage before, of $q$ words, used whole (the initial guess, with $q = 2$, for the first stage). The subtraction keeps $Y$ from exceeding $Y^\ast$, so the residual is never negative and is stored without an offset. The bounds of the previous section are proved for its own stages and do not apply here.
+
+#### Host levels and the full-grid launch
+
+The ladder splits its stages by the length of their transform. A stage whose transform has at most 512 points (a stage of at most 255 words) is a host level: it runs on the calling thread in `System.Numerics.BigInteger`. The other stages run in one launch on the full grid.
+
+| Stage transform | Runs on | Needs |
+| :--- | :--- | :--- |
+| At most 512 points | The calling thread | The top words of $A$ that its $A_k$ cuts |
+| More than 512 points | One launch of the widest stage's grid | The $Y$ of the last host level, written to the scratch buffer the launch starts from |
+
+The host reads the top words of the operand once, at most 256 of them, with one copy and one wait of the stream. The same read tells whether the operand is normalized and gives the first stage its leading bits. A ladder of at most 255 words runs entirely on the host and launches nothing.
+
+When residual checks are on (Debug builds), a residual out of range on a host level is reported like the device check: the next read of the stream throws `InvalidOperationException`.
+
 ### Karp-Markstein Square Root
 
-This section applies to `SqrtFloor` above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`). It computes $\lfloor \sqrt{a} \rfloor$ without running the precision doubling to full precision: a half-precision root $s$ and the half-precision inverse root $y$ of the previous section give the full root by one correction proportional to $y\,(a - s^2)$.
+This section applies to `SqrtFloor` above `GpuWorkspace.SqrtPrecisionDoublingThresholdWords` (`GpuBigIntDivRem.SqrtKarpMarkstein.cs`). It computes $\lfloor \sqrt{a} \rfloor$ without running the precision doubling to full precision: a half-precision root $s$ and the half-precision inverse root $y$ of [Precision-Doubling Inverse Square Root](#precision-doubling-inverse-square-root) give the full root by one correction proportional to $y\,(a - s^2)$.
 
 #### Inputs
 
@@ -261,7 +292,7 @@ $y$ is never above $R$. A sufficient integer form is $0 \le \lfloor R \rfloor - 
 
 The wider integer form $0 \le \lfloor R \rfloor - y \le 3$ is not sufficient. For odd $n \ge 5$ it lets $d_{hi}$ reach $2^{16n + 21}$, one bit over the bound below (for example $n = 5$, $A = 2^{192} - \lfloor 0.9 \cdot 2^{99} \rfloor$ and $y = \lfloor R \rfloor - 3$). The constant $\frac{7}{2}$ cannot be relaxed to $\frac{15}{4}$ either, since that fails by a few units of $d_{hi}$.
 
-The step takes $y = Y - 2$ from the previous section, where $Y$ is the value of the last stage. Its stage result bound gives $2 - 2^{-29} < R - y < \frac{13}{4} + 2^{-21}$, which satisfies the condition with a margin of $\frac{1}{4} - 2^{-21}$, so the results are unchanged. Any other source of $y$ must be proved against the real-valued form.
+The step takes $y = Y - 2$ from [Precision-Doubling Inverse Square Root](#precision-doubling-inverse-square-root), where $Y$ is the value of the last stage. Its stage result bound gives $2 - 2^{-29} < R - y < \frac{13}{4} + 2^{-21}$, which satisfies the condition with a margin of $\frac{1}{4} - 2^{-21}$, so the results are unchanged. Any other source of $y$ must be proved against the real-valued form.
 
 #### Constants
 
@@ -275,7 +306,7 @@ $$u = P + 32n - h + 1 = T + 32 p_y,$$
 
 so that $2^{P - u} / \sqrt{A} \approx 1 / (2 \sqrt{a})$.
 
-These values put the input and the correction on word boundaries: $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. The other cuts are not word-aligned in general (for $n = 2$, the half root shifts right by 110 bits and the remainder by 31), and the implementation shifts them bit by bit with `ShiftAndResize`. With them the guarantee below holds with a margin of about half a unit. Smaller exponents may work, but G# neither uses nor proves them.
+These values put the input and the correction on word boundaries: $A$ is the top $n + 1$ words of $a$, $y$ has $p_y$ words, and $\delta$ is the part of $y\,d'$ above word $p_y$. The other cuts are not word-aligned in general (for $n = 2$, the half root shifts right by 110 bits and the remainder by 31), and the implementation shifts them bit by bit with `ShiftAndResize`. With them the guarantee below holds with a margin of about half a unit. Smaller exponents may work, but Curius neither uses nor proves them.
 
 #### Steps
 
@@ -302,7 +333,7 @@ $$r'' - \left\lfloor \sqrt{a} \right\rfloor \in \{-1, 0\}.$$
 #### Implementation
 
 - Word counts: $A_t$ has $\lceil n / 2 \rceil + 1$ words, $s_0$ has $\lfloor n / 2 \rfloor + 1$, $d_{hi}$ has $\lceil n / 2 \rceil + 1$, $d'$ has $\lceil n / 2 \rceil$, and $r''$ has $n$.
-- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which is the output bound of the previous section. Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
+- $d_{hi}$ is a checked subtraction. It stays below $2^{16n + 21}$, and $d'$ below $2^{16n - 10}$; both follow from $2^P / \sqrt{A} - y < \frac{13}{4} + 2^{-21}$, which is the output bound of [Precision-Doubling Inverse Square Root](#precision-doubling-inverse-square-root). Debug builds check only that $d'$ fits its $\lceil n / 2 \rceil$ words (`BigIntWideOps.CheckFitsBits`). $r''$ is a checked addition.
 - $\delta$ is the top $\lceil n / 2 \rceil$ words of $y d'$, read in place without a copy.
 - The correction computes $a - r''^2$ from $r''^2$: on this NTT one squaring costs less than the two products of $d - 2 s \delta - \delta^2$.
 
@@ -418,7 +449,7 @@ When `.Evaluate()` is called, the expression tree is executed using an optimized
 flowchart TD
     Eval[".Evaluate()"] --> Ctx["GpuWorkspace"]
     Ctx --> Pool["Buffer Pooling (RentTemp)\nZero cudaMalloc overhead"]
-    Pool --> Engine["GSharpKernelProvider"]
+    Pool --> Engine["CuriusKernelProvider"]
 ```
 
 The context routes execution to the specified engine. It pre-allocates working buffers within the workspace memory manager, to avoid `cudaMalloc` overhead during computation. It also dispatches fused MegaKernels to minimize global memory bandwidth.
@@ -427,14 +458,14 @@ Intermediate values (`GpuBigIntExpr`) come from the `RentTemp` object pool, so t
 
 ### Zero-Allocation BigInt Building (`GpuBigUIntBuilder` and `LimbBuffer`)
 
-To construct large constant values or intermediate configurations natively inside GPU kernels (e.g., setting up initial states) without allocating memory on the managed heap, G# provides the `GpuBigUIntBuilder` and `LimbBuffer` structures.
+To construct large constant values or intermediate configurations natively inside GPU kernels (e.g., setting up initial states) without allocating memory on the managed heap, Curius provides the `GpuBigUIntBuilder` and `LimbBuffer` structures.
 
 `LimbBuffer` is a memory-safe, generic abstraction over the C# 12 `[System.Runtime.CompilerServices.InlineArray]` feature. It allocates fixed-size limb arrays (e.g., 8, 16, or 32 words) directly on the local execution stack (registers/local memory).
 
 `GpuBigUIntBuilder` is a mutating builder struct that wraps a `LimbBuffer`. It provides host-like API methods (such as `Add`, `ShiftLeft`, `SetBit`) to construct and manipulate small-to-medium arbitrary precision integers directly on the device. The final result is then written to global memory.
 
 ```csharp
-// Execution Context: G# Kernel (GPU)
+// Execution Context: Curius Kernel (GPU)
 // Example: Using GpuBigUIntBuilder inside a [GpuKernel]
 [GpuKernel]
 public static void SetupInitialState(uint[] globalOutput)

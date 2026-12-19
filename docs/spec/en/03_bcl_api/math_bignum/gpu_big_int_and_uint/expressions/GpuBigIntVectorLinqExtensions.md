@@ -1,6 +1,6 @@
 ---
-title: "GpuBigIntVectorLinqExtensions Class (G#)"
-site: "G# Documentation"
+title: "GpuBigIntVectorLinqExtensions Class (Curius)"
+site: "Curius Documentation"
 published: "2026-10-16T00:00:00.000Z"
 language: "en"
 description: "Provides batched and vectorized LINQ operations for contiguous GpuBigIntArray pipelines."
@@ -10,8 +10,8 @@ description: "Provides batched and vectorized LINQ operations for contiguous Gpu
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions`  
-**Assembly:** `Kassyi.GSharp.Stdlib.GpuMath.dll`
+**Namespace:** `Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions`  
+**Assembly:** `Kassyi.Curius.Stdlib.GpuMath.dll`
 
 Provides batched and vectorized LINQ extension methods for [GpuBigIntArray](../GpuBigIntArray.md), compiling deferred query expressions into fused multi-block GPU kernels and parallel reduction trees.
 
@@ -374,17 +374,17 @@ Unlike standard LINQ or scalar expression trees that evaluate element-by-element
 ### Vectorized Inner Product and Parallel Sum Reduction
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 // Execution Context: Host (CPU)
-using var workspace = new GpuWorkspace(65536, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(65536, GpuExecutionEngine.CuriusAot);
 
 // Allocate contiguous array of 256 elements
 using var array = new GpuBigIntArray(workspace, length: 256, wordsPerElement: 4);
@@ -408,16 +408,16 @@ Console.WriteLine($"Reduction result: {result.Value.ToBigInteger(result.IsNegati
 ### One-Liner CUDA Graph Execution
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(65536, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(65536, GpuExecutionEngine.CuriusAot);
 using var array = new GpuBigIntArray(workspace, length: 256, wordsPerElement: 4);
 using var scalarUint = GpuBigUInt.FromBigInteger(workspace, new BigInteger(7), minWords: 4);
 var scalar = new GpuBigInt(scalarUint, isNegative: false);
@@ -434,16 +434,16 @@ Console.WriteLine($"Graph result: {graphResult.Value.ToBigInteger(graphResult.Is
 ### Precompiled CUDA Graph for High-Frequency Repetition
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Stdlib.GpuMath
+> Requires assemblies: Kassyi.Curius.Stdlib.GpuMath
 
 ```csharp
 using System;
 using System.Numerics;
-using Kassyi.GSharp.Stdlib.GpuMath;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum;
-using Kassyi.GSharp.Stdlib.GpuMath.BigNum.Expressions;
+using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-using var workspace = new GpuWorkspace(65536, GpuExecutionEngine.GSharpAot);
+using var workspace = new GpuWorkspace(65536, GpuExecutionEngine.CuriusAot);
 using var array = new GpuBigIntArray(workspace, length: 256, wordsPerElement: 4);
 using var scalarUint = GpuBigUInt.FromBigInteger(workspace, new BigInteger(7), minWords: 4);
 var scalar = new GpuBigInt(scalarUint, isNegative: false);

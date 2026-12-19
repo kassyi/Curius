@@ -1,18 +1,18 @@
 ---
 title: "4. Execution and Concurrency Model"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
-description: "G# is designed strictly for Massively Parallel Processor (MPP) architectures, mapping C# constructs directly to NVIDIA's CUDA execution model. Unde..."
+description: "Curius is designed strictly for Massively Parallel Processor (MPP) architectures, mapping C# constructs directly to NVIDIA's CUDA execution model. Unde..."
 ---
 
 # 4. Execution and Concurrency Model
 
-G# is designed strictly for Massively Parallel Processor (MPP) architectures, mapping C# constructs directly to NVIDIA's CUDA execution model. Understanding this model is critical for writing correct and performant G# code.
+Curius is designed strictly for Massively Parallel Processor (MPP) architectures, mapping C# constructs directly to NVIDIA's CUDA execution model. Understanding this model is critical for writing correct and performant Curius code.
 
 ## 4.1 The Thread Hierarchy
 
-G# kernels are executed by an array of threads. These threads are organized into a two-level hierarchy:
+Curius kernels are executed by an array of threads. These threads are organized into a two-level hierarchy:
 
 1. **Thread Block:** A group of threads that execute concurrently on a single Streaming Multiprocessor (SM). Threads within the same block can cooperate via **Shared Memory** and synchronize their execution using **Barrier Synchronization**.
 2. **Grid:** An array of Thread Blocks that execute the same kernel. Blocks within a Grid are executed independently and can be scheduled in any order across the available SMs.
@@ -32,13 +32,13 @@ When threads within the same warp take different execution paths due to data-dep
 
 - **Behavior:** The hardware executes each branch path serially, disabling threads that are not on that path. When all paths complete, the threads converge back to the same execution path.
 
-> Warp divergence severely degrades performance. G# developers should avoid branching on condition variables that vary
+> Warp divergence severely degrades performance. Curius developers should avoid branching on condition variables that vary
 > across threads within a warp (e.g., `ThreadIndex.X`). Condition variables based on `BlockIndex.X` or uniform
 > parameters (such as `[GpuConstexpr]` parameters) do not cause divergence within a block.
 
 ### 4.2.2 Warp Intrinsics (Synchronization and Shuffle)
 
-G# natively supports hardware Warp-level intrinsics, allowing threads within the same warp to communicate and synchronize efficiently without relying on Shared Memory.
+Curius natively supports hardware Warp-level intrinsics, allowing threads within the same warp to communicate and synchronize efficiently without relying on Shared Memory.
 These include **Warp Synchronization** (ensuring memory visibility at the warp level) and **Warp Shuffles** (exchanging register values directly).
 
 All warp shuffle operations require an active thread mask (`uint mask`) to coordinate synchronization under modern GPU Independent Thread Scheduling.
@@ -48,7 +48,7 @@ _(For an in-depth explanation of active masks, deadlock prevention, and shuffle 
 
 ## 4.3 Memory Consistency and Synchronization
 
-Because threads execute concurrently and asynchronously, G# provides explicit mechanisms for synchronization and memory visibility.
+Because threads execute concurrently and asynchronously, Curius provides explicit mechanisms for synchronization and memory visibility.
 
 ### 4.3.1 Barrier Synchronization
 
@@ -64,13 +64,13 @@ _(For detailed usage, refer to the BCL reference [Gpu.SyncThreads](../03_bcl_api
 ### 4.3.2 Atomic Operations
 
 > [!NOTE]
-> **Solution:** G# provides Atomic intrinsic operations. These operations perform a Read-Modify-Write sequence indivisibly, guaranteeing correct results at the cost of serialization contention. _(Refer to the BCL reference [AtomicAdd](../03_bcl_api/gpu_class/AtomicAdd.md) and [Gpu Class Reference](../03_bcl_api/gpu_class/00_index.md) for available atomic methods)._
+> **Solution:** Curius provides Atomic intrinsic operations. These operations perform a Read-Modify-Write sequence indivisibly, guaranteeing correct results at the cost of serialization contention. _(Refer to the BCL reference [AtomicAdd](../03_bcl_api/gpu_class/AtomicAdd.md) and [Gpu Class Reference](../03_bcl_api/gpu_class/00_index.md) for available atomic methods)._
 
 When multiple threads across the Grid need to update the same global memory address concurrently, standard arithmetic operators (e.g., `sum += val`) will cause race conditions resulting in data loss.
 
 ### 4.3.3 Cooperative Groups (Grid-Level Synchronization)
 
-Standard CUDA lacks a built-in mechanism to synchronize all threads across an entire Grid (across different blocks). However, G# supports **Cooperative Kernels**.
+Standard CUDA lacks a built-in mechanism to synchronize all threads across an entire Grid (across different blocks). However, Curius supports **Cooperative Kernels**.
 
 - This acts as a global barrier, ensuring all blocks have reached the point before continuing. This is heavily utilized in multi-stage reduction algorithms (e.g., Large Number Multiplication or Number Theoretic Transform).
   _(Refer to the BCL reference [Gpu Class Reference](../03_bcl_api/gpu_class/00_index.md) for grid synchronization and [GpuKernelAttribute](../03_bcl_api/attributes/GpuKernelAttribute.md) for `[GpuKernel(Cooperative = true)]`)._
@@ -87,7 +87,7 @@ Standard CUDA lacks a built-in mechanism to synchronize all threads across an en
 ### BCL API > Gpu Class
 
 - [Gpu Class](../03_bcl_api/gpu_class/00_index.md)
-- [Gpu.SyncThreads Method (G#)](../03_bcl_api/gpu_class/SyncThreads.md)
+- [Gpu.SyncThreads Method (Curius)](../03_bcl_api/gpu_class/SyncThreads.md)
 
 ### Guides
 

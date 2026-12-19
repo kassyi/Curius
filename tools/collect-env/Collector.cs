@@ -20,7 +20,7 @@ internal static class Collector
         model.CudaPath = IsSet("CUDA_PATH") ? "set" : "unset";
         model.HostCpp = windows ? ToolchainProbe.Msvc() : ToolchainProbe.LinuxCompilers();
         ToolchainProbe.CollectDotnet(model);
-        model.GSharp = CheckoutProbe.GSharpCheckout();
+        model.Curius = CheckoutProbe.CuriusCheckout();
         CheckoutProbe.CollectEnvironmentVariables(model);
         return model;
     }

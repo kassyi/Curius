@@ -1104,6 +1104,8 @@ function checkCommits(base, head, github) {
             execFileSync('git', ['log', '-m', '--diff-filter=ACMR', '--name-only', '--format=', `${base}..${head}`], {
                 cwd: root,
                 encoding: 'utf8',
+                // A change that moves thousands of files lists more names than the default buffer of 1 MiB holds
+                maxBuffer: 256 * 1024 * 1024,
             })
                 .split(/\r?\n/)
                 .filter((name) => receivedSnapshot.test(name)),

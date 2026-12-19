@@ -1,6 +1,6 @@
 ---
 title: "Attributes"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Attributes for marking kernels, device functions, and optimizing parameters."
@@ -22,7 +22,7 @@ Attributes for marking kernels, device functions, and optimizing parameters.
 - [GpuResourceAttribute](GpuResourceAttribute.md): Marks a class or struct as a GPU resource managed via `IGpuResourceScope`.
 - [TakesOwnershipAttribute](TakesOwnershipAttribute.md): Indicates that the GPU takes ownership of the pointer.
 - [SkipSnapshotConsistencyAttribute](SkipSnapshotConsistencyAttribute.md): Excludes a kernel class or method from isolated snapshot consistency tests.
-- `GpuDeviceExportAttribute`: Exports device code for cross-assembly invocation (`GSH0088`).
+- `GpuDeviceExportAttribute`: Exports device code for cross-assembly invocation (`CURI0088`).
 - `GpuInlineAttribute` / `GpuNoInlineAttribute`: Controls inlining of device functions (`__forceinline__` / `__noinline__`).
 
 ## See also
@@ -30,8 +30,8 @@ Attributes for marking kernels, device functions, and optimizing parameters.
 ### Architecture
 
 - [2. Compiler and Runtime Architecture](../../02_architecture/00_index.md)
-- [1. Generator Architecture (`Kassyi.GSharp.Compiler`)](../../02_architecture/01_aot_transpiler.md)
-- [2. Runtime Execution and AOT Loader Pipeline (`Kassyi.GSharp.Runtime`)](../../02_architecture/02_runtime_loader.md)
+- [1. Generator Architecture (`Kassyi.Curius.Compiler`)](../../02_architecture/01_aot_transpiler.md)
+- [2. Runtime Execution and AOT Loader Pipeline (`Kassyi.Curius.Runtime`)](../../02_architecture/02_runtime_loader.md)
 
 ### BCL API
 

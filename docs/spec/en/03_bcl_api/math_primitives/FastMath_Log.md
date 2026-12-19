@@ -1,6 +1,6 @@
 ---
 title: "FastMath.Log Method"
-site: "G# Documentation"
+site: "Curius Documentation"
 published: "2026-09-22T00:00:00.000Z"
 language: "en"
 description: "Returns the natural (base e) logarithm using hardware fast-math."
@@ -10,8 +10,8 @@ description: "Returns the natural (base e) logarithm using hardware fast-math."
 
 ## Definition
 
-**Namespace:** `Kassyi.GSharp.Core`  
-**Assembly:** `Kassyi.GSharp.Core.dll`
+**Namespace:** `Kassyi.Curius.Core`  
+**Assembly:** `Kassyi.Curius.Core.dll`
 
 Returns the natural (base e) logarithm using hardware fast-math.
 
@@ -34,13 +34,13 @@ The natural logarithm of `x` calculated using fast hardware approximation on GPU
 ### Computing Fast Natural Logarithm
 
 > [!NOTE]
-> Requires assemblies: Kassyi.GSharp.Core
+> Requires assemblies: Kassyi.Curius.Core
 
 ```csharp
 using System;
-using Kassyi.GSharp.Core;
+using Kassyi.Curius.Core;
 
-// Execution Context: G# Kernel (GPU) or Host (CPU fallback)
+// Execution Context: Curius Kernel (GPU) or Host (CPU fallback)
 float f = FastMath.Log(10.0f);
 Console.WriteLine($"FastMath.Log(10.0f) = {f:F4}");
 ```

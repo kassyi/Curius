@@ -1,0 +1,1375 @@
+﻿tree 0 words=1 target=none
+leaf L3
+lease b0 2w
+sqrt b1+0:3 none -> b0+0:2
+lease b2 4w
+lease b3 2w
+release b3
+release b2
+lease b3 2w
+not b0+0:2 none -> b3+0:2
+release b0
+leaf L4
+lease b0 2w
+shr b4+0:2 none -> b0+0:2
+leaf L5
+leaf L0
+lease b5 40w
+sub b6+0:40 b7+0:1 -> b5+0:40
+lease b8 2w
+mod b0+0:2 b5+0:40 -> b8+0:2
+lease b9 2w
+lease b10 40w
+release b10
+release b9
+release b5
+release b0
+lease b0 2w
+sub b3+0:2 b8+0:2 -> b0+0:2
+release b8
+release b3
+lease b11 1w
+sqrt b0+0:2 none -> b11+0:1
+lease b3 2w
+lease b12 1w
+release b12
+release b3
+release b0
+leaf L0
+lease b12 1w
+shr b7+0:1 none -> b12+0:1
+lease b13 1w
+not b12+0:1 none -> b13+0:1
+release b12
+leaf L0
+leaf L1
+leaf L5
+lease b5 40w
+xor b14+0:1 b6+0:40 -> b5+0:40
+lease b10 40w
+xor b7+0:1 b5+0:40 -> b10+0:40
+release b5
+lease b12 1w
+mod b13+0:1 b10+0:40 -> b12+0:1
+lease b15 1w
+lease b5 40w
+release b5
+release b15
+release b10
+release b13
+leaf L2
+lease b16 3w
+shr b17+0:3 none -> b16+0:3
+lease b18 3w
+release b16
+lease b16 3w
+release b18
+lease b18 3w
+or b12+0:1 b16+0:3 -> b18+0:3
+release b16
+release b12
+lease b12 1w
+and b11+0:1 b18+0:3 -> b12+0:1
+release b18
+release b11
+result b12+0:1
+release b12
+tree 1 words=43 target=wide
+leaf L5
+leaf L5
+lease b0 40w
+shr b1+0:40 none -> b0+0:40
+leaf L3
+lease b2 3w
+not b3+0:3 none -> b2+0:3
+lease b4 43w
+mul b0+0:40 b2+0:3 -> b4+0:43
+release b2
+release b0
+lease b5 43w
+shr b4+0:43 none -> b5+0:43
+release b4
+lease b4 43w
+shr b5+0:43 none -> b4+0:43
+release b5
+xor b1+0:40 b4+0:43 -> b6+0:43
+release b4
+result b6+0:43
+tree 2 words=3 target=operand
+leaf L4
+result b0+0:3
+tree 3 words=21 target=none
+leaf L3
+leaf L5
+lease b0 41w
+add b1+0:3 b2+0:40 -> b0+0:41
+lease b3 41w
+release b0
+lease b4 21w
+sqrt b3+0:41 none -> b4+0:21
+lease b5 40w
+lease b6 20w
+release b6
+release b5
+release b3
+lease b7 21w
+release b4
+leaf L4
+lease b8 1w
+sqrt b9+0:1 none -> b8+0:1
+lease b4 21w
+div b7+0:21 b8+0:1 -> b4+0:21
+lease b10 1w
+release b10
+release b8
+release b7
+result b4+0:21
+release b4
+tree 4 words=1 target=wide
+leaf L0
+result b0+0:1
+tree 5 words=1 target=operand
+leaf L4
+result b0+0:1
+tree 6 words=2 target=none
+leaf L2
+leaf L2
+leaf L4
+lease b0 1w
+div b1+0:1 b2+0:3 -> b0+0:1
+lease b3 3w
+release b3
+lease b4 1w
+sub b1+0:1 b0+0:1 -> b4+0:1
+release b0
+leaf L0
+leaf L1
+lease b5 2w
+xor b6+0:1 b7+0:2 -> b5+0:2
+leaf L2
+leaf L1
+lease b0 1w
+div b1+0:1 b7+0:2 -> b0+0:1
+lease b8 2w
+release b8
+lease b8 2w
+sub b5+0:2 b0+0:1 -> b8+0:2
+release b0
+release b5
+lease b5 2w
+or b4+0:1 b8+0:2 -> b5+0:2
+release b8
+release b4
+leaf L5
+lease b9 40w
+not b10+0:40 none -> b9+0:40
+leaf L1
+leaf L4
+lease b8 2w
+mod b7+0:2 b2+0:3 -> b8+0:2
+lease b11 2w
+lease b3 3w
+release b3
+release b11
+lease b11 2w
+mod b9+0:40 b8+0:2 -> b11+0:2
+lease b12 40w
+lease b13 2w
+lease b14 2w
+lease b15 59w
+lease b16 59w
+lease b17 99w
+lease b18 42w
+lease b19 41w
+lease b20 41w
+lease b21 41w
+lease b22 41w
+lease b23 40w
+lease b24 41w
+lease b25 41w
+lease b26 40w
+release b26
+release b25
+release b24
+release b23
+release b22
+release b21
+release b20
+release b19
+release b18
+release b17
+release b16
+release b15
+release b14
+release b13
+release b12
+release b8
+release b9
+leaf L3
+leaf L1
+lease b8 2w
+and b27+0:2 b7+0:2 -> b8+0:2
+leaf L0
+lease b4 1w
+not b6+0:1 none -> b4+0:1
+lease b13 2w
+sub b8+0:2 b4+0:1 -> b13+0:2
+release b4
+release b8
+lease b8 2w
+div b11+0:2 b13+0:2 -> b8+0:2
+lease b14 2w
+release b14
+release b13
+release b11
+lease b11 2w
+xor b5+0:2 b8+0:2 -> b11+0:2
+release b8
+release b5
+leaf L2
+leaf L2
+lease b4 1w
+xor b1+0:1 b1+0:1 -> b4+0:1
+lease b0 1w
+not b4+0:1 none -> b0+0:1
+release b4
+leaf L2
+leaf L3
+lease b4 1w
+mod b1+0:1 b27+0:2 -> b4+0:1
+lease b28 1w
+lease b5 2w
+release b5
+release b28
+leaf L2
+lease b28 1w
+not b1+0:1 none -> b28+0:1
+lease b29 1w
+div b4+0:1 b28+0:1 -> b29+0:1
+lease b30 1w
+release b30
+release b28
+release b4
+lease b4 1w
+sub b0+0:1 b29+0:1 -> b4+0:1
+release b29
+release b0
+leaf L4
+leaf L1
+lease b5 2w
+not b7+0:2 none -> b5+0:2
+lease b8 2w
+and b2+0:3 b5+0:2 -> b8+0:2
+release b5
+lease b3 3w
+shl b8+0:2 none -> b3+0:3
+release b8
+lease b0 1w
+and b4+0:1 b3+0:3 -> b0+0:1
+release b3
+release b4
+lease b8 2w
+or b11+0:2 b0+0:1 -> b8+0:2
+release b0
+release b11
+result b8+0:2
+release b8
+tree 7 words=44 target=wide
+leaf L3
+leaf L3
+leaf L5
+lease b0 40w
+or b1+0:1 b2+0:40 -> b0+0:40
+leaf L0
+lease b3 1w
+lease b4 40w
+sub b0+0:40 b3+0:1 -> b4+0:40
+release b3
+release b0
+leaf L2
+leaf L1
+lease b5 2w
+mod b6+0:3 b7+0:2 -> b5+0:2
+lease b8 3w
+lease b9 2w
+lease b10 2w
+lease b11 22w
+lease b12 22w
+lease b13 25w
+lease b14 5w
+lease b15 4w
+lease b16 4w
+lease b17 4w
+lease b18 4w
+lease b19 3w
+lease b20 4w
+lease b21 4w
+lease b22 3w
+release b22
+release b21
+release b20
+release b19
+release b18
+release b17
+release b16
+release b15
+release b14
+release b13
+release b12
+release b11
+release b10
+release b9
+release b8
+leaf L5
+leaf L1
+lease b0 40w
+or b2+0:40 b7+0:2 -> b0+0:40
+lease b9 2w
+mod b5+0:2 b0+0:40 -> b9+0:2
+lease b10 2w
+lease b23 40w
+release b23
+release b10
+release b0
+release b5
+lease b0 40w
+or b4+0:40 b9+0:2 -> b0+0:40
+release b9
+release b4
+lease b4 40w
+xor b1+0:1 b0+0:40 -> b4+0:40
+release b0
+leaf L2
+leaf L5
+leaf L5
+lease b0 40w
+div b2+0:40 b2+0:40 -> b0+0:40
+lease b23 40w
+lease b24 40w
+lease b25 97w
+lease b26 97w
+lease b27 137w
+lease b28 80w
+lease b29 41w
+lease b30 41w
+lease b31 41w
+lease b32 41w
+lease b33 40w
+lease b34 41w
+lease b35 41w
+lease b36 40w
+release b36
+release b35
+release b34
+release b33
+release b32
+release b31
+release b30
+release b29
+release b28
+release b27
+release b26
+release b25
+release b24
+release b23
+leaf L0
+leaf L3
+lease b8 3w
+xor b37+0:3 b1+0:1 -> b8+0:3
+lease b38 43w
+mul b0+0:40 b8+0:3 -> b38+0:43
+release b8
+release b0
+leaf L5
+leaf L3
+lease b3 1w
+and b2+0:40 b1+0:1 -> b3+0:1
+leaf L5
+leaf L0
+lease b8 3w
+and b2+0:40 b37+0:3 -> b8+0:3
+lease b39 1w
+div b3+0:1 b8+0:3 -> b39+0:1
+lease b19 3w
+release b19
+release b8
+release b3
+lease b40 44w
+add b38+0:43 b39+0:1 -> b40+0:44
+release b39
+release b38
+lease b41 44w
+add b6+0:3 b40+0:44 -> b41+0:44
+release b40
+add b4+0:40 b41+0:44 -> b42+0:44
+release b41
+release b4
+result b42+0:44
+tree 8 words=44 target=none
+leaf L5
+lease b0 40w
+shr b1+0:40 none -> b0+0:40
+lease b2 40w
+shr b0+0:40 none -> b2+0:40
+release b0
+lease b3 20w
+sqrt b2+0:40 none -> b3+0:20
+lease b0 40w
+lease b4 20w
+release b4
+release b0
+release b2
+leaf L2
+leaf L5
+lease b5 43w
+mul b6+0:3 b1+0:40 -> b5+0:43
+lease b7 44w
+add b3+0:20 b5+0:43 -> b7+0:44
+release b5
+release b3
+leaf L2
+lease b8 3w
+not b6+0:3 none -> b8+0:3
+leaf L0
+leaf L2
+leaf L0
+lease b9 3w
+div b6+0:3 b10+0:1 -> b9+0:3
+lease b11 1w
+release b11
+lease b12 3w
+xor b10+0:1 b9+0:3 -> b12+0:3
+release b9
+lease b13 6w
+mul b8+0:3 b12+0:3 -> b13+0:6
+release b12
+release b8
+lease b14 6w
+shr b13+0:6 none -> b14+0:6
+release b13
+lease b15 44w
+sub b7+0:44 b14+0:6 -> b15+0:44
+release b14
+release b7
+result b15+0:44
+release b15
+tree 9 words=2 target=none
+leaf L1
+leaf L2
+leaf L1
+lease b0 2w
+div b1+0:2 b2+0:1 -> b0+0:2
+lease b3 1w
+release b3
+leaf L0
+leaf L3
+lease b4 3w
+sub b5+0:3 b6+0:3 -> b4+0:3
+lease b7 3w
+or b0+0:2 b4+0:3 -> b7+0:3
+release b4
+release b0
+leaf L4
+lease b0 2w
+shr b8+0:2 none -> b0+0:2
+leaf L4
+leaf L1
+lease b3 1w
+and b8+0:2 b2+0:1 -> b3+0:1
+lease b9 2w
+xor b0+0:2 b3+0:1 -> b9+0:2
+release b3
+release b0
+lease b0 2w
+mod b7+0:3 b9+0:2 -> b0+0:2
+lease b4 3w
+lease b10 2w
+lease b11 2w
+lease b12 22w
+lease b13 22w
+lease b14 25w
+lease b15 5w
+lease b16 4w
+lease b17 4w
+lease b18 4w
+lease b19 4w
+lease b20 3w
+lease b21 4w
+lease b22 4w
+lease b23 3w
+release b23
+release b22
+release b21
+release b20
+release b19
+release b18
+release b17
+release b16
+release b15
+release b14
+release b13
+release b12
+release b11
+release b10
+release b4
+release b9
+release b7
+lease b9 2w
+xor b2+0:1 b0+0:2 -> b9+0:2
+release b0
+leaf L1
+leaf L2
+lease b3 1w
+div b2+0:1 b1+0:2 -> b3+0:1
+lease b0 2w
+release b0
+leaf L2
+leaf L3
+lease b16 4w
+add b1+0:2 b6+0:3 -> b16+0:4
+lease b15 5w
+mul b3+0:1 b16+0:4 -> b15+0:5
+release b16
+release b3
+leaf L4
+leaf L0
+lease b7 3w
+or b8+0:2 b5+0:3 -> b7+0:3
+leaf L0
+leaf L1
+lease b4 3w
+sub b5+0:3 b2+0:1 -> b4+0:3
+lease b20 3w
+xor b7+0:3 b4+0:3 -> b20+0:3
+release b4
+release b7
+lease b24 5w
+xor b15+0:5 b20+0:3 -> b24+0:5
+release b20
+release b15
+leaf L3
+leaf L0
+lease b20 3w
+mod b6+0:3 b5+0:3 -> b20+0:3
+lease b7 3w
+lease b4 3w
+release b4
+release b7
+leaf L1
+lease b3 1w
+lease b25 1w
+mod b20+0:3 b3+0:1 -> b25+0:1
+lease b7 3w
+lease b26 1w
+release b26
+release b7
+release b3
+release b20
+leaf L5
+leaf L3
+lease b27 43w
+mul b28+0:40 b6+0:3 -> b27+0:43
+leaf L3
+leaf L4
+lease b0 2w
+mod b6+0:3 b8+0:2 -> b0+0:2
+lease b20 3w
+lease b10 2w
+lease b11 2w
+lease b12 22w
+lease b13 22w
+lease b14 25w
+lease b15 5w
+lease b16 4w
+lease b17 4w
+lease b18 4w
+lease b19 4w
+lease b7 3w
+lease b21 4w
+lease b22 4w
+lease b4 3w
+release b4
+release b22
+release b21
+release b7
+release b19
+release b18
+release b17
+release b16
+release b15
+release b14
+release b13
+release b12
+release b11
+release b10
+release b20
+lease b10 2w
+mod b27+0:43 b0+0:2 -> b10+0:2
+lease b29 43w
+lease b11 2w
+lease b30 2w
+lease b31 62w
+lease b32 62w
+lease b33 105w
+lease b34 45w
+lease b35 44w
+lease b36 44w
+lease b37 44w
+lease b38 44w
+lease b39 43w
+lease b40 44w
+lease b41 44w
+lease b42 43w
+release b42
+release b41
+release b40
+release b39
+release b38
+release b37
+release b36
+release b35
+release b34
+release b33
+release b32
+release b31
+release b30
+release b11
+release b29
+release b0
+release b27
+lease b3 1w
+and b25+0:1 b10+0:2 -> b3+0:1
+release b10
+release b25
+lease b15 5w
+sub b24+0:5 b3+0:1 -> b15+0:5
+release b3
+release b24
+lease b10 2w
+mod b9+0:2 b15+0:5 -> b10+0:2
+lease b0 2w
+lease b24 5w
+release b24
+release b0
+release b15
+release b9
+result b10+0:2
+release b10
+tree 10 words=1 target=wide
+leaf L1
+lease b0 1w
+sqrt b1+0:2 none -> b0+0:1
+lease b2 2w
+lease b3 1w
+release b3
+release b2
+leaf L0
+lease b3 1w
+lease b2 2w
+mul b0+0:1 b3+0:1 -> b2+0:2
+release b3
+release b0
+sqrt b2+0:2 none -> b4+0:1
+lease b5 2w
+lease b0 1w
+release b0
+release b5
+release b2
+result b4+0:1
+tree 11 words=3 target=operand
+leaf L4
+leaf L2
+lease b0 1w
+mod b1+0:3 b2+0:1 -> b0+0:1
+lease b3 3w
+lease b4 1w
+release b4
+release b3
+lease b4 1w
+sqrt b0+0:1 none -> b4+0:1
+release b0
+leaf L3
+lease b5 2w
+shl b6+0:1 none -> b5+0:2
+lease b7 2w
+release b5
+lease b3 3w
+add b4+0:1 b7+0:2 -> b3+0:3
+release b7
+release b4
+leaf L2
+lease b4 1w
+lease b8 3w
+sub b3+0:3 b4+0:1 -> b8+0:3
+release b4
+release b3
+leaf L1
+leaf L4
+leaf L0
+leaf L4
+lease b3 3w
+or b9+0:3 b1+0:3 -> b3+0:3
+lease b10 3w
+mod b1+0:3 b3+0:3 -> b10+0:3
+lease b11 3w
+lease b12 3w
+release b12
+release b11
+release b3
+lease b4 1w
+release b10
+lease b7 2w
+or b13+0:2 b4+0:1 -> b7+0:2
+release b4
+div b8+0:3 b7+0:2 -> b9+0:3
+lease b5 2w
+lease b14 2w
+lease b15 2w
+release b15
+release b14
+lease b14 2w
+lease b16 21w
+lease b17 21w
+lease b18 24w
+lease b19 5w
+lease b10 3w
+lease b3 3w
+lease b11 3w
+lease b12 3w
+lease b20 3w
+lease b21 3w
+lease b22 3w
+lease b23 3w
+release b23
+release b22
+release b21
+release b20
+release b12
+release b11
+release b3
+release b10
+release b19
+release b18
+release b17
+release b16
+release b14
+release b5
+release b7
+release b8
+result b9+0:3
+tree 12 words=2 target=none
+leaf L1
+lease b0 2w
+not b1+0:2 none -> b0+0:2
+leaf L1
+lease b2 2w
+not b1+0:2 none -> b2+0:2
+lease b3 2w
+and b0+0:2 b2+0:2 -> b3+0:2
+release b2
+release b0
+leaf L1
+lease b0 2w
+shr b1+0:2 none -> b0+0:2
+lease b4 1w
+sqrt b0+0:2 none -> b4+0:1
+lease b2 2w
+lease b5 1w
+release b5
+release b2
+release b0
+lease b5 1w
+and b3+0:2 b4+0:1 -> b5+0:1
+release b4
+release b3
+leaf L0
+leaf L5
+lease b3 2w
+mod b6+0:2 b7+0:40 -> b3+0:2
+lease b0 2w
+lease b8 40w
+release b8
+release b0
+lease b0 2w
+shr b3+0:2 none -> b0+0:2
+release b3
+leaf L0
+leaf L0
+lease b3 2w
+mod b6+0:2 b6+0:2 -> b3+0:2
+lease b2 2w
+lease b9 2w
+lease b10 2w
+lease b11 21w
+lease b12 21w
+lease b13 23w
+lease b14 4w
+lease b15 3w
+lease b16 3w
+lease b17 3w
+lease b18 3w
+lease b19 2w
+lease b20 3w
+lease b21 3w
+lease b22 2w
+release b22
+release b21
+release b20
+release b19
+release b18
+release b17
+release b16
+release b15
+release b14
+release b13
+release b12
+release b11
+release b10
+release b9
+release b2
+lease b4 1w
+release b3
+lease b3 2w
+add b0+0:2 b4+0:1 -> b3+0:2
+release b4
+release b0
+lease b0 2w
+xor b5+0:1 b3+0:2 -> b0+0:2
+release b3
+release b5
+leaf L1
+leaf L2
+lease b15 3w
+shr b23+0:3 none -> b15+0:3
+lease b16 3w
+shr b15+0:3 none -> b16+0:3
+release b15
+lease b15 3w
+add b1+0:2 b16+0:3 -> b15+0:3
+release b16
+leaf L3
+lease b3 2w
+and b15+0:3 b24+0:2 -> b3+0:2
+release b15
+lease b2 2w
+and b0+0:2 b3+0:2 -> b2+0:2
+release b3
+release b0
+result b2+0:2
+release b2
+tree 13 words=3 target=wide
+leaf L0
+result b0+0:3
+tree 14 words=3 target=operand
+leaf L4
+result b0+0:3
+tree 15 words=4 target=none
+leaf L3
+leaf L0
+lease b0 3w
+or b1+0:3 b2+0:3 -> b0+0:3
+lease b3 4w
+shl b0+0:3 none -> b3+0:4
+release b0
+leaf L1
+leaf L1
+lease b4 1w
+sqrt b5+0:2 none -> b4+0:1
+lease b6 2w
+lease b7 1w
+release b7
+release b6
+lease b6 2w
+xor b5+0:2 b4+0:1 -> b6+0:2
+release b4
+lease b8 4w
+sub b3+0:4 b6+0:2 -> b8+0:4
+release b6
+release b3
+leaf L2
+lease b6 2w
+sqrt b9+0:3 none -> b6+0:2
+lease b3 4w
+lease b10 2w
+release b10
+release b3
+leaf L2
+lease b10 2w
+div b6+0:2 b9+0:3 -> b10+0:2
+lease b0 3w
+release b0
+release b6
+lease b4 1w
+sqrt b10+0:2 none -> b4+0:1
+release b10
+lease b3 4w
+sub b8+0:4 b4+0:1 -> b3+0:4
+release b4
+release b8
+leaf L4
+lease b10 2w
+shl b11+0:1 none -> b10+0:2
+lease b6 2w
+shr b10+0:2 none -> b6+0:2
+release b10
+lease b8 4w
+or b3+0:4 b6+0:2 -> b8+0:4
+release b6
+release b3
+result b8+0:4
+release b8
+tree 16 words=2 target=wide
+leaf L1
+leaf L2
+lease b0 1w
+mod b1+0:1 b2+0:3 -> b0+0:1
+lease b3 1w
+lease b4 3w
+release b4
+release b3
+lease b3 1w
+not b0+0:1 none -> b3+0:1
+release b0
+lease b5 2w
+shl b3+0:1 none -> b5+0:2
+release b3
+leaf L2
+leaf L3
+lease b6 4w
+mul b2+0:3 b7+0:1 -> b6+0:4
+lease b8 4w
+not b6+0:4 none -> b8+0:4
+release b6
+leaf L4
+lease b6 4w
+or b8+0:4 b9+0:2 -> b6+0:4
+release b8
+lease b10 2w
+mod b5+0:2 b6+0:4 -> b10+0:2
+lease b11 2w
+lease b8 4w
+release b8
+release b11
+release b6
+release b5
+leaf L4
+lease b4 3w
+shl b9+0:2 none -> b4+0:3
+lease b3 1w
+release b4
+lease b5 2w
+shl b3+0:1 none -> b5+0:2
+release b3
+leaf L5
+lease b12 40w
+or b5+0:2 b13+0:40 -> b12+0:40
+release b5
+div b10+0:2 b12+0:40 -> b14+0:2
+lease b15 40w
+release b15
+release b12
+release b10
+result b14+0:2
+tree 17 words=42 target=none
+leaf L5
+leaf L2
+lease b0 41w
+add b1+0:40 b2+0:1 -> b0+0:41
+lease b3 41w
+shl b0+0:41 none -> b3+0:41
+release b0
+leaf L5
+leaf L4
+leaf L0
+lease b4 2w
+add b5+0:1 b6+0:1 -> b4+0:2
+lease b7 40w
+or b1+0:40 b4+0:2 -> b7+0:40
+release b4
+lease b0 41w
+xor b3+0:41 b7+0:40 -> b0+0:41
+release b7
+release b3
+lease b3 41w
+not b0+0:41 none -> b3+0:41
+release b0
+leaf L4
+leaf L2
+lease b8 1w
+div b5+0:1 b2+0:1 -> b8+0:1
+lease b9 1w
+release b9
+lease b9 1w
+shr b8+0:1 none -> b9+0:1
+release b8
+lease b8 1w
+shr b9+0:1 none -> b8+0:1
+release b9
+lease b10 42w
+add b3+0:41 b8+0:1 -> b10+0:42
+release b8
+release b3
+result b10+0:42
+release b10
+tree 18 words=4 target=none
+leaf L4
+lease b0 3w
+shl b1+0:2 none -> b0+0:3
+lease b2 1w
+release b0
+leaf L0
+lease b3 2w
+shr b4+0:2 none -> b3+0:2
+leaf L2
+lease b5 1w
+sqrt b6+0:2 none -> b5+0:1
+lease b7 2w
+lease b8 1w
+release b8
+release b7
+lease b7 2w
+or b3+0:2 b5+0:1 -> b7+0:2
+release b5
+release b3
+lease b3 2w
+shr b7+0:2 none -> b3+0:2
+release b7
+leaf L2
+leaf L1
+leaf L3
+lease b0 3w
+div b9+0:3 b10+0:1 -> b0+0:3
+lease b5 1w
+release b5
+leaf L5
+leaf L5
+lease b11 40w
+div b12+0:40 b12+0:40 -> b11+0:40
+lease b13 40w
+lease b14 40w
+lease b15 97w
+lease b16 97w
+lease b17 137w
+lease b18 80w
+lease b19 41w
+lease b20 41w
+lease b21 41w
+lease b22 41w
+lease b23 40w
+lease b24 41w
+lease b25 41w
+lease b26 40w
+release b26
+release b25
+release b24
+release b23
+release b22
+release b21
+release b20
+release b19
+release b18
+release b17
+release b16
+release b15
+release b14
+release b13
+lease b13 40w
+or b0+0:3 b11+0:40 -> b13+0:40
+release b11
+release b0
+lease b7 2w
+mod b6+0:2 b13+0:40 -> b7+0:2
+lease b27 2w
+lease b11 40w
+release b11
+release b27
+release b13
+lease b28 4w
+mul b3+0:2 b7+0:2 -> b28+0:4
+release b7
+release b3
+lease b29 4w
+or b2+0:1 b28+0:4 -> b29+0:4
+release b28
+release b2
+result b29+0:4
+release b29
+tree 19 words=41 target=wide
+leaf L5
+lease b0 40w
+leaf L3
+lease b1 2w
+sqrt b2+0:3 none -> b1+0:2
+lease b3 4w
+lease b4 2w
+release b4
+release b3
+lease b4 2w
+shr b1+0:2 none -> b4+0:2
+release b1
+lease b1 2w
+shl b4+0:2 none -> b1+0:2
+release b4
+leaf L0
+leaf L3
+lease b5 1w
+div b6+0:1 b2+0:3 -> b5+0:1
+lease b7 3w
+release b7
+leaf L3
+lease b4 2w
+sqrt b2+0:3 none -> b4+0:2
+lease b3 4w
+lease b8 2w
+release b8
+release b3
+lease b7 3w
+mul b5+0:1 b4+0:2 -> b7+0:3
+release b4
+release b5
+leaf L0
+leaf L2
+lease b5 1w
+and b6+0:1 b9+0:3 -> b5+0:1
+leaf L4
+leaf L2
+lease b4 2w
+div b10+0:2 b9+0:3 -> b4+0:2
+lease b11 3w
+release b11
+lease b11 3w
+add b5+0:1 b4+0:2 -> b11+0:3
+release b4
+release b5
+lease b12 3w
+or b7+0:3 b11+0:3 -> b12+0:3
+release b11
+release b7
+lease b4 2w
+sub b1+0:2 b12+0:3 -> b4+0:2
+release b12
+release b1
+add b0+0:40 b4+0:2 -> b13+0:41
+release b4
+release b0
+result b13+0:41
+tree 20 words=7 target=operand
+leaf L0
+leaf L5
+lease b0 1w
+lease b1 1w
+and b2+0:2 b0+0:1 -> b1+0:1
+release b0
+leaf L4
+lease b3 2w
+not b4+0:2 none -> b3+0:2
+leaf L2
+lease b5 3w
+xor b3+0:2 b6+0:3 -> b5+0:3
+release b3
+lease b0 1w
+mod b1+0:1 b5+0:3 -> b0+0:1
+lease b7 1w
+lease b8 3w
+release b8
+release b7
+release b5
+release b1
+lease b1 1w
+not b0+0:1 none -> b1+0:1
+release b0
+leaf L1
+leaf L2
+leaf L4
+lease b5 3w
+sub b6+0:3 b4+0:2 -> b5+0:3
+leaf L1
+lease b8 3w
+div b5+0:3 b9+0:3 -> b8+0:3
+lease b10 3w
+lease b11 3w
+lease b12 23w
+lease b13 23w
+lease b14 26w
+lease b15 6w
+lease b16 4w
+lease b17 4w
+lease b18 4w
+lease b19 4w
+lease b20 3w
+lease b21 4w
+lease b22 4w
+lease b23 3w
+release b23
+release b22
+release b21
+release b20
+release b19
+release b18
+release b17
+release b16
+release b15
+release b14
+release b13
+release b12
+release b11
+release b10
+release b5
+lease b16 4w
+shl b8+0:3 none -> b16+0:4
+release b8
+lease b24 7w
+mul b9+0:3 b16+0:4 -> b24+0:7
+release b16
+xor b1+0:1 b24+0:7 -> b25+0:7
+release b24
+release b1
+result b25+0:7
+tree 21 words=1 target=none
+leaf L4
+lease b0 1w
+sqrt b1+0:2 none -> b0+0:1
+lease b2 2w
+lease b3 1w
+release b3
+release b2
+lease b2 2w
+shl b0+0:1 none -> b2+0:2
+release b0
+lease b0 1w
+sqrt b2+0:2 none -> b0+0:1
+lease b4 2w
+lease b3 1w
+release b3
+release b4
+release b2
+leaf L0
+lease b3 1w
+lease b2 2w
+shl b3+0:1 none -> b2+0:2
+release b3
+lease b3 1w
+release b2
+lease b5 1w
+or b0+0:1 b3+0:1 -> b5+0:1
+release b3
+release b0
+lease b0 1w
+release b5
+result b0+0:1
+release b0
+tree 22 words=1 target=wide
+leaf L1
+leaf L4
+lease b0 1w
+mod b1+0:1 b2+0:2 -> b0+0:1
+lease b3 1w
+lease b4 2w
+release b4
+release b3
+lease b3 1w
+not b0+0:1 none -> b3+0:1
+release b0
+lease b0 1w
+not b3+0:1 none -> b0+0:1
+release b3
+leaf L2
+leaf L5
+lease b5 41w
+add b6+0:2 b7+0:40 -> b5+0:41
+leaf L0
+leaf L3
+lease b8 4w
+add b9+0:2 b10+0:3 -> b8+0:4
+lease b11 44w
+mul b5+0:41 b8+0:4 -> b11+0:44
+lease b12 45w
+release b12
+release b8
+release b5
+leaf L5
+leaf L1
+lease b5 41w
+add b7+0:40 b1+0:1 -> b5+0:41
+lease b13 21w
+sqrt b5+0:41 none -> b13+0:21
+lease b14 40w
+lease b15 20w
+release b15
+release b14
+release b5
+lease b16 44w
+add b11+0:44 b13+0:21 -> b16+0:44
+release b13
+release b11
+lease b3 1w
+div b0+0:1 b16+0:44 -> b3+0:1
+lease b11 44w
+release b11
+release b16
+release b0
+not b3+0:1 none -> b17+0:1
+release b3
+result b17+0:1
+tree 23 words=2 target=operand
+leaf L2
+lease b0 2w
+shl b1+0:1 none -> b0+0:2
+leaf L4
+leaf L4
+lease b2 1w
+mod b3+0:1 b3+0:1 -> b2+0:1
+lease b4 1w
+lease b5 1w
+release b5
+release b4
+leaf L1
+lease b6 4w
+shl b7+0:3 none -> b6+0:4
+lease b8 5w
+mul b2+0:1 b6+0:4 -> b8+0:5
+release b6
+release b2
+leaf L4
+leaf L4
+lease b9 2w
+add b3+0:1 b3+0:1 -> b9+0:2
+leaf L2
+leaf L5
+lease b2 1w
+mod b1+0:1 b10+0:40 -> b2+0:1
+lease b4 1w
+lease b11 40w
+release b11
+release b4
+lease b12 2w
+or b9+0:2 b2+0:1 -> b12+0:2
+release b2
+release b9
+lease b13 6w
+mul b8+0:5 b12+0:2 -> b13+0:6
+lease b14 7w
+release b14
+release b12
+release b8
+leaf L1
+leaf L0
+lease b6 4w
+add b7+0:3 b15+0:1 -> b6+0:4
+lease b12 2w
+sqrt b6+0:4 none -> b12+0:2
+lease b16 4w
+lease b9 2w
+release b9
+release b16
+release b6
+lease b9 2w
+release b12
+lease b12 2w
+and b13+0:6 b9+0:2 -> b12+0:2
+release b9
+release b13
+sub b0+0:2 b12+0:2 -> b7+0:2
+release b12
+release b0
+result b7+0:2

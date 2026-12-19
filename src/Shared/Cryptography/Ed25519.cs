@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using System.Security.Cryptography;
 
-namespace Kassyi.GSharp.Cryptography;
+namespace Kassyi.Curius.Cryptography;
 
 /// <summary>
 /// Lightweight, self-contained Ed25519 implementation compliant with RFC 8032.
