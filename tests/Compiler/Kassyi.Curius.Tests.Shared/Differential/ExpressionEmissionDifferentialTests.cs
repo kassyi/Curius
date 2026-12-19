@@ -108,6 +108,43 @@ public sealed class ExpressionEmissionDifferentialTests
             .Out<int>("dst", rows, ["nested_member", "nested_order", "two_levels", "after_constructor"], OutputPolicy.Bitwise),
         shapes: LaunchShapes.OneDimensionalMatrix(Rows));
 
+    internal static readonly DifferentialCase s_switchArmZeroOfNarrowEnum = DiffCases.CreateRows<int, long>(
+        ExpressionEmissionDifferentialKernels.LaunchSwitchArmZeroOfNarrowEnumKernel,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("a", DiffValues.Mixed(rng, rows, s_conversionCases, DiffValues.NextInt32))
+            .Out<long>("dst", rows,
+            [
+                "byte_enum", "sbyte_enum", "short_enum", "ushort_enum", "int_enum", "uint_enum", "long_enum", "ulong_enum",
+                "first_arm_byte", "first_arm_long", "assigned_byte", "assigned_long", "constant_zero", "default_literal",
+                "nested_byte", "nested_ulong", "double_input_byte", "double_input_uint", "argument", "device_function_result",
+                "cast_operand", "conditional_branch", "same_member_sbyte", "same_member_long"
+            ], OutputPolicy.Bitwise),
+        shapes: LaunchShapes.OneDimensionalMatrix(Rows));
+
+    internal static readonly DifferentialCase s_localFunctionReturnsMixedTypes = DiffCases.CreateRows<int, long>(
+        ExpressionEmissionDifferentialKernels.LaunchLocalFunctionReturnsMixedTypesKernel,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("a", DiffValues.Mixed(rng, rows, s_conversionCases, DiffValues.NextInt32))
+            .Out<long>("dst", rows,
+            [
+                "int_and_long", "double_expression_body", "single_wide_return", "nullable_result", "byte_enum", "ulong_enum",
+                "float_result", "uint_result", "byte_result", "returns_in_loop_and_switch", "nested_functions", "recursive",
+                "static_function", "lambda_inside", "tuple_result", "mutual_recursion"
+            ], OutputPolicy.Bitwise),
+        shapes: LaunchShapes.OneDimensionalMatrix(Rows));
+
+    internal static readonly DifferentialCase s_blockLambdaReturnsMixedTypes = DiffCases.CreateRows<int, long>(
+        ExpressionEmissionDifferentialKernels.LaunchBlockLambdaReturnsMixedTypesKernel,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("a", DiffValues.Mixed(rng, rows, s_conversionCases, DiffValues.NextInt32))
+            .Out<long>("dst", rows,
+            [
+                "int_and_long", "double_block_body", "double_expression_body", "anonymous_method", "static_lambda",
+                "nullable_result", "byte_enum", "ulong_enum", "device_function_argument", "own_delegate_type",
+                "lambda_inside", "float_and_uint"
+            ], OutputPolicy.Bitwise),
+        shapes: LaunchShapes.OneDimensionalMatrix(Rows));
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -149,4 +186,25 @@ public sealed class ExpressionEmissionDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public void MemberInitializer_NestedMembers_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_nestedMemberInitializer);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void SwitchExpression_ArmZeroOfEnumWithNarrowUnderlyingType_MatchesTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_switchArmZeroOfNarrowEnum);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void LocalFunction_ReturnsOfDifferentTypes_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_localFunctionReturnsMixedTypes);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void BlockLambda_ReturnsOfDifferentTypes_MatchTheOracleOnEveryPath() =>
+        DifferentialRunner.Run(s_blockLambdaReturnsMixedTypes);
 }
