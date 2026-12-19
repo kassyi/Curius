@@ -74,7 +74,7 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         }
 
         LambdaCapture.AppendSpecifiers(context.Emitter.Writer, plan);
-        AppendResultType(node, block, expressionBody, ref context);
+        AppendResultType(node, ref context);
         context.Emitter.Writer.Append(' ');
 
         LambdaTranspilerHelper.TranspileLambdaBody(ref context, block, expressionBody);
@@ -108,21 +108,18 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
     // The result of a delegate is the result type of its Invoke. A closure on the device is the delegate itself (no
     // std::function converts what it returns), so a lambda whose body has another type, such as x => 3 for a
     // Func<int, float>, writes that result type: '[&](int x) -> float { return 3; }'. Without it a call of the closure
-    // gives the type of the body, and 3 / 2 is an integer division. The CPU paths write it as well: a block body whose
-    // returns have different types ('return 1;' and 'return 2L;') has no result type to deduce in C++.
-    private static void AppendResultType(
-        AnonymousFunctionExpressionSyntax node,
-        BlockSyntax? block,
-        ExpressionSyntax? expressionBody,
-        ref TranspileContext context)
+    // gives the type of the body, and 3 / 2 is an integer division. The CPU paths write it as well. It is written for every
+    // lambda whose result can be spelled: C++ deduces the result from the C++ types of the returns, which can differ from
+    // the C# types ('return k > 7 ? E.Max : 0;' is an E in C# and an int in C++, next to 'return E.One;'), so no
+    // comparison of the Roslyn types can say that the deduction is safe.
+    private static void AppendResultType(AnonymousFunctionExpressionSyntax node, ref TranspileContext context)
     {
         if (context.Query.SemanticModel.GetConvertedTypeSymbol(node) is not INamedTypeSymbol
             {
                 TypeKind: TypeKind.Delegate,
                 DelegateInvokeMethod: { RefKind: RefKind.None, ReturnsVoid: false, ReturnType: { } result }
             } ||
-            result.TypeKind is TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error ||
-            !LambdaTranspilerHelper.ReturnsOtherType(block, expressionBody, result, context.Query.SemanticModel))
+            result.TypeKind is TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error)
         {
             return;
         }

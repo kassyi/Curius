@@ -525,7 +525,7 @@ public static partial class ExpressionEmissionDifferentialKernels
         }
 
         int v = a[t];
-        int col = t * 16;
+        int col = t * 17;
 
         // Col 0: int and long returns
         long Pick(int k)
@@ -752,6 +752,19 @@ public static partial class ExpressionEmissionDifferentialKernels
         }
 
         dst[col + 15] = Even(v & 7);
+
+        // Col 16: a conditional of an enum and the literal 0 has the C++ type int next to a plain enum return
+        DiffByteEnum Conditional(int k)
+        {
+            if ((k & 1) == 0)
+            {
+                return k > 7 ? DiffByteEnum.Max : 0;
+            }
+
+            return DiffByteEnum.One;
+        }
+
+        dst[col + 16] = (long)Conditional(v & 15);
     }
 
     // -------------------------------------------------------------------------
@@ -770,7 +783,7 @@ public static partial class ExpressionEmissionDifferentialKernels
         }
 
         int v = a[t];
-        int col = t * 12;
+        int col = t * 13;
 
         // Col 0: int and long returns
         Func<int, long> pick = k =>
@@ -911,5 +924,17 @@ public static partial class ExpressionEmissionDifferentialKernels
             return uint.MaxValue;
         };
         dst[col + 11] = (long)(single(v & 1) * 4) + unsigned(v & 1);
+
+        // Col 12: a conditional of an enum and the literal 0 has the C++ type int next to a plain enum return
+        Func<int, DiffByteEnum> conditional = k =>
+        {
+            if ((k & 1) == 0)
+            {
+                return k > 7 ? DiffByteEnum.Max : 0;
+            }
+
+            return DiffByteEnum.One;
+        };
+        dst[col + 12] = (long)conditional(v & 15);
     }
 }

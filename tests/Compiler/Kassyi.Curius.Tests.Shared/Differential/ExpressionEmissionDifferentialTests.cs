@@ -129,7 +129,7 @@ public sealed class ExpressionEmissionDifferentialTests
             [
                 "int_and_long", "double_expression_body", "single_wide_return", "nullable_result", "byte_enum", "ulong_enum",
                 "float_result", "uint_result", "byte_result", "returns_in_loop_and_switch", "nested_functions", "recursive",
-                "static_function", "lambda_inside", "tuple_result", "mutual_recursion"
+                "static_function", "lambda_inside", "tuple_result", "mutual_recursion", "enum_conditional_and_enum"
             ], OutputPolicy.Bitwise),
         shapes: LaunchShapes.OneDimensionalMatrix(Rows));
 
@@ -141,7 +141,7 @@ public sealed class ExpressionEmissionDifferentialTests
             [
                 "int_and_long", "double_block_body", "double_expression_body", "anonymous_method", "static_lambda",
                 "nullable_result", "byte_enum", "ulong_enum", "device_function_argument", "own_delegate_type",
-                "lambda_inside", "float_and_uint"
+                "lambda_inside", "float_and_uint", "enum_conditional_and_enum"
             ], OutputPolicy.Bitwise),
         shapes: LaunchShapes.OneDimensionalMatrix(Rows));
 
