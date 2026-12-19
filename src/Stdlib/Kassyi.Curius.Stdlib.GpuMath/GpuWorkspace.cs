@@ -144,8 +144,8 @@ public class GpuWorkspace : IGpuResourceScope
     /// root.
     /// </para>
     /// <para>
-    /// The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a root
-    /// of 262142 words. Lower the value when device memory matters more than the time of a wide root.
+    /// The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a
+    /// root of 262142 words. Lower the value when device memory matters more than the time of a wide root.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>

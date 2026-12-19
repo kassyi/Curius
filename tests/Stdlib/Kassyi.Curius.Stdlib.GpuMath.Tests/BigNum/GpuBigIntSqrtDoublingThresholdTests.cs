@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
-// Properties checked here (property-test-design §1), for the switch between the full-precision inverse square root (the
-// ladder, or the mega-kernel where the ladder does not apply) and the host-driven precision doubling:
+// Properties checked here (property-test-design §1), for the switch between the full-precision inverse square root
+// (the ladder, or the mega-kernel where the ladder does not apply) and the host-driven precision doubling:
 // - Sqrt is the floor on both sides of the threshold, and a root takes the doubling exactly when it is wider than
 //   GpuWorkspace.SqrtPrecisionDoublingThresholdWords, also at the default of a new workspace (262142 root words).
 // - Only the operand of SqrtFloor (bit length 32w or 32w - 1, its margin) takes the doubling.
