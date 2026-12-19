@@ -14,8 +14,9 @@ internal readonly record struct DivstepMatrix(long U, long V, long Q, long R)
     public const int MaxSteps = 62;
 
     /// <summary>
-    /// The largest <c>|delta|</c> <see cref="Run"/> takes: the <c>2^62</c> a leaf accepts, plus the steps of any number
-    /// of runs a leaf chains (each step moves <c>delta</c> by at most 1), with room left below <c>2^63</c>.
+    /// The largest <c>|delta|</c> <see cref="Run"/> takes: the <c>2^62</c> a leaf accepts, plus <c>2^32</c> for the
+    /// steps of the runs one leaf chains (each step moves <c>delta</c> by at most 1, and a leaf takes fewer than
+    /// <c>2^32</c> steps), with room left below <c>2^63</c>.
     /// </summary>
     public const long MaxDelta = (1L << 62) + (1L << 32);
 

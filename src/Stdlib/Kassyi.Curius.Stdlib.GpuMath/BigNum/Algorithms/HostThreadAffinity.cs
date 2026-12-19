@@ -22,15 +22,24 @@ internal static class HostThreadAffinity
         }
 
         var mask = 1UL << processor;
-        if (OperatingSystem.IsWindows())
+        try
         {
-            return SetThreadAffinityMask(GetCurrentThread(), (nuint)mask) != 0;
-        }
+            if (OperatingSystem.IsWindows())
+            {
+                return SetThreadAffinityMask(GetCurrentThread(), (nuint)mask) != 0;
+            }
 
-        if (OperatingSystem.IsLinux())
+            if (OperatingSystem.IsLinux())
+            {
+                // pid 0 is the calling thread; the mask is one cpu_set_t word of 64 processors
+                return SchedSetAffinity(0, sizeof(ulong), ref mask) == 0;
+            }
+        }
+        catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
         {
-            // pid 0 is the calling thread; the mask is one cpu_set_t word of 64 processors
-            return SchedSetAffinity(0, sizeof(ulong), ref mask) == 0;
+            // A C library that "libc" does not resolve (a musl system) is a platform that does not allow pinning. The
+            // caller is a worker thread, where an unhandled exception would end the process.
+            return false;
         }
 
         return false;

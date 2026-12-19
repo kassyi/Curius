@@ -36,7 +36,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class HostDivstepLeafTests
 {
-    private static readonly int[] s_stepCounts = [1, 2, 31, 61, 62, 63, 123, 124, 125, 1000, 1 << 13];
+    private static readonly int[] s_stepCounts = [1, 2, 31, 61, 62, 63, 123, 124, 125, 992, 1000, 1 << 13];
 
     private static readonly long[] s_deltas =
     [
@@ -125,6 +125,10 @@ public class HostDivstepLeafTests
     [Scenario(TestScenario.HappyPath)]
     public void Run_EveryChunkBoundaryAndDelta_EqualsPlainDivsteps()
     {
+        // 992 = 31 * 32 = 16 * 62 steps: the last word of an entry starts at bit 992, in the signed top limb, which
+        // no smaller count reaches
+        // mutant: SignedLimbs62.cs:WordAt `return (uint)(limbs[top] >> Math.Min(62 * (limb - top) + offset, 63));`
+        //   -> `return 0;`
         var random = new Random(2846);
         using var leaf = new HostDivstepLeaf(1 << 13, []);
         foreach (var steps in s_stepCounts)
@@ -235,6 +239,7 @@ public class HostDivstepLeafTests
             DivstepMatrix.Run(1, 2, 1, HostDivstepLeaf.ChunkSteps, out _));
 
     // Near 2^63 the negation of delta wraps, and the step would return a wrong matrix without an error
+    // mutant: DivstepMatrix.cs:Run `if (delta is < -MaxDelta or > MaxDelta)` -> `if (false)`
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(long.MinValue)]
@@ -280,6 +285,7 @@ public class HostDivstepLeafTests
     }
 
     // 63 steps can overflow a matrix entry; from 64 on the inner loop would never return
+    // mutant: DivstepMatrix.cs:Run `ArgumentOutOfRangeException.ThrowIfGreaterThan(steps, MaxSteps);` removed
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(0)]
@@ -334,6 +340,7 @@ public class HostDivstepLeafTests
         });
 
     // A run that threw leaves the limbs of its chunks half written: they belong to neither run
+    // mutant: HostDivstepLeaf.cs:CopyEntry `if (!_hasMatrix)` -> `if (_chunks == 0)`
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(0)]
@@ -357,6 +364,7 @@ public class HostDivstepLeafTests
 
     // A progress tag holds the low 32 bits of its generation, so the run that takes the counter over 2^32 drops the
     // records of the runs before it. Without that, this run's waits pass on the tags of the first run below.
+    // mutant: HostDivstepLeaf.cs:Run `if ((uint)generation == 0)` -> `if (false)`
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(2)]
@@ -389,6 +397,9 @@ public class HostDivstepLeafTests
 
     // With no worker the caller runs the chunks; with one, the worker never waits for another and so never meets the
     // check inside WaitAtLeast
+    // mutant: HostDivstepLeaf.cs:Run `ObjectDisposedException.ThrowIf(_stop, this); Chunk(c, generation);`
+    //   -> `Chunk(c, generation);` (workers: 0)
+    // mutant: HostDivstepLeaf.cs:Work `if (_stop)` -> `if (false)` (workers: 1)
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(0)]
