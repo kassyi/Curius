@@ -34980,6 +34980,12 @@
   "Kern.K":
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Generators/ExtensionBlockOperators.cs":
+  "Kern.Run":
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 3}
 "TestCases/Generators/ExtensionBlockOutVariables.cs":
   "Ext.Chain":
     "IrBinary/Helper": {matched: 1}
