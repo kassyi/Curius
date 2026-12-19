@@ -33,15 +33,18 @@ internal static class ToolchainProbe
         string? vsVersion = Run(vswhere, query + " -property catalog_productDisplayVersion");
         string vs = vsVersion is null ? string.Empty : $" (Visual Studio {FirstLine(vsVersion)}, via vswhere)";
         string msvc = toolset is null ? $"MSVC {NotFound}{vs}" : $"MSVC {toolset}{vs}";
-        return msvc + ClangCl();
+        return msvc + ClangCl(installPath.Trim());
     }
 
-    // The clang-cl of CuriusNativeCompiler=ClangCl in its default place (ClangClLocator); empty when it is not there
-    private static string ClangCl()
+    // The clang-cl of CuriusNativeCompiler=ClangCl, from the places ClangClLocator tries in its order: a standalone LLVM,
+    // then the one Visual Studio installs under VC\Tools\Llvm; empty when neither is there
+    private static string ClangCl(string vsInstallPath)
     {
         string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
-        string clangCl = Path.Combine(programFiles, "LLVM", "bin", "clang-cl.exe");
-        string? version = File.Exists(clangCl) ? Run(clangCl, "--version") : null;
+        string standalone = Path.Combine(programFiles, "LLVM", "bin", "clang-cl.exe");
+        string bundled = Path.Combine(vsInstallPath, "VC", "Tools", "Llvm", "x64", "bin", "clang-cl.exe");
+        string? clangCl = File.Exists(standalone) ? standalone : File.Exists(bundled) ? bundled : null;
+        string? version = clangCl is null ? null : Run(clangCl, "--version");
         return version is null ? string.Empty : $"; clang-cl {Clean(FirstLine(version))}";
     }
 
