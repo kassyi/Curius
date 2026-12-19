@@ -7,12 +7,14 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// </summary>
 /// <remarks>
 /// The decisions are made in <see cref="IterationMaskParameters"/> and <see cref="ActiveMaskIterationPlanner"/>; this
-/// class only writes. A kernel passes <c>0xFFFFFFFFu</c> where it has no loop key: its own mask is every lane.
+/// class only writes. A call that no loop keys passes <c>0u</c>, which the callee reads as "no iteration to tell apart": a
+/// set of lanes that made a call together in one iteration holds the calling lane, so it is never 0, and 0 differs from
+/// the set of every lane that the first iteration of a loop passes.
 /// </remarks>
 internal static class IterationMaskEmitter
 {
-    // The mask of every lane, for a call that sits in a kernel outside any keyed loop
-    private const string AllLanes = "0xFFFFFFFFu";
+    // The argument of a call that sits outside any keyed loop of a kernel: no iteration to tell apart
+    private const string NoIteration = "0u";
 
     /// <summary>
     /// Whether <paramref name="method"/> takes the hidden iteration mask for the dialect of <paramref name="context"/>.
@@ -65,27 +67,31 @@ internal static class IterationMaskEmitter
         context.Emitter.Writer.AppendIf(hasPrecedingOperands, ",");
         if (expression.PassesOwnMaskUnchanged)
         {
-            context.Emitter.Writer.Append(expression.UsesOwnMask ? CuriusInternalNames.Lowering.IterationMask : AllLanes);
+            context.Emitter.Writer.Append(expression.UsesOwnMask ? CuriusInternalNames.Lowering.IterationMask : NoIteration);
             return;
         }
 
+        // The set holds the calling lane, so it is never 0; the compiler need not test it in an inlined callee
+        context.Emitter.Writer.Append($"{CuriusInternalNames.Prelude.IterationSet}(");
         AppendLanes(in expression, ref context);
+        context.Emitter.Writer.Append(')');
     }
 
     /// <summary>
     /// Appends <c>Warp.ActiveMask()</c> as the text of <paramref name="expression"/>: the lanes that are active together
-    /// and in the same iteration of the loops that hold the call, and of the iteration mask of the function.
+    /// and in the same iteration of the loops that hold the call, and that were passed the same iteration mask as the
+    /// calling lane by the caller of the function.
     /// </summary>
     public static void AppendActiveMask(in IterationMaskExpression expression, ref TranspileContext context) =>
         AppendLanes(in expression, ref context);
 
-    // [(]<keys around __activemask()>[&__curius_iteration_mask)]
+    // [__curius_same_iteration(]<keys around __activemask()>[,__curius_iteration_mask)]
     private static void AppendLanes(in IterationMaskExpression expression, ref TranspileContext context)
     {
         var writer = context.Emitter.Writer;
-        writer.AppendIf(expression.UsesOwnMask, "(");
+        writer.AppendIf(expression.UsesOwnMask, $"{CuriusInternalNames.Prelude.SameIteration}(");
         AppendKeyed(expression.Keys, expression.Keys.Length - 1, ref context);
-        writer.AppendIf(expression.UsesOwnMask, $"&{CuriusInternalNames.Lowering.IterationMask})");
+        writer.AppendIf(expression.UsesOwnMask, $",{CuriusInternalNames.Lowering.IterationMask})");
     }
 
     private static void AppendKeyed(ImmutableArray<IterationKey> keys, int index, ref TranspileContext context)

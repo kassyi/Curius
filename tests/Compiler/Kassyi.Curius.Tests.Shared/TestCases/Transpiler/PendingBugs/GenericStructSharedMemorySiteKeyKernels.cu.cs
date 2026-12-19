@@ -5,9 +5,9 @@ using SMemInt = Kassyi.Curius.Core.SharedMemory<int>;
 
 namespace Kassyi.Curius.Tests.Shared.TestCases.Transpiler.PendingBugs;
 
-// #543: Generic struct constructors, operators, and computed properties allocating SharedMemory<T> (or via type alias):
-// - Specializations `<int>` and `<float>` collide on the same static shared memory site key in constructors and operators.
-// - Computed property getter allocating SharedMemory<T> fails in SharedMemorySiteKey.Compute because it is not a BaseMethodDeclarationSyntax.
+// Generic struct constructors, operators and computed properties that allocate SharedMemory<T>, directly or by an alias:
+// - The constructors of `<int>` and `<float>` get a site key each, and a property getter has a site key of its own.
+// - A binary operator of a generic struct is not supported in GPU code (CURI0060).
 [SkipSnapshotConsistency("Pending bug verification")]
 public static partial class GenericStructSharedMemorySiteKeyKernels
 {
