@@ -8,7 +8,8 @@
 # Format: '<test project name>: <MB>[, stress <MB>][, large <MB>]', one line per test project, at column 0. The first
 # value holds for a run without Stress and Benchmark tests (just test); the stress value takes over when the first
 # Stress or Benchmark test starts (the CI filter Category!=GpuExecution&Category!=LargeMemory runs them); the large
-# value takes over when a LargeMemory test starts (CI runs those in a test host of their own). A profile only widens;
+# value takes over when a LargeMemory test starts (CI runs those that carry Stress in a test host of their own; one
+# without Stress runs in the default host, and the tests after it run under the large value). A profile only widens;
 # a stress value is left out when it would not exceed the first value (Tests.Cuda: the first value is measured with a
 # GPU), and the large value may follow the first value directly. tests/Directory.Build.props caps the managed heap at
 # twice the largest value (System.GC.HeapHardLimit).
@@ -21,9 +22,11 @@
 # the largest peak of each profile sets its value (the Windows peaks, and the runners for the large values: Tests.Cpu
 # 4649 MB on the Windows runner, Tests.Cuda 4629 MB on the Ubuntu runner). One value still comes from the Linux VmHWM measured before Linux counted private memory only:
 # FuzzDiff.Tests (1420 MB on the Ubuntu CI runner, which local runs do not reach). Measure it again before lowering it.
-# Windows counts CUDA device memory in the commit charge of the process, so the GPU suites' Windows peaks include the
-# device memory their tests hold. The large value of GpuMath.Tests is set by Pow10_MaxExponent_IsAccepted, which holds
-# about 650 MB of device memory (1753 MB, the largest whole-run peak of seven local runs); Linux does not count it.
+# Windows (WDDM) counts CUDA device memory in the commit charge of the process, so the GPU suites' Windows peaks include
+# the device memory their tests hold; Linux does not count it. The large value of GpuMath.Tests is set by
+# Pow10_MaxExponent_IsAccepted, which holds about 650 MB of device memory and carries no Stress, so just test runs it
+# and the tests after it run under the large value. Of seven local runs the largest peak at the breach of the old
+# budget was 1753 MB, and the same run reached 1817 MB by its end.
 
 Kassyi.Curius.Benchmarks.Tests: 576
 Kassyi.Curius.Compiler.Generators.Tests: 64
