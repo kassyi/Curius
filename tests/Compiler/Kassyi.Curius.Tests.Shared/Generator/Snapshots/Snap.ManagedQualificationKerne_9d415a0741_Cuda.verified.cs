@@ -405,7 +405,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(6901840u, "ManagedQualific
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2045498307u, "ManagedQualificationKernels.cs", 150, 27, "RefStructInitializerKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1320318530u, "ManagedQualificationKernels.cs", 152, 13, "RefStructInitializerKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1506398653u, "ManagedQualificationKernels.cs", 162, 25, "TypeFormsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(134930648u, "ManagedQualificationKernels.cs", 182, 13, "TypeFormsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2067415430u, "ManagedQualificationKernels.cs", 183, 13, "TypeFormsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1972297570u, "ManagedQualificationKernels.cs", 183, 27, "TypeFormsKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1286062223u, "ManagedQualificationKernels.cs", 195, 26, "ExtensionCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(610588934u, "ManagedQualificationKernels.cs", 198, 22, "ExtensionCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1000638870u, "ManagedQualificationKernels.cs", 200, 13, "ExtensionCallKernel", "Curius: a null array is read"),
@@ -1176,8 +1178,8 @@ break;
 }
 __curius_ty_Kassyi__Curius__Tests__Shared__Core__Qualification__QualifyPair __curius_id_7_empty = {};
 __curius_ty_Kassyi__Curius__Tests__Shared__Core__Qualification__QualifyPair __curius_id_8_pairs[4]{};
-__curius_id_8_pairs[__curius_id_2_tid].__curius_mb_A=__curius_id_3_box.__curius_mb_Value;
-__curius_array_at(__curius_id_1_result, __curius_id_2_tid, 2067415430u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_id_8_pairs[__curius_id_2_tid].__curius_mb_A,__curius_id_6_weight),__curius_id_4_inner.__curius_mb_X),__curius_id_7_empty.__curius_mb_A),__curius_fn_Kassyi__Curius__Tests__Shared__Core__Qualification__QualifyMath__Twice(1));
+__curius_id_8_pairs[__curius_element_index(__curius_id_2_tid, 4, 134930648u)].__curius_mb_A=__curius_id_3_box.__curius_mb_Value;
+__curius_array_at(__curius_id_1_result, __curius_id_2_tid, 2067415430u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_id_8_pairs[__curius_element_index(__curius_id_2_tid, 4, 1972297570u)].__curius_mb_A,__curius_id_6_weight),__curius_id_4_inner.__curius_mb_X),__curius_id_7_empty.__curius_mb_A),__curius_fn_Kassyi__Curius__Tests__Shared__Core__Qualification__QualifyMath__Twice(1));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
