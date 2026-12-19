@@ -291,7 +291,9 @@ const BIN_LONG = opt.henicos === 'keep' ? /gsharp/i : /gsharp|henicos/i;
 const BIN_IDS = [opt.diag !== 'keep' && 'GSH', opt.gsht !== 'keep' && 'GSHT', opt.hnt !== 'keep' && 'HNT',
     opt.gs !== 'keep' && 'GS', opt.gcnr !== 'keep' && 'GCNR'].filter(Boolean);
 const BIN_ID_RX = new RegExp(`(?<![A-Za-z0-9])(?:${BIN_IDS.join('|') || '(?!)'})\\d{4}(?!\\d)`);
-const BIN_NAMES = { test: s => BIN_LONG.test(s) || BIN_ID_RX.test(s) };
+// The two-digit forms of the diagnostics: GSH-01 in messages, GSH_01_ in generated names.
+const BIN_DIAG_RX = opt.diag === 'keep' ? /(?!)/ : /(?<![A-Za-z0-9])GSH(?:-\d{2}(?!\d)|_\d{2}_)/;
+const BIN_NAMES = { test: s => BIN_LONG.test(s) || BIN_ID_RX.test(s) || BIN_DIAG_RX.test(s) };
 function holdsOldName(abs) {
     const buf = fs.readFileSync(abs);
     const utf16 = (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff);
@@ -566,9 +568,13 @@ function checkLeftovers() {
         const abs = path.join(opt.repo, f);
         if (fileKind(abs) !== 'file') continue;
         let text;
-        try { text = readText(abs); } catch (e) { add('file that cannot be read: unexpected', `${f}: ${e.code ?? e.message}`); continue; }
+        let binaryWithOldName;
+        try {
+            text = readText(abs);
+            binaryWithOldName = text === null && holdsOldName(abs);
+        } catch (e) { add('file that cannot be read: unexpected', `${f}: ${e.code ?? e.message}`); continue; }
         if (text === null) {
-            if (holdsOldName(abs)) add('binary / non-UTF-8 file with an old name (edit by hand): unexpected', f);
+            if (binaryWithOldName) add('binary / non-UTF-8 file with an old name (edit by hand): unexpected', f);
             continue;
         }
         const lines = text.split('\n');
