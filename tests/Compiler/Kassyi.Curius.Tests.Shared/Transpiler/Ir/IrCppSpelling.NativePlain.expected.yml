@@ -9295,6 +9295,13 @@
     "IrConversion/Cast": {matched: 3, unobservable: 2}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 3}
+"Differential/NestedUnrollLabelDifferentialKernels.cu.cs":
+  "NestedUnrollLabelDifferentialKernels.NestedUnrollGotoOnce":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
 "Differential/NullableAssignmentDifferentialKernels.cu.cs":
   "NullableAssignmentDifferentialKernels.BoolCode":
     "IrConditional/Plain": {unobservable: 2}
@@ -38783,6 +38790,12 @@
     "IrConversion/Cast": {matched: 2}
     "IrVariableReference/Local": {matched: 16}
     "IrVariableReference/Parameter": {matched: 14}
+"TestCases/Transpiler/Emission/NestedUnrollLabelKernels.cu.cs":
+  "NestedUnrollLabelKernels.LabelInNestedUnrollKernel":
+    "IrConstant/Literal": {matched: 2}
+  "NestedUnrollLabelKernels.LabelInTripleUnrollKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrUnary/Folded": {matched: 1}
 "TestCases/Transpiler/Emission/NonNullableDelegateKernels.cu.cs":
   "NonNullableDelegateKernels.DelegateKernel":
     "IrConstant/Literal": {matched: 1}
