@@ -398,6 +398,38 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
     }
 
     [GpuDeviceFunction]
+    private static int ReadAfterOverwriteCells(in int value, int a, int b, ref SequencedArgumentCellHolder holder)
+    {
+        var cells = new SequencedArgumentCells();
+        cells[0] = 9;
+        holder.Cells = cells;
+        return value * 100 + a * 10 + b;
+    }
+
+    // An element of an [InlineArray] property is a value: the in parameter is a copy that the callee cannot change
+    [GpuKernel]
+    public static void InlineArrayPropertyElementSequencedKernel(int[] o, int x)
+    {
+        var holder = new SequencedArgumentCellHolder();
+        var cells = new SequencedArgumentCells();
+        cells[0] = x;
+        holder.Cells = cells;
+        int i = 1;
+        o[0] = ReadAfterOverwriteCells(holder.Cells[0], i++, i, ref holder);
+    }
+
+    // The same element in a call whose arguments need no order
+    [GpuKernel]
+    public static void InlineArrayPropertyElementKernel(int[] o, int x)
+    {
+        var holder = new SequencedArgumentCellHolder();
+        var cells = new SequencedArgumentCells();
+        cells[0] = x;
+        holder.Cells = cells;
+        o[0] = ReadAfterOverwriteCells(holder.Cells[0], 1, 2, ref holder);
+    }
+
+    [GpuDeviceFunction]
     private static int ReadAfterAssignPacked(in int value, ref SequencedArgumentPacked packed)
     {
         packed.Property = 9;
@@ -602,6 +634,17 @@ public struct SequencedArgumentCreated
 }
 
 public record struct SequencedArgumentRecord(int First, int Second);
+
+[InlineArray(2)]
+public struct SequencedArgumentCells
+{
+    private int _element;
+}
+
+public struct SequencedArgumentCellHolder
+{
+    public SequencedArgumentCells Cells { get; set; }
+}
 
 public enum SequencedArgumentMode
 {

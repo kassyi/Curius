@@ -42,7 +42,9 @@ internal static class RefSyntaxHelper
             return;
         }
 
-        if (NamesLocation(expression, semanticModel))
+        // An element of an [InlineArray] value (holder.Cells[0] with Cells a property) classifies as C++ storage, but in
+        // C# it is a value: the callee receives a copy, not the location
+        if (NamesLocation(expression, semanticModel) && !NeedsTemporaryValueCopy(expression, semanticModel))
         {
             // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a
             // reference to it is (#2406)

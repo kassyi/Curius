@@ -621,21 +621,7 @@ internal static class EvaluationOrder
                 {
                     if (receiver.Expression is { } readOnlyTempExpr)
                     {
-                        // [WHY] Non-variable [InlineArray] elements (and member chains on them) classify as
-                        // CppLocation.Storage in ClassifyElementAccess so ordinary in-arguments keep their shape;
-                        // for a ReceiverForm.Temporary receiver, force __curius_temp_address<T>(__curius_value_copy<T>(...))
-                        // when NeedsTemporaryValueCopy is true so the callee cannot alias underlying storage.
-                        var model = context.Query.SemanticModel;
-                        if (RefSyntaxHelper.NeedsAddressOf(readOnlyTempExpr, model) &&
-                            RefSyntaxHelper.NeedsTemporaryValueCopy(readOnlyTempExpr, model))
-                        {
-                            RefSyntaxHelper.AppendTempAddress(ref context, readOnlyTempExpr, model,
-                                forceValueCopy: true);
-                        }
-                        else
-                        {
-                            RefSyntaxHelper.TranspileAsByRefArgument(ref context, readOnlyTempExpr);
-                        }
+                        RefSyntaxHelper.TranspileAsByRefArgument(ref context, readOnlyTempExpr);
                     }
 
                     break;

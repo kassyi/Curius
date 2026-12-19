@@ -245,6 +245,20 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchConvertedWrittenByCalleeKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // C#: the in parameter is a copy of x, which the callee's write to holder does not change: x * 100 + 1 * 10 + 2
+    internal static readonly DifferentialCase s_inlineArrayPropertyElementSequenced = Create(
+        nameof(K.InlineArrayPropertyElementSequencedKernel),
+        values: [(5, 512), (0, 12)],
+        launch: static (b, s) => K.LaunchInlineArrayPropertyElementSequencedKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: as above, in a call whose arguments need no order: x * 100 + 12
+    internal static readonly DifferentialCase s_inlineArrayPropertyElement = Create(
+        nameof(K.InlineArrayPropertyElementKernel),
+        values: [(5, 512), (0, 12)],
+        launch: static (b, s) => K.LaunchInlineArrayPropertyElementKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     // C#: the in parameter is a copy of the property, 5: 5 * 10 + 9
     internal static readonly DifferentialCase s_packedProperty = Create(
         nameof(K.PackedPropertyKernel),
@@ -443,6 +457,14 @@ public class SequencedArgumentDifferentialTests
     [SkippableFact]
     public void Call_ConvertedVariablePassedByInAndWrittenByTheCallee_PassesACopy() =>
         DifferentialRunner.Run(s_convertedWrittenByCallee);
+
+    [SkippableFact]
+    public void Call_InlineArrayPropertyElementPassedByInBesideAnIncrement_PassesACopy() =>
+        DifferentialRunner.Run(s_inlineArrayPropertyElementSequenced);
+
+    [SkippableFact]
+    public void Call_InlineArrayPropertyElementPassedByIn_PassesACopy() =>
+        DifferentialRunner.Run(s_inlineArrayPropertyElement);
 
     [SkippableFact]
     public void Call_PackedPropertyPassedByIn_PassesACopy() =>

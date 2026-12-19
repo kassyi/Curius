@@ -10210,6 +10210,14 @@
     "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.Increment":
     "IrVariableReference/RefParameter": {matched: 1}
+  "SequencedArgumentDifferentialKernels.InlineArrayPropertyElementKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.InlineArrayPropertyElementSequencedKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.Larger":
     "IrBinary/Plain": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 4}
@@ -10286,6 +10294,12 @@
     "IrBinary/Helper": {matched: 1, unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 3}
+  "SequencedArgumentDifferentialKernels.ReadAfterOverwriteCells":
+    "IrBinary/Helper": {matched: 4}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.ReadAfterSet":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 2}
