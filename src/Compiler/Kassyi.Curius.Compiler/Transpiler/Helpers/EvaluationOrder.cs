@@ -243,11 +243,13 @@ internal static class EvaluationOrder
     /// <remarks>
     /// <paramref name="receiver"/> is the receiver of an instance call, which C++ evaluates before the arguments. The
     /// moved arguments would be evaluated first, so the call is left as it is when one of them interferes with the
-    /// receiver.
+    /// receiver. <paramref name="call"/> is the call node, which an omitted argument with caller information reads;
+    /// a call without written arguments has no argument to find it through.
     /// </remarks>
-    public static CallSequence BeginCall(ref TranspileContext context, SeparatedSyntaxList<ArgumentSyntax> arguments,
-        IMethodSymbol? callee, ExpressionSyntax? receiver, bool spillAll, bool isCall = true) =>
-        BeginCallCore(ref context, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
+    public static CallSequence BeginCall(ref TranspileContext context, SyntaxNode? call,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol? callee, ExpressionSyntax? receiver, bool spillAll,
+        bool isCall = true) =>
+        BeginCallCore(ref context, call, default, arguments, callee, spillAll, isCall, instanceReceiver: receiver);
 
     /// <summary>
     /// Whether <see cref="BeginCall"/> would leave the arguments of an instance call on <paramref name="receiver"/> in the
@@ -287,6 +289,7 @@ internal static class EvaluationOrder
     /// </summary>
     public static CallSequence BeginExtensionCall(
         ref TranspileContext context,
+        SyntaxNode call,
         ExpressionSyntax? receiver,
         IParameterSymbol? receiverParameter,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
@@ -294,7 +297,7 @@ internal static class EvaluationOrder
     {
         if (receiver == null)
         {
-            return BeginCall(ref context, arguments, callee, receiver: null, spillAll: false);
+            return BeginCall(ref context, call, arguments, callee, receiver: null, spillAll: false);
         }
 
         var byReference = receiverParameter is { RefKind: not RefKind.None };
@@ -306,7 +309,7 @@ internal static class EvaluationOrder
             ReadOnlyCallee: receiverParameter?.RefKind is not RefKind.Ref,
             IsExtensionReceiver: true,
             ValueType: receiverParameter?.Type);
-        return BeginReceiverCall(ref context, in plan, arguments, callee);
+        return BeginReceiverCall(ref context, call, in plan, arguments, callee);
     }
 
     /// <summary>
@@ -315,13 +318,14 @@ internal static class EvaluationOrder
     /// </summary>
     public static CallSequence BeginReceiverCall(
         ref TranspileContext context,
+        SyntaxNode call,
         scoped in ReceiverPlan receiver,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
         IMethodSymbol? callee) =>
         receiver.HasSequencedOperand
-            ? BeginCallCore(ref context, in receiver, arguments, callee, spillAll: false, isCall: true,
+            ? BeginCallCore(ref context, call, in receiver, arguments, callee, spillAll: false, isCall: true,
                 instanceReceiver: null)
-            : BeginCall(ref context, arguments, callee, receiver: null, spillAll: false);
+            : BeginCall(ref context, call, arguments, callee, receiver: null, spillAll: false);
 
     /// <summary>
     /// Evaluates every argument of a call of <paramref name="callee"/> into a temporary, in the written order, inside a
@@ -351,6 +355,7 @@ internal static class EvaluationOrder
 
     private static CallSequence BeginCallCore(
         ref TranspileContext context,
+        SyntaxNode? call,
         scoped in ReceiverPlan receiverPlan,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
         IMethodSymbol? callee,
@@ -377,7 +382,7 @@ internal static class EvaluationOrder
                 return default;
             }
 
-            return SequenceCall(ref context, in receiverPlan, arguments, callee, effectsSpan, isCall);
+            return SequenceCall(ref context, call, in receiverPlan, arguments, callee, effectsSpan, isCall);
         }
         finally
         {
@@ -452,6 +457,7 @@ internal static class EvaluationOrder
     // out argument declares stay in the call
     private static CallSequence SequenceCall(
         ref TranspileContext context,
+        SyntaxNode? call,
         scoped in ReceiverPlan receiverPlan,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
         IMethodSymbol? callee,
@@ -515,7 +521,8 @@ internal static class EvaluationOrder
             if (temps[arguments.Count + p] == MovedOperand && callee is not null)
             {
                 temps[arguments.Count + p] = operands.Next(ref context);
-                PlanOmittedArgument(callee.Parameters[p], callee, arguments, context.Query.SemanticModel)
+                OmittedArgument.Plan(callee.Parameters[p], call, context.Query.SemanticModel,
+                        isMethodCall: callee.MethodKind != MethodKind.Constructor)
                     .Append(callee.Parameters[p], ref context);
             }
         }
@@ -554,11 +561,6 @@ internal static class EvaluationOrder
 
         return true;
     }
-
-    private static OmittedArgument PlanOmittedArgument(IParameterSymbol parameter, IMethodSymbol callee,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, SemanticModel model) =>
-        OmittedArgument.Plan(parameter, arguments[0].Parent?.Parent, model,
-            isMethodCall: callee.MethodKind != MethodKind.Constructor);
 
     // The receiver as the call writes it: an address, or a value of the parameter type. A stack array is moved as its
     // address, since the array itself would become a pointer to its first element
