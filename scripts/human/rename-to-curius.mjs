@@ -31,7 +31,9 @@
 //   Before anything is moved the script stops when: the working tree has changes;
 //   a new ID would exceed 9999 or two old IDs would get the same new ID; a new prefix is already used next to old IDs;
 //   two paths would get the same new name (untracked files that a renamed folder carries along included) or a new
-//   path already exists; --log is a symlink, inside the checkout or in a missing folder; or
+//   path already exists (on a file system that ignores case, also when only the case differs); a tracked file is marked
+//   assume-unchanged or skip-worktree (git status would hide its edits); a file to rewrite cannot be written;
+//   --log is a symlink, not a file, inside the checkout or in a missing folder; or
 //   gitignored files (build output, DocTest/Program.cs, StackLinqEmbedded) sit in folders that git mv would rename.
 //   New prefixes have 3-4 capital letters, must not contain GSH or HNT, and must not read as an old name (GSYM while
 //   artifacts are renamed, a prefix ending in GS). Symlinks are never read, written or followed.
@@ -43,7 +45,7 @@
 //   --emit rename|keep         __gsharp_ / __GSHARP_ emitted names: rename (default) or keep
 //   --env rename|keep          GSHARP_* env vars and preprocessor symbols: rename (default) or keep
 //   --no-baselines             leave *.verified.* / *.expected.* contents alone (regenerate them instead)
-//   --log <file>               write the list of changed files there (default: <checkout>/../curius-rename.log)
+//   --log <file>               write the moved paths and the rewritten files there (default: <checkout>/../curius-rename.log)
 //
 // Fixed decisions (as in the rename pull request, #2797):
 //   GSharp/Gsharp -> Curius, gsharp -> curius, GSHARP -> CURIUS, G# -> Curius (same length as GSharp: 6 letters).
@@ -274,7 +276,7 @@ const skipContent = p => p === SELF || p.startsWith('assets/branding/') || (!opt
 
 function readText(abs) {
     const buf = fs.readFileSync(abs);
-    if (buf.subarray(0, 8000).includes(0)) return null;          // binary
+    if (buf.includes(0)) return null;                            // binary
     const text = buf.toString('utf8');
     if (!Buffer.from(text, 'utf8').equals(buf)) return null;     // not valid UTF-8: leave it, report it
     return text;
@@ -285,7 +287,7 @@ function readText(abs) {
 function holdsOldName(abs) {
     const buf = fs.readFileSync(abs);
     const utf16 = (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff);
-    const binary = !utf16 && buf.subarray(0, 8000).includes(0);
+    const binary = !utf16 && buf.includes(0);
     const longNames = opt.henicos === 'keep' ? /gsharp/i : /gsharp|henicos/i;
     return (binary ? longNames : OLD).test(stripProtected(buf.toString('latin1').replaceAll('\0', '')));
 }
@@ -306,6 +308,12 @@ function logInsideRepo() {
     const r = path.join(fs.realpathSync(dir), ...rest);
     return r === realRepo || r.startsWith(realRepo + path.sep);
 }
+// git status leaves out a tracked file marked assume-unchanged (ls-files -v: lowercase tag) or skip-worktree (S), so
+// its edits would pass the clean-tree checks. The run stops on such a file.
+function hiddenFromStatus() {
+    const hidden = git('ls-files', '-v', '-z').split('\0').filter(e => /^([a-z]|S) /.test(e)).map(e => e.slice(2));
+    if (hidden.length) die(`git status does not show edits of ${hidden.length} file(s) marked assume-unchanged or skip-worktree: ${hidden.slice(0, 5).join(', ')}\n  Clear the marks first (git update-index --no-assume-unchanged --no-skip-worktree <file>).`);
+}
 function fileKind(abs) {
     const st = fs.lstatSync(abs, { throwIfNoEntry: false });
     if (!st) return 'missing';
@@ -320,7 +328,8 @@ function preflight(files) {
     const fams = [
         opt.diag !== 'keep' && { name: 'GSH', rx: /GSH(\d{4})/g, to: n => `${opt.diag}${n}` },
         opt.gsht !== 'keep' && { name: 'GSHT', rx: /GSHT(\d{4})/g, to: n => shifted(opt.gsht, n, 'GSHT') },
-        opt.gs !== 'keep' && { name: 'GS', rx: /(?<![A-Z0-9])GS(\d{4})(?!\d)/g, to: n => shifted(opt.gs, n, 'GS') },
+        // Every spelling that the content rules rewrite: GS0001, ReportsGS0003, Gs0001, gs0001.
+        opt.gs !== 'keep' && { name: 'GS', rx: /(?:(?<![A-Z0-9])GS|Gs|(?<![A-Za-z0-9])gs)(\d{4})(?!\d)/g, to: n => shifted(opt.gs, n, 'GS') },
         opt.hnt !== 'keep' && { name: 'HNT', rx: /(?<![A-Z])HNT(\d{4})/g, to: n => `${opt.hnt}${n}` },
         opt.gcnr !== 'keep' && { name: 'GCNR', rx: /GCNR(\d{4})/g, to: n => shifted(opt.gcnr, n, 'GCNR') },
     ].filter(Boolean);
@@ -334,10 +343,15 @@ function preflight(files) {
         if (fileKind(abs) !== 'file') continue;
         const text = readText(abs);
         if (text === null) continue;
+        // A file the rename will rewrite must be writable, or the run would stop after the moves.
+        if (opt.apply && !skipContent(f) && OLD.test(text)) {
+            try { fs.accessSync(abs, fs.constants.W_OK); } catch { die(`${f} cannot be written; make it writable first`); }
+        }
         // Old IDs from the text without its kept spans (a kept GS5000 is not renamed, so it cannot overflow or
         // collide); new-prefix IDs from the whole text, kept lines included, since those stay next to the new IDs.
         const scan = stripProtected(text);
-        fams.forEach((fam, k) => { for (const m of scan.matchAll(fam.rx)) seen[k].add(m[1]); });
+        // A file whose contents stay (--no-baselines) keeps its old IDs, so they cannot overflow or collide.
+        if (!skipContent(f)) fams.forEach((fam, k) => { for (const m of scan.matchAll(fam.rx)) seen[k].add(m[1]); });
         if (newRx) for (const m of text.matchAll(newRx)) if (inUse.length < 10) inUse.push(`${f}: ${m[0]}`);
     }
     if (inUse.length) die(`a new prefix is already in use before the rename (run --check instead if this checkout is already renamed):\n  ${inUse.join('\n  ')}`);
@@ -380,10 +394,13 @@ else run();
 function run() {
     const status = git('status', '--porcelain', '--untracked-files=no').trim();
     if (opt.apply && status) die('the working tree has changes; commit or stash them first (git status)');
+    if (opt.apply) hiddenFromStatus();
     if (opt.apply && fs.lstatSync(opt.log, { throwIfNoEntry: false })?.isSymbolicLink()) die(`--log ${opt.log} is a symlink; give another file`);
     // Inside the checkout a renamed folder can carry a tracked symlink onto the log path during the run.
     if (opt.apply && logInsideRepo()) die(`--log ${opt.log} is inside the checkout; give a file outside it`);
     if (opt.apply && !fs.statSync(path.dirname(opt.log), { throwIfNoEntry: false })?.isDirectory()) die(`--log ${opt.log}: its folder does not exist`);
+    const logStat = opt.apply ? fs.lstatSync(opt.log, { throwIfNoEntry: false }) : undefined;
+    if (logStat && !logStat.isFile()) die(`--log ${opt.log} is not a file; give another path`);
 
     const files = trackedFiles();
     console.log('checks before moving anything:');
@@ -409,10 +426,13 @@ function run() {
         const segs = f.split('/');
         for (let i = 0; i < segs.length - 1; i++) if (mapName(segs[i]) !== segs[i]) movedDirs.add(segs.slice(0, i + 1).join('/'));
     }
+    // On a file system that ignores case (git sets core.ignorecase there), Curius.txt and curius.TXT are one file.
+    const foldCase = git('config', '--bool', '--default', 'false', 'core.ignorecase').trim() === 'true';
     const owner = new Map();
     const claim = (src, to, what) => {
-        if (owner.has(to) && owner.get(to).src !== src) die(`${owner.get(to).what} and ${what} would both become ${to}`);
-        owner.set(to, { src, what });
+        const k = foldCase ? to.toLowerCase() : to;
+        if (owner.has(k) && owner.get(k).src !== src) die(`${owner.get(k).what} and ${what} would both become ${to}`);
+        owner.set(k, { src, what });
     };
     const segMap = new Map(), mapSeg = s => { if (!segMap.has(s)) segMap.set(s, mapContent(s)); return segMap.get(s); };
     for (const f of files) {
@@ -433,6 +453,10 @@ function run() {
         }
     }
 
+    // The log is opened before the first move, so a log that cannot be written stops the run while the tree is clean.
+    // O_NOFOLLOW (where the platform has it) refuses a symlink put at the log path after the checks above.
+    const logFd = opt.apply ? fs.openSync(opt.log, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC | (fs.constants.O_NOFOLLOW ?? 0)) : null;
+    const moved = [];
     if (opt.apply) {
         // Shallowest first; re-read after each pass so that a moved directory takes its children with it.
         for (;;) {
@@ -448,7 +472,8 @@ function run() {
             // Parent segments of target are already final, so only the last segment changes.
             const dest = path.posix.join(path.posix.dirname(target), mapName(path.posix.basename(target)));
             if (fs.existsSync(path.join(opt.repo, dest))) die(`cannot move ${target}: ${dest} already exists`);
-            git('mv', target, dest);
+            git('mv', '--', target, dest);
+            moved.push(`${target} -> ${dest}`);
         }
         console.log('  paths renamed (git mv).');
     }
@@ -479,12 +504,12 @@ function run() {
     if (links.length) console.log(`symlinks (or paths through one) left as they are: ${links.join(', ')}`);
     if (manual.length) console.log(`manual edits:\n  ${manual.join('\n  ')}`);
     if (opt.apply) {
-        // O_NOFOLLOW (where the platform has it) refuses a symlink put at the log path after the check above.
-        const fd = fs.openSync(opt.log, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC | (fs.constants.O_NOFOLLOW ?? 0));
+        // writeFileSync on a descriptor writes until every byte is stored, or throws.
         try {
-            fs.writeSync(fd, [`# applied ${new Date().toISOString()}`,
-                `# options ${JSON.stringify({ ...opt, repo: undefined, log: undefined })}`, ...changed].join('\n') + '\n');
-        } finally { fs.closeSync(fd); }
+            fs.writeFileSync(logFd, [`# applied ${new Date().toISOString()}`,
+                `# options ${JSON.stringify({ ...opt, repo: undefined, log: undefined })}`,
+                '# moved', ...moved, '# rewritten', ...changed].join('\n') + '\n');
+        } finally { fs.closeSync(logFd); }
         console.log(`list of files: ${opt.log}`);
     }
     if (!opt.apply) console.log('dry run: nothing was written. Add --apply to do it.');
@@ -517,9 +542,10 @@ function checkLeftovers() {
             add(PROTECT.find(({ rx }) => { rx.lastIndex = 0; return rx.test(line); }).why, l);
         }
     }
-    const paths = trackedFiles().filter(f => OLD.test(stripProtected(f)) && !f.startsWith('assets/branding/'));
+    // Branding paths are renamed too (only their contents are left alone), so they are checked.
+    const paths = trackedFiles().filter(f => OLD.test(stripProtected(f)));
     if (paths.length) groups['path still has the old name'] = paths;
-    if (!Object.keys(groups).length) { console.log('no old names left (assets/branding not checked).'); return; }
+    if (!Object.keys(groups).length) { console.log('no old names left (contents of assets/branding not checked).'); return; }
     for (const [why, ls] of Object.entries(groups)) {
         console.log(`\n## ${why}: ${ls.length}`);
         for (const l of ls.slice(0, 40)) console.log(`  ${l}`);
@@ -545,12 +571,19 @@ function acceptReceived() {
     if (!all.length) { console.log('no *.received.* files under tests/.'); return; }
     // A verified file with uncommitted edits, or one that git does not track (untracked or ignored), is left alone:
     // replacing it would lose content that git has not recorded.
+    hiddenFromStatus();
     const edited = new Set(git('status', '--porcelain=v1', '-z', '--untracked-files=all', '--', 'tests').split('\0')
         .filter(Boolean).map(e => path.join(opt.repo, e.slice(3))));
     const tracked = new Set(git('ls-files', '-z', '--', 'tests').split('\0').filter(Boolean).map(e => path.join(opt.repo, e)));
+    const target = r => path.join(path.dirname(r), path.basename(r).replace('.received.', '.verified.'));
+    // Two received files that map to one verified file (a.received.verified.txt and a.verified.received.txt): neither
+    // is taken, since one would overwrite the other.
+    const claims = new Map();
+    for (const r of all) claims.set(target(r), (claims.get(target(r)) ?? 0) + 1);
     let accepted = 0;
     for (const r of all) {
-        const v = path.join(path.dirname(r), path.basename(r).replace('.received.', '.verified.'));
+        const v = target(r);
+        if (claims.get(v) > 1) { console.log(`${path.relative(opt.repo, r)}: another received file also maps to ${path.basename(v)}, left alone`); continue; }
         if (!fs.existsSync(v)) { console.log(`${path.relative(opt.repo, r)}: no ${path.basename(v)} next to it, left alone`); continue; }
         if (edited.has(v) || !tracked.has(v)) { console.log(`${path.relative(opt.repo, v)} has uncommitted changes or is not committed yet; commit or stash it first. Left alone`); continue; }
         console.log(`${path.relative(opt.repo, r)} -> ${path.basename(v)}`);
