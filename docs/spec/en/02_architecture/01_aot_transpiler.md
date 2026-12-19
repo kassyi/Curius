@@ -444,9 +444,9 @@ When `CuriusTargetArchitectures` names a compute capability that is not in the t
 
 Each time the generator writes the native module (`Kassyi.Curius.Kernels_{assembly}.g.cu` or `.g.cpp`, with the assembly name escaped as the generated names are (`Kassyi.Curius.Benchmarks` gives `Kassyi.Curius.Kernels_Kassyi_x00002eCurius_x00002eBenchmarks`), with its `.csym.json`), it also writes `$(IntermediateOutputPath)Kassyi.Curius.Kernels.artifacts`, which lists the file name of that module. An assembly without kernels gets an empty list. The `CuriusCompileCuda` and `CuriusCompileCpu` targets compile only the listed `.cu` and `.cpp` files, not every such file under `obj/`, and add them, the manifest and the symbol files to `FileWrites`.
 
-A build also writes `$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules`, the list of the fatbins and native modules it made. `dotnet publish --no-build` copies the listed files of the project and of the projects it references, and needs no nvcc or C++ compiler. A listed file that is missing, or a missing list, stops the publish with an error: build again.
-
 A source that an earlier build wrote and the current one did not (the other dialect after `CuriusTargetDialect` changed, an old assembly name, kernels that were all removed) is therefore not compiled again, and MSBuild's `IncrementalClean` deletes it together with its fatbin or native library at the end of the build. The generator writes nothing in an IDE design-time build, so the manifest of the last real build stays in place.
+
+A build also writes `$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules`, the list of the fatbins and native modules it made. A publish that does not build a project (`dotnet publish --no-build`) copies the files of this list, for the published project and the projects it references, and needs no nvcc or C++ compiler. Each native compile deletes the list first. The publish stops with an error when a project with kernels has no list (its last build failed, or an older version of Curius made it) or when a listed file is missing; build the project again.
 
 ### 1.5.3 Minimum .NET SDK Version Check (CURI5005)
 

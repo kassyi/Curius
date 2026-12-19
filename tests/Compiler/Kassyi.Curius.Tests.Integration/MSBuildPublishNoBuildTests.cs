@@ -117,6 +117,79 @@ public class MSBuildPublishNoBuildTests : IDisposable
         PublishedModules("Producer").Should().Equal("X.cfatbin");
     }
 
+    // The assembly of the failed build is new and its modules are old: they must not be published together
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Publish_NoBuildAfterFailedNativeCompile_Fails()
+    {
+        WriteSources("Producer", "Y.g.cpp");
+        await RunAsync("Producer");
+        (await BuildAsync("Producer", "-p:FailNativeCompile=true")).ExitCode.Should().NotBe(0);
+
+        var result = await BuildAsync("Producer", s_noBuild);
+
+        result.ExitCode.Should().NotBe(0);
+        result.Stdout.Should().Contain(RecordFileName);
+    }
+
+    // A publish profile sets NoBuild for the published project only, not for the projects it references
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Publish_NoBuildSetInTheProject_CopiesTheModulesOfTheReference()
+    {
+        WriteProject("Consumer", reference: "Producer", "<NoBuild Condition=\"'$(Profile)' == 'true'\">true</NoBuild>");
+        WriteSources("Producer", "Y.g.cpp");
+        WriteSources("Consumer", "Z.g.cpp");
+        await RunAsync("Consumer");
+
+        await RunAsync("Consumer", "-t:Publish", "-p:Profile=true");
+
+        PublishedModules("Consumer").Should().Equal("Y_x64.dll", "Z_x64.dll");
+    }
+
+    // An optimized publish of .NET 11 compiles the project and does not copy to the output directory: the record must
+    // name the modules of that compile, not those of the last full build
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Publish_AfterCompileOnly_CopiesTheModuleOfThatCompile()
+    {
+        WriteSources("Producer", "X.g.cpp");
+        await RunAsync("Producer");
+        WriteSources("Producer", "X.g.cu");
+
+        await RunAsync("Producer", "-t:Compile;Publish", "-p:NoBuild=true");
+
+        PublishedModules("Producer").Should().Equal("X.cfatbin");
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Publish_NoBuildWithCombinedFatbinInFolder_CopiesTheFatbin()
+    {
+        const string CombinedName = "-p:CuriusCombinedFatbinName=sub/all.cfatbin";
+        WriteSources("Producer", "X.g.cu");
+        Directory.CreateDirectory(Path.Combine(ProducerObj, "CuriusFatbins", "sub"));
+        await RunAsync("Producer", CombinedName);
+
+        await RunAsync("Producer", [.. s_noBuild, CombinedName]);
+
+        PublishedModules("Producer").Should().Equal("all.cfatbin");
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Publish_NoBuildWithDeletedModule_Fails()
+    {
+        WriteSources("Producer", "X.g.cu");
+        await RunAsync("Producer");
+        File.Delete(Path.Combine(ProducerObj, "CuriusFatbins", "X.cfatbin"));
+
+        var result = await BuildAsync("Producer", s_noBuild);
+
+        result.ExitCode.Should().NotBe(0);
+        result.Stdout.Should().Contain("X.cfatbin");
+    }
+
     // Without the record (a build by an older version of the package) the publish stops instead of leaving modules out
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -126,14 +199,13 @@ public class MSBuildPublishNoBuildTests : IDisposable
         await RunAsync("Producer");
         File.Delete(Path.Combine(ProducerObj, RecordFileName));
 
-        var result = await BuildProcessRunner.RunBuildAsync(
-            Path.Combine(_root, "Producer"), "Producer.csproj", extraArguments: s_noBuild);
+        var result = await BuildAsync("Producer", s_noBuild);
 
         result.ExitCode.Should().NotBe(0);
         result.Stdout.Should().Contain(RecordFileName);
     }
 
-    private void WriteProject(string name, string? reference)
+    private void WriteProject(string name, string? reference, string property = "")
     {
         var directory = Path.Combine(_root, name);
         Directory.CreateDirectory(directory);
@@ -151,9 +223,14 @@ public class MSBuildPublishNoBuildTests : IDisposable
                 <TargetFramework>net10.0</TargetFramework>
                 <CuriusMockCompilation>true</CuriusMockCompilation>
                 <CuriusCompilerTaskAssembly>{taskAssemblyPath}</CuriusCompilerTaskAssembly>
+                {property}
               </PropertyGroup>
               <ItemGroup>{referenceItem}</ItemGroup>
               <Import Project="{targetsPath}" />
+              <Target Name="FailNativeCompile" BeforeTargets="CuriusCompileCpu"
+                      Condition="'$(FailNativeCompile)' == 'true'">
+                <Error Text="The native compile fails" />
+              </Target>
             </Project>
             """);
     }
@@ -174,10 +251,13 @@ public class MSBuildPublishNoBuildTests : IDisposable
 
     private async Task RunAsync(string project, params string[] arguments)
     {
-        var (exitCode, stdout, stderr) = await BuildProcessRunner.RunBuildAsync(
-            Path.Combine(_root, project), $"{project}.csproj", extraArguments: arguments);
+        var (exitCode, stdout, stderr) = await BuildAsync(project, arguments);
         exitCode.Should().Be(0, $"STDOUT:\n{stdout}\nSTDERR:\n{stderr}");
     }
+
+    private Task<BuildResult> BuildAsync(string project, params string[] arguments) =>
+        BuildProcessRunner.RunBuildAsync(
+            Path.Combine(_root, project), $"{project}.csproj", extraArguments: arguments);
 
     private string PublishDirectory(string project) =>
         Path.Combine(_root, project, "bin", "Debug", "net10.0", "publish");
