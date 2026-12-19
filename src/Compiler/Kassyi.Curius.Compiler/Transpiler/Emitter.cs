@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler.Backends.Cpp;
 using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
 
 namespace Kassyi.Curius.Compiler.Transpiler;
 
@@ -331,6 +332,13 @@ public struct Emitter(
 
     /// <summary>The storage number of each node that the statement prelude declared a storage for, read where the node is written.</summary>
     public Dictionary<SyntaxNode, int> StackAllocStorages { get; } = new();
+
+    /// <summary>
+    /// The member of the frame that holds the elements of each array value of a native state machine
+    /// (<see cref="FrameSlotKind.StackStorage"/>), by the place of the value in the user's source; null outside a state
+    /// machine, where the statement prelude declares every storage.
+    /// </summary>
+    internal Dictionary<StackStorageKey, string>? FrameStackStorages { get; set; }
 
     /// <summary>
     /// The storage number (<c>__curius_discard_&lt;n&gt;</c>) of each discard <c>out</c> argument that the statement

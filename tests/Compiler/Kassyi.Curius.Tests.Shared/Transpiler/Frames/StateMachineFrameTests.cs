@@ -117,6 +117,43 @@ public class StateMachineFrameTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
+    public void BuildNative_CollectionExpressionLocal_AddsAStackStorageSlotThatSurvivesTheSeparation()
+    {
+        var (plan, model) = GetPlan("StorageKernel", isKernel: true);
+        var lowered = plan.Lowered ?? throw new InvalidOperationException("Lowered is null");
+        var dialect = new StandardCppDialect();
+        var frame = LoweredFrameBuilder.BuildNative(lowered, in plan, dialect);
+
+        var storage = Assert.Single(frame.Slots, static s => s.Kind == FrameSlotKind.StackStorage);
+        Assert.Equal(SpecialType.System_Int32, storage.ElementType?.SpecialType);
+        Assert.Equal(2, storage.Length);
+        Assert.NotNull(storage.StorageKey);
+
+        // The writer reads the nodes that ResumeLocalEmitter.Separate rewrote, so the key must find the slot there too.
+        var (separated, _) = ResumeLocalEmitter.Separate(lowered, in plan, dialect);
+        var value = Assert.Single(separated.LoweredBody.DescendantNodes().OfType<CollectionExpressionSyntax>());
+        Assert.True(StackStorageKey.TryCreate(value, model.Compilation, out var key));
+        Assert.Equal(storage.StorageKey, key);
+        Assert.Equal(storage.Name, frame.GetStackStorageMembers()[key]);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void BuildNative_StackAllocSpanAndNestedBody_AddNoStackStorageSlot()
+    {
+        var dialect = new StandardCppDialect();
+        foreach (var name in new[] { "SlotsKernel", "PointerKernel", "NestedBodyKernel" })
+        {
+            var (plan, _) = GetPlan(name, isKernel: true);
+            var lowered = plan.Lowered ?? throw new InvalidOperationException($"Lowered is null for {name}");
+            var frame = LoweredFrameBuilder.BuildNative(lowered, in plan, dialect);
+
+            Assert.DoesNotContain(frame.Slots, static s => s.Kind == FrameSlotKind.StackStorage);
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
     public void ProcessContextFields_SharedMemoryLocal_RedeclaresItWithItsInitializer()
     {
         var (plan, model) = GetPlan("SharedKernel", isKernel: true);
@@ -162,6 +199,8 @@ public class StateMachineFrameTests
             ("PointerKernel", true),
             ("SharedKernel", true),
             ("CallerKernel", true),
+            ("StorageKernel", true),
+            ("NestedBodyKernel", true),
             ("Step", false)
         };
 
@@ -175,7 +214,8 @@ public class StateMachineFrameTests
 
             var inFrameCount = frame.Slots.Count(static s =>
                 s.Kind is FrameSlotKind.Field or FrameSlotKind.SharedMemory or FrameSlotKind.HeldRef);
-            var resumeCount = frame.Slots.Length - inFrameCount;
+            var resumeCount = frame.Slots.Length - inFrameCount -
+                frame.Slots.Count(static s => s.Kind == FrameSlotKind.StackStorage);
 
             Assert.Equal(separateLowered.ContextFields.Count, inFrameCount);
             Assert.Equal(resumeLocals.Length, resumeCount);

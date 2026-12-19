@@ -1,8 +1,12 @@
+using Kassyi.Curius.Compiler.Transpiler.Frames;
+using Kassyi.Curius.Compiler.Transpiler.Managed;
+
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers.StackArrays;
 
 /// <summary>
-/// Classifies the <c>stackalloc</c> and collection expressions that need a storage of their own, which the statement
-/// prelude declares (<see cref="StatementPrelude"/>) and the expression fills (<see cref="StackAllocEmitter"/>). The
+/// Classifies the <c>stackalloc</c>, collection expressions and array creations that need a storage of their own: the
+/// statement prelude declares it (<see cref="StatementPrelude"/>), or the frame of a state machine holds it
+/// (<see cref="FrameSlotKind.StackStorage"/>), and the expression fills it (<see cref="StackAllocEmitter"/>). The
 /// declaration of a stack array local (<c>Span&lt;int&gt; s = stackalloc int[4]</c>) is its own storage and is not one of
 /// them (<c>VariableDeclarationTranspilerRule</c>).
 /// </summary>
@@ -17,7 +21,8 @@ internal static class StackArrayClassifier
     /// <summary>
     /// Whether <paramref name="node"/> is a <c>stackalloc</c>, or a collection expression converted to a span, an array
     /// or a <c>[CollectionBuilder]</c> type (whose builder takes the elements as a span), that is not the initializer
-    /// of a stack array local declaration.
+    /// of a stack array local declaration; or an array creation that the state machine assigns to the field of its
+    /// frame that a local was moved into (<see cref="IsContextFieldValue"/>).
     /// </summary>
     public static bool NeedsStorage(SyntaxNode node, SemanticModel model)
     {
@@ -25,6 +30,8 @@ internal static class StackArrayClassifier
         {
             case StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax:
                 return !IsStackArrayDeclarationInitializer(node, model);
+            case ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax:
+                return IsContextFieldValue((ExpressionSyntax)node);
             case CollectionExpressionSyntax:
                 var target = CollectionExpressionTargets.Classify(ConvertedType(node, model));
                 return !IsStackArrayDeclarationInitializer(node, model) &&
@@ -35,8 +42,19 @@ internal static class StackArrayClassifier
     }
 
     /// <summary>
+    /// Whether <paramref name="node"/> is the value of <c>__curius_ctx-&gt;name = &lt;value&gt;</c>: the state machine
+    /// moves a local that lives across a split point into its frame, and its initializer becomes that assignment, which
+    /// is no longer a declaration that writes a stack array.
+    /// </summary>
+    public static bool IsContextFieldValue(ExpressionSyntax node) =>
+        node.Parent is AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assignment &&
+        assignment.Right == node &&
+        ContextLocalRewriter.IsContextPointerAccess(assignment.Left);
+
+    /// <summary>
     /// The element type, constant length and initializer of <paramref name="node"/>; when it cannot be a stack array, the
-    /// node and the CURI0003 text to report (a size that is not a constant, a spread element, a zero-length array).
+    /// node and the CURI0003 text to report (a size that is not a constant, a spread element, a zero-length array, more
+    /// than one dimension).
     /// </summary>
     public static bool TryClassify(SyntaxNode node, SemanticModel model, out StackAllocation allocation,
         out SyntaxNode problemNode, out string problem)
@@ -45,7 +63,15 @@ internal static class StackArrayClassifier
         problemNode = node;
         problem = node.Kind().ToString();
 
-        var target = ConvertedType(node, model);
+        var target = node is ArrayCreationExpressionSyntax creation
+            ? model.GetTypeSymbol(creation.Type) ?? ConvertedType(node, model)
+            : ConvertedType(node, model);
+        if (target is IArrayTypeSymbol { Rank: > 1 })
+        {
+            problem = GpuCodeConstraints.MultidimensionalArray;
+            return false;
+        }
+
         // A collection expression of a [CollectionBuilder] type is the span that its builder takes
         var builder = node is CollectionExpressionSyntax ? CollectionBuilderMethod.Find(target) : null;
         var storageType = builder is { Parameters: [var span] } ? span.Type : target;
@@ -110,6 +136,9 @@ internal static class StackArrayClassifier
                 elements = implicitStackAlloc.Initializer;
                 length = implicitStackAlloc.Initializer.Expressions.Count;
                 return true;
+            case ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax:
+                return TryReadArrayCreation((ExpressionSyntax)node, model, out length, out elements, out problemNode,
+                    out problem);
             case CollectionExpressionSyntax collection:
                 if (collection.Elements
                     .AsStackEnumerable()
@@ -126,6 +155,35 @@ internal static class StackArrayClassifier
             default:
                 return false;
         }
+    }
+
+    // new T[N], new T[] { ... }, new[] { ... }: the elements of the initializer, or the constant size
+    private static bool TryReadArrayCreation(ExpressionSyntax node, SemanticModel model, out int length,
+        out SyntaxNode? elements, out SyntaxNode problemNode, out string problem)
+    {
+        length = 0;
+        problemNode = node;
+        problem = node.Kind().ToString();
+        if (!InitializationSyntaxExtractor.TryGetArrayInitialization(node, out var count, out var size, out elements))
+        {
+            return false;
+        }
+
+        if (elements != null && count.HasValue)
+        {
+            length = count.Value;
+            return true;
+        }
+
+        if (size is null || model.GetSafeConstantValue(size) is not { HasValue: true, Value: int constant })
+        {
+            problemNode = size ?? node;
+            problem = GpuCodeConstraints.DynamicArraySize;
+            return false;
+        }
+
+        length = constant;
+        return true;
     }
 
     // The declaration path writes T name[N] for this initializer

@@ -9,4 +9,20 @@ internal sealed record StateMachineFrame(
     ImmutableArray<IParameterSymbol> CopiedParameters,
     ImmutableArray<FrameSlot> Slots,
     ImmutableArray<IMethodSymbol> CallFrameCallees,
-    int WarpSiteCount);
+    int WarpSiteCount)
+{
+    /// <summary>The member that holds the elements of each array value of the frame (<see cref="FrameSlotKind.StackStorage"/>).</summary>
+    public Dictionary<StackStorageKey, string> GetStackStorageMembers()
+    {
+        var members = new Dictionary<StackStorageKey, string>();
+        foreach (var slot in Slots)
+        {
+            if (slot is { Kind: FrameSlotKind.StackStorage, StorageKey: { } key })
+            {
+                members[key] = slot.Name;
+            }
+        }
+
+        return members;
+    }
+}
