@@ -12270,6 +12270,8 @@
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.SwitchConvertedToNullableAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StateMachineBarrierForms.cu.cs", method: "StateMachineBarrierFormsKernels.TupleArrayAcrossBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StaticMemberAccessTwice.cu.cs", method: "StaticMemberAccessTwiceKernels.Run", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryFieldInitializer.cs", method: "StaticSharedFieldInitializerCases.PlainStruct", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryFieldInitializer.cs", method: "StaticSharedFieldInitializerCases.RefStruct", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
