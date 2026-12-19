@@ -745,13 +745,19 @@ internal static class GpuCodeConstraints
             return null;
         }
 
-        var nextStmt = statements[index + 1];
-        while (nextStmt is LabeledStatementSyntax labeled)
+        var nextStmt = SkipLabels(statements[index + 1]);
+        return nextStmt is ForStatementSyntax or WhileStatementSyntax or DoStatementSyntax ? nextStmt : null;
+    }
+
+    /// <summary>The statement behind the labels of <paramref name="statement"/>, or the statement itself.</summary>
+    public static StatementSyntax SkipLabels(StatementSyntax statement)
+    {
+        while (statement is LabeledStatementSyntax labeled)
         {
-            nextStmt = labeled.Statement;
+            statement = labeled.Statement;
         }
 
-        return nextStmt is ForStatementSyntax or WhileStatementSyntax or DoStatementSyntax ? nextStmt : null;
+        return statement;
     }
 
     /// <summary>

@@ -14,6 +14,13 @@ namespace Kassyi.Curius.Tests.Cpu.Core;
 /// </summary>
 internal sealed class NativeStackProbeLibrary : IDisposable
 {
+    // [WHY] The probes are built with MSVC and run OpenMP regions on vcomp140.dll. Where the kernels of this assembly are
+    // built with clang-cl (libomp.dll), a probe is the only user of vcomp140.dll, and freeing the probe would unload
+    // it under its worker threads, which still wait for the next region: the process would crash. One reference that
+    // is never freed keeps it loaded.
+    private static readonly nint s_msvcOpenMp =
+        OperatingSystem.IsWindows() && NativeLibrary.TryLoad("vcomp140.dll", out var handle) ? handle : 0;
+
     private readonly string _directory;
     private readonly nint _handle;
 
@@ -22,6 +29,7 @@ internal sealed class NativeStackProbeLibrary : IDisposable
         _directory = directory;
         LibraryPath = libraryPath;
         _handle = handle;
+        GC.KeepAlive(s_msvcOpenMp);
     }
 
     internal string LibraryPath { get; }

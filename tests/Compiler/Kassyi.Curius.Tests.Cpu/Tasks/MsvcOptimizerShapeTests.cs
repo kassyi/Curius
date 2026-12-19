@@ -9,7 +9,8 @@ namespace Kassyi.Curius.Tests.Shared.Tasks;
 
 /// <summary>
 /// Builds the integer shapes that MSVC's global optimizer (<c>/Og</c>, part of <c>/O2</c>) miscompiles (#1078) as
-/// standalone C++ (<c>TestCases/Tasks/MsvcOptimizerShapes.cpp</c>) with the flags of <see cref="MsvcToolchain"/>, and
+/// standalone C++ (<c>TestCases/Tasks/MsvcOptimizerShapes.cpp</c>) with the flags of <see cref="MsvcToolchain"/> and
+/// of <see cref="ClangClToolchain"/>, and
 /// checks the values at run time. The C++ file proves each expected value with a <c>static_assert</c>, so a different
 /// value is a miscompile. This guards the flags themselves, apart from what Curius emits and how MSVC inlines it into a
 /// launcher (the differential cases of <c>NativeOptimizerDifferentialTests</c> depend on both).
@@ -24,19 +25,26 @@ public sealed class MsvcOptimizerShapeTests
         MSBuildLocatorSetup.EnsureRegistered();
     }
 
-    [SkippableFact]
+    [SkippableTheory]
+    [InlineData(NativeCompilerKind.Msvc)]
+    [InlineData(NativeCompilerKind.ClangCl)]
     [Platform(TestPlatform.Windows)]
-    public unsafe void MsvcToolchain_OptimizerShapes_KeepTheirCppValues()
+    public unsafe void NativeToolchain_OptimizerShapes_KeepTheirCppValues(NativeCompilerKind compiler)
     {
         Skip.IfNot(OperatingSystem.IsWindows(), "MSVC builds the native module on Windows only.");
         Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.X64, "The shapes are checked on x64.");
 
         var engine = new MockBuildEngine();
         var log = new TaskLoggingHelper(engine, nameof(MsvcOptimizerShapeTests));
-        var toolchain = new MsvcToolchain(ProcessRunner.Default);
+        INativeToolchain toolchain = compiler == NativeCompilerKind.ClangCl
+            ? new ClangClToolchain(ProcessRunner.Default, NativeInstructionSet.X8664V3)
+            : new MsvcToolchain(ProcessRunner.Default);
+        var prepared = toolchain.PrepareEnvironment(["x64"], log);
         Skip.If(
-            toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
-            "MSVC (vcvarsall.bat) is not available.");
+            prepared != ToolchainPreparationResult.Ready &&
+            !(compiler == NativeCompilerKind.ClangCl && Environment.GetEnvironmentVariable("CI") == "true"),
+            $"{toolchain.Name} is not available.");
+        Assert.Equal(ToolchainPreparationResult.Ready, prepared);
 
         var directory = Path.Combine(Path.GetTempPath(), "curius-msvc-shapes-" + Path.GetRandomFileName());
         Directory.CreateDirectory(directory);
@@ -45,6 +53,10 @@ public sealed class MsvcOptimizerShapeTests
             var source = Path.Combine(directory, "shapes.cpp");
             File.WriteAllText(source, RoslynTestUtility.ReadTestCase("Tasks/MsvcOptimizerShapes.cpp"));
             var library = Path.Combine(directory, "shapes.dll");
+            foreach (var runtime in toolchain.RuntimeLibraries)
+            {
+                File.Copy(runtime, Path.Combine(directory, Path.GetFileName(runtime)));
+            }
 
             Assert.True(
                 toolchain.TryCompileCppToSharedLibrary(source, library, "x64", log),

@@ -152,4 +152,37 @@ internal static class NativeToolchainHelper
             Directory.CreateDirectory(dir);
         }
     }
+
+    /// <summary>
+    /// The link of a Windows DLL leaves .lib, .exp and .ilk next to it; deletes them without touching the DLL or an
+    /// optional .pdb.
+    /// </summary>
+    public static void CleanupWindowsLinkArtifacts(TaskLoggingHelper log, string baseDir, string baseName)
+    {
+        var libPath = Path.Combine(baseDir, baseName + ".lib");
+        var expPath = Path.Combine(baseDir, baseName + ".exp");
+        var ilkPath = Path.Combine(baseDir, baseName + ".ilk");
+        CompileKernelTaskBase.CleanupFiles(log, libPath, expPath, ilkPath);
+    }
+
+    /// <summary>The first non-blank line of a tool's output (a version banner), trimmed, or <c>unknown</c>.</summary>
+    public static string ExtractFirstNonEmptyLine(string output)
+    {
+        if (string.IsNullOrWhiteSpace(output))
+        {
+            return "unknown";
+        }
+
+        using var reader = new StringReader(output);
+        while (reader.ReadLine() is { } line)
+        {
+            var trimmed = line.AsSpan().Trim();
+            if (trimmed.Length > 0)
+            {
+                return trimmed.ToString();
+            }
+        }
+
+        return "unknown";
+    }
 }

@@ -46,6 +46,14 @@ test-native-stack *args="":
         --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark" \
         {{blame_crash}} {{args}}
 
+# Build Tests.Cpu's native modules with clang-cl (CuriusNativeCompiler=ClangCl) into bin/<os>-clang-cl and
+# obj/<os>-clang-cl, and run its Differential and Execution tests (Windows)
+test-native-clang *args="":
+    {{queue}} -- dotnet test tests/Compiler/Kassyi.Curius.Tests.Cpu/Kassyi.Curius.Tests.Cpu.csproj \
+        -c Release -p:CuriusNativeCompiler=ClangCl -p:CuriusOutputVariant=clang-cl \
+        --filter "(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark" \
+        {{blame_crash}} {{args}}
+
 # Build Tests.Cpu with one OS thread per GPU thread on the managed path (CuriusManagedBarrierModel=Stack) into
 # bin/<os>-managed-stack and obj/<os>-managed-stack, and run its Differential and Execution tests (no GPU)
 test-managed-stack *args="":

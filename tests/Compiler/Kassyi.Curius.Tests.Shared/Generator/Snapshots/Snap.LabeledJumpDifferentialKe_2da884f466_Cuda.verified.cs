@@ -5080,8 +5080,8 @@ return;
 }
 int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 172716462u)&0x3FF;
 int __curius_id_4_acc = 0;
-#pragma unroll
 __curius_id_5_outerFor:
+#pragma unroll
 for(int __curius_id_6_i = 0;__curius_id_6_i<4;__curius_id_6_i++)
 {
 {
@@ -5105,8 +5105,8 @@ __curius_LabeledContinue___curius_id_5_outerFor:;
 }
 __curius_LabeledBreak___curius_id_5_outerFor:;
 int __curius_id_8_w = 0;
-#pragma unroll 2
 __curius_id_9_outerWhile:
+#pragma unroll 2
 while(__curius_id_8_w<4)
 {
 {
@@ -5131,8 +5131,8 @@ __curius_LabeledContinue___curius_id_9_outerWhile:;
 }
 __curius_LabeledBreak___curius_id_9_outerWhile:;
 int __curius_id_11_d = 0;
-#pragma unroll 4
 __curius_id_12_outerDo:
+#pragma unroll 4
 do
 {
 {
@@ -5156,9 +5156,9 @@ __curius_LabeledContinue___curius_id_12_outerDo:;
 }
 while((__curius_id_11_d=__curius_add_i32(__curius_id_11_d,1))<4);
 __curius_LabeledBreak___curius_id_12_outerDo:;
-#pragma unroll 2
 __curius_id_14_a:
 __curius_id_15_b:
+#pragma unroll 2
 for(int __curius_id_16_i = 0;__curius_id_16_i<3;__curius_id_16_i++)
 {
 {

@@ -15,6 +15,7 @@ description: Read before running tests, fuzzing or mutation testing, or acting o
 | `just test-category <Category> [args]` | One `TestCategory` enum value, e.g. `just test-category Stress` |
 | `just test-differential-cpu` | Differential tests on Tests.Cpu: each kernel on the managed and native paths against the sequential C# oracle (`Category=Differential`, no GPU) |
 | `just test-native-stack [args]` | Build `Tests.Cpu` with `CuriusNativeBarrierModel=Stack` into `bin/<os>-stack` and `obj/<os>-stack` and run its Differential and Execution tests |
+| `just test-native-clang [args]` | Windows: build `Tests.Cpu` in Release with `CuriusNativeCompiler=ClangCl` into `bin/<os>-clang-cl` and `obj/<os>-clang-cl` and run its Differential and Execution tests |
 | `just test-managed-stack [args]` | Build `Tests.Cpu` with `CuriusManagedBarrierModel=Stack` into `bin/<os>-managed-stack` and `obj/<os>-managed-stack` and run its Differential and Execution tests (no GPU) |
 | `just diff-barrier-models [models] [args]` | Run Differential tests on `Tests.Cpu` in the default build and the `models` variant (`native` [default], `managed`, or `both`) with `CURIUS_DIFF_RECORD` and compare outputs and first failures via `compare-barrier-models.js` |
 | `just time-barrier-models [runs] [config] [args]` | Build `Tests.Cpu` in `default`, `stack`, `managed-stack` and `both-stack`, run `Category!=Stress&Category!=Benchmark` interleaved `runs` times (default `3`, `Release`), and write `tmp/time-barrier-models/<date>/summary.md` (pass `3 Release --kernels` for `BarrierModelBenchmark`) |
