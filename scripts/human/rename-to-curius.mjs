@@ -287,7 +287,8 @@ function readText(abs) {
 function holdsOldName(abs) {
     const buf = fs.readFileSync(abs);
     const utf16 = (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff);
-    const binary = !utf16 && buf.includes(0);
+    // A NUL past the first 8000 bytes in a text file must not hide its short names (GSH0001, G#) from the report.
+    const binary = !utf16 && buf.subarray(0, 8000).includes(0);
     const longNames = opt.henicos === 'keep' ? /gsharp/i : /gsharp|henicos/i;
     return (binary ? longNames : OLD).test(stripProtected(buf.toString('latin1').replaceAll('\0', '')));
 }
@@ -311,7 +312,10 @@ function logInsideRepo() {
 // git status leaves out a tracked file marked assume-unchanged (ls-files -v: lowercase tag) or skip-worktree (S), so
 // its edits would pass the clean-tree checks. The run stops on such a file.
 function hiddenFromStatus() {
-    const hidden = git('ls-files', '-v', '-z').split('\0').filter(e => /^([a-z]|S) /.test(e)).map(e => e.slice(2));
+    // A sparse checkout marks every file outside its cone skip-worktree; those are not on disk, so only assume-unchanged
+    // counts there.
+    const sparse = git('config', '--bool', '--default', 'false', 'core.sparseCheckout').trim() === 'true';
+    const hidden = git('ls-files', '-v', '-z').split('\0').filter(e => (sparse ? /^[a-z] / : /^([a-z]|S) /).test(e)).map(e => e.slice(2));
     if (hidden.length) die(`git status does not show edits of ${hidden.length} file(s) marked assume-unchanged or skip-worktree: ${hidden.slice(0, 5).join(', ')}\n  Clear the marks first: git update-index --no-assume-unchanged <file>, then git update-index --no-skip-worktree <file>.`);
 }
 // Whether the file system of the checkout ignores case, read from it (core.ignorecase can be false on such a file
@@ -444,7 +448,8 @@ function run() {
     const owner = new Map();
     const claim = (src, to, what) => {
         const k = foldCase ? to.toLowerCase() : to;
-        if (owner.has(k) && owner.get(k).src !== src) die(`${owner.get(k).what} and ${what} would both become ${to}`);
+        const same = (a, b) => foldCase ? a.toLowerCase() === b.toLowerCase() : a === b;
+        if (owner.has(k) && !same(owner.get(k).src, src)) die(`${owner.get(k).what} and ${what} would both become ${to}`);
         owner.set(k, { src, what });
     };
     const segMap = new Map(), mapSeg = s => { if (!segMap.has(s)) segMap.set(s, mapContent(s)); return segMap.get(s); };
@@ -467,9 +472,20 @@ function run() {
     }
 
     // The log is opened before the first move, so a log that cannot be written stops the run while the tree is clean.
-    // O_NOFOLLOW (where the platform has it) refuses a symlink put at the log path after the checks above.
-    const logFd = opt.apply ? fs.openSync(opt.log, fs.constants.O_WRONLY | fs.constants.O_CREAT | fs.constants.O_TRUNC | (fs.constants.O_NOFOLLOW ?? 0)) : null;
-    const moved = [];
+    // O_NOFOLLOW (where the platform has it) refuses a symlink put at the log path after the checks above. It is written
+    // when the process exits, so a run that stops halfway still lists what it moved and rewrote.
+    const logFd = opt.apply ? fs.openSync(opt.log, fs.constants.O_WRONLY | fs.constants.O_CREAT | (fs.constants.O_NOFOLLOW ?? 0)) : null;
+    const moved = [], changed = [];
+    let finished = false;
+    if (opt.apply) process.on('exit', () => {
+        fs.ftruncateSync(logFd, 0);
+        // writeFileSync on a descriptor writes until every byte is stored, or throws.
+        fs.writeFileSync(logFd, [`# applied ${new Date().toISOString()}`,
+            `# options ${JSON.stringify({ ...opt, repo: undefined, log: undefined })}`,
+            ...(finished ? [] : ['# stopped before the end: the lists below are what was done']),
+            '# moved', ...moved, '# rewritten', ...changed].join('\n') + '\n');
+        fs.closeSync(logFd);
+    });
     if (opt.apply) {
         // Shallowest first; re-read after each pass so that a moved directory takes its children with it.
         for (;;) {
@@ -493,7 +509,7 @@ function run() {
 
     // 2. contents (after the moves when applying, so the new paths are read)
     const after = opt.apply ? trackedFiles() : files;
-    const perCat = {}, changed = [], skipped = [], manual = [], links = [];
+    const perCat = {}, skipped = [], manual = [], links = [];
     for (const f of after) {
         if (skipContent(f)) continue;
         const abs = path.join(opt.repo, f);
@@ -508,15 +524,9 @@ function run() {
         if (out === text) continue;
         const c = category(f);
         perCat[c] = (perCat[c] || 0) + 1;
+        // Written in place: --apply starts from a clean tree, so git checkout restores a file that a failed write cut off.
+        if (opt.apply) fs.writeFileSync(abs, out);
         changed.push(f);
-        if (opt.apply) {
-            // A failed write leaves the file as it was: the new contents go to a sibling first, which then replaces it.
-            const tmp = `${abs}.curius-rename-tmp`;
-            try {
-                fs.writeFileSync(tmp, out, { mode: fs.statSync(abs).mode, flag: 'wx' });
-                fs.renameSync(tmp, abs);
-            } catch (e) { fs.rmSync(tmp, { force: true }); throw e; }
-        }
     }
     console.log(`files whose contents ${opt.apply ? 'were' : 'would be'} rewritten: ${changed.length}`);
     for (const [c, n] of Object.entries(perCat).sort((a, b) => b[1] - a[1])) console.log(`  ${c.padEnd(9)} ${n}`);
@@ -524,12 +534,7 @@ function run() {
     if (links.length) console.log(`symlinks (or paths through one) left as they are: ${links.join(', ')}`);
     if (manual.length) console.log(`manual edits:\n  ${manual.join('\n  ')}`);
     if (opt.apply) {
-        // writeFileSync on a descriptor writes until every byte is stored, or throws.
-        try {
-            fs.writeFileSync(logFd, [`# applied ${new Date().toISOString()}`,
-                `# options ${JSON.stringify({ ...opt, repo: undefined, log: undefined })}`,
-                '# moved', ...moved, '# rewritten', ...changed].join('\n') + '\n');
-        } finally { fs.closeSync(logFd); }
+        finished = true;
         console.log(`list of files: ${opt.log}`);
     }
     if (!opt.apply) console.log('dry run: nothing was written. Add --apply to do it.');
