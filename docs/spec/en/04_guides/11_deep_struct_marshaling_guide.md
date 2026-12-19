@@ -475,7 +475,8 @@ public static void Solve(SolverContext ctx)
 A common concern when refactoring a legacy codebase to use Context structures is whether existing helper functions taking raw pointers (`uint*`, `float*`) need to be rewritten.
 
 **No rewriting of the helper is required.** Pin the context's array fields with a standard C# `fixed` statement; on the
-device, each `CuriusArray<T>` field converts directly to its `T*` data pointer:
+device, each `CuriusArray<T>` field converts directly to its `T*` data pointer, which is `null` for an empty array as
+C# defines it:
 
 ```csharp
 // Existing device function expecting loose pointers
