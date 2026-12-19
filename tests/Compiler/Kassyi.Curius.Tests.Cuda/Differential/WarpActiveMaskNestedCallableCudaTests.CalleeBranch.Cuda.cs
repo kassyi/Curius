@@ -36,6 +36,13 @@ public partial class WarpActiveMaskNestedCallableCudaTests
         RunStep(static output => WarpActiveMaskNestedCallableCudaKernels
             .LaunchReadInBranchOfNoInliningDeviceFunctionKernel(output, blockDimX: 32));
 
+    // Both loops tell the lanes apart: the kernel loop passes its iteration, and the loop of the called function narrows it
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_ReadInBranchOfDeviceFunctionCalledInLoopOfLoopingCaller_SeparatesTheIterationsOfBothLoops() =>
+        RunStep(static output => WarpActiveMaskNestedCallableCudaKernels
+            .LaunchReadInBranchOfDeviceFunctionCalledInLoopOfLoopingCallerKernel(output, blockDimX: 32));
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMask_DeviceFunctionCalledOutsideLoops_KeepsEveryLane() =>

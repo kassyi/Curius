@@ -103,6 +103,36 @@ public static partial class WarpActiveMaskNestedCallableCudaKernels
         }
     }
 
+    // The function that the kernel loop calls has a loop of its own, and the read sits in a branch of the function that
+    // loop calls. A lane leaves at iteration (t & 3) of the two loops together: iteration o * 2 + j of the pair. Slots as
+    // in StepWithBranchRead, with i = o * 2 + j
+    [GpuDeviceFunction]
+    public static bool StepsWithBranchRead(int o, int t, uint[] result)
+    {
+        for (int j = 0; j < 2; j++)
+        {
+            if (StepWithBranchRead(o * 2 + j, t, result))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    [GpuKernel]
+    public static void ReadInBranchOfDeviceFunctionCalledInLoopOfLoopingCallerKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        for (int o = 0; o < 2; o++)
+        {
+            if (StepsWithBranchRead(o, t, result))
+            {
+                break;
+            }
+        }
+    }
+
     [GpuDeviceFunction]
     public static void ReadTwice(int t, uint[] result)
     {
