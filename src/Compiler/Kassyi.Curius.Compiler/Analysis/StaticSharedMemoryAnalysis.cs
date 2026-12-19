@@ -241,6 +241,14 @@ internal static class StaticSharedMemoryAnalysis
                     continue;
                 }
 
+                // A creation in a field or property initializer has no site key: the total is incomplete instead of
+                // the analyzer throwing
+                if (!SharedMemorySiteKey.HasBodyOwner(creation))
+                {
+                    HasUnknown = true;
+                    continue;
+                }
+
                 var key = SharedMemorySiteKey.Compute(model, creation);
                 var element = arguments.Substitute(type.TypeArguments[0]);
                 if (ContainsTypeParameter(element))

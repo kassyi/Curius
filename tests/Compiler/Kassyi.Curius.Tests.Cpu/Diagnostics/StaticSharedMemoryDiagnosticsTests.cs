@@ -116,6 +116,24 @@ public class StaticSharedMemoryDiagnosticsTests
         Assert.Equal([KernelName(consumerSource, "ImportedAbove48K")], ranges);
     }
 
+    // Shared memory created in a field initializer has no site key; the total of the kernel is then incomplete, and the
+    // analyzer must not throw (AD0001) or report CURI0129 for it
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task StaticShared_CreationInFieldInitializer_AnalyzerDoesNotThrow(string dialect)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Diagnostics/StaticSharedMemoryFieldInitializer.cs"));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == "AD0001");
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == CuriusDiagnostics.StaticSharedMemoryAboveLimit.Id);
+    }
+
     // The range of the name of a kernel
     private static (DiagnosticOrigin, int, int, int, int) KernelName(string source, string kernel)
     {
