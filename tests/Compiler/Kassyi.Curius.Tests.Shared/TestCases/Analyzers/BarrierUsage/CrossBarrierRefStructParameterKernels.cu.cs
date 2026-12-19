@@ -394,7 +394,7 @@ public static partial class CrossBarrierRefStructParameterKernels
         return (c ? tail[0] : 0) + Broadcast(0);
     }
 
-    // CURI0039: ternary element ref assignment where one branch mutates sliced span across Broadcast (#1004)
+    // CURI0039: ternary element ref assignment where one branch mutates sliced span across Broadcast (#1004), and CURI0062: the bounds check of s[0] would run after Broadcast writes
     [GpuDeviceFunction]
     public static void ConditionalRefAssignSpanAcrossBroadcast(Span<int> s, Span<int> other, bool c)
     {

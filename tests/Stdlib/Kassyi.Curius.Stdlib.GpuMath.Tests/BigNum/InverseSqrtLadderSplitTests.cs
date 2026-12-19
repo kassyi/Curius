@@ -394,8 +394,8 @@ public class InverseSqrtLadderSplitTests
                 InverseSqrtLadderReference.RandomBelow(random, BigInteger.One << (bits - 2), BigInteger.One << bits)),
             ("random short", InverseSqrtLadderReference.RandomBelow(random, 1, BigInteger.One << (bits / 2 + 1))),
         };
-        var root = GpuBigIntSqrtTests.FloorSqrt(InverseSqrtLadderReference.RandomBelow(
-            random, BigInteger.One << (bits - 2), BigInteger.One << bits));
+        var root = InverseSqrtLadderReference.RandomBelow(
+            random, BigInteger.One << (bits / 2 - 1), BigInteger.One << (bits / 2));
         foreach (var delta in new[] { -1, 0, 1 })
         {
             operands.Add(($"square {delta:+0;-0;+0}", root * root + delta));
@@ -426,18 +426,18 @@ public class InverseSqrtLadderSplitTests
                 GpuBigIntDivRem.Sqrt(operandBuffer, root);
             }
 
-            Assert.True(root.ToBigInteger() == GpuBigIntSqrtTests.FloorSqrt(operand),
-                $"root words {rootWords} {name}: not the floor");
+            GpuBigIntSqrtTests.AssertIsFloorSquareRootByDefinition(
+                operand, root.ToBigInteger(), $"root words {rootWords} {name}");
             Assert.True(
                 workspace.InverseSqrtLadderRuns - laddersBefore == 1, $"root words {rootWords} {name}: ladders");
         }
     }
 
     // The sweep: the public Sqrt is the exact floor at every root size of 1 .. 640 words, and at every 97th size above
-    // them up to the threshold of the ladder, for the boundary and seeded random operands (the oracle makes the cost
-    // grow with the cube of the size, so a sweep of every size takes more than an hour). The sizes where the split of
+    // them up to 11914 words, and at the threshold of the ladder, for the boundary and seeded random operands (a sweep
+    // of every size takes too long). The sizes where the split of
     // the levels changes are checked one by one in Sqrt_LadderOn_SwitchPointRoots_IsTheExactFloor.
-    // input: every root of 1 .. 640 words; the roots 641 + 97k up to the threshold, and the threshold itself
+    // input: every root of 1 .. 640 words; the roots 641 + 97k up to 11914 words, 11914 words, and the threshold
     [SkippableFact]
     [Category(TestCategory.Stress)]
     [Scenario(TestScenario.Boundary)]
@@ -445,10 +445,12 @@ public class InverseSqrtLadderSplitTests
     {
         CudaCapability.EnsureGpuAvailable();
         using var workspace = new GpuWorkspace(256, GpuExecutionEngine.CuriusAot);
-        var threshold = workspace.SqrtPrecisionDoublingThresholdWords;
-        var sizes = Enumerable.Range(1, Math.Min(640, threshold))
-            .Concat(Enumerable.Range(0, threshold / 97 + 1).Select(k => 641 + 97 * k).Where(size => size < threshold))
-            .Append(threshold);
+        const int LargestSwept = 11914;
+        var sizes = Enumerable.Range(1, 640)
+            .Concat(Enumerable.Range(0, LargestSwept / 97 + 1).Select(k => 641 + 97 * k)
+                .Where(size => size < LargestSwept))
+            .Append(LargestSwept)
+            .Append(workspace.SqrtPrecisionDoublingThresholdWords);
         foreach (var rootWords in sizes)
         {
             AssertSqrtFloorsMatch(rootWords);
@@ -472,12 +474,13 @@ public class InverseSqrtLadderSplitTests
 
     // The default of GpuWorkspace.SqrtPrecisionDoublingThresholdWords, the largest root of the ladder; the theory data
     // is built without a workspace, and the check of the sizes throws when a root is above the workspace's threshold
-    private const int DefaultThresholdWords = 11914;
+    private const int DefaultThresholdWords = 262142;
 
     private static SortedSet<int> SwitchPointRootList()
     {
         var roots = new SortedSet<int>();
-        foreach (var operandWords in InverseSqrtLadderHostLevelsTests.SplitChangeSizes(DefaultThresholdWords + 1))
+        // A root of r words has r + 1 operand words; one more shows a change just above the threshold
+        foreach (var operandWords in InverseSqrtLadderHostLevelsTests.SplitChangeSizes(DefaultThresholdWords + 2))
         {
             for (var root = operandWords - 2; root <= operandWords; root++)
             {
@@ -514,7 +517,7 @@ public class InverseSqrtLadderSplitTests
         var roots = SwitchPointRootList();
 
         foreach (var root in new[] { 1016, 1017, 1018, 1024, 1025, 1026, 2032, 2033, 2034, 2048, 2049, 2050, 4064, 4065,
-                     4066, 4096, 4097, 4098, 8128, 8129, 8130, 8192, 8193, 8194 })
+                     4066, 4096, 4097, 4098, 8128, 8129, 8130, 8192, 8193, 8194, 16382, 16383, 131070, 131071, 262142 })
         {
             Assert.Contains(root, roots);
         }

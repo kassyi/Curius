@@ -4,16 +4,6 @@ lease b0 2w
 sqrt b1+0:3 none -> b0+0:2
 lease b2 4w
 lease b3 2w
-lease b4 4w
-lease b5 7w
-lease b6 4w
-lease b7 5w
-lease b8 5w
-release b8
-release b7
-release b6
-release b5
-release b4
 release b3
 release b2
 lease b3 2w
@@ -21,79 +11,69 @@ not b0+0:2 none -> b3+0:2
 release b0
 leaf L4
 lease b0 2w
-shr b9+0:2 none -> b0+0:2
+shr b4+0:2 none -> b0+0:2
 leaf L5
 leaf L0
+lease b5 40w
+sub b6+0:40 b7+0:1 -> b5+0:40
+lease b8 2w
+mod b0+0:2 b5+0:40 -> b8+0:2
+lease b9 2w
 lease b10 40w
-sub b11+0:40 b12+0:1 -> b10+0:40
-lease b13 2w
-mod b0+0:2 b10+0:40 -> b13+0:2
-lease b14 2w
-lease b15 40w
-release b15
-release b14
 release b10
+release b9
+release b5
 release b0
 lease b0 2w
-sub b3+0:2 b13+0:2 -> b0+0:2
-release b13
+sub b3+0:2 b8+0:2 -> b0+0:2
+release b8
 release b3
-lease b16 1w
-sqrt b0+0:2 none -> b16+0:1
+lease b11 1w
+sqrt b0+0:2 none -> b11+0:1
 lease b3 2w
-lease b17 1w
-lease b18 3w
-lease b7 5w
-lease b13 2w
-lease b19 3w
-lease b20 3w
-release b20
-release b19
-release b13
-release b7
-release b18
-release b17
+lease b12 1w
+release b12
 release b3
 release b0
 leaf L0
-lease b17 1w
-shr b12+0:1 none -> b17+0:1
-lease b21 1w
-not b17+0:1 none -> b21+0:1
-release b17
+lease b12 1w
+shr b7+0:1 none -> b12+0:1
+lease b13 1w
+not b12+0:1 none -> b13+0:1
+release b12
 leaf L0
 leaf L1
 leaf L5
+lease b5 40w
+xor b14+0:1 b6+0:40 -> b5+0:40
 lease b10 40w
-xor b22+0:1 b11+0:40 -> b10+0:40
-lease b15 40w
-xor b12+0:1 b10+0:40 -> b15+0:40
-release b10
-lease b17 1w
-mod b21+0:1 b15+0:40 -> b17+0:1
-lease b23 1w
-lease b10 40w
-release b10
-release b23
+xor b7+0:1 b5+0:40 -> b10+0:40
+release b5
+lease b12 1w
+mod b13+0:1 b10+0:40 -> b12+0:1
+lease b15 1w
+lease b5 40w
+release b5
 release b15
-release b21
+release b10
+release b13
 leaf L2
+lease b16 3w
+shr b17+0:3 none -> b16+0:3
 lease b18 3w
-shr b24+0:3 none -> b18+0:3
-lease b19 3w
-release b18
-lease b18 3w
-release b19
-lease b19 3w
-or b17+0:1 b18+0:3 -> b19+0:3
-release b18
-release b17
-lease b17 1w
-and b16+0:1 b19+0:3 -> b17+0:1
-release b19
 release b16
-result b17+0:1
-release b17
+lease b16 3w
+release b18
+lease b18 3w
+or b12+0:1 b16+0:3 -> b18+0:3
+release b16
+release b12
+lease b12 1w
+and b11+0:1 b18+0:3 -> b12+0:1
+release b18
+release b11
+result b12+0:1
+release b12
 tree 1 words=43 target=wide
 leaf L5
 leaf L5
@@ -129,30 +109,20 @@ lease b4 21w
 sqrt b3+0:41 none -> b4+0:21
 lease b5 40w
 lease b6 20w
-lease b7 31w
-lease b8 52w
-lease b9 40w
-lease b0 41w
-lease b10 41w
-release b10
-release b0
-release b9
-release b8
-release b7
 release b6
 release b5
 release b3
-lease b11 21w
+lease b7 21w
 release b4
 leaf L4
-lease b12 1w
-sqrt b13+0:1 none -> b12+0:1
+lease b8 1w
+sqrt b9+0:1 none -> b8+0:1
 lease b4 21w
-div b11+0:21 b12+0:1 -> b4+0:21
-lease b14 1w
-release b14
-release b12
-release b11
+div b7+0:21 b8+0:1 -> b4+0:21
+lease b10 1w
+release b10
+release b8
+release b7
 result b4+0:21
 release b4
 tree 4 words=1 target=wide
@@ -446,53 +416,43 @@ lease b3 20w
 sqrt b2+0:40 none -> b3+0:20
 lease b0 40w
 lease b4 20w
-lease b5 31w
-lease b6 52w
-lease b7 40w
-lease b8 41w
-lease b9 41w
-release b9
-release b8
-release b7
-release b6
-release b5
 release b4
 release b0
 release b2
 leaf L2
 leaf L5
-lease b10 43w
-mul b11+0:3 b1+0:40 -> b10+0:43
-lease b12 44w
-add b3+0:20 b10+0:43 -> b12+0:44
-release b10
+lease b5 43w
+mul b6+0:3 b1+0:40 -> b5+0:43
+lease b7 44w
+add b3+0:20 b5+0:43 -> b7+0:44
+release b5
 release b3
 leaf L2
-lease b13 3w
-not b11+0:3 none -> b13+0:3
+lease b8 3w
+not b6+0:3 none -> b8+0:3
 leaf L0
 leaf L2
 leaf L0
-lease b14 3w
-div b11+0:3 b15+0:1 -> b14+0:3
-lease b16 1w
-release b16
-lease b17 3w
-xor b15+0:1 b14+0:3 -> b17+0:3
-release b14
-lease b18 6w
-mul b13+0:3 b17+0:3 -> b18+0:6
-release b17
-release b13
-lease b19 6w
-shr b18+0:6 none -> b19+0:6
-release b18
-lease b20 44w
-sub b12+0:44 b19+0:6 -> b20+0:44
-release b19
+lease b9 3w
+div b6+0:3 b10+0:1 -> b9+0:3
+lease b11 1w
+release b11
+lease b12 3w
+xor b10+0:1 b9+0:3 -> b12+0:3
+release b9
+lease b13 6w
+mul b8+0:3 b12+0:3 -> b13+0:6
 release b12
-result b20+0:44
-release b20
+release b8
+lease b14 6w
+shr b13+0:6 none -> b14+0:6
+release b13
+lease b15 44w
+sub b7+0:44 b14+0:6 -> b15+0:44
+release b14
+release b7
+result b15+0:44
+release b15
 tree 9 words=2 target=none
 leaf L1
 leaf L2
@@ -701,16 +661,6 @@ lease b0 1w
 sqrt b1+0:2 none -> b0+0:1
 lease b2 2w
 lease b3 1w
-lease b4 3w
-lease b5 5w
-lease b6 2w
-lease b7 3w
-lease b8 3w
-release b8
-release b7
-release b6
-release b5
-release b4
 release b3
 release b2
 leaf L0
@@ -719,23 +669,13 @@ lease b2 2w
 mul b0+0:1 b3+0:1 -> b2+0:2
 release b3
 release b0
-sqrt b2+0:2 none -> b9+0:1
-lease b6 2w
+sqrt b2+0:2 none -> b4+0:1
+lease b5 2w
 lease b0 1w
-lease b4 3w
-lease b5 5w
-lease b10 2w
-lease b7 3w
-lease b8 3w
-release b8
-release b7
-release b10
-release b5
-release b4
 release b0
-release b6
+release b5
 release b2
-result b9+0:1
+result b4+0:1
 tree 11 words=3 target=operand
 leaf L4
 leaf L2
@@ -835,16 +775,6 @@ lease b4 1w
 sqrt b0+0:2 none -> b4+0:1
 lease b2 2w
 lease b5 1w
-lease b6 3w
-lease b7 5w
-lease b8 2w
-lease b9 3w
-lease b10 3w
-release b10
-release b9
-release b8
-release b7
-release b6
 release b5
 release b2
 release b0
@@ -855,10 +785,10 @@ release b3
 leaf L0
 leaf L5
 lease b3 2w
-mod b11+0:2 b12+0:40 -> b3+0:2
+mod b6+0:2 b7+0:40 -> b3+0:2
 lease b0 2w
-lease b13 40w
-release b13
+lease b8 40w
+release b8
 release b0
 lease b0 2w
 shr b3+0:2 none -> b0+0:2
@@ -866,36 +796,36 @@ release b3
 leaf L0
 leaf L0
 lease b3 2w
-mod b11+0:2 b11+0:2 -> b3+0:2
+mod b6+0:2 b6+0:2 -> b3+0:2
 lease b2 2w
-lease b8 2w
-lease b14 2w
-lease b15 21w
-lease b16 21w
-lease b17 23w
-lease b18 4w
-lease b6 3w
-lease b9 3w
-lease b10 3w
-lease b19 3w
-lease b20 2w
+lease b9 2w
+lease b10 2w
+lease b11 21w
+lease b12 21w
+lease b13 23w
+lease b14 4w
+lease b15 3w
+lease b16 3w
+lease b17 3w
+lease b18 3w
+lease b19 2w
+lease b20 3w
 lease b21 3w
-lease b22 3w
-lease b23 2w
-release b23
+lease b22 2w
 release b22
 release b21
 release b20
 release b19
-release b10
-release b9
-release b6
 release b18
 release b17
 release b16
 release b15
 release b14
-release b8
+release b13
+release b12
+release b11
+release b10
+release b9
 release b2
 lease b4 1w
 release b3
@@ -909,18 +839,18 @@ release b3
 release b5
 leaf L1
 leaf L2
-lease b6 3w
-shr b24+0:3 none -> b6+0:3
-lease b9 3w
-shr b6+0:3 none -> b9+0:3
-release b6
-lease b6 3w
-add b1+0:2 b9+0:3 -> b6+0:3
-release b9
+lease b15 3w
+shr b23+0:3 none -> b15+0:3
+lease b16 3w
+shr b15+0:3 none -> b16+0:3
+release b15
+lease b15 3w
+add b1+0:2 b16+0:3 -> b15+0:3
+release b16
 leaf L3
 lease b3 2w
-and b6+0:3 b25+0:2 -> b3+0:2
-release b6
+and b15+0:3 b24+0:2 -> b3+0:2
+release b15
 lease b2 2w
 and b0+0:2 b3+0:2 -> b2+0:2
 release b3
@@ -947,67 +877,47 @@ lease b4 1w
 sqrt b5+0:2 none -> b4+0:1
 lease b6 2w
 lease b7 1w
-lease b0 3w
-lease b8 5w
-lease b9 2w
-lease b10 3w
-lease b11 3w
-release b11
-release b10
-release b9
-release b8
-release b0
 release b7
 release b6
 lease b6 2w
 xor b5+0:2 b4+0:1 -> b6+0:2
 release b4
-lease b12 4w
-sub b3+0:4 b6+0:2 -> b12+0:4
+lease b8 4w
+sub b3+0:4 b6+0:2 -> b8+0:4
 release b6
 release b3
 leaf L2
 lease b6 2w
-sqrt b13+0:3 none -> b6+0:2
+sqrt b9+0:3 none -> b6+0:2
 lease b3 4w
-lease b9 2w
-lease b14 4w
-lease b15 7w
-lease b16 4w
-lease b8 5w
-lease b17 5w
-release b17
-release b8
-release b16
-release b15
-release b14
-release b9
+lease b10 2w
+release b10
 release b3
 leaf L2
-lease b9 2w
-div b6+0:2 b13+0:3 -> b9+0:2
+lease b10 2w
+div b6+0:2 b9+0:3 -> b10+0:2
 lease b0 3w
 release b0
 release b6
 lease b4 1w
-sqrt b9+0:2 none -> b4+0:1
-release b9
+sqrt b10+0:2 none -> b4+0:1
+release b10
 lease b3 4w
-sub b12+0:4 b4+0:1 -> b3+0:4
+sub b8+0:4 b4+0:1 -> b3+0:4
 release b4
-release b12
+release b8
 leaf L4
-lease b9 2w
-shl b18+0:1 none -> b9+0:2
+lease b10 2w
+shl b11+0:1 none -> b10+0:2
 lease b6 2w
-shr b9+0:2 none -> b6+0:2
-release b9
-lease b12 4w
-or b3+0:4 b6+0:2 -> b12+0:4
+shr b10+0:2 none -> b6+0:2
+release b10
+lease b8 4w
+or b3+0:4 b6+0:2 -> b8+0:4
 release b6
 release b3
-result b12+0:4
-release b12
+result b8+0:4
+release b8
 tree 16 words=2 target=wide
 leaf L1
 leaf L2
@@ -1115,16 +1025,6 @@ lease b5 1w
 sqrt b6+0:2 none -> b5+0:1
 lease b7 2w
 lease b8 1w
-lease b0 3w
-lease b9 5w
-lease b10 2w
-lease b11 3w
-lease b12 3w
-release b12
-release b11
-release b10
-release b9
-release b0
 release b8
 release b7
 lease b7 2w
@@ -1138,31 +1038,27 @@ leaf L2
 leaf L1
 leaf L3
 lease b0 3w
-div b13+0:3 b14+0:1 -> b0+0:3
+div b9+0:3 b10+0:1 -> b0+0:3
 lease b5 1w
 release b5
 leaf L5
 leaf L5
-lease b15 40w
-div b16+0:40 b16+0:40 -> b15+0:40
-lease b17 40w
-lease b18 40w
-lease b19 97w
-lease b20 97w
-lease b21 137w
-lease b22 80w
-lease b23 41w
+lease b11 40w
+div b12+0:40 b12+0:40 -> b11+0:40
+lease b13 40w
+lease b14 40w
+lease b15 97w
+lease b16 97w
+lease b17 137w
+lease b18 80w
+lease b19 41w
+lease b20 41w
+lease b21 41w
+lease b22 41w
+lease b23 40w
 lease b24 41w
 lease b25 41w
-lease b26 41w
-lease b27 40w
-lease b28 41w
-lease b29 41w
-lease b30 40w
-release b30
-release b29
-release b28
-release b27
+lease b26 40w
 release b26
 release b25
 release b24
@@ -1173,27 +1069,31 @@ release b20
 release b19
 release b18
 release b17
-lease b17 40w
-or b0+0:3 b15+0:40 -> b17+0:40
+release b16
 release b15
+release b14
+release b13
+lease b13 40w
+or b0+0:3 b11+0:40 -> b13+0:40
+release b11
 release b0
 lease b7 2w
-mod b6+0:2 b17+0:40 -> b7+0:2
-lease b10 2w
-lease b15 40w
-release b15
-release b10
-release b17
-lease b31 4w
-mul b3+0:2 b7+0:2 -> b31+0:4
+mod b6+0:2 b13+0:40 -> b7+0:2
+lease b27 2w
+lease b11 40w
+release b11
+release b27
+release b13
+lease b28 4w
+mul b3+0:2 b7+0:2 -> b28+0:4
 release b7
 release b3
-lease b32 4w
-or b2+0:1 b31+0:4 -> b32+0:4
-release b31
+lease b29 4w
+or b2+0:1 b28+0:4 -> b29+0:4
+release b28
 release b2
-result b32+0:4
-release b32
+result b29+0:4
+release b29
 tree 19 words=41 target=wide
 leaf L5
 lease b0 40w
@@ -1202,16 +1102,6 @@ lease b1 2w
 sqrt b2+0:3 none -> b1+0:2
 lease b3 4w
 lease b4 2w
-lease b5 4w
-lease b6 7w
-lease b7 4w
-lease b8 5w
-lease b9 5w
-release b9
-release b8
-release b7
-release b6
-release b5
 release b4
 release b3
 lease b4 2w
@@ -1222,57 +1112,47 @@ shl b4+0:2 none -> b1+0:2
 release b4
 leaf L0
 leaf L3
-lease b10 1w
-div b11+0:1 b2+0:3 -> b10+0:1
-lease b12 3w
-release b12
+lease b5 1w
+div b6+0:1 b2+0:3 -> b5+0:1
+lease b7 3w
+release b7
 leaf L3
 lease b4 2w
 sqrt b2+0:3 none -> b4+0:2
 lease b3 4w
-lease b13 2w
-lease b5 4w
-lease b6 7w
-lease b7 4w
-lease b8 5w
-lease b9 5w
-release b9
+lease b8 2w
 release b8
-release b7
-release b6
-release b5
-release b13
 release b3
-lease b12 3w
-mul b10+0:1 b4+0:2 -> b12+0:3
+lease b7 3w
+mul b5+0:1 b4+0:2 -> b7+0:3
 release b4
-release b10
+release b5
 leaf L0
 leaf L2
-lease b10 1w
-and b11+0:1 b14+0:3 -> b10+0:1
+lease b5 1w
+and b6+0:1 b9+0:3 -> b5+0:1
 leaf L4
 leaf L2
 lease b4 2w
-div b15+0:2 b14+0:3 -> b4+0:2
-lease b16 3w
-release b16
-lease b16 3w
-add b10+0:1 b4+0:2 -> b16+0:3
+div b10+0:2 b9+0:3 -> b4+0:2
+lease b11 3w
+release b11
+lease b11 3w
+add b5+0:1 b4+0:2 -> b11+0:3
 release b4
-release b10
-lease b17 3w
-or b12+0:3 b16+0:3 -> b17+0:3
-release b16
-release b12
+release b5
+lease b12 3w
+or b7+0:3 b11+0:3 -> b12+0:3
+release b11
+release b7
 lease b4 2w
-sub b1+0:2 b17+0:3 -> b4+0:2
-release b17
+sub b1+0:2 b12+0:3 -> b4+0:2
+release b12
 release b1
-add b0+0:40 b4+0:2 -> b18+0:41
+add b0+0:40 b4+0:2 -> b13+0:41
 release b4
 release b0
-result b18+0:41
+result b13+0:41
 tree 20 words=7 target=operand
 leaf L0
 leaf L5
@@ -1351,16 +1231,6 @@ lease b0 1w
 sqrt b1+0:2 none -> b0+0:1
 lease b2 2w
 lease b3 1w
-lease b4 3w
-lease b5 5w
-lease b6 2w
-lease b7 3w
-lease b8 3w
-release b8
-release b7
-release b6
-release b5
-release b4
 release b3
 release b2
 lease b2 2w
@@ -1368,20 +1238,10 @@ shl b0+0:1 none -> b2+0:2
 release b0
 lease b0 1w
 sqrt b2+0:2 none -> b0+0:1
-lease b6 2w
+lease b4 2w
 lease b3 1w
-lease b4 3w
-lease b5 5w
-lease b9 2w
-lease b7 3w
-lease b8 3w
-release b8
-release b7
-release b9
-release b5
-release b4
 release b3
-release b6
+release b4
 release b2
 leaf L0
 lease b3 1w
@@ -1390,12 +1250,12 @@ shl b3+0:1 none -> b2+0:2
 release b3
 lease b3 1w
 release b2
-lease b10 1w
-or b0+0:1 b3+0:1 -> b10+0:1
+lease b5 1w
+or b0+0:1 b3+0:1 -> b5+0:1
 release b3
 release b0
 lease b0 1w
-release b10
+release b5
 result b0+0:1
 release b0
 tree 22 words=1 target=wide
@@ -1435,32 +1295,22 @@ lease b13 21w
 sqrt b5+0:41 none -> b13+0:21
 lease b14 40w
 lease b15 20w
-lease b16 31w
-lease b17 52w
-lease b18 40w
-lease b19 41w
-lease b20 41w
-release b20
-release b19
-release b18
-release b17
-release b16
 release b15
 release b14
 release b5
-lease b21 44w
-add b11+0:44 b13+0:21 -> b21+0:44
+lease b16 44w
+add b11+0:44 b13+0:21 -> b16+0:44
 release b13
 release b11
 lease b3 1w
-div b0+0:1 b21+0:44 -> b3+0:1
+div b0+0:1 b16+0:44 -> b3+0:1
 lease b11 44w
 release b11
-release b21
+release b16
 release b0
-not b3+0:1 none -> b22+0:1
+not b3+0:1 none -> b17+0:1
 release b3
-result b22+0:1
+result b17+0:1
 tree 23 words=2 target=operand
 leaf L2
 lease b0 2w
@@ -1510,16 +1360,6 @@ lease b12 2w
 sqrt b6+0:4 none -> b12+0:2
 lease b16 4w
 lease b9 2w
-lease b17 4w
-lease b14 7w
-lease b18 4w
-lease b8 5w
-lease b19 5w
-release b19
-release b8
-release b18
-release b14
-release b17
 release b9
 release b16
 release b6

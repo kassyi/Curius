@@ -122,7 +122,7 @@ public IGpuExecutionProvider Provider { get; }
 
 ## SqrtPrecisionDoublingThresholdWords
 
-Gets or sets the size of a square root, in 32-bit words, above which its square root takes an inverse square root of half the root's precision by precision doubling driven from the host and one Karp-Markstein step, instead of a full-precision inverse square root. Default is `11914` words.
+Gets or sets the size of a square root, in 32-bit words, above which its square root takes an inverse square root of half the root's precision by precision doubling driven from the host and one Karp-Markstein step, instead of a full-precision inverse square root. Default is `262142` words.
 
 ```csharp
 public int SqrtPrecisionDoublingThresholdWords { get; set; }
@@ -130,7 +130,9 @@ public int SqrtPrecisionDoublingThresholdWords { get; set; }
 
 The size is the word count of the root: `r` words for an operand of `2r` words of `GpuBigIntDivRem.Sqrt`, and the significand words of a big-float square root. A root of at most this many words takes a full-precision inverse square root: the precision-doubling ladder, whose short levels run on the host and the others in one launch, or the Newton-Raphson iterations of one cooperative kernel when the ladder does not apply. A wider root runs a chain of ordinary kernel launches whose working precision doubles from two words to half the root, then two products and two squarings at most as wide as the root.
 
-The result is exactly the same either way; only the time differs. The size at which the two take the same time depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The default, 11914 root words, is the largest size whose transforms of the cooperative mega-kernel fit 65536 points; from 11915 words they need 131072 points. It was chosen when the Newton-Raphson iterations of that kernel ran below it, and it has not been measured again against the ladder that runs there now, so it is not known to be where the two paths take the same time. `0` sends every root to the host-driven precision doubling, `int.MaxValue` every root to the full-precision inverse square root.
+The result is exactly the same either way; only the time differs. The size at which the two take the same time depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The default, 262142 root words, is the largest size whose ladder transforms fit 524288 points; from 262143 words they need 1048576 points. Measured on an RTX 3070 Ti with an idle CPU, the ladder is faster or level up to 262140 words. At 262141 and 262142 words its shorter levels also need longer transforms, and it is about 10% slower than the precision doubling. Above 262142 words the precision doubling is faster. `0` sends every root to the host-driven precision doubling, `int.MaxValue` every root to the full-precision inverse square root.
+
+The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a root of 262142 words. Lower the value when device memory matters more than the time of a wide root.
 
 #### Exceptions
 
