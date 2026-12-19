@@ -29,7 +29,8 @@ internal sealed partial class ManagedExecutionRewriter
         AtomicRole[]? Roles = null,
         int Argument = 0);
 
-    private readonly List<RaceSiteEntry> _raceSites = [];
+    // Made by the first site: a body without a raced access has none
+    private ImmutableArray<RaceSiteEntry>.Builder? _raceSites;
 
     // The simple assignments of a stack form whose value may wait for the other threads, and whose target is reported
     // after the value (<assign>): the site number and the type of the target, by assignment
@@ -60,7 +61,7 @@ internal sealed partial class ManagedExecutionRewriter
                     "wrap, so the body would not report them.");
             }
 
-            return [.. _raceSites];
+            return _raceSites?.ToImmutable() ?? [];
         }
     }
 
@@ -168,8 +169,8 @@ internal sealed partial class ManagedExecutionRewriter
         return current.Parent switch
         {
             AssignmentExpressionSyntax assignment when assignment.Left == current =>
-                ValueMayWait(assignment.Right) || semanticModel.GetSymbol(assignment) is IMethodSymbol compound &&
-                ManagedRaceAccess.MayWaitOnStack(compound, semanticModel.Compilation),
+                ValueMayWait(assignment.Right) || (semanticModel.GetSymbol(assignment) is IMethodSymbol compound &&
+                ManagedRaceAccess.MayWaitOnStack(compound, semanticModel.Compilation)),
             PrefixUnaryExpressionSyntax or PostfixUnaryExpressionSyntax => semanticModel.GetSymbol(current.Parent) is
                 IMethodSymbol step && ManagedRaceAccess.MayWaitOnStack(step, semanticModel.Compilation),
             _ => false
@@ -230,6 +231,7 @@ internal sealed partial class ManagedExecutionRewriter
         var location = semanticModel.GetReportLocation(node);
         var span = location == Location.None ? default : location.GetLineSpan();
         var file = Path.GetFileName(span.Path);
+        _raceSites ??= ImmutableArray.CreateBuilder<RaceSiteEntry>();
         _raceSites.Add(string.IsNullOrEmpty(file)
             ? new RaceSiteEntry(SourcePlace.Unknown, 0, 0, kind, check)
             : new RaceSiteEntry(file, span.StartLinePosition.Line + 1, span.StartLinePosition.Character + 1, kind, check));

@@ -38,18 +38,20 @@ internal static class LocalFunctionWriteOrder
             isFunction[i] = statements[i] is LocalFunctionStatementSyntax;
         }
 
+        // A statement uses at most every statement that is a local function
+        var used = new int[statements.Count];
         for (var s = 0; s < statements.Count; s++)
         {
-            List<int> used = [];
+            var usedCount = 0;
             for (var f = 0; f < statements.Count; f++)
             {
                 if (isFunction[f] && f != s && Uses(statements[s], (LocalFunctionStatementSyntax)statements[f], model))
                 {
-                    used.Add(f);
+                    used[usedCount++] = f;
                 }
             }
 
-            uses[s] = [.. used];
+            uses[s] = used.AsSpan(0, usedCount).ToArray();
         }
 
         return statements[FindPositions(isFunction, uses)[index]];

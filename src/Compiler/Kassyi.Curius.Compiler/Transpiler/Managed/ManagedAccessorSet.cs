@@ -331,7 +331,7 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
     private static string GetRuntimeTypeName(INamedTypeSymbol type, int typeParameterCount)
     {
         using var name = new SourceWriter();
-        AppendNestedName(name, type);
+        name.AppendMetadataTypeName(type);
         if (typeParameterCount > 0)
         {
             using (name.Brackets())
@@ -346,21 +346,6 @@ internal sealed class ManagedAccessorSet(IMethodSymbol caller, Compilation compi
 
         name.Append($", {type.ContainingAssembly.Identity.Name}");
         return name.ToString();
-    }
-
-    private static void AppendNestedName(SourceWriter name, INamedTypeSymbol type)
-    {
-        if (type.ContainingType is { } outer)
-        {
-            AppendNestedName(name, outer);
-            name.Append('+');
-        }
-        else if (type.ContainingNamespace is { IsGlobalNamespace: false } ns)
-        {
-            name.Append($"{ns.GetMetadataNamespaceName()}.");
-        }
-
-        name.Append(type.MetadataName);
     }
 
     // The type parameters of <type> and the types that contain it, the outermost first

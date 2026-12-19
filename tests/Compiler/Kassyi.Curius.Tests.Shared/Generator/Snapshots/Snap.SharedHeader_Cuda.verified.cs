@@ -1514,6 +1514,25 @@ __device__ __forceinline__ __curius_delegate_target<F> __curius_delegate_call(F 
 return __curius_delegate_target<F>{delegate_value};
 }
 
+// The lanes of <active> that are in the same iteration of the loops of the callers. <lanes> is the set that made the call
+// together in one iteration (it holds the calling lane), or 0 where no loop tells iterations apart. [WHY] The set alone
+// (active & lanes) is not enough: a lane that went on to a later iteration made the call without the lanes still in this
+// one, so its set differs, but the compiler may run the read of both in one instruction. Matching the sets separates them.
+// The match takes a fresh __activemask(), not <active>: <active> may name lanes that took the other side of the test on
+// <lanes> and never reach the match
+__device__ __forceinline__ unsigned int __curius_same_iteration(unsigned int active, unsigned int lanes)
+{
+return lanes == 0u ? active : active & __match_any_sync(__activemask(), lanes);
+}
+
+// The set that a call in a loop passes: it holds the calling lane, so it is never 0, and the compiler need not keep the
+// test of __curius_same_iteration in a callee that it inlines
+__device__ __forceinline__ unsigned int __curius_iteration_set(unsigned int lanes)
+{
+__builtin_assume(lanes != 0u);
+return lanes;
+}
+
 // A copy of a delegate whose type has no name to write (a closure): the value that an argument held when it was
 // evaluated, not the variable that a later write changes (an in argument written as an assignment)
 template <typename F>

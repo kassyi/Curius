@@ -66,7 +66,7 @@ internal static class ManagedWarningRestore
                     {
                         foreach (var errorCode in pragma.ErrorCodes)
                         {
-                            var code = errorCode.ToString().Trim();
+                            var code = GetCode(errorCode);
                             if (code.Length > 0)
                             {
                                 warningCodes ??= ImmutableArray.CreateBuilder<string>();
@@ -92,6 +92,15 @@ internal static class ManagedWarningRestore
 
         return new ManagedWarningRestorePlan(hasDisableAll, codes, hasNullableDirective);
     }
+
+    // CS0162 is a name and 162 a number; the token has no trivia, which the text of the node has
+    private static string GetCode(ExpressionSyntax errorCode) =>
+        errorCode switch
+        {
+            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+            LiteralExpressionSyntax literal => literal.Token.Text,
+            _ => errorCode.GetFirstToken().Text
+        };
 
     // #pragma warning restore <id1>, <id2>
     // #pragma warning restore

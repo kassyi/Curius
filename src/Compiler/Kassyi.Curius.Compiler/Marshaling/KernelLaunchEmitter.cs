@@ -17,6 +17,7 @@ internal static class KernelLaunchEmitter
     private const string FunctionHandle = CuriusInternalNames.Launcher.FunctionHandle;
     private const string CudaDriverApiType = HostTypeNames.CudaDriverApi;
     private const string CudaExceptionType = HostTypeNames.CudaException;
+    private const string CooperativeLaunchLimitType = HostTypeNames.CooperativeLaunchLimit;
     private const string IntPtrType = HostTypeNames.IntPtr;
     private const string ArrayProxyType = HostTypeNames.ArrayProxy;
     private const string LaunchErrorRecordsType = HostTypeNames.LaunchErrorRecords;
@@ -120,7 +121,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{kernelParamCount - 1}] = &{LaunchEpoch};");
         writer.AppendLine();
 
-        WriteLaunchKernelCall(writer, kernel.Host.IsCooperative);
+        WriteLaunchKernelCall(writer, kernel.Host);
 
         // [WHY] A thread that recurses past its stack faults with an illegal address and no record; the note lets the
         // exception name the kernel. It is written after the driver accepted the launch, so that a rejected launch
@@ -920,9 +921,15 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"{KernelParams}[{paramIndex}] = &{source};");
     }
 
-    private static void WriteLaunchKernelCall(SourceWriter writer, bool isCooperative)
+    // [WHY] A cooperative launch that the GPU rejects as too large reports only
+    // CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE; CooperativeLaunchLimit turns it into the exception that names how many
+    // blocks fit. It queries nothing on success.
+    private static void WriteLaunchKernelCall(SourceWriter writer, in KernelHostModel kernel)
     {
-        writer.Append($"{CudaExceptionType}.ThrowIfError");
+        var isCooperative = kernel.IsCooperative;
+        writer.Append(isCooperative
+            ? $"{CooperativeLaunchLimitType}.ThrowIfError"
+            : $"{CudaExceptionType}.ThrowIfError");
         using (writer.Parentheses())
         {
             writer.Append(isCooperative ? $"{CudaDriverApiType}.cuLaunchCooperativeKernel" : $"{CudaDriverApiType}.cuLaunchKernel");
@@ -945,6 +952,14 @@ internal static class KernelLaunchEmitter
                 }
 
                 writer.AppendLine();
+            }
+
+            if (isCooperative)
+            {
+                writer.AppendLine(",");
+                writer.Append(
+                    $"{FunctionHandle}, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, " +
+                    $"sharedMemBytes, {SymbolDisplay.FormatLiteral(kernel.MessageName, quote: true)}");
             }
         }
 

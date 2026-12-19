@@ -2,13 +2,13 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// What the CUDA text of one call needs to name the lanes of its own iteration: the loop keys that narrow
-/// <c>__activemask()</c>, and whether the code also narrows to the iteration mask it was given. The plan of
+/// <c>__activemask()</c>, and whether the code also keeps only the lanes that were passed the same iteration mask. The plan of
 /// <c>Warp.ActiveMask()</c> itself and of the argument that a call passes to a callee with the hidden iteration mask
 /// (<see cref="IterationMaskParameters"/>).
 /// </summary>
 /// <param name="Keys">The keys of the loops that hold the call, outermost first; empty outside such loops.</param>
 /// <param name="UsesOwnMask">
-/// Whether the code that holds the call has an iteration mask of its own to narrow to (a device function or local
+/// Whether the code that holds the call has an iteration mask of its own to match against (a device function or local
 /// function that takes one); a kernel and a struct member have none.
 /// </param>
 internal readonly record struct IterationMaskExpression(ImmutableArray<IterationKey> Keys, bool UsesOwnMask)
