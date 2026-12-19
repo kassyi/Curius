@@ -23,9 +23,10 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     // The same, by the reference of a write that names a member of the capture
     private readonly Dictionary<IFlowCaptureReferenceOperation, ImmutableArray<ISymbol>.Builder> _rootAliases = new();
 
-    // Property or indexer targets captured before a conditional assignment (such as `??=`)
-    private readonly Dictionary<(ControlFlowGraph Graph, CaptureId Id), IPropertyReferenceOperation>
-        _capturedProperties = new();
+    // The variables, fields and properties that a flow capture holds as the place an assignment writes (the target the
+    // graph captures before a value that branches): one for a plain target, one per branch of a ref conditional
+    private readonly Dictionary<(ControlFlowGraph Graph, CaptureId Id), ImmutableArray<IOperation>.Builder>
+        _capturedTargets = new();
 
     // The result of each local function call whose body is spliced where it is called
     private readonly Dictionary<SyntaxNode, int> _results = new();
@@ -101,14 +102,30 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     public bool TryGetCaptureRoot(IFlowCaptureReferenceOperation reference, out int index) =>
         _captureRoots.TryGetValue(reference, out index);
 
-    /// <summary>Records a captured property or indexer reference for <paramref name="id"/> in <paramref name="graph"/>.</summary>
-    public void RecordCapturedProperty(ControlFlowGraph graph, CaptureId id, IPropertyReferenceOperation property) =>
-        _capturedProperties[(graph, id)] = property;
+    /// <summary>
+    /// <paramref name="place"/> is a place the flow capture <paramref name="id"/> holds: a write through the capture
+    /// writes it. Recorded once, also when the same body is spliced again.
+    /// </summary>
+    public void RecordCapturedTarget(ControlFlowGraph graph, CaptureId id, IOperation place)
+    {
+        if (!_capturedTargets.TryGetValue((graph, id), out var places))
+        {
+            places = ImmutableArray.CreateBuilder<IOperation>();
+            _capturedTargets.Add((graph, id), places);
+        }
 
-    /// <summary>Gets the captured property or indexer reference for <paramref name="id"/> in <paramref name="graph"/>, if any.</summary>
-    public bool TryGetCapturedProperty(ControlFlowGraph graph, CaptureId id,
-        [NotNullWhen(true)] out IPropertyReferenceOperation? property) =>
-        _capturedProperties.TryGetValue((graph, id), out property);
+        if (!places.Contains(place))
+        {
+            places.Add(place);
+        }
+    }
+
+    /// <summary>
+    /// The places a write through the flow capture <paramref name="id"/> writes: none when it holds no variable, field
+    /// or property.
+    /// </summary>
+    public IReadOnlyList<IOperation> GetCapturedTargets(ControlFlowGraph graph, CaptureId id) =>
+        _capturedTargets.TryGetValue((graph, id), out var places) ? places : Array.Empty<IOperation>();
 
     /// <summary>The value index of a local or parameter, given one on first use.</summary>
     public int ValueOf(ISymbol symbol)
