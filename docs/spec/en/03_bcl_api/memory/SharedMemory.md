@@ -328,7 +328,9 @@ Violations are either statically blocked by Roslyn Analyzers at compile-time or 
 
 While the Curius Source Generator ensures C# language-level safety and control flow fidelity, simulating the physical CUDA SIMT architecture on a standard CPU (.NET) introduces unavoidable hardware-level discrepancies. It is physically impossible to emulate all undefined behaviors. Two representative limitations follow.
 
-The CPU can hide data races (memory consistency model). CPUs such as x64 enforce a relatively strong memory model (like Total Store Order), while GPUs use a very weak memory model. If a kernel contains data races (for example, missing explicit memory fences `Gpu.ThreadFence()`), the CPU emulator may run it correctly by chance and so hide the bug. The bug shows up as data corruption or deadlocks only on the actual GPU.
+The CPU can hide data races (memory consistency model). CPUs such as x64 enforce a relatively strong memory model (like Total Store Order), while GPUs use a very weak memory model. A kernel with a data race may therefore run correctly on the CPU by chance, and corrupt data or deadlock only on the GPU.
+
+The managed CPU path reports a race between two threads of one block as a [`GpuDataRaceException`](../01_diagnostics_and_exceptions.md#gpudataraceexception). It does not report races between blocks, and the native CPU library detects no races. A launch without the exception does not prove that the kernel is free of races.
 
 Floating-point (FP32) and FMA results differ in the lowest bits. GPU hardware uses specialized arithmetic units (for example, for Fast Math `__sinf`, `__expf`, and hardware FMA) whose algorithms differ from the standard CPU `.NET` `MathF` libraries. So Golden Master tests that compare floating-point outputs between the CPU emulator and actual GPU execution will typically mismatch at the lowest bits (ULP differences).
 
