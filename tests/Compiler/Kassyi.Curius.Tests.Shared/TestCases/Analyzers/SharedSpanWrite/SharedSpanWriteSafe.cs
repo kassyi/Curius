@@ -1,0 +1,209 @@
+using System;
+using Kassyi.Curius.Core;
+
+namespace Kassyi.Curius.Tests.Shared.TestCases.Analyzers.SharedSpanWrite;
+
+public struct SliceStart
+{
+    public int Start;
+}
+
+// No kernel here is reported: each thread writes its own elements, only one thread writes, the span is not shared, or
+// the analysis cannot tell.
+[SkipSnapshotConsistency("Analyzer case")]
+public static partial class SharedSpanWriteSafe
+{
+    [GpuKernel]
+    public static void ThreadSliceKernel(int[] data)
+    {
+        data.AsSpan(ThreadIndex.X * 8, 8).Sort();
+    }
+
+    [GpuKernel]
+    public static void FirstThreadBranchKernel(int[] data)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            data.AsSpan().Sort();
+        }
+    }
+
+    [GpuKernel]
+    public static void SingleThreadBodyKernel(int[] data)
+    {
+        Gpu.SingleThread(() => data.AsSpan().Sort());
+    }
+
+    [GpuKernel]
+    public static void StackSpanKernel(int[] data)
+    {
+        Span<int> local = stackalloc int[8];
+        local.Sort();
+        local.Fill(1);
+    }
+
+    [GpuKernel]
+    public static void CopyToStackKernel(int[] data)
+    {
+        Span<int> local = stackalloc int[8];
+        data.AsSpan(0, 8).CopyTo(local);
+    }
+
+    [GpuKernel]
+    public static void TwoParametersKernel(int[] first, int[] second, bool useFirst)
+    {
+        var span = useFirst ? first.AsSpan() : second.AsSpan();
+        span.Sort();
+    }
+
+    [GpuKernel]
+    public static void LocalOffsetKernel(int[] data)
+    {
+        var offset = ThreadIndex.X * 8;
+        data.AsSpan(offset, 8).Sort();
+    }
+
+    [GpuKernel]
+    public static void SliceReassignedPerThreadKernel(int[] data)
+    {
+        var rest = data.AsSpan();
+        for (var i = 0; i < 4; i++)
+        {
+            rest = rest.Slice(ThreadIndex.X + 1);
+        }
+
+        rest.Fill(0);
+    }
+
+    [GpuKernel]
+    public static void ConvertedThreadIndexKernel(int[] data)
+    {
+        data.AsSpan((int)(long)ThreadIndex.X * 8, 8).Sort();
+    }
+
+    [GpuKernel]
+    public static void StructFieldKernel(int[] data)
+    {
+        SliceStart slice = default;
+        slice.Start = ThreadIndex.X * 8;
+        data.AsSpan(slice.Start, 8).Sort();
+    }
+
+    [GpuKernel]
+    public static void SwitchOnThreadKernel(int[] data)
+    {
+        switch (ThreadIndex.X)
+        {
+            case 0:
+                data.AsSpan().Sort();
+                break;
+            default:
+                break;
+        }
+    }
+
+    [GpuKernel]
+    public static void EarlyReturnKernel(int[] data)
+    {
+        if (ThreadIndex.X != 0)
+        {
+            return;
+        }
+
+        data.AsSpan().Sort();
+    }
+
+    [GpuKernel]
+    public static void WarpLengthKernel(int[] data)
+    {
+        data.AsSpan(0, Gpu.WarpId() + 1).Fill(0);
+    }
+
+    [GpuKernel]
+    public static void GridStrideKernel(int[] data, int count)
+    {
+        Gpu.GridStrideLoop(count, i => data.AsSpan(i, 1).Fill(0));
+    }
+
+    [GpuKernel]
+    public static void ForUnrollThreadKernel(int[] data)
+    {
+        Gpu.ForUnroll(0, 4, k => data.AsSpan(ThreadIndex.X * 4 + k, 1).Fill(0));
+    }
+
+    [GpuKernel]
+    public static void ReadOnlyViewKernel(int[] data, int[] result)
+    {
+        ReadOnlySpan<int> view = data;
+        view.Slice(1).CopyTo(result.AsSpan(ThreadIndex.X, 1));
+    }
+
+    [GpuKernel]
+    public static void ReassignedToUnknownKernel(int[] data)
+    {
+        data = Pick(data);
+        data.AsSpan().Sort();
+    }
+
+    [GpuKernel]
+    public static void UnknownCallKernel(int[] data)
+    {
+        var span = Pick(data).AsSpan();
+        span.Sort();
+    }
+
+    [GpuKernel]
+    public static void ThreadDependentLoopKernel(int[] data)
+    {
+        for (var i = 0; i < ThreadIndex.X; i++)
+        {
+            data.AsSpan(0, 4).Fill(i);
+        }
+    }
+
+    [GpuKernel]
+    public static void ThreadChoosesSliceKernel(int[] data)
+    {
+        var span = ThreadIndex.X == 0 ? data.AsSpan(0, 4) : data.AsSpan(4, 4);
+        span.Sort();
+    }
+
+    [GpuKernel]
+    public static void ThreadOffsetThroughLoopKernel(int[] data)
+    {
+        var start = 0;
+        for (var i = 0; i < 4; i++)
+        {
+            start += ThreadIndex.X;
+        }
+
+        data.AsSpan(start, 4).Sort();
+    }
+
+    [GpuKernel]
+    public static void ThreadSwitchExpressionKernel(int[] data)
+    {
+        var span = ThreadIndex.X switch { 0 => data.AsSpan(0, 4), _ => data.AsSpan(4, 4) };
+        span.Fill(0);
+    }
+
+    [GpuKernel]
+    public static void OutArgumentKernel(int[] data)
+    {
+        Replace(out data);
+        data.AsSpan().Sort();
+    }
+
+    [GpuKernel]
+    public static void RefArgumentKernel(int[] data)
+    {
+        Swap(ref data);
+        data.AsSpan().Sort();
+    }
+
+    private static int[] Pick(int[] source) => source;
+
+    private static void Replace(out int[] array) => array = new int[4];
+
+    private static void Swap(ref int[] array) => array = new int[4];
+}

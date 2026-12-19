@@ -106,6 +106,25 @@ internal sealed class UniformityAnalysis
             .Any(_state.Region, static (index, region) => region[index] == ThreadVariance.Block);
 
     /// <summary>
+    /// Whether every thread of a block reaches the call or object creation <paramref name="node"/>. A node that the flow
+    /// did not record is not known to be reached by the whole block, so it is <see langword="false"/> here, unlike
+    /// <see cref="IsReachedByPartOfBlock"/>.
+    /// </summary>
+    public bool IsReachedByWholeBlock(SyntaxNode node) =>
+        _state.Recorder.NodesOf.TryGetValue(node, out var nodes) &&
+        !nodes
+            .AsStackEnumerable()
+            .Any(_state.Region, static (index, region) => region[index] == ThreadVariance.Block);
+
+    /// <summary>
+    /// Whether the flow evaluated <paramref name="expression"/> (parentheses unwrapped) and every thread of a block gets
+    /// the same value from it. An expression that the flow did not evaluate is <see langword="false"/> here, where
+    /// <see cref="GetVariance(SyntaxNode)"/> takes it as uniform.
+    /// </summary>
+    public bool IsSameInBlock(SyntaxNode expression) =>
+        _state.Solver.TryGetObservedVariance(expression, out var variance) && variance != ThreadVariance.Block;
+
+    /// <summary>
     /// Why only some threads of a block reach <paramref name="node"/>: in the influence region of a thread-variant branch
     /// (<see cref="PartialReach.Branch"/>), only after a thread-variant exit (<see cref="PartialReach.Exit"/>), or
     /// reached by the whole block (<see cref="PartialReach.None"/>).
