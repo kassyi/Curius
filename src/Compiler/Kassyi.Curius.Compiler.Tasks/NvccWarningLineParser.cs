@@ -93,10 +93,33 @@ internal static class NvccWarningLineParser
         var locationPart = line.AsSpan(0, gccMarkerIdx).Trim().ToString();
         var msgStart = gccMarkerIdx + ": warning:".Length;
         var msg = line.AsSpan(msgStart).Trim().ToString();
+        // clang-cl: <file>(<line>,<col>): warning: <msg> [-W<flag>]
+        if (TryParseParenLocation(locationPart, out var parenFile, out var parenLine, out var parenCol))
+        {
+            var (code, text) = SplitClangFlag(msg);
+            warning = new NativeCompilerWarning(parenFile, parenLine, parenCol, code, $"warning: {text}", line);
+            return true;
+        }
+
         warning = TryParseColonLocation(locationPart, out var gccFile, out var gccLine, out var gccCol)
             ? new NativeCompilerWarning(gccFile, gccLine, gccCol, null, $"warning: {msg}", line)
             : new NativeCompilerWarning(locationPart, 0, 0, null, $"warning: {msg}", line);
         return true;
+    }
+
+    // A clang warning ends with " [-Wname]": the flag is the code, and the message keeps the rest
+    private static (string? Code, string Message) SplitClangFlag(string message)
+    {
+        if (message.EndsWith("]", StringComparison.Ordinal))
+        {
+            var open = message.LastIndexOf(" [-W", StringComparison.Ordinal);
+            if (open > 0)
+            {
+                return (message.AsSpan(open + 2, message.Length - open - 3).ToString(), message.AsSpan(0, open).ToString());
+            }
+        }
+
+        return (null, message);
     }
 
     private static bool TryParseParenLocation(string locationPart, out string file, out int lineNum, out int colNum)
