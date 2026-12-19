@@ -58,7 +58,9 @@ system.
   with `[Category(TestCategory.Stress)]` or `[Category(TestCategory.Benchmark)]` starts (the CI filter
   `Category!=GpuExecution` runs them). The `large` value (after `stress`, or right after the first value) takes over when a test
   with `[Category(TestCategory.LargeMemory)]` starts: a test whose peak is set by the size it tests, not by leaks (the
-  2 GiB buffer round trips of `GpuBufferTests`, which also carry `Stress`). The profile only widens within a process
+  2 GiB buffer round trips of `GpuBufferTests`, which also carry `Stress`; `Pow10_MaxExponent_IsAccepted` of
+  GpuMath.Tests carries no `Stress`, so `just test` runs it and the tests after it in that host run under the large
+  value). The profile only widens within a process
   (default, stress, large); an assembly without a `large` value keeps its stress value for such a test (the first value when it has no stress value either). A value that would never apply (a `stress` value not above the first, a `large` value not above the ones before it) is left out; `MemoryBudgetFileTests` checks it. A value is at most 1048576 MB. CI runs
   `(Category=LargeMemory&Category!=GpuExecution)|FullyQualifiedName=<the final check>` (the final check is selected too, so
   that this host is checked as a whole and writes its report line; the GPU variant needs a GPU and stays out of the
