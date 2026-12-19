@@ -110,7 +110,7 @@ internal static class WrapperEmitter
             using static {ManagedNames.Context};
             """);
         writer.AppendLineIf(referencesStackLinq, "using global::Kassyi.ZeroAlloc.Linq;");
-        writer.AppendLine(GeneratedCSharpWarningSuppressions);
+        writer.AppendLine(GeneratedWarningCodes.DisableDirective);
         writer.AppendLine();
         writer.AppendLine($"namespace {namespaceName}");
         using (writer.Scope())
