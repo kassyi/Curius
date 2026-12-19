@@ -153,6 +153,9 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166912, "CURI0131")]
     [InlineData("Cuda", "compute_80,sm_80;compute_86,sm_86", "Fill", 166913, "CURI0130")]
     [InlineData("Cuda", "compute_86,sm_86;compute_130,sm_130", "Fill", 300000, "CURI0131")]
+    // Architecture-specific PTX runs on 9.0 alone, so no newer GPU can take more than its 227 KB; plain PTX may
+    [InlineData("Cuda", "compute_90a,compute_90a", "Fill", 232449, "CURI0130")]
+    [InlineData("Cuda", "compute_90,compute_90", "Fill", 232449, "CURI0131")]
     // 227 KB, and the oversized 327 KB of a kernel that allows it
     [InlineData("Cuda", "compute_107,sm_107", "Fill", 232444, null)]
     [InlineData("Cuda", "compute_107,sm_107", "Fill", 232448, "CURI0131")]

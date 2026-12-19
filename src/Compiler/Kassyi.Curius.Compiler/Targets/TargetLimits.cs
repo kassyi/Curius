@@ -21,8 +21,8 @@ namespace Kassyi.Curius.Compiler.Targets;
 /// configuration.
 /// </param>
 /// <param name="HasPtx">
-/// Whether the fatbin carries PTX (<c>compute_</c> code), which the driver compiles for GPUs newer than the table
-/// knows.
+/// Whether the fatbin carries PTX (<c>compute_</c> code) that the driver can compile for GPUs newer than the table
+/// knows; architecture-specific PTX (<c>compute_90a</c>) runs on its own compute capability only and does not count.
 /// </param>
 internal readonly record struct TargetLimits(
     EquatableArray<GpuArchitecture> Architectures,

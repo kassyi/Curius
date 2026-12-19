@@ -237,6 +237,9 @@ public class GpuArchitectureLimitsTests
     [InlineData("compute_80,sm_80;compute_86,sm_86", 163 * KiB, 163 * KiB, false)]
     [InlineData("compute_107,sm_107", 227 * KiB, 327 * KiB, false)]
     [InlineData("compute_86,compute_86", 227 * KiB, 327 * KiB, true)]
+    // Architecture-specific PTX runs on its own compute capability only; family-specific PTX on newer minor versions
+    [InlineData("compute_90a,compute_90a", 227 * KiB, 227 * KiB, false)]
+    [InlineData("compute_100f,compute_100f", 227 * KiB, 327 * KiB, true)]
     [InlineData("compute_130,sm_130", 0, 0, false)]
     public void Resolve_AnyTargetLimits_TakeTheLargestAndSeePtx(string? setting, int optIn, int oversized, bool hasPtx)
     {
