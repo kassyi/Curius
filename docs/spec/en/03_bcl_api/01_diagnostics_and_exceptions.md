@@ -91,6 +91,59 @@ catch (CSharpExecutionUnsupportedException ex)
 }
 ```
 
+### GpuDataRaceException
+
+- **Namespace:** `Kassyi.Curius.Core`
+- **Inherits from:** `System.InvalidOperationException`
+
+Thrown when two GPU threads of one block access the same memory, at least one of them writes it, and nothing orders the two accesses. The GPU leaves the result of such a pair undefined, so Curius reports it instead of choosing a result (see [6.3 Undefined behavior is an error](../01_language/06_semantics.md#63-undefined-behavior-is-an-error)).
+
+Only the managed CPU path detects races. The native CPU library and CUDA builds run the kernel without this check. To check a kernel on a CPU build, launch it under [`KernelExecution.Managed`](execution_context/GpuExecution.md).
+
+```csharp
+// Without a barrier
+a[t] = t;
+output[t] = a[(t + 1) % n];   // ❌ GpuDataRaceException: nothing orders this read and the neighbour's write
+
+// With a barrier
+a[t] = t;
+Gpu.SyncThreads();
+output[t] = a[(t + 1) % n];   // ✅ The barrier orders the write before the read
+```
+
+These forms decide whether two accesses can race:
+
+| Form | Effect |
+| :--- | :--- |
+| `Gpu.SyncThreads()` | Orders the accesses of all threads that arrive at it. |
+| `Gpu.SyncWarp(mask)` | Orders the accesses of two lanes of one warp when the mask holds both lanes. |
+| Warp shuffle, vote, reduction, `Warp.ActiveMask()` | Orders nothing. |
+| Two atomic operations | Never race with each other. |
+| An atomic operation and a plain access | Race when nothing orders them. |
+
+Threads that all write the same value race too. Use `Interlocked.Exchange` for such a write.
+
+The message names the memory, both accesses with their source location and thread, and the form that orders them. For a kernel whose threads all run `a[0] = ThreadIndex.X;`, it looks like this:
+
+```text
+Curius: data race on element 0 of a (4 bytes) in block (0, 0, 0):
+  write at Kernels.cs(12,9) in SameElementKernel by thread (0, 0, 0) (warp 0, lane 0)
+  write at Kernels.cs(12,9) in SameElementKernel by thread (1, 0, 0) (warp 0, lane 1)
+No barrier and no Gpu.SyncWarp orders these accesses, so the GPU leaves the result undefined.
+Put Gpu.SyncWarp(mask) with both lanes in the mask between them, or Gpu.SyncThreads(). A shuffle, vote or reduction does not order memory. If both threads update the location, use an atomic operation (Interlocked or Gpu.Atomic*); if every thread writes the same value, use Interlocked.Exchange.
+```
+
+A launch that ends without this exception does not prove that the kernel has no race. The detector watches the data of the launch arguments, shared memory and the device heap. It does not report these:
+
+- Accesses of threads in different blocks.
+- Memory reached through a pointer argument.
+- `volatile` fields, `Volatile.Read` and `Volatile.Write`.
+- Accesses through a property of a struct, such as `a[i].Value`.
+- Elements read by `foreach` or by a null-conditional access (`a?[i]`).
+- Elements that a library call reads or writes through a span or an array, such as `Span.Fill` or `Array.Copy`.
+- A compound assignment, an increment, a deconstruction or a write to an `out` parameter whose value waits at a barrier.
+- A write of a thread that exits before the other threads pass a `Gpu.SyncThreads()`, and a read after that barrier.
+
 ### CudaException
 
 - **Namespace:** `Kassyi.Curius.Runtime.Interop`
