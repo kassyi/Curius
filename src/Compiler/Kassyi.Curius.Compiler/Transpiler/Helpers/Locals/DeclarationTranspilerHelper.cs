@@ -71,9 +71,9 @@ internal static class DeclarationTranspilerHelper
 
     // fixed (T* p = e) over an array or a span, whose pointer is null when e has no elements (#2902). The other forms
     // of fixed take the address of a variable (&a[i]), a string (FixedString) or GetPinnableReference
-    // (PinnableReferenceMethod)
+    // (PinnableReferenceMethod). An initializer whose type cannot be found is pinned too: an array then gets the null
+    // pointer C# defines, a pointer passes through, and any other type fails to compile instead of running
     private static bool PinsArrayOrSpan(VariableDeclaratorSyntax variable, SemanticModel model) =>
         variable is { Parent.Parent: FixedStatementSyntax, Initializer.Value: { } initializer } &&
-        model.GetTypeSymbol(initializer) is { } type &&
-        (type is IArrayTypeSymbol || type.IsSpanOrReadOnlySpan());
+        (model.GetTypeSymbol(initializer) is not { } type || type is IArrayTypeSymbol || type.IsSpanOrReadOnlySpan());
 }
