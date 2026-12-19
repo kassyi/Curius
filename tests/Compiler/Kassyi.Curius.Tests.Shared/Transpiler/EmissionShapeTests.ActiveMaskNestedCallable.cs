@@ -20,11 +20,11 @@ public partial class EmissionShapeTests
             kernel,
             StringComparison.Ordinal);
         Assert.Contains(
-            "(__match_any_sync(__activemask(),__curius_iteration_0)&__curius_iteration_mask)",
+            "__curius_same_iteration(__match_any_sync(__activemask(),__curius_iteration_0),__curius_iteration_mask)",
             kernel,
             StringComparison.Ordinal);
         Assert.Equal(1, CountOccurrences(kernel, "__match_any_sync"));
-        Assert.Contains("__curius_id_2_Run(0xFFFFFFFFu);", kernel, StringComparison.Ordinal);
+        Assert.Contains("__curius_id_2_Run(0u);", kernel, StringComparison.Ordinal);
     }
 
     // The same for a lambda; the kernel has no mask of its own, so the read is not narrowed
@@ -78,7 +78,7 @@ public partial class EmissionShapeTests
         var cuda = Generate(NestedCallableCases, "Cuda");
         var function = DeviceFunctionSource(cuda, "SyncGridBodyRead");
 
-        Assert.Contains("__curius_id_2_mask=(__activemask()&__curius_iteration_mask);", function, StringComparison.Ordinal);
+        Assert.Contains("__curius_id_2_mask=__curius_same_iteration(__activemask(),__curius_iteration_mask);", function, StringComparison.Ordinal);
         Assert.DoesNotContain("__match_any_sync", function, StringComparison.Ordinal);
     }
 
@@ -95,7 +95,7 @@ public partial class EmissionShapeTests
             function,
             StringComparison.Ordinal);
         Assert.Contains(
-            "(__match_any_sync(__activemask(),__curius_iteration_0)&__curius_iteration_mask)",
+            "__curius_same_iteration(__match_any_sync(__activemask(),__curius_iteration_0),__curius_iteration_mask)",
             function,
             StringComparison.Ordinal);
         Assert.Equal(1, CountOccurrences(function, "unsigned long long __curius_iteration_0"));
@@ -179,8 +179,8 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("__curius_iteration_1", kernel, StringComparison.Ordinal);
         Assert.Equal(3, CountOccurrences(kernel, "++__curius_iteration_0;"));
         Assert.Equal(2, CountOccurrences(
-            kernel, "(__match_any_sync(__activemask(),__curius_iteration_0)&__curius_iteration_mask)"));
-        var afterSecond = kernel[(kernel.IndexOf("_Second(0xFFFFFFFFu);", StringComparison.Ordinal) + 1)..];
+            kernel, "__curius_same_iteration(__match_any_sync(__activemask(),__curius_iteration_0),__curius_iteration_mask)"));
+        var afterSecond = kernel[(kernel.IndexOf("_Second(0u);", StringComparison.Ordinal) + 1)..];
         Assert.Contains("__match_any_sync(__activemask(),__curius_iteration_0)", afterSecond, StringComparison.Ordinal);
         Assert.DoesNotContain("__curius_iteration_mask", afterSecond, StringComparison.Ordinal);
     }
@@ -193,7 +193,7 @@ public partial class EmissionShapeTests
         var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "LocalFunctionWithoutLoopKernel");
 
         Assert.DoesNotContain("__curius_iteration_0", kernel, StringComparison.Ordinal);
-        Assert.Contains("return (__activemask()&__curius_iteration_mask);", kernel, StringComparison.Ordinal);
+        Assert.Contains("return __curius_same_iteration(__activemask(),__curius_iteration_mask);", kernel, StringComparison.Ordinal);
     }
 
     // A loop in the body of a Gpu.ForUnroll inside a keyed loop: the read carries the keys of the loop of the kernel and then
