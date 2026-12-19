@@ -214,6 +214,55 @@ public class TranspilerReachableFailureTests
         }
         """;
 
+    private const string FunctionPointerCastSource = FunctionPointerTypeArgumentBoxSource + """
+        public static unsafe partial class FunctionPointerCastKernels
+        {
+            [GpuKernel]
+            public static void CastKernel(int[] d)
+            {
+                d[0] = ((Box<delegate*<int, int>[]>)default).V;
+            }
+        }
+        """;
+
+    private const string FunctionPointerReturnTypeSource = FunctionPointerTypeArgumentBoxSource + """
+        public static unsafe partial class FunctionPointerReturnTypeKernels
+        {
+            [GpuDeviceFunction]
+            public static Box<delegate*<int, int>[]> Make() => default;
+
+            [GpuKernel]
+            public static void ReturnKernel(int[] d)
+            {
+                d[0] = Make().V;
+            }
+        }
+        """;
+
+    private const string FunctionPointerStructFieldSource = FunctionPointerTypeArgumentBoxSource + """
+        public struct Holder
+        {
+            public Box<delegate*<int, int>[]> F;
+            public int Z;
+        }
+
+        public static unsafe partial class FunctionPointerStructFieldKernels
+        {
+            [GpuKernel]
+            public static void LocalHolderKernel(int[] d)
+            {
+                var h = new Holder();
+                d[0] = h.Z;
+            }
+
+            [GpuKernel]
+            public static void ParameterHolderKernel(int[] d, Holder h)
+            {
+                d[0] = h.Z;
+            }
+        }
+        """;
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -319,6 +368,44 @@ public class TranspilerReachableFailureTests
     public async Task FunctionPointerTypeArgument_InLocal_ReportsCURI0003AtTheType(string dialect) =>
         await AssertFunctionPointerTypeArgumentAsync(
             FunctionPointerLocalSource, dialect, "Box<delegate*<int, int>[]> b = default");
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FunctionPointerTypeArgument_InCast_ReportsCURI0003FromTheAnalyzer(string dialect) =>
+        await AssertFunctionPointerTypeArgumentUseAsync(
+            FunctionPointerCastSource, dialect, "(Box<delegate*<int, int>[]>)default");
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FunctionPointerTypeArgument_InDeviceFunctionReturnType_ReportsCURI0003AtTheType(string dialect) =>
+        await AssertFunctionPointerTypeArgumentUseAsync(
+            FunctionPointerReturnTypeSource, dialect, "Box<delegate*<int, int>[]> Make()");
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FunctionPointerTypeArgument_InStructField_ReportsCURI0003AtTheField(string dialect) =>
+        await AssertFunctionPointerTypeArgumentUseAsync(
+            FunctionPointerStructFieldSource, dialect, "Box<delegate*<int, int>[]> F;");
+
+    private static async Task AssertFunctionPointerTypeArgumentUseAsync(string source, string dialect, string typeAndName)
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        AssertNoInternalError(diagnostics);
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "AD0001");
+        var reported = diagnostics.Where(static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
+                                                     d.Message.Contains("a function pointer type as a type argument",
+                                                         StringComparison.Ordinal)).ToList();
+        Assert.All(reported, static d => Assert.True(d.HasLocation));
+        Assert.Contains(reported, d => d.Origin == DiagnosticOrigin.Analyzer &&
+                                       (d.StartLine, d.StartColumn) == FindPosition(source, typeAndName));
+    }
 
     private static async Task AssertFunctionPointerTypeArgumentAsync(string source, string dialect, string typeAndName)
     {

@@ -49,6 +49,12 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
                 GpuCodeConstraints.FormatReturnType(method));
         }
 
+        if (GpuCodeConstraints.HasFunctionPointerTypeArgument(method.ReturnType))
+        {
+            context.ReportDiagnostic(
+                CuriusDiagnostics.UnsupportedSyntax, node.ReturnType, GpuCodeConstraints.FunctionPointerTypeArgument);
+        }
+
         if (!isDeviceIteratorCandidate &&
             GpuCodeConstraints.GetInstanceDeviceFunctionProblem(method, context.SemanticModel.Compilation) is { } reason)
         {
