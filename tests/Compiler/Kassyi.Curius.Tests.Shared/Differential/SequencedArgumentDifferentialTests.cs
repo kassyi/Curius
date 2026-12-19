@@ -259,6 +259,27 @@ public class SequencedArgumentDifferentialTests
         launch: static (b, s) => K.LaunchInlineArrayPropertyElementKernel(
             b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // C#: ref names o[0] itself, so the callee's store stays: x * 10 + 1
+    internal static readonly DifferentialCase s_refElementOfConditionalArray = Create(
+        nameof(K.RefElementOfConditionalArrayKernel),
+        values: [(5, 51), (0, 1)],
+        launch: static (b, s) => K.LaunchRefElementOfConditionalArrayKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: in names o[0], which the callee sets to 9 before reading it: 9 * 100 + 2
+    internal static readonly DifferentialCase s_inElementOfConditionalArray = Create(
+        nameof(K.InElementOfConditionalArrayKernel),
+        values: [(5, 902), (0, 902)],
+        launch: static (b, s) => K.LaunchInElementOfConditionalArrayKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: as above; i++ yields 2 and ref o[i - 3] is o[0]: 9 * 100 + 2
+    internal static readonly DifferentialCase s_inElementOfConditionalArraySequenced = Create(
+        nameof(K.InElementOfConditionalArraySequencedKernel),
+        values: [(5, 902), (0, 902)],
+        launch: static (b, s) => K.LaunchInElementOfConditionalArraySequencedKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     // C#: the in parameter is a copy of the property, 5: 5 * 10 + 9
     internal static readonly DifferentialCase s_packedProperty = Create(
         nameof(K.PackedPropertyKernel),
@@ -465,6 +486,18 @@ public class SequencedArgumentDifferentialTests
     [SkippableFact]
     public void Call_InlineArrayPropertyElementPassedByIn_PassesACopy() =>
         DifferentialRunner.Run(s_inlineArrayPropertyElement);
+
+    [SkippableFact]
+    public void Call_ElementOfConditionalArrayPassedByRef_KeepsTheStore() =>
+        DifferentialRunner.Run(s_refElementOfConditionalArray);
+
+    [SkippableFact]
+    public void Call_ElementOfConditionalArrayPassedByIn_PassesTheVariable() =>
+        DifferentialRunner.Run(s_inElementOfConditionalArray);
+
+    [SkippableFact]
+    public void Call_ElementOfConditionalArrayPassedByInBesideAnIncrement_PassesTheVariable() =>
+        DifferentialRunner.Run(s_inElementOfConditionalArraySequenced);
 
     [SkippableFact]
     public void Call_PackedPropertyPassedByIn_PassesACopy() =>

@@ -430,6 +430,41 @@ public static unsafe partial class SequencedArgumentDifferentialKernels
     }
 
     [GpuDeviceFunction]
+    private static void StoreDigits(ref int target, int value) => target = value * 10 + 1;
+
+    [GpuDeviceFunction]
+    private static int ReadAfterStore(in int value, int a, ref int target)
+    {
+        target = 9;
+        return value * 100 + a;
+    }
+
+    // An element of an array chosen by a conditional is a variable: ref passes the element itself
+    [GpuKernel]
+    public static void RefElementOfConditionalArrayKernel(int[] o, int x)
+    {
+        o[0] = 0;
+        StoreDigits(ref (x > 100 ? o : o)[0], x);
+    }
+
+    // The same element passed by in is the variable, so the callee's write through ref o[0] shows through it
+    [GpuKernel]
+    public static void InElementOfConditionalArrayKernel(int[] o, int x)
+    {
+        o[0] = x;
+        o[0] = ReadAfterStore((x > 100 ? o : o)[0], 2, ref o[0]);
+    }
+
+    // As above, beside an increment
+    [GpuKernel]
+    public static void InElementOfConditionalArraySequencedKernel(int[] o, int x)
+    {
+        o[0] = x;
+        int i = 2;
+        o[0] = ReadAfterStore((x > 100 ? o : o)[0], i++, ref o[i - 3]);
+    }
+
+    [GpuDeviceFunction]
     private static int ReadAfterAssignPacked(in int value, ref SequencedArgumentPacked packed)
     {
         packed.Property = 9;

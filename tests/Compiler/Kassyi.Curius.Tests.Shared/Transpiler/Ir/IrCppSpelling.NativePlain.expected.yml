@@ -10208,6 +10208,16 @@
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.InElementOfConditionalArrayKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 7}
+  "SequencedArgumentDifferentialKernels.InElementOfConditionalArraySequencedKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 7}
   "SequencedArgumentDifferentialKernels.InSuppressedToUnalignedReceiverKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
@@ -10313,6 +10323,11 @@
     "IrConstant/Literal": {matched: 2}
     "IrConversion/Cast": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 3}
+  "SequencedArgumentDifferentialKernels.ReadAfterStore":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
   "SequencedArgumentDifferentialKernels.ReadPair":
     "IrBinary/Helper": {unobservable: 2}
     "IrConstant/Literal": {matched: 1}
@@ -10322,6 +10337,10 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.RefElementOfConditionalArrayKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 5}
   "SequencedArgumentDifferentialKernels.ReturnedConstantKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 4}
@@ -10369,6 +10388,11 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
+  "SequencedArgumentDifferentialKernels.StoreDigits":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "SequencedArgumentDifferentialKernels.StructCopyKernel":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}

@@ -336,6 +336,13 @@ internal static class RefSyntaxHelper
     /// </summary>
     public static bool NeedsTemporaryValueCopy(ExpressionSyntax expression, SemanticModel semanticModel)
     {
+        // A C# variable is its own location, whatever supplies it: (flag ? a : b)[0] is an element of an array, so a
+        // conditional under it is not a value to copy. x! has no operation of its own, so its operand is asked
+        if (semanticModel.GetSafeOperation(expression.UnwrapParenthesesAndNullForgiving()).IsVariable())
+        {
+            return false;
+        }
+
         if (IsAutoPropertyOrMemberOfAutoProperty(expression, semanticModel))
         {
             return true;

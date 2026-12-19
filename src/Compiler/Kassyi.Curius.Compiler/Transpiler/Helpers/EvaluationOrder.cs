@@ -117,8 +117,7 @@ internal static class EvaluationOrder
         // conditional expression) is bound as a copy: a reference would dangle past the declaration, or name a variable
         // that C# only reads. A ref conditional (f ? ref a : ref b) is a variable in C#, which the location writes
         context.Emitter.Writer.Append(path.Base is { } valueHolder &&
-                                      RefSyntaxHelper.NeedsTemporaryValueCopy(valueHolder, context.Query.SemanticModel) &&
-                                      !context.Query.SemanticModel.GetSafeOperation(valueHolder).IsVariable()
+                                      RefSyntaxHelper.NeedsTemporaryValueCopy(valueHolder, context.Query.SemanticModel)
             ? "auto"
             : "auto&&");
         var temp = AppendDeclaredName(ref context);
