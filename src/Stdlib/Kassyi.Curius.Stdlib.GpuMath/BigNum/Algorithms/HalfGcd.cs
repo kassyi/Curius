@@ -50,7 +50,9 @@ internal static class HalfGcd
     /// <param name="statistics">Counters the tests read, or <see langword="null"/>.</param>
     /// <returns>The greatest common divisor.</returns>
     /// <exception cref="InvalidOperationException">An internal invariant is broken (a matrix with a determinant other
-    /// than 1, a value below zero); no value is returned.</exception>
+    /// than 1, a value whose bit length shows it below zero); no value is returned.</exception>
+    /// <exception cref="OverflowException">A subtraction went below zero where the bit lengths are equal, reported by
+    /// the device arithmetic on the GPU and on its CPU fallback alike; no value is returned.</exception>
     public static BigInteger GreatestCommonDivisor(BigInteger a, BigInteger b, HalfGcdOptions options,
         HalfGcdStatistics? statistics = null)
     {
@@ -122,8 +124,8 @@ internal static class HalfGcd
     /// <summary>
     /// The outer loop (GMP's <c>mpn_gcd</c>): replaces <c>(A, B)</c> by a pair with the same gcd until the larger has
     /// at most <paramref name="finishBits"/> bits or the smaller is zero. Each turn applies the certified half-gcd
-    /// matrix of the top two thirds, or takes one division step when that half-gcd is not defined or did not shrink
-    /// the pair.
+    /// matrix of the top third (the bits above <c>p = 2n / 3</c>), or takes one division step when that half-gcd is not
+    /// defined or did not shrink the pair.
     /// </summary>
     /// <returns>An owned pair with the gcd of the input.</returns>
     internal static (TNumber A, TNumber B) Reduce<TNumber, TArithmetic>(TArithmetic arithmetic, TNumber a, TNumber b,
@@ -177,7 +179,8 @@ internal static class HalfGcd
     /// <c>(A; B) = M (C; D)</c> for <c>A = 2^p topA + lowA</c>, so the pair keeps its gcd (Lemma 3).
     /// </summary>
     /// <exception cref="InvalidOperationException">The determinant is not 1, the matrix does not take
-    /// <c>(alpha; beta)</c> back to <c>(topA; topB)</c>, or a value would be negative.</exception>
+    /// <c>(alpha; beta)</c> back to <c>(topA; topB)</c>, or a value would be negative by its bit length.</exception>
+    /// <exception cref="OverflowException">A device subtraction went below zero with equal bit lengths.</exception>
     internal static (TNumber C, TNumber D) ApplyCertified<TNumber, TArithmetic>(TArithmetic arithmetic, long p,
         HalfGcdResult<TNumber> half, TNumber topA, TNumber topB, TNumber lowA, TNumber lowB,
         HalfGcdStatistics? statistics)
@@ -491,13 +494,27 @@ internal static class HalfGcd
         return sum;
     }
 
-    // One exact division step of the outer loop: (A, B) <- (B, A mod B)
+    // One exact division step of the outer loop: (A, B) <- (B, A mod B). Like a matrix, the step is checked before it
+    // is taken: A = q B + r with r < B keeps the gcd and the pair shrinking, whatever the division did inside. It costs
+    // one product of q and B, and runs a few times per gcd.
     private static void DivisionStep<TNumber, TArithmetic>(TArithmetic arithmetic, ref TNumber bigger,
         ref TNumber smaller, HalfGcdStatistics? statistics)
         where TArithmetic : struct, IHalfGcdArithmetic<TNumber>
     {
         var (q, remainder) = arithmetic.DivRem(bigger, smaller);
+        var product = arithmetic.Multiply(q, smaller);
         arithmetic.Release(q);
+        var sum = arithmetic.Add(product, remainder);
+        arithmetic.Release(product);
+        var exact = arithmetic.Compare(sum, bigger) == 0 && arithmetic.Compare(remainder, smaller) < 0;
+        arithmetic.Release(sum);
+        if (!exact)
+        {
+            arithmetic.Release(remainder);
+            throw new InvalidOperationException(
+                "An outer division step did not give A = q B + r with r < B: an internal invariant is broken.");
+        }
+
         arithmetic.Release(bigger);
         bigger = smaller;
         smaller = remainder;

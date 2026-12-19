@@ -78,7 +78,8 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
                 "A half-gcd subtraction went below zero: an internal invariant is broken.");
         }
 
-        // Sub reports a difference below zero as a domain error at the next read: the bit length read in Finish
+        // With equal bit lengths, Sub reports a difference below zero as an OverflowException: on the GPU at the next
+        // read (the bit length read in Finish), on the CPU fallback at the call
         var result = Rent(x.Words);
         return Finish(result, static (x, y, r) => GpuBigIntMath.Sub(x.View, y.View, r), x, y);
     }

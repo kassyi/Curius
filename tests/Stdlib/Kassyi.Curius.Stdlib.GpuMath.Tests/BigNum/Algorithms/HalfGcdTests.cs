@@ -31,10 +31,9 @@ using static FermatTestMath;
 /// </list>
 /// </para>
 /// <para>
-/// Each check names a one-line mutant that was run and turned it red. The mutant that removes the early exit makes the
-/// recursion exponential: it shows as the call bound on
-/// <see cref="Hgcd_EqualTopBits_ReturnsAtOnceWithinTheCallBound"/>, and as a run that does not end on the larger
-/// inputs.
+/// Each check names a one-line mutant that was run and turned it red. The mutant that removes the early exit at the
+/// top of <c>Hgcd</c> changes no value: the exit of line 12 still ends the recursion, after a few more calls. It shows
+/// as the call count of <see cref="Hgcd_EqualTopBits_ReturnsAtOnceWithinTheCallBound"/>.
 /// </para>
 /// </remarks>
 [Collection(TestCollections.GlobalStateSequential)]
@@ -501,9 +500,21 @@ public class HalfGcdTests
         return (a, b);
     }
 
-    // A defect inside the recursion that moves alpha keeps det M = 1, so that check alone lets the outer loop apply the
-    // matrix to a pair it does not belong to, and the gcd of the input is lost, a wrong 1 included
-    private readonly struct FaultyRecursionArithmetic(HostHalfGcdArithmetic inner) : IHalfGcdArithmetic<BigInteger>
+    public enum ArithmeticFault
+    {
+        // A defect inside the recursion that moves alpha keeps det M = 1, so that check alone lets the outer loop apply
+        // the matrix to a pair it does not belong to, and the gcd of the input is lost, a wrong 1 included
+        RecursionAlpha,
+
+        // (q, r + 1): the remainder no longer completes A = q B + r, and the gcd changes
+        DivisionRemainder,
+
+        // (q - 1, r + B): A = q B + r still holds and the gcd stays, but r is not below B
+        DivisionQuotientLow,
+    }
+
+    private readonly struct FaultyArithmetic(HostHalfGcdArithmetic inner, ArithmeticFault fault)
+        : IHalfGcdArithmetic<BigInteger>
     {
         public long BaseBits => inner.BaseBits;
 
@@ -527,18 +538,28 @@ public class HalfGcdTests
 
         public BigInteger Low(BigInteger x, long bits) => inner.Low(x, bits);
 
-        public (BigInteger Quotient, BigInteger Remainder) DivRem(BigInteger x, BigInteger y) => inner.DivRem(x, y);
+        public (BigInteger Quotient, BigInteger Remainder) DivRem(BigInteger x, BigInteger y)
+        {
+            var (q, r) = inner.DivRem(x, y);
+            return fault switch
+            {
+                ArithmeticFault.DivisionRemainder => (q, r + 1),
+                ArithmeticFault.DivisionQuotientLow => (q - 1, r + y),
+                _ => (q, r),
+            };
+        }
 
         public HalfGcdResult<BigInteger> BaseHgcd(BigInteger a, BigInteger b, HalfGcdStatistics? statistics)
         {
             var result = inner.BaseHgcd(a, b, statistics);
-            return result with { Alpha = result.Alpha + 1 };
+            return fault == ArithmeticFault.RecursionAlpha ? result with { Alpha = result.Alpha + 1 } : result;
         }
 
         public void Release(BigInteger x) => inner.Release(x);
     }
 
     [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.SadPath)]
     public void Reduce_RecursionReturnsAWrongAlpha_ThrowsInsteadOfChangingTheGcd()
     {
@@ -554,8 +575,8 @@ public class HalfGcdTests
             // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:ApplyCertified `if (!TakesBack(arithmetic, half, topA, topB))` -> `if (false)`
             var pair = (A: BigInteger.Zero, B: BigInteger.Zero);
             var thrown = Record.Exception(() =>
-                pair = HalfGcd.Reduce<BigInteger, FaultyRecursionArithmetic>(
-                    new FaultyRecursionArithmetic(inner), a, b, 64, null));
+                pair = HalfGcd.Reduce<BigInteger, FaultyArithmetic>(
+                    new FaultyArithmetic(inner, ArithmeticFault.RecursionAlpha), a, b, 64, null));
             if (thrown is null)
             {
                 // A turn that never reached the faulty recursion still has to keep the gcd
@@ -569,6 +590,61 @@ public class HalfGcdTests
         }
 
         Assert.True(thrownCount > 0, "No trial reached the check.");
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(ArithmeticFault.DivisionRemainder)]
+    [InlineData(ArithmeticFault.DivisionQuotientLow)]
+    public void Reduce_DivisionReturnsAWrongPair_ThrowsInsteadOfChangingTheGcd(ArithmeticFault fault)
+    {
+        // B has under half the bits of A, so the first turn is a division step: the top of B is empty
+        var random = new Random(53);
+        var a = RandomBits(random, 600) | (BigInteger.One << 599);
+        var b = RandomBits(random, 200) | 1;
+
+        // mutant: HalfGcd.cs:DivisionStep `arithmetic.Compare(sum, bigger) == 0 &&` removed (DivisionRemainder: the gcd
+        //   changes)
+        // mutant: :DivisionStep `&& arithmetic.Compare(remainder, smaller) < 0` removed (DivisionQuotientLow: the
+        //   loop swaps the same pair forever)
+        var thrown = Record.Exception(() =>
+            HalfGcd.Reduce<BigInteger, FaultyArithmetic>(
+                new FaultyArithmetic(new HostHalfGcdArithmetic(32), fault), a, b, 64, null));
+
+        Assert.IsType<InvalidOperationException>(thrown);
+        Assert.Contains("A = q B + r with r < B", thrown.Message, StringComparison.Ordinal);
+    }
+
+    // Above 2^19 bits the GPU numbers take the paths that only large values reach: shifts and additions over more than
+    // 32,768 and 28,672 words, the outer division step on full-size values and the inverse matrix products. Their
+    // results are outside the certificate of each matrix, so they are compared with the reference here.
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(1_300_000, 1_290_000, 150_000)]
+    [InlineData(1_300_000, 700_000, 60_000)]
+    public void GreatestCommonDivisor_PairOverAMillionBitsWithACommonFactor_EqualsBigInteger(int aBits, int bBits,
+        int factorBits)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        var random = new Random(aBits ^ bBits);
+        var factor = RandomBits(random, factorBits) | (BigInteger.One << (factorBits - 1));
+        var a = (RandomBits(random, aBits - factorBits) | (BigInteger.One << (aBits - factorBits - 1))) * factor;
+        var b = (RandomBits(random, bBits - factorBits) | 1) * factor;
+        var statistics = new HalfGcdStatistics();
+
+        var got = HalfGcd.GreatestCommonDivisor(a, b, HalfGcdOptions.Default, statistics);
+
+        // mutant: HalfGcd.cs:ApplyInverse `var d = Combine(arithmetic, half.Beta, p, half.M00, lowB, half.M10, lowA);`
+        //   -> `var d = Combine(arithmetic, half.Beta, p, half.M00, lowA, half.M10, lowB);`
+        Assert.True(BigInteger.GreatestCommonDivisor(a, b) == got,
+            $"gcd of {aBits} and {bBits} bits with a {factorBits}-bit factor");
+        Assert.True(statistics.CertifiedMatrices > 0, "No matrix was applied.");
+        if (bBits < aBits / 2)
+        {
+            Assert.True(statistics.OuterDivisionSteps > 0, "No outer division step ran.");
+        }
     }
 
     private static BigInteger RandomBits(Random random, int bits)
