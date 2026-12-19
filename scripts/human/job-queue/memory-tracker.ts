@@ -5,7 +5,7 @@
 
 import { createRequire } from "node:module";
 import { BudgetedSampleMaxAgeMs } from "./constants.ts";
-import { errorMessage } from "./history.ts";
+import { errorMessage, isObject, LargestCompileMb } from "./history.ts";
 import { formatJobId } from "./job-id.ts";
 import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "./plugin-api.ts";
 import type { ProcessLivenessModule } from "./lib/types.ts";
@@ -116,6 +116,26 @@ interface JobTrack {
   holders: Map<string, Growth>;
 }
 
+/** What the next scheduler needs of the tracker, as the state file keeps it (MemoryTracker.snapshot). */
+export interface MemorySnapshot {
+  /** Per holder key: its worktree, where that came from, and whether the key is ambiguous. */
+  worktrees: [key: string, worktree: string, source: MappingSource, ambiguous: boolean][];
+  jobs: { id: number; worktree: string; shared: boolean; holders: [process: string, growth: Growth][] }[];
+}
+
+/** A saved Growth, or undefined when it is none that a sample could have made. */
+function readGrowth(value: unknown): Growth | undefined {
+  if (!isObject(value) || typeof value.key !== "string") {
+    return undefined;
+  }
+  const { key, start, peak, samples } = value;
+  if (typeof start !== "number" || typeof peak !== "number" || typeof samples !== "number") {
+    return undefined;
+  }
+  const possible = start >= 0 && peak >= start && peak <= LargestCompileMb && Number.isInteger(samples) && samples >= 1;
+  return possible ? { key, start, peak, samples } : undefined;
+}
+
 /** True when the process `parent` (made at `created`) is the client or the command of the job. */
 function isJobProcess(job: TrackedJob, parent: number, created: number): boolean {
   if (job.pid === parent) {
@@ -179,7 +199,8 @@ export class MemoryTracker {
   /** The processes of the sampled names that no holder claims, by `pid:startMs` (not asked again). */
   private readonly unclaimed = new Set<string>();
   /**
-   * The worktree each attributable holder key belongs to, remembered while the scheduler runs. The key (the pipe)
+   * The worktree each attributable holder key belongs to, remembered while the scheduler runs and, for a live holder,
+   * by the next one (snapshot). The key (the pipe)
    * follows where the project's Directory.Build.targets is, so the worktree is the one the command builds for when the
    * holder can read it from the command (`buildRoot`), else the one of the job that started the holder. A worktree read
    * from a command outranks one taken from the job.
@@ -541,6 +562,73 @@ export class MemoryTracker {
       }
     }
     return growth;
+  }
+
+  /**
+   * What a restarted scheduler cannot find out again: the worktree of each holder alive (the process that started it may
+   * be gone) and how far the holders grew during the running jobs. Keys without a live holder or a job are left out,
+   * but not before the first sample: which of the restored ones live is not known until then.
+   */
+  snapshot(): MemorySnapshot {
+    const keys = new Set([...this.live.values()].filter((held) => held.attributable).map((held) => held.key));
+    for (const track of this.tracks.values()) {
+      for (const growth of track.holders.values()) {
+        keys.add(growth.key);
+      }
+    }
+    return {
+      worktrees: [...this.worktreeOf]
+        .filter(([key]) => !this.sampled || keys.has(key))
+        .map(([key, { worktree, source }]) => [key, worktree, source, this.ambiguous.has(key)]),
+      jobs: [...this.tracks].map(([id, { worktree, shared, holders }]) => ({
+        id,
+        worktree,
+        shared,
+        holders: [...holders],
+      })),
+    };
+  }
+
+  /** Takes over the snapshot of the scheduler before for the jobs still running, without what does not read well. */
+  restore(saved: unknown, running: readonly TrackedJob[]): void {
+    if (!isObject(saved)) {
+      return;
+    }
+    for (const entry of Array.isArray(saved.worktrees) ? (saved.worktrees as unknown[]) : []) {
+      if (!Array.isArray(entry)) {
+        continue;
+      }
+      const [key, worktree, source, ambiguous] = entry as unknown[];
+      if (
+        typeof key === "string" &&
+        typeof worktree === "string" &&
+        (source === "build-root" || source === "job") &&
+        !this.worktreeOf.has(key)
+      ) {
+        this.worktreeOf.set(key, { worktree, source });
+        if (ambiguous !== false) {
+          this.ambiguous.add(key);
+        }
+      }
+    }
+    const jobs = measured(running);
+    for (const entry of Array.isArray(saved.jobs) ? (saved.jobs as unknown[]) : []) {
+      if (!isObject(entry) || typeof entry.worktree !== "string" || !Array.isArray(entry.holders)) {
+        continue;
+      }
+      const job = jobs.find((candidate) => candidate.id === entry.id);
+      if (job === undefined || this.tracks.has(job.id)) {
+        continue;
+      }
+      const holders = new Map<string, Growth>();
+      for (const item of entry.holders as unknown[]) {
+        const growth = Array.isArray(item) ? readGrowth(item[1]) : undefined;
+        if (Array.isArray(item) && typeof item[0] === "string" && growth !== undefined) {
+          holders.set(item[0], growth);
+        }
+      }
+      this.tracks.set(job.id, { job, worktree: entry.worktree, shared: entry.shared !== false, holders });
+    }
   }
 
   /** The job ended: its record is dropped and what it saw is returned (null when the tracker never saw it run). */
