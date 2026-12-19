@@ -55,6 +55,21 @@ public class CooperativeLaunchLimitTests
             message);
     }
 
+    // [WHY] With no dynamic shared memory, sharedMemBytes cannot be what to lower: the message names the block size only
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void FormatNoBlockFits_NoDynamicSharedMemory_AsksOnlyForASmallerBlock()
+    {
+        var message = CooperativeLaunchLimit.FormatNoBlockFits(1024, 1, 1, 0, "K.Coop");
+
+        Assert.Equal(
+            "Curius: no block of 1024 threads (blockDimX 1024, blockDimY 1, blockDimZ 1) with 0 bytes of dynamic " +
+            "shared memory fits on a multiprocessor of this GPU, so no grid of this cooperative kernel can launch; " +
+            "lower the block size; the GPU rejects the launch with " +
+            "CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE (K.Coop).",
+            message);
+    }
+
     // [WHY] A successful launch queries nothing: no function, stream or driver is needed to return
     [Fact]
     [Scenario(TestScenario.HappyPath)]

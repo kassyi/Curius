@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using Kassyi.Curius.Generated;
 using Kassyi.Curius.Runtime.Aot;
 using Kassyi.Curius.Runtime.Interop;
 
@@ -195,12 +196,16 @@ public sealed class GridBarrierTests
 
     // [WHY] A block whose registers exceed a multiprocessor makes the driver reject every grid of the kernel with the
     // same error, so the exception names the block size instead of the grid. The same kernel runs with a smaller block.
+    // The kernel keeps more than 64 registers per thread on the devices checked, which a newer compiler or device may
+    // not: the occupancy query says whether one block of 1024 threads fits, and the test is skipped when it does.
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void CooperativeLaunch_NoBlockFits_ThrowsForTheBlockSize()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         const uint Threads = 1024;
+        Skip.If(ManyRegistersBlocksPerMultiprocessor(Threads, 0) > 0,
+            "One block of 1024 threads of the ManyRegistersKernel fits on this device.");
 
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() =>
             CooperativeRegisterKernels.LaunchManyRegistersKernel(new long[Threads], new long[Threads], 1, gridDimX: 1,
@@ -210,13 +215,56 @@ public sealed class GridBarrierTests
         Assert.Null(ex.InnerException);
         Assert.Contains("no block of 1024 threads (blockDimX 1024, blockDimY 1, blockDimZ 1) with 0 bytes of dynamic " +
             "shared memory fits on a multiprocessor of this GPU", ex.Message);
-        Assert.Contains("lower the block size or sharedMemBytes", ex.Message);
+        Assert.Contains("lower the block size; the GPU rejects", ex.Message);
+        Assert.DoesNotContain("sharedMemBytes", ex.Message);
         Assert.Contains("CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE (CooperativeRegisterKernels.ManyRegistersKernel)",
             ex.Message);
 
         var result = new long[256];
         CooperativeRegisterKernels.LaunchManyRegistersKernel(new long[256], result, 1, gridDimX: 1, blockDimX: 256);
         Assert.NotEqual(0L, result[1]);
+    }
+
+    // [WHY] The driver reports error 720 for a grid that fits as well when something else than the limit is wrong; the
+    // exception for the grid must not be thrown then, because it would name a limit that the grid is within. The
+    // result is an argument, so the case is reached with a real function and a grid of one block.
+    // mutant: CooperativeLaunchLimit.cs:ThrowIfError `blocks > (long)blocksPerSm * multiprocessors` forced to true
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ThrowIfError_TooLargeResultForAGridWithinTheLimit_KeepsTheDriverError()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const uint Threads = 256;
+        Skip.IfNot(ManyRegistersBlocksPerMultiprocessor(Threads, 0) > 0,
+            "No block of 256 threads of the ManyRegistersKernel fits on this device.");
+
+        // The queries of the limit need the context that a launch has current
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        var ex = Assert.Throws<CudaException>(() => CooperativeLaunchLimit.ThrowIfError(
+            CUresult.CudaErrorCooperativeLaunchTooLarge, ManyRegistersFunction(), 1, 1, 1, Threads, 1, 1, 0, "K.Coop"));
+
+        Assert.Equal(CUresult.CudaErrorCooperativeLaunchTooLarge, ex.Result);
+    }
+
+    // [WHY] A query that fails leaves the error of the launch as it is: the limit cannot be known, and an explanation
+    // made of guesses would hide the error. A block of no threads and a function that does not exist make the
+    // occupancy query fail.
+    // mutant: CooperativeLaunchLimit.cs:TryQueryFit returns true whatever the queries returned
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(false, 0u)]
+    [InlineData(true, 256u)]
+    public void ThrowIfError_QueryFails_KeepsTheDriverError(bool noFunction, uint blockDimX)
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        var hfunc = noFunction ? IntPtr.Zero : ManyRegistersFunction();
+
+        // The context is current, so that the query fails for the function or the block and not for the missing context
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        var ex = Assert.Throws<CudaException>(() => CooperativeLaunchLimit.ThrowIfError(
+            CUresult.CudaErrorCooperativeLaunchTooLarge, hfunc, 1u << 20, 1, 1, blockDimX, 1, 1, 0, "K.Coop"));
+
+        Assert.Equal(CUresult.CudaErrorCooperativeLaunchTooLarge, ex.Result);
     }
 
     [SkippableFact]
@@ -337,6 +385,23 @@ public sealed class GridBarrierTests
         // The threads failed before the first barrier, so every block leaves it: no surviving thread gets to its write.
         // A launch captured into a graph does the same (LaunchEpochTests in Tests.Cuda).
         Assert.All(result, static value => Assert.Equal(Untouched, value));
+    }
+
+    private static IntPtr ManyRegistersFunction()
+    {
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        var module = CuriusModuleContext_Kassyi_x00002eCurius_x00002eTests_x00002eCuda.GetOrLoadModule();
+        return GpuKernelLoader.GetFunction(module,
+            "__curius_k_Kassyi__Curius__Tests__Shared__Runtime__CooperativeRegisterKernels__ManyRegistersKernel");
+    }
+
+    private static int ManyRegistersBlocksPerMultiprocessor(uint threadsPerBlock, uint sharedMemBytes)
+    {
+        var hfunc = ManyRegistersFunction();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        CudaException.ThrowIfError(CudaDriverApi.cuOccupancyMaxActiveBlocksPerMultiprocessor(out var blocks, hfunc,
+            (int)threadsPerBlock, sharedMemBytes));
+        return blocks;
     }
 
     private static int MultiprocessorCount()

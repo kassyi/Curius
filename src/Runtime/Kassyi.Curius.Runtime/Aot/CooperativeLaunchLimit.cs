@@ -34,7 +34,10 @@ public static class CooperativeLaunchLimit
     /// The grid has more blocks than fit on the GPU at once (the parameter name is <c>gridDimX</c>), or not even one
     /// block fits (the parameter name is <c>blockDimX</c>).
     /// </exception>
-    /// <exception cref="CudaException"><paramref name="result"/> is another error.</exception>
+    /// <exception cref="CudaException">
+    /// <paramref name="result"/> is another error, or it is the too large launch error and the limit could not be
+    /// determined (a query failed) or does not explain it (the grid is within the limit).
+    /// </exception>
     public static void ThrowIfError(CUresult result, IntPtr hfunc, uint gridDimX, uint gridDimY, uint gridDimZ,
         uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, string kernelName)
     {
@@ -82,8 +85,9 @@ public static class CooperativeLaunchLimit
         string kernelName) =>
         $"Curius: no block of {(long)blockDimX * blockDimY * blockDimZ} threads (blockDimX {blockDimX}, " +
         $"blockDimY {blockDimY}, blockDimZ {blockDimZ}) with {sharedMemBytes} bytes of dynamic shared memory fits on " +
-        "a multiprocessor of this GPU, so no grid of this cooperative kernel can launch; lower the block size or " +
-        "sharedMemBytes; the GPU rejects the launch with CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE " +
+        "a multiprocessor of this GPU, so no grid of this cooperative kernel can launch; lower the block size" +
+        (sharedMemBytes == 0 ? "" : " or sharedMemBytes") +
+        "; the GPU rejects the launch with CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE " +
         $"({kernelName}).";
 
     // A query that fails leaves the error of the launch as it is: the limit cannot be known, and a wrong
