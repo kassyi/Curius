@@ -33,6 +33,12 @@ public struct ReadCaseValue
     public static ReadCaseValue operator ++(ReadCaseValue a) => new() { X = a.X + 1 };
 }
 
+public struct ReadCaseBag
+{
+    public int Tag;
+    public int[] Data;
+}
+
 [InlineArray(3)]
 public struct ReadCaseInts
 {
@@ -48,6 +54,7 @@ public struct ReadCasePacked
     public ReadCaseInner In;
     public ReadCaseValue V;
     public ReadCaseValue? O;
+    public ReadCaseBag? Bag;
     public ReadCaseInts Arr;
     public int I;
 
@@ -145,6 +152,10 @@ public static class ReadCases
         p[k].A = q[k].A;
         // InlineArrayForEach
         foreach (var e in p[k].Arr) { }
+        // NullableStructValue
+        var nullableValue = p[k].O.Value;
+        // NullableBagData
+        var bagData = p[k].Bag.Value.Data;
 
         // AssignmentTarget
         p[k].A = q[k].A;

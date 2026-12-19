@@ -79,7 +79,8 @@ public class UnalignedValueReadTests
     [InlineData("NullableMethodReceiver", "O", 0)]
     [InlineData("NullableCoalesce", "O", 0)]
     [InlineData("AssignmentValue", "A", 1)]
-    [InlineData("InlineArrayForEach", "Arr", 0)]
+    [InlineData("NullableStructValue", "Value", 0)]
+    [InlineData("NullableBagData", "Data", 0)]
     public void TryPlan_ValueRead_IsPlanned(string name, string field, int occurrence)
     {
         // mutant: IsReadAsValue is always false
@@ -98,6 +99,19 @@ public class UnalignedValueReadTests
         Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out var path));
         Assert.Equal(["In", "A"], path.Members.Select(static member => member.Name));
         Assert.IsType<ElementAccessExpressionSyntax>(path.Base);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("NullableStructValue", "Value", new[] { "O", "Value" })]
+    [InlineData("NullableBagData", "Data", new[] { "Bag", "Value", "Data" })]
+    public void TryPlan_NullableValue_IsAMemberOfThePath(string name, string field, string[] members)
+    {
+        // mutant: Nullable.Value ends the chain of members
+        var (model, node) = Find(name, field);
+
+        Assert.True(UnalignedValueRead.TryPlan(node, model, s_cudaDialect, out var path), name);
+        Assert.Equal(members, path.Members.Select(static member => member.Name));
     }
 
     [Theory]
@@ -156,6 +170,7 @@ public class UnalignedValueReadTests
     [InlineData("NullableHasValue", "O")]
     [InlineData("NullableValueField", "O")]
     [InlineData("NullableConditionalAccess", "O")]
+    [InlineData("InlineArrayForEach", "Arr")]
     public void TryPlan_StructSelectedOrCalled_IsNotPlanned(string name, string field)
     {
         // mutant: a struct is copied wherever it is read

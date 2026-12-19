@@ -144,6 +144,12 @@ internal static class LoopStatementTranspilers
         var isRefElement = node.Type is RefTypeSyntax;
         var rawElement = conversionHelper != null || isRefElement ? context.Emitter.ForEachElementCounter++ : -1;
 
+        // An inline array in a field at an odd offset of a packed struct is read element by element, from its address
+        if (!isRefElement && conversionHelper == null && UnalignedInlineArrayForEach.TryTranspile(node, ref context))
+        {
+            return;
+        }
+
         context.Emitter.Writer.Append("for");
         using (context.Emitter.Writer.Parentheses())
         {

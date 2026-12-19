@@ -204,9 +204,10 @@ internal static class UnalignedValueRead
             // A struct that is deconstructed by a method of its own is a receiver: only a tuple is read as a whole
             IDeconstructionAssignmentOperation deconstruction => deconstruction.Value != operation ||
                                                                  operation.Type is { IsTupleType: true },
-            // A struct that is enumerated by a method of its own is a receiver: only an inline array is read as a whole
-            IForEachLoopOperation loop => loop.Collection != operation ||
-                                          operation.Type?.HasAttribute(KnownAttributes.InlineArray) == true,
+            // [WHY] The collection of a foreach is not read as a whole: an inline array is iterated over the variable
+            // (the body may write it, and the next element is read after that write), which the loop reads element by
+            // element; a struct that is enumerated by a method of its own is a receiver
+            IForEachLoopOperation loop => loop.Collection != operation,
             _ => true
         };
     }

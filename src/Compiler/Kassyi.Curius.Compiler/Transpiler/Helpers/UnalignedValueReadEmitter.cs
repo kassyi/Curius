@@ -22,7 +22,19 @@ internal static class UnalignedValueReadEmitter
         var writer = context.Emitter.Writer;
         writer.Append(CuriusInternalNames.Prelude.UnalignedCopy).Append('<');
         context.Emitter.Dialect.AppendType(ref context, type);
-        writer.Append(">(static_cast<const void*>(&");
+        writer.Append(">(");
+        AppendAddress(ref context, in path);
+        writer.Append(')');
+    }
+
+    /// <summary>
+    /// Writes the address of the field that <paramref name="path"/> names, as a <c>const void*</c>:
+    /// <c>static_cast&lt;const void*&gt;(&amp;&lt;holder&gt;.&lt;member&gt;)</c>.
+    /// </summary>
+    public static void AppendAddress(ref TranspileContext context, in UnalignedMemberPath path)
+    {
+        var writer = context.Emitter.Writer;
+        writer.Append("static_cast<const void*>(&");
         if (path.Base is not { } holder)
         {
             Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
@@ -41,6 +53,6 @@ internal static class UnalignedValueReadEmitter
         }
 
         EvaluationOrder.AppendMembers(ref context, path.Members);
-        writer.Append("))");
+        writer.Append(')');
     }
 }

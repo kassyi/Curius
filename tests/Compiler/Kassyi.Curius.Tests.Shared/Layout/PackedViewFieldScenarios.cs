@@ -53,6 +53,8 @@ internal static class PackedViewFieldScenarios
         nameof(NullableAssign),
         nameof(NullableCompound),
         nameof(NullableCoalesceAssign),
+        nameof(NullableStructValue),
+        nameof(NullableBag),
     ];
 
     /// <summary>Runs the scenario <paramref name="name"/>, launching its kernel with <paramref name="run"/>.</summary>
@@ -161,6 +163,12 @@ internal static class PackedViewFieldScenarios
                 break;
             case nameof(NullableCoalesceAssign):
                 NullableCoalesceAssign(run);
+                break;
+            case nameof(NullableStructValue):
+                NullableStructValue(run);
+                break;
+            case nameof(NullableBag):
+                NullableBag(run);
                 break;
             default:
                 throw new ArgumentException($"Unknown scenario '{name}'.", nameof(name));
@@ -497,5 +505,40 @@ internal static class PackedViewFieldScenarios
         run(() => PackedViewFieldKernels.LaunchNullableCoalesceAssignKernel(d, o, blockDimX: Threads));
         Assert.Equal([8, 8, 42, 43], o);
         Assert.Equal([8, 8, 42, 43], d.Select(static e => e.M));
+    }
+
+    // The pair of thread k is (20 + k, 30 + k), read as a whole from the Value of the nullable
+    internal static void NullableStructValue(Action<Action> run)
+    {
+        var d = NewValues();
+        var o = Out();
+        run(() => PackedViewFieldKernels.LaunchNullableStructValueKernel(d, o, blockDimX: Threads));
+        Assert.Equal([2030, 2131, 2232, 2333], o);
+    }
+
+    // The array of the bag lies in the Value of a nullable that lies at offset 1
+    internal static void NullableBag(Action<Action> run)
+    {
+        var p = Enumerable.Range(0, 4)
+            .Select(static k => new PackedViewBagHolder
+            {
+                B = (byte)k,
+                Bag = new PackedViewBag { Tag = k, Data = ArrayOf(k) }
+            })
+            .ToArray();
+        var o = Out();
+        run(() => PackedViewFieldKernels.LaunchNullableBagKernel(p, o, blockDimX: Threads));
+        Assert.Equal([3, 13, 23, 33], o);
+    }
+
+    // C# iterates an inline array over the variable: the first element is the one that was there, the next two are 100.
+    // Not one of Names: the managed fallback reads the collection through a load that returns a copy and gives
+    // [3, 13, 23, 33], which is not the C# result
+    internal static void InlineArrayForEachWrite(Action<Action> run)
+    {
+        var d = NewValues();
+        var o = Out();
+        run(() => PackedViewFieldKernels.LaunchInlineArrayForEachWriteKernel(d, o, blockDimX: Threads));
+        Assert.Equal([200, 210, 220, 230], o);
     }
 }

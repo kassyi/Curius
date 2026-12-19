@@ -184,4 +184,19 @@ public class PackedViewFieldTests
     [Scenario(TestScenario.HappyPath)]
     public void NullableCoalesceAssignKernel_NullableFieldAtAnOddOffset_FillsOnlyEmptyOnes() =>
         PackedViewFieldScenarios.NullableCoalesceAssign(static launch => launch());
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void NullableStructValueKernel_ValueOfANullableAtAnOddOffset_CopiesTheStruct() =>
+        PackedViewFieldScenarios.NullableStructValue(static launch => launch());
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void NullableBagKernel_ArrayInTheValueOfANullableAtAnOddOffset_ReadsTheArray() =>
+        PackedViewFieldScenarios.NullableBag(static launch => launch());
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void InlineArrayForEachWriteKernel_BodyWritesTheArray_NextElementsAreTheWrittenOnes() =>
+        PackedViewFieldScenarios.InlineArrayForEachWrite(static launch => launch());
 }

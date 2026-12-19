@@ -148,11 +148,13 @@ internal static class EvaluationOrder
     {
         foreach (var member in members)
         {
-            var name = member.ContainingType is { } owner &&
-                       context.Emitter.Dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
-                       !isCall && mapped is not null
-                ? mapped
-                : StructMemberEmitter.GetMemberName(member, ref context);
+            var name = UnalignedMemberPath.IsNullableValue(member)
+                ? member.Name
+                : member.ContainingType is { } owner &&
+                  context.Emitter.Dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
+                  !isCall && mapped is not null
+                    ? mapped
+                    : StructMemberEmitter.GetMemberName(member, ref context);
             context.Emitter.Writer.Append('.').Append(name);
         }
     }

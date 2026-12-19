@@ -101,6 +101,20 @@ public struct PackedViewValues
     public PackedViewInts Arr;
 }
 
+// An array in a struct that lies in a nullable at an odd offset: the nullable is unaligned, its Value is read through
+public struct PackedViewBag
+{
+    public int Tag;
+    public int[] Data;
+}
+
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct PackedViewBagHolder
+{
+    public byte B;
+    public PackedViewBag? Bag;
+}
+
 public static partial class PackedViewFieldKernels
 {
     // ---- an array in a field at an odd offset
@@ -436,5 +450,49 @@ public static partial class PackedViewFieldKernels
         d[k].M ??= 8;
         d[k].M ??= 1;
         o[k] = d[k].M.Value;
+    }
+
+    // ---- the Value of a nullable at an odd offset
+
+    [GpuDeviceFunction]
+    public static int ValueOfOptionalPair(in PackedViewValues d)
+    {
+        var v = d.O.Value;
+        return v.X * 100 + v.Y;
+    }
+
+    [GpuKernel]
+    public static void NullableStructValueKernel(PackedViewValues[] d, int[] o)
+    {
+        int k = ThreadIndex.X;
+        o[k] = ValueOfOptionalPair(d[k]);
+    }
+
+    [GpuKernel]
+    public static void NullableBagKernel(PackedViewBagHolder[] p, int[] o)
+    {
+        int k = ThreadIndex.X;
+        o[k] = p[k].Bag.Value.Data[0] + p[k].Bag.Value.Data.Length;
+    }
+
+    // ---- an inline array that is iterated while the body writes it
+
+    // The loop runs over the variable: the elements after the write are the written ones
+    [GpuKernel]
+    public static void InlineArrayForEachWriteKernel(PackedViewValues[] d, int[] o)
+    {
+        int k = ThreadIndex.X;
+        PackedViewInts written = default;
+        written[0] = 100;
+        written[1] = 100;
+        written[2] = 100;
+        int sum = 0;
+        foreach (var v in d[k].Arr)
+        {
+            sum += v;
+            d[k].Arr = written;
+        }
+
+        o[k] = sum;
     }
 }

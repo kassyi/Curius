@@ -16,6 +16,7 @@ public class UnalignedValueReadSourceTests
 {
     private const string Source = """
         #nullable enable
+        using System.Runtime.CompilerServices;
         using System.Runtime.InteropServices;
         using Kassyi.Curius.Core;
 
@@ -40,8 +41,58 @@ public class UnalignedValueReadSourceTests
         [StructLayout(LayoutKind.Sequential, Pack = 1)]
         public struct OddNullable { public byte B; public int? M; }
 
+        public struct OddPair { public int X; public int Y; }
+
+        public struct OddBag { public int Tag; public int[] Data; }
+
+        [InlineArray(3)]
+        public struct OddInts { private int _element; }
+
+        [StructLayout(LayoutKind.Sequential, Pack = 1)]
+        public struct OddOptional
+        {
+            public byte B;
+            public OddPair? P;
+            public OddBag? Bag;
+            public OddInts Arr;
+        }
+
         public static partial class CopyKernels
         {
+            [GpuDeviceFunction]
+            public static int ValueOfPair(in OddOptional d)
+            {
+                var v = d.P.Value;
+                return v.X;
+            }
+
+            [GpuKernel]
+            public static void BagKernel(OddOptional[] p, int[] o)
+            {
+                o[0] = p[0].Bag.Value.Data[0];
+            }
+
+            [GpuDeviceFunction]
+            public static int SumOfArr(in OddOptional d)
+            {
+                int sum = 0;
+                foreach (var v in d.Arr)
+                {
+                    sum += v;
+                }
+
+                return sum;
+            }
+
+            [GpuKernel]
+            public static void RefForEachKernel(OddOptional[] p)
+            {
+                foreach (ref var x in p[0].Arr)
+                {
+                    x += 1;
+                }
+            }
+
             [GpuDeviceFunction]
             public static int ReadByValue(OddHolder h) => h.A[0];
 
@@ -197,5 +248,57 @@ public class UnalignedValueReadSourceTests
         Assert.Matches(
             @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&[^;]*__curius_mb_A\)\)",
             text);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void GenerateCudaSource_ValueOfANullableAtAnOddOffset_IsCopiedWithTheValueInThePath()
+    {
+        // mutant: Nullable.Value ends the path of members
+        var text = Generate("ValueOfPair", isKernel: false);
+
+        Assert.Matches(
+            @"__curius_unaligned_copy<\w*OddPair>\(static_cast<const void\*>\(&.*\.__curius_mb_P\.Value\)\)",
+            text);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void GenerateCudaSource_ArrayInTheValueOfANullableAtAnOddOffset_IsCopiedFromItsAddress()
+    {
+        // mutant: Nullable.Value ends the path of members, or is written as a member of the native layout
+        var text = Generate("BagKernel");
+
+        Assert.Matches(
+            @"__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&.*\.__curius_mb_Bag\.Value\.__curius_mb_Data\)\)",
+            text);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void GenerateCudaSource_InlineArrayForEachAtAnOddOffset_ReadsEachElementFromItsAddress()
+    {
+        // mutant: the loop iterates a copy of the inline array, or the elements through a pointer
+        var text = Generate("SumOfArr", isKernel: false);
+
+        Assert.Matches(
+            @"for \(int (__curius_foreach_e_\d+) = 0; \1 < 3; \+\+\1\)",
+            text);
+        Assert.Matches(
+            @"= __curius_unaligned_copy<int>\(__curius_foreach_e_\d+ \+ __curius_foreach_e_\d+ \* sizeof\(int\)\);",
+            text);
+        Assert.DoesNotMatch(@"__curius_unaligned_copy<\w*OddInts>", text);
+        Assert.DoesNotMatch(@"for\s*\(auto&? \w+ : ", text);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void GenerateCudaSource_InlineArrayForEachByReference_IteratesTheFieldItself()
+    {
+        // mutant: the inline array is copied, so that the writes of the loop land in the copy
+        var text = Generate("RefForEachKernel");
+
+        Assert.DoesNotMatch(@"__curius_unaligned_copy<\w*OddInts>", text);
+        Assert.Matches(@"for\s*\(auto& __curius_foreach_e_\d+ : ", text);
     }
 }
