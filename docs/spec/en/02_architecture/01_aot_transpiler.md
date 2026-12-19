@@ -446,6 +446,8 @@ Each time the generator writes the native module (`Kassyi.Curius.Kernels_{assemb
 
 A source that an earlier build wrote and the current one did not (the other dialect after `CuriusTargetDialect` changed, an old assembly name, kernels that were all removed) is therefore not compiled again, and MSBuild's `IncrementalClean` deletes it together with its fatbin or native library at the end of the build. The generator writes nothing in an IDE design-time build, so the manifest of the last real build stays in place.
 
+A build also writes `$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules`, the list of the fatbins and native modules it made. A publish that does not build a project (`dotnet publish --no-build`) copies the files of this list, for the published project and the projects it references, and needs no nvcc or C++ compiler. Each native compile deletes the list first. The publish stops with an error when a project with kernels has no list (its last build failed, or an older version of Curius made it) or when a listed file is missing; build the project again.
+
 ### 1.5.3 Minimum .NET SDK Version Check (CURI5005)
 
 Curius builds its Roslyn source generator against Roslyn 5.9, which is bundled in .NET SDK 10.0.400 and later. Building a project that references Curius with an older .NET SDK (such as SDK 10.0.303 / Roslyn 5.6) stops the build before C# compilation begins with error `CURI5005`:
