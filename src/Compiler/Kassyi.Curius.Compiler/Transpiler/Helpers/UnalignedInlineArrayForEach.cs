@@ -30,8 +30,9 @@ internal static class UnalignedInlineArrayForEach
         }
 
         var writer = context.Emitter.Writer;
-        var addressName = $"{CuriusInternalNames.Lowering.ForEachElementPrefix}{context.Emitter.ForEachElementCounter++}";
-        var indexName = $"{CuriusInternalNames.Lowering.ForEachElementPrefix}{context.Emitter.ForEachElementCounter++}";
+        var prefix = CuriusInternalNames.Lowering.ForEachElementPrefix;
+        var addressName = $"{prefix}{context.Emitter.ForEachElementCounter++}";
+        var indexName = $"{prefix}{context.Emitter.ForEachElementCounter++}";
         using (writer.Scope())
         {
             writer.Append($"const char* {addressName} = static_cast<const char*>(");
@@ -57,7 +58,8 @@ internal static class UnalignedInlineArrayForEach
                 writer.Append($">({addressName} + {indexName} * sizeof(");
                 context.Emitter.Dialect.AppendType(ref context, elementType);
                 writer.AppendLine("));");
-                LoopBodyWriter.WriteInOpenScope(node, node.Statement, visitBlockDirectlyWhenUnlabeled: true, ref context);
+                LoopBodyWriter.WriteInOpenScope(
+                    node, node.Statement, visitBlockDirectlyWhenUnlabeled: true, ref context);
             }
         }
 
