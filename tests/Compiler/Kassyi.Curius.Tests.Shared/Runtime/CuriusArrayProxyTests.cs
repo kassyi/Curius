@@ -79,6 +79,19 @@ public class CuriusArrayProxyTests
         Assert.Equal(0, proxy.Length);
     }
 
+    // Every empty buffer is the one shared empty array, as every Array.Empty<T>() is
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void GpuBufferToProxy_TwoEmptyBuffers_AreTheSharedEmptyArray()
+    {
+        using var first = new GpuBuffer<int>(0);
+        using var second = new GpuBuffer<float>(0);
+
+        Assert.Equal(CuriusArrayProxy.Empty, first.ToProxy());
+        Assert.Equal(CuriusArrayProxy.Empty, second.ToProxy());
+        Assert.NotEqual(default, CuriusArrayProxy.Empty);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void GpuBufferToProxy_RejectsADisposedBuffer()

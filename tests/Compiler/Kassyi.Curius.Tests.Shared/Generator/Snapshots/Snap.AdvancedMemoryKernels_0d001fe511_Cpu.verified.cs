@@ -1373,10 +1373,10 @@ __curius_switch_1_state_0:
 {
 auto __curius_id_3_alias = __curius_id_1_other;
 auto __curius_id_4_aliasOfAlias = __curius_id_3_alias;
-const unsigned int* __curius_id_5_pSrc = __curius_id_0_src;
+const unsigned int* __curius_id_5_pSrc = __curius_pinned_data(__curius_id_0_src);
 const unsigned int* __curius_id_6_pElement = &__curius_array_at(__curius_id_0_src, 1, 171712764u);
-const unsigned int* __curius_id_7_pOther = __curius_id_1_other;
-const unsigned int* __curius_id_8_pAlias = __curius_id_4_aliasOfAlias;
+const unsigned int* __curius_id_7_pOther = __curius_pinned_data(__curius_id_1_other);
+const unsigned int* __curius_id_8_pAlias = __curius_pinned_data(__curius_id_4_aliasOfAlias);
 {
 __curius_array_at(__curius_id_2_dest, 0, 278506177u)=*__curius_id_5_pSrc+__curius_id_6_pElement[0]+__curius_id_8_pAlias[1];
 __curius_array_at(__curius_id_2_dest, 1, 381453289u)=(__curius_id_5_pSrc==__curius_id_7_pOther?1u:0u);

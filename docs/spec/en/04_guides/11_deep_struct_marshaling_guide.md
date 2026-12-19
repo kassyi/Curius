@@ -424,8 +424,8 @@ Curius natively handles `null` array members:
 - On the host, if `ctx.DebugTelemetry == null`, the generator **skips** `cuMemAllocAsync` and `cuMemcpyHtoDAsync_v2`.
 - In the native shadow struct, `native.DebugTelemetry` remains `default` (`Data == IntPtr.Zero`, `Length == 0`).
 - An empty array (`new float[0]`, `[]`) is not `null`: it has no allocation either, but its device pointer is
-  `CuriusArrayProxy.EmptyArrayData`, a non-null address that is never dereferenced (the native CPU build passes the
-  pinned address of the empty array). On every path `ctx.DebugTelemetry is null` is false for it and `Length` is 0.
+  a non-null address that is never dereferenced, one for each empty array object of the launch, so `==` tells two empty
+  arrays apart as C# does (the native CPU build passes the pinned address of the empty array). On every path `ctx.DebugTelemetry is null` is false for it and `Length` is 0.
 - The launch passes a struct argument as a C# call passes it, whatever the nullable annotation of its fields: a
   `null` in a non-nullable field (`float[]` in a `#nullable enable` context) reaches the kernel, which throws
   `NullReferenceException` where it reads the field, as C# does, and a kernel that does not read it runs normally. The
@@ -475,7 +475,8 @@ public static void Solve(SolverContext ctx)
 A common concern when refactoring a legacy codebase to use Context structures is whether existing helper functions taking raw pointers (`uint*`, `float*`) need to be rewritten.
 
 **No rewriting of the helper is required.** Pin the context's array fields with a standard C# `fixed` statement; on the
-device, each `CuriusArray<T>` field converts directly to its `T*` data pointer:
+device, the pointer that `fixed` gives is the field's data pointer, and `fixed` makes it `null` for an empty array as
+C# defines it (the array itself keeps its non-null address, as section 7 says):
 
 ```csharp
 // Existing device function expecting loose pointers

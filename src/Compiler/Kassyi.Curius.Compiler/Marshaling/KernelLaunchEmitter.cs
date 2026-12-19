@@ -501,7 +501,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = checked({lenExpr} * sizeof({element}));");
 
         WriteProxyDeclaration(writer, shape);
-        WriteArrayReference(writer, plan.Parameters, shape, proxy);
+        WriteArrayReference(writer, plan, shape, proxy);
         writer.AppendLine($"((int*)({proxy} + 1))[0] = {lenExpr};");
         WriteReservedWord(writer, proxy);
 
@@ -597,22 +597,23 @@ internal static class KernelLaunchEmitter
     // [if (<not the variable of a ref array>)] __curius_proxy_<ord>[0] = (IntPtr)CuriusArrayProxy.UnassignedArrayData;   (an out array)
     // [WHY] A null array (or a span-like value over none) is a null pointer, and an empty array a non-null one that is
     // never dereferenced, so that the device tells them apart as C# does; a copied array replaces it with its region.
-    // With a ref / out array in the launch, each empty argument has an address of its own: the launcher finds the array
-    // that the kernel assigned by its address, and one address for every empty array would give the first of them
-    // (ArrayReferenceMatch). The plain EmptyArrayData is left out of the offsets (the first parameter has one stride on
-    // it): an empty array that a struct argument holds has it, and no argument that is another array may share it. The
-    // offset is a constant: a non-empty array costs nothing.
+    // Where several arguments are the only holders of arrays, or with a ref / out array in the launch, each empty
+    // argument has an address of its own (ArraySharingPlan.SeparatesEmptyArguments): two empty arrays are two objects
+    // in C#, so the kernel compares them as unequal, and the launcher finds the array that the kernel assigned by its
+    // address (ArrayReferenceMatch). The plain EmptyArrayData is left out of the offsets (the first parameter has one
+    // stride on it): an empty array that a struct argument holds has it, and no argument that is another array may
+    // share it. The offset is a constant: a non-empty array costs nothing.
     // An out array has no value for the kernel to read: its slot starts as the unassigned marker, which tells a kernel
     // that stopped before it assigned the parameter from one that assigned null.
-    private static void WriteArrayReference(SourceWriter writer, EquatableArray<KernelParameterShape> parameters,
+    private static void WriteArrayReference(SourceWriter writer, in ArraySharingPlan plan,
         in KernelParameterShape shape, string proxy)
     {
         writer.Append($"{proxy}[0] = {shape.NullTestExpression} ? ");
         writer.Append($"{IntPtrType}.Zero : ({IntPtrType}){ArrayProxyType}.EmptyArrayData");
-        writer.AppendIf(ArrayReferenceWriteBack.HasSlots(parameters),
+        writer.AppendIf(plan.SeparatesEmptyArguments,
             $" + {ArrayProxyType}.EmptyArrayDataStride * {(shape.Ordinal + 1).ToString(CultureInfo.InvariantCulture)}");
         writer.AppendLine(";");
-        ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, parameters, shape, proxy);
+        ArrayReferenceWriteBack.WriteCudaUnassignedProxy(writer, plan.Parameters, shape, proxy);
     }
 
     // Table:    else if (<name> is not null) __curius_proxy_<ord>[0] = deviceArrays.ShareEmptyArray(<name>, __curius_proxy_<ord>[0]);
@@ -624,8 +625,8 @@ internal static class KernelLaunchEmitter
     // hold the array (a private field, the element of a struct array): there every holder goes through the table
     // (DeviceArrayRegions.ShareEmptyArray, which the Marshal_ methods call too), which gives each empty array object
     // one address of its own, also in a launch without a ref / out array, and the same address to every holder of it.
-    // Without the table only the arguments hold arrays, and only a launch with a ref / out array gives them addresses of
-    // their own (WriteArrayReference).
+    // Without the table only the arguments hold arrays, and WriteArrayReference gave each of them an address of its
+    // own.
     private static void WriteEmptyArrayFolding(SourceWriter writer, in ArraySharingPlan plan,
         in KernelParameterShape shape, string proxy)
     {
@@ -642,7 +643,7 @@ internal static class KernelLaunchEmitter
             return;
         }
 
-        if (!ArrayReferenceWriteBack.HasSlots(parameters))
+        if (!plan.SeparatesEmptyArguments)
         {
             return;
         }
@@ -800,7 +801,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"int {size} = checked({lenExpr} * sizeof({ConvertedArrayEmitter.GetElementShadowPath(shape, shape.Cuda)}));");
 
         WriteProxyDeclaration(writer, shape);
-        WriteArrayReference(writer, plan.Parameters, shape, proxy);
+        WriteArrayReference(writer, plan, shape, proxy);
         writer.AppendLine($"((int*)({proxy} + 1))[0] = {lenExpr};");
         WriteReservedWord(writer, proxy);
 
