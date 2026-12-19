@@ -20,13 +20,15 @@ internal sealed class AdjacentSignParenthesizer : CSharpSyntaxRewriter
     public override SyntaxNode? VisitPrefixUnaryExpression(PrefixUnaryExpressionSyntax node)
     {
         var visited = base.VisitPrefixUnaryExpression(node) as PrefixUnaryExpressionSyntax ?? node;
-        var operatorText = visited.OperatorToken.Text;
-        // A prefix operator is parsed from a real token, so its text is never empty
-        System.Diagnostics.Debug.Assert(operatorText.Length > 0);
+        // The sign that the operator ends in; the other prefix operators (!, ~, &, *, ^) end in no sign
+        var sign = visited.OperatorToken.Kind() switch
+        {
+            SyntaxKind.PlusToken or SyntaxKind.PlusPlusToken => '+',
+            SyntaxKind.MinusToken or SyntaxKind.MinusMinusToken => '-',
+            _ => '\0'
+        };
         var operand = visited.Operand;
-        if (operatorText[operatorText.Length - 1] is not ('+' or '-') ||
-            operand is ParenthesizedExpressionSyntax ||
-            !BeginsWith(operand, operatorText[operatorText.Length - 1]))
+        if (sign == '\0' || operand is ParenthesizedExpressionSyntax || !BeginsWith(operand, sign))
         {
             return visited;
         }

@@ -31,12 +31,24 @@ internal static class TupleEqualityEmitter
 
     // One operand of the comparison while its elements are declared: the type of each leaf element (null for a null
     // literal paired with another one), the temporaries declared so far, the comparison as the semantic model knows it
-    // and as it is written (LoweredOperands)
-    private sealed record Side(List<ITypeSymbol?> Targets, List<LiftedTemp> Leaves, SyntaxNode Original,
-        SyntaxNode Lowered)
+    // and as it is written (LoweredOperands). Both arrays have one place per leaf element, which the types of the
+    // operand count before the sides are made; a leaf is declared for each of them, so the places are never short
+    private sealed class Side(ITypeSymbol?[] targets, SyntaxNode original, SyntaxNode lowered)
     {
+        public ITypeSymbol?[] Targets { get; } = targets;
+
+        public LiftedTemp[] Leaves { get; } = new LiftedTemp[targets.Length];
+
+        public int LeafCount { get; private set; }
+
+        public SyntaxNode Original { get; } = original;
+
+        public SyntaxNode Lowered { get; } = lowered;
+
         // The type of the leaf that is declared next
-        public ITypeSymbol? NextTarget => Targets[Leaves.Count];
+        public ITypeSymbol? NextTarget => Targets[LeafCount];
+
+        public void AddLeaf(LiftedTemp leaf) => Leaves[LeafCount++] = leaf;
     }
 
     /// <summary>Writes the comparison <paramref name="operation"/> of <paramref name="node"/>.</summary>
@@ -49,8 +61,8 @@ internal static class TupleEqualityEmitter
             return;
         }
 
-        var leftTypes = new List<ITypeSymbol?>();
-        var rightTypes = new List<ITypeSymbol?>();
+        var leftTypes = ImmutableArray.CreateBuilder<ITypeSymbol?>();
+        var rightTypes = ImmutableArray.CreateBuilder<ITypeSymbol?>();
         if (!CollectOperandTypes(operation.LeftOperand, leftTypes) ||
             !CollectOperandTypes(operation.RightOperand, rightTypes) ||
             leftTypes.Count != rightTypes.Count)
@@ -67,15 +79,13 @@ internal static class TupleEqualityEmitter
             return;
         }
 
-        var left = new Side([], [], operation.Syntax, node);
-        var right = new Side([], [], operation.Syntax, node);
+        var left = new Side(new ITypeSymbol?[leftTypes.Count], operation.Syntax, node);
+        var right = new Side(new ITypeSymbol?[leftTypes.Count], operation.Syntax, node);
         for (var i = 0; i < leftTypes.Count; i++)
         {
             // (null, i) == (null, j): the two literals are equal, and only the other pairs are compared
             if (leftTypes[i] == null && rightTypes[i] == null)
             {
-                left.Targets.Add(null);
-                right.Targets.Add(null);
                 continue;
             }
 
@@ -85,8 +95,8 @@ internal static class TupleEqualityEmitter
                 return;
             }
 
-            left.Targets.Add(pair.Left);
-            right.Targets.Add(pair.Right);
+            left.Targets[i] = pair.Left;
+            right.Targets[i] = pair.Right;
         }
 
         var writer = context.Emitter.Writer;
@@ -97,7 +107,7 @@ internal static class TupleEqualityEmitter
         writer.AppendIf(operation.OperatorKind == BinaryOperatorKind.NotEquals, "!");
         using (writer.Parentheses())
         {
-            for (var i = 0; i < left.Leaves.Count; i++)
+            for (var i = 0; i < left.LeafCount; i++)
             {
                 writer.AppendIf(i > 0, " && ");
                 LiftedOperatorEmitter.AppendComparison(BinaryOperatorKind.Equals, left.Leaves[i], right.Leaves[i],
@@ -147,7 +157,7 @@ internal static class TupleEqualityEmitter
     // The types of the leaf elements of <operand>, nested tuples flattened: those of its tuple type, and for a literal
     // with no type of its own ((null, 1)) those that its elements are converted to; false for a type that has no device
     // equality
-    private static bool CollectOperandTypes(IOperation operand, List<ITypeSymbol?> leaves)
+    private static bool CollectOperandTypes(IOperation operand, ImmutableArray<ITypeSymbol?>.Builder leaves)
     {
         var source = Unwrap(operand);
         if (source.Type is INamedTypeSymbol { IsTupleType: true } tuple)
@@ -185,7 +195,7 @@ internal static class TupleEqualityEmitter
     }
 
     // The types of the leaf elements of <tuple>, nested tuples flattened; false for a type that has no device equality
-    private static bool CollectLeafTypes(INamedTypeSymbol tuple, List<ITypeSymbol?> leaves)
+    private static bool CollectLeafTypes(INamedTypeSymbol tuple, ImmutableArray<ITypeSymbol?>.Builder leaves)
     {
         foreach (var element in tuple.TupleElements)
         {
@@ -336,11 +346,11 @@ internal static class TupleEqualityEmitter
             // A null literal paired with another one has nothing to evaluate
             if (side.NextTarget is not { } target)
             {
-                side.Leaves.Add(new LiftedTemp(LiftedOperandKind.NullConstant, -1));
+                side.AddLeaf(new LiftedTemp(LiftedOperandKind.NullConstant, -1));
                 continue;
             }
 
-            side.Leaves.Add(DeclareLeaf(target, ref context, (ref TranspileContext ctx) =>
+            side.AddLeaf(DeclareLeaf(target, ref context, (ref TranspileContext ctx) =>
                 TupleValues.AppendElement(element, target, side.Original, side.Lowered, ref ctx)));
         }
     }
@@ -388,7 +398,7 @@ internal static class TupleEqualityEmitter
             }
 
             // A tuple type has no untyped element, so the pair always has types
-            side.Leaves.Add(DeclareLeaf(side.NextTarget!, ref context, (ref TranspileContext ctx) =>
+            side.AddLeaf(DeclareLeaf(side.NextTarget!, ref context, (ref TranspileContext ctx) =>
                 TupleConversions.Append(elementType, elementCast ?? elementType, readElement, ref ctx)));
         }
     }

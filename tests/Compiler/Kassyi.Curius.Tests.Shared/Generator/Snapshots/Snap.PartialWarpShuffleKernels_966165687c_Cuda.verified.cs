@@ -70,7 +70,7 @@ internal static class CuriusSharedCudaDeviceCode
 public const string Source = @"inline __device__ unsigned int __curius_fn_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice(unsigned int __curius_iteration_mask);
 
 inline __device__ unsigned int __curius_fn_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice(unsigned int __curius_iteration_mask){
-return (__activemask()&__curius_iteration_mask);
+return __curius_same_iteration(__activemask(),__curius_iteration_mask);
 }
 
 ";
@@ -1236,7 +1236,7 @@ finally
 #pragma warning restore CS8500
 public const string ActiveMaskViaDeviceKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__ActiveMaskViaDeviceKernel(CuriusArray<unsigned int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 743745855u)=__curius_fn_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice(0xFFFFFFFFu);
+__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 743745855u)=__curius_fn_Kassyi__Curius__Tests__Shared__Transpiler__PartialWarpShuffleKernels__MaskViaDevice(0u);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
