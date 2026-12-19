@@ -103,6 +103,7 @@ public static class MethodTranspiler
         if (lowered != null)
         {
             frame = LoweredFrameBuilder.BuildNative(lowered, in plan, context.Emitter.Dialect);
+            context.Emitter.FrameStackStorages = frame.GetStackStorageMembers();
             (lowered, resumeLocals) = ResumeLocalEmitter.Separate(lowered, in plan, context.Emitter.Dialect);
         }
 
@@ -427,6 +428,10 @@ public static class MethodTranspiler
                 {
                     WriteMember(slot.Type, slot.Name, ref context);
                 }
+                else if (slot.Kind == FrameSlotKind.StackStorage)
+                {
+                    WriteStackStorage(slot, ref context);
+                }
             }
 
             for (var i = 0; i < frame.CallFrameCallees.Length; i++)
@@ -499,6 +504,18 @@ public static class MethodTranspiler
         StructOrdering.RegisterUsedStructIfApplicable(type, ref context);
         context.Emitter.Dialect.AppendParameter(ref context, syntax, type, parameter);
         context.Emitter.Writer.Append(' ').AppendCppName(name).AppendLine(";");
+    }
+
+    // <element type> <name>[<length>];
+    // The elements of an array value that outlives the state which fills it; the expression fills them where C# evaluates
+    // it (StackAllocEmitter), so they need no initializer
+    private static void WriteStackStorage(FrameSlot slot, ref TranspileContext context)
+    {
+        var elementType = slot.ElementType
+                          ?? throw new InvalidOperationException("A stack storage slot has no element type.");
+        StructOrdering.RegisterUsedStructIfApplicable(elementType, ref context);
+        context.Emitter.Dialect.AppendType(ref context, elementType);
+        context.Emitter.Writer.Append(' ').AppendCppName(CppName.Verbatim(slot.Name)).AppendLine($"[{slot.Length}];");
     }
 
     // <type> <name>;
