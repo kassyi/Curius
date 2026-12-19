@@ -100,11 +100,18 @@ public class GeneratedWarningPragmaTests
     {
         var run = s_brokenRuns[configuration].Value;
 
-        var restores = run.Texts["DisableEmptyElements"]
-            .SelectMany(static text => text.Split('\n'))
-            .Select(static line => line.Trim())
-            .Where(static line => line.StartsWith("#pragma warning restore", StringComparison.Ordinal))
-            .ToList();
+        var restores = new List<string>();
+        foreach (var text in run.Texts["DisableEmptyElements"])
+        {
+            foreach (var line in text.AsSpan().EnumerateLines())
+            {
+                var trimmed = line.Trim();
+                if (trimmed.StartsWith("#pragma warning restore", StringComparison.Ordinal))
+                {
+                    restores.Add(trimmed.ToString());
+                }
+            }
+        }
 
         // One restore of the code the user named, with no separator after it
         Assert.Contains("#pragma warning restore CS0168", restores);
