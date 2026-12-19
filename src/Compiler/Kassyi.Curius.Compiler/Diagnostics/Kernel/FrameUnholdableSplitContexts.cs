@@ -18,12 +18,10 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 internal static class FrameUnholdableSplitContexts
 {
     /// <summary>The CURI0062 context of a split in the value assigned to a variable that a call or a property selects.</summary>
-    public const string RefReturnTargetContext =
-        "in a value assigned to a variable that a call or a property selects by reference";
+    public static string RefReturnTargetContext => StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue);
 
     /// <summary>The CURI0062 context of a split after a ref struct value that the same expression evaluates first.</summary>
-    public const string RefStructValueContext =
-        "after an earlier operand of the same expression evaluated a ref struct value";
+    public static string RefStructValueContext => StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallAfterRefStructValue);
 
     /// <summary>What CURI0062 reports: the node it points at, the callee and the placement and context texts.</summary>
     internal readonly record struct Report(SyntaxNode Node, string CalleeName, string Placement, string Context);
