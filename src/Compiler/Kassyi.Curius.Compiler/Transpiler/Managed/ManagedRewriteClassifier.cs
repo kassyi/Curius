@@ -48,6 +48,31 @@ internal static class ManagedRewriteClassifier
         Describe(node, semanticModel) is not null;
 
     /// <summary>
+    /// How much the managed path needs the rewrite of <paramref name="node"/> to run what the user wrote:
+    /// <see cref="ManagedCopyNeed.None"/> when it rewrites nothing there, <see cref="ManagedCopyNeed.Improves"/> for an
+    /// integer division or <c>Math.DivRem</c> named as a method group, which the user's C# also runs (.NET throws
+    /// <see cref="OverflowException"/> for the minimum divided by -1, and the result is not wrong otherwise), and
+    /// <see cref="ManagedCopyNeed.Required"/> for every other rewrite.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The default is <see cref="ManagedCopyNeed.Required"/>: a rewrite that a later change adds to
+    /// <see cref="Describe"/> fails closed, so that the kernel that reaches it warns (CURI0134) instead of running
+    /// the user's member with a wrong value.
+    /// </remarks>
+    public static ManagedCopyNeed NeedOf(SyntaxNode node, SemanticModel semanticModel)
+    {
+        if (!IsSemanticRewrite(node, semanticModel))
+        {
+            return ManagedCopyNeed.None;
+        }
+
+        return ManagedDivision.Plan(node, semanticModel) != null ||
+               ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) != null
+            ? ManagedCopyNeed.Improves
+            : ManagedCopyNeed.Required;
+    }
+
+    /// <summary>
     /// What the managed path rewrites <paramref name="node"/> for, as a noun phrase for a message, or
     /// <see langword="null"/> when it does not (<see cref="IsSemanticRewrite"/>).
     /// </summary>
