@@ -502,7 +502,7 @@ public class GpuBigIntInverseSqrtDoublingCpuFallbackTests
     }
 
     // In CPU fallback mode a root at or below the threshold is the exact floor, also into the operand's own buffer.
-    // mutant: CSharpCpuBigIntProvider.cs:SqrtFloorCorrection `a.Sqrt()` -> `a.Sqrt() + 1`
+    // mutant: CSharpCpuBigIntProvider.cs:SqrtFloor `a.Sqrt()` -> `a.Sqrt() + 1`
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(1)]

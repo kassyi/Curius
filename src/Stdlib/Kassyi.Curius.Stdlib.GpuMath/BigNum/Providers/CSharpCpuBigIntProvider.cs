@@ -355,6 +355,16 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
         GpuBigUInt root, GpuBigUInt slack, GpuBigUInt trial)
     {
         // The host has the exact integer square root, so the estimate is not needed.
+        SqrtFloor(operand, root);
+    }
+
+    /// <summary>
+    /// Writes <c>floor(sqrt(a))</c> of <paramref name="operand"/> into <paramref name="root"/>, for
+    /// <see cref="GpuBigIntDivRem.SqrtFloor"/> in CPU fallback mode. <paramref name="root"/> may be
+    /// <paramref name="operand"/> itself.
+    /// </summary>
+    internal void SqrtFloor(GpuBigUInt operand, GpuBigUInt root)
+    {
         var a = Read(operand.DevicePointer, operand.NumWords);
         Write(a.Sqrt(), root.DevicePointer, root.NumWords);
     }
