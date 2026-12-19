@@ -62,7 +62,10 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
       compile.every((item) => typeof item === "string" && isSafeProcessName(item) && !taken.has(item.toLowerCase()))
     )
   ) {
-    return "compileProcessNames must be a list of plain process names that processNames and budgetedProcessNames do not have";
+    return (
+      "compileProcessNames must be a list of plain process names " +
+      "that processNames and budgetedProcessNames do not have"
+    );
   }
   if (typeof identify !== "function") {
     return "identify must be a function";
@@ -73,7 +76,7 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
   return value as unknown as ExternalMemoryHolder;
 }
 
-/** The process names the sampler reads for the holders: their own, those that a test budget counts and the compilers. */
+/** The process names the sampler reads for the holders: their own, those a test budget counts and the compilers. */
 export function sampledNames(holders: readonly ExternalMemoryHolder[]): string[] {
   return [
     ...new Set(

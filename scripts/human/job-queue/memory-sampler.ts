@@ -24,9 +24,10 @@ export function isSafeProcessName(name: string): boolean {
 
 /**
  * The PowerShell program of the sampler. It reads the processes named `names` every `periodMs` and writes one line
- * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name",peakPagedBytes,peakWorkingSetBytes,held],...]}` (`held`:
- * 1 while the child keeps a handle open to the process, which keeps Windows from giving its pid to another process: so a
- * pid the scheduler finds alive between two lines is still the process of the last line; the handle is closed one period
+ * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name",peakPagedBytes,peakWorkingSetBytes,held],...]}`
+ * (`held`: 1 while the child keeps a handle open to the process, which keeps Windows from giving its pid to another
+ * process: so a pid the scheduler finds alive between two lines is still the process of the last line; the handle is
+ * closed one period
  * after the line that no longer lists the process; `t`: epoch ms taken just before the processes were
  * read, not when the line is written, which comes after the table query; a reading counts for a job only if it is not
  * older than the job's grant); when a process appears that it has not
@@ -66,7 +67,9 @@ while ($true) {
       if ($handles.ContainsKey($key)) { $held = 1 } elseif ($start -ge 0) {
         try { $null = $p.Handle; $handles[$key] = $p; $held = 1 } catch { }
       }
-      $rows.Add('[' + $p.Id + ',' + $start + ',' + $p.PrivateMemorySize64 + ',' + $p.WorkingSet64 + ',"' + $p.ProcessName + '",' + $p.PeakPagedMemorySize64 + ',' + $p.PeakWorkingSet64 + ',' + $held + ']')
+      $fields = @($p.Id, $start, $p.PrivateMemorySize64, $p.WorkingSet64, ('"' + $p.ProcessName + '"'),
+        $p.PeakPagedMemorySize64, $p.PeakWorkingSet64, $held)
+      $rows.Add('[' + ($fields -join ',') + ']')
     }
     $extra = ''
     $cimOk = $false
@@ -93,7 +96,9 @@ while ($true) {
     $known = $next
     # A handle is closed one period after the line that no longer lists its process, so the pid stays unused until the
     # scheduler has read that line
-    foreach ($k in @($handles.Keys)) { if (-not $live.ContainsKey($k)) { $released.Add($handles[$k]); $handles.Remove($k) } }
+    foreach ($k in @($handles.Keys)) {
+      if (-not $live.ContainsKey($k)) { $released.Add($handles[$k]); $handles.Remove($k) }
+    }
   } catch {
     [Console]::Out.WriteLine('{"error":' + (ConvertTo-Json -Compress -InputObject ([string]$_.Exception.Message)) + '}')
   }
@@ -304,6 +309,11 @@ export class MemorySampler {
     let buffered = "";
     child.stdout?.setEncoding("utf8");
     child.stdout?.on("data", (chunk: string) => {
+      // A child that ended, was stopped or replaced may still have lines in the pipe: their `held` rows name handles
+      // that are closed now, so they are not read
+      if (this.child !== child) {
+        return;
+      }
       buffered += chunk;
       let end = buffered.indexOf("\n");
       while (end >= 0) {

@@ -315,11 +315,11 @@ export interface ExternalMemoryHolder {
    */
   readonly budgetedProcessNames?: readonly string[];
   /**
-   * Process names (as `processNames`, none of them in it or in `budgetedProcessNames`) that compile inside a job without
-   * the build server: the compiler a build starts itself when it does not use the server. What a job's own compilers
-   * hold now is gone from the free memory already, so the scheduler takes it from the compile memory the job is still
-   * expected to take, and the largest they held together is learned with the server's growth. A process counts for the
-   * job whose client or command is its nearest ancestor, and only when it started after the job's grant.
+   * Process names (as `processNames`, none of them in it or in `budgetedProcessNames`) that compile inside a job
+   * without the build server: the compiler a build starts itself when it does not use the server. What a job's own
+   * compilers hold now is gone from the free memory already, so the scheduler takes it from the compile memory the job
+   * is still expected to take, and the largest they held together is learned with the server's growth. A process
+   * counts for the job whose client or command is its nearest ancestor, and only when it started after the job's grant.
    */
   readonly compileProcessNames?: readonly string[];
   /** What the command line of a sampled process says about its holder; undefined when it is not one of this plugin's. */

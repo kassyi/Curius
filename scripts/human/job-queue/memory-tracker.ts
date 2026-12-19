@@ -798,7 +798,8 @@ export class MemoryTracker {
 /**
  * What a finished run teaches about its command's compile memory: the growth of its worktree's server and the most its
  * own compilers held at once, as one value; undefined when it has nothing to tell. The server's growth counts only from
- * a run that had the worktree to itself; a run that shared it knows its own compilers alone, which may raise the learned
+ * a run that had the worktree to itself; a run that shared it knows its own compilers alone, which may raise the
+ * learned
  * value but not lower it (the server's part is missing). A failed run often stops before the whole compile, so it may
  * raise the value but not lower it either.
  */

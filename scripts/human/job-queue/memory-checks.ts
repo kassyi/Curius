@@ -4,11 +4,13 @@
 // up, except those of the sampler's own smoke test.
 
 import type * as Assert from "node:assert";
-import { spawn, type spawn as SpawnFunction } from "node:child_process";
+import { spawn, type ChildProcess, type spawn as SpawnFunction } from "node:child_process";
+import { EventEmitter } from "node:events";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
+import { PassThrough } from "node:stream";
 import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
 import {
@@ -1259,6 +1261,62 @@ const OneLine = String.raw`process.stdout.write('{"t":1,"p":[[7,1,1048576,104857
 /** The sampler keeps its child: lines in pieces, a failing handler, the restart with a wait, and the stop. */
 export async function checkMemorySamplerChild(assert: AssertModule): Promise<void> {
   {
+    // A line still in the pipe of a child that ended or was stopped is not read: its `held` rows speak of handles that
+    // are closed now, and would undo what the end told the tracker
+    const children: (EventEmitter & { stdout: PassThrough; stderr: PassThrough; exitCode: number | null })[] = [];
+    const fake: SpawnSampler = () => {
+      const child = Object.assign(new EventEmitter(), {
+        stdout: new PassThrough(),
+        stderr: new PassThrough(),
+        exitCode: null as number | null,
+        kill: () => true,
+      });
+      children.push(child);
+      return child as unknown as ChildProcess;
+    };
+    const row = '{"t":1,"p":[[7,1,1048576,1048576,"Srv",1048576,1048576,1]]}\n';
+    const delivered = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+    let samples = 0;
+    let ends = 0;
+    const sampler = new MemorySampler({
+      names: ["Srv"],
+      log: () => {},
+      onSample: () => samples++,
+      onChildEnd: () => ends++,
+      spawnChild: fake,
+      restartMs: { first: 60000, longest: 60000 },
+    });
+    sampler.start();
+    try {
+      const first = children[0];
+      assert.ok(first !== undefined);
+      first.stdout.write(row);
+      await delivered();
+      assert.strictEqual(samples, 1, "a line of the running child");
+      first.exitCode = 0;
+      first.emit("exit", 0);
+      assert.strictEqual(ends, 1, "its end is told");
+      first.stdout.write(row);
+      await delivered();
+      assert.strictEqual(samples, 1, "a line that arrives after its exit is not read");
+    } finally {
+      sampler.stop();
+    }
+    const stopped = new MemorySampler({
+      names: ["Srv"],
+      log: () => {},
+      onSample: () => samples++,
+      spawnChild: fake,
+    });
+    stopped.start();
+    const second = children[1];
+    assert.ok(second !== undefined);
+    stopped.stop();
+    second.stdout.write(row);
+    await delivered();
+    assert.strictEqual(samples, 1, "nor one that arrives after the stop");
+  }
+  {
     // Lines that arrive in pieces and several at once; a handler that throws costs one sample, not the child
     const samples: MemorySample[] = [];
     const logs: string[] = [];
@@ -1300,8 +1358,8 @@ export async function checkMemorySamplerChild(assert: AssertModule): Promise<voi
     assert.strictEqual(spawned, 1, "no restart after the stop");
   }
   {
-    // A child that ends is started again, after a wait that doubles; each end is told, so that the pids its handles kept
-    // are no longer trusted
+    // A child that ends is started again, after a wait that doubles; each end is told, so that the pids its handles
+    // kept are no longer trusted
     const starts: number[] = [];
     const waits: number[] = [];
     let samples = 0;

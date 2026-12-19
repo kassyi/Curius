@@ -260,7 +260,8 @@ sequenceDiagram
     may be more than they held at once, never less than one of them held; a compiler that started and ended between two
     samples is missed. At the end of a run that ended by itself the growth plus that sum goes into `history.json` as
     `compileMb` of the command (`learnedCompile`, `learnCompileMb`: up at once, down by a fifth; a failed run stops
-    early, so it may raise the value but never lowers it, and so does a shared run, which learns its own compilers alone),
+    early, so it may raise the value but never lowers it, and so does a shared run, which learns its own compilers
+    alone),
     found again by the same fallback keys as the run times; a
     command with none takes the median of its fallback group, else the largest learned value, else
     `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`
@@ -331,9 +332,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     memory and its working set, as it is now and not at its peak (a host that gave memory back may take it again). A
     host that ended since the last sample counts as 0 at once (its memory is free again, and the next host of the job
     may take it); one that only shrank counts with its old size until the next sample. A host that a test of another
-    host started (the budget is the peak of one host), one tied to no job or made before its job's grant, one the sampler
-    holds no handle to (below), a test process
-    of another name, a platform without the sampler, and a last sample older than `BudgetedSampleMaxAgeMs` (15 s) take
+    host started (the budget is the peak of one host), one tied to no job or made before its job's grant, one the
+    sampler holds no handle to (below), a test process of another name, a platform without the sampler, and a last
+    sample older than `BudgetedSampleMaxAgeMs` (15 s) take
     nothing off: the whole budget stays outstanding. A pid names its process only while the sampler's child holds a
     handle to it (`held` in the line; Windows gives the pid of a process with an open handle to no other process): the
     child opens one for each process it reports and closes it one period after the line that no longer lists the
