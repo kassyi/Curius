@@ -735,7 +735,7 @@ public class HalfGcdTests
         // mutant: HalfGcd.cs:DivisionStep `arithmetic.Compare(sum, bigger) == 0 &&` removed (DivisionRemainder: the gcd
         //   changes)
         // mutant: :DivisionStep `&& arithmetic.Compare(remainder, smaller) < 0` removed (DivisionQuotientLow: the
-        //   loop swaps the same pair forever)
+        //   wrong pair goes on, and only a later division inside the recursion refuses it, with another message)
         var thrown = Record.Exception(() =>
             HalfGcd.Reduce<BigInteger, FaultyArithmetic>(
                 new FaultyArithmetic(new HostHalfGcdArithmetic(32), fault), a, b, 64, null));
