@@ -25,6 +25,27 @@ internal static class CaptureChecks
     }
 
     /// <summary>
+    /// Throws when <paramref name="stream"/> is capturing: every host read and host wait of a provider calls it first,
+    /// so that an operation without a check of its own is refused before the read invalidates the capture.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The stream is capturing.</exception>
+    public static void ThrowIfCapturing(IntPtr stream)
+    {
+        if (stream == IntPtr.Zero)
+        {
+            // The driver reports a capture that the legacy stream would wait for (CUDA_ERROR_STREAM_CAPTURE_IMPLICIT)
+            return;
+        }
+
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(stream, out var status));
+        if (status != CUstreamCaptureStatus.None)
+        {
+            throw new NotSupportedException(
+                "A value is read from the device, which a CUDA graph capture cannot record. " + EvaluateWithoutGraph);
+        }
+    }
+
+    /// <summary>
     /// Throws when the workspace stream is capturing a CUDA graph: <paramref name="what"/> is the value the operation
     /// reads from the device, and <paramref name="advice"/> what to do instead.
     /// </summary>

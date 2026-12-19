@@ -114,7 +114,7 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
 
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuCtxGetCurrent(out _owningContext));
-        CudaException.ThrowIfError(CudaDriverApi.cuMemAlloc_v2(out _devicePointer, _byteSize));
+        CudaException.ThrowIfError(RelaxedDriverCalls.MemAlloc(out _devicePointer, _byteSize));
     }
 
     /// <summary>
@@ -172,7 +172,7 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
                 new ReadOnlySpan<byte>(source, chunkBytes).CopyTo(staging.GetSpan(chunkBytes));
                 CudaException.ThrowIfError(
                     CudaDriverApi.cuMemcpyHtoDAsync_v2(destination, staging.Pointer, chunkBytes, stream));
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+                CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
                 destination += chunkBytes;
                 source += chunkBytes;
                 remaining -= chunkBytes;
@@ -260,7 +260,7 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
                 CudaDriverApi.cuStreamDestroy(stream);
             }
 
-            return CudaDriverApi.cuMemFree_v2(devicePtr);
+            return RelaxedDriverCalls.MemFree(devicePtr);
         }
         finally
         {

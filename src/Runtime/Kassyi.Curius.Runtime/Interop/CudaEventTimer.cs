@@ -105,6 +105,7 @@ public sealed class CudaEventTimer : IDisposable
         }
 
         using var scope = new GpuKernelLoader.CudaContextScope();
+        StreamCaptureGuard.ThrowIfCapturing(_endStream, "CudaEventTimer.Synchronize");
         CudaException.ThrowIfError(CudaDriverApi.cuEventSynchronize(_endEvent));
     }
 

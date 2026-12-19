@@ -410,6 +410,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         ref GpuBigIntDivRemKernels.AotContexts.ModPowNtt ctx,
         in ModPowExponentPlan plan, uint gridDim, uint blockDim, uint sharedMemBytes)
     {
+        // Every chunk waits for the stream: refuse a capture before the first launch
+        using (new GpuKernelLoader.CudaContextScope())
+        {
+            CaptureChecks.ThrowIfCapturing(workspace.Stream);
+        }
+
         NttWorkspaceBuffers.ThrowIfUnsupportedResidueCount(
             ctx.Core.Ntt.ResidueCount, NttWorkspaceBuffers.MegaKernelResidueCount16);
         ctx.Exponent.TopWord = plan.TopWord;
@@ -429,7 +435,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             var status = workspace.CorrectionStatus?.BeginRead();
             try
             {
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+                CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(workspace.Stream));
             }
             catch
             {

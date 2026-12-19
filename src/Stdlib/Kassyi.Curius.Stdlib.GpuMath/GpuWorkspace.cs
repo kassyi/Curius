@@ -239,11 +239,14 @@ public class GpuWorkspace : IGpuResourceScope
     /// <param name="maxWords">The maximum word count for BigInteger operations.</param>
     /// <param name="engine">The GPU execution backend engine to utilize.</param>
     /// <param name="useIsolatedContext">
-    /// Whether to create and use an isolated CUDA context instead of the shared global context. Do not make a
-    /// potentially unsafe call (an allocation of a number larger than every pooled buffer, a free, or an event query)
-    /// while the stream of an isolated workspace captures in global or thread-local mode: in a context of
-    /// <c>cuCtxCreate</c> the driver currently ends the process with an access violation instead of returning
-    /// <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c> (NVIDIA bug 7081224). Relaxed mode is not affected.
+    /// Whether to create and use an isolated CUDA context instead of the shared global context. The calls that
+    /// Curius makes for itself (allocations, frees, waits for its own streams) are made in relaxed capture mode, so
+    /// they work while any stream captures in global or thread-local mode, with two exceptions: the first load of a
+    /// module invalidates a capture, and the launch method that Curius generates for a kernel with array arguments
+    /// calls <c>cuMemAllocAsync</c>, <c>cuMemFreeAsync</c> and <c>cuStreamSynchronize</c> directly. A direct call of
+    /// the driver is affected too: a potentially unsafe call of the user (an allocation, a free, or an event query) while a stream
+    /// captures fails, and in a context of <c>cuCtxCreate</c> the driver currently ends the process with an access
+    /// violation instead of returning <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c> (NVIDIA bug 7081224).
     /// </param>
     /// <exception cref="InvalidOperationException">Thrown when CUDA context or native workspace allocation fails.</exception>
     public GpuWorkspace(int maxWords, GpuExecutionEngine engine = GpuExecutionEngine.CuriusAot,
@@ -254,51 +257,65 @@ public class GpuWorkspace : IGpuResourceScope
 
         Constants = new GpuBigFloatConstantCache(this);
 
-        GpuKernelLoader.CudaContextScope? scope = null;
         if (GpuKernelLoader.IsCpuFallbackMode)
         {
             DeviceSmCount = 1;
+            _manager = new DefaultGpuMemoryManager(Provider, _stream);
+            return;
         }
-        else
-        {
-            // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
-            GpuKernelLoader.EnsureInitialized();
-            var isolatedContext = IntPtr.Zero;
-            if (useIsolatedContext)
-            {
-                CudaDriverApi.cuInit(0);
-                CudaDriverApi.cuDeviceGet(out var dev, 0);
-                CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out isolatedContext, 0, dev));
-            }
 
-            scope = new GpuKernelLoader.CudaContextScope(isolatedContext);
-            if (useIsolatedContext)
-            {
-                IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
-            }
-
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
-            _stream = stream;
-
-            CudaDriverApi.cuCtxGetDevice(out var device);
-            DeviceOrdinal = device;
-            CudaDriverApi.cuDeviceGetAttribute(out var smCount, CudaDriverApi.CuDeviceAttribute.MultiprocessorCount,
-                device);
-            DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
-        }
+        // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
+        GpuKernelLoader.EnsureInitialized();
+        var isolatedContext = useIsolatedContext ? CreateIsolatedContext() : IntPtr.Zero;
+        IsolatedContext = (isolatedContext, 0);
 
         try
         {
-            _manager = new DefaultGpuMemoryManager(Provider, _stream);
-            if (_stream != IntPtr.Zero)
+            using (new GpuKernelLoader.CudaContextScope(isolatedContext))
             {
+                if (useIsolatedContext)
+                {
+                    // The number is that of the context the scope makes current
+                    IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
+                }
+
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
+                _stream = stream;
+
+                CudaDriverApi.cuCtxGetDevice(out var device);
+                DeviceOrdinal = device;
+                CudaDriverApi.cuDeviceGetAttribute(out var smCount,
+                    CudaDriverApi.CuDeviceAttribute.MultiprocessorCount, device);
+                DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
+
+                _manager = new DefaultGpuMemoryManager(Provider, _stream);
                 CorrectionStatus = new GpuCorrectionStatus(Provider, _stream, IsolatedContext.Handle);
             }
         }
-        finally
+        catch
         {
-            scope?.Dispose();
+            // The scope is closed here. Release what the constructor made (the stream and the isolated context
+            // included): the caller gets no object to dispose, and the finalizer has nothing left to do.
+            DisposeCore(false);
+            throw;
         }
+    }
+
+    // cuCtxCreate pushes the new context on the context stack of the calling thread. Pop it at once: the caller's
+    // current context stays what it was, and no thread keeps a context that another thread may destroy.
+    private static IntPtr CreateIsolatedContext()
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
+        var popped = CudaDriverApi.cuCtxPopCurrent_v2(out _);
+        if (popped != CUresult.CudaSuccess)
+        {
+            // The new context is still current on this thread: destroying it also takes it off the stack
+            CudaDriverApi.cuCtxDestroy_v2(context);
+            throw new CudaException(popped);
+        }
+
+        return context;
     }
 
     /// <summary>
@@ -357,7 +374,10 @@ public class GpuWorkspace : IGpuResourceScope
     /// Releases the unmanaged resources used by the <see cref="GpuWorkspace"/> and optionally releases the managed resources.
     /// </summary>
     /// <param name="disposing"><see langword="true"/> to release both managed and unmanaged resources; <see langword="false"/> to release only unmanaged resources.</param>
-    protected virtual void Dispose(bool disposing)
+    protected virtual void Dispose(bool disposing) => DisposeCore(disposing);
+
+    // The body of Dispose(bool), which the constructor calls too when it fails (it must not call a virtual method)
+    private void DisposeCore(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 1)
         {
@@ -408,6 +428,10 @@ public class GpuWorkspace : IGpuResourceScope
             {
                 exceptions?.Add(ex);
             }
+
+            // After the scope, so that the scope of this method does not hold the context when it is destroyed. An
+            // activation of the caller that still holds it is left by DestroyContext.
+            DestroyIsolatedContext(exceptions);
         }
 
         if (exceptions is { Count: > 0 })
@@ -482,7 +506,7 @@ public class GpuWorkspace : IGpuResourceScope
             // its stream is destroyed never returns the memory to the driver (#659), so wait for this stream (only
             // this one, not the whole device) before destroying it. A failed wait is reported, and the stream is
             // still destroyed.
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(_stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(_stream));
             GpuKernelLoader.ThrowIfDeviceError();
         }
         catch (Exception ex)
@@ -496,9 +520,26 @@ public class GpuWorkspace : IGpuResourceScope
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {
+                // Releases device memory: still inside the scope of the context
                 CuriusKernelProvider.Instance.KernelAdvancedMath.Twiddles.Forget(IsolatedContext.Id);
-                GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
             }
+        }
+        catch (Exception ex)
+        {
+            exceptions?.Add(ex);
+        }
+    }
+
+    private void DestroyIsolatedContext(List<Exception>? exceptions)
+    {
+        if (IsolatedContext.Handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        try
+        {
+            GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
         }
         catch (Exception ex)
         {

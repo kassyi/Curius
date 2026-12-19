@@ -51,7 +51,7 @@ public sealed partial class CapturedStreamGraphTests
 
                 try
                 {
-                    Workspace.Provider.ReadWord(_a.DevicePointer, 0, Workspace.Stream);
+                    CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(Workspace.Stream));
                 }
                 catch (Exception ex)
                 {

@@ -67,7 +67,7 @@ public static unsafe class DeviceErrorSlot
     {
         devicePtr = 0;
         var flags = CudaDriverApi.MemHostAllocPortable | CudaDriverApi.MemHostAllocDeviceMap;
-        var allocResult = CudaDriverApi.cuMemHostAlloc(out hostPtr, bytes, flags);
+        var allocResult = RelaxedDriverCalls.MemHostAlloc(out hostPtr, bytes, flags);
         if (allocResult != CUresult.CudaSuccess || hostPtr == IntPtr.Zero)
         {
             reason = $"cuMemHostAlloc returned {allocResult}";
@@ -78,7 +78,7 @@ public static unsafe class DeviceErrorSlot
         var mapResult = CudaDriverApi.cuMemHostGetDevicePointer(out var devPtr, hostPtr, 0);
         if (mapResult != CUresult.CudaSuccess)
         {
-            CudaDriverApi.cuMemFreeHost(hostPtr);
+            RelaxedDriverCalls.MemFreeHost(hostPtr);
             reason = $"cuMemHostGetDevicePointer returned {mapResult}";
             hostPtr = IntPtr.Zero;
             return false;
@@ -302,7 +302,7 @@ public static unsafe class DeviceErrorSlot
             LaunchErrorRecords.Free();
             if (s_hostErrorSlot != null)
             {
-                CudaDriverApi.cuMemFreeHost((IntPtr)s_hostErrorSlot);
+                RelaxedDriverCalls.MemFreeHost((IntPtr)s_hostErrorSlot);
                 s_hostErrorSlot = null;
                 s_deviceErrorSlotPtr = 0;
             }

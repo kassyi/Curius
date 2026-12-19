@@ -503,15 +503,42 @@ public class ManagedStackRunnerTests
         Assert.InRange(ManagedStackRunner.IdleThreadCount, 0, ManagedStackThreadPool.MaxIdleThreads);
     }
 
+    // A kernel that is not cooperative runs one block at a time, so the grid may have more threads than an array holds
+    // (2^32 blocks here): the launch starts, and the order that the test gives ends it in the first round of block 0
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Run_MoreThreadsThanAnArrayHolds_ReachesTheFirstBlock()
+    {
+        var blocksSeen = new List<int>();
+
+        using (ManagedStackRunner.UseThreadOrder(round =>
+               {
+                   blocksSeen.Add(round.BlockIndex);
+                   throw new InvalidOperationException("a round started");
+               }))
+        {
+            var exception = Assert.Throws<InvalidOperationException>(() =>
+                ManagedStackRunner.Run(1 << 20, 4096, 1, 1, 1, 1, 0, "Test.TooManyThreads", _ => { }));
+
+            Assert.Equal("a round started", exception.Message);
+        }
+
+        Assert.Equal([0], blocksSeen);
+    }
+
+    // Every block of a cooperative kernel runs at once, so the contexts of the grid are in one array of at most
+    // Array.MaxLength elements: 2097151 blocks of 1024 threads fit, one more does not
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void Run_MoreThreadsThanTheManagedPathHolds_ThrowsBeforeAnyRound()
+    public void Run_CooperativeBeyondTheArray_ThrowsNotSupported()
     {
-        // Array.MaxLength / 1024 is 2097151 blocks of 1024 threads; one more is over the limit of the managed path
         using (ManagedStackRunner.UseThreadOrder(_ => throw new InvalidOperationException("a round started")))
         {
-            Assert.Throws<NotSupportedException>(() =>
-                ManagedStackRunner.Run(2097152, 1, 1, 1024, 1, 1, 0, "Test.TooManyThreads", _ => { }));
+            var exception = Assert.Throws<NotSupportedException>(() =>
+                ManagedStackRunner.Run(2097152, 1, 1, 1024, 1, 1, 0, "Test.TooManyThreads",
+                    reachesWarpCollective: false, cooperative: true, _ => { }));
+
+            Assert.Contains("cooperative", exception.Message, StringComparison.Ordinal);
         }
     }
 

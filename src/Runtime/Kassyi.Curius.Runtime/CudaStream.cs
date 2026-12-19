@@ -33,6 +33,7 @@ public sealed class CudaStream : IDisposable
     {
         var handle = Volatile.Read(ref _handle);
         ObjectDisposedException.ThrowIf(handle == IntPtr.Zero, this);
+        StreamCaptureGuard.ThrowIfCapturing(handle, "CudaStream.Synchronize");
         CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(handle));
         DeviceErrorSlot.ThrowIfDeviceError();
     }

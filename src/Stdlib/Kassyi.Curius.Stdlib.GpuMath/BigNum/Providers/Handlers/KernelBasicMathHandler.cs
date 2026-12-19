@@ -18,6 +18,12 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     private unsafe T EvaluateKernelResult<T>(GpuWorkspace workspace, int resultWords, Action<CuriusArrayProxy> launchKernel)
         where T : unmanaged
     {
+        // The result is read back: refuse a capture before the kernel is launched
+        using (new GpuKernelLoader.CudaContextScope())
+        {
+            CaptureChecks.ThrowIfCapturing(workspace.Stream);
+        }
+
         var byteSize = sizeof(T);
         using var resultBuf = workspace.RentTemp(resultWords);
 
@@ -39,7 +45,7 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
             {
                 CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2((IntPtr)(&result), resultBuf.DevicePointer,
                     byteSize, workspace.Stream));
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+                CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(workspace.Stream));
             }
         }
         catch

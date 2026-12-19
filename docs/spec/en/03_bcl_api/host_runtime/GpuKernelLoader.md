@@ -38,7 +38,11 @@ public static IntPtr GlobalContext { get; }
 
 The global context is the primary context of device 0 (`cuDevicePrimaryCtxRetain`), retained until the process ends. It is the context the CUDA Runtime and the libraries built on it (cuBLAS, cuFFT) use, so their streams and events can be passed to Curius directly (device memory could already be shared across contexts of the same device). A library that resets the device (`cudaDeviceReset`, `cuDevicePrimaryCtxReset`) destroys it as well, with the device memory, modules and page-locked memory of Curius. Curius records the context ID (`cuCtxGetId`) when it initializes the context and checks it whenever it makes the global context current; after a reset every such call throws `InvalidOperationException`, also once the CUDA Runtime has initialized the primary context again under the same handle.
 
-A potentially unsafe driver call (an allocation, a free, an event query) made while a stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal` fails in this context with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture. In a context created with `cuCtxCreate`, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead (NVIDIA bug 7081224, driver 621.14 on Windows).
+The driver calls that Curius makes for itself (an allocation, a free, a wait for its own stream, the instantiation of a graph) are made in relaxed capture mode, so they succeed while any stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal`, in every context, and the capture stays valid. A direct call of `CudaDriverApi` is the driver itself: a potentially unsafe call (an allocation, a free, an event query) made while a stream captures fails with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture, and in a context created with `cuCtxCreate`, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead (NVIDIA bug 7081224, driver 621.14 on Windows). `CudaStream.Synchronize` and `CudaEventTimer.Synchronize` are calls of the user: they throw `NotSupportedException` for a stream that is capturing, and otherwise are the driver call, so they are refused while another stream captures in global mode.
+
+Two kinds of calls are not relaxed. The first load of a module while another stream captures still uses legacy-stream calls, so it invalidates that capture: load every module before the capture starts. The launch method that Curius generates for a kernel with array arguments calls `cuMemAllocAsync`, `cuMemFreeAsync` and `cuStreamSynchronize` directly; while another stream captures in global mode the driver refuses them and the capture is invalidated, and in a context created with `cuCtxCreate` they can hit the same driver bug as above.
+
+A graph does not own the buffers it uses. A device buffer that a captured operation reads or writes must stay alive until the graph and every executable graph instantiated from it are destroyed: releasing it earlier, also in relaxed mode, leaves the graph with an address that the driver may give to another allocation.
 
 ## ForceCpuFallback
 
@@ -235,6 +239,8 @@ A context created with `cuCtxCreate`. It must not be used after this call.
 
 `TimeoutException`<br>
 A watchdog tick did not leave the driver in time; the context was not destroyed.
+
+If `context` is the active context of the calling thread (an open `CudaContextScope` of the thread holds it), the shared context becomes current on the thread before the destroy, also when `context` was already current before the scope opened.
 
 The awaiters of the faulted waits observe an `ObjectDisposedException`. The GPU work they were waiting for is not canceled; it is drained or torn down together with the context.
 
