@@ -257,7 +257,9 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
-    /// Releases the dynamic shared memory of the blocks at the end of a grid; the next grid allocates its own.
+    /// Ends the grid: releases the dynamic shared memory of the blocks (the next grid allocates its own) and gives the
+    /// host thread back the GPU thread context that <c>InitializeGrid</c> found on it, <see cref="IsActive"/> and the
+    /// coordinates included.
     /// For generated code only.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -278,6 +280,8 @@ public static partial class ManagedGpuContext
                 state.SwappedOut = null;
                 t_blockState = outer;
             }
+
+            RestoreThreadState(state.OuterThread);
         }
     }
 
@@ -323,7 +327,9 @@ public static partial class ManagedGpuContext
 
     /// <summary>
     /// Initializes or resets the shared memory arrays for the entire grid execution, and hands the memory ranges that the
-    /// launch has pinned for its run to the race detector of the managed path.
+    /// launch has pinned for its run to the race detector of the managed path. Keeps the GPU thread context of the host
+    /// thread for <see cref="EndGrid"/> to give back: a launch that begins while another one steps a GPU thread on this
+    /// thread (a static constructor that launches a kernel) must not leave its own context behind.
     /// For generated code only.
     /// </summary>
     /// <param name="totalBlocks">The total number of blocks in the grid.</param>
@@ -344,7 +350,9 @@ public static partial class ManagedGpuContext
         // state of its own, so that it leaves the shared memory and the detector of the waiting launch untouched
         var outer = BlockState;
         var state = outer.Race is { Active: true } ? new ManagedBlockState { SwappedOut = outer } : outer;
-        s_currentTypeKeySalt = 0;
+        // [WHY] A static constructor that a GPU thread triggers can launch a kernel on this host thread; its launch
+        // overwrites the coordinates and ends with IsActive false, so the thread context is taken before any change
+        var outerThread = CaptureThreadState();
         state.SharedMemBytes = sharedMemBytes;
         state.BlocksRunInPhases = blocksRunInPhases;
         state.DynamicOwner = -1;
@@ -381,9 +389,15 @@ public static partial class ManagedGpuContext
         }
 
         // [WHY] Last, so that nothing can throw after them: the state and the detector stay in place until EndGrid ends
-        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one
+        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one. The
+        // thread context changes after them for the same reason: EndGrid does not run for such a launch
         t_blockState = state;
         BeginRaceLaunch(state, ranges);
+        state.OuterThread = outerThread;
+        s_currentTypeKeySalt = 0;
+        // The launch runs as the managed path whatever mode the launch it interrupted ran in
+        IsCSharpExecution = false;
+        RunsAsManagedFallback = false;
         // A grid that was rejected above is not one the capture counts
         ManagedRaceTally.Current?.RecordRanges(ranges);
     }

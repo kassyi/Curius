@@ -16,7 +16,8 @@ internal sealed class HintUnrollMacroRule : IMacroTranspilerRule
             return false;
         }
 
-        if (GpuCodeConstraints.GetUnrolledLoop(statement) == null)
+        var loop = GpuCodeConstraints.GetUnrolledLoop(statement);
+        if (loop == null)
         {
             context.Reporter.Fail(CuriusDiagnostics.UnrollHintMustPrecedeLoop, invocation);
             return true;
@@ -34,15 +35,7 @@ internal sealed class HintUnrollMacroRule : IMacroTranspilerRule
             }
         }
 
-        if (factor > 0)
-        {
-            context.Emitter.Writer.AppendLine($"#pragma unroll {factor}");
-        }
-        else
-        {
-            context.Emitter.Writer.AppendLine("#pragma unroll");
-        }
-
+        UnrollPragma.Set(loop, factor, ref context);
         return true;
     }
 }

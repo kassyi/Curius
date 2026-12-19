@@ -224,19 +224,7 @@ public static class ManagedStackRunner
         {
             t_lastLaunchHandOverCount = launch.HandOverCount;
             t_lastLaunchWakeAheadCount = launch.WakeAheadSignalCount;
-            try
-            {
-                Unwind(launch, workers, threadsPerBlock);
-            }
-            finally
-            {
-                // The scheduler took the block dimensions for the warp rendezvous; it leaves no GPU thread context
-                // behind, as the state-machine launcher clears its own at the end of a launch
-                if (launch.ReachesWarpCollective)
-                {
-                    ManagedGpuContext.ClearThreadContext();
-                }
-            }
+            Unwind(launch, workers, threadsPerBlock);
         }
 
         first?.Throw();
@@ -350,17 +338,7 @@ public static class ManagedStackRunner
         {
             t_lastLaunchHandOverCount = launch.HandOverCount;
             t_lastLaunchWakeAheadCount = launch.WakeAheadSignalCount;
-            try
-            {
-                Unwind(launch, workers, totalThreads);
-            }
-            finally
-            {
-                if (launch.ReachesWarpCollective)
-                {
-                    ManagedGpuContext.ClearThreadContext();
-                }
-            }
+            Unwind(launch, workers, totalThreads);
         }
 
         first?.Throw();
@@ -390,6 +368,7 @@ public static class ManagedStackRunner
             {
                 launch.Cancelled = false;
                 launch.State = null;
+                // [WHY] Gives the caller's thread context back; a clear after this would undo it
                 ManagedGpuContext.EndGrid();
             }
         }
@@ -592,12 +571,6 @@ public static class ManagedStackRunner
                 launch.PrimeWakeAhead(k);
                 launch.HandOverCount++;
                 ManagedBaton.HandOver(nextWorker.Go, launch.Scheduler);
-
-                if (warp)
-                {
-                    // [WHY] A launch that a wait of this step ran on the scheduler's thread left its own dimensions there
-                    BindWarpScheduler();
-                }
 
                 if (launch.CurrentWorker is { } yielded)
                 {

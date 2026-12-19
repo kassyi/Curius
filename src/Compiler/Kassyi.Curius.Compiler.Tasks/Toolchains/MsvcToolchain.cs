@@ -31,6 +31,9 @@ public sealed class MsvcToolchain : INativeToolchain
     public bool IsWindows => true;
 
     /// <inheritdoc />
+    public IReadOnlyList<string> RuntimeLibraries => [];
+
+    /// <inheritdoc />
     public ToolchainPreparationResult PrepareEnvironment(
         string[] architectures,
         TaskLoggingHelper log,
@@ -168,7 +171,7 @@ public sealed class MsvcToolchain : INativeToolchain
 
         var baseDir = Path.GetDirectoryName(outputPath) ?? "";
         var baseName = Path.GetFileNameWithoutExtension(outputPath);
-        CleanupLinkArtifacts(log, baseDir, baseName);
+        NativeToolchainHelper.CleanupWindowsLinkArtifacts(log, baseDir, baseName);
         return true;
     }
 
@@ -245,18 +248,6 @@ public sealed class MsvcToolchain : INativeToolchain
         return startInfo;
     }
 
-    // MSVC link produces .lib, .exp, and .ilk alongside the DLL; clean them without removing DLL or optional .pdb.
-    private static void CleanupLinkArtifacts(
-        TaskLoggingHelper log,
-        string baseDir,
-        string baseName)
-    {
-        var libPath = Path.Combine(baseDir, baseName + ".lib");
-        var expPath = Path.Combine(baseDir, baseName + ".exp");
-        var ilkPath = Path.Combine(baseDir, baseName + ".ilk");
-        CompileKernelTaskBase.CleanupFiles(log, libPath, expPath, ilkPath);
-    }
-
     private static void LogCompileFailure(TaskLoggingHelper log, ProcessResult result)
     {
         log.LogError($"MSVC compilation failed with exit code {result.ExitCode}.");
@@ -285,7 +276,8 @@ public sealed class MsvcToolchain : INativeToolchain
     // Everything else of /O2 stays, the inlining of the Prelude helpers (/Ob2) included. /Og- is not used because
     // MSVC deprecates it (D9035), and /Gs is not added because it is not part of /O2 (it puts a stack probe in every
     // function with locals). This is the one place to go back to /O2 once a compiler with all three fixes is
-    // detected.
+    // detected and endless loops are kept: /O2 also deletes a loop that never ends, which C# defines (the GCC and Clang
+    // toolchain passes -fno-finite-loops for it).
     private const string OptimizationFlags = "/Oi /Ot /Oy /Ob2 /GF /Gy";
 
     // Compile/link flags besides optimization and sanitizers (BuildCompileObjectArguments & TryLinkSharedLibrary).

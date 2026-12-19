@@ -14628,6 +14628,23 @@
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Transpiler/Emission/UIntNegationAndConditionalShapeKernels.cu.cs", method: "UIntNegationAndConditionalShapeKernels.ConvertedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UIntNegationAndConditionalShapeKernels.cu.cs", method: "UIntNegationAndConditionalShapeKernels.UnchangedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.HintInLocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.HintInSwitchSectionLocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.LabeledLoopsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.LocalFunctionAfterLoopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.LocalFunctionInSwitchSectionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.PreludeLoopsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.SwitchSectionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaMisplacedKernels.cu.cs", method: "UnrollPragmaMisplacedKernels.HintBeforeIfKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.RewrittenLoopsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.TryNext", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.TryNext", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.TryNext", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs", method: "UnrollPragmaSyncGridKernels.TryNext", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.Apply", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs", method: "UsingUnwindShapeKernels.BodyKernel", kind: "Kernel", count: 1}
