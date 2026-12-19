@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
-// Properties checked here (property-test-design §1), for the switch between the mega-kernel and the precision doubling
-// of the inverse square root:
+// Properties checked here (property-test-design §1), for the switch between the full-precision inverse square root (the
+// ladder, or the mega-kernel where the ladder does not apply) and the host-driven precision doubling:
 // - Sqrt is the floor on both sides of the threshold, and a root takes the doubling exactly when it is wider than
 //   GpuWorkspace.SqrtPrecisionDoublingThresholdWords, also at the default of a new workspace (262142 root words).
 // - Only the operand of SqrtFloor (bit length 32w or 32w - 1, its margin) takes the doubling.
@@ -109,8 +109,10 @@ public class GpuBigIntSqrtDoublingThresholdTests
 
     // On a workspace nobody configured, a root of 262142 words takes the ladder and a root of 262143 words takes the
     // doubling, and both give the floor.
-    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 262142;` -> `} = 262141;` (262142 counts a doubling run)
-    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 262142;` -> `} = 262143;` (262143 counts no doubling run)
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 262142;` -> `} = 262141;`
+    // (262142 counts a doubling run)
+    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 262142;` -> `} = 262143;`
+    // (262143 counts no doubling run)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(262142, "AllOnes")]
