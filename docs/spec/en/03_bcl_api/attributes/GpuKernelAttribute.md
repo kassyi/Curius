@@ -64,6 +64,8 @@ Gets or sets a value indicating whether this kernel is launched as a cooperative
 public bool Cooperative { get; set; }
 ```
 
+Every block of a cooperative kernel is resident until the launch ends, so the GPU accepts only as many blocks as fit on it at once: the blocks per multiprocessor that the kernel allows for its block size, registers and shared memory, times the number of multiprocessors. A launch of more blocks throws an `ArgumentOutOfRangeException` for `gridDimX` whose message names that number and the kernel, also while the stream is being captured into a graph. When not even one block fits on a multiprocessor, the exception is for `blockDimX` and asks for a smaller block, or less `sharedMemBytes` when the launch uses dynamic shared memory. If the driver cannot report the numbers, or the grid is within the limit that it reports, the `CudaException` with `CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE` is thrown instead. The CPU paths do not check the grid against this capacity.
+
 ## Examples
 
 ### Defining and Launching a GPU Kernel

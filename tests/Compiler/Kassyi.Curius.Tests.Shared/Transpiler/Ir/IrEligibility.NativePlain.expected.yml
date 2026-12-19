@@ -723,6 +723,7 @@
 - {file: "Core/ThrowKernels.cu.cs", method: "ThrowKernels.UsingCalleeKernel", kind: "Kernel", count: 1}
 - {file: "Core/ThrowKernels.cu.cs", method: "ThrowKernels.UsingLoopKernel", kind: "Kernel", count: 1}
 - {file: "Core/ThrowKernels.cu.cs", method: "ThrowKernels.UsingNestedKernel", kind: "Kernel", count: 1}
+- {file: "Core/ThrowKeywordNamespaceKernels.cu.cs", method: "ThrowKeywordNamespaceKernels.KeywordNamespaceTypeKernel", kind: "Kernel", count: 1}
 - {file: "Core/UnsupportedIntrinsicArgumentKernels.cu.cs", method: "UnsupportedIntrinsicArgumentKernels.OrderKernel", kind: "Kernel", count: 1}
 - {file: "Core/UnsupportedIntrinsicArgumentKernels.cu.cs", method: "UnsupportedIntrinsicArgumentKernels.SideEffectKernel", kind: "Kernel", count: 1}
 - {file: "Core/UnsupportedIntrinsicArgumentKernels.cu.cs", method: "UnsupportedIntrinsicArgumentKernels.ThrowingArgumentKernel", kind: "Kernel", count: 1}

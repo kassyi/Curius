@@ -273,23 +273,24 @@ internal static class StructOrdering
 
     // The registered structs that s depends on, in the order the old sort visited them. fullTypeOnly keeps the edges
     // that need the complete type of the other struct (fields and type arguments)
-    private static List<INamedTypeSymbol> GetDependencies(INamedTypeSymbol s, ISet<INamedTypeSymbol> structSet,
-        Compilation compilation, bool fullTypeOnly)
+    private static ImmutableArray<INamedTypeSymbol> GetDependencies(INamedTypeSymbol s,
+        ISet<INamedTypeSymbol> structSet, Compilation compilation, bool fullTypeOnly)
     {
-        var dependencies = new List<INamedTypeSymbol>();
+        // A struct that depends on no other is common, so the builder is made when the first dependency is found
+        ImmutableArray<INamedTypeSymbol>.Builder? dependencies = null;
         foreach (var typeArgument in s.TypeArguments)
         {
-            AddDependency(typeArgument, s, structSet, dependencies);
+            AddDependency(typeArgument, s, structSet, ref dependencies);
         }
 
         foreach (var member in StructAbiMembers.Get(s))
         {
-            AddDependency(member.Type, s, structSet, dependencies);
+            AddDependency(member.Type, s, structSet, ref dependencies);
         }
 
         if (fullTypeOnly)
         {
-            return dependencies;
+            return dependencies?.ToImmutable() ?? [];
         }
 
         // The other type of a conversion comes first: the conversion functions after the struct use its value, and
@@ -304,28 +305,29 @@ internal static class StructOrdering
                 continue;
             }
 
-            AddDependency(conversion.ReturnType, s, structSet, dependencies);
+            AddDependency(conversion.ReturnType, s, structSet, ref dependencies);
             foreach (var parameter in conversion.Parameters)
             {
-                AddDependency(parameter.Type, s, structSet, dependencies);
+                AddDependency(parameter.Type, s, structSet, ref dependencies);
             }
         }
 
         // [WHY] A body that creates another struct calls its constructor function, which C++ needs declared first
         foreach (var (bodyType, _) in StructBodyDependencies.Get(s, compilation))
         {
-            AddDependency(bodyType, s, structSet, dependencies);
+            AddDependency(bodyType, s, structSet, ref dependencies);
         }
 
-        return dependencies;
+        return dependencies?.ToImmutable() ?? [];
     }
 
     // [WHY] The owner itself is skipped: it depends on itself in no useful way
     private static void AddDependency(ITypeSymbol type, INamedTypeSymbol owner, ISet<INamedTypeSymbol> structSet,
-        List<INamedTypeSymbol> dependencies)
+        ref ImmutableArray<INamedTypeSymbol>.Builder? dependencies)
     {
         if (TryGetUserStruct(type, out var dep) && !dep.IsEqualTo(owner) && structSet.Contains(dep))
         {
+            dependencies ??= ImmutableArray.CreateBuilder<INamedTypeSymbol>();
             dependencies.Add(dep);
         }
     }
@@ -349,12 +351,12 @@ internal static class StructOrdering
                 return;
             }
 
-            var work = new Stack<(INamedTypeSymbol Struct, List<INamedTypeSymbol> Edges, int Next)>();
+            var work = new Stack<(INamedTypeSymbol Struct, ImmutableArray<INamedTypeSymbol> Edges, int Next)>();
             Enter(root, work);
             while (work.Count > 0)
             {
                 var (current, edges, next) = work.Pop();
-                if (next < edges.Count)
+                if (next < edges.Length)
                 {
                     work.Push((current, edges, next + 1));
                     var dependency = edges[next];
@@ -383,7 +385,8 @@ internal static class StructOrdering
             }
         }
 
-        private void Enter(INamedTypeSymbol s, Stack<(INamedTypeSymbol, List<INamedTypeSymbol>, int)> work)
+        private void Enter(INamedTypeSymbol s,
+            Stack<(INamedTypeSymbol Struct, ImmutableArray<INamedTypeSymbol> Edges, int Next)> work)
         {
             _index[s] = _index.Count;
             _lowLink[s] = _index[s];
@@ -394,7 +397,16 @@ internal static class StructOrdering
 
         private StructEmissionGroup CompleteComponent(INamedTypeSymbol head)
         {
-            var members = new List<INamedTypeSymbol>();
+            // Most components are one struct: the first one off the stack is the head, and no list is made for it
+            var first = _stack.Pop();
+            _onStack.Remove(first);
+            if (first.IsEqualTo(head))
+            {
+                return new StructEmissionGroup([head], DefersBodies: false);
+            }
+
+            var members = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
+            members.Add(first);
             INamedTypeSymbol member;
             do
             {
@@ -404,36 +416,32 @@ internal static class StructOrdering
             }
             while (!member.IsEqualTo(head));
 
-            if (members.Count == 1)
-            {
-                return new StructEmissionGroup([head], DefersBodies: false);
-            }
-
-            return new StructEmissionGroup(OrderByCompleteTypes(members), DefersBodies: true);
+            return new StructEmissionGroup(OrderByCompleteTypes(members.ToImmutable()), DefersBodies: true);
         }
 
         // The structs of a cycle ordered by the edges that need a complete type (depth-first post-order)
-        private ImmutableArray<INamedTypeSymbol> OrderByCompleteTypes(List<INamedTypeSymbol> members)
+        private ImmutableArray<INamedTypeSymbol> OrderByCompleteTypes(ImmutableArray<INamedTypeSymbol> members)
         {
             var group = new HashSet<INamedTypeSymbol>(members, SymbolEqualityComparer.Default);
-            var ordered = ImmutableArray.CreateBuilder<INamedTypeSymbol>(members.Count);
+            var ordered = ImmutableArray.CreateBuilder<INamedTypeSymbol>(members.Length);
             var done = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
-            // Members come off the Tarjan stack last-entered first; the order of entry is the old visit order
-            members.Reverse();
-            foreach (var start in members)
+            // Members come off the Tarjan stack last-entered first; the order of entry is the old visit order, so they
+            // are read from the last
+            for (var i = members.Length - 1; i >= 0; i--)
             {
+                var start = members[i];
                 if (done.Contains(start))
                 {
                     continue;
                 }
 
-                var work = new Stack<(INamedTypeSymbol Struct, List<INamedTypeSymbol> Edges, int Next)>();
+                var work = new Stack<(INamedTypeSymbol Struct, ImmutableArray<INamedTypeSymbol> Edges, int Next)>();
                 done.Add(start);
                 work.Push((start, GetDependencies(start, group, compilation, fullTypeOnly: true), 0));
                 while (work.Count > 0)
                 {
                     var (current, edges, next) = work.Pop();
-                    if (next < edges.Count)
+                    if (next < edges.Length)
                     {
                         work.Push((current, edges, next + 1));
                         if (done.Add(edges[next]))

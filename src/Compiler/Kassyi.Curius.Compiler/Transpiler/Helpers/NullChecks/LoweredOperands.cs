@@ -31,8 +31,16 @@ internal static class LoweredOperands
             target = parenthesized;
         }
 
-        // The child indices from the original down to the operand
-        var path = new List<int>();
+        // The child indices from the original down to the operand: the depth is counted first, and the indices are
+        // written from the operand up, so that the path is already in the order from the original
+        var depth = 0;
+        for (SyntaxNode? current = target; current != null && current != original; current = current.Parent)
+        {
+            depth++;
+        }
+
+        var path = new int[depth];
+        var position = depth;
         for (SyntaxNode? current = target; current != null && current != original; current = current.Parent)
         {
             if (current.Parent is not { } parent)
@@ -51,20 +59,19 @@ internal static class LoweredOperands
                 index++;
             }
 
-            path.Add(index);
+            path[--position] = index;
         }
 
-        path.Reverse();
         SyntaxNode? originalStep = original;
         SyntaxNode? loweredStep = lowered;
-        for (var step = 0; step < path.Count; step++)
+        for (var step = 0; step < path.Length; step++)
         {
             originalStep = ChildAt(originalStep, path[step]);
             loweredStep = ChildAt(loweredStep, path[step]);
 
             // The operand itself may have been replaced by another form (a call that suspends is read from a context
             // temporary), but the nodes above it keep their kind
-            var isOperand = step == path.Count - 1;
+            var isOperand = step == path.Length - 1;
             if (originalStep == null || loweredStep == null ||
                 (!isOperand && originalStep.RawKind != loweredStep.RawKind))
             {

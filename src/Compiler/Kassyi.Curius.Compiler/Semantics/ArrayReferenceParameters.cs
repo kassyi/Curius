@@ -197,24 +197,25 @@ internal static class ArrayReferenceParameters
     // spell from any tuple on the way (s.Item8 or s.Eighth, s.Rest.Item1; s.Rest.Item9 for Rest.Rest.Item2)
     private static FieldSteps FieldSpellings(ITypeSymbol structType, string path)
     {
-        var segments = path.Split('.');
+        var segments = SplitPath(path);
         var steps = ImmutableArray.CreateBuilder<ImmutableArray<ImmutableArray<string>>>();
-        var levels = new List<ITypeSymbol?>();
+        // At most one level per segment: the tuple that holds the element, then one per Rest below it
+        var levels = new ITypeSymbol?[segments.Length];
         ITypeSymbol? type = structType;
         var index = 0;
         while (index < segments.Length)
         {
             // The tuples on the way to an element past the seventh: the one that holds it, then each Rest below it
-            levels.Clear();
-            levels.Add(type);
-            while (index + levels.Count < segments.Length && segments[index + levels.Count - 1] == "Rest" &&
+            var levelCount = 1;
+            levels[0] = type;
+            while (index + levelCount < segments.Length && segments[index + levelCount - 1] == "Rest" &&
                    type is INamedTypeSymbol { IsTupleType: true })
             {
                 type = FindField(type, "Rest")?.Type;
-                levels.Add(type);
+                levels[levelCount++] = type;
             }
 
-            var rests = levels.Count - 1;
+            var rests = levelCount - 1;
             var segment = segments[index + rests];
             var name = segment.TrimStart('@');
             var spellings = ImmutableArray.CreateBuilder<ImmutableArray<string>>();
@@ -240,6 +241,30 @@ internal static class ArrayReferenceParameters
         }
 
         return steps.ToImmutable();
+    }
+
+    // The member names of a dotted path (Inner.Items), one string per name
+    private static string[] SplitPath(string path)
+    {
+        var count = 1;
+        foreach (var c in path)
+        {
+            if (c == '.')
+            {
+                count++;
+            }
+        }
+
+        var segments = new string[count];
+        var rest = path.AsSpan();
+        for (var i = 0; i < count; i++)
+        {
+            var dot = rest.IndexOf('.');
+            segments[i] = (dot < 0 ? rest : rest[..dot]).ToString();
+            rest = dot < 0 ? ReadOnlySpan<char>.Empty : rest[(dot + 1)..];
+        }
+
+        return segments;
     }
 
     // Rest repeated rests times, then name: the member chain that names an element from the tuple rests levels up
@@ -353,10 +378,26 @@ internal static class ArrayReferenceParameters
 
     // The expression below the member accesses of name.Field, name.Inner.Field (through parentheses and ! at any link)
     // and their names, outermost last; without members, only the parentheses and ! are removed
-    private static ExpressionSyntax UnwrapMembers(ExpressionSyntax target, bool members, out string chain)
+    private static ExpressionSyntax UnwrapMembers(ExpressionSyntax target, bool members, out string[] chain)
+    {
+        // The walk runs twice when there are members: once to count them, then to write the names outermost last
+        var result = WalkMembers(target, members, [], out var count);
+        if (count == 0)
+        {
+            chain = [];
+            return result;
+        }
+
+        chain = new string[count];
+        return WalkMembers(target, members, chain, out _);
+    }
+
+    // One walk of UnwrapMembers: counts the member accesses and, when names has room for them, writes each name at the
+    // place that puts the innermost first
+    private static ExpressionSyntax WalkMembers(ExpressionSyntax target, bool members, string[] names, out int count)
     {
         target = target.UnwrapParentheses();
-        chain = "";
+        count = 0;
         while (true)
         {
             if (members && target is MemberAccessExpressionSyntax
@@ -364,8 +405,12 @@ internal static class ArrayReferenceParameters
                     RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
                 } member)
             {
-                var segment = member.Name.Identifier.ValueText.ToCSharpIdentifier();
-                chain = chain.Length == 0 ? segment : segment + "." + chain;
+                if (names.Length > 0)
+                {
+                    names[names.Length - 1 - count] = member.Name.Identifier.ValueText.ToCSharpIdentifier();
+                }
+
+                count++;
                 target = member.Expression.UnwrapParentheses();
             }
             else if (target is PostfixUnaryExpressionSyntax
@@ -384,14 +429,13 @@ internal static class ArrayReferenceParameters
 
     // Whether the member chain names a member that is no field, of the struct or of a struct on the path, and that may
     // assign a field of it (StructMemberWrites)
-    private static bool NamesMember(string chain, FieldPath path, bool written)
+    private static bool NamesMember(string[] segments, FieldPath path, bool written)
     {
-        if (chain.Length == 0)
+        if (segments.Length == 0)
         {
             return false;
         }
 
-        var segments = chain.Split('.');
         var fields = StructMemberWrites.LeadingFields(path.Root, segments, out var holder, out var member);
         return fields < segments.Length && holder.TypeKind != TypeKind.Array &&
             (fields == 0 || IsOnPath(segments.AsSpan(0, fields).ToArray(), 0, path.Steps, 0)) &&
@@ -402,17 +446,16 @@ internal static class ArrayReferenceParameters
     // member of it without naming one (an indexer, Deconstruct, GetEnumerator) may assign its fields
     private static bool IsHolder(ExpressionSyntax expression, string name, FieldPath path)
     {
-        if (!IsName(UnwrapMembers(expression, members: true, out var chain), name))
+        if (!IsName(UnwrapMembers(expression, members: true, out var segments), name))
         {
             return false;
         }
 
-        if (chain.Length == 0)
+        if (segments.Length == 0)
         {
             return true;
         }
 
-        var segments = chain.Split('.');
         return StructMemberWrites.LeadingFields(path.Root, segments, out var holder, out _) == segments.Length &&
             holder.TypeKind != TypeKind.Array && IsOnPath(segments, 0, path.Steps, 0);
     }
@@ -420,8 +463,8 @@ internal static class ArrayReferenceParameters
     // Whether the member chain (Inner) is empty, the field path (Inner.Items) or a struct field that holds it, each of its
     // steps under one of the spellings FieldSpellings gives that step of the path; a chain that ends inside a step's
     // spelling (s.Rest for Rest.Item1) is a struct that holds the field
-    private static bool IsOnPath(string chain, FieldSteps path) =>
-        chain.Length == 0 || IsOnPath(chain.Split('.'), 0, path, 0);
+    private static bool IsOnPath(string[] chain, FieldSteps path) =>
+        chain.Length == 0 || IsOnPath(chain, 0, path, 0);
 
     // [WHY] No spelling of a step is a prefix of another (each is Rest repeated, then a name that is not Rest, which C#
     // disallows as a tuple element name), so at most one spelling goes on to the next step and the match is linear

@@ -2475,6 +2475,11 @@
   "ThrowKernels.UsingNestedKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+"Core/ThrowKeywordNamespaceKernels.cu.cs":
+  "ThrowKeywordNamespaceKernels.KeywordNamespaceTypeKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 3}
 "Core/UnsupportedIntrinsicArgumentKernels.cu.cs":
   "UnsupportedIntrinsicArgumentKernels.OrderKernel":
     "IrConstant/Literal": {matched: 5}
