@@ -27,7 +27,7 @@ internal static class IrSpillApplySkips
         return Of(plan.Steps, receivers);
     }
 
-    private static IrSpillApplySkip Of(ImmutableArray<IrSpillStep> steps, List<IrExpression> receivers)
+    private static IrSpillApplySkip Of(ImmutableArray<IrSpillStep> steps, IrExpression[] receivers)
     {
         foreach (var step in steps)
         {
@@ -51,7 +51,7 @@ internal static class IrSpillApplySkips
         return IrSpillApplySkip.None;
     }
 
-    private static IrSpillApplySkip OfBranches(IrSpillConditional conditional, List<IrExpression> receivers)
+    private static IrSpillApplySkip OfBranches(IrSpillConditional conditional, IrExpression[] receivers)
     {
         foreach (var branch in conditional.Branches)
         {
@@ -66,30 +66,23 @@ internal static class IrSpillApplySkips
     }
 
     // The receivers of the extension methods that split and are called on them (x.M())
-    private static List<IrExpression> ExtensionReceiversOfSplits(IrStatement statement)
-    {
-        var receivers = new List<IrExpression>();
-        foreach (var node in IrNodeChildren.DescendantsAndSelf(statement))
-        {
-            if (node is IrCall { Classification: { IsClassified: true, Split.IsSplit: true } } call)
-            {
-                call.Arguments
-                    .AsStackEnumerable()
-                    .Where(static argument => argument.Kind == IrArgumentKind.ExtensionReceiver)
-                    .Select(static argument => argument.Value)
-                    .AddTo(receivers);
-            }
-        }
-
-        return receivers;
-    }
+    private static IrExpression[] ExtensionReceiversOfSplits(IrStatement statement) =>
+        IrNodeChildren.DescendantsAndSelf(statement)
+            .AsStackEnumerable()
+            .OfType<IrCall>()
+            .Where(static call => call.Classification is { IsClassified: true, Split.IsSplit: true })
+            .SelectMany(static call => call.Arguments
+                .AsStackEnumerable()
+                .Where(static argument => argument.Kind == IrArgumentKind.ExtensionReceiver)
+                .Select(static argument => argument.Value)
+            ).ToArray();
 
     // [WHY] An implicit conversion without an operator has the syntax of its operand, and the emitter writes it from
     // the context; any other node made for no syntax (a default argument, a params array) has none to copy
     private static bool HasNoSyntax(IrExpression node) =>
         node.Source.Synthesized && node is not IrConversion { IsImplicit: true, Conversion.Method: null };
 
-    private static bool IsBelowAny(IrExpression node, List<IrExpression> receivers) =>
+    private static bool IsBelowAny(IrExpression node, IrExpression[] receivers) =>
         receivers
             .AsStackEnumerable()
             .Any(node, static (receiver, target) => IrNodeChildren.Exists(receiver, child => child == target));

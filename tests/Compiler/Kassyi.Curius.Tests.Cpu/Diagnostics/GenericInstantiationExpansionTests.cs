@@ -12,6 +12,7 @@ public class GenericInstantiationExpansionTests
 {
     private const string Direct = "Diagnostics/GenericInstantiationExpansion.cu.cs";
     private const string ThroughNew = "Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs";
+    private const string NestedType = "Diagnostics/GenericExpansionInNestedType.cs";
     private const string TruthOperator = "Diagnostics/GenericTruthOperatorExpansion.cu.cs";
     private const string Limit = "Diagnostics/GenericExpansionLimit.cu.cs";
     private const string LimitInDefinitions = "Diagnostics/GenericExpansionLimitInDefinitions.cu.cs";
@@ -43,6 +44,19 @@ public class GenericInstantiationExpansionTests
         Assert.Equal(
             [(Analyzer, 23, 13, 23, 30)],
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
+    }
+
+    // The constructor of Deep<U> in NestedOuter<T> takes its type arguments from two generic types: the growing
+    // parameter is U, the one of the inner type
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_ExpansionInTheInnerTypeOfAGenericType_ReportsCURI0126(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(NestedType, dialect);
+
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
     // Two kernels that use the same expansion walk the same struct; its creation is reported once

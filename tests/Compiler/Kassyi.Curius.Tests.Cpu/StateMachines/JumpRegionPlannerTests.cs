@@ -666,6 +666,33 @@ public class JumpRegionPlannerTests
         Assert.Equal(("second", "first"), (item.TargetLabelName, item.RegionLabelName));
     }
 
+    // The goto that closes the loop is a statement of its own, not inside another statement
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void FindCrossSectionRejectedGotos_UnconditionalGotoToSecondLabelOfALoop_NamesThatLabel()
+    {
+        var switchStatement = (SwitchStatementSyntax)SyntaxFactory.ParseStatement(@"
+            switch (u)
+            {
+                case 0:
+                    if (a) goto second;
+                    break;
+                case 1:
+                first:
+                    ;
+                second:
+                    Split();
+                    goto second;
+                case 2:
+                    break;
+            }");
+
+        var plans = PlanSections(switchStatement);
+        var rejected = JumpRegionPlanner.FindCrossSectionRejectedGotos(switchStatement, plans);
+        var item = Assert.Single(rejected);
+        Assert.Equal(("second", "second"), (item.TargetLabelName, item.RegionLabelName));
+    }
+
     private static JumpRegionPlan[] PlanSections(SwitchStatementSyntax switchStatement)
     {
         var plans = new JumpRegionPlan[switchStatement.Sections.Count];
