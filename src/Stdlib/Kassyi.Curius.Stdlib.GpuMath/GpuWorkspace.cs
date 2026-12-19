@@ -137,14 +137,15 @@ public class GpuWorkspace : IGpuResourceScope
     /// The result is exactly the same either way; only the time differs. The size at which the two take the same time
     /// depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The
     /// default, 262142 root words, is the largest size whose ladder transforms fit 524288 points; from 262143 words
-    /// they need 1048576 points. Measured on an RTX 3070 Ti with an idle CPU, the ladder is faster or level up to 262140
-    /// words. At 262141 and 262142 words its shorter levels also need longer transforms, and it is about 10% slower
-    /// than the precision doubling. Above 262142 words the precision doubling is faster. 0 sends every root to the
-    /// host-driven precision doubling, <see cref="int.MaxValue"/> every root to the full-precision inverse square root.
+    /// they need 1048576 points. Measured on an RTX 3070 Ti with an idle CPU, the ladder is faster or level up to
+    /// 262140 words. At 262141 and 262142 words its shorter levels also need longer transforms, and it is about 10%
+    /// slower than the precision doubling. Above 262142 words the precision doubling is faster. 0 sends every root to
+    /// the host-driven precision doubling, <see cref="int.MaxValue"/> every root to the full-precision inverse square
+    /// root.
     /// </para>
     /// <para>
-    /// The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a root
-    /// of 262142 words. Lower the value when device memory matters more than the time of a wide root.
+    /// The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a
+    /// root of 262142 words. Lower the value when device memory matters more than the time of a wide root.
     /// </para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
