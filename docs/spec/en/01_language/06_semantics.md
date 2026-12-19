@@ -45,6 +45,8 @@ Curius treats a form that neither C# nor the GPU defines like `1 / 0` in C#:
 | Only at run time | `1 / x` throws | A run-time error, with the source location, on the native CPU build, the managed path and the checked CUDA build |
 | In the release CUDA build | (C# always checks) | Not checked, except for the three checks listed below: detecting races or bounds while running is too slow for production |
 
+A data race is the exception to the second row: only the managed path detects one, between the threads of one block. It throws [`GpuDataRaceException`](../03_bcl_api/01_diagnostics_and_exceptions.md#gpudataraceexception). The native CPU build and the checked CUDA build do not check for races.
+
 ### Checks Kept in Release CUDA Builds
 
 The release CUDA build keeps three checks. Each adds one compare and one branch that normal use does not take:
