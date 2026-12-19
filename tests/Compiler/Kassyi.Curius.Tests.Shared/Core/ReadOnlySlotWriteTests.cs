@@ -243,6 +243,8 @@ public class ReadOnlySlotWriteTests : TranspilerTestBase
         Assert.Equal(ReadOnlyValues, r);
     }
 
+    // The analyzer still reports this form (CURI0118) outside tests: it falls back to the declaration of the slot. The
+    // expected values are the C# values, and the read-only array stays unchanged.
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]
@@ -273,6 +275,8 @@ public class ReadOnlySlotWriteTests : TranspilerTestBase
         Assert.Equal(ReadOnlyValues, r);
     }
 
+    // The analyzer still reports this form (CURI0118) outside tests: it falls back to the declaration of the slot. The
+    // expected values are the C# values, and the read-only array stays unchanged.
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]
@@ -288,6 +292,8 @@ public class ReadOnlySlotWriteTests : TranspilerTestBase
         Assert.Equal(ReadOnlyValues, r);
     }
 
+    // The analyzer still reports this form (CURI0118) outside tests: it falls back to the declaration of the slot. The
+    // expected values are the C# values, and the read-only array stays unchanged.
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]
@@ -303,6 +309,8 @@ public class ReadOnlySlotWriteTests : TranspilerTestBase
         Assert.Equal(ReadOnlyValues, r);
     }
 
+    // The analyzer still reports this form (CURI0118) outside tests: it falls back to the declaration of the slot. The
+    // expected values are the C# values, and the read-only array stays unchanged.
     [SkippableTheory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData(false)]
