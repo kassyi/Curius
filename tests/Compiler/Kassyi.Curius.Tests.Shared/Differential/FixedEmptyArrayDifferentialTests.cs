@@ -10,7 +10,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// it, and the address of the first element otherwise (#2902). The expected values are written out from that definition
 /// and checked against the kernel's own C# body.
 /// </summary>
-// mutant: __curius_pinned_data returns array.data for every length (every empty case fails on native and CUDA)
+// mutant: __curius_pinned_data returns array.data for every length (the empty arrays and spans that have storage fail
+// on native and CUDA; a null array, a default span and stackalloc are null already)
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Collection(TestCollections.DeviceExclusive)]
@@ -138,6 +139,30 @@ public sealed class FixedEmptyArrayDifferentialTests
             expected,
             o => FixedEmptyArrayDifferentialKernels.ConditionalKernel(x, y, first, o),
             o => FixedEmptyArrayDifferentialKernels.LaunchConditionalKernel(x, y, first, o, blockDimX: 1));
+    }
+
+    // mutant: the temporary of the conditional has no type and an initializer without a type is not pinned (the empty
+    // cases fail on the native state machine build)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0, 2, true, 1)]
+    [InlineData(2, 0, true, 8)]
+    [InlineData(2, 0, false, 1)]
+    [InlineData(0, 2, false, 8)]
+    public void Fixed_ConditionalWithWarpVote_IsNullWithoutElements(int xLength, int yLength, bool first, int expected)
+    {
+        var x = Create(xLength);
+        var y = Create(yLength);
+        var paths = DiffPaths.Available.ToArray();
+        Skip.If(paths.Length == 0, "No path of this build runs this launch");
+        foreach (var path in paths)
+        {
+            path.Preflight?.Invoke();
+            var o = new int[32];
+            path.Run(() =>
+                FixedEmptyArrayDifferentialKernels.LaunchWarpConditionalKernel(x, y, first, o, blockDimX: 32));
+            Assert.True(o.All(v => v == expected), $"{path.Name}: expected {expected}, got {string.Join(",", o)}");
+        }
     }
 
     [SkippableFact]

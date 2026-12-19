@@ -82,6 +82,18 @@ public static unsafe partial class FixedEmptyArrayDifferentialKernels
         }
     }
 
+    /// <summary>
+    /// Pins an array chosen by a conditional whose operand holds a warp vote, which lowering moves into a temporary.
+    /// </summary>
+    [GpuKernel]
+    public static void WarpConditionalKernel(int[]? x, int[]? y, bool first, int[] o)
+    {
+        fixed (int* p = first ? (Warp.AnySync(0xFFFFFFFFu, true) ? x : null) : y)
+        {
+            o[ThreadIndex.X] = p == null ? 1 : p[0] * 8;
+        }
+    }
+
     /// <summary>Pins a null array and a default span.</summary>
     [GpuKernel]
     public static void NullKernel(int[] o)
