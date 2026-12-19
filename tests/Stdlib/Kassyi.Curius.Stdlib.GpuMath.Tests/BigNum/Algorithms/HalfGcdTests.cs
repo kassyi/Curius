@@ -764,8 +764,8 @@ public class HalfGcdTests
 
         var got = HalfGcd.GreatestCommonDivisor(a, b, HalfGcdOptions.Default, statistics);
 
-        // mutant: HalfGcd.cs:ApplyInverse `var d = Combine(arithmetic, half.Beta, p, half.M00, lowB, half.M10, lowA);`
-        //   -> `var d = Combine(arithmetic, half.Beta, p, half.M00, lowA, half.M10, lowB);`
+        // mutant: HalfGcd.cs:ApplyInverse `d = Combine(arithmetic, half.Beta, p, half.M00, lowB, half.M10, lowA);`
+        //   -> `d = Combine(arithmetic, half.Beta, p, half.M00, lowA, half.M10, lowB);`
         Assert.True(BigInteger.GreatestCommonDivisor(a, b) == got,
             $"gcd of {aBits} and {bBits} bits with a {factorBits}-bit factor");
         Assert.True(statistics.CertifiedMatrices > 0, "No matrix was applied.");
