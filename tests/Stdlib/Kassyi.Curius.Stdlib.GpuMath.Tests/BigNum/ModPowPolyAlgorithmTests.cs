@@ -571,10 +571,11 @@ public class ModPowPolyAlgorithmTests : IDisposable
     }
 
     // A block size that passes the warp rules can still be too large for the registers of the ModPow kernel (1024
-    // threads on an sm_86 device): the cooperative launch then fails with CUDA error 720 after the buffers are rented.
+    // threads on an sm_86 device): the cooperative launch then fails after the buffers are rented (CUDA error 720,
+    // reported as an ArgumentOutOfRangeException for blockDimX).
     // The method must reject it with ArgumentOutOfRangeException before renting.
     // mutant: KernelAdvancedMathHandler.cs:ThrowIfModPowShapeInvalid `ThrowIfModPowBlockDimDoesNotFit(` call removed
-    //         (CudaException)
+    //         (ArgumentOutOfRangeException for blockDimX after the rent, so ParamName "blockDim" fails)
     // input: n = 64, blockDim = 1024 (skipped on a device where one block of 1024 threads fits)
     [SkippableFact]
     [Category(TestCategory.Stdlib)]

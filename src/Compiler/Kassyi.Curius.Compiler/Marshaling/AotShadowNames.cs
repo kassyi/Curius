@@ -137,12 +137,14 @@ internal sealed class AotShadowNames
         AddHelperPaths(onCpu, HostDialects.Cpu, helpers);
 
         var owners = new Dictionary<string, INamedTypeSymbol>(StringComparer.Ordinal);
-        var colliding = new List<INamedTypeSymbol>();
+        // Most programs have no collision, so the builder is made when the first one is found
+        ImmutableArray<INamedTypeSymbol>.Builder? colliding = null;
         foreach (var type in declared)
         {
             var path = AotHostNames.GetAotStructPath(type, this);
             if (helpers.Contains(path) || IsUnusableName(type))
             {
+                colliding ??= ImmutableArray.CreateBuilder<INamedTypeSymbol>();
                 colliding.Add(type);
             }
 
@@ -152,14 +154,21 @@ internal sealed class AotShadowNames
             }
             else if (!IsSameStruct(owner, type))
             {
+                colliding ??= ImmutableArray.CreateBuilder<INamedTypeSymbol>();
                 colliding.Add(owner);
                 colliding.Add(type);
             }
         }
 
-        // Added after the walk, which reads the names
-        foreach (var type in colliding)
+        if (colliding is null)
         {
+            return;
+        }
+
+        // Added after the walk, which reads the names
+        for (var i = 0; i < colliding.Count; i++)
+        {
+            var type = colliding[i];
             // A struct without a C++ name has no device code either, which its kernel reports: it keeps its name
             if (GlobalCppNames.HasTypeName(type))
             {

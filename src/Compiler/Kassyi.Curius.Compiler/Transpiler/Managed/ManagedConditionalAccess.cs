@@ -15,9 +15,6 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </remarks>
 internal static class ManagedConditionalAccess
 {
-    private static readonly SymbolDisplayFormat s_typeFormat = SymbolDisplayFormat.FullyQualifiedFormat
-        .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.ExpandNullable);
-
     /// <summary>
     /// A placeholder for the receiver itself as the first argument of a static call (<c>s?.M()</c>), replaced by the
     /// pattern variable (<see cref="ConditionalAccess.ReceiverPlaceholder"/>).
@@ -165,8 +162,12 @@ internal static class ManagedConditionalAccess
     {
         var type = semanticModel.GetTypeSymbol(node) ??
                    throw new InvalidOperationException($"The type of the access '{node}' did not resolve.");
-        // Nullable<T> spelled out: the managed source is printed by NormalizeWhitespace, which writes (int? )
-        var typeSyntax = SyntaxFactory.ParseTypeName(type.ToDisplayString(s_typeFormat));
+        // Only the outermost Nullable<T> is spelled out: the managed source is printed by NormalizeWhitespace, which
+        // writes (int? ) for a cast to int?. A nullable inside another type (an array, a tuple element) keeps its T?
+        // form, which the printer spaces the same way and the compiler accepts
+        var typeSyntax = type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n
+            ? CreateNullableType(n)
+            : type.ToCsharpTypeSyntax();
         return SyntaxFactory.ParenthesizedExpression(
             SyntaxFactory.ConditionalExpression(
                 CreateTest(receiver, variable),
@@ -177,6 +178,17 @@ internal static class ManagedConditionalAccess
             )
         );
     }
+
+    // global::System.Nullable<T>
+    private static TypeSyntax CreateNullableType(INamedTypeSymbol nullable) =>
+        SyntaxFactory.QualifiedName(
+            SyntaxFactory.AliasQualifiedName(
+                SyntaxFactory.IdentifierName(SyntaxFactory.Token(SyntaxKind.GlobalKeyword)),
+                SyntaxFactory.IdentifierName("System")),
+            SyntaxFactory.GenericName(SyntaxFactory.Identifier("Nullable"))
+                .WithTypeArgumentList(SyntaxFactory.TypeArgumentList(
+                    SyntaxFactory.SingletonSeparatedList(nullable.TypeArguments[0].ToCsharpTypeSyntax())))
+        );
 
     /// <summary>
     /// <c>if (r is { } t) { &lt;access on t&gt; }</c> for an access used as a statement; <paramref name="body"/> is

@@ -97,10 +97,9 @@ internal static class FixedString
         HashSet<IParameterSymbol> visiting)
     {
         var tracked = new HashSet<ISymbol>(SymbolEqualityComparer.Default) { seed };
-        var nodes = new List<SyntaxNode>();
-        scope.DescendantNodes()
+        var nodes = scope.DescendantNodes()
             .AsStackEnumerable()
-            .AddTo(nodes);
+            .ToArray();
         CollectDerivedLocals(nodes, tracked, model);
         foreach (var node in nodes)
         {
@@ -115,7 +114,7 @@ internal static class FixedString
     }
 
     // The locals that are given a pointer derived from the tracked ones, until no local is added
-    private static void CollectDerivedLocals(List<SyntaxNode> nodes, HashSet<ISymbol> tracked, SemanticModel model)
+    private static void CollectDerivedLocals(SyntaxNode[] nodes, HashSet<ISymbol> tracked, SemanticModel model)
     {
         var added = true;
         while (added)
