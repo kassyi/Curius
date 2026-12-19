@@ -234,6 +234,29 @@ public class HostDivstepLeafTests
         Assert.Throws<InvalidOperationException>(() =>
             DivstepMatrix.Run(1, 2, 1, HostDivstepLeaf.ChunkSteps, out _));
 
+    // Near 2^63 the negation of delta wraps, and the step would return a wrong matrix without an error
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(long.MinValue)]
+    [InlineData(long.MinValue + 1)]
+    [InlineData(-DivstepMatrix.MaxDelta - 1)]
+    [InlineData(DivstepMatrix.MaxDelta + 1)]
+    [InlineData(long.MaxValue)]
+    public void DivstepMatrixRun_DeltaOutsideItsRange_Throws(long delta) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => DivstepMatrix.Run(delta, 1, 1, 1, out _));
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(-DivstepMatrix.MaxDelta)]
+    [InlineData(DivstepMatrix.MaxDelta)]
+    public void DivstepMatrixRun_DeltaAtItsLimit_EqualsOneDivstep(long delta)
+    {
+        // f = g = 1: delta > 0 swaps to (g, (g - f) / 2) = (1, 0); delta <= 0 keeps f and gives (1, 1)
+        var after = DivstepMatrix.Run(delta, 1, 1, 1, out var matrix);
+        Assert.Equal(delta > 0 ? 1 - delta : 1 + delta, after);
+        Assert.Equal(delta > 0 ? new DivstepMatrix(0, 2, -1, 1) : new DivstepMatrix(2, 0, 1, 1), matrix);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Run_InvalidArguments_Throws()
@@ -364,9 +387,13 @@ public class HostDivstepLeafTests
             AssertLeaf(leaf, 1, OddWords(random, words), RandomWords(random, words), steps);
         });
 
-    [Fact]
+    // With no worker the caller runs the chunks; with one, the worker never waits for another and so never meets the
+    // check inside WaitAtLeast
+    [Theory]
     [Scenario(TestScenario.SadPath)]
-    public void Dispose_DuringRunWithoutWorkers_EndsTheRun() =>
+    [InlineData(0)]
+    [InlineData(1)]
+    public void Dispose_DuringLongRun_StopsAtTheNextChunk(int workers) =>
         AssertEnds(() =>
         {
             const int steps = 1_000_000;
@@ -374,7 +401,9 @@ public class HostDivstepLeafTests
             var random = new Random(11);
             var f = OddWords(random, words);
             var g = RandomWords(random, words);
-            var leaf = new HostDivstepLeaf(steps, []);
+            var processors = new int[workers];
+            Array.Fill(processors, -1);
+            var leaf = new HostDivstepLeaf(steps, processors);
             Exception? failure = null;
             var runner = new Thread(() => failure = Record.Exception(() => leaf.Run(1, f, g, steps)))
             {
@@ -430,6 +459,18 @@ public class HostDivstepLeafTests
     public void PinCurrentThread_AllowedProcessor_RunsThereAndIsCounted() =>
         AssertEnds(() =>
         {
+            Assert.False(HostThreadAffinity.PinCurrentThread(-1));
+            Assert.False(HostThreadAffinity.PinCurrentThread(64));
+            if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
+            {
+                // Pinning is not supported here: no processor is pinned, and a leaf still runs
+                Assert.False(HostThreadAffinity.PinCurrentThread(0));
+                using var unpinned = new HostDivstepLeaf(100, [0, -1]);
+                AssertLeaf(unpinned, 1, [3u, 5u, 7u, 9u], [2u, 4u, 6u, 8u], 100);
+                Assert.Equal(0, unpinned.PinnedWorkers);
+                return;
+            }
+
             // The highest processor this process may use; the thread is this test's own
             var processor = 63;
             while (processor >= 0 && !HostThreadAffinity.PinCurrentThread(processor))
@@ -439,8 +480,6 @@ public class HostDivstepLeafTests
 
             Assert.True(processor >= 0, "No processor could be pinned.");
             Assert.Equal(processor, Thread.GetCurrentProcessorId() % 64);
-            Assert.False(HostThreadAffinity.PinCurrentThread(-1));
-            Assert.False(HostThreadAffinity.PinCurrentThread(64));
 
             using var leaf = new HostDivstepLeaf(100, [processor, -1]);
             AssertLeaf(leaf, 1, [3u, 5u, 7u, 9u], [2u, 4u, 6u, 8u], 100);

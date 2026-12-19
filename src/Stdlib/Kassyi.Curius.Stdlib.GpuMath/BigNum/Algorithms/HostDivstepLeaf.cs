@@ -92,12 +92,12 @@ internal sealed class HostDivstepLeaf : IDisposable
         {
             var index = j;
             var processor = workerProcessors[j];
-            _workers[j] = new Thread(() => Work(index, processor))
-            {
-                IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "HostDivstepLeaf worker"
-            };
             try
             {
+                _workers[j] = new Thread(() => Work(index, processor))
+                {
+                    IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "HostDivstepLeaf worker"
+                };
                 _workers[j].Start();
             }
             catch
@@ -299,6 +299,13 @@ internal sealed class HostDivstepLeaf : IDisposable
             {
                 for (var c = index; c < _chunks; c += _workers.Length)
                 {
+                    // A worker that waits for no other one never reaches the check in WaitAtLeast, and Dispose would
+                    // wait for the rest of its run
+                    if (_stop)
+                    {
+                        throw new OperationCanceledException("The leaf was disposed.");
+                    }
+
                     Chunk(c, generation);
                 }
             }

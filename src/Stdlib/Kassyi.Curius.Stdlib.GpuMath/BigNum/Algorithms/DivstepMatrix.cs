@@ -14,11 +14,18 @@ internal readonly record struct DivstepMatrix(long U, long V, long Q, long R)
     public const int MaxSteps = 62;
 
     /// <summary>
+    /// The largest <c>|delta|</c> <see cref="Run"/> takes: the <c>2^62</c> a leaf accepts, plus the steps of any number
+    /// of runs a leaf chains (each step moves <c>delta</c> by at most 1), with room left below <c>2^63</c>.
+    /// </summary>
+    public const long MaxDelta = (1L << 62) + (1L << 32);
+
+    /// <summary>
     /// Runs <paramref name="steps"/> divsteps (1 to <see cref="MaxSteps"/>) on the low words of <c>f</c> and <c>g</c>,
     /// in variable time.
     /// </summary>
     /// <returns>The <c>delta</c> after the steps.</returns>
-    /// <exception cref="ArgumentOutOfRangeException"><paramref name="steps"/> is not in <c>[1, 62]</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="steps"/> is not in <c>[1, 62]</c>, or
+    /// <c>|delta|</c> is above <see cref="MaxDelta"/>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="f"/> is even.</exception>
     /// <remarks>
     /// After libsecp256k1's <c>secp256k1_modinv64_divsteps_62_var</c>, with <c>eta = -delta</c>. With <c>i</c> steps
@@ -30,6 +37,12 @@ internal readonly record struct DivstepMatrix(long U, long V, long Q, long R)
         // a shift count, taken mod 64, so at i = 64 no zero is counted and i stays where it is
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(steps);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(steps, MaxSteps);
+
+        // Near 2^63, eta = -delta and eta + 1 below wrap, and a wrong matrix comes back without an error
+        if (delta is < -MaxDelta or > MaxDelta)
+        {
+            throw new ArgumentOutOfRangeException(nameof(delta), delta, "|delta| must not exceed 2^62 + 2^32.");
+        }
 
         // With f even, adding a multiple of f cannot clear the low bit of g, and the loop below would never end
         if ((f & 1) == 0)
