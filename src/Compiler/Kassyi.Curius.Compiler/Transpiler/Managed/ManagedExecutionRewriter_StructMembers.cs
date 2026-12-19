@@ -165,10 +165,17 @@ internal sealed partial class ManagedExecutionRewriter
                     UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword,
                     AwaitKeyword.RawKind: (int)SyntaxKind.None
                 } original ||
-                statements[i] is not LocalDeclarationStatementSyntax local ||
                 GetDisposeRoute(semanticModel.GetTypeSymbol(original.Declaration.Type)) is not { } route)
             {
                 continue;
+            }
+
+            if (statements[i] is not LocalDeclarationStatementSyntax local)
+            {
+                // [WHY] The count is the same, but a pass changed the kind of the statement; leaving the routed using
+                // declaration as it is would run the user's Dispose, so the transpilation fails instead (CURI0048)
+                throw new InvalidOperationException(
+                    "A using declaration whose Dispose has a managed copy is no longer a local declaration statement.");
             }
 
             var rest = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count - i - 1);
