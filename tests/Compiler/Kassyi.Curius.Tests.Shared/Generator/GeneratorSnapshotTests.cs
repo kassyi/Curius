@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler.NativeApi;
 using Kassyi.Curius.Compiler.Helpers;
+using UnrollPragmaShape = Kassyi.Curius.Tests.Shared.Helpers.UnrollPragmaShape;
 #nullable enable
 namespace Kassyi.Curius.Tests.Shared.Generator;
 
@@ -212,9 +213,21 @@ public partial class GeneratorSnapshotTests : Kassyi.Curius.Tests.Shared.Helpers
         }
     }
 
+    // Clang accepts #pragma unroll only right before a loop keyword (the label and the statements of a loop come first)
+    private static void AssertUnrollPragmasLeadLoops(GeneratorDriverRunResult runResult)
+    {
+        foreach (var tree in runResult.GeneratedTrees)
+        {
+            var lines = tree.GetText().Lines.Select(static line => line.ToString());
+            var violation = UnrollPragmaShape.FindViolation(lines, Path.GetFileName(tree.FilePath));
+            Assert.True(violation is null, violation);
+        }
+    }
+
     private static async Task VerifySnapshotAsync(GeneratorDriverRunResult runResult, string testName, string dialect)
     {
         AssertLeftAligned(runResult);
+        AssertUnrollPragmasLeadLoops(runResult);
         var nonSharedTrees = runResult.GeneratedTrees
             .Where(t => !t.FilePath.Contains("CuriusShared") || t.FilePath.Contains("DeviceCode"))
             .OrderBy(t => t.FilePath)
@@ -247,6 +260,35 @@ public partial class GeneratorSnapshotTests : Kassyi.Curius.Tests.Shared.Helpers
         var testName = Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(sourcePath));
 
         await VerifyGeneratorSnapshotAsync(source, testName, sourceDir, dialect);
+    }
+
+    // The committed snapshots of both dialects (the generated text is checked when it is verified)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Snapshots_UnrollPragma_IsFollowedByTheLoopKeyword()
+    {
+        var snapshotDirs = new[]
+        {
+            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Generator", "Snapshots"),
+            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Snapshots"),
+            RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Cuda", "Snapshots")
+        };
+
+        var violations = new List<string>();
+        var checkedFiles = 0;
+        foreach (var path in snapshotDirs.Where(Directory.Exists)
+                     .SelectMany(static dir =>
+                         Directory.EnumerateFiles(dir, "*.verified.cs", SearchOption.AllDirectories)))
+        {
+            checkedFiles++;
+            if (UnrollPragmaShape.FindViolation(File.ReadLines(path), Path.GetFileName(path)) is { } violation)
+            {
+                violations.Add(violation);
+            }
+        }
+
+        Assert.NotEqual(0, checkedFiles);
+        Assert.Empty(violations);
     }
 
     [Fact]

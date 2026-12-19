@@ -33,6 +33,9 @@ internal sealed class ManagedBlockState
     // with none running
     internal ManagedBlockState? SwappedOut;
 
+    // The thread context of the host thread when the launch began, which EndGrid gives back
+    internal ManagedThreadState OuterThread;
+
     // The race detector of the managed path for this state, created by the first launch that uses it (null before)
     internal ManagedRaceDetector? Race;
 

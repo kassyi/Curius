@@ -143,6 +143,7 @@ export function justPositionals(words: readonly string[]): string[] {
 const SingleProjectJustRecipes: Readonly<Record<string, string>> = {
   "test-differential-cpu": "Kassyi.Curius.Tests.Cpu",
   "test-native-stack": "Kassyi.Curius.Tests.Cpu",
+  "test-native-clang": "Kassyi.Curius.Tests.Cpu",
   "test-managed-stack": "Kassyi.Curius.Tests.Cpu",
   "test-sanitized": "Kassyi.Curius.Tests.Cpu",
   "diff-barrier-models": "Kassyi.Curius.Tests.Cpu",

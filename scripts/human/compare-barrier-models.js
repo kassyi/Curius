@@ -48,6 +48,9 @@ const helpText = [
     '  --allow <file>   JSON allowlist of known divergences (default: BarrierModelDivergences.json). An entry with',
     '                   "undefinedBehavior": true reads undefined values (an unchecked access): it may match on one',
     '                   platform and not on another, so it is never reported as stale.',
+    '  --allow-no-stack-launches',
+    '                   Do not fail when no compared key has stackLaunches > 0. For comparing two compilers of the same',
+    '                   barrier model, where neither side runs on stacks. "Compared nothing" for 0 matching keys stays a failure.',
     '  --report <file>  Optional path to write the comparison report (.json for JSON, otherwise text).',
     '  --run            Run Tests.Cpu Differential tests in default and variant builds, then compare.',
     '  --self-test      Run built-in unit tests on in-memory and temporary JSONL records.',
@@ -66,6 +69,7 @@ function parseArgs(argv) {
         stack: null,
         models: 'native',
         allow: defaultAllowFile,
+        allowNoStackLaunches: false,
         report: null,
         testArgs: [],
     };
@@ -77,6 +81,8 @@ function parseArgs(argv) {
             process.exit(0);
         } else if (arg === '--self-test') {
             options.mode = 'self-test';
+        } else if (arg === '--allow-no-stack-launches') {
+            options.allowNoStackLaunches = true;
         } else if (arg === '--run') {
             options.mode = 'run';
         } else if (arg === '--') {
@@ -277,7 +283,7 @@ function exceptionsEqual(a, b) {
     return a.type === b.type && a.message === b.message;
 }
 
-function compareRecordMaps(baseMap, stackMap, allowEntries, models) {
+function compareRecordMaps(baseMap, stackMap, allowEntries, models, compareOptions = {}) {
     const allowedPaths = selectedPathsForModels(models);
     const allowByPair = new Map();
     for (const entry of allowEntries) {
@@ -410,7 +416,7 @@ function compareRecordMaps(baseMap, stackMap, allowEntries, models) {
     const failures = [];
     if (bothKeys.length === 0) {
         failures.push('compared nothing (0 matching keys between base and stack)');
-    } else if (withStackLaunches === 0) {
+    } else if (withStackLaunches === 0 && !compareOptions.allowNoStackLaunches) {
         failures.push('compared nothing (stackLaunches == 0 for all compared keys)');
     }
     if (oneSidedRatio > ONE_SIDED_MAX_RATIO) {
@@ -715,6 +721,15 @@ function runSelfTest() {
         const res = compareRecordMaps(base, stack, [], 'native');
         assert.strictEqual(res.ok, false, 'zero stack launches must fail');
         assert.ok(res.failures.some(f => f.includes('compared nothing')));
+
+        // With the option, the same records pass (two compilers of one barrier model never run on stacks) ...
+        const allowed = compareRecordMaps(base, stack, [], 'native', { allowNoStackLaunches: true });
+        assert.strictEqual(allowed.ok, true, 'allowNoStackLaunches must accept records without stack launches');
+
+        // ... but no matching key at all is still nothing compared
+        const other = toMap([makeRec({ case: 'OtherCase', stackLaunches: 0 })], 'native');
+        const none = compareRecordMaps(base, other, [], 'native', { allowNoStackLaunches: true });
+        assert.strictEqual(none.ok, false, '0 matching keys must fail even with allowNoStackLaunches');
     }
 
     // 7. End-to-end directory reading & duplicate key rejection.
@@ -769,7 +784,9 @@ function main() {
         fail(err.message);
     }
 
-    const result = compareRecordMaps(baseMap, stackMap, allowEntries, options.models);
+    const result = compareRecordMaps(baseMap, stackMap, allowEntries, options.models, {
+        allowNoStackLaunches: options.allowNoStackLaunches,
+    });
     const formatted = formatReport(result);
     process.stdout.write(formatted + '\n');
 

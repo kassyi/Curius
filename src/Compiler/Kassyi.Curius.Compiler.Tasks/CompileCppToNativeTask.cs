@@ -33,6 +33,24 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     /// </summary>
     public string CuriusNativeBarrierModel { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Gets or sets the compiler of the native CPU module on Windows: <c>Msvc</c> (default, also when empty) or
+    /// <c>ClangCl</c>. Linux ignores it (a <c>ClangCl</c> value there logs warning CURI5009).
+    /// </summary>
+    public string CuriusNativeCompiler { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the x86-64 level the native module may assume: <c>x86-64</c>, <c>x86-64-v3</c> or
+    /// <c>x86-64-v4</c>. Empty means <c>x86-64</c> for MSVC and <c>x86-64-v3</c> for clang-cl. Windows only.
+    /// </summary>
+    public string CuriusNativeInstructionSet { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets the full path of <c>clang-cl.exe</c>; when set it is the only place searched. Read only with
+    /// <c>CuriusNativeCompiler=ClangCl</c>.
+    /// </summary>
+    public string CuriusClangClPath { get; set; } = string.Empty;
+
     /// <summary>Gets or sets a value indicating whether to compile for multiple architectures (x64, arm64).</summary>
     public bool CuriusMultiTarget
     {
@@ -43,12 +61,21 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     [Output]
     public ITaskItem[] OutputDlls { get; set; } = [];
 
+    /// <summary>
+    /// Gets or sets the runtime DLLs of the toolchain (the OpenMP runtime of clang-cl), as paths into its installation.
+    /// The targets copy them next to the native modules; empty for MSVC.
+    /// </summary>
+    [Output]
+    public ITaskItem[] OutputRuntimeLibraries { get; set; } = [];
+
     /// <summary>Gets or sets the per-unit intermediate object, command record, and PDB task items.</summary>
     [Output]
     public ITaskItem[] OutputIntermediateFiles { get; set; } = [];
 
     private string[] _architectures = [];
     private NativeSanitizers _sanitizers;
+    private NativeCompilerKind _compiler;
+    private NativeInstructionSet _instructionSet;
     private bool _runsOnNativeStacks;
     private bool _skipCompilation;
 
@@ -63,9 +90,24 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
         throw new NotSupportedException("CompileCppToNativeTask uses ExecuteCore for grouped module compilation.");
 
     /// <inheritdoc />
+    protected override INativeToolchain CreateDefaultToolchain() =>
+        RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && _compiler == NativeCompilerKind.ClangCl
+            ? new ClangClToolchain(
+                ProcessRunner,
+                _instructionSet,
+                string.IsNullOrWhiteSpace(CuriusClangClPath) ? null : CuriusClangClPath,
+                DisableVcvarsCache)
+            : base.CreateDefaultToolchain();
+
+    /// <inheritdoc />
     protected override bool OnBeforeExecute()
     {
         _architectures = GetTargetArchitectures();
+
+        if (!TryReadNativeCompilerSettings())
+        {
+            return false;
+        }
 
         if (!NativeSanitizerParser.TryParse(CuriusNativeSanitizers, out _sanitizers, out var invalidToken))
         {
@@ -73,6 +115,15 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
                 $"Unknown CuriusNativeSanitizers value '{invalidToken}' in '{CuriusNativeSanitizers}'. " +
                 "Supported values are 'address' and 'undefined' (separated by ';' or ','), or empty to disable " +
                 "sanitizers.");
+            return false;
+        }
+
+        if (_sanitizers != NativeSanitizers.None && (_compiler == NativeCompilerKind.ClangCl ||
+                                                     Toolchain is ClangClToolchain))
+        {
+            Log.LogError(
+                "CuriusNativeSanitizers is not supported with CuriusNativeCompiler=ClangCl yet. Build the " +
+                "sanitized variant with CuriusNativeCompiler=Msvc.");
             return false;
         }
 
@@ -141,6 +192,7 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
         {
             SetOutputItems([]);
             OutputIntermediateFiles = [];
+            OutputRuntimeLibraries = [];
             return true;
         }
 
@@ -157,6 +209,62 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
         }
 
         return ExecuteNativeCompilationAndLink(modules, pathComparer);
+    }
+
+    // Reads CuriusNativeCompiler and CuriusNativeInstructionSet (the combination table of the spec). A task that was
+    // given a toolchain directly ignores the properties, except that a ClangClToolchain decides the compiler kind.
+    private bool TryReadNativeCompilerSettings()
+    {
+        if (!NativeCompilerSettings.TryParseCompiler(CuriusNativeCompiler, out _compiler))
+        {
+            Log.LogError(
+                $"CuriusNativeCompiler value '{CuriusNativeCompiler}' is invalid. " +
+                "Supported values are 'Msvc' and 'ClangCl'.");
+            return false;
+        }
+
+        if (!NativeCompilerSettings.TryParseInstructionSet(CuriusNativeInstructionSet, _compiler, out _instructionSet))
+        {
+            Log.LogError(
+                $"CuriusNativeInstructionSet value '{CuriusNativeInstructionSet}' is invalid. " +
+                "Supported values are 'x86-64', 'x86-64-v3' and 'x86-64-v4'.");
+            return false;
+        }
+
+        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            if (_compiler == NativeCompilerKind.ClangCl)
+            {
+                Log.LogWarning(
+                    subcategory: null, warningCode: "CURI5009", helpKeyword: null, file: null, lineNumber: 0,
+                    columnNumber: 0, endLineNumber: 0, endColumnNumber: 0,
+                    message: "CuriusNativeCompiler=ClangCl applies to Windows only; this build uses the GCC/Clang " +
+                    "toolchain. Put the property under Condition=\"'$(OS)' == 'Windows_NT'\".");
+            }
+
+            // This build uses the GCC / Clang toolchain, whatever the property says
+            _compiler = NativeCompilerKind.Msvc;
+
+            return true;
+        }
+
+        if (_compiler == NativeCompilerKind.Msvc && _instructionSet != NativeInstructionSet.X8664)
+        {
+            Log.LogError(
+                $"CuriusNativeInstructionSet '{NativeCompilerSettings.GetLevelName(_instructionSet)}' needs " +
+                "CuriusNativeCompiler=ClangCl; MSVC builds the native module for x86-64.");
+            return false;
+        }
+
+        if (_compiler == NativeCompilerKind.ClangCl && CuriusMultiTarget)
+        {
+            Log.LogError(
+                "CuriusNativeCompiler=ClangCl builds native CPU kernels for x64 only. Remove CuriusMultiTarget, " +
+                "or use CuriusNativeCompiler=Msvc.");
+            return false;
+        }
+
+        return true;
     }
 
     private bool ExecuteMockCompilation(NativeModuleGroup[] modules)
@@ -202,7 +310,27 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
             return false;
         }
 
-        return LinkAndSignModules(plan.LinkTargets, intermediateBag);
+        if (!LinkAndSignModules(plan.LinkTargets, intermediateBag))
+        {
+            return false;
+        }
+
+        OutputRuntimeLibraries = CreateRuntimeLibraryItems(Toolchain.RuntimeLibraries);
+        return true;
+    }
+
+    // [WHY] The files of the toolchain itself, not copies in the output folder of each project: publish rejects two
+    // files with one target path (NETSDK1152), and two kernel projects built with one LLVM name the same file only
+    // this way. They are not signed: the OS loader reads them, not the Curius signature check.
+    private static ITaskItem[] CreateRuntimeLibraryItems(IReadOnlyList<string> libraries)
+    {
+        var items = new ITaskItem[libraries.Count];
+        for (var i = 0; i < libraries.Count; i++)
+        {
+            items[i] = new TaskItem(libraries[i]);
+        }
+
+        return items;
     }
 
     private bool CompilePendingUnits(NativeUnitBuildPlan plan, ConcurrentBag<ITaskItem> intermediateBag)

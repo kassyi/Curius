@@ -38907,6 +38907,55 @@
     "IrUnary/Plain": {matched: 4}
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 15}
+"TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs":
+  "UnrollPragmaKernels.HintInLocalFunctionKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.HintInSwitchSectionLocalFunctionKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.LabeledLoopsKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "UnrollPragmaKernels.LocalFunctionAfterLoopKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.LocalFunctionInSwitchSectionKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.PreludeLoopsKernel":
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.SwitchSectionKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnrollPragmaKernels.TryNext":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+"TestCases/Transpiler/Emission/UnrollPragmaMisplacedKernels.cu.cs":
+  "UnrollPragmaMisplacedKernels.HintBeforeIfKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Transpiler/Emission/UnrollPragmaSyncGridKernels.cu.cs":
+  "UnrollPragmaSyncGridKernels.RewrittenLoopsKernel":
+    "IrBinary/Helper": {unobservable: 2}
+  "UnrollPragmaSyncGridKernels.TryNext":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
 "TestCases/Transpiler/Emission/UsingUnwindShapeKernels.cu.cs":
   "UsingUnwindShapeKernels.BodyKernel":
     "IrConstant/Literal": {matched: 1}

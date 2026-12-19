@@ -212,6 +212,8 @@ public static class CpuKernelLoader
         // Validate embedded signature. Throws InvalidOperationException on mismatch.
         _ = AotSignatureValidator.ExtractAndVerify(fileData);
 
+        NativeModuleCpuLevel.ThrowIfUnsupported(fileData, fullPath);
+
         return NativeLibrary.Load(fullPath);
     }
 
