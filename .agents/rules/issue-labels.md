@@ -17,7 +17,7 @@ The tier is told by style, the label by hue family.
 | Tier | Style | Labels |
 | :- | :- | :- |
 | Kind: what the issue or PR is | Vivid (HCT chroma 42–80, tone 45–68), any hue family but purple | bug, feature, refactor, test, documentation, performance, chore |
-| Process: review and grouping | Purple only (HCT hue 290–295), lighter for less certain | agent-reviewed, tracking, human-reviewed |
+| Process: review and grouping | Purple only (HCT hue 290–295), lighter for less certain; batched is the dark one | agent-reviewed, tracking, human-reviewed, batched |
 | Note: how something was found | Pastel (HCT chroma 22–45, tone 85–88) | found-by:* |
 | Added by a bot | Mid gray 969699 | dependencies, github_actions (Dependabot) |
 
@@ -39,6 +39,7 @@ The HCT values are measured from the hex color (the HCT conversion of the npm pa
 | agent-reviewed | purple, light | D6CBFF | 295 / 29 / 84 |
 | tracking | purple, middle | BCB2FF | 292 / 42 / 76 |
 | human-reviewed | purple, deep | 8679FF | 290 / 65 / 58 |
+| batched | purple, dark | 433D5C | 295 / 23 / 28 |
 | found-by:audit | pink | FFC6CC | 10 / 22 / 85 |
 | found-by:matrix | cream | FFD889 | 85 / 33 / 88 |
 | found-by:differential | mint | 95EDD8 | 180 / 38 / 88 |
