@@ -82,6 +82,90 @@
   </Target>
 
   <!--
+    A publish can collect the files of a project that it does not build: `dotnet publish` with the no-build option, also
+    for each referenced project. Every build therefore records the modules it made, and such a publish reads the record.
+    It does not run the compile targets: they can need nvcc and a C++ compiler, which a machine that only publishes may
+    not have. A build deletes the record before it compiles, so after a failed one the publish stops, and does not combine
+    the new assembly with the old modules. A design-time build compiles nothing and leaves the record.
+  -->
+  <!-- Before csc: a target of the project that fails after csc and before the native compile must not leave the record -->
+  <Target Name="CuriusDeleteModuleRecord" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Delete Files="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules;$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" />
+    <PropertyGroup>
+      <_CuriusModulesCompiled>true</_CuriusModulesCompiled>
+    </PropertyGroup>
+  </Target>
+
+  <Target Name="CuriusWriteModuleRecord" AfterTargets="CuriusAddGeneratedItemsToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_CuriusModulesAdded>true</_CuriusModulesAdded>
+      <_CuriusModuleRoot>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)'))</_CuriusModuleRoot>
+    </PropertyGroup>
+    <ItemGroup>
+      <_CuriusBuiltModules Include="@(_CuriusCompiledFatbins->'%(FullPath)');@(_CuriusCompiledDlls->'%(FullPath)')" />
+      <!-- Without the condition, an empty list is still evaluated once, with an empty path, which MakeRelative refuses -->
+      <_CuriusModulePaths Include="$([MSBuild]::MakeRelative('$(_CuriusModuleRoot)', '%(_CuriusBuiltModules.Identity)'))"
+                          Condition="'%(_CuriusBuiltModules.Identity)' != ''" />
+      <FileWrites Include="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" />
+      <FileWrites Include="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" />
+    </ItemGroup>
+    <!-- The runtime libraries (libomp.dll of clang-cl) are files of the toolchain, outside obj: a list of full paths of
+         their own. Written first, so that the list of modules, whose presence says the build finished, comes last. The
+         list exists also when it is empty, so that a publish can tell "no library" from "list lost". WriteLinesToFile
+         writes an empty file for no lines; Touch keeps that true should a later MSBuild delete it instead -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes"
+                      Lines="@(_CuriusNativeRuntimeLibraries->'%(FullPath)')"
+                      Overwrite="true" />
+    <Touch Files="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" AlwaysCreate="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules"
+                      Lines="@(_CuriusModulePaths)"
+                      Overwrite="true" />
+  </Target>
+
+  <!-- A publish that compiled this project but did not copy to the output directory: write the record now -->
+  <Target Name="CuriusRecordCompiledModules" BeforeTargets="CuriusAddRecordedModulesToPublish"
+          DependsOnTargets="CuriusAddGeneratedItemsToOutputDirectory"
+          Condition="'$(_CuriusModulesCompiled)' == 'true'" />
+
+  <Target Name="CuriusAddRecordedModulesToPublish" BeforeTargets="GetCopyToPublishDirectoryItems"
+          DependsOnTargets="CuriusReadArtifactManifest"
+          Condition="'$(_CuriusModulesAdded)' != 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Error Condition="'@(_CuriusAotArtifactNames)' != '' and !Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules')"
+           Text="The list of kernel modules '$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules' is missing: the last build of '$(MSBuildProjectName)' did not finish, or an older version of Curius made it. Build the project again before publishing it." />
+    <ReadLinesFromFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules')">
+      <Output TaskParameter="Lines" ItemName="_CuriusModuleRecordLines" />
+    </ReadLinesFromFile>
+    <Error Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules') and !Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes')"
+           Text="The list of runtime libraries '$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes' is missing beside the list of kernel modules. Build the project '$(MSBuildProjectName)' again before publishing it." />
+    <ReadLinesFromFile File="$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes" Condition="Exists('$(IntermediateOutputPath)Kassyi.Curius.Kernels.runtimes')">
+      <Output TaskParameter="Lines" ItemName="_CuriusRuntimeRecordLines" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_CuriusModulesToPublish Include="@(_CuriusModuleRecordLines->'$(IntermediateOutputPath)%(Identity)')" />
+      <_CuriusMissingModules Include="@(_CuriusModulesToPublish)"
+                             Condition="!Exists('%(_CuriusModulesToPublish.FullPath)')" />
+      <_CuriusMissingModules Include="@(_CuriusRuntimeRecordLines)"
+                             Condition="!Exists('%(_CuriusRuntimeRecordLines.FullPath)')" />
+    </ItemGroup>
+    <Error Condition="'@(_CuriusMissingModules)' != ''"
+           Text="Kernel modules or runtime libraries of the last build of '$(MSBuildProjectName)' are missing: @(_CuriusMissingModules, ', '). Build the project again before publishing it." />
+    <ItemGroup>
+      <ContentWithTargetPath Include="@(_CuriusModulesToPublish)">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+      <!-- IfDifferent, as in CuriusAddGeneratedItemsToOutputDirectory -->
+      <ContentWithTargetPath Include="@(_CuriusRuntimeRecordLines)">
+        <TargetPath>%(Filename)%(Extension)</TargetPath>
+        <CopyToOutputDirectory>IfDifferent</CopyToOutputDirectory>
+        <CopyToPublishDirectory>IfDifferent</CopyToPublishDirectory>
+      </ContentWithTargetPath>
+    </ItemGroup>
+  </Target>
+
+  <!--
     The generator lists the native sources it wrote (one file name per line, relative to the intermediate output path) in
     Kassyi.Curius.Kernels.artifacts (AotArtifactWriter.ManifestFileName). Only those are compiled, not every .cu / .cpp
     under obj/. A source of an earlier build (the other dialect, an older assembly name) is then missing from FileWrites,
@@ -165,7 +249,7 @@
        (Visual Studio, Rider, the C# Dev Kit, MSBuildWorkspace) runs one on every edit, and the generator writes no
        native source then (AotArtifactWriter), so the native targets would compile what the last real build left in
        obj/ and race with it. -->
-  <Target Name="CuriusCompileCuda" AfterTargets="CoreCompile" DependsOnTargets="CuriusReadArtifactManifest"
+  <Target Name="CuriusCompileCuda" AfterTargets="CoreCompile" DependsOnTargets="CuriusReadArtifactManifest;CuriusDeleteModuleRecord"
           Condition="'$(DesignTimeBuild)' != 'true'"
           Inputs="$(MSBuildAllProjects);@(Compile)"
           Outputs="$(IntermediateOutputPath)CuriusFatbins\_always_run_.marker">
@@ -196,7 +280,7 @@
   </Target>
 
   <!-- Not in a design-time build, as CuriusCompileCuda -->
-  <Target Name="CuriusCompileCpu" AfterTargets="CoreCompile" DependsOnTargets="CuriusReadArtifactManifest"
+  <Target Name="CuriusCompileCpu" AfterTargets="CoreCompile" DependsOnTargets="CuriusReadArtifactManifest;CuriusDeleteModuleRecord"
           Condition="'$(DesignTimeBuild)' != 'true'"
           Inputs="$(MSBuildAllProjects);@(Compile)"
           Outputs="$(IntermediateOutputPath)CuriusNativeDlls\_always_run_.marker">

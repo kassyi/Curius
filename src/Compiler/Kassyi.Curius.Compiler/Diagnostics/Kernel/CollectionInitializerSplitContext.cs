@@ -22,9 +22,7 @@ internal static class CollectionInitializerSplitContext
     /// <summary>
     /// The CURI0062 context of a split that C# evaluates after another part of a creation with a collection initializer.
     /// </summary>
-    public const string Context =
-        "in the initializer of a creation with a collection initializer, where C# evaluates another value, an Add " +
-        "call or a constructor before it";
+    public static string Context => StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInCollectionInitializer);
 
     /// <summary>
     /// Whether <paramref name="call"/> (of the user's tree) stands in the initializer of a creation that holds a
