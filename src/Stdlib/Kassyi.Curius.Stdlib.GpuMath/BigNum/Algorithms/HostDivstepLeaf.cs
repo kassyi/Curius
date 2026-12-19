@@ -205,9 +205,13 @@ internal sealed class HostDivstepLeaf : IDisposable
                 }
             }
 
+            // Before the failure: a Dispose during the run makes the waiting workers record a cancellation, which is
+            // not the cause the caller should see
+            ObjectDisposedException.ThrowIf(_stop, this);
             _failure?.Throw();
         }
 
+        // Without workers, a Dispose during the last chunk is seen here
         ObjectDisposedException.ThrowIf(_stop, this);
         _hasMatrix = true;
         return _deltas[_chunks];
