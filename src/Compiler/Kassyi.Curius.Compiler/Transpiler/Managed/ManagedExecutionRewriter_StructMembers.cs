@@ -126,8 +126,30 @@ internal sealed partial class ManagedExecutionRewriter
     public override SyntaxNode? VisitBlock(BlockSyntax node)
     {
         var visited = base.VisitBlock(node);
-        if (visited is not BlockSyntax block || block.Statements.Count != node.Statements.Count)
+        if (visited is not BlockSyntax block)
         {
+            return visited;
+        }
+
+        if (block.Statements.Count != node.Statements.Count)
+        {
+            // [WHY] The statements are paired with the original ones by position. A pass that adds or removes a statement
+            // of the block breaks the pairing; leaving a routed using declaration as written would run the user's
+            // Dispose, so the transpilation fails instead (CURI0048)
+            foreach (var statement in node.Statements)
+            {
+                if (statement is LocalDeclarationStatementSyntax
+                    {
+                        UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword,
+                        AwaitKeyword.RawKind: (int)SyntaxKind.None
+                    } declaration &&
+                    GetDisposeRoute(semanticModel.GetTypeSymbol(declaration.Declaration.Type)) is not null)
+                {
+                    throw new InvalidOperationException(
+                        "A block with a using declaration whose Dispose has a managed copy changed its statement count.");
+                }
+            }
+
             return visited;
         }
 

@@ -345,7 +345,8 @@ internal static class ManagedCSharpTranspiler
             RaceFirstSiteName = raceNames.FirstSite
         };
 
-        // <public|internal> static [unsafe] void <name>(ref <struct> __curius_copy_self) <body>
+        // <public|internal> static [unsafe] void <name>(ref <struct> __curius_copy_self) <body>; "in" for a readonly member,
+        // whose call of a member that changes the struct runs on a copy as in C#
         var modifiers = SyntaxFactory.TokenList(
             SyntaxFactory.Token(plan.Keywords == "public" ? SyntaxKind.PublicKeyword : SyntaxKind.InternalKeyword),
             SyntaxFactory.Token(SyntaxKind.StaticKeyword));
@@ -355,7 +356,8 @@ internal static class ManagedCSharpTranspiler
         }
 
         var self = SyntaxFactory.Parameter(SyntaxFactory.Identifier(CuriusInternalNames.ManagedCopy.Self))
-            .WithModifiers(SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.RefKeyword)))
+            .WithModifiers(SyntaxFactory.TokenList(
+                SyntaxFactory.Token(route.IsReadOnly ? SyntaxKind.InKeyword : SyntaxKind.RefKeyword)))
             .WithType(SyntaxFactory.ParseTypeName(member.ContainingType.GetFullyQualifiedCsharpName()));
         var method = declaration
             .WithAttributeLists(default)

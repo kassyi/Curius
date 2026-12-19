@@ -41,13 +41,14 @@ internal static class ManagedUsingExpansion
         );
     }
 
-    /// <summary><c>&lt;holder&gt;.&lt;copy&gt;(ref &lt;target&gt;)</c>.</summary>
+    /// <summary><c>&lt;holder&gt;.&lt;copy&gt;(ref &lt;target&gt;)</c>, or <c>in</c> for a readonly member.</summary>
     public static InvocationExpressionSyntax CallCopy(in ManagedMemberRoute route, ExpressionSyntax target) =>
         SyntaxFactory.InvocationExpression(
             SyntaxFactory.ParseExpression($"{route.HolderName}.{route.GeneratedName}"),
             SyntaxFactory.ArgumentList(
                 SyntaxFactory.SingletonSeparatedList(
-                    SyntaxFactory.Argument(target).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword))
+                    SyntaxFactory.Argument(target).WithRefKindKeyword(
+                        SyntaxFactory.Token(route.IsReadOnly ? SyntaxKind.InKeyword : SyntaxKind.RefKeyword))
                 )
             )
         );

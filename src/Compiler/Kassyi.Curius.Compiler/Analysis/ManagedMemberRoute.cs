@@ -22,12 +22,14 @@ internal enum ManagedRouteForm
 /// <param name="HolderName">The <c>global::</c> name of the holder class, for <see cref="ManagedRouteForm.StaticDispose"/>.</param>
 /// <param name="GeneratedName">The name of the copy in the holder.</param>
 /// <param name="UnavailableReason">Why the copy cannot be written, for <see cref="ManagedRouteForm.Unavailable"/>.</param>
+/// <param name="IsReadOnly">The member is <c>readonly</c> (or its struct is): the copy takes the struct by <c>in</c>, so that a call of a member that changes the struct runs on a copy as in C#.</param>
 internal readonly record struct ManagedMemberRoute(
     ManagedMemberKind Kind,
     ManagedRouteForm Form,
     string HolderName,
     string GeneratedName,
-    string? UnavailableReason)
+    string? UnavailableReason,
+    bool IsReadOnly = false)
 {
     /// <summary>The route of a member that runs as the user wrote it.</summary>
     public static ManagedMemberRoute None => new(ManagedMemberKind.None, ManagedRouteForm.None, "", "", null);
@@ -96,6 +98,6 @@ internal static class ManagedMemberRoutes
         }
 
         return new ManagedMemberRoute(kind, ManagedRouteForm.StaticDispose, plan.FullName,
-            GetGeneratedName(member), null);
+            GetGeneratedName(member), null, member.IsReadOnly || member.ContainingType.IsReadOnly);
     }
 }

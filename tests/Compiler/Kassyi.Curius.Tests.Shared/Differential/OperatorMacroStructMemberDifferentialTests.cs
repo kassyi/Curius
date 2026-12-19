@@ -98,6 +98,19 @@ public class OperatorMacroStructMemberDifferentialTests
         OperatorMacroStructMemberDifferentialKernels.LaunchDisposeNestedUsings,
         static x => (2 * (x + 1) + 2) * 7 + 2 * x + 1);
 
+    // The Dispose is readonly: C# calls Bump on a copy of this, so the log holds Calls as the body left it
+    internal static readonly DifferentialCase s_readonlyDeclaration = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposeReadonlyUsingDeclaration,
+        static x => 2 * x + 1);
+
+    internal static readonly DifferentialCase s_readonlyStatement = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposeReadonlyUsingStatement,
+        static x => 2 * x + 2);
+
+    internal static readonly DifferentialCase s_readonlyExpression = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposeReadonlyUsingExpression,
+        static x => 2 * x);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -191,6 +204,27 @@ public class OperatorMacroStructMemberDifferentialTests
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
     public void Dispose_OperatorMacro_NestedUsings_DisposesTheInnerFirst() => DifferentialRunner.Run(s_nestedUsings);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_OperatorMacro_ReadonlyUsingDeclaration_CallsMutatingMemberOnACopy() =>
+        DifferentialRunner.Run(s_readonlyDeclaration);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_OperatorMacro_ReadonlyUsingStatement_CallsMutatingMemberOnACopy() =>
+        DifferentialRunner.Run(s_readonlyStatement);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_OperatorMacro_ReadonlyUsingExpression_CallsMutatingMemberOnACopy() =>
+        DifferentialRunner.Run(s_readonlyExpression);
 
     // A case of a kernel (int[] inputs, int[] r) that logs one value per input, which the model computes from input % 1000
     private static DifferentialCase Case(

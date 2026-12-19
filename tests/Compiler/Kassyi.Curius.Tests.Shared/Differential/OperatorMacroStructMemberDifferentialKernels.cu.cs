@@ -140,6 +140,32 @@ public struct DiffDisposeExplicitGuard : IDisposable
     }
 }
 
+#pragma warning disable CS8656 // The call of Bump on a copy of this is what the cases check
+/// <summary>
+/// A <c>readonly</c> <c>Dispose</c> that calls a member that changes the struct: C# runs that call on a copy of
+/// <c>this</c>, so the log shows the value of <c>Calls</c> before the call.
+/// </summary>
+public partial struct DiffDisposeReadonlyGuard : IDisposable
+{
+    public int[] Log;
+    public int Index;
+    public int X;
+    public int Calls;
+
+    [GpuDeviceFunction]
+    public void Bump() => Calls++;
+
+    public readonly void Dispose()
+    {
+        Bump();
+        var a = new DiffDisposeValue { V = X };
+        var c = new DiffDisposeValue();
+        c = a + a;
+        Log[Index] = c.V + Calls;
+    }
+}
+#pragma warning restore CS8656
+
 /// <summary>
 /// A <c>Dispose</c> that holds an operator macro and folds <c>2 * X + Calls</c> into the log (<c>Log * 7 + ...</c>), so
 /// that the value shows how many times and in which order the resources were disposed.
@@ -231,6 +257,53 @@ public static partial class OperatorMacroStructMemberDifferentialKernels
         }
 
         var g = new DiffDisposeGuard { Log = r, Index = tid, X = inputs[tid] % 1000 };
+        using (g)
+        {
+            g.Bump();
+        }
+    }
+
+    [GpuKernel]
+    public static void DisposeReadonlyUsingDeclaration(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        {
+            using var g = new DiffDisposeReadonlyGuard { Log = r, Index = tid, X = inputs[tid] % 1000 };
+            g.Bump();
+        }
+    }
+
+    [GpuKernel]
+    public static void DisposeReadonlyUsingStatement(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        using (var g = new DiffDisposeReadonlyGuard { Log = r, Index = tid, X = inputs[tid] % 1000 })
+        {
+            g.Bump();
+            g.Bump();
+        }
+    }
+
+    [GpuKernel]
+    public static void DisposeReadonlyUsingExpression(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        var g = new DiffDisposeReadonlyGuard { Log = r, Index = tid, X = inputs[tid] % 1000 };
         using (g)
         {
             g.Bump();
