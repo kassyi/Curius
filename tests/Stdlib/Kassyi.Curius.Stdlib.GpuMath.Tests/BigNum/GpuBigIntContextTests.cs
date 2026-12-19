@@ -562,7 +562,8 @@ public class GpuBigIntContextTests
     [Scenario(TestScenario.SadPath)]
     public void Dispose_AfterAnInvalidatedUserCapture_KeepsTheOriginalException()
     {
-        // A device read inside a capture the user started on the workspace stream invalidates the capture and throws.
+        // A host wait inside a capture the user started on the workspace stream invalidates the capture and throws.
+        // It is made through the driver: the provider refuses a read of a capturing stream before the driver sees it.
         // Disposing the workspace in the unwinding using must not replace that exception with the error of ending the
         // abandoned capture.
         // mutant: CaptureChecks.cs EndLeakedCapture throws the result of cuStreamEndCapture also for an Invalidated
@@ -573,7 +574,7 @@ public class GpuBigIntContextTests
             using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
             using var value = new GpuBigUInt(workspace, 4);
             workspace.Provider.BeginCapture(workspace.Stream);
-            workspace.Provider.ReadWord(value.DevicePointer, 0, workspace.Stream);
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
         });
 
         var cuda = Assert.IsType<CudaException>(raised);

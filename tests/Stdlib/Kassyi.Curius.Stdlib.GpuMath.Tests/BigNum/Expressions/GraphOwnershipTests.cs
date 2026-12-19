@@ -394,9 +394,10 @@ public sealed class GraphOwnershipTests : IDisposable
     [Scenario(TestScenario.SadPath)]
     public void CaptureFailure_WhoseCleanupFailsToo_ReportsBoth()
     {
-        // No expression reads from the device during a capture any more, so the read is made here: a host read on the
-        // capturing stream fails and invalidates the capture, and ending the capture then fails too. The failure path
-        // still gives back every buffer it deferred, and reports the original exception first, then the cleanup
+        // No expression reads from the device during a capture any more, and the provider refuses a read of a
+        // capturing stream before it reaches the driver, so the wait is made through the driver here: a host wait on
+        // the capturing stream fails and invalidates the capture, and ending the capture then fails too. The failure
+        // path still gives back every buffer it deferred, and reports the original exception first, then the cleanup
         // failure, in one AggregateException.
         // mutant: AbortCapture without ThrowIfCleanupFailed (no AggregateException; the caller rethrows the original)
         var start = Workspace.GetMemoryStatistics();
@@ -405,7 +406,7 @@ public sealed class GraphOwnershipTests : IDisposable
         Workspace.Provider.BeginCapture(Workspace.Stream);
 
         var original = Record.Exception(
-            () => Workspace.Provider.ReadWord(_a.Value.DevicePointer, 0, Workspace.Stream));
+            () => CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(Workspace.Stream)));
         Assert.NotNull(original);
 
         var error = Assert.Throws<AggregateException>(

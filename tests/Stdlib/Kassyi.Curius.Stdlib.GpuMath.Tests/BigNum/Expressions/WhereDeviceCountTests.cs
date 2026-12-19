@@ -196,11 +196,16 @@ public sealed class WhereDeviceCountTests : IDisposable
     public void SumInAGraph_IsNotSupported()
     {
         // A reduction reads its result header back, which a capture cannot record: NotSupportedException with the
-        // reason, instead of a CUDA error (until the capture of a device count is supported)
+        // reason, instead of a CUDA error (until the capture of a device count is supported). The message names the
+        // header: the refusal of the provider for any host read is a NotSupportedException too, so the type alone
+        // would not tell this check from its absence.
+        // mutant: VectorReductionExpressions.cs `ThrowIfCapturing(workspace, "The result header of a vector Sum, Max
+        // or Min", ...)` removed
         var array = CreateArray([-5, 3, -1, 8]);
         var sum = array.AsVectorizedEnumerable().Where(Flags([1, 0, 1, 1])).Sum();
 
-        Assert.Throws<NotSupportedException>(() => sum.CompileToGraph(Workspace));
+        var error = Assert.Throws<NotSupportedException>(() => sum.CompileToGraph(Workspace));
+        Assert.StartsWith("The result header of a vector Sum, Max or Min", error.Message);
     }
 
     [SkippableFact]
@@ -209,14 +214,15 @@ public sealed class WhereDeviceCountTests : IDisposable
     {
         // ZipDivide reads its zero-divisor check back, which a capture cannot record: NotSupportedException with the
         // reason, instead of a CUDA error; the workspace still works afterwards.
-        // mutant: ZeroDivisorCheck.Open without the capture check (a CUDA error from the read inside the capture)
+        // mutant: ZeroDivisorCheck.Open without the capture check (the generic NotSupportedException of the provider)
         var array = CreateArray([4, 9, 16, 25]);
         var divisors = CreateArray([2, 3, 4, 5]);
         var count = array.AsVectorizedEnumerable().Where(Flags([1, 0, 1, 1]))
             .ZipDivide(divisors.AsVectorizedEnumerable())
             .Count();
 
-        Assert.Throws<NotSupportedException>(() => count.CompileToGraph(Workspace));
+        var error = Assert.Throws<NotSupportedException>(() => count.CompileToGraph(Workspace));
+        Assert.StartsWith("A zero divisor of an element-wise division", error.Message);
 
         Assert.Equal(new BigInteger(3), ReadScalar(array.AsVectorizedEnumerable().Where(Flags([1, 0, 1, 1])).Count()));
     }
@@ -393,12 +399,13 @@ public sealed class WhereDeviceCountTests : IDisposable
         // with the reason, instead of a CUDA error that invalidates the capture; the workspace still works afterwards.
         // The zero divisor goes over a Where that selects none, so the warm-up run before the capture divides nothing.
         // mutant: VectorDivScalarExpression.cs:DividesByZero `ThrowIfCapturingScalarTest(workspace)` removed
-        // input: SelectDivide (AggregateException, CudaErrorStreamCaptureInvalidated)
+        // input: SelectDivide (the generic NotSupportedException of the provider: the message tells the two apart)
         var array = CreateArray([4, 9, 16, 25]);
         uint[] flags = divisor == 0 ? [0, 0, 0, 0] : [1, 0, 1, 1];
         var count = DivideBy(array.AsVectorizedEnumerable().Where(Flags(flags)), operation, divisor).Count();
 
-        Assert.Throws<NotSupportedException>(() => count.CompileToGraph(Workspace));
+        var error = Assert.Throws<NotSupportedException>(() => count.CompileToGraph(Workspace));
+        Assert.StartsWith("The zero test of a scalar divisor", error.Message);
 
         Assert.Equal(new BigInteger(3), ReadScalar(array.AsVectorizedEnumerable().Where(Flags([1, 0, 1, 1])).Count()));
     }
