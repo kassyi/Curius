@@ -111,6 +111,50 @@ public class OperatorMacroStructMemberDifferentialTests
         OperatorMacroStructMemberDifferentialKernels.LaunchDisposeReadonlyUsingExpression,
         static x => 2 * x);
 
+    // A private field is a variable, which the stub of the copy returns by reference
+    internal static readonly DifferentialCase s_fieldMutable = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposeFieldMutable,
+        static x => 2 * x + 2);
+
+    internal static readonly DifferentialCase s_fieldReadonly = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposeFieldReadonly,
+        static x => 2 * x + 1);
+
+    internal static readonly DifferentialCase s_fieldReadonlyDispose = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposeFieldReadonlyDispose,
+        static x => 2 * x + 1);
+
+    // A private auto-property of a struct type is read as the value its getter returns: a member that changes the struct
+    // runs on a copy (C#), while a write goes to the property itself and an operator macro writes its backing field
+    internal static readonly DifferentialCase s_propertyCall = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyCall,
+        static x => 2 * x + 1);
+
+    internal static readonly DifferentialCase s_propertyInit = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyInit,
+        static x => 2 * x + 1);
+
+    internal static readonly DifferentialCase s_propertyReadonly = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyReadonly,
+        static x => 2 * x + 1);
+
+    internal static readonly DifferentialCase s_propertyIn = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyIn,
+        static x => 2 * x + 1);
+
+    internal static readonly DifferentialCase s_propertyByValue = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyByValue,
+        static x => 2 * x + 21);
+
+    internal static readonly DifferentialCase s_propertyWrite = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyWrite,
+        static x => 2 * x + 20);
+
+    internal static readonly DifferentialCase s_propertyTarget = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyTarget,
+        static x => 2 * x + 1);
+
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -225,6 +269,76 @@ public class OperatorMacroStructMemberDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void Dispose_OperatorMacro_ReadonlyUsingExpression_CallsMutatingMemberOnACopy() =>
         DifferentialRunner.Run(s_readonlyExpression);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateAutoProperty_CallsTheChangingMemberOnTheGetterCopy() =>
+        DifferentialRunner.Run(s_propertyCall);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateInitProperty_CallsTheChangingMemberOnTheGetterCopy() =>
+        DifferentialRunner.Run(s_propertyInit);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateAutoPropertyInReadonlyDispose_CallsTheChangingMemberOnACopy() =>
+        DifferentialRunner.Run(s_propertyReadonly);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateAutoProperty_PassedWithIn_PassesACopy() =>
+        DifferentialRunner.Run(s_propertyIn);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateAutoProperty_PassedByValue_LeavesTheProperty() =>
+        DifferentialRunner.Run(s_propertyByValue);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateAutoProperty_WrittenByAssignmentAndIncrement_ChangesTheProperty() =>
+        DifferentialRunner.Run(s_propertyWrite);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_OperatorMacroTargetIsPrivateAutoProperty_WritesTheBackingField() =>
+        DifferentialRunner.Run(s_propertyTarget);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateField_CallsTheChangingMemberOnTheField() =>
+        DifferentialRunner.Run(s_fieldMutable);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateReadonlyField_CallsTheChangingMemberOnACopy() =>
+        DifferentialRunner.Run(s_fieldReadonly);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateFieldInReadonlyDispose_CallsTheChangingMemberOnACopy() =>
+        DifferentialRunner.Run(s_fieldReadonlyDispose);
 
     // A case of a kernel (int[] inputs, int[] r) that logs one value per input, which the model computes from input % 1000
     private static DifferentialCase Case(

@@ -4,7 +4,8 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// The <c>[UnsafeAccessor]</c> stubs through which one managed body (a kernel or device function state machine, or a
 /// managed version) reaches what C# does not let it name (#711): the target of an operator macro that is private to
 /// another type, or internal to another assembly, and the backing field of an auto-property that an operator macro
-/// passes by reference (the device stores the property as a field, and C# has no reference to it).
+/// passes by reference (the device stores the property as a field, and C# has no reference to it) or assigns, and the
+/// value that the getter of such a property returns.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -22,6 +23,13 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <c>private static class __curius_accessor_&lt;body&gt;_&lt;n&gt;&lt;T&gt; { [UnsafeAccessor(...)] private static extern R Target(object? _, ...); internal static R Invoke(...) =&gt; Target(null, ...); }</c>.
 /// A backing field stub takes the struct by <c>in</c> and returns its field by reference:
 /// <c>[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "&lt;P&gt;k__BackingField")] private static extern ref F Target(ref S _); internal static ref F Invoke(in S p0) =&gt; ref Target(ref Unsafe.AsRef(in p0));</c>.
+/// A getter stub takes the struct by <c>in</c> and returns the value:
+/// <c>[UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_&lt;P&gt;")] private static extern F Target(ref S _); internal static F Invoke(in S p0) =&gt; Target(ref Unsafe.AsRef(in p0));</c>.
+/// </para>
+/// <para>
+/// [WHY] A read of a property is the value its getter returns: C# calls a member that changes a struct, and passes it
+/// to an <c>in</c> parameter, on a copy. The reference to the backing field is for what C# stores into the property
+/// itself (an assignment, an increment) and for the operator macro that passes the storage by reference.
 /// </para>
 /// </remarks>
 internal sealed class ManagedAccessorSet
@@ -70,8 +78,24 @@ internal sealed class ManagedAccessorSet
         SpellInvoke(callee.OriginalDefinition, callee.ContainingType, targetName);
 
     /// <summary>
+    /// The value of the auto-property <paramref name="property"/> of the struct that <paramref name="receiver"/>
+    /// (storage) names, through its getter, so that a call on it or a pass to an <c>in</c> parameter works on a copy as
+    /// in C#:
+    /// <c>global::&lt;body type&gt;.__curius_accessor_&lt;body&gt;_&lt;n&gt;[&lt;type arguments&gt;].Invoke(in &lt;receiver&gt;)</c>,
+    /// which returns it by value.
+    /// </summary>
+    public ExpressionSyntax SpellGetter(IPropertySymbol property, ExpressionSyntax receiver)
+    {
+        var getter = property.GetMethod?.OriginalDefinition ??
+                     throw new InvalidOperationException($"The property '{property.Name}' has no getter.");
+
+        // <invoke>(in <receiver>)
+        return SpellInvocation(SpellInvoke(getter, property.ContainingType, getter.Name), receiver);
+    }
+
+    /// <summary>
     /// A reference to the backing field of the auto-property <paramref name="property"/> of the struct that
-    /// <paramref name="receiver"/> (storage) names:
+    /// <paramref name="receiver"/> (storage) names, for what stores into the property:
     /// <c>global::&lt;body type&gt;.__curius_accessor_&lt;body&gt;_&lt;n&gt;[&lt;type arguments&gt;].Invoke(in &lt;receiver&gt;)</c>,
     /// which returns it by reference.
     /// </summary>
@@ -83,17 +107,8 @@ internal sealed class ManagedAccessorSet
             throw new InvalidOperationException($"The auto-property '{property.Name}' has no backing field.");
         }
 
-        var invoke = SpellInvoke(definition, property.ContainingType, field.Name);
-
         // <invoke>(in <receiver>)
-        return SyntaxFactory.InvocationExpression(
-            invoke,
-            SyntaxFactory.ArgumentList(
-                SyntaxFactory.SingletonSeparatedList(
-                    SyntaxFactory.Argument(receiver).WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword))
-                )
-            )
-        );
+        return SpellInvocation(SpellInvoke(definition, property.ContainingType, field.Name), receiver);
     }
 
     /// <summary>
@@ -105,10 +120,14 @@ internal sealed class ManagedAccessorSet
     public ExpressionSyntax SpellField(IFieldSymbol field, ExpressionSyntax receiver)
     {
         var definition = field.OriginalDefinition;
-        var invoke = SpellInvoke(definition, field.ContainingType, field.Name);
 
         // <invoke>(in <receiver>)
-        return SyntaxFactory.InvocationExpression(
+        return SpellInvocation(SpellInvoke(definition, field.ContainingType, field.Name), receiver);
+    }
+
+    // <invoke>(in <receiver>)
+    private static InvocationExpressionSyntax SpellInvocation(ExpressionSyntax invoke, ExpressionSyntax receiver) =>
+        SyntaxFactory.InvocationExpression(
             invoke,
             SyntaxFactory.ArgumentList(
                 SyntaxFactory.SingletonSeparatedList(
@@ -116,7 +135,6 @@ internal sealed class ManagedAccessorSet
                 )
             )
         );
-    }
 
     // global::<body type>.<holder>[<type arguments>].Invoke, with the stub of <definition> handed out once
     private ExpressionSyntax SpellInvoke(ISymbol definition, INamedTypeSymbol? declaringType, string targetName)
@@ -161,7 +179,7 @@ internal sealed class ManagedAccessorSet
     }
 
     /// <summary>
-    /// Writes the stubs that <see cref="Spell"/> and <see cref="SpellBackingField"/> handed out, nothing when they handed
+    /// Writes the stubs that <see cref="Spell"/>, <see cref="SpellGetter"/> and <see cref="SpellBackingField"/> handed out, nothing when they handed
     /// out none.
     /// </summary>
     public void WriteTo(SourceWriter writer)
@@ -181,7 +199,11 @@ internal sealed class ManagedAccessorSet
             AppendConstraints(writer, typeParameters);
             using (writer.Scope())
             {
-                if (target is IMethodSymbol callee)
+                if (target is IMethodSymbol { MethodKind: MethodKind.PropertyGet } getter)
+                {
+                    WriteGetterStub(writer, getter, targetName);
+                }
+                else if (target is IMethodSymbol callee)
                 {
                     WriteMethodStub(writer, callee, targetName, typeParameters.Length);
                 }
@@ -243,6 +265,28 @@ internal sealed class ManagedAccessorSet
         }
 
         writer.AppendLine(";");
+    }
+
+    // [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "get_<property>")]
+    // private static extern <property type> Target(ref <struct> _);
+    // internal static <property type> Invoke(in <struct> p0) => Target(ref Unsafe.AsRef(in p0));
+    // [WHY] The struct comes by 'in' for the same reason as in the stub of the backing field; the getter reads it and
+    // returns a copy
+    private static void WriteGetterStub(SourceWriter writer, IMethodSymbol getter, string getterName)
+    {
+        writer.AppendLine(
+            $"[{AttributeNamespace}UnsafeAccessor({AttributeNamespace}UnsafeAccessorKind.Method, " +
+            $"Name = \"{getterName}\")]");
+        writer.Append("private static extern ");
+        writer.AppendCsharpTypeName(getter.ReturnType);
+        writer.Append(" Target(ref ");
+        writer.AppendCsharpTypeName(getter.ContainingType);
+        writer.AppendLine(" _);");
+        writer.Append("internal static ");
+        writer.AppendCsharpTypeName(getter.ReturnType);
+        writer.Append(" Invoke(in ");
+        writer.AppendCsharpTypeName(getter.ContainingType);
+        writer.AppendLine($" p0) => Target(ref {AttributeNamespace}Unsafe.AsRef(in p0));");
     }
 
     // [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "<backing field>")]

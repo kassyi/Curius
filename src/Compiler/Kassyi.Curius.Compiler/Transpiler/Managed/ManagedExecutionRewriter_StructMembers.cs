@@ -62,15 +62,19 @@ internal sealed partial class ManagedExecutionRewriter
         symbol is IFieldSymbol or IPropertySymbol or IEventSymbol or IMethodSymbol { MethodKind: MethodKind.Ordinary } &&
         SymbolEqualityComparer.Default.Equals(symbol.ContainingType?.OriginalDefinition, SelfType?.OriginalDefinition);
 
-    // The field, or the backing field of the auto-property, through the stub of the holder; null for a member that the
-    // holder names
+    // The field, or the auto-property, through the stub of the holder; null for a member that the holder names. A field is
+    // a variable, so the stub returns it by reference. A property is a value: its getter returns a copy (a call on it, and
+    // a pass to an in parameter, work on the copy as in C#). Only what stores into it (an assignment, a compound
+    // assignment, an increment) goes to the backing field
     private ExpressionSyntax? TryStubSelfMember(ISymbol symbol, ExpressionSyntax receiver, SyntaxNode node) =>
         symbol switch
         {
             IFieldSymbol field when !accessors.IsAccessible(field) =>
                 accessors.SpellField(field, receiver).WithTriviaFrom(node),
             IPropertySymbol property when !accessors.IsAccessible(property) =>
-                accessors.SpellBackingField(property, receiver).WithTriviaFrom(node),
+                (PropertyAccessorCall.IsAssignmentTarget(node)
+                    ? accessors.SpellBackingField(property, receiver)
+                    : accessors.SpellGetter(property, receiver)).WithTriviaFrom(node),
             _ => null
         };
 
