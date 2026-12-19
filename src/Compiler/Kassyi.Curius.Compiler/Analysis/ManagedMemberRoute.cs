@@ -1,4 +1,4 @@
-namespace Kassyi.Curius.Compiler.Semantics;
+namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>How a call of a struct member is written on the managed path.</summary>
 internal enum ManagedRouteForm
