@@ -46,6 +46,25 @@ internal static class StructOrdering
             return;
         }
 
+        // Another construction of a struct whose members name larger ones without end: the first one has reported it
+        if (GrowingGenericStructs.IsLargerConstruction(namedStruct, usedStructs))
+        {
+            return;
+        }
+
+        // The members of the struct name a larger construction of it, and that one the next: reported at the member and
+        // not followed. A struct that holds itself by value is the C# compiler's error (CS0523)
+        if (StructTypeExpansion.FindMember(namedStruct.OriginalDefinition) is { } endlessMember &&
+            !GrowingGenericStructs.HoldsItselfByValue(namedStruct.OriginalDefinition))
+        {
+            if (usedStructs.Add(namedStruct))
+            {
+                ReportEndlessMember(endlessMember, namedStruct, reporter);
+            }
+
+            return;
+        }
+
         if (ConstructionLimit.IsReached(namedStruct, usedStructs))
         {
             if (usedStructs.Add(namedStruct))
@@ -60,14 +79,20 @@ internal static class StructOrdering
             return;
         }
 
-        if (GrowingGenericStructs.IsLargerConstruction(namedStruct, usedStructs) ||
-            !usedStructs.Add(namedStruct))
+        if (!usedStructs.Add(namedStruct))
         {
             return;
         }
 
         foreach (var typeArgument in namedStruct.TypeArguments)
         {
+            // A type argument that no member uses may name a larger construction without an end
+            if (TryGetUserStruct(typeArgument, out var argumentStruct) &&
+                GrowingGenericStructs.IsLargerThroughTypeArguments(argumentStruct, usedStructs))
+            {
+                continue;
+            }
+
             RegisterUsedStructIfApplicable(typeArgument, currentStructType, compilation, usedStructs, reporter);
         }
 
@@ -98,6 +123,18 @@ internal static class StructOrdering
                 RegisterUsedStructIfApplicable(bodyType, currentStructType, compilation, usedStructs, reporter);
             }
         }
+    }
+
+    // An indexer parameter has no location of its own in the metadata of its owner: its syntax is the place to point at
+    private static void ReportEndlessMember(ISymbol member, INamedTypeSymbol construction, Reporter reporter)
+    {
+        reporter.Fail(
+            CuriusDiagnostics.GenericInstantiationDoesNotTerminate,
+            member is IParameterSymbol
+                ? member.DeclaringSyntaxReferences[0].GetSyntax().GetLocation()
+                : member.Locations[0],
+            member.ContainingType.OriginalDefinition,
+            construction.OriginalDefinition);
     }
 
     // Whether created is a larger construction of a struct in use (a construction that grows out of it) that a body of
