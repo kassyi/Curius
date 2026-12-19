@@ -32,7 +32,8 @@
 //   a new ID would exceed 9999 or two old IDs would get the same new ID; a new prefix is already used next to old IDs;
 //   two paths would get the same new name (untracked files that a renamed folder carries along included) or a new
 //   path already exists (on a file system that ignores case, also when only the case differs); a tracked file is marked
-//   assume-unchanged or skip-worktree (git status would hide its edits); a file to rewrite cannot be written;
+//   assume-unchanged or skip-worktree (git status would hide its edits), or the checkout is sparse; a file to rewrite
+//   cannot be written or has more than one hard link;
 //   --log is a symlink, not a file, inside the checkout or in a missing folder; or
 //   gitignored files (build output, DocTest/Program.cs, StackLinqEmbedded) sit in folders that git mv would rename.
 //   New prefixes have 3-4 capital letters, must not contain GSH or HNT, and must not read as an old name (GSYM while
@@ -283,14 +284,18 @@ function readText(abs) {
 }
 
 // Whether a file that readText refuses (binary, UTF-16, Shift-JIS, ...) still holds an old name. Dropping the NUL
-// bytes makes UTF-16 readable. In a real binary only the long names count: two bytes can spell "G#" by chance.
+// bytes makes UTF-16 readable. In a real binary only the long names and the four-digit IDs count: two bytes can spell
+// "G#" by chance.
+const BIN_NAMES = new RegExp(['gsharp', ...(opt.henicos === 'keep' ? [] : ['henicos']),
+    ...(opt.diag === 'keep' ? [] : ['GSH\\d{4}']), ...(opt.gsht === 'keep' ? [] : ['GSHT\\d{4}']),
+    ...(opt.hnt === 'keep' ? [] : ['HNT\\d{4}']), ...(opt.gs === 'keep' ? [] : ['GS\\d{4}']),
+    ...(opt.gcnr === 'keep' ? [] : ['GCNR\\d{4}'])].join('|'), 'i');
 function holdsOldName(abs) {
     const buf = fs.readFileSync(abs);
     const utf16 = (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff);
     // A NUL past the first 8000 bytes in a text file must not hide its short names (GSH0001, G#) from the report.
     const binary = !utf16 && buf.subarray(0, 8000).includes(0);
-    const longNames = opt.henicos === 'keep' ? /gsharp/i : /gsharp|henicos/i;
-    return (binary ? longNames : OLD).test(stripProtected(buf.toString('latin1').replaceAll('\0', '')));
+    return (binary ? BIN_NAMES : OLD).test(stripProtected(buf.toString('latin1').replaceAll('\0', '')));
 }
 
 // A tracked path is read and written only when it is a regular file whose folder lies inside the checkout:
@@ -312,10 +317,11 @@ function logInsideRepo() {
 // git status leaves out a tracked file marked assume-unchanged (ls-files -v: lowercase tag) or skip-worktree (S), so
 // its edits would pass the clean-tree checks. The run stops on such a file.
 function hiddenFromStatus() {
-    // A sparse checkout marks every file outside its cone skip-worktree; those are not on disk, so only assume-unchanged
-    // counts there.
-    const sparse = git('config', '--bool', '--default', 'false', 'core.sparseCheckout').trim() === 'true';
-    const hidden = git('ls-files', '-v', '-z').split('\0').filter(e => (sparse ? /^[a-z] / : /^([a-z]|S) /).test(e)).map(e => e.slice(2));
+    const hidden = git('ls-files', '-v', '-z').split('\0').filter(e => /^([a-z]|S) /.test(e)).map(e => e.slice(2));
+    // A sparse checkout marks every file outside its cone skip-worktree. Those files are not on disk, so the rename
+    // could neither move nor rewrite them, and one put back on disk by hand could hide edits.
+    if (hidden.length && git('config', '--bool', '--default', 'false', 'core.sparseCheckout').trim() === 'true')
+        die(`this is a sparse checkout (${hidden.length} file(s) marked skip-worktree or assume-unchanged); the rename needs every file. Run git sparse-checkout disable first.`);
     if (hidden.length) die(`git status does not show edits of ${hidden.length} file(s) marked assume-unchanged or skip-worktree: ${hidden.slice(0, 5).join(', ')}\n  Clear the marks first: git update-index --no-assume-unchanged <file>, then git update-index --no-skip-worktree <file>.`);
 }
 // Whether the file system of the checkout ignores case, read from it (core.ignorecase can be false on such a file
@@ -327,7 +333,9 @@ function foldsCase(files) {
         const swapped = [...base].map(c => c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()).join('');
         if (swapped === base || tracked.has(path.posix.join(dir, swapped))) continue;
         const abs = path.join(opt.repo, dir);
-        return fs.existsSync(path.join(abs, swapped)) && !fs.readdirSync(abs).includes(swapped);
+        // lstat: a dangling symlink is still a name. A tracked file that is not on disk proves nothing.
+        if (!fs.lstatSync(path.join(abs, base), { throwIfNoEntry: false })) continue;
+        return !!fs.lstatSync(path.join(abs, swapped), { throwIfNoEntry: false }) && !fs.readdirSync(abs).includes(swapped);
     }
     return false;
 }
@@ -363,6 +371,8 @@ function preflight(files) {
         // A file the rename will rewrite must be writable, or the run would stop after the moves.
         if (opt.apply && !skipContent(f) && OLD.test(text) && mapContent(text) !== text) {
             try { fs.accessSync(abs, fs.constants.W_OK); } catch { die(`${f} cannot be written; make it writable first`); }
+            // Writing in place would change every other name of the file too (assets/branding/ included).
+            if (fs.statSync(abs).nlink > 1) die(`${f} has more than one hard link; make it a file of its own first`);
         }
         // Old IDs from the text without its kept spans (a kept GS5000 is not renamed, so it cannot overflow or
         // collide); new-prefix IDs from the whole text, kept lines included, since those stay next to the new IDs.
@@ -476,14 +486,15 @@ function run() {
     // when the process exits, so a run that stops halfway still lists what it moved and rewrote.
     const logFd = opt.apply ? fs.openSync(opt.log, fs.constants.O_WRONLY | fs.constants.O_CREAT | (fs.constants.O_NOFOLLOW ?? 0)) : null;
     const moved = [], changed = [];
-    let finished = false;
+    let finished = false, writing = null;
     if (opt.apply) process.on('exit', () => {
         fs.ftruncateSync(logFd, 0);
         // writeFileSync on a descriptor writes until every byte is stored, or throws.
         fs.writeFileSync(logFd, [`# applied ${new Date().toISOString()}`,
             `# options ${JSON.stringify({ ...opt, repo: undefined, log: undefined })}`,
             ...(finished ? [] : ['# stopped before the end: the lists below are what was done']),
-            '# moved', ...moved, '# rewritten', ...changed].join('\n') + '\n');
+            '# moved', ...moved, '# rewritten', ...changed,
+            ...(writing ? ['# rewrite failed (restore it with git checkout)', writing] : [])].join('\n') + '\n');
         fs.closeSync(logFd);
     });
     if (opt.apply) {
@@ -525,7 +536,7 @@ function run() {
         const c = category(f);
         perCat[c] = (perCat[c] || 0) + 1;
         // Written in place: --apply starts from a clean tree, so git checkout restores a file that a failed write cut off.
-        if (opt.apply) fs.writeFileSync(abs, out);
+        if (opt.apply) { writing = f; fs.writeFileSync(abs, out); writing = null; }
         changed.push(f);
     }
     console.log(`files whose contents ${opt.apply ? 'were' : 'would be'} rewritten: ${changed.length}`);
@@ -548,7 +559,8 @@ function checkLeftovers() {
         if (f === SELF || f.startsWith('assets/branding/')) continue;
         const abs = path.join(opt.repo, f);
         if (fileKind(abs) !== 'file') continue;
-        const text = readText(abs);
+        let text;
+        try { text = readText(abs); } catch (e) { add('file that cannot be read: unexpected', `${f}: ${e.code ?? e.message}`); continue; }
         if (text === null) {
             if (holdsOldName(abs)) add('binary / non-UTF-8 file with an old name (edit by hand): unexpected', f);
             continue;
