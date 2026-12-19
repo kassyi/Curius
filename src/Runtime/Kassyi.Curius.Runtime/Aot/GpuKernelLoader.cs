@@ -164,7 +164,7 @@ public static unsafe class GpuKernelLoader
             }
 
             var explicitContext = customLifetime ??
-                                  (customContext != IntPtr.Zero ? CudaContextLifetime.Of(customContext) : null);
+                                  (customContext != IntPtr.Zero ? CudaContextLifetime.OfKnown(customContext) : null);
             var active = t_activeContext;
             _prevActiveContext = active;
             var global = GlobalLifetime;
@@ -202,10 +202,15 @@ public static unsafe class GpuKernelLoader
             }
         }
 
-        /// <summary>Gets the context that this scope made current.</summary>
-        /// <remarks>Not available for a scope opened in CPU fallback mode, which has no context.</remarks>
+        /// <summary>Gets the context that this scope made current, for an object that keeps it.</summary>
+        /// <remarks>
+        /// Not available for a scope opened in CPU fallback mode, which has no context. A scope on a handle does not ask
+        /// the driver whether the context it knows is still the one at the handle; an object that keeps the instance
+        /// does (one driver call, as against the allocation that follows).
+        /// </remarks>
         internal CudaContextLifetime Lifetime =>
-            _target ?? throw new InvalidOperationException("A scope in CPU fallback mode has no CUDA context.");
+            (_target ?? throw new InvalidOperationException("A scope in CPU fallback mode has no CUDA context."))
+            .Confirm();
 
         /// <inheritdoc/>
         public void Dispose()

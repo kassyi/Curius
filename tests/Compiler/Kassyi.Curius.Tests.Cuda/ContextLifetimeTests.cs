@@ -178,6 +178,66 @@ public class ContextLifetimeTests
     }
 
     [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Buffer_CreatedInScopeOnReusedAddress_IsReleasedInTheNewContext()
+    {
+        // The old context was destroyed with cuCtxDestroy and stays in the table, not closed. A scope on the new context
+        // at its address may find that entry without asking the driver, but a buffer must not keep it: the release of a
+        // buffer that holds the entry of the old context finds another ID and does nothing, and the memory stays
+        // allocated. Skips when 50 contexts show no reuse.
+        // mutant: GpuKernelLoader.cs:CudaContextScope.Lifetime the identity check of the target -> `_target`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(Buffer_CreatedInScopeOnReusedAddress_IsReleasedInTheNewContext);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        for (var attempt = 0; attempt < 50; attempt++)
+        {
+            var handle = CreateContext();
+            using (new GpuKernelLoader.CudaContextScope(handle))
+            {
+            }
+
+            CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(handle));
+            var next = CreateContext();
+            if (next != handle)
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(next));
+                continue;
+            }
+
+            GpuBuffer<int> buffer;
+            using (new GpuKernelLoader.CudaContextScope(next))
+            {
+                buffer = new GpuBuffer<int>(16);
+            }
+
+            var pointer = buffer.DevicePointer;
+            try
+            {
+                buffer.Dispose();
+
+                // The memory is already freed: a second free is refused, and it succeeds when the release was skipped
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(next));
+                var secondFree = CudaDriverApi.cuMemFree_v2(pointer);
+                Assert.NotEqual(CUresult.CudaSuccess, secondFree);
+            }
+            finally
+            {
+                CudaDriverApi.cuCtxSetCurrent(IntPtr.Zero);
+                GpuKernelLoader.DestroyContext(next);
+            }
+
+            return;
+        }
+
+        Skip.If(true, "The driver did not give the address of a destroyed context to a new one in 50 attempts.");
+    }
+
+    [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void ScopesClosedOutOfOrder_AfterDestroy_LeaveTheStackAsBefore()
     {

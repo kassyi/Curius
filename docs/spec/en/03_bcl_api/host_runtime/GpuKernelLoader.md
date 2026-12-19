@@ -259,7 +259,7 @@ The method marks the context as destroyed, under a lock that a `CudaContextScope
 | A scope that is opened on `context` | Throws `CudaException` when the driver answers that it has no context at the handle. The driver does not define a call with a destroyed handle: it may end the process instead of answering, more likely some time after the destroy than right after it. |
 | A second `DestroyContext(context)` | Not defined: the driver does not define a call with a destroyed handle. |
 
-A context that was destroyed with `cuCtxDestroy` directly is not known to Curius. The release of a `GpuBuffer<T>` asks the driver for the context ID and does nothing when the driver answers that the context is gone. This is best effort: the driver does not define a call with a destroyed handle, and it may end the process instead of answering, more likely some time after the destroy than right after it. Destroy contexts with `DestroyContext`.
+A context that was destroyed with `cuCtxDestroy` directly is not known to Curius. The release of a `GpuBuffer<T>` asks the driver for the context ID and does nothing when the driver answers that the context is gone. This is best effort: the driver does not define a call with a destroyed handle, and it may end the process instead of answering, more likely some time after the destroy than right after it. A `CudaContextScope` on a handle does not ask the driver, so a handle of a context destroyed this way reaches `cuCtxSetCurrent` and the driver may end the process; a `GpuBuffer<T>` created in a scope on the handle of a new context at the same address asks once and keeps the instance of the new context. Destroy contexts with `DestroyContext`.
 
 #### Operations in progress
 

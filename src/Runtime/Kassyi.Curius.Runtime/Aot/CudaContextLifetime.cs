@@ -80,6 +80,43 @@ internal sealed class CudaContextLifetime
         }
     }
 
+    /// <summary>
+    /// Returns the known instance at <paramref name="handle"/> as it is, without asking the driver, or what
+    /// <see cref="Of"/> returns when none is known.
+    /// </summary>
+    /// <remarks>
+    /// For a scope, which holds the instance only while it is open. An object that keeps the instance asks for
+    /// <see cref="Confirm"/> first: the instance may be of a context that the user destroyed with <c>cuCtxDestroy</c>
+    /// when the driver gave its address to the context in the scope.
+    /// </remarks>
+    public static CudaContextLifetime OfKnown(IntPtr handle) =>
+        s_live.TryGetValue(handle, out var known) ? known : Of(handle);
+
+    /// <summary>
+    /// Returns this instance when the driver still has this context at <see cref="Handle"/>, else the instance of the
+    /// context that the driver has there now (as <see cref="Of"/>). A closed instance and the global one are returned
+    /// as they are.
+    /// </summary>
+    /// <remarks>
+    /// Asks the driver under the lock that <see cref="Close"/> takes, so that the handle is not passed to it while
+    /// <see cref="GpuKernelLoader.DestroyContext"/> destroys the context.
+    /// </remarks>
+    public CudaContextLifetime Confirm()
+    {
+        if (_isGlobal)
+        {
+            return this;
+        }
+
+        if (TryEnter())
+        {
+            Exit();
+            return this;
+        }
+
+        return IsClosed ? this : Of(Handle);
+    }
+
     /// <summary>Registers the global context, which Curius never destroys.</summary>
     public static CudaContextLifetime OfGlobal(IntPtr handle, ulong driverId) =>
         s_live.GetOrAdd(handle, static (h, id) => new CudaContextLifetime(h, id, isGlobal: true), driverId);
