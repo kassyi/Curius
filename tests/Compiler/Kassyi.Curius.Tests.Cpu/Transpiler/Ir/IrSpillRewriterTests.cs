@@ -17,34 +17,8 @@ public class IrSpillRewriterTests
 {
     private const string Cases = "Ir/IrSpillPlannerCases.cs";
     private const string CasesType = "IrSpillPlannerCases.Cases";
-
-    // Every call of the arm splits, so the block of the arm declares more than one temporary
-    private const string BranchCases = """
-using Kassyi.Curius.Core;
-
-public static class Cases
-{
-    [GpuDeviceFunction]
-    public static int Suspend()
-    {
-        Gpu.SyncThreads();
-        return 1;
-    }
-
-    [GpuDeviceFunction]
-    public static int SuspendWith(int a, int b)
-    {
-        Gpu.SyncThreads();
-        return a + b;
-    }
-
-    [GpuKernel]
-    public static void SplitsInOneArm(bool c, int[] result)
-    {
-        result[0] = c ? SuspendWith(Suspend(), Suspend()) : 0;
-    }
-}
-""";
+    private const string BranchCases = "Ir/IrSpillBranchCases.cs";
+    private const string BranchCasesType = "IrSpillBranchCases.Cases";
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -155,9 +129,8 @@ public static class Cases
     [Scenario(TestScenario.Boundary)]
     public void Apply_ArmWithSeveralSplits_ListsTheLocalsOfItsBlockInDeclarationOrder()
     {
-        var compilation = RoslynTestUtility.CreateCompilation(BranchCases);
-        var method = IrBuilder.TryBuild(IrTestCases.FindMethod(compilation, "Cases", "SplitsInOneArm"), compilation,
-            CancellationToken.None)!; // the kernel has a body, so the builder returns its IR
+        var compilation = IrTestCases.Compile(BranchCases);
+        var method = IrTestCases.Build(BranchCases, BranchCasesType, "SplitsInOneArm");
         var last = IrSpillPlanner.Plan(IrClassifier.Classify(method, compilation), compilation).Statements[^1];
         Assert.Equal(IrSpillFallback.None, last.Fallback);
         Assert.True(IrSpillRewriter.Apply(last).TryGetLowered(out var lowered));

@@ -12,6 +12,7 @@ public class GenericInstantiationExpansionTests
 {
     private const string Direct = "Diagnostics/GenericInstantiationExpansion.cu.cs";
     private const string ThroughNew = "Diagnostics/GenericInstantiationExpansionThroughNew.cu.cs";
+    private const string NestedType = "Diagnostics/GenericExpansionInNestedType.cs";
     private const string TruthOperator = "Diagnostics/GenericTruthOperatorExpansion.cu.cs";
     private const string Limit = "Diagnostics/GenericExpansionLimit.cu.cs";
     private const string LimitInDefinitions = "Diagnostics/GenericExpansionLimitInDefinitions.cu.cs";
@@ -45,41 +46,6 @@ public class GenericInstantiationExpansionTests
             diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
-    private const string NestedType = """
-using Kassyi.Curius.Core;
-
-public struct NestedWrap<T> where T : struct
-{
-    public T Inner;
-}
-
-public struct NestedOuter<T> where T : struct
-{
-    public struct Deep<U> where U : struct
-    {
-        public int N;
-
-        public Deep(int n)
-        {
-            N = n;
-            if (n > 0)
-            {
-                N += new NestedOuter<T>.Deep<NestedWrap<U>>(n - 1).N;
-            }
-        }
-    }
-}
-
-public static class GenericNestedExpansionKernels
-{
-    [GpuKernel]
-    public static void NestedPolyKernel(int[] d)
-    {
-        d[0] = new NestedOuter<int>.Deep<int>(d[1]).N;
-    }
-}
-""";
-
     // The constructor of Deep<U> in NestedOuter<T> takes its type arguments from two generic types: the growing
     // parameter is U, the one of the inner type
     [Theory]
@@ -88,7 +54,7 @@ public static class GenericNestedExpansionKernels
     [Scenario(TestScenario.SadPath)]
     public async Task Analyze_ExpansionInTheInnerTypeOfAGenericType_ReportsCURI0126(string dialect)
     {
-        var diagnostics = await KernelDiagnostics.RunAsync(NestedType, dialect);
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(NestedType, dialect);
 
         Assert.Single(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
