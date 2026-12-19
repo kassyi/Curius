@@ -7,8 +7,8 @@ using Xunit;
 namespace Kassyi.Curius.Tests.Cpu.Backends.Cpp;
 
 /// <summary>
-/// The source of a fused StackLinq chain that is an array proxy at an odd offset of a packed struct is copied out through
-/// the aligned struct around it, and the null check reads the copy, not a reference to the packed field.
+/// The source of a fused StackLinq chain that is an array proxy at an odd offset of a packed struct is copied from its
+/// address, and the null check reads the copy, not a reference to the packed field.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -34,7 +34,7 @@ public class PackedFusionSourceTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void GenerateCudaSource_FusedSourceInAPackedStruct_CopiesTheProxyThroughTheAlignedStruct()
+    public void GenerateCudaSource_FusedSourceInAPackedStruct_CopiesTheProxyFromItsAddress()
     {
         var compilation = RoslynTestUtility.CreateCompilation(Source);
         var tree = compilation.SyntaxTrees.Last();
@@ -48,9 +48,11 @@ public class PackedFusionSourceTests
             out _,
             new StructSourceCollector());
 
-        // The copy is read from the aligned struct that holds the proxy: auto raw = seq.<member>
-        Assert.Matches(@"auto __curius_fusion_srcRaw = __curius_seq_\d+\.__curius_mb_Items;", text);
-        Assert.DoesNotContain("auto&& __curius_fusion_src =", text, System.StringComparison.Ordinal);
+        // mutant: the fusion source keeps its own copy path for a packed field
+        Assert.Matches(
+            @"auto&& __curius_fusion_src = .*__curius_unaligned_copy<CuriusArray<int>>\(static_cast<const void\*>\(&.*\.__curius_mb_Items\)\)",
+            text);
+        Assert.DoesNotContain("__curius_fusion_srcRaw", text, System.StringComparison.Ordinal);
     }
 
     private const string ComputedSource = """
@@ -95,6 +97,6 @@ public class PackedFusionSourceTests
             new StructSourceCollector());
 
         Assert.Contains(".__curius_mb_Items()", text, System.StringComparison.Ordinal);
-        Assert.DoesNotContain("__curius_fusion_srcRaw = __curius_seq_", text, System.StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_fusion_srcRaw", text, System.StringComparison.Ordinal);
     }
 }

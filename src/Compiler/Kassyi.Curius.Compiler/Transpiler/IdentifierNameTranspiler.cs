@@ -61,6 +61,17 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
+        // A view or a struct field of this that lies at an unaligned offset: its copy (the bare name of a field in a
+        // member of a packed struct)
+        if (IsSelfMember(node, symbol, ref context) &&
+            UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect, out var valueRead) &&
+            valueRead.Base is null &&
+            context.Query.SemanticModel.GetTypeSymbol(node) is { } valueType)
+        {
+            UnalignedValueReadEmitter.Append(ref context, in valueRead, valueType);
+            return;
+        }
+
         AppendName(node, symbol, ref context);
     }
 
