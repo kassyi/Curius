@@ -43,7 +43,7 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
     public static PinnedStagingBuffer Allocate()
     {
         using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
-        CudaException.ThrowIfError(CudaDriverApi.cuMemHostAlloc(out var pointer, Size, PortableFlag));
+        CudaException.ThrowIfError(RelaxedDriverCalls.MemHostAlloc(out var pointer, Size, PortableFlag));
         return new PinnedStagingBuffer(pointer);
     }
 
@@ -97,6 +97,6 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
         }
 
         using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
-        CudaException.ThrowIfError(CudaDriverApi.cuMemFreeHost(pointer));
+        CudaException.ThrowIfError(RelaxedDriverCalls.MemFreeHost(pointer));
     }
 }

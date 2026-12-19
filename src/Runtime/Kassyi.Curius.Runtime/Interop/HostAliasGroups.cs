@@ -210,7 +210,7 @@ public sealed class HostAliasGroups
         {
             ref var group = ref _groups[g];
             var size = group.DeviceLength + (2 * group.Alignment);
-            CudaException.ThrowIfError(CudaDriverApi.cuMemAllocAsync(out group.Region, size, stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.MemAllocAsync(out group.Region, size, stream));
             group.Base = AlignUp(group.Region, group.Alignment) + group.Shift;
             if (!group.CopiesIn || group.ConversionKey != 0)
             {
@@ -224,7 +224,7 @@ public sealed class HostAliasGroups
 
         if (copied)
         {
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
         }
     }
 
@@ -249,7 +249,7 @@ public sealed class HostAliasGroups
             }
         }
 
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
     }
 
     /// <summary>CUDA: frees the device regions of the groups on <paramref name="stream"/>.</summary>
@@ -262,7 +262,7 @@ public sealed class HostAliasGroups
             if (group.Region != IntPtr.Zero)
             {
                 // [WHY] Runs in the launcher's finally block: a failed free must not hide the launch's own exception
-                _ = CudaDriverApi.cuMemFreeAsync(group.Region, stream);
+                _ = RelaxedDriverCalls.MemFreeAsync(group.Region, stream);
                 group.Region = IntPtr.Zero;
             }
         }

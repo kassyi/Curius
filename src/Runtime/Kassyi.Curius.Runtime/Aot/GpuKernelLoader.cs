@@ -416,7 +416,7 @@ public static unsafe class GpuKernelLoader
     public static void SynchronizeDevice()
     {
         using var scope = new CudaContextScope();
-        CudaException.ThrowIfError(CudaDriverApi.cuCtxSynchronize());
+        CudaException.ThrowIfError(RelaxedDriverCalls.CtxSynchronize());
         ThrowIfDeviceError();
     }
 

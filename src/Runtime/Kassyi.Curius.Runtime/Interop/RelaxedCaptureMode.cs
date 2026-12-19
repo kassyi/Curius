@@ -19,8 +19,13 @@ namespace Kassyi.Curius.Runtime.Interop;
 internal readonly ref struct RelaxedCaptureMode
 {
     private readonly CUstreamCaptureMode _previous;
+    private readonly bool _active;
 
-    private RelaxedCaptureMode(CUstreamCaptureMode previous) => _previous = previous;
+    private RelaxedCaptureMode(CUstreamCaptureMode previous)
+    {
+        _previous = previous;
+        _active = true;
+    }
 
     /// <summary>Sets the relaxed mode on the calling thread.</summary>
     /// <returns>The scope that restores the previous mode on <see cref="Dispose"/>.</returns>
@@ -32,9 +37,30 @@ internal readonly ref struct RelaxedCaptureMode
         return new RelaxedCaptureMode(mode);
     }
 
+    /// <summary>Sets the relaxed mode on the calling thread, for a caller that must not throw (a finalizer).</summary>
+    /// <param name="scope">
+    /// The scope that restores the previous mode on <see cref="Dispose"/>; an inactive scope whose
+    /// <see cref="Dispose"/> does nothing when the driver refused the mode.
+    /// </param>
+    /// <returns>
+    /// The result of the driver call; the mode is unchanged unless it is <see cref="CUresult.CudaSuccess"/>.
+    /// </returns>
+    public static CUresult TryEnter(out RelaxedCaptureMode scope)
+    {
+        var mode = CUstreamCaptureMode.Relaxed;
+        var result = CudaDriverApi.cuThreadExchangeStreamCaptureMode(ref mode);
+        scope = result == CUresult.CudaSuccess ? new RelaxedCaptureMode(mode) : default;
+        return result;
+    }
+
     /// <summary>Restores the mode that the thread had when <see cref="Enter"/> was called.</summary>
     public void Dispose()
     {
+        if (!_active)
+        {
+            return;
+        }
+
         // [WHY] The scope ends in a finally, where a failure of the restore must not replace the exception of the
         // calls inside it; the driver refuses the exchange only when the context is already lost
         var mode = _previous;
