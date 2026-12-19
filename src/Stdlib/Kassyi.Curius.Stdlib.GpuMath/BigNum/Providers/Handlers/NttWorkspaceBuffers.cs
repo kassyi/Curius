@@ -132,6 +132,34 @@ internal readonly struct NttWorkspaceBuffers : IDisposable
         }
     }
 
+    public GpuBigIntSqrtKernels.AotContexts.Ntt ToSqrtNtt() => new()
+    {
+        TransformLength = TransformLength,
+        ResidueCount = ResidueCount,
+        InverseLength1 = InverseLength1,
+        InverseLength2 = InverseLength2,
+        InverseLength3 = InverseLength3,
+        TwiddleFactors = new GpuBigIntSqrtKernels.AotContexts.TwiddleFactor
+        {
+            Forward = Twiddle.Forward,
+            Inverse = Twiddle.Inverse
+        }
+    };
+
+    public GpuBigIntDivRemKernels.AotContexts.Ntt ToDivRemNtt() => new()
+    {
+        TransformLength = TransformLength,
+        ResidueCount = ResidueCount,
+        InverseLength1 = InverseLength1,
+        InverseLength2 = InverseLength2,
+        InverseLength3 = InverseLength3,
+        TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
+        {
+            Forward = Twiddle.Forward,
+            Inverse = Twiddle.Inverse
+        }
+    };
+
     public GpuBigIntSqrtKernels.AotContexts.NttConvolutionScratch ToSqrtScratch() => new()
     {
         Product = new GpuBigIntSqrtKernels.AotContexts.NttResidues { Words = ProductBuf.ToProxy() },
