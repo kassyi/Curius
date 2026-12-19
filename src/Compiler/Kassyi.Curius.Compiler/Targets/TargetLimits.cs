@@ -20,14 +20,44 @@ namespace Kassyi.Curius.Compiler.Targets;
 /// The smallest shared memory per block, in bytes, when kernels allowing oversized shared memory use their oversized
 /// configuration.
 /// </param>
+/// <param name="HasPtx">
+/// Whether the fatbin carries PTX (<c>compute_</c> code) that the driver can compile for GPUs newer than the table
+/// knows; architecture-specific PTX (<c>compute_90a</c>) runs on its own compute capability only and does not count.
+/// </param>
 internal readonly record struct TargetLimits(
     EquatableArray<GpuArchitecture> Architectures,
     int MaxSharedMemoryPerBlockOptIn,
     EquatableArray<string> UnknownArchitectures,
-    int MaxSharedMemoryPerBlockAllowingOversized)
+    int MaxSharedMemoryPerBlockAllowingOversized,
+    bool HasPtx = false)
 {
     /// <summary>Whether at least one compute capability the fatbin may run on is in the table.</summary>
     public bool IsKnown => !Architectures.IsDefaultOrEmpty;
+
+    /// <summary>
+    /// The largest shared memory per block with opt-in over the compute capabilities of <see cref="Architectures"/>, in
+    /// bytes; 0 when <see cref="IsKnown"/> is <see langword="false"/>. A launch above it fails on every one of them.
+    /// </summary>
+    public int MaxSharedMemoryPerBlockOptInAnyTarget => !IsKnown
+        ? 0
+        : Architectures
+            .AsStackEnumerable()
+            .Select(static row => row.MaxSharedMemoryPerBlockOptIn)
+            .Max();
+
+    /// <summary>
+    /// The largest shared memory per block over the compute capabilities of <see cref="Architectures"/> when a kernel
+    /// allowing oversized shared memory uses its oversized configuration, in bytes; 0 when <see cref="IsKnown"/> is
+    /// <see langword="false"/>.
+    /// </summary>
+    public int MaxSharedMemoryPerBlockAllowingOversizedAnyTarget => !IsKnown
+        ? 0
+        : Architectures
+            .AsStackEnumerable()
+            .Select(static row => row.MaxOversizedSharedMemoryPerBlock > row.MaxSharedMemoryPerBlockOptIn
+                ? row.MaxOversizedSharedMemoryPerBlock
+                : row.MaxSharedMemoryPerBlockOptIn)
+            .Max();
 
     /// <summary>
     /// The SASS name (<c>sm_86</c>) of the oldest compute capability whose opt-in limit is

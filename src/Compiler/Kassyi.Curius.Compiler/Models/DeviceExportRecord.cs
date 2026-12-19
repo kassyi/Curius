@@ -83,7 +83,8 @@ internal readonly record struct DeviceExportRecord(
         bool ReachesGridBarrier = false,
         bool ManagedStackForm = false,
         bool StackOnly = false,
-        bool MayThrow = true)
+        bool MayThrow = true,
+        EquatableArray<string> StaticSharedMemorySites = default)
     {
         /// <summary>
         /// The traits of a record that is not a transpiled function (a struct, or a function that failed): no frame, no
