@@ -76,10 +76,11 @@
     A publish can collect the files of a project that it does not build: `dotnet publish` with the no-build option, also
     for each referenced project. Every build therefore records the modules it made, and such a publish reads the record.
     It does not run the compile targets: they can need nvcc and a C++ compiler, which a machine that only publishes may
-    not have. A native compile first deletes the record, so after a failed one the publish stops, and does not combine
+    not have. A build deletes the record before it compiles, so after a failed one the publish stops, and does not combine
     the new assembly with the old modules. A design-time build compiles nothing and leaves the record.
   -->
-  <Target Name="CuriusDeleteModuleRecord">
+  <!-- Before csc: a target of the project that fails after csc and before the native compile must not leave the record -->
+  <Target Name="CuriusDeleteModuleRecord" BeforeTargets="CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
     <Delete Files="$(IntermediateOutputPath)Kassyi.Curius.Kernels.modules" />
     <PropertyGroup>
       <_CuriusModulesCompiled>true</_CuriusModulesCompiled>

@@ -132,6 +132,21 @@ public class MSBuildPublishNoBuildTests : IDisposable
         result.Stdout.Should().Contain(RecordFileName);
     }
 
+    // A target of the project that runs after csc and before the native compile fails: the assembly is new
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Publish_NoBuildAfterFailureBeforeNativeCompile_Fails()
+    {
+        WriteSources("Producer", "Y.g.cpp");
+        await RunAsync("Producer");
+        (await BuildAsync("Producer", "-p:FailAfterCompile=true")).ExitCode.Should().NotBe(0);
+
+        var result = await BuildAsync("Producer", s_noBuild);
+
+        result.ExitCode.Should().NotBe(0);
+        result.Stdout.Should().Contain(RecordFileName);
+    }
+
     // A publish profile sets NoBuild for the published project only, not for the projects it references
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -226,6 +241,10 @@ public class MSBuildPublishNoBuildTests : IDisposable
                 {property}
               </PropertyGroup>
               <ItemGroup>{referenceItem}</ItemGroup>
+              <!-- Declared before the import, so it runs before the targets of Curius that follow CoreCompile -->
+              <Target Name="FailAfterCompile" AfterTargets="CoreCompile" Condition="'$(FailAfterCompile)' == 'true'">
+                <Error Text="A step after csc fails" />
+              </Target>
               <Import Project="{targetsPath}" />
               <Target Name="FailNativeCompile" BeforeTargets="CuriusCompileCpu"
                       Condition="'$(FailNativeCompile)' == 'true'">
