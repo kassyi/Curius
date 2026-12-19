@@ -72,7 +72,8 @@ internal static class GpuArchitectureLimits
         ref bool hasPtx)
     {
         var target = GencodeTarget.Read(code);
-        hasPtx |= target is { IsPtx: true };
+        // Architecture-specific PTX runs on its own compute capability only, so it reaches no GPU newer than the table
+        hasPtx |= target is { IsPtx: true, Suffix: not 'a' };
         if (target is not { } known || !IsInTable(known.Major, known.Minor))
         {
             if (!unknown.Contains(code))
