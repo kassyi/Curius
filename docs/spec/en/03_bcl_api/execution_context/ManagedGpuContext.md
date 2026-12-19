@@ -55,7 +55,7 @@ public static class ManagedGpuContext
 | [InitializeGrid(int)](#initializegridint) | Initializes or resets the shared memory arrays for the entire grid execution. |
 | `InitializeGrid(int, uint)` | Initializes grid execution with static shared memory byte size. |
 | `InitializeGrid(int, uint, bool)` | Initializes grid execution with static shared memory size and phase execution policy. |
-| `EndGrid()` | Releases the dynamic shared memory of the blocks at the end of a grid; the next grid allocates its own. |
+| `EndGrid()` | Ends the grid: releases the dynamic shared memory of the blocks and gives the host thread back the GPU thread context it had when `InitializeGrid` ran. |
 | [AllocateSharedMemory\<T\>(ulong, int)](#allocatesharedmemorytulong-int) | Returns the shared memory of a `SharedMemory<T>` declaration in the current block. |
 | `AllocateDynamicSharedMemory<T>(ulong, int, string)` | Allocates dynamic shared memory at a specific declaration site. |
 | `FindDynamicSharedMemory<T>(ulong)` | Finds previously allocated dynamic shared memory for a declaration site. |
@@ -139,6 +139,8 @@ using (GpuExecution.Use(KernelExecution.Managed))
 ## Remarks
 
 `ManagedGpuContext` underpins Curius's Bulk Synchronous Parallel (BSP) CPU fallback scheduler. The generated managed launcher sets the context of each GPU thread before it steps it; user code does not set it. When `IsActive` is `true` on the current thread, device intrinsics such as [`ThreadIndex`](ThreadIndex.md), [`BlockIndex`](BlockIndex.md), [`SharedMemory<T>`](../memory/SharedMemory.md), and [`Gpu.SyncThreads`](../gpu_class/SyncThreads.md) operate against thread-local emulated state instead of throwing `GpuOnlyException`. The members stay public because the generated code, which is part of the user's assembly, writes them; `[EditorBrowsable(EditorBrowsableState.Never)]` only hides them from IntelliSense, so code that calls them itself is not prevented, and Curius does not support it. The class provides supporting APIs for grid lifecycle (`InitializeGrid`, `EndGrid`), dynamic/static shared memory management (`AllocateSharedMemory`, `AllocateDynamicSharedMemory`, `FindDynamicSharedMemory`), and warp execution synchronization (`ResetWarpExchange`, `MarkWarpLaneExited`, `WarpCanRun`, `WarpStall`).
+
+A launch gives the host thread back its GPU thread context as it found it, so a kernel launched from a static constructor that runs while another launch steps a GPU thread leaves the outer launch's `ThreadIndex`, `BlockIndex` and the rest unchanged.
 
 ## See also
 

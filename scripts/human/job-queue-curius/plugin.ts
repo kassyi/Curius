@@ -61,6 +61,7 @@ export const ForwardingRecipes: ReadonlyMap<string, number> = new Map([
   ["test-coverage", 0],
   ["test-differential-cpu", 0],
   ["test-native-stack", 0],
+  ["test-native-clang", 0],
   ["test-managed-stack", 0],
   ["test-differential-cuda", 0],
   ["test-checked", 1],

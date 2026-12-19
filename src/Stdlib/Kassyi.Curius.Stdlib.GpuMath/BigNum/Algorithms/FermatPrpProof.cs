@@ -32,8 +32,10 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// </para>
 /// <para>
 /// A probable-prime verdict is not certified in the other direction: for a composite <c>N</c> an element of small
-/// order need not divide <c>N - 1</c>, so a forged proof of "probable prime" can pass. Confirm such a report with another
-/// run.
+/// order need not divide <c>N - 1</c>, so a forged proof of "probable prime" can pass. The verifier refuses the
+/// forgeries it can detect: a proof with a value that shares a factor with <c>N</c>, and, for <c>E &lt;= 31</c>, any
+/// proof whose <c>a^(N-1) mod N</c>, computed directly, is not 1. For <c>E &gt;= 32</c> confirm such a report with
+/// another run.
 /// </para>
 /// <para>Instances are immutable; every residue buffer is defensively copied on construction.</para>
 /// </remarks>

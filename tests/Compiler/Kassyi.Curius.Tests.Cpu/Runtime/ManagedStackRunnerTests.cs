@@ -757,26 +757,32 @@ public class ManagedStackRunnerTests
         Assert.Equal([1, 0], output);
     }
 
-    // The scheduler takes the block dimensions for the rendezvous and, as the state-machine launcher does, clears the
-    // context of the calling thread at the end
+    // The scheduler takes the block dimensions for the rendezvous and gives the context of the caller back at the end,
+    // coordinates included, as every launch does
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void RunWarp_AfterTheLaunch_ClearsTheContextOfTheCaller()
+    public void RunWarp_AfterTheLaunch_GivesTheContextBackToTheCaller()
     {
-        ManagedGpuContext.IsActive = true;
+        var caller = new GpuThreadContext(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
+        ManagedThreadContext.Set(caller);
         try
         {
-            RunWarp(1, 2, "Test.WarpCallerClean", _ =>
+            RunWarp(1, 2, "Test.WarpCallerContext", _ =>
             {
                 ManagedGpuContext.__curius_stack_warp_begin(2);
                 ManagedGpuContext.__curius_stack_warp_syncwarp(0, 0, "Test(1,1)", 0x3u);
             });
 
-            Assert.False(ManagedGpuContext.IsActive);
+            Assert.True(ManagedGpuContext.IsActive);
+            Assert.Equal(caller, new GpuThreadContext(
+                ManagedGpuContext.ThreadIdxX, ManagedGpuContext.ThreadIdxY, ManagedGpuContext.ThreadIdxZ,
+                ManagedGpuContext.BlockIdxX, ManagedGpuContext.BlockIdxY, ManagedGpuContext.BlockIdxZ,
+                ManagedGpuContext.BlockDimX, ManagedGpuContext.BlockDimY, ManagedGpuContext.BlockDimZ,
+                ManagedGpuContext.GridDimX, ManagedGpuContext.GridDimY, ManagedGpuContext.GridDimZ));
         }
         finally
         {
-            ManagedGpuContext.IsActive = false;
+            ManagedThreadContext.Clear();
         }
     }
 
