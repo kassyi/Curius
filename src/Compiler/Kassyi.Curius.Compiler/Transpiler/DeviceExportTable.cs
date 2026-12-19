@@ -322,7 +322,8 @@ internal sealed class DeviceExportTable
             StackOnly: GetBool(named, AttributeNames.Traits.StackOnly),
             // [WHY] A record written before the trait existed has none, and its function may throw
             MayThrow: !(named.TryGetValue(AttributeNames.Traits.MayThrow, out var recorded) &&
-                        recorded.Value is false));
+                        recorded.Value is false),
+            StaticSharedMemorySites: GetArray(named, AttributeNames.Traits.StaticSharedMemorySites));
 
         var record = new DeviceExportRecord(
             kind,

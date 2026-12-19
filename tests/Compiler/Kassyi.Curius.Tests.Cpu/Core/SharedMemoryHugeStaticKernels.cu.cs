@@ -12,8 +12,10 @@ namespace Kassyi.Curius.Tests.Shared.Core;
 public static partial class SharedMemoryHugeStaticKernels
 {
     // 2^29 + 16 doubles are 2^32 + 128 bytes, which an int product wraps to 128
+#pragma warning disable CURI0129 // CUDA rejects the size in ptxas, which this CPU-only kernel is for
     [GpuKernel]
     public static void HugeStaticKernel(double[] output)
+#pragma warning restore CURI0129
     {
 #pragma warning disable CURI0013 // The size is the point of the test
         var cache = new SharedMemory<double>(536_870_928);
