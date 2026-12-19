@@ -48,6 +48,9 @@ public sealed class GccClangToolchain : INativeToolchain
     public bool IsWindows => false;
 
     /// <inheritdoc />
+    public IReadOnlyList<string> RuntimeLibraries => [];
+
+    /// <inheritdoc />
     public ToolchainPreparationResult PrepareEnvironment(
         string[] architectures,
         TaskLoggingHelper log,
@@ -105,8 +108,17 @@ public sealed class GccClangToolchain : INativeToolchain
     // runs past the end of the stack before its check. 0 stops inlining that would make a large frame larger. A bound
     // above 0 is not enough: GCC applies it to one inlining at a time, and with 50 a cycle of three functions still
     // became a frame two and a half times the largest of them. Frames under 256 bytes (large-stack-frame) are still
-    // inlined, so a small recursion keeps its speed, which noinline would take
+    // inlined, so a small recursion keeps its speed, which noinline would take. GCC ignores the parameter for a function
+    // marked always_inline ([GpuInline] or AggressiveInlining)
     private const string GccFrameGrowthFlag = " --param=large-stack-frame-growth=0";
+
+    // [WHY] -fno-finite-loops: C++ lets the compiler assume that a loop without I/O, volatile or atomic accesses ends,
+    // even when it writes memory. C# defines an endless loop and a kernel may contain one, so C# wins (semantics
+    // charter). At -O2 both g++ and clang++ delete such a loop, or everything that leads to it. The option is
+    // documented from GCC 10 and Clang 12; an older compiler stops the build on an unknown option, so it is left out
+    // there (AcceptsNoFiniteLoops). The cost: clang may no longer vectorize or unroll a loop whose wrapping counter may
+    // never pass its limit (i <= n, i += 2); Clang 18 does not vectorize i <= n, Clang 23 does behind a run-time check
+    private const string NoFiniteLoopsFlag = " -fno-finite-loops";
 
     // [WHY] -fno-strict-aliasing: C# reads one memory through views of different element types (MemoryMarshal.Cast,
     // an [In] Memory<short> and ArraySegment<int> of one array), and the generated code reaches it through pointers of
@@ -124,12 +136,11 @@ public sealed class GccClangToolchain : INativeToolchain
         var stackClashFlag = runsOnNativeStacks ? " -fstack-clash-protection" : "";
         // Clang has no such parameter (it warns about it). It does not inline a function into itself, but it does inline
         // the functions of a longer cycle into one frame, so the documented limit counts them together
-        var frameGrowthFlag = ResolveCompilerAndVersion(CancellationToken.None).Version
-            .IndexOf("clang", StringComparison.OrdinalIgnoreCase) >= 0
-            ? ""
-            : GccFrameGrowthFlag;
+        var version = ResolveCompilerAndVersion(CancellationToken.None).Version;
+        var frameGrowthFlag = GccClangVersion.IsClang(version) ? "" : GccFrameGrowthFlag;
+        var finiteLoopsFlag = GccClangVersion.AcceptsNoFiniteLoops(version) ? NoFiniteLoopsFlag : "";
         return "-c -O2 -fno-strict-aliasing -fPIC -std=c++17 -fopenmp -Wno-unused-label" +
-               $"{frameGrowthFlag}{stackClashFlag}{BuildSanitizerFlags(sanitizers)} " +
+               $"{finiteLoopsFlag}{frameGrowthFlag}{stackClashFlag}{BuildSanitizerFlags(sanitizers)} " +
                $"\"{sourcePath}\" -o \"{objPath}\"";
     }
 
@@ -316,7 +327,7 @@ public sealed class GccClangToolchain : INativeToolchain
                 return false;
             }
 
-            version = ExtractFirstNonEmptyLine(result.StandardOutput);
+            version = NativeToolchainHelper.ExtractFirstNonEmptyLine(result.StandardOutput);
             return true;
         }
         catch (OperationCanceledException)
@@ -327,25 +338,5 @@ public sealed class GccClangToolchain : INativeToolchain
         {
             return false;
         }
-    }
-
-    private static string ExtractFirstNonEmptyLine(string output)
-    {
-        if (string.IsNullOrWhiteSpace(output))
-        {
-            return "unknown";
-        }
-
-        using var reader = new StringReader(output);
-        while (reader.ReadLine() is { } line)
-        {
-            var trimmed = line.AsSpan().Trim();
-            if (trimmed.Length > 0)
-            {
-                return trimmed.ToString();
-            }
-        }
-
-        return "unknown";
     }
 }

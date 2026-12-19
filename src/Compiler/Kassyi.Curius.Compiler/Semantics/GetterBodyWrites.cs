@@ -111,24 +111,40 @@ internal static class GetterBodyWrites
     // The names of a.b.c, without a leading this
     private static bool TryGetChain(ExpressionSyntax expression, out string[] chain)
     {
-        var names = new List<string>();
+        // The names are counted first, then written from the last to the first (the walk meets the outermost first)
+        var length = 0;
+        var root = expression.UnwrapParentheses();
+        while (root is MemberAccessExpressionSyntax
+               {
+                   RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+               } access)
+        {
+            length++;
+            root = access.Expression.UnwrapParentheses();
+        }
+
+        if (root is IdentifierNameSyntax)
+        {
+            length++;
+        }
+
+        chain = length == 0 ? [] : new string[length];
+        var index = length;
         expression = expression.UnwrapParentheses();
         while (expression is MemberAccessExpressionSyntax
                {
                    RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
                } access)
         {
-            names.Add(access.Name.Identifier.ValueText);
+            chain[--index] = access.Name.Identifier.ValueText;
             expression = access.Expression.UnwrapParentheses();
         }
 
         if (expression is IdentifierNameSyntax identifier)
         {
-            names.Add(identifier.Identifier.ValueText);
+            chain[--index] = identifier.Identifier.ValueText;
         }
 
-        names.Reverse();
-        chain = names.ToArray();
-        return names.Count > 0 && expression is IdentifierNameSyntax or ThisExpressionSyntax;
+        return length > 0 && expression is IdentifierNameSyntax or ThisExpressionSyntax;
     }
 }

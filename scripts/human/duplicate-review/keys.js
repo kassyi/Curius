@@ -56,7 +56,9 @@ function makeRedactor(keys) {
   // Longest first, so that a whole key is replaced as one piece
   const ordered = [...pieces].sort((left, right) => right.length - left.length);
   return (text) => {
-    let result = String(text).replace(/sk-ant-[A-Za-z0-9_-]+/g, '[redacted]');
+    let result = String(text)
+      .replace(/sk-ant-[A-Za-z0-9_-]+/g, '[redacted]')
+      .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[redacted]');
     for (const piece of ordered) {
       if (result.includes(piece)) {
         result = result.split(piece).join('[redacted]');

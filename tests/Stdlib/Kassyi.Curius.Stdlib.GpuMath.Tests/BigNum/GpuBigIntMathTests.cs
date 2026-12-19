@@ -395,10 +395,13 @@ public sealed class GpuBigIntMathTests : IDisposable
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    [Category(TestCategory.LargeMemory)]
     public void Pow10_MaxExponent_IsAccepted()
     {
         // The largest documented exponent is accepted; one more is rejected. 10^50,000,000 has about 5.2 million words
         // (under a second on an RTX 3070 Ti); the value is checked by its bit length (log2(10) * e, rounded up).
+        // The products and their NTT scratch hold about 650 MB of device memory, which Windows counts in the commit
+        // charge of the test host, so this test runs under the large memory budget.
         // mutant: GpuBigIntMath.cs:Pow10 `exponent > MaxPow10Exponent` -> `exponent >= MaxPow10Exponent`
         const int MaxExponent = 50_000_000;
         Assert.Throws<ArgumentOutOfRangeException>(() => GpuBigIntMath.Pow10(Workspace, MaxExponent + 1));

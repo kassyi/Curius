@@ -557,7 +557,7 @@ public static partial class GpuBigIntNttKernels
     }
 
     // ReSharper disable once UnusedMember.Global -- Exists solely to trigger snapshot transpilation
-    [GpuKernel]
+    [GpuKernel(Cooperative = true)]
     public static void _DiagnosticsWrapper_ExecuteNttSharedRow(uint[] data)
     {
         // This is a dummy kernel wrapper that exists solely to force the compilation of

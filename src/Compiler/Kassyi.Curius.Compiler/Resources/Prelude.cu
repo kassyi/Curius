@@ -636,6 +636,14 @@ __device__ inline long long __curius_array_index_u64(unsigned long long index) {
 // A stack array (T name[N]) viewed as a span, for a receiver or a template argument that deduces CuriusArray<T>
 template <typename T, int N>
 __device__ inline CuriusArray<T> __curius_stackalloc_span(T (&storage)[N]) { return CuriusArray<T>(storage, N); }
+// The pointer of fixed (T* p = e) over an array or a span: null when e has no elements, as C# defines it. The
+// conversion to T* keeps the address of an empty array, by which == tells two arrays apart. A stack array is a pointer
+template <typename T>
+__device__ inline T* __curius_pinned_data(const CuriusArray<T>& array) {
+    return array.length == 0 ? nullptr : array.data;
+}
+template <typename T>
+__device__ inline T* __curius_pinned_data(T* storage) { return storage; }
 // The array operand of a System.Array method (Array.Fill, Clear, Reverse): ArgumentNullException for a null array,
 // before any other check of the call, as .NET throws it
 template <typename T>
@@ -1238,6 +1246,25 @@ template <typename F>
 __device__ __forceinline__ __curius_delegate_target<F> __curius_delegate_call(F delegate_value)
 {
     return __curius_delegate_target<F>{delegate_value};
+}
+
+// The lanes of <active> that are in the same iteration of the loops of the callers. <lanes> is the set that made the call
+// together in one iteration (it holds the calling lane), or 0 where no loop tells iterations apart. [WHY] The set alone
+// (active & lanes) is not enough: a lane that went on to a later iteration made the call without the lanes still in this
+// one, so its set differs, but the compiler may run the read of both in one instruction. Matching the sets separates them.
+// The match takes a fresh __activemask(), not <active>: <active> may name lanes that took the other side of the test on
+// <lanes> and never reach the match
+__device__ __forceinline__ unsigned int __curius_same_iteration(unsigned int active, unsigned int lanes)
+{
+    return lanes == 0u ? active : active & __match_any_sync(__activemask(), lanes);
+}
+
+// The set that a call in a loop passes: it holds the calling lane, so it is never 0, and the compiler need not keep the
+// test of __curius_same_iteration in a callee that it inlines
+__device__ __forceinline__ unsigned int __curius_iteration_set(unsigned int lanes)
+{
+    __builtin_assume(lanes != 0u);
+    return lanes;
 }
 
 // A copy of a delegate whose type has no name to write (a closure): the value that an argument held when it was

@@ -31,7 +31,10 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         path = default;
         // Each link: the expression that holds the field (null for the bare name of a field of this), the field, whether
         // its offset is unaligned for its type
-        var chain = new List<(ExpressionSyntax? Holder, ISymbol Member, bool IsUnaligned)>();
+        var chain = new (ExpressionSyntax? Holder, ISymbol Member, bool IsUnaligned)[CountMaxLinks(location)];
+        var length = 0;
+        // The outermost unaligned field is the last one found; everything outside it is aligned
+        var outermost = -1;
         var current = location.UnwrapParentheses();
         while (true)
         {
@@ -39,7 +42,14 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
                 model.GetSymbol(access) is { } field && IsInstanceMember(field) &&
                 GetHolderType(access, field, model) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
             {
-                chain.Add((access.Expression, field, IsUnaligned(owner, field, dialect)));
+                var unaligned = IsUnaligned(owner, field, dialect);
+                chain[length] = (access.Expression, field, unaligned);
+                if (unaligned)
+                {
+                    outermost = length;
+                }
+
+                length++;
                 current = access.Expression.UnwrapParentheses();
             }
             else if (current is IdentifierNameSyntax &&
@@ -47,7 +57,13 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
                      selfField.ContainingType is { TypeKind: TypeKind.Struct } selfOwner)
             {
                 // A field of this, named without this
-                chain.Add((null, selfField, IsUnaligned(selfOwner, selfField, dialect)));
+                var unaligned = IsUnaligned(selfOwner, selfField, dialect);
+                chain[length] = (null, selfField, unaligned);
+                if (unaligned)
+                {
+                    outermost = length;
+                }
+
                 break;
             }
             else
@@ -56,8 +72,6 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
             }
         }
 
-        // The outermost unaligned field is the last one found; everything outside it is aligned
-        var outermost = chain.FindLastIndex(static link => link.IsUnaligned);
         if (outermost < 0)
         {
             return false;
@@ -77,6 +91,20 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
         path = new UnalignedMemberPath(holder, members.ToImmutable());
         return true;
+    }
+
+    // One link at most per member access of the location, and one for the bare name at its end
+    private static int CountMaxLinks(ExpressionSyntax location)
+    {
+        var count = 1;
+        for (var node = location.UnwrapParentheses();
+             node is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access;
+             node = access.Expression.UnwrapParentheses())
+        {
+            count++;
+        }
+
+        return count;
     }
 
     /// <summary>

@@ -240,6 +240,8 @@ The CPU paths (native, managed and C# execution, and the C# execution of a CUDA 
 Curius: sharedMemBytes 101377 plus 0 bytes of static shared memory exceeds the 101376 bytes of shared memory per block of the target GPU sm_86 (CuriusTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE (Kernels.TileKernel).
 ```
 
+A constant launch argument that the launcher rejects on every path is reported when the project is built: a dimension that is 0 or above the limit of every GPU, a block of more than 1024 threads, and a `sharedMemBytes` that no target GPU has ([CURI0130](../diagnostics/CURI0130.md)). On the CPU dialect a constant `sharedMemBytes` above the smallest target GPU is already CURI0130, because the CPU paths reject it. On the CUDA dialect one that only some target GPUs have is the warning [CURI0131](../diagnostics/CURI0131.md), and so is one that no target GPU has when the project also builds PTX that newer GPUs run, as it does by default: a newer GPU may have the memory. Architecture-specific PTX (`compute_90a`) runs on its own GPU only and does not count.
+
 #### Growing a declaration
 
 A declaration reached again with a larger count grows its region. On CUDA and the CPU, while the region is the last one placed, it grows in place and keeps its contents. A region first reached with a count of 0 starts at the current end of the buffer, so it can grow in place as long as no other region is placed after it.
@@ -285,16 +287,7 @@ public static void HalfKernel(int[] output, int n)
 
 #### Generic device functions
 
-The site key, and so the CUDA slot, comes from the generic definition, not from an instantiation. Managed execution looks a static region up by site key and element type, so it separates element types, not instantiations; it looks a dynamic region up by site key alone, so all instantiations share it, as on CUDA. For the instantiations of a generic device function (`Fill<int>` and `Fill<float>`) this gives:
-
-| Declaration in the generic device function | CUDA | CPU (native) | Managed |
-| --- | --- | --- | --- |
-| Dynamic, element type is a type parameter (`SharedMemory<T>(n)`) | Shared by all instantiations | Shared | Shared |
-| Dynamic, element type is not a type parameter (`SharedMemory<int>(n)`) | Shared | Shared | Shared |
-| Static, element type is a type parameter (`SharedMemory<T>(256)`) | One array per instantiation (each template instantiation has its own `__shared__` array) | Shared | One region per element type |
-| Static, element type is not a type parameter (`SharedMemory<int>(256)`) | One array per instantiation | Shared | Shared |
-
-The dialects agree only on the dynamic declarations, and there all instantiations share one region, so `Fill<int>` and `Fill<float>` read and write the same bytes as different types. Do not declare dynamic `SharedMemory<T>` in a generic device function (#543).
+A generic device function that uses its type parameters, such as one that declares `SharedMemory<T>`, is rejected ([CURI0123](../diagnostics/CURI0123.md)). One that does not use them is compiled once, as one function for every type argument, so each of its declarations is one buffer for all type arguments in every dialect.
 
 ### CPU Emulation (Testing)
 
@@ -328,7 +321,9 @@ Violations are either statically blocked by Roslyn Analyzers at compile-time or 
 
 While the Curius Source Generator ensures C# language-level safety and control flow fidelity, simulating the physical CUDA SIMT architecture on a standard CPU (.NET) introduces unavoidable hardware-level discrepancies. It is physically impossible to emulate all undefined behaviors. Two representative limitations follow.
 
-The CPU can hide data races (memory consistency model). CPUs such as x64 enforce a relatively strong memory model (like Total Store Order), while GPUs use a very weak memory model. If a kernel contains data races (for example, missing explicit memory fences `Gpu.ThreadFence()`), the CPU emulator may run it correctly by chance and so hide the bug. The bug shows up as data corruption or deadlocks only on the actual GPU.
+The CPU can hide data races (memory consistency model). CPUs such as x64 enforce a relatively strong memory model (like Total Store Order), while GPUs use a very weak memory model. A kernel with a data race may therefore run correctly on the CPU by chance, and corrupt data or deadlock only on the GPU.
+
+The managed CPU path reports a race between two threads of one block as a [`GpuDataRaceException`](../01_diagnostics_and_exceptions.md#gpudataraceexception). It does not report races between blocks, and the native CPU library detects no races. A launch without the exception does not prove that the kernel is free of races.
 
 Floating-point (FP32) and FMA results differ in the lowest bits. GPU hardware uses specialized arithmetic units (for example, for Fast Math `__sinf`, `__expf`, and hardware FMA) whose algorithms differ from the standard CPU `.NET` `MathF` libraries. So Golden Master tests that compare floating-point outputs between the CPU emulator and actual GPU execution will typically mismatch at the lowest bits (ULP differences).
 

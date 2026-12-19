@@ -48,7 +48,9 @@ internal static class VariableWrites
         {
             var declaration = reference.GetSyntax();
             var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
-            var nodes = new List<SyntaxNode>(declaration.DescendantNodes());
+            var nodes = declaration.DescendantNodes()
+                .AsStackEnumerable()
+                .ToArray();
             var targets = FindTargets(variable, nodes, model);
             foreach (var node in nodes)
             {
@@ -78,13 +80,15 @@ internal static class VariableWrites
     // The variable and the ref locals that stand for it or for one of its fields (ref int r = ref x; ref int f = ref
     // s.X; foreach (ref int e in buffer) over an inline array), also through another ref local: a write through one of
     // them is a write to the variable
-    private static List<ISymbol> FindTargets(ISymbol variable, List<SyntaxNode> nodes, SemanticModel model)
+    private static ImmutableArray<ISymbol> FindTargets(ISymbol variable, SyntaxNode[] nodes, SemanticModel model)
     {
-        List<(SyntaxNode Declaration, ExpressionSyntax Source)> refLocals = [];
+        // Most methods have no ref local, so the builder is made when the first one is found
+        ImmutableArray<(SyntaxNode Declaration, ExpressionSyntax Source)>.Builder? refLocals = null;
         foreach (var node in nodes)
         {
             if (node is VariableDeclaratorSyntax { Initializer.Value: RefExpressionSyntax initializer })
             {
+                refLocals ??= ImmutableArray.CreateBuilder<(SyntaxNode Declaration, ExpressionSyntax Source)>();
                 refLocals.Add((node, initializer.Expression));
             }
             else if (node is ForEachStatementSyntax
@@ -94,16 +98,26 @@ internal static class VariableWrites
                      } loop &&
                      IsInlineArray(loop.Expression, model))
             {
+                refLocals ??= ImmutableArray.CreateBuilder<(SyntaxNode Declaration, ExpressionSyntax Source)>();
                 refLocals.Add((loop, loop.Expression));
             }
         }
 
-        List<ISymbol> targets = [variable];
-        for (var added = refLocals.Count > 0; added;)
+        if (refLocals is null)
+        {
+            return [variable];
+        }
+
+        // Each ref local declares one symbol, so the variable and one alias per ref local are the most that can be
+        // added
+        var targets = ImmutableArray.CreateBuilder<ISymbol>(refLocals.Count + 1);
+        targets.Add(variable);
+        for (var added = true; added;)
         {
             added = false;
-            foreach (var (declaration, source) in refLocals)
+            for (var i = 0; i < refLocals.Count; i++)
             {
+                var (declaration, source) = refLocals[i];
                 if (FindNewAlias(declaration, source, targets, model) is { } alias)
                 {
                     targets.Add(alias);
@@ -112,7 +126,7 @@ internal static class VariableWrites
             }
         }
 
-        return targets;
+        return targets.ToImmutable();
     }
 
     private static bool IsInlineArray(ExpressionSyntax expression, SemanticModel model) =>
@@ -129,7 +143,7 @@ internal static class VariableWrites
     // The ref local that a declaration makes of one of the targets, when it is not one of them yet. An element of a
     // struct (an inline array) is part of the target, as in the strict question that follows the aliases
     private static ILocalSymbol? FindNewAlias(
-        SyntaxNode declaration, ExpressionSyntax source, List<ISymbol> targets, SemanticModel model)
+        SyntaxNode declaration, ExpressionSyntax source, ImmutableArray<ISymbol>.Builder targets, SemanticModel model)
     {
         if (model.GetDeclaredSymbol(declaration) is not ILocalSymbol { IsRef: true } alias ||
             targets.AsStackEnumerable().Any(alias, static (t, a) => SymbolEqualityComparer.Default.Equals(t, a)))

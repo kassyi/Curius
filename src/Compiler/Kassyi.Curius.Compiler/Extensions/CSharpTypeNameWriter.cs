@@ -54,6 +54,27 @@ internal static class CSharpTypeNameWriter
         GetNamespaceName(namespaceSymbol, escapeKeywords: false);
 
     /// <summary>
+    /// Appends the metadata name of <paramref name="type"/> without its type arguments (<c>event.Outer`1+Nested`1</c>):
+    /// the namespace once, then each type from the outermost with its arity, joined by <c>+</c>. The name that
+    /// <c>Type.GetType</c> and <c>[UnsafeAccessorType]</c> read; a keyword namespace is not escaped.
+    /// </summary>
+    public static ref readonly SourceWriter AppendMetadataTypeName(this in SourceWriter writer, INamedTypeSymbol type)
+    {
+        if (type.ContainingType is { } outer)
+        {
+            writer.AppendMetadataTypeName(outer);
+            writer.Append('+');
+        }
+        else if (type.ContainingNamespace is { IsGlobalNamespace: false } ns)
+        {
+            writer.Append(ns.GetMetadataNamespaceName()).Append('.');
+        }
+
+        writer.Append(type.MetadataName);
+        return ref writer;
+    }
+
+    /// <summary>
     /// Appends <paramref name="name"/> as C# source spells an identifier: a reserved keyword gets the verbatim <c>@</c>
     /// prefix (<c>ISymbol.Name</c> of <c>@class</c> is <c>class</c>).
     /// </summary>

@@ -259,7 +259,7 @@ internal sealed partial class ManagedExecutionRewriter
     {
         if (visited is not (InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax) ||
             semanticModel.GetSymbol(node) is not IMethodSymbol method ||
-            ManagedCallForms.CreateCallerInfoArguments(method, node, semanticModel) is not { Count: > 0 } added)
+            ManagedCallForms.CreateCallerInfoArguments(method, node, semanticModel) is not { Length: > 0 } added)
         {
             return visited;
         }

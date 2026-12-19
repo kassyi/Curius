@@ -29,9 +29,9 @@ During the build, the source generator of the `Kassyi.Curius.Compiler` package (
 | Memory allocation, types & layouts | `CURI0001`, `CURI0002`, `CURI0004`, `CURI0064`, `CURI0078`–`CURI0081`, `CURI0091`, `CURI0112`, `CURI0127` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Kernel syntax, iterators & generics | `CURI0003`, `CURI0007`–`CURI0009`, `CURI0034`, `CURI0038`, `CURI0046`–`CURI0047`, `CURI0070`–`CURI0073`, `CURI0123`, `CURI0126` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Barriers, warp collectives & sync | `CURI0030`, `CURI0037`, `CURI0039`–`CURI0045`, `CURI0061`–`CURI0062`, `CURI0083`–`CURI0084`, `CURI0095`, `CURI0120`–`CURI0121` | [Diagnostics Catalog](diagnostics/00_index.md) |
-| Shared memory, WMMA & async copy | `CURI0013`, `CURI0063`, `CURI0069`, `CURI0074`–`CURI0077`, `CURI0116`–`CURI0117`, `CURI0128` | [Diagnostics Catalog](diagnostics/00_index.md) |
+| Shared memory, WMMA & async copy | `CURI0013`, `CURI0063`, `CURI0069`, `CURI0074`–`CURI0077`, `CURI0116`–`CURI0117`, `CURI0128`–`CURI0129` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Resource ownership & host lifecycle | `CURI0005`, `CURI0015`, `CURI0020`–`CURI0029`, `CURI0049`–`CURI0051`, `CURI0067`–`CURI0068` | [Diagnostics Catalog](diagnostics/00_index.md) |
-| Launchers, exports & native API | `CURI0018`, `CURI0031`, `CURI0036`, `CURI0052`–`CURI0059`, `CURI0088`–`CURI0090`, `CURI0106`–`CURI0114` | [Diagnostics Catalog](diagnostics/00_index.md) |
+| Launchers, exports & native API | `CURI0018`, `CURI0031`, `CURI0036`, `CURI0052`–`CURI0059`, `CURI0088`–`CURI0090`, `CURI0106`–`CURI0114`, `CURI0130`–`CURI0131` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Compiler limits & analyzer rules | `CURI0048`, `CURI0102`–`CURI0103`, `SLQ0001`, `RS0030` | [Diagnostics Catalog](diagnostics/00_index.md) |
 
 ---
@@ -90,6 +90,59 @@ catch (CSharpExecutionUnsupportedException ex)
     Console.WriteLine(ex.Message); // names the kernel and the operation
 }
 ```
+
+### GpuDataRaceException
+
+- **Namespace:** `Kassyi.Curius.Core`
+- **Inherits from:** `System.InvalidOperationException`
+
+Thrown when two GPU threads of one block access the same memory, at least one of them writes it, and nothing orders the two accesses. The GPU leaves the result of such a pair undefined, so Curius reports it instead of choosing a result (see [6.3 Undefined behavior is an error](../01_language/06_semantics.md#63-undefined-behavior-is-an-error)).
+
+Only the managed CPU path detects races. The native CPU library and CUDA builds run the kernel without this check. To check a kernel on a CPU build, launch it under [`KernelExecution.Managed`](execution_context/GpuExecution.md).
+
+```csharp
+// Without a barrier
+a[t] = t;
+output[t] = a[(t + 1) % n];   // ❌ GpuDataRaceException: nothing orders this read and the neighbour's write
+
+// With a barrier
+a[t] = t;
+Gpu.SyncThreads();
+output[t] = a[(t + 1) % n];   // ✅ The barrier orders the write before the read
+```
+
+These forms decide whether two accesses can race:
+
+| Form | Effect |
+| :--- | :--- |
+| `Gpu.SyncThreads()` | Orders the accesses of all threads that arrive at it. |
+| `Gpu.SyncWarp(mask)` | Orders what two lanes of one warp did before the call before what they do after it, when both lanes take part in the same call. A lane that never calls it is not ordered, even when the mask holds it. |
+| Warp shuffle, vote, reduction, `Warp.ActiveMask()` | Orders nothing. |
+| Two atomic operations | Never race with each other. |
+| An atomic operation and a plain access | Race when nothing orders them, unless both only read: `Interlocked.Read` and a plain read never race. Every other atomic operation counts as a write, even an `Interlocked.CompareExchange` that leaves the value as it was. |
+
+Threads that all write the same value race too. Use `Interlocked.Exchange` for such a write.
+
+The message names the memory, both accesses with their source location and thread, and the form that orders them. For a kernel whose threads all run `a[0] = ThreadIndex.X;`, it looks like this:
+
+```text
+Curius: data race on element 0 of a (4 bytes) in block (0, 0, 0):
+  write at Kernels.cs(12,9) in SameElementKernel by thread (0, 0, 0) (warp 0, lane 0)
+  write at Kernels.cs(12,9) in SameElementKernel by thread (1, 0, 0) (warp 0, lane 1)
+No barrier and no Gpu.SyncWarp orders these accesses, so the GPU leaves the result undefined.
+Put Gpu.SyncWarp(mask) with both lanes in the mask between them, or Gpu.SyncThreads(). A shuffle, vote or reduction does not order memory. If both threads update the location, use an atomic operation (Interlocked or Gpu.Atomic*); if every thread writes the same value, use Interlocked.Exchange.
+```
+
+A launch that ends without this exception does not prove that the kernel has no race. The detector watches the data of the launch arguments, shared memory and the device heap. It does not report these:
+
+- Accesses of threads in different blocks.
+- Memory reached through a pointer argument.
+- `volatile` fields, `Volatile.Read` and `Volatile.Write`.
+- Accesses through a property of a struct, such as `a[i].Value`.
+- Elements read by `foreach` or by a null-conditional access (`a?[i]`).
+- Elements that a library call reads or writes through a span or an array, such as `Span.Fill` or `Array.Copy`.
+- A compound assignment, an increment, a deconstruction or a write to an `out` parameter whose value waits at a barrier.
+- A write of a thread that exits before the other threads pass a `Gpu.SyncThreads()`, and a read after that barrier.
 
 ### CudaException
 

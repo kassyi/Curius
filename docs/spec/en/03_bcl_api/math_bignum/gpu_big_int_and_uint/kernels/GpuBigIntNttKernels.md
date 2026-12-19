@@ -41,7 +41,7 @@ The NTT primes, the Barrett constants and the modular arithmetic device function
 | [ExecuteInverseNtt(NumberTheoreticTransform)](#executeinversenttnumbertheoretictransform) | A GPU device function (`[GpuDeviceFunction]`) that executes a complete four-step (Bailey's) or single-block inverse NTT. |
 | [ExecuteDualForwardNtt(DualNtt)](#executedualforwardnttdualntt) | A GPU device function (`[GpuDeviceFunction]`) that executes forward NTT transforms for both `Prime1` and `Prime2`. |
 | [ExecuteDualInverseNtt(DualNtt)](#executedualinversenttdualntt) | A GPU device function (`[GpuDeviceFunction]`) that executes inverse NTT transforms for both `Prime1` and `Prime2`. |
-| [_DiagnosticsWrapper_ExecuteNttSharedRow(uint[])](#_diagnosticswrapper_executenttsharedrowuint) | A diagnostic GPU kernel wrapper (`[GpuKernel]`) used to trigger snapshot transpilation of NTT device functions. |
+| [_DiagnosticsWrapper_ExecuteNttSharedRow(uint[])](#_diagnosticswrapper_executenttsharedrowuint) | A diagnostic cooperative GPU kernel wrapper (`[GpuKernel(Cooperative = true)]`) used to trigger snapshot transpilation of NTT device functions. |
 
 ## ExecuteNttSharedRow(NumberTheoreticTransform)
 
@@ -232,10 +232,10 @@ public static void ExecuteDualInverseNtt(DualNtt ctx);
 
 ## _DiagnosticsWrapper_ExecuteNttSharedRow(uint[])
 
-A diagnostic GPU kernel wrapper (`[GpuKernel]`) used to trigger snapshot transpilation of NTT device functions.
+A diagnostic cooperative GPU kernel wrapper (`[GpuKernel(Cooperative = true)]`) used to trigger snapshot transpilation of NTT device functions.
 
 ```csharp
-[GpuKernel]
+[GpuKernel(Cooperative = true)]
 public static void _DiagnosticsWrapper_ExecuteNttSharedRow(uint[] data);
 ```
 

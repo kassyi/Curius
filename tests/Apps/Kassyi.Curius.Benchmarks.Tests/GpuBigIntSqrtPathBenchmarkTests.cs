@@ -41,7 +41,7 @@ public class GpuBigIntSqrtPathBenchmarkTests
             var expectedHighTransformLength = expectedLowTransformLength * 2;
 
             // Every pair sits on adjacent root word counts (r, r + 1).
-            // mutant: src/Apps/Kassyi.Curius.Benchmarks/GpuBigIntSqrtPathBenchmark.cs:s_boundaryRootWords `4094` -> `4093`
+            // mutant: GpuBigIntSqrtPathBenchmark.cs:s_boundaryRootWords `4094` -> `4093`
             Assert.Equal(rLow + 1, rHigh);
 
             // Live GpuMath ladder transform length matches the closed-form formula across r - 1, r, and r + 1.
