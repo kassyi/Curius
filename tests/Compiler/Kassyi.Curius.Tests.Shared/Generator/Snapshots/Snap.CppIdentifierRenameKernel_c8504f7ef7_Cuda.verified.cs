@@ -656,12 +656,12 @@ for(auto __curius_id_5_not : __curius_id_4_friend)
 {
 __curius_id_2_total=__curius_add_i32(__curius_id_2_total,__curius_id_5_not);
 }
-auto __curius_id_6_requires = [&](int __curius_id_7_concept) {
+auto __curius_id_6_requires = [&](int __curius_id_7_concept) -> int {
 return __curius_mul_i32(__curius_id_7_concept,3);
 }
 ;
 __curius_id_2_total=__curius_add_i32(__curius_id_2_total,__curius_id_6_requires(2));
-auto __curius_id_8_constexpr = [&](int __curius_id_9_xor) {
+auto __curius_id_8_constexpr = [&](int __curius_id_9_xor) -> int {
 return __curius_add_i32(__curius_id_9_xor,4);
 }
 ;

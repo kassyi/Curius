@@ -1123,10 +1123,10 @@ public const string MixedSignDivRemMatrixKernel_Source = @"#ifndef __CURIUS_STRU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedSignDivRemOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedSignDivRemOperands
 {
-CuriusArray<const long long> __curius_mb_Signed64Values;
-CuriusArray<const int> __curius_mb_NonZeroSigned32Divisors;
-CuriusArray<const unsigned int> __curius_mb_NonZeroUnsigned32Divisors;
-CuriusArray<const long long> __curius_mb_NonZeroSigned64Divisors;
+CuriusArray<long long> __curius_mb_Signed64Values;
+CuriusArray<int> __curius_mb_NonZeroSigned32Divisors;
+CuriusArray<unsigned int> __curius_mb_NonZeroUnsigned32Divisors;
+CuriusArray<long long> __curius_mb_NonZeroSigned64Divisors;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedSignDivRemOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.MixedSignDivRemOperands: size"");

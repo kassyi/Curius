@@ -2336,10 +2336,10 @@ public const string SwitchNarrowCharEnumStatementKernel_Source = @"#ifndef __CUR
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchNarrowIntegerOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchNarrowIntegerOperands
 {
-CuriusArray<const unsigned char> __curius_mb_Unsigned8Values;
-CuriusArray<const signed char> __curius_mb_Signed8Values;
-CuriusArray<const short> __curius_mb_Signed16Values;
-CuriusArray<const unsigned short> __curius_mb_Unsigned16Values;
+CuriusArray<unsigned char> __curius_mb_Unsigned8Values;
+CuriusArray<signed char> __curius_mb_Signed8Values;
+CuriusArray<short> __curius_mb_Signed16Values;
+CuriusArray<unsigned short> __curius_mb_Unsigned16Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchNarrowIntegerOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.SwitchNarrowIntegerOperands: size"");
@@ -3079,9 +3079,9 @@ public const string SwitchExpressionIntAndLongKernel_Source = @"#ifndef __CURIUS
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchIntAndLongOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchIntAndLongOperands
 {
-CuriusArray<const int> __curius_mb_FirstInt32Values;
-CuriusArray<const int> __curius_mb_SecondInt32Values;
-CuriusArray<const long long> __curius_mb_Int64Values;
+CuriusArray<int> __curius_mb_FirstInt32Values;
+CuriusArray<int> __curius_mb_SecondInt32Values;
+CuriusArray<long long> __curius_mb_Int64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SwitchIntAndLongOperands)==48,""Kassyi.Curius.Tests.Shared.Differential.SwitchIntAndLongOperands: size"");
@@ -3545,9 +3545,9 @@ public const string TernaryNestedAndRefKernel_Source = @"#ifndef __CURIUS_STRUCT
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__TernaryConditionOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__TernaryConditionOperands
 {
-CuriusArray<const int> __curius_mb_FirstValues;
-CuriusArray<const int> __curius_mb_SecondValues;
-CuriusArray<const int> __curius_mb_ThirdValues;
+CuriusArray<int> __curius_mb_FirstValues;
+CuriusArray<int> __curius_mb_SecondValues;
+CuriusArray<int> __curius_mb_ThirdValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__TernaryConditionOperands)==48,""Kassyi.Curius.Tests.Shared.Differential.TernaryConditionOperands: size"");
@@ -3723,13 +3723,13 @@ public const string TernaryTargetTypedAndNarrowKernel_Source = @"#ifndef __CURIU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__TernaryMixedWidthOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__TernaryMixedWidthOperands
 {
-CuriusArray<const int> __curius_mb_Conditions;
-CuriusArray<const unsigned int> __curius_mb_Unsigned32Values;
-CuriusArray<const int> __curius_mb_Signed32Values;
-CuriusArray<const short> __curius_mb_Signed16Values;
-CuriusArray<const unsigned short> __curius_mb_Unsigned16Values;
-CuriusArray<const unsigned char> __curius_mb_Unsigned8Values;
-CuriusArray<const signed char> __curius_mb_Signed8Values;
+CuriusArray<int> __curius_mb_Conditions;
+CuriusArray<unsigned int> __curius_mb_Unsigned32Values;
+CuriusArray<int> __curius_mb_Signed32Values;
+CuriusArray<short> __curius_mb_Signed16Values;
+CuriusArray<unsigned short> __curius_mb_Unsigned16Values;
+CuriusArray<unsigned char> __curius_mb_Unsigned8Values;
+CuriusArray<signed char> __curius_mb_Signed8Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__TernaryMixedWidthOperands)==112,""Kassyi.Curius.Tests.Shared.Differential.TernaryMixedWidthOperands: size"");

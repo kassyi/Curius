@@ -941,7 +941,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_2_v) {
+auto __curius_val_1 = ([&](int __curius_id_2_v) -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddOne(__curius_id_2_v);
 }
 )(__curius_val_0);

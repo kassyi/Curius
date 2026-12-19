@@ -140,7 +140,7 @@ return __curius_id_4_r;
 }
 
 inline long long __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFunc(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
-std::function<long long(int)> __curius_id_2_f = [&](int __curius_id_3_x) {
+std::function<long long(int)> __curius_id_2_f = [&](int __curius_id_3_x) -> long long {
 return (long long)__curius_id_3_x*3;
 }
 ;
@@ -172,7 +172,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_f=[&](int __curius_id_3_x) {
+__curius_ctx->__curius_id_2_f=[&](int __curius_id_3_x) -> long long {
 return (long long)__curius_id_3_x*3;
 }
 ;
@@ -200,7 +200,7 @@ return false;
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasic(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
-std::function<int(int)> __curius_id_2_f = [&](int __curius_id_3_x) {
+std::function<int(int)> __curius_id_2_f = [&](int __curius_id_3_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_3_x,2),1);
 }
 ;
@@ -227,7 +227,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_f=[&](int __curius_id_3_x) {
+__curius_ctx->__curius_id_2_f=[&](int __curius_id_3_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_3_x,2),1);
 }
 ;
@@ -252,7 +252,7 @@ return false;
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCapture(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
 int __curius_id_2_k = 1;
-std::function<int()> __curius_id_3_f = [&]() {
+std::function<int()> __curius_id_3_f = [&]() -> int {
 return __curius_add_i32(__curius_id_2_k,__curius_id_0_t);
 }
 ;
@@ -284,7 +284,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_k=1;
-__curius_ctx->__curius_id_3_f=[&, __curius_ctx]() {
+__curius_ctx->__curius_id_3_f=[&, __curius_ctx]() -> int {
 return __curius_add_i32(__curius_ctx->__curius_id_2_k,__curius_ctx->__curius_id_0_t);
 }
 ;
@@ -498,7 +498,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-std::function<int(int)> __curius_id_3_f = [&](int __curius_id_4_x) {
+std::function<int(int)> __curius_id_3_f = [&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_x,2),1);
 }
 ;
@@ -1278,7 +1278,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
 int __curius_id_3_k = 1;
-std::function<int()> __curius_id_4_f = [&]() {
+std::function<int()> __curius_id_4_f = [&]() -> int {
 return __curius_add_i32(__curius_id_3_k,__curius_id_2_t);
 }
 ;
@@ -4952,7 +4952,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-std::function<long long(int)> __curius_id_3_f = [&](int __curius_id_4_x) {
+std::function<long long(int)> __curius_id_3_f = [&](int __curius_id_4_x) -> long long {
 return (long long)__curius_id_4_x*3;
 }
 ;

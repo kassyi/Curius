@@ -1067,12 +1067,12 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (long long __curius_i = __curius_fusion_lo + (long long)__curius_block_rank(); __curius_i < __curius_fusion_hi; __curius_i += __curius_block_size())
 {
 auto __curius_val_0 = __curius_fusion_src[(int)__curius_i];
-if (([&](int __curius_id_2_x) {
+if (([&](int __curius_id_2_x) -> bool {
 return __curius_id_2_x%3!=0;
 }
 )(__curius_val_0))
 {
-auto __curius_val_1 = ([&](int __curius_id_3_x) {
+auto __curius_val_1 = ([&](int __curius_id_3_x) -> int {
 return __curius_mul_i32(__curius_id_3_x,2);
 }
 )(__curius_val_0);
@@ -1923,7 +1923,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (!(([&](int __curius_id_3_x) {
+if (!(([&](int __curius_id_3_x) -> bool {
 return __curius_id_3_x<500;
 }
 )(__curius_val_0)))
@@ -1943,7 +1943,7 @@ for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __cur
 {
 if (__curius_stage_1_count >= __curius_stage_1_n) { break; }
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_4_x) {
+if (([&](int __curius_id_4_x) -> bool {
 return __curius_id_4_x%2==0;
 }
 )(__curius_val_0))
@@ -2134,7 +2134,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (long long __curius_i = __curius_fusion_lo + (long long)__curius_block_rank(); __curius_i < __curius_fusion_hi; __curius_i += __curius_block_size())
 {
 auto __curius_val_0 = __curius_fusion_src[(int)__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_5_x) {
+auto __curius_val_1 = ([&](int __curius_id_5_x) -> int {
 return __curius_add_i32(__curius_id_5_x,__curius_id_4_k);
 }
 )(__curius_val_0);
@@ -2578,7 +2578,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_4_x) {
+auto __curius_val_1 = ([&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_atomicAdd(&__curius_array_at(__curius_id_1_counter, 0, 1287016881u),1)*0,__curius_id_4_x);
 }
 )(__curius_val_0);
@@ -2595,7 +2595,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_6_x) {
+if (([&](int __curius_id_6_x) -> bool {
 return __curius_id_6_x>__curius_id_5_tid;
 }
 )(__curius_val_0))
@@ -2818,7 +2818,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_3_x) {
+auto __curius_val_1 = ([&](int __curius_id_3_x) -> int {
 return __curius_mul_i32(__curius_id_3_x,(int)threadIdx.x+1);
 }
 )(__curius_val_0);
@@ -2834,7 +2834,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_4_x) {
+if (([&](int __curius_id_4_x) -> bool {
 return __curius_id_4_x>(int)threadIdx.x;
 }
 )(__curius_val_0))
@@ -2852,7 +2852,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_5_x) {
+auto __curius_val_1 = ([&](int __curius_id_5_x) -> int {
 return __curius_add_i32(__curius_id_5_x,__curius_fn_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateKernels__Tid());
 }
 )(__curius_val_0);
@@ -3025,7 +3025,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (long long __curius_i = __curius_fusion_lo + (long long)__curius_block_rank(); __curius_i < __curius_fusion_hi; __curius_i += __curius_block_size())
 {
 auto __curius_val_0 = __curius_fusion_src[(int)__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_2_x) {
+auto __curius_val_1 = ([&](int __curius_id_2_x) -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateKernels__Square(__curius_id_2_x);
 }
 )(__curius_val_0);
@@ -3190,7 +3190,7 @@ finally
 #pragma warning restore CS8500
 public const string LocalFunctionLaneKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateKernels__LocalFunctionLaneKernel(CuriusArray<int> __curius_id_0_data, CuriusArray<int> __curius_id_1_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_2_Lane = [&]() {
+auto __curius_id_2_Lane = [&]() -> int {
 return (int)threadIdx.x;
 }
 ;
@@ -3208,7 +3208,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_7_x) {
+if (([&](int __curius_id_7_x) -> bool {
 return __curius_id_7_x<__curius_id_6_lane;
 }
 )(__curius_val_0))
@@ -3228,7 +3228,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_9_x) {
+if (([&](int __curius_id_9_x) -> bool {
 return __curius_id_9_x<__curius_id_8_outLane;
 }
 )(__curius_val_0))

@@ -183,6 +183,14 @@
 - {file: "Core/ReadOnlyArraySuspensionKernels.cu.cs", method: "ReadOnlyArraySuspensionKernels.CopyAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Core/ReadOnlyArraySuspensionKernels.cu.cs", method: "ReadOnlyArraySuspensionKernels.CopyAfterBarrier", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Core/ReadOnlyArraySuspensionKernels.cu.cs", method: "ReadOnlyArraySuspensionKernels.CopyAfterBarrier", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotArrayWriteKernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotArrayWriteKernels.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotArrayWriteKernels.Get", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotArrayWriteKernels.Get", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotArrayWriteKernels.Swap", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotArrayWriteKernels.Swap", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotWriteKernels.Set", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Core/ReadOnlySlotWriteKernels.cu.cs", method: "ReadOnlySlotWriteKernels.Set", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/RefArgumentOrderKernels.cu.cs", method: "RefArgumentOrderKernels.AddAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Core/RefArgumentOrderKernels.cu.cs", method: "RefArgumentOrderKernels.AddAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Core/RefArgumentOrderKernels.cu.cs", method: "RefArgumentOrderKernels.AddAfterBarrier", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -620,6 +628,8 @@
 - {file: "Differential/ConditionalAccessTwinSecondKernels.cu.cs", method: "TwinBExtensions.TwinSame", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/ConditionalAccessTwinSecondKernels.cu.cs", method: "TwinBExtensions.TwinSum", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/ConditionalAccessTwinSecondKernels.cu.cs", method: "TwinBExtensions.TwinSum", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/ConditionalSplitArrayDifferentialKernels.cu.cs", method: "ConditionalSplitArrayDifferentialKernels.Wait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ConditionalSplitArrayDifferentialKernels.cu.cs", method: "ConditionalSplitArrayDifferentialKernels.Wait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/CrossFileIteratorLibrary.cu.cs", method: "CrossFileIteratorLibrary.H", reason: "None", count: 1}
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.AddOmittedIn", reason: "None", count: 1}
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.AddOmittedInConstant", reason: "None", count: 1}
@@ -798,8 +808,11 @@
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.WideIndexWrite", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ApplyWideBlock", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ByteEnumValue", reason: "None", count: 1}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ElementOf", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
 - {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.ElementOf", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Differential/ExpressionEmissionDifferentialKernels.cu.cs", method: "ExpressionEmissionDifferentialKernels.LongEnumOfArm", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.BlockInArgument", reason: "None", count: 2}
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.BlockNullable", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 2}
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.BlockNullable", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
@@ -1405,6 +1418,11 @@
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Differential/StackScopeKernels.cu.cs", method: "StackScopeKernels.SelectIndexWithBranchMask", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.FirstElementScaled", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.FirstElementScaled", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.KeepAcrossBarrier", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.SumAfterBarrier", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Coalesced", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Coalesced", unsupported: "Cuda:IrCoalesce/-", count: 1}
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Coalesced", unsupported: "Cuda:IrConstant/NonDeviceValue", count: 1}
@@ -2744,6 +2762,46 @@
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.Side", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.Side", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Layout/PackedAssignmentKernels.cu.cs", method: "PackedAssignmentKernels.Side", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewArray.Sum", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewArray.Sum", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewArray.Sum", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewArray.Sum", unsupported: "Cuda:IrPropertyReference/ArrayMember", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewArray.Sum", unsupported: "Cuda:IrVariableReference/This", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.First", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.First", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FirstOfInParameter", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FirstOfInParameter", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FirstOfInParameter", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FirstOfSpan", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FirstOfSpan", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FirstOfSpan", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FirstOfSpan", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FusedSumOfInParameter", reason: "UnsupportedForm", detail: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FusedSumOfInParameter", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.FusedSumOfInParameter", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByIn", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByIn", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByIn", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByIn", unsupported: "Cuda:IrPropertyReference/ArrayMember", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByRef", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByRef", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByRef", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByRef", unsupported: "Cuda:IrPropertyReference/ArrayMember", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByValue", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByValue", unsupported: "Cuda:IrElementReference/None", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByValue", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ReadByValue", unsupported: "Cuda:IrPropertyReference/ArrayMember", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfCopiedPair", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfCopiedPair", unsupported: "Cuda:IrFieldReference/-", count: 3}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfInlineArray", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPair", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPair", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPassedPair", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPassedPair", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPassedPair", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Cuda:IrFieldReference/-", count: 3}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", unsupported: "Cuda:IrFieldReference/-", count: 2}
@@ -3148,6 +3206,10 @@
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.SplitParity", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.SplitParity", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/LocalFunctionAcrossStatesKernels.cu.cs", method: "LocalFunctionAcrossStatesKernels.TopLevelAfterReturn", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "Syntax/LocalFunctionAheadKernels.cu.cs", method: "LocalFunctionAheadKernels.MakeValue", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/LocalFunctionAheadKernels.cu.cs", method: "LocalFunctionAheadKernels.MakeValue", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/LocalFunctionAheadKernels.cu.cs", method: "LocalFunctionAheadKernels.TryMake", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/LocalFunctionAheadKernels.cu.cs", method: "LocalFunctionAheadKernels.TryMake", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Cuda:IrElementReference/None", count: 2}
 - {file: "Syntax/LocalJaggedArrayKernels.cu.cs", method: "LocalJaggedArrayKernels.RowsValue", unsupported: "Cuda:IrElementReference/NullChecked", count: 2}
@@ -7584,6 +7646,8 @@
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Step", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Step", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Step", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Total", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Transpiler/Frames/StateMachineFrameSource.cs", method: "FrameKernels.Total", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
 - {file: "TestCases/Transpiler/IteratorTypeResolver/IteratorShapes.cs", method: "Holder.InstanceIterator", reason: "OpaqueNode", detail: "UnsupportedOperation/YieldReturnStatement", count: 1}
 - {file: "TestCases/Transpiler/IteratorTypeResolver/IteratorShapes.cs", method: "Iterators.Generic", reason: "OpaqueNode", detail: "UnsupportedOperation/YieldReturnStatement", count: 1}
 - {file: "TestCases/Transpiler/IteratorTypeResolver/IteratorShapes.cs", method: "Iterators.Helper", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}

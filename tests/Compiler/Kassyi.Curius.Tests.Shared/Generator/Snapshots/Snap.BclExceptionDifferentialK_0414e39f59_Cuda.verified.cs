@@ -1604,9 +1604,9 @@ public const string NullableStructValueAccessKernel_Source = @"#ifndef __CURIUS_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullableStructPairInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullableStructPairInputs
 {
-CuriusArray<const int> __curius_mb_HasPairFlags;
-CuriusArray<const int> __curius_mb_PairXValues;
-CuriusArray<const int> __curius_mb_PairYValues;
+CuriusArray<int> __curius_mb_HasPairFlags;
+CuriusArray<int> __curius_mb_PairXValues;
+CuriusArray<int> __curius_mb_PairYValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullableStructPairInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.NullableStructPairInputs: size"");
@@ -1793,9 +1793,9 @@ public const string MathClampInt32Kernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int32ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int32ClampInputs
 {
-CuriusArray<const int> __curius_mb_Values;
-CuriusArray<const int> __curius_mb_Minimums;
-CuriusArray<const int> __curius_mb_Maximums;
+CuriusArray<int> __curius_mb_Values;
+CuriusArray<int> __curius_mb_Minimums;
+CuriusArray<int> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int32ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.Int32ClampInputs: size"");
@@ -1951,9 +1951,9 @@ public const string MathClampSingleKernel_Source = @"#ifndef __CURIUS_STRUCT___c
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleClampInputs
 {
-CuriusArray<const float> __curius_mb_Values;
-CuriusArray<const float> __curius_mb_Minimums;
-CuriusArray<const float> __curius_mb_Maximums;
+CuriusArray<float> __curius_mb_Values;
+CuriusArray<float> __curius_mb_Minimums;
+CuriusArray<float> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.SingleClampInputs: size"");
@@ -2109,9 +2109,9 @@ public const string MathClampDoubleKernel_Source = @"#ifndef __CURIUS_STRUCT___c
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleClampInputs
 {
-CuriusArray<const double> __curius_mb_Values;
-CuriusArray<const double> __curius_mb_Minimums;
-CuriusArray<const double> __curius_mb_Maximums;
+CuriusArray<double> __curius_mb_Values;
+CuriusArray<double> __curius_mb_Minimums;
+CuriusArray<double> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.DoubleClampInputs: size"");
@@ -3656,7 +3656,7 @@ if (!__curius_fusion_res_init)
 {__curius_fusion_res = __curius_val_0;
 __curius_fusion_res_init = true;
 }else
-{__curius_fusion_res = ([&](int __curius_id_5_a, int __curius_id_6_b) {
+{__curius_fusion_res = ([&](int __curius_id_5_a, int __curius_id_6_b) -> int {
 return __curius_add_i32(__curius_id_5_a,__curius_id_6_b);
 }
 )(__curius_fusion_res, __curius_val_0);
@@ -4101,12 +4101,12 @@ return;
 }
 CuriusArray<int> __curius_id_4_slice = __curius_id_0_backing.AsSpan().Slice(__curius_mul_i32(__curius_id_3_t,4),4, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(378,27)"");
 int __curius_id_5_selectEvaluations = 0;
-int __curius_id_6_selectVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_7_x) {
+int __curius_id_6_selectVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_7_x) -> int {
 return __curius_add_i32(__curius_id_7_x,(__curius_id_5_selectEvaluations=__curius_add_i32(__curius_id_5_selectEvaluations,1)));
 }
 ),(-1));
 int __curius_id_8_whereEvaluations = 0;
-int __curius_id_9_whereVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_10_x) {
+int __curius_id_9_whereVal = Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_10_x) -> bool {
 return (__curius_id_10_x|((__curius_id_8_whereEvaluations=__curius_add_i32(__curius_id_8_whereEvaluations,1))))!=0;
 }
 ),(-1));
@@ -4280,7 +4280,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SortLengthMismat
 {
 CuriusArray<int> __curius_mb_KeysBacking;
 CuriusArray<int> __curius_mb_ItemsBacking;
-CuriusArray<const int> __curius_mb_ItemLengths;
+CuriusArray<int> __curius_mb_ItemLengths;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SortLengthMismatchBuffers)==48,""Kassyi.Curius.Tests.Shared.Differential.SortLengthMismatchBuffers: size"");
@@ -4453,7 +4453,7 @@ return;
 int __curius_id_5_sliceOffset = __curius_mul_i32(__curius_id_4_t,4);
 CuriusArray<int> __curius_id_6_keys = __curius_id_0_keysBacking.AsSpan().Slice(__curius_id_5_sliceOffset,4, ""Curius: index was out of range at BclExceptionDifferentialKernels.cs(448,26)"");
 int __curius_id_7_trigger = __curius_array_at(__curius_id_1_trapTriggers, __curius_id_4_t, 1039924050u);
-__curius_sort(__curius_id_6_keys,[&](int __curius_id_8_a, int __curius_id_9_b) {
+__curius_sort(__curius_id_6_keys,[&](int __curius_id_8_a, int __curius_id_9_b) -> int {
 if(__curius_id_7_trigger!=0)
 {
 CuriusArray<int> __curius_id_10_empty = {};
@@ -4711,7 +4711,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_8_x) {
+if (([&](int __curius_id_8_x) -> bool {
 return __curius_id_8_x>__curius_id_6_threshold;
 }
 )(__curius_val_0))

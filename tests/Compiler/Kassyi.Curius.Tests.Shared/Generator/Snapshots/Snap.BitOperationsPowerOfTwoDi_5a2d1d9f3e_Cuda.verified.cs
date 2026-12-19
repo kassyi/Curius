@@ -1056,10 +1056,10 @@ public const string IsPow2AllOverloadsKernel_Source = @"#ifndef __CURIUS_STRUCT_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__PowerOfTwoCheckOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__PowerOfTwoCheckOperands
 {
-CuriusArray<const int> __curius_mb_Int32Values;
-CuriusArray<const unsigned int> __curius_mb_UInt32Values;
-CuriusArray<const long long> __curius_mb_Int64Values;
-CuriusArray<const unsigned long long> __curius_mb_UInt64Values;
+CuriusArray<int> __curius_mb_Int32Values;
+CuriusArray<unsigned int> __curius_mb_UInt32Values;
+CuriusArray<long long> __curius_mb_Int64Values;
+CuriusArray<unsigned long long> __curius_mb_UInt64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__PowerOfTwoCheckOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.PowerOfTwoCheckOperands: size"");
@@ -1218,8 +1218,8 @@ public const string RoundUpToPowerOf2UnsignedKernel_Source = @"#ifndef __CURIUS_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__UnsignedPowerOfTwoOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UnsignedPowerOfTwoOperands
 {
-CuriusArray<const unsigned int> __curius_mb_UInt32Values;
-CuriusArray<const unsigned long long> __curius_mb_UInt64Values;
+CuriusArray<unsigned int> __curius_mb_UInt32Values;
+CuriusArray<unsigned long long> __curius_mb_UInt64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__UnsignedPowerOfTwoOperands)==32,""Kassyi.Curius.Tests.Shared.Differential.UnsignedPowerOfTwoOperands: size"");

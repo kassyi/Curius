@@ -3668,9 +3668,9 @@ public const string NoSpillBinaryKernel_Source = @"#ifndef __CURIUS_STRUCT___cur
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__NoSpillBinaryInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__NoSpillBinaryInputs
 {
-CuriusArray<const unsigned int> __curius_mb_RotateValues;
-CuriusArray<const int> __curius_mb_LeftAddends;
-CuriusArray<const int> __curius_mb_RightAddends;
+CuriusArray<unsigned int> __curius_mb_RotateValues;
+CuriusArray<int> __curius_mb_LeftAddends;
+CuriusArray<int> __curius_mb_RightAddends;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__NoSpillBinaryInputs)==48,""Kassyi.Curius.Tests.Shared.Syntax.NoSpillBinaryInputs: size"");
@@ -3841,7 +3841,7 @@ int __curius_seq_0 = __curius_id_4_cell.__curius_mb_X;
 int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels__BumpThroughExtension(&__curius_id_4_cell);
 return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels__Sub(__curius_seq_0,__curius_seq_1);
 }());
-auto __curius_id_5_BumpP = [&]() {
+auto __curius_id_5_BumpP = [&]() -> int {
 __curius_id_2_p=__curius_add_i32(__curius_id_2_p,1);
 return 0;
 }
@@ -3856,7 +3856,7 @@ return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__EvaluationOrderKernels
 }());
 return __curius_array_at(__curius_seq_2, __curius_seq_3, 1881622885u) = __curius_seq_4;
 }());
-auto __curius_id_6_bumpQ = [&]() {
+auto __curius_id_6_bumpQ = [&]() -> int {
 __curius_id_3_q=__curius_add_i32(__curius_id_3_q,1);
 return 0;
 }

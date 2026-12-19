@@ -44,22 +44,22 @@ struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandC
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext;
 inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ExecuteShiftRight_o0(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__GpuBigIntContext __curius_id_0_ctx, int __curius_id_1_wordShift, int __curius_id_2_bitShift);
 
-__forceinline__ bool __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__IsSameArray(CuriusArray<const unsigned int> __curius_id_0_a, CuriusArray<const unsigned int> __curius_id_1_b);
+__forceinline__ bool __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__IsSameArray(CuriusArray<unsigned int> __curius_id_0_a, CuriusArray<unsigned int> __curius_id_1_b);
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords);
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -206,29 +206,29 @@ __curius_id_4_result[__curius_id_5_i]=__curius_fn_Kassyi__Curius__Stdlib__GpuMat
 }
 }
 
-__forceinline__ bool __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__IsSameArray(CuriusArray<const unsigned int> __curius_id_0_a, CuriusArray<const unsigned int> __curius_id_1_b){
-const unsigned int* __curius_id_2_pa = __curius_id_0_a;
-const unsigned int* __curius_id_3_pb = __curius_id_1_b;
+__forceinline__ bool __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__IsSameArray(CuriusArray<unsigned int> __curius_id_0_a, CuriusArray<unsigned int> __curius_id_1_b){
+unsigned int* __curius_id_2_pa = __curius_id_0_a;
+unsigned int* __curius_id_3_pb = __curius_id_1_b;
 {
 return __curius_id_2_pa==__curius_id_3_pb;
 }
 }
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsLeft(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 for(int __curius_id_5_i = __curius_sub_i32(__curius_id_4_numWords,1);__curius_id_5_i>=0;__curius_id_5_i--)
 {
 __curius_id_0_result[__curius_id_5_i]=__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(__curius_id_1_left,__curius_id_5_i,__curius_id_2_wordShift,__curius_id_3_bitShift,__curius_id_4_numWords);
 }
 }
 
-inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<const unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+inline void __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftWordsRight(CuriusArray<unsigned int> __curius_id_0_result, CuriusArray<unsigned int> __curius_id_1_left, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 for(int __curius_id_5_i = 0;__curius_id_5_i<__curius_id_4_numWords;__curius_id_5_i++)
 {
 __curius_id_0_result[__curius_id_5_i]=__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(__curius_id_1_left,__curius_id_5_i,__curius_id_2_wordShift,__curius_id_3_bitShift,__curius_id_4_numWords);
 }
 }
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedLeftWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 auto __curius_id_5_srcIdx0 = __curius_sub_i32(__curius_id_1_i,__curius_id_2_wordShift);
 auto __curius_id_6_srcIdx1 = __curius_sub_i32(__curius_id_5_srcIdx0,1);
 auto __curius_id_7_safeIdx0 = (__curius_id_5_srcIdx0<0?0:((__curius_id_5_srcIdx0>=__curius_id_4_numWords?__curius_sub_i32(__curius_id_4_numWords,1):__curius_id_5_srcIdx0)));
@@ -243,7 +243,7 @@ auto __curius_id_13_shiftMask = (__curius_id_3_bitShift==0?0u:0xFFFFFFFFu);
 return (__curius_id_9_w0<<(__curius_id_3_bitShift&31))|((__curius_id_10_w1>>(__curius_sub_i32(32,__curius_id_3_bitShift)&31))&__curius_id_13_shiftMask);
 }
 
-__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<const unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
+__forceinline__ unsigned int __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__ShiftedRightWord(CuriusArray<unsigned int> __curius_id_0_dA, int __curius_id_1_i, int __curius_id_2_wordShift, int __curius_id_3_bitShift, int __curius_id_4_numWords){
 auto __curius_id_5_srcIdx0 = __curius_add_i32(__curius_id_1_i,__curius_id_2_wordShift);
 auto __curius_id_6_srcIdx1 = __curius_add_i32(__curius_id_5_srcIdx0,1);
 auto __curius_id_7_safeIdx0 = (__curius_id_5_srcIdx0<0?0:((__curius_id_5_srcIdx0>=__curius_id_4_numWords?__curius_sub_i32(__curius_id_4_numWords,1):__curius_id_5_srcIdx0)));
@@ -561,8 +561,8 @@ public const string ShiftLeftKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -894,8 +894,8 @@ public const string ShiftRightKernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -1227,8 +1227,8 @@ public const string AndKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kas
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -1558,8 +1558,8 @@ public const string OrKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kass
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -1889,8 +1889,8 @@ public const string XorKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kas
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;
@@ -2220,8 +2220,8 @@ public const string NotKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kas
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algorithms__OperandContext
 {
-CuriusArray<const unsigned int> __curius_mb_LeftOperand;
-CuriusArray<const unsigned int> __curius_mb_RightOperand;
+CuriusArray<unsigned int> __curius_mb_LeftOperand;
+CuriusArray<unsigned int> __curius_mb_RightOperand;
 CuriusArray<unsigned int> __curius_mb_TargetOperand;
 CuriusArray<unsigned int> __curius_mb_ResultBuffer;
 CuriusArray<unsigned int> __curius_mb_Constant;

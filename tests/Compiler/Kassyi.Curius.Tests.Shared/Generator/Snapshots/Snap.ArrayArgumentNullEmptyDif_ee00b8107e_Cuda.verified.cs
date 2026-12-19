@@ -428,7 +428,7 @@ break;
 case 13:
 __curius_switch_1_state_13:
 {
-__curius_array_at(__curius_id_2_o, 0, 1523491156u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_a, 617670168u)),[&](int __curius_id_5_v, int __curius_id_6_i) {
+__curius_array_at(__curius_id_2_o, 0, 1523491156u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_a, 617670168u)),[&](int __curius_id_5_v, int __curius_id_6_i) -> bool {
 return __curius_id_6_i>=0;
 }
 ));

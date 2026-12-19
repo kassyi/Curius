@@ -839,9 +839,9 @@ return Slice<CuriusErrorCode::Argument>(start, count, argumentMessage);
 __device__ inline bool IsEmpty() const { return length <= 0; }
 
 // Implicit conversion from CuriusArray<U> to CuriusArray<T> where U and T differ only in const: T to const T, and
-// const T back to T. C# converts a [GpuReadOnly] array (const elements here) to every array and span type of its
-// element, so the const is removed here and the code that only reads builds. [GpuReadOnly] promises that no
-// thread writes the array during the launch, through any alias; Curius reports the writes it sees (CURI0118)
+// const T back to T. A ReadOnlySpan<T> holds const elements, so the const is added when an array becomes one and
+// removed again where code that only reads takes the span apart. [GpuReadOnly] promises that no thread writes the
+// array during the launch, through any alias; Curius reports the writes it sees (CURI0118)
 template <typename U>
 __device__ inline CuriusArray(const CuriusArray<U>& other)
 : data(const_cast<T*>(other.data)), length(other.length), flags(other.flags) {}

@@ -4687,13 +4687,13 @@ public const string ShiftCountMaskBoundaryMatrixKernel_Source = @"#ifndef __CURI
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__ShiftBoundaryOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ShiftBoundaryOperands
 {
-CuriusArray<const int> __curius_mb_Int32Values;
-CuriusArray<const unsigned int> __curius_mb_UInt32Values;
-CuriusArray<const long long> __curius_mb_Int64Values;
-CuriusArray<const unsigned long long> __curius_mb_UInt64Values;
-CuriusArray<const short> __curius_mb_Int16Values;
-CuriusArray<const signed char> __curius_mb_SByteValues;
-CuriusArray<const int> __curius_mb_ShiftCounts;
+CuriusArray<int> __curius_mb_Int32Values;
+CuriusArray<unsigned int> __curius_mb_UInt32Values;
+CuriusArray<long long> __curius_mb_Int64Values;
+CuriusArray<unsigned long long> __curius_mb_UInt64Values;
+CuriusArray<short> __curius_mb_Int16Values;
+CuriusArray<signed char> __curius_mb_SByteValues;
+CuriusArray<int> __curius_mb_ShiftCounts;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ShiftBoundaryOperands)==112,""Kassyi.Curius.Tests.Shared.Differential.ShiftBoundaryOperands: size"");
@@ -5125,8 +5125,8 @@ public const string FloatDivisionByZeroKernel_Source = @"#ifndef __CURIUS_STRUCT
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatDivisionOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatDivisionOperands
 {
-CuriusArray<const float> __curius_mb_SingleValues;
-CuriusArray<const double> __curius_mb_DoubleValues;
+CuriusArray<float> __curius_mb_SingleValues;
+CuriusArray<double> __curius_mb_DoubleValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatDivisionOperands)==32,""Kassyi.Curius.Tests.Shared.Differential.FloatDivisionOperands: size"");

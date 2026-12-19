@@ -1790,11 +1790,11 @@ public const string NullableCoalesceAndSideEffects_Source = @"#ifndef __CURIUS_S
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullableCoalesceOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullableCoalesceOperands
 {
-CuriusArray<const int> __curius_mb_FirstPresence;
-CuriusArray<const int> __curius_mb_FirstValues;
-CuriusArray<const int> __curius_mb_SecondPresence;
-CuriusArray<const int> __curius_mb_SecondValues;
-CuriusArray<const int> __curius_mb_Fallbacks;
+CuriusArray<int> __curius_mb_FirstPresence;
+CuriusArray<int> __curius_mb_FirstValues;
+CuriusArray<int> __curius_mb_SecondPresence;
+CuriusArray<int> __curius_mb_SecondValues;
+CuriusArray<int> __curius_mb_Fallbacks;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullableCoalesceOperands)==80,""Kassyi.Curius.Tests.Shared.Differential.NullableCoalesceOperands: size"");
@@ -2017,10 +2017,10 @@ public const string NullableDeviceFunctionsAndKleeneLogic_Source = @"#ifndef __C
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullablePairOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullablePairOperands
 {
-CuriusArray<const int> __curius_mb_FirstPresence;
-CuriusArray<const int> __curius_mb_FirstValues;
-CuriusArray<const int> __curius_mb_SecondPresence;
-CuriusArray<const int> __curius_mb_SecondValues;
+CuriusArray<int> __curius_mb_FirstPresence;
+CuriusArray<int> __curius_mb_FirstValues;
+CuriusArray<int> __curius_mb_SecondPresence;
+CuriusArray<int> __curius_mb_SecondValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullablePairOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.NullablePairOperands: size"");
@@ -2475,11 +2475,11 @@ public const string CoalesceWiderNullableWithNarrowerNullable_Source = @"#ifndef
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__WiderWithNarrowerNullableOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__WiderWithNarrowerNullableOperands
 {
-CuriusArray<const int> __curius_mb_WidePresence;
-CuriusArray<const int> __curius_mb_WideValues;
-CuriusArray<const int> __curius_mb_NarrowPresence;
-CuriusArray<const short> __curius_mb_NarrowSignedValues;
-CuriusArray<const unsigned short> __curius_mb_NarrowUnsignedValues;
+CuriusArray<int> __curius_mb_WidePresence;
+CuriusArray<int> __curius_mb_WideValues;
+CuriusArray<int> __curius_mb_NarrowPresence;
+CuriusArray<short> __curius_mb_NarrowSignedValues;
+CuriusArray<unsigned short> __curius_mb_NarrowUnsignedValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__WiderWithNarrowerNullableOperands)==80,""Kassyi.Curius.Tests.Shared.Differential.WiderWithNarrowerNullableOperands: size"");
@@ -3017,9 +3017,9 @@ public const string NarrowNullableCoalesceVarPromotionReproKernel_Source = @"#if
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowCoalescePromotionOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowCoalescePromotionOperands
 {
-CuriusArray<const int> __curius_mb_Conditions;
-CuriusArray<const unsigned char> __curius_mb_ByteValues;
-CuriusArray<const unsigned short> __curius_mb_UInt16Values;
+CuriusArray<int> __curius_mb_Conditions;
+CuriusArray<unsigned char> __curius_mb_ByteValues;
+CuriusArray<unsigned short> __curius_mb_UInt16Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowCoalescePromotionOperands)==48,""Kassyi.Curius.Tests.Shared.Differential.NarrowCoalescePromotionOperands: size"");

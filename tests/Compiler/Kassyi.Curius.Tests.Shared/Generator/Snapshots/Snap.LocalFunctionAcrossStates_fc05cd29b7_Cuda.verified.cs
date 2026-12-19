@@ -78,7 +78,7 @@ __curius_array_at(__curius_id_0_s, __curius_id_1_tid, ""Curius: a null array is 
 __syncthreads();
 if(__curius_id_1_tid>=0)
 {
-auto __curius_id_3_Two = [&]() {
+auto __curius_id_3_Two = [&]() -> int {
 return 2;
 }
 ;
@@ -91,7 +91,7 @@ return 0;
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__TopLevelAfterReturn(CuriusArray<int> __curius_id_0_s, int __curius_id_1_tid){
 __curius_array_at(__curius_id_0_s, __curius_id_1_tid, ""Curius: a null array is read at LocalFunctionAcrossStatesKernels.cs(176,9)"")=__curius_add_i32(__curius_array_at(__curius_id_0_s, __curius_id_1_tid, ""Curius: a null array is read at LocalFunctionAcrossStatesKernels.cs(176,9)""),1);
 __syncthreads();
-auto __curius_id_2_Two = [&]() {
+auto __curius_id_2_Two = [&]() -> int {
 return 2;
 }
 ;
@@ -357,7 +357,7 @@ public const string DeclaredBeforeBarrierKernel_Source = @"extern ""C"" __global
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_z = 5;
-auto __curius_id_3_Cap = [&]() {
+auto __curius_id_3_Cap = [&]() -> int {
 return __curius_id_2_z;
 }
 ;
@@ -472,7 +472,7 @@ finally
 public const string CalledBeforeDeclarationKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__CalledBeforeDeclarationKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_Seven = [&]() {
+auto __curius_id_2_Seven = [&]() -> int {
 return 7;
 }
 ;
@@ -589,7 +589,7 @@ public const string UnreachableFirstUseKernel_Source = @"extern ""C"" __global__
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_z;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_3_Cap = [&]() {
+auto __curius_id_3_Cap = [&]() -> int {
 return __curius_id_2_z;
 }
 ;
@@ -711,7 +711,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 __syncthreads();
 int __curius_id_2_w = 3;
-auto __curius_id_3_Get = [&]() {
+auto __curius_id_3_Get = [&]() -> int {
 return __curius_id_2_w;
 }
 ;
@@ -827,7 +827,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 for(int __curius_id_2_k = 0;__curius_id_2_k<2;__curius_id_2_k++)
 {
-auto __curius_id_3_Sq = [&](int __curius_id_4_v) {
+auto __curius_id_3_Sq = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_v,__curius_id_4_v),__curius_id_2_k);
 }
 ;
@@ -837,7 +837,7 @@ __curius_array_at(__curius_id_0_data, __curius_id_1_tid, 519545602u)=__curius_ad
 }
 for(int __curius_id_5_k = 0;__curius_id_5_k<2;__curius_id_5_k++)
 {
-auto __curius_id_6_Sq = [&](int __curius_id_7_v) {
+auto __curius_id_6_Sq = [&](int __curius_id_7_v) -> int {
 return __curius_add_i32(__curius_id_7_v,__curius_mul_i32(10,__curius_id_5_k));
 }
 ;
@@ -955,7 +955,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_n = 0;
 __curius_id_3_Again:
-auto __curius_id_4_One = [&]() {
+auto __curius_id_4_One = [&]() -> int {
 return 1;
 }
 ;
@@ -1573,7 +1573,7 @@ auto __curius_id_2_r = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesRecorder __curius_tmp{}; __curius_tmp.__curius_mb_Log = __curius_id_0_log; __curius_tmp.__curius_mb_Id = 7; return __curius_tmp; }
 ());
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesRecorder> __curius_using_guard_0{__curius_id_2_r};
-auto __curius_id_3_Read = [&]() {
+auto __curius_id_3_Read = [&]() -> int {
 return __curius_id_2_r.__curius_mb_Id;
 }
 ;
@@ -1732,7 +1732,7 @@ int __curius_id_1_tid = (int)threadIdx.x;
 __syncthreads();
 int __curius_id_3_r;
 int __curius_id_2_q = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SplitParity(__curius_array_at(__curius_id_0_data, __curius_id_1_tid, 1438003727u),&__curius_id_3_r);
-auto __curius_id_4_F = [&]() {
+auto __curius_id_4_F = [&]() -> int {
 return __curius_add_i32(__curius_id_3_r,10);
 }
 ;
@@ -1871,11 +1871,11 @@ auto __curius_id_2_w = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesRecorder __curius_tmp{}; __curius_tmp.__curius_mb_Log = __curius_id_0_log; __curius_tmp.__curius_mb_Id = 5; return __curius_tmp; }
 ());
 __curius_using_scope<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesRecorder> __curius_using_guard_0{__curius_id_2_w};
-auto __curius_id_4_B = [&]() {
+auto __curius_id_4_B = [&]() -> int {
 return __curius_id_2_w.__curius_mb_Id;
 }
 ;
-auto __curius_id_3_A = [&]() {
+auto __curius_id_3_A = [&]() -> int {
 return __curius_add_i32(__curius_id_4_B(),1);
 }
 ;

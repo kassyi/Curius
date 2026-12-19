@@ -508,7 +508,7 @@ finally
 public const string LocalFunctionAcrossSectionsKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__LocalFunctionAcrossSectionsKernel(CuriusArray<int> __curius_id_0_output, int __curius_id_1_mode, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 {
-auto __curius_id_2_Next = [&](int __curius_id_3_v) {
+auto __curius_id_2_Next = [&](int __curius_id_3_v) -> int {
 return __curius_add_i32(__curius_id_3_v,1);
 }
 ;
@@ -649,7 +649,7 @@ public const string CapturingLocalFunctionAcrossSectionsKernel_Source = @"extern
 __curius_launch_epoch = __curius_epoch;
 {
 int __curius_id_2_bonus;
-auto __curius_id_3_Add = [&](int __curius_id_4_v) {
+auto __curius_id_3_Add = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,__curius_id_2_bonus);
 }
 ;
@@ -791,11 +791,11 @@ finally
 public const string ChainedLocalFunctionAcrossSectionsKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__ChainedLocalFunctionAcrossSectionsKernel(CuriusArray<int> __curius_id_0_output, int __curius_id_1_mode, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 {
-auto __curius_id_2_Inner = [&](int __curius_id_3_v) {
+auto __curius_id_2_Inner = [&](int __curius_id_3_v) -> int {
 return __curius_mul_i32(__curius_id_3_v,3);
 }
 ;
-auto __curius_id_4_Outer = [&](int __curius_id_5_v) {
+auto __curius_id_4_Outer = [&](int __curius_id_5_v) -> int {
 return __curius_add_i32(__curius_id_2_Inner(__curius_id_5_v),1);
 }
 ;
@@ -1551,7 +1551,7 @@ finally
 public const string SharedFunctionUsedAboveDeclarationKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__SharedFunctionUsedAboveDeclarationKernel(CuriusArray<int> __curius_id_0_output, int __curius_id_1_mode, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 {
-auto __curius_id_2_Twice = [&](int __curius_id_3_v) {
+auto __curius_id_2_Twice = [&](int __curius_id_3_v) -> int {
 return __curius_mul_i32(__curius_id_3_v,2);
 }
 ;
@@ -1691,7 +1691,7 @@ finally
 public const string FunctionCallsLaterSectionFunctionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__SwitchSectionSharedNamesKernels__FunctionCallsLaterSectionFunctionKernel(CuriusArray<int> __curius_id_0_output, int __curius_id_1_mode, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 {
-auto __curius_id_4_Times = [&](int __curius_id_5_v) {
+auto __curius_id_4_Times = [&](int __curius_id_5_v) -> int {
 return __curius_mul_i32(__curius_id_5_v,10);
 }
 ;
@@ -1700,7 +1700,7 @@ switch(__curius_id_1_mode)
 case 0:
 __curius_switch_1_state_0:
 {
-auto __curius_id_2_Add = [&](int __curius_id_3_v) {
+auto __curius_id_2_Add = [&](int __curius_id_3_v) -> int {
 return __curius_add_i32(__curius_id_4_Times(__curius_id_3_v),1);
 }
 ;

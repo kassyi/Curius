@@ -58,9 +58,9 @@ namespace Kassyi.Curius.Generated
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 internal static class CuriusSharedCudaDeviceCode
 {
-public const string Source = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<const int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output);
+public const string Source = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output);
 
-inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<const int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output){
+inline __device__ void __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output){
 int __curius_id_2_tid = (int)threadIdx.x;
 __syncthreads();
 __curius_id_1_output[__curius_id_2_tid]=__curius_id_0_source[__curius_id_2_tid];
@@ -366,7 +366,7 @@ public const string FieldArgumentKernel_Source = @"#ifndef __CURIUS_STRUCT___cur
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 CuriusArray<int> __curius_mb_Output;
 }
 ;
@@ -458,7 +458,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string HoistedLocalKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel(CuriusArray<const int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output, unsigned int __curius_epoch){
+public const string HoistedLocalKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel(CuriusArray<int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 auto __curius_id_2_view = __curius_id_0_source;
 int __curius_id_3_tid = (int)threadIdx.x;
@@ -616,7 +616,7 @@ public const string ChainedLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 CuriusArray<int> __curius_mb_Output;
 }
 ;

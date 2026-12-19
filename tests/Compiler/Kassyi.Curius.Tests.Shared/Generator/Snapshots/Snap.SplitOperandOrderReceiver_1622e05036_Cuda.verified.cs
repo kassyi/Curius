@@ -4268,7 +4268,7 @@ finally
 public const string OutDeclarationNameShadowedByALambdaLocalKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationNameShadowedByALambdaLocalKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-auto __curius_id_2_twice = [&](int __curius_id_3_v) {
+auto __curius_id_2_twice = [&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }
@@ -4401,7 +4401,7 @@ if(__activemask()==0u)
 return;
 }
 int __curius_id_1_t = (int)threadIdx.x;
-auto __curius_id_2_twice = [&](int __curius_id_3_v) {
+auto __curius_id_2_twice = [&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }
@@ -4530,7 +4530,7 @@ finally
 public const string OutDeclarationInABranchWithoutBracesKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SplitOperandOrderReceiverDifferentialKernels__OutDeclarationInABranchWithoutBracesKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-auto __curius_id_2_twice = [&](int __curius_id_3_v) {
+auto __curius_id_2_twice = [&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }
@@ -4666,7 +4666,7 @@ if(__activemask()==0u)
 return;
 }
 int __curius_id_1_t = (int)threadIdx.x;
-auto __curius_id_2_twice = [&](int __curius_id_3_v) {
+auto __curius_id_2_twice = [&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }

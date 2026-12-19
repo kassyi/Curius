@@ -63,7 +63,7 @@ namespace Kassyi.Curius.Generated
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 internal static class CuriusSharedCudaDeviceCode
 {
-public const string Source = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond(CuriusArray<unsigned int> __curius_id_0_first, CuriusArray<const unsigned int> __curius_id_1_second);
+public const string Source = @"inline __device__ void __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond(CuriusArray<unsigned int> __curius_id_0_first, CuriusArray<unsigned int> __curius_id_1_second);
 
 inline __device__ void __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__Increment(unsigned int* __curius_id_0_value);
 
@@ -71,7 +71,7 @@ inline __device__ void __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics
 
 inline __device__ unsigned int __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__ReadFirst(CuriusArray<unsigned int> __curius_id_0_array);
 
-inline __device__ void __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond(CuriusArray<unsigned int> __curius_id_0_first, CuriusArray<const unsigned int> __curius_id_1_second){
+inline __device__ void __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond(CuriusArray<unsigned int> __curius_id_0_first, CuriusArray<unsigned int> __curius_id_1_second){
 __curius_array_at(__curius_id_1_second, 0, ""Curius: a null array is read at ReadOnlyArrayWrites.cs(123,9)"")=__curius_array_at(__curius_id_0_first, 0, ""Curius: a null array is read at ReadOnlyArrayWrites.cs(123,21)"");
 }
 
@@ -389,7 +389,7 @@ public const string DirectKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder__
 struct __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Fixed;
 CuriusArray<unsigned int> __curius_mb_Free;
 }
 ;
@@ -398,7 +398,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics_
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder,__curius_mb_Fixed)==0,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder.Fixed: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder,__curius_mb_Free)==16,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder.Free: offset"");
 #endif
-extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__DirectKernel(CuriusArray<const unsigned int> __curius_id_0_r, __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder __curius_id_1_h, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__DirectKernel(CuriusArray<unsigned int> __curius_id_0_r, __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder __curius_id_1_h, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_0_r, 0, 610050973u)=5u;
 __curius_array_at(__curius_id_1_h.__curius_mb_Fixed, 1, 2077225985u)=6u;
@@ -577,7 +577,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string ByReferenceKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__ByReferenceKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+public const string ByReferenceKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__ByReferenceKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__Increment(&__curius_array_at(__curius_id_0_r, 0, 857746030u));
 __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__Increment(&__curius_array_at(__curius_id_1_o, 0, 707055162u));
@@ -740,7 +740,7 @@ public const string ConvertedKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder__
 struct __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Fixed;
 CuriusArray<unsigned int> __curius_mb_Free;
 }
 ;
@@ -749,7 +749,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics_
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder,__curius_mb_Fixed)==0,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder.Fixed: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder,__curius_mb_Free)==16,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder.Free: offset"");
 #endif
-extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__ConvertedKernel(CuriusArray<const unsigned int> __curius_id_0_r, __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder __curius_id_1_h, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__ConvertedKernel(CuriusArray<unsigned int> __curius_id_0_r, __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder __curius_id_1_h, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 CuriusArray<unsigned int> __curius_id_3_x = __curius_id_1_h.__curius_mb_Fixed;
 __curius_array_at(__curius_id_3_x, 0, 908593753u)=1u;
@@ -930,7 +930,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string MethodKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__MethodKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+public const string MethodKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__MethodKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_id_0_r.AsSpan().Fill(5u);
 __curius_array_argument(__curius_id_0_r).Fill(6u);
@@ -1098,7 +1098,7 @@ public const string DeviceFunctionKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder__
 struct __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Fixed;
 CuriusArray<unsigned int> __curius_mb_Free;
 }
 ;
@@ -1107,7 +1107,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics_
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder,__curius_mb_Fixed)==0,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder.Fixed: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder,__curius_mb_Free)==16,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyWriteHolder.Free: offset"");
 #endif
-extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__DeviceFunctionKernel(CuriusArray<const unsigned int> __curius_id_0_r, __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder __curius_id_1_h, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__DeviceFunctionKernel(CuriusArray<unsigned int> __curius_id_0_r, __curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyWriteHolder __curius_id_1_h, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteFirst(__curius_id_0_r);
 __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteFirst(__curius_id_1_h.__curius_mb_Fixed);
@@ -1294,7 +1294,7 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyAliasHolder)==8,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyAliasHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyAliasHolder,__curius_mb_Data)==0,""Kassyi.Curius.Tests.TestCases.Diagnostics.ReadOnlyAliasHolder.Data: offset"");
 #endif
-extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__StructAliasKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__StructAliasKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 auto __curius_id_2_assigned = __curius_type<__curius_ty_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyAliasHolder>();
 __curius_id_2_assigned.__curius_mb_Data=__curius_id_0_r;
@@ -1462,7 +1462,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string RefForEachKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__RefForEachKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+public const string RefForEachKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__RefForEachKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 for(auto& __curius_foreach_e_0 : __curius_id_0_r.AsSpan())
 {
@@ -1634,7 +1634,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string SecondParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__SecondParameterKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+public const string SecondParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__SecondParameterKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_fn_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__WriteSecond(__curius_id_0_r,__curius_id_1_o);
 }
@@ -1792,7 +1792,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string ReassignedParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__ReassignedParameterKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+public const string ReassignedParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__TestCases__Diagnostics__ReadOnlyArrayWriteKernels__ReassignedParameterKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_id_0_r=__curius_id_1_o;
 __curius_array_at(__curius_id_0_r, 0, 888293699u)=15u;

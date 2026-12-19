@@ -1631,7 +1631,7 @@ int __curius_id_4_scaled = 500;
 {
 int __curius_il_1_0_mode = __curius_id_0_mode;
 int __curius_il_1_1_baseVal = __curius_id_1_baseVal;
-auto __curius_il_1_2_Scale = [&](int __curius_il_1_3_v) {
+auto __curius_il_1_2_Scale = [&](int __curius_il_1_3_v) -> int {
 return __curius_mul_i32(__curius_il_1_3_v,10);
 }
 ;
@@ -1651,7 +1651,7 @@ goto __curius_il_2_8_SkipAdd;
 {
 int __curius_il_6_0_mode = 0;
 int __curius_il_6_1_baseVal = 1;
-auto __curius_il_6_2_Scale = [&](int __curius_il_6_3_v) {
+auto __curius_il_6_2_Scale = [&](int __curius_il_6_3_v) -> int {
 return __curius_mul_i32(__curius_il_6_3_v,10);
 }
 ;
@@ -1765,7 +1765,7 @@ goto __curius_il_3_8_SkipAdd;
 {
 int __curius_il_11_0_mode = 0;
 int __curius_il_11_1_baseVal = 1;
-auto __curius_il_11_2_Scale = [&](int __curius_il_11_3_v) {
+auto __curius_il_11_2_Scale = [&](int __curius_il_11_3_v) -> int {
 return __curius_mul_i32(__curius_il_11_3_v,10);
 }
 ;
@@ -1874,7 +1874,7 @@ goto __curius_il_4_8_SkipAdd;
 {
 int __curius_il_16_0_mode = 0;
 int __curius_il_16_1_baseVal = 1;
-auto __curius_il_16_2_Scale = [&](int __curius_il_16_3_v) {
+auto __curius_il_16_2_Scale = [&](int __curius_il_16_3_v) -> int {
 return __curius_mul_i32(__curius_il_16_3_v,10);
 }
 ;
@@ -1991,7 +1991,7 @@ goto __curius_il_5_8_SkipAdd;
 {
 int __curius_il_21_0_mode = 0;
 int __curius_il_21_1_baseVal = 1;
-auto __curius_il_21_2_Scale = [&](int __curius_il_21_3_v) {
+auto __curius_il_21_2_Scale = [&](int __curius_il_21_3_v) -> int {
 return __curius_mul_i32(__curius_il_21_3_v,10);
 }
 ;

@@ -2670,7 +2670,7 @@ public const string TryCopyToSliceKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpanSliceReadSource__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SpanSliceReadSource
 {
-CuriusArray<const int> __curius_mb_Buffer;
+CuriusArray<int> __curius_mb_Buffer;
 int __curius_mb_Offset;
 int __curius_mb_Count;
 }
@@ -4005,7 +4005,7 @@ public const string ArrayCopy5Kernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ArraySliceSource__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__ArraySliceSource
 {
-CuriusArray<const int> __curius_mb_Buffer;
+CuriusArray<int> __curius_mb_Buffer;
 int __curius_mb_StartIndex;
 }
 ;

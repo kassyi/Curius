@@ -2695,7 +2695,7 @@ public const string DeclarationAfterReturnKernel_Source = @"#ifndef __CURIUS_STR
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Transpiler__DeclarationAfterReturnBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Transpiler__DeclarationAfterReturnBuffers
 {
-CuriusArray<const int> __curius_mb_Input;
+CuriusArray<int> __curius_mb_Input;
 CuriusArray<int> __curius_mb_SumOutput;
 CuriusArray<int> __curius_mb_StepOutput;
 CuriusArray<int> __curius_mb_Counters;

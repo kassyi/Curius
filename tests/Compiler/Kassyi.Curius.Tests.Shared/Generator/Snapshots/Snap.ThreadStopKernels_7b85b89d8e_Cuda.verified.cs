@@ -1150,7 +1150,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_3_x) {
+if (([&](int __curius_id_3_x) -> bool {
 return __curius_id_3_x>__curius_id_2_limit;
 }
 )(__curius_val_0))
@@ -1333,7 +1333,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_3_x) {
+auto __curius_val_1 = ([&](int __curius_id_3_x) -> int {
 return (__curius_id_3_x<0?__curius_fn_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__FirstOf(__curius_id_0_source,0):__curius_id_3_x);
 }
 )(__curius_val_0);
@@ -2060,7 +2060,7 @@ finally
 public const string SortComparerFailsKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__SortComparerFailsKernel(CuriusArray<int> __curius_id_0_data, CuriusArray<int> __curius_id_1_dst, int __curius_id_2_count, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_dst, 0, 1893783112u)=1;
-__curius_sort(__curius_id_0_data.AsSpan(),[&](int __curius_id_3_a, int __curius_id_4_b) {
+__curius_sort(__curius_id_0_data.AsSpan(),[&](int __curius_id_3_a, int __curius_id_4_b) -> int {
 return __curius_add_i32((__curius_id_3_a<__curius_id_4_b?(-1):((__curius_id_3_a>__curius_id_4_b?1:0))),__curius_fn_Kassyi__Curius__Tests__Shared__Core__ThreadStopKernels__FirstOf(__curius_id_0_data,__curius_id_2_count));
 }
 );

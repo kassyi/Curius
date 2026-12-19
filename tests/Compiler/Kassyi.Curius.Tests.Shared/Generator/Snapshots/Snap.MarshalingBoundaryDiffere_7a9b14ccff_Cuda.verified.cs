@@ -6196,7 +6196,7 @@ if (d___curius_auto_result != global::System.IntPtr.Zero) global::Kassyi.Curius.
 return __curius_auto_result;
 }
 #pragma warning restore CS8500
-public const string MultiRefScalarAndRawPointerKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel(int __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<const int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe, unsigned int __curius_epoch){
+public const string MultiRefScalarAndRawPointerKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel(int __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_10_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 if(__curius_id_10_tid==0)
@@ -6227,7 +6227,7 @@ int __curius_id_15_oldA = (*__curius_id_1_refA);
 (*__curius_id_3_refF)+=3.5f;
 }
 }
-extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel__curius_in_by_address(const int* __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<const int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe, unsigned int __curius_epoch){
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel__curius_in_by_address(const int* __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_10_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 if(__curius_id_10_tid==0)

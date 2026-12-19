@@ -1510,9 +1510,9 @@ public const string MixedOperandMaxKernel_Source = @"#ifndef __CURIUS_STRUCT___c
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedOperandInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedOperandInputs
 {
-CuriusArray<const float> __curius_mb_Singles;
-CuriusArray<const double> __curius_mb_Doubles;
-CuriusArray<const int> __curius_mb_Int32Values;
+CuriusArray<float> __curius_mb_Singles;
+CuriusArray<double> __curius_mb_Doubles;
+CuriusArray<int> __curius_mb_Int32Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MixedOperandInputs)==48,""Kassyi.Curius.Tests.Shared.Syntax.MixedOperandInputs: size"");

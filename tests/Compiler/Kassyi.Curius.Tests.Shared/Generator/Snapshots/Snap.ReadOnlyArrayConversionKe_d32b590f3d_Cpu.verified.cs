@@ -217,8 +217,8 @@ public const string TypedLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -553,8 +553,8 @@ public const string NotNullLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -885,8 +885,8 @@ public const string ReassignedLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___c
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -1219,8 +1219,8 @@ public const string DeviceFunctionArgumentKernel_Source = @"#ifndef __CURIUS_STR
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -1234,7 +1234,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKer
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder __curius_id_0_h, CuriusArray<const unsigned int> __curius_id_1_r, CuriusArray<unsigned int> __curius_id_2_o, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder __curius_id_0_h, CuriusArray<unsigned int> __curius_id_1_r, CuriusArray<unsigned int> __curius_id_2_o, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -1259,7 +1259,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, const __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder* __curius_arg_0, CuriusArray<const unsigned int> __curius_id_1_r, CuriusArray<unsigned int> __curius_id_2_o)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, const __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder* __curius_arg_0, CuriusArray<unsigned int> __curius_id_1_r, CuriusArray<unsigned int> __curius_id_2_o)
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder __curius_id_0_h = *__curius_arg_0;
 __curius_host_last_error.Reset();
@@ -1559,8 +1559,8 @@ public const string FieldToSpanKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -1900,7 +1900,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKer
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -1925,7 +1925,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
@@ -2214,7 +2214,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKer
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -2237,7 +2237,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;

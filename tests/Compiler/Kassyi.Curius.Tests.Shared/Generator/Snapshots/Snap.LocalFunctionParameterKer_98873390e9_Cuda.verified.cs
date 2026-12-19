@@ -98,10 +98,10 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 public static partial class AotContexts
 {
 }
-public const string ReadOnlyLocalFunctionParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel(CuriusArray<int> __curius_id_0_output, CuriusArray<const int> __curius_id_1_table, const int __curius_id_2_scale, unsigned int __curius_epoch){
+public const string ReadOnlyLocalFunctionParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel(CuriusArray<int> __curius_id_0_output, CuriusArray<int> __curius_id_1_table, int __curius_id_2_scale, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_tid = (int)threadIdx.x;
-auto __curius_id_4_Lookup = [&](CuriusArray<const int> __curius_id_5_values, const int __curius_id_6_factor, int __curius_id_7_index) {
+auto __curius_id_4_Lookup = [&](CuriusArray<int> __curius_id_5_values, int __curius_id_6_factor, int __curius_id_7_index) -> int {
 return __curius_mul_i32(__curius_array_at(__curius_id_5_values, __curius_id_7_index, 1502772212u),__curius_id_6_factor);
 }
 ;

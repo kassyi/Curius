@@ -347,8 +347,8 @@ public const string TypedLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -494,8 +494,8 @@ public const string NotNullLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -637,8 +637,8 @@ public const string ReassignedLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___c
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -781,8 +781,8 @@ public const string DeviceFunctionArgumentKernel_Source = @"#ifndef __CURIUS_STR
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -790,7 +790,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyA
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder,__curius_mb_Fixed)==0,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder.Fixed: offset"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder,__curius_mb_Optional)==16,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder.Optional: offset"");
 #endif
-extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder __curius_id_0_h, CuriusArray<const unsigned int> __curius_id_1_r, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__DeviceFunctionArgumentKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder __curius_id_0_h, CuriusArray<unsigned int> __curius_id_1_r, CuriusArray<unsigned int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_2_o, 0, 779717625u)=([&]() {
 auto __curius_seq_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__Sum(__curius_array_ref(__curius_id_0_h.__curius_mb_Fixed, 1288761115u));
@@ -969,8 +969,8 @@ public const string FieldToSpanKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder
 {
-CuriusArray<const unsigned int> __curius_mb_Fixed;
-CuriusArray<const unsigned int> __curius_mb_Optional;
+CuriusArray<unsigned int> __curius_mb_Fixed;
+CuriusArray<unsigned int> __curius_mb_Optional;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayHolder)==32,""Kassyi.Curius.Tests.Shared.Core.ReadOnlyArrayHolder: size"");
@@ -1113,7 +1113,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string ParameterToReadOnlySpanKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+public const string ParameterToReadOnlySpanKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__ParameterToReadOnlySpanKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 CuriusArray<unsigned int> __curius_id_2_implicitSpan = __curius_id_0_r;
 CuriusArray<unsigned int> __curius_id_3_castSpan = (CuriusArray<unsigned int>)__curius_id_0_r;
@@ -1277,7 +1277,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string FixedSpanKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel(CuriusArray<const unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
+public const string FixedSpanKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArrayConversionKernels__FixedSpanKernel(CuriusArray<unsigned int> __curius_id_0_r, CuriusArray<unsigned int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 CuriusArray<unsigned int> __curius_id_2_s = __curius_id_0_r;
 unsigned int* __curius_id_3_p = __curius_id_2_s;

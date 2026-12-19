@@ -5270,9 +5270,9 @@ public const string ClampSByteKernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SByteClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SByteClampInputs
 {
-CuriusArray<const signed char> __curius_mb_Values;
-CuriusArray<const signed char> __curius_mb_Minimums;
-CuriusArray<const signed char> __curius_mb_Maximums;
+CuriusArray<signed char> __curius_mb_Values;
+CuriusArray<signed char> __curius_mb_Minimums;
+CuriusArray<signed char> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SByteClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.SByteClampInputs: size"");
@@ -5424,9 +5424,9 @@ public const string ClampByteKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__ByteClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ByteClampInputs
 {
-CuriusArray<const unsigned char> __curius_mb_Values;
-CuriusArray<const unsigned char> __curius_mb_Minimums;
-CuriusArray<const unsigned char> __curius_mb_Maximums;
+CuriusArray<unsigned char> __curius_mb_Values;
+CuriusArray<unsigned char> __curius_mb_Minimums;
+CuriusArray<unsigned char> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ByteClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.ByteClampInputs: size"");
@@ -5578,9 +5578,9 @@ public const string ClampInt16Kernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int16ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int16ClampInputs
 {
-CuriusArray<const short> __curius_mb_Values;
-CuriusArray<const short> __curius_mb_Minimums;
-CuriusArray<const short> __curius_mb_Maximums;
+CuriusArray<short> __curius_mb_Values;
+CuriusArray<short> __curius_mb_Minimums;
+CuriusArray<short> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int16ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.Int16ClampInputs: size"");
@@ -5732,9 +5732,9 @@ public const string ClampUInt16Kernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt16ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt16ClampInputs
 {
-CuriusArray<const unsigned short> __curius_mb_Values;
-CuriusArray<const unsigned short> __curius_mb_Minimums;
-CuriusArray<const unsigned short> __curius_mb_Maximums;
+CuriusArray<unsigned short> __curius_mb_Values;
+CuriusArray<unsigned short> __curius_mb_Minimums;
+CuriusArray<unsigned short> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt16ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.UInt16ClampInputs: size"");
@@ -5886,9 +5886,9 @@ public const string ClampUInt32Kernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt32ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt32ClampInputs
 {
-CuriusArray<const unsigned int> __curius_mb_Values;
-CuriusArray<const unsigned int> __curius_mb_Minimums;
-CuriusArray<const unsigned int> __curius_mb_Maximums;
+CuriusArray<unsigned int> __curius_mb_Values;
+CuriusArray<unsigned int> __curius_mb_Minimums;
+CuriusArray<unsigned int> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt32ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.UInt32ClampInputs: size"");
@@ -6040,9 +6040,9 @@ public const string ClampInt64Kernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int64ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int64ClampInputs
 {
-CuriusArray<const long long> __curius_mb_Values;
-CuriusArray<const long long> __curius_mb_Minimums;
-CuriusArray<const long long> __curius_mb_Maximums;
+CuriusArray<long long> __curius_mb_Values;
+CuriusArray<long long> __curius_mb_Minimums;
+CuriusArray<long long> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int64ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.Int64ClampInputs: size"");
@@ -6194,9 +6194,9 @@ public const string ClampUInt64Kernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64ClampInputs
 {
-CuriusArray<const unsigned long long> __curius_mb_Values;
-CuriusArray<const unsigned long long> __curius_mb_Minimums;
-CuriusArray<const unsigned long long> __curius_mb_Maximums;
+CuriusArray<unsigned long long> __curius_mb_Values;
+CuriusArray<unsigned long long> __curius_mb_Minimums;
+CuriusArray<unsigned long long> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.UInt64ClampInputs: size"");
@@ -6348,9 +6348,9 @@ public const string ClampIntPtrKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int64ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int64ClampInputs
 {
-CuriusArray<const long long> __curius_mb_Values;
-CuriusArray<const long long> __curius_mb_Minimums;
-CuriusArray<const long long> __curius_mb_Maximums;
+CuriusArray<long long> __curius_mb_Values;
+CuriusArray<long long> __curius_mb_Minimums;
+CuriusArray<long long> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int64ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.Int64ClampInputs: size"");
@@ -6502,9 +6502,9 @@ public const string ClampUIntPtrKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64ClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64ClampInputs
 {
-CuriusArray<const unsigned long long> __curius_mb_Values;
-CuriusArray<const unsigned long long> __curius_mb_Minimums;
-CuriusArray<const unsigned long long> __curius_mb_Maximums;
+CuriusArray<unsigned long long> __curius_mb_Values;
+CuriusArray<unsigned long long> __curius_mb_Minimums;
+CuriusArray<unsigned long long> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64ClampInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.UInt64ClampInputs: size"");
@@ -6656,10 +6656,10 @@ public const string IntegerSignKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerSignInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerSignInputs
 {
-CuriusArray<const signed char> __curius_mb_Signed8Values;
-CuriusArray<const short> __curius_mb_Signed16Values;
-CuriusArray<const int> __curius_mb_Signed32Values;
-CuriusArray<const long long> __curius_mb_Signed64Values;
+CuriusArray<signed char> __curius_mb_Signed8Values;
+CuriusArray<short> __curius_mb_Signed16Values;
+CuriusArray<int> __curius_mb_Signed32Values;
+CuriusArray<long long> __curius_mb_Signed64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerSignInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.IntegerSignInputs: size"");
@@ -6817,12 +6817,12 @@ public const string MixedOperandKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedOperandInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedOperandInputs
 {
-CuriusArray<const long long> __curius_mb_Signed64Values;
-CuriusArray<const unsigned char> __curius_mb_Unsigned8Values;
-CuriusArray<const unsigned short> __curius_mb_Unsigned16Values;
-CuriusArray<const signed char> __curius_mb_Signed8Values;
-CuriusArray<const unsigned int> __curius_mb_Unsigned32Values;
-CuriusArray<const int> __curius_mb_Signed32Values;
+CuriusArray<long long> __curius_mb_Signed64Values;
+CuriusArray<unsigned char> __curius_mb_Unsigned8Values;
+CuriusArray<unsigned short> __curius_mb_Unsigned16Values;
+CuriusArray<signed char> __curius_mb_Signed8Values;
+CuriusArray<unsigned int> __curius_mb_Unsigned32Values;
+CuriusArray<int> __curius_mb_Signed32Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedOperandInputs)==96,""Kassyi.Curius.Tests.Shared.Differential.MixedOperandInputs: size"");
@@ -6993,10 +6993,10 @@ public const string NarrowResultKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowResultInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowResultInputs
 {
-CuriusArray<const unsigned char> __curius_mb_Unsigned8Values;
-CuriusArray<const signed char> __curius_mb_Signed8Values;
-CuriusArray<const unsigned short> __curius_mb_Unsigned16Values;
-CuriusArray<const short> __curius_mb_Signed16Values;
+CuriusArray<unsigned char> __curius_mb_Unsigned8Values;
+CuriusArray<signed char> __curius_mb_Signed8Values;
+CuriusArray<unsigned short> __curius_mb_Unsigned16Values;
+CuriusArray<short> __curius_mb_Signed16Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowResultInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.NarrowResultInputs: size"");
@@ -7178,9 +7178,9 @@ public const string NarrowArgumentKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowArgumentInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowArgumentInputs
 {
-CuriusArray<const unsigned char> __curius_mb_Unsigned8Values;
-CuriusArray<const signed char> __curius_mb_Signed8Values;
-CuriusArray<const unsigned short> __curius_mb_Unsigned16Values;
+CuriusArray<unsigned char> __curius_mb_Unsigned8Values;
+CuriusArray<signed char> __curius_mb_Signed8Values;
+CuriusArray<unsigned short> __curius_mb_Unsigned16Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NarrowArgumentInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.NarrowArgumentInputs: size"");

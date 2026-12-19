@@ -991,7 +991,7 @@ case 1:
 __curius_switch_1_state_1:
 {
 auto __curius_warp_temp_0 = __curius_warp_active_mask_read(__curius_root,__curius_ctx,0,""WarpActiveMaskDifferentialKernels.cs(4256,40)"");
-std::function<unsigned int()> __curius_id_0_read = [&]() {
+std::function<unsigned int()> __curius_id_0_read = [&]() -> unsigned int {
 return __curius_warp_temp_0;
 }
 ;
@@ -91198,7 +91198,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_result=__curius_in___curius_id_0_result;
 }
-auto __curius_id_2_MaskOfLocal = [&, __curius_ctx]() {
+auto __curius_id_2_MaskOfLocal = [&, __curius_ctx]() -> unsigned int {
 return __curius_ctx->__curius_warp_temp_0;
 }
 ;

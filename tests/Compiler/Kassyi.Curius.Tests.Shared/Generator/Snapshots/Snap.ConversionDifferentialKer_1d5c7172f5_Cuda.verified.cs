@@ -2283,10 +2283,10 @@ public const string IntToFloatConversionMatrixKernel_Source = @"#ifndef __CURIUS
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerConversionInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerConversionInputs
 {
-CuriusArray<const int> __curius_mb_Signed32Values;
-CuriusArray<const unsigned int> __curius_mb_Unsigned32Values;
-CuriusArray<const long long> __curius_mb_Signed64Values;
-CuriusArray<const unsigned long long> __curius_mb_Unsigned64Values;
+CuriusArray<int> __curius_mb_Signed32Values;
+CuriusArray<unsigned int> __curius_mb_Unsigned32Values;
+CuriusArray<long long> __curius_mb_Signed64Values;
+CuriusArray<unsigned long long> __curius_mb_Unsigned64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerConversionInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.IntegerConversionInputs: size"");
@@ -2456,10 +2456,10 @@ public const string IntToDoubleConversionMatrixKernel_Source = @"#ifndef __CURIU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerConversionInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerConversionInputs
 {
-CuriusArray<const int> __curius_mb_Signed32Values;
-CuriusArray<const unsigned int> __curius_mb_Unsigned32Values;
-CuriusArray<const long long> __curius_mb_Signed64Values;
-CuriusArray<const unsigned long long> __curius_mb_Unsigned64Values;
+CuriusArray<int> __curius_mb_Signed32Values;
+CuriusArray<unsigned int> __curius_mb_Unsigned32Values;
+CuriusArray<long long> __curius_mb_Signed64Values;
+CuriusArray<unsigned long long> __curius_mb_Unsigned64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerConversionInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.IntegerConversionInputs: size"");
@@ -2791,10 +2791,10 @@ public const string DirectFloatDoubleCastMatrixKernel_Source = @"#ifndef __CURIU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__DirectFloatDoubleCastInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DirectFloatDoubleCastInputs
 {
-CuriusArray<const float> __curius_mb_SingleValues;
-CuriusArray<const double> __curius_mb_DoubleValues;
-CuriusArray<const long long> __curius_mb_Signed64Values;
-CuriusArray<const unsigned long long> __curius_mb_Unsigned64Values;
+CuriusArray<float> __curius_mb_SingleValues;
+CuriusArray<double> __curius_mb_DoubleValues;
+CuriusArray<long long> __curius_mb_Signed64Values;
+CuriusArray<unsigned long long> __curius_mb_Unsigned64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DirectFloatDoubleCastInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.DirectFloatDoubleCastInputs: size"");
@@ -2964,11 +2964,11 @@ public const string IntegerCastAndShiftMaskMatrixKernel_Source = @"#ifndef __CUR
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerCastAndShiftInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerCastAndShiftInputs
 {
-CuriusArray<const int> __curius_mb_Signed32Values;
-CuriusArray<const unsigned int> __curius_mb_Unsigned32Values;
-CuriusArray<const long long> __curius_mb_Signed64Values;
-CuriusArray<const unsigned long long> __curius_mb_Unsigned64Values;
-CuriusArray<const int> __curius_mb_ShiftCounts;
+CuriusArray<int> __curius_mb_Signed32Values;
+CuriusArray<unsigned int> __curius_mb_Unsigned32Values;
+CuriusArray<long long> __curius_mb_Signed64Values;
+CuriusArray<unsigned long long> __curius_mb_Unsigned64Values;
+CuriusArray<int> __curius_mb_ShiftCounts;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__IntegerCastAndShiftInputs)==80,""Kassyi.Curius.Tests.Shared.Differential.IntegerCastAndShiftInputs: size"");

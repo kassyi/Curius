@@ -35,7 +35,6 @@
 ## Diagnostics/WithExpressionUnsupported.cu.cs
 (42,35)-(42,57) CURI0112 analyzer: Parameter 'source' of device function 'WithExpressionUnsupportedKernels.ClassRecord' has the type 'WithRecordClass', which holds references to managed objects and has no device representation. Pass the values the code reads, or structs, instead.
 (44,20)-(44,41) CURI0003 analyzer: The syntax 'with expression on a reference type (heap allocation)' is not supported in Curius GPU kernels
-(62,44)-(62,49) CURI0003 analyzer: The syntax 'with expression assigning the [GpuReadOnly] member 'Fixed'' is not supported in Curius GPU kernels
 
 ## Diagnostics/ComputedPropertyGetterFailure.cu.cs
 (11,25)-(11,39) CURI0003 analyzer: The syntax 'CheckedExpression' is not supported in Curius GPU kernels

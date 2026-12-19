@@ -71,7 +71,7 @@ template <typename __curius_tq_0, typename __curius_tq_1> inline __device__ int 
 template <typename __curius_tq_0, typename TDsmem> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumInSharedMemory(__curius_tq_0 __curius_id_0_query, int __curius_id_1_count, TDsmem* __curius_dsmem);
 
 template <typename __curius_tq_0> inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumPositive(__curius_tq_0 __curius_id_0_query, int __curius_id_1_offset){
-return __curius_add_i32(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::Where(__curius_id_0_query,[&](int __curius_id_2_v) {
+return __curius_add_i32(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::Where(__curius_id_0_query,[&](int __curius_id_2_v) -> bool {
 return __curius_id_2_v>0;
 }
 )),__curius_id_1_offset);
@@ -357,7 +357,7 @@ public const string SelectedKernel_Source = @"extern ""C"" __global__ void __cur
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_1_o, 0, 2057231225u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumSelected(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_data, 1112863882u)),[&](int __curius_id_2_v) {
+__curius_array_at(__curius_id_1_o, 0, 2057231225u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__SumSelected(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_argument(__curius_id_0_data, 1112863882u)),[&](int __curius_id_2_v) -> int {
 return __curius_mul_i32(__curius_id_2_v,2);
 }
 ));
@@ -848,7 +848,7 @@ finally
 #pragma warning restore CS8500
 public const string LocalFunctionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__StackLinqParameterDifferentialKernels__LocalFunctionKernel(CuriusArray<int> __curius_id_0_data, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_2_Total = [&](auto __curius_id_3_query, int __curius_id_4_offset) {
+auto __curius_id_2_Total = [&](auto __curius_id_3_query, int __curius_id_4_offset) -> int {
 return __curius_add_i32(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_3_query),__curius_id_4_offset);
 }
 ;

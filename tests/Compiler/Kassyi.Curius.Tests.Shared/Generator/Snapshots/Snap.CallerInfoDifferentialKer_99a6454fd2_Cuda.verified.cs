@@ -299,7 +299,7 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,7), 19850612
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,8), 1657462214u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallerInfoExtensions__LineAfter(__curius_id_3_x,78);
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,9), 810532960u)=__curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibLanguageExports__CallerLine(79);
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,10), 331731828u)=__curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibLanguageExports__LibLineAfter(__curius_id_3_x,80);
-auto __curius_id_5_LocalLine = [&]() {
+auto __curius_id_5_LocalLine = [&]() -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__Line(81);
 }
 ;
@@ -314,7 +314,7 @@ __curius_fusion_hi = __curius_fusion_lo + __curius_clamp_count(__curius_stage_0_
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_6_v) {
+auto __curius_val_1 = ([&](int __curius_id_6_v) -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CallerInfoDifferentialKernels__Line(84);
 }
 )(__curius_val_0);

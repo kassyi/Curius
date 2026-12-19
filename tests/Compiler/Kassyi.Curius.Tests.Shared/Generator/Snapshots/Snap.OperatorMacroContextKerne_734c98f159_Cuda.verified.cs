@@ -428,8 +428,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands
 {
-CuriusArray<const unsigned int> __curius_mb_Left;
-CuriusArray<const unsigned int> __curius_mb_Right;
+CuriusArray<unsigned int> __curius_mb_Left;
+CuriusArray<unsigned int> __curius_mb_Right;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands)==32,""Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroBinaryOperands: size"");
@@ -871,8 +871,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Operat
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands
 {
-CuriusArray<const unsigned int> __curius_mb_Left;
-CuriusArray<const unsigned int> __curius_mb_Right;
+CuriusArray<unsigned int> __curius_mb_Left;
+CuriusArray<unsigned int> __curius_mb_Right;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands)==32,""Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroBinaryOperands: size"");
@@ -1063,8 +1063,8 @@ public const string HoistedContextKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands
 {
-CuriusArray<const unsigned int> __curius_mb_Left;
-CuriusArray<const unsigned int> __curius_mb_Right;
+CuriusArray<unsigned int> __curius_mb_Left;
+CuriusArray<unsigned int> __curius_mb_Right;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroBinaryOperands)==32,""Kassyi.Curius.Tests.Shared.Syntax.OperatorMacroBinaryOperands: size"");
