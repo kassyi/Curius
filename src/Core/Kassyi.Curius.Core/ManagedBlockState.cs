@@ -23,8 +23,9 @@ internal sealed class ManagedBlockState
 
     internal bool BlocksRunInPhases;
 
-    // The block that owns the one array of blocks that do not run in phases, or -1
-    internal int DynamicOwner;
+    // The block that owns the one set of shared memory regions and the one dynamic array of blocks that do not run in
+    // phases, or -1 before the first block reaches a declaration
+    internal long BlockOwner;
 
     internal uint SharedMemBytes;
 
@@ -32,6 +33,9 @@ internal sealed class ManagedBlockState
     // runs another launch): EndGrid gives it back as the thread's state. Null for a launch that began on a thread
     // with none running
     internal ManagedBlockState? SwappedOut;
+
+    // The thread context of the host thread when the launch began, which EndGrid gives back
+    internal ManagedThreadState OuterThread;
 
     // The race detector of the managed path for this state, created by the first launch that uses it (null before)
     internal ManagedRaceDetector? Race;

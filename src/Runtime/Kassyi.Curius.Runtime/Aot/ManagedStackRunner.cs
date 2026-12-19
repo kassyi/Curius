@@ -147,10 +147,13 @@ public static class ManagedStackRunner
     {
         ArgumentNullException.ThrowIfNull(thread);
         var geometry = new LaunchGeometry(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ);
-        var totalThreads = LaunchLimits.GetManagedContextCount(
-            geometry.TotalBlocks, blockDimX, blockDimY, blockDimZ, kernelName);
+        var totalThreads = 0;
         if (cooperative)
         {
+            // Every block of a cooperative kernel is running at once, so the contexts of the grid are in one array.
+            // The other kernels run one block at a time, whatever the size of the grid
+            totalThreads = LaunchLimits.GetManagedContextCount(
+                geometry.TotalBlocks, blockDimX, blockDimY, blockDimZ, kernelName);
             CooperativeStackBudget.Check(
                 geometry.TotalBlocks, geometry.ThreadsPerBlock, ManagedStackThreadPool.Instance.IdleThreadCount,
                 kernelName);
@@ -201,8 +204,7 @@ public static class ManagedStackRunner
         var orderProvider = s_threadOrder.Value;
         var seen = orderProvider is not null ? new bool[threadsPerBlock] : null;
         // [WHY] Nothing that can throw sits between the start of the grid and the try that ends it
-        ManagedGpuContext.InitializeGrid(checked((int)geometry.TotalBlocks), sharedMemBytes, blocksRunInPhases: false,
-            ranges);
+        ManagedGpuContext.InitializeGrid(geometry.TotalBlocks, sharedMemBytes, blocksRunInPhases: false, ranges);
         // The grid may have begun on a state of its own (a launch of this thread was running)
         launch.State = ManagedGpuContext.ShareBlockState();
         t_launchCount++;
@@ -224,19 +226,7 @@ public static class ManagedStackRunner
         {
             t_lastLaunchHandOverCount = launch.HandOverCount;
             t_lastLaunchWakeAheadCount = launch.WakeAheadSignalCount;
-            try
-            {
-                Unwind(launch, workers, threadsPerBlock);
-            }
-            finally
-            {
-                // The scheduler took the block dimensions for the warp rendezvous; it leaves no GPU thread context
-                // behind, as the state-machine launcher clears its own at the end of a launch
-                if (launch.ReachesWarpCollective)
-                {
-                    ManagedGpuContext.ClearThreadContext();
-                }
-            }
+            Unwind(launch, workers, threadsPerBlock);
         }
 
         first?.Throw();
@@ -350,17 +340,7 @@ public static class ManagedStackRunner
         {
             t_lastLaunchHandOverCount = launch.HandOverCount;
             t_lastLaunchWakeAheadCount = launch.WakeAheadSignalCount;
-            try
-            {
-                Unwind(launch, workers, totalThreads);
-            }
-            finally
-            {
-                if (launch.ReachesWarpCollective)
-                {
-                    ManagedGpuContext.ClearThreadContext();
-                }
-            }
+            Unwind(launch, workers, totalThreads);
         }
 
         first?.Throw();
@@ -390,6 +370,7 @@ public static class ManagedStackRunner
             {
                 launch.Cancelled = false;
                 launch.State = null;
+                // [WHY] Gives the caller's thread context back; a clear after this would undo it
                 ManagedGpuContext.EndGrid();
             }
         }
@@ -545,7 +526,7 @@ public static class ManagedStackRunner
         {
             var blockContext = geometry.ContextOf(block * threadsPerBlock);
             ManagedGpuContext.RaceBeginBlock(blockContext.BlockIdxX, blockContext.BlockIdxY, blockContext.BlockIdxZ,
-                blockContext.BlockDimX, blockContext.BlockDimY, (int)block);
+                blockContext.BlockDimX, blockContext.BlockDimY, block);
             if (launch.ReachesWarpCollective)
             {
                 ManagedGpuContext.RaceEnsureWarpArrays();
@@ -592,12 +573,6 @@ public static class ManagedStackRunner
                 launch.PrimeWakeAhead(k);
                 launch.HandOverCount++;
                 ManagedBaton.HandOver(nextWorker.Go, launch.Scheduler);
-
-                if (warp)
-                {
-                    // [WHY] A launch that a wait of this step ran on the scheduler's thread left its own dimensions there
-                    BindWarpScheduler();
-                }
 
                 if (launch.CurrentWorker is { } yielded)
                 {

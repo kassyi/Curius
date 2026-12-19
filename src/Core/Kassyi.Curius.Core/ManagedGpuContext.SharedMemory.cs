@@ -232,32 +232,45 @@ public static partial class ManagedGpuContext
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
     public static void ResetTypeKeyScope() => s_currentTypeKeySalt = 0;
 
-    private static int LinearBlockId => BlockIdxZ * GridDimY * GridDimX + BlockIdxY * GridDimX + BlockIdxX;
+    // Counted in 64 bits: a grid has up to 2^31 - 1 times 65535 times 65535 blocks
+    private static long LinearBlockId => ((long)BlockIdxZ * GridDimY + BlockIdxY) * GridDimX + BlockIdxX;
 
-    // The index of the current block's dynamic shared memory. Blocks that do not run in phases share index 0: the first
-    // use by a block empties the array of the block before it, which has finished
-    private static int CurrentDynamicIndex()
+    // The index of the arrays that hold the static and the dynamic shared memory of the current block. Blocks that run
+    // in phases (a cooperative kernel) each keep their own, so the index is the block. The other blocks run to their
+    // end one after the other and use index 0 in turn: the first use by a block empties what the block before it, which
+    // has finished, declared
+    private static int CurrentBlockSlot()
     {
         var state = BlockState;
         if (state.BlocksRunInPhases)
         {
-            return LinearBlockId;
+            return (int)LinearBlockId;
         }
 
-        if (state.DynamicOwner != LinearBlockId &&
-            state.PerBlockDynamic is { Length: > 0 } &&
-            state.PerBlockDynamic[0] is { } shared)
+        var block = LinearBlockId;
+        if (state.BlockOwner != block)
         {
-            shared.Cursor = 0;
-            shared.RegionCount = 0;
+            if (state.PerBlockDynamic is { Length: > 0 } && state.PerBlockDynamic[0] is { } shared)
+            {
+                shared.Cursor = 0;
+                shared.RegionCount = 0;
+            }
+
+            if (state.PerBlockRegionCount is { Length: > 0 } counts)
+            {
+                counts[0] = 0;
+            }
+
+            state.BlockOwner = block;
         }
 
-        state.DynamicOwner = LinearBlockId;
         return 0;
     }
 
     /// <summary>
-    /// Releases the dynamic shared memory of the blocks at the end of a grid; the next grid allocates its own.
+    /// Ends the grid: releases the dynamic shared memory of the blocks (the next grid allocates its own) and gives the
+    /// host thread back the GPU thread context that <c>InitializeGrid</c> found on it, <see cref="IsActive"/> and the
+    /// coordinates included.
     /// For generated code only.
     /// </summary>
     [EditorBrowsable(EditorBrowsableState.Never)]
@@ -278,6 +291,8 @@ public static partial class ManagedGpuContext
                 state.SwappedOut = null;
                 t_blockState = outer;
             }
+
+            RestoreThreadState(state.OuterThread);
         }
     }
 
@@ -288,7 +303,7 @@ public static partial class ManagedGpuContext
     /// </summary>
     /// <param name="totalBlocks">The total number of blocks in the grid.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void InitializeGrid(int totalBlocks) => InitializeGrid(totalBlocks, 0);
+    public static void InitializeGrid(long totalBlocks) => InitializeGrid(totalBlocks, 0);
 
     /// <summary>
     /// Initializes or resets the shared memory arrays for the entire grid execution, keeping the dynamic shared memory of
@@ -301,7 +316,7 @@ public static partial class ManagedGpuContext
     /// are placed.
     /// </param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes) =>
+    public static void InitializeGrid(long totalBlocks, uint sharedMemBytes) =>
         InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases: true);
 
     /// <summary>
@@ -318,12 +333,14 @@ public static partial class ManagedGpuContext
     /// for the grid; otherwise each block runs to its end, and the blocks use one array in turn.
     /// </param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases) =>
+    public static void InitializeGrid(long totalBlocks, uint sharedMemBytes, bool blocksRunInPhases) =>
         InitializeGrid(totalBlocks, sharedMemBytes, blocksRunInPhases, ranges: default);
 
     /// <summary>
     /// Initializes or resets the shared memory arrays for the entire grid execution, and hands the memory ranges that the
-    /// launch has pinned for its run to the race detector of the managed path.
+    /// launch has pinned for its run to the race detector of the managed path. Keeps the GPU thread context of the host
+    /// thread for <see cref="EndGrid"/> to give back: a launch that begins while another one steps a GPU thread on this
+    /// thread (a static constructor that launches a kernel) must not leave its own context behind.
     /// For generated code only.
     /// </summary>
     /// <param name="totalBlocks">The total number of blocks in the grid.</param>
@@ -337,24 +354,30 @@ public static partial class ManagedGpuContext
     /// </param>
     /// <param name="ranges">The pinned ranges of the arguments, which stay where they are until the grid ends.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
-    public static void InitializeGrid(int totalBlocks, uint sharedMemBytes, bool blocksRunInPhases,
+    public static void InitializeGrid(long totalBlocks, uint sharedMemBytes, bool blocksRunInPhases,
         ReadOnlySpan<ManagedRaceRange> ranges)
     {
+        // [WHY] Before the state is read, so that a grid that is rejected leaves everything as it was
+        ArgumentOutOfRangeException.ThrowIfNegative(totalBlocks);
+        // The blocks that run in phases each keep their regions, the other blocks use one set in turn. A grid of blocks
+        // that run in phases has its contexts in arrays, so it has at most as many blocks as an array holds
+        var slots = blocksRunInPhases ? checked((int)totalBlocks) : (int)Math.Min(totalBlocks, 1);
         // [WHY] A launch that begins while another of this thread is running (a wait of the scheduler that runs it) gets a
         // state of its own, so that it leaves the shared memory and the detector of the waiting launch untouched
         var outer = BlockState;
         var state = outer.Race is { Active: true } ? new ManagedBlockState { SwappedOut = outer } : outer;
-        s_currentTypeKeySalt = 0;
+        // [WHY] A static constructor that a GPU thread triggers can launch a kernel on this host thread; its launch
+        // overwrites the coordinates and ends with IsActive false, so the thread context is taken before any change
+        var outerThread = CaptureThreadState();
         state.SharedMemBytes = sharedMemBytes;
         state.BlocksRunInPhases = blocksRunInPhases;
-        state.DynamicOwner = -1;
-        var dynamicArrays = blocksRunInPhases ? totalBlocks : Math.Min(totalBlocks, 1);
-        if (state.PerBlockDynamic == null || state.PerBlockDynamic.Length < dynamicArrays)
+        state.BlockOwner = -1;
+        if (state.PerBlockDynamic == null || state.PerBlockDynamic.Length < slots)
         {
-            Array.Resize(ref state.PerBlockDynamic, dynamicArrays);
+            Array.Resize(ref state.PerBlockDynamic, slots);
         }
 
-        for (var block = 0; block < dynamicArrays; block++)
+        for (var block = 0; block < slots; block++)
         {
             if (state.PerBlockDynamic[block] is { } dynamic)
             {
@@ -365,25 +388,31 @@ public static partial class ManagedGpuContext
 
         if (state.PerBlockRegions == null || state.PerBlockRegionCount == null)
         {
-            state.PerBlockRegions = new SharedRegion?[]?[totalBlocks];
-            state.PerBlockRegionCount = new int[totalBlocks];
+            state.PerBlockRegions = new SharedRegion?[]?[slots];
+            state.PerBlockRegionCount = new int[slots];
         }
         else
         {
-            if (state.PerBlockRegions.Length < totalBlocks)
+            if (state.PerBlockRegions.Length < slots)
             {
-                Array.Resize(ref state.PerBlockRegions, totalBlocks);
-                Array.Resize(ref state.PerBlockRegionCount, totalBlocks);
+                Array.Resize(ref state.PerBlockRegions, slots);
+                Array.Resize(ref state.PerBlockRegionCount, slots);
             }
 
-            Array.Clear(state.PerBlockRegionCount, 0, totalBlocks);
+            Array.Clear(state.PerBlockRegionCount, 0, slots);
             // The regions themselves are reused by the next grid, so they are not cleared
         }
 
         // [WHY] Last, so that nothing can throw after them: the state and the detector stay in place until EndGrid ends
-        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one
+        // the launch, and a launch that fails to initialize the grid leaves both as they were for the next one. The
+        // thread context changes after them for the same reason: EndGrid does not run for such a launch
         t_blockState = state;
         BeginRaceLaunch(state, ranges);
+        state.OuterThread = outerThread;
+        s_currentTypeKeySalt = 0;
+        // The launch runs as the managed path whatever mode the launch it interrupted ran in
+        IsCSharpExecution = false;
+        RunsAsManagedFallback = false;
         // A grid that was rejected above is not one the capture counts
         ManagedRaceTally.Current?.RecordRanges(ranges);
     }
@@ -440,7 +469,7 @@ public static partial class ManagedGpuContext
 
         var byteCount = (int)bytes;
         var typeId = SharedMemoryTypeId<T>.Value;
-        var blockId = LinearBlockId;
+        var blockId = CurrentBlockSlot();
         var regions = state.PerBlockRegions[blockId] ??= new SharedRegion?[16];
         var regionCount = state.PerBlockRegionCount[blockId];
 
@@ -520,7 +549,7 @@ public static partial class ManagedGpuContext
             throw new InvalidOperationException("Grid not initialized. Call InitializeGrid first.");
         }
 
-        var block = state.PerBlockDynamic[CurrentDynamicIndex()] ??= new DynamicSharedMemory();
+        var block = state.PerBlockDynamic[CurrentBlockSlot()] ??= new DynamicSharedMemory();
         var bytes = (ulong)count * (ulong)Unsafe.SizeOf<T>();
         var index = FindDynamicRegion(block, siteKey);
         if (index < 0)
@@ -591,7 +620,7 @@ public static partial class ManagedGpuContext
     // ReSharper disable once UnusedMember.Global -- Public API for code generators
     public static Span<T> FindDynamicSharedMemory<T>(ulong siteKey) where T : unmanaged
     {
-        if (BlockState.PerBlockDynamic?[CurrentDynamicIndex()] is not { } block)
+        if (BlockState.PerBlockDynamic?[CurrentBlockSlot()] is not { } block)
         {
             return [];
         }
@@ -616,7 +645,15 @@ public static partial class ManagedGpuContext
     {
         var state = BlockState;
         var addr = (nuint)Unsafe.AsPointer(ref address);
-        var blockId = LinearBlockId;
+        var block = LinearBlockId;
+        // A block that runs to its end has shared memory only once it has reached a declaration: until then the regions
+        // are those of the block before it
+        if (!state.BlocksRunInPhases && state.BlockOwner != block)
+        {
+            return false;
+        }
+
+        var blockId = state.BlocksRunInPhases ? (int)block : 0;
         if (state.PerBlockRegions is { } blockRegions &&
             state.PerBlockRegionCount is { } regionCounts &&
             (uint)blockId < (uint)blockRegions.Length &&
@@ -636,10 +673,8 @@ public static partial class ManagedGpuContext
 
         if (state.PerBlockDynamic is { Length: > 0 } dynamicBlocks)
         {
-            var dynIndex = state.BlocksRunInPhases ? blockId : 0;
-            if ((state.BlocksRunInPhases || state.DynamicOwner == blockId) &&
-                (uint)dynIndex < (uint)dynamicBlocks.Length &&
-                dynamicBlocks[dynIndex] is { RegionCount: > 0 } dyn &&
+            if ((uint)blockId < (uint)dynamicBlocks.Length &&
+                dynamicBlocks[blockId] is { RegionCount: > 0 } dyn &&
                 ContainsAddress(dyn.Bytes, (nuint)dyn.Cursor, addr))
             {
                 return true;
