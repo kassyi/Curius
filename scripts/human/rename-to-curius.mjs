@@ -286,10 +286,12 @@ function readText(abs) {
 // Whether a file that readText refuses (binary, UTF-16, Shift-JIS, ...) still holds an old name. Dropping the NUL
 // bytes makes UTF-16 readable. In a real binary only the long names and the four-digit IDs count: two bytes can spell
 // "G#" by chance.
-const BIN_NAMES = new RegExp(['gsharp', ...(opt.henicos === 'keep' ? [] : ['henicos']),
-    ...(opt.diag === 'keep' ? [] : ['GSH\\d{4}']), ...(opt.gsht === 'keep' ? [] : ['GSHT\\d{4}']),
-    ...(opt.hnt === 'keep' ? [] : ['HNT\\d{4}']), ...(opt.gs === 'keep' ? [] : ['GS\\d{4}']),
-    ...(opt.gcnr === 'keep' ? [] : ['GCNR\\d{4}'])].join('|'), 'i');
+// The IDs in capitals and on their own, so that words such as Settings2024 do not count.
+const BIN_LONG = opt.henicos === 'keep' ? /gsharp/i : /gsharp|henicos/i;
+const BIN_IDS = [opt.diag !== 'keep' && 'GSH', opt.gsht !== 'keep' && 'GSHT', opt.hnt !== 'keep' && 'HNT',
+    opt.gs !== 'keep' && 'GS', opt.gcnr !== 'keep' && 'GCNR'].filter(Boolean);
+const BIN_ID_RX = new RegExp(`(?<![A-Za-z0-9])(?:${BIN_IDS.join('|') || '(?!)'})\\d{4}(?!\\d)`);
+const BIN_NAMES = { test: s => BIN_LONG.test(s) || BIN_ID_RX.test(s) };
 function holdsOldName(abs) {
     const buf = fs.readFileSync(abs);
     const utf16 = (buf[0] === 0xff && buf[1] === 0xfe) || (buf[0] === 0xfe && buf[1] === 0xff);
@@ -316,11 +318,15 @@ function logInsideRepo() {
 }
 // git status leaves out a tracked file marked assume-unchanged (ls-files -v: lowercase tag) or skip-worktree (S), so
 // its edits would pass the clean-tree checks. The run stops on such a file.
-function hiddenFromStatus() {
-    const hidden = git('ls-files', '-v', '-z').split('\0').filter(e => /^([a-z]|S) /.test(e)).map(e => e.slice(2));
+function hiddenFromStatus(rename) {
+    let hidden = git('ls-files', '-v', '-z').split('\0').filter(e => /^([a-z]|S) /.test(e)).map(e => e.slice(2));
+    const sparse = hidden.length > 0 && git('config', '--bool', '--default', 'false', 'core.sparseCheckout').trim() === 'true';
     // A sparse checkout marks every file outside its cone skip-worktree. Those files are not on disk, so the rename
-    // could neither move nor rewrite them, and one put back on disk by hand could hide edits.
-    if (hidden.length && git('config', '--bool', '--default', 'false', 'core.sparseCheckout').trim() === 'true')
+    // could neither move nor rewrite them. Accepting snapshots touches tests/ only: there a skip-worktree file counts
+    // only when it is on disk (put back by hand, its edits would be hidden).
+    if (sparse && !rename) hidden = git('ls-files', '-v', '-z').split('\0').filter(e => /^[a-z] /.test(e)
+        || (/^S /.test(e) && fs.lstatSync(path.join(opt.repo, e.slice(2)), { throwIfNoEntry: false }))).map(e => e.slice(2));
+    else if (sparse)
         die(`this is a sparse checkout (${hidden.length} file(s) marked skip-worktree or assume-unchanged); the rename needs every file. Run git sparse-checkout disable first.`);
     if (hidden.length) die(`git status does not show edits of ${hidden.length} file(s) marked assume-unchanged or skip-worktree: ${hidden.slice(0, 5).join(', ')}\n  Clear the marks first: git update-index --no-assume-unchanged <file>, then git update-index --no-skip-worktree <file>.`);
 }
@@ -421,7 +427,7 @@ else run();
 function run() {
     const status = git('status', '--porcelain', '--untracked-files=no').trim();
     if (opt.apply && status) die('the working tree has changes; commit or stash them first (git status)');
-    if (opt.apply) hiddenFromStatus();
+    if (opt.apply) hiddenFromStatus(true);
     if (opt.apply && fs.lstatSync(opt.log, { throwIfNoEntry: false })?.isSymbolicLink()) die(`--log ${opt.log} is a symlink; give another file`);
     // Inside the checkout a renamed folder can carry a tracked symlink onto the log path during the run.
     if (opt.apply && logInsideRepo()) die(`--log ${opt.log} is inside the checkout; give a file outside it`);
@@ -608,7 +614,7 @@ function acceptReceived() {
     if (!all.length) { console.log('no *.received.* files under tests/.'); return; }
     // A verified file with uncommitted edits, or one that git does not track (untracked or ignored), is left alone:
     // replacing it would lose content that git has not recorded.
-    hiddenFromStatus();
+    hiddenFromStatus(false);
     const edited = new Set(git('status', '--porcelain=v1', '-z', '--untracked-files=all', '--', 'tests').split('\0')
         .filter(Boolean).map(e => path.join(opt.repo, e.slice(3))));
     const tracked = new Set(git('ls-files', '-z', '--', 'tests').split('\0').filter(Boolean).map(e => path.join(opt.repo, e)));
