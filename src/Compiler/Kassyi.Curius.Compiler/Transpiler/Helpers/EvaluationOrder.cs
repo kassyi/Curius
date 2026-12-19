@@ -134,14 +134,20 @@ internal static class EvaluationOrder
     public static void AppendLocation(ref TranspileContext context, in LocationTemp location)
     {
         AppendTempName(context.Emitter.Writer, location.Temp);
-        if (location.Path is not { } path)
+        if (location.Path is { } path)
         {
-            return;
+            AppendMembers(ref context, path.Members);
         }
+    }
 
-        foreach (var member in path.Members)
+    /// <summary>
+    /// Writes <c>.&lt;member&gt;</c> for each of <paramref name="members"/>, outermost first, under the name that an
+    /// ordinary member access writes (a vector component is <c>x</c>, not <c>X</c>).
+    /// </summary>
+    internal static void AppendMembers(ref TranspileContext context, ImmutableArray<ISymbol> members)
+    {
+        foreach (var member in members)
         {
-            // The name that an ordinary member access writes: a vector component is x, not X
             var name = member.ContainingType is { } owner &&
                        context.Emitter.Dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
                        !isCall && mapped is not null
