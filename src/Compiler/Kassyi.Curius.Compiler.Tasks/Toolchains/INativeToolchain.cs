@@ -13,6 +13,13 @@ public interface INativeToolchain
     bool IsWindows { get; }
 
     /// <summary>
+    /// Gets the runtime libraries (DLLs) that must sit next to the native module, such as the OpenMP runtime of
+    /// clang-cl. Read after <see cref="PrepareEnvironment"/> returned <see cref="ToolchainPreparationResult.Ready"/>;
+    /// empty when the module needs none.
+    /// </summary>
+    IReadOnlyList<string> RuntimeLibraries { get; }
+
+    /// <summary>
     /// Prepares and validates the compiler environment for the specified target architectures.
     /// </summary>
     /// <param name="architectures">The target CPU architectures (e.g., <c>x64</c>, <c>arm64</c>).</param>

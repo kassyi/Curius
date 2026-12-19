@@ -31,6 +31,10 @@ For local debugging, unit testing, and CI/CD pipelines without GPU hardware:
   library of the kernels does not exist (for example, no C++ compiler built it), or inside
   `GpuExecution.Use(KernelExecution.Managed)`, Curius runs the kernels as managed C# instead
   (`CpuKernelLoader.ShouldUseManagedExecution`, [GpuExecution](../03_bcl_api/execution_context/GpuExecution.md)).
+- To build the native module with clang-cl instead of MSVC (`CuriusNativeCompiler=ClangCl`,
+  [details](../02_architecture/01_aot_transpiler.md#156-native-cpu-compiler-on-windows-curiusnativecompiler-curiusnativeinstructionset)),
+  install LLVM for Windows (`winget install LLVM.LLVM`) in addition to the Visual Studio Build Tools that MSVC needs:
+  clang-cl uses the MSVC STL, C runtime and Windows SDK and links with `link.exe`.
 - **No NVIDIA GPU, Driver, or CUDA Toolkit is required**. While execution speeds are reduced compared to hardware
   execution, this allows seamless local debugging and CI/CD testing on GPU-less machines.
 - See [Dialect Architecture](../02_architecture/01_aot_transpiler.md#123-transpiler-dialect-architecture-two-tier-design)
