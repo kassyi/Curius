@@ -183,7 +183,8 @@ internal static class IrSpillRewriter
             Declare(node, Substitute(node), kind, statements, locals);
 
         private IrVariable Declare(IrExpression origin, IrExpression initializer, IrTemporaryKind kind,
-            ImmutableArray<IrStatement>.Builder statements, ImmutableArray<IrVariable>.Builder? locals, RefKind refKind = RefKind.None)
+            ImmutableArray<IrStatement>.Builder statements, ImmutableArray<IrVariable>.Builder? locals,
+            RefKind refKind = RefKind.None)
         {
             var source = origin.Source.AsSynthesized();
             var temporary = IrVariable.CreateTemporary(origin.Type, refKind, kind.ToString(), source);
@@ -194,7 +195,8 @@ internal static class IrSpillRewriter
         }
 
         // A call that is the whole statement and keeps no value stays in place; any other gets a temporary
-        private void WriteSplit(IrCall call, ImmutableArray<IrStatement>.Builder statements, ImmutableArray<IrVariable>.Builder? locals)
+        private void WriteSplit(IrCall call, ImmutableArray<IrStatement>.Builder statements,
+            ImmutableArray<IrVariable>.Builder? locals)
         {
             var split = call.Classification.Split.Kind;
             var isStatement = statement is IrExpressionStatement { Expression: var expression } && expression == call;
