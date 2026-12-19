@@ -10,11 +10,12 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <remarks>
 /// A diagnostic belongs here when its message or its CURI0003 text names the state machine or a barrier the state
 /// machine splits at, or when only the state machine lowering reports it. The rules of iterators (CURI0072) are not
-/// here: they belong to the iterator lowering, which every target uses.
+/// here: they belong to the iterator lowering, which every target uses. Neither is CURI0042 (a barrier called outside
+/// GPU code), whose message names the state machine but which no CPU model can run.
 /// </remarks>
 internal enum StateMachineOnlyForm
 {
-    /// <summary>A ref struct variable live across a split (CURI0039).</summary>
+    /// <summary>A ref or ref struct variable live across a split (CURI0039).</summary>
     HeldRefStruct,
 
     /// <summary>
@@ -181,14 +182,15 @@ internal static class StateMachineOnlyForms
     public static StateMachineOnlyFormInfo Describe(StateMachineOnlyForm form) => form switch
     {
         // Tests: StackLiftedLocalsDifferentialTests.LocalKeptAcrossBarrier_EveryPath_GivesTheValuesOfTheCSharp
-        // (SpanAcrossBarrier)
+        // (SpanAcrossBarrier, RefLocalAcrossBarrier, RefForEachAcrossBarrier)
         StateMachineOnlyForm.HeldRefStruct => new(RefStructId, null, true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // Dropped by HeldRefLocalReports when the method runs on stacks on every path
-        // (StackModelLiftDiagnosticsTests). Tests: the same test (RefForEachAcrossBarrier)
+        // (StackModelLiftDiagnosticsTests); no test runs a rebound ref local or one used in another switch section on
+        // stacks
         StateMachineOnlyForm.HeldRefLocal => new(UnsupportedSyntaxId, null, true,
-            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
+            FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
 
         // Reported by the state machine lowering where it writes the array into its context; no test runs it on stacks
         StateMachineOnlyForm.StackArrayAcrossBarrier => new(UnsupportedSyntaxId, null, true,
@@ -212,8 +214,8 @@ internal static class StateMachineOnlyForms
         StateMachineOnlyForm.RecursiveLocalFunctionWithBarrier => new(RecursiveBarrierId, null, false,
             FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
 
-        // The analyzer (CURI0061, CURI0043, CURI0003, CURI0040) and the generator (CURI0121, CURI0066) report these on
-        // every model, also on stacks; CURI0121 and CURI0066 also on CUDA. No test runs them
+        // Reported on every model, also on stacks: CURI0061, CURI0043, CURI0003 and CURI0040 by the analyzer, CURI0121
+        // by the generator, CURI0066 by both; CURI0121 and CURI0066 also on CUDA. No test runs them
         StateMachineOnlyForm.RecursiveSuspendingDeviceFunction => Unrun(RecursiveDeviceFunctionId),
         StateMachineOnlyForm.SuspendingInstanceDeviceFunction => Unrun(InstanceDeviceFunctionId),
         StateMachineOnlyForm.BarrierInFixedStatement => Unrun(FixedBlockBarrierId),
