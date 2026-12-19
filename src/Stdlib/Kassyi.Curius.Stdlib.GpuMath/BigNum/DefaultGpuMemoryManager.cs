@@ -314,7 +314,8 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <summary>
     /// Frees every pooled buffer through the driver, in stream order. The pool keeps a freed buffer per exact word
     /// count and never shrinks; a caller whose temporaries take many different sizes (each operation of a half-gcd
-    /// does) calls this to bound it.
+    /// does) calls this to bound it. Call it while no capture records on the workspace stream: the frees are stream
+    /// ordered, so during a capture they would be recorded into the graph instead of run.
     /// </summary>
     /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
     internal void TrimPool()
