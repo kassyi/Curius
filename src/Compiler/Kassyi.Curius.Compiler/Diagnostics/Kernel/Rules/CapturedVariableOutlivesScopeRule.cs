@@ -16,7 +16,7 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 /// A copy is not made for a variable that the CPU state machine keeps in its frame (it is live across a barrier or
 /// another split, or so is the local that keeps the delegate): the copy would need a capture initializer and a
 /// rewritten body that only the state machine path needs. That path reports the pair instead, unless both CPU paths run
-/// the method on stacks (<see cref="StackOnlyExecution.FindStateMachineReason"/>). What the rule cannot tell (the
+/// the method on stacks (<see cref="CpuModelChoice.FindStateMachineReason"/>). What the rule cannot tell (the
 /// barrier models of the build, or the liveness of a body that does not bind) counts as the state machine: the copy is
 /// never emitted for a method that may run as one.
 /// </para>
@@ -96,7 +96,7 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
         ref ValidationContext context)
     {
         if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(method) is not { } symbol ||
-            StackOnlyExecution.FindStateMachineReason(symbol, method, context.SemanticModel, models) is not { } reason)
+            CpuModelChoice.FindStateMachineReason(symbol, method, context.SemanticModel, models) is not { } reason)
         {
             return;
         }

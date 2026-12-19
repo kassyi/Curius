@@ -33,7 +33,7 @@ internal static class SuspendingCallReference
             CuriusDiagnostics.SuspendingCallInUnsupportedContext,
             reference,
             method.Name,
-            "through a delegate",
+            StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallThroughDelegate),
             SplitPointPlacement.SuspendingDeviceFunctionCallee);
         return true;
     }
