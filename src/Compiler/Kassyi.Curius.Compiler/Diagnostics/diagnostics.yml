@@ -394,7 +394,7 @@
 - name: InternalCompilerError
   id: CURI0048
   title: "Source Generator Internal Error"
-  messageFormat: "Internal compiler error in Curius Transpiler: {0}"
+  messageFormat: "Internal compiler error in Curius Transpiler while compiling '{0}': {1}"
   category: CuriusCompiler
   defaultSeverity: Error
   isEnabledByDefault: true

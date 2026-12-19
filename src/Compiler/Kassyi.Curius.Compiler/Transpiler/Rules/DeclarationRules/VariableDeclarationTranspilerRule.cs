@@ -100,6 +100,12 @@ public sealed class VariableDeclarationTranspilerRule : SyntaxNodeTranspilerRule
         {
             context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, typeSyntax, typeSyntax.Kind().ToString());
         }
+        else if (GpuCodeConstraints.HasFunctionPointerTypeArgument(typeSymbol))
+        {
+            context.Reporter.Fail(
+                CuriusDiagnostics.UnsupportedSyntax, typeSyntax, GpuCodeConstraints.FunctionPointerTypeArgument);
+            return;
+        }
 
         StructOrdering.RegisterUsedStructIfApplicable(typeSymbol, ref context);
     }

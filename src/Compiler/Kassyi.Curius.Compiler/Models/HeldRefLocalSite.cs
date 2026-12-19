@@ -92,11 +92,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
     public Diagnostic CreateDiagnostic(Compilation compilation,
         string refStructReasonTail = StackOnlyExecution.DefaultRefStructReason)
     {
-        var location = FindTree(compilation) is { } tree
-            ? Location.Create(tree, Span)
-            : Path.Length > 0
-                ? Location.Create(Path, Span, LineSpan)
-                : Location.None;
+        var location = SourceSiteLocations.Create(compilation, Path, TreeOrdinal, Span, LineSpan);
         return IsChainedLabelGoto
             ? Diagnostic.Create(CuriusDiagnostics.GotoToChainedLabelAcrossStates, location, Label, OuterLabel)
             : SpanName.Length > 0
@@ -113,7 +109,7 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         [NotNullWhen(true)] out MethodDeclarationSyntax? declaration,
         [NotNullWhen(true)] out SemanticModel? semanticModel)
     {
-        if (FindTree(compilation) is { } tree &&
+        if (SourceSiteLocations.FindTree(compilation, Path, TreeOrdinal) is { } tree &&
             tree.GetRoot().FindNode(Span, getInnermostNodeForTie: true)
                 .FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } foundDecl)
         {
@@ -131,22 +127,6 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         declaration = null;
         semanticModel = null;
         return false;
-    }
-
-    // The tree with the site's path, or at its ordinal when it has no path
-    private SyntaxTree? FindTree(Compilation compilation)
-    {
-        var trees = SemanticModelExtensions.GetSyntaxTrees(compilation);
-        if (Path.Length == 0)
-        {
-            return TreeOrdinal >= 0 && TreeOrdinal < trees.Length && trees[TreeOrdinal].FilePath.Length == 0
-                ? trees[TreeOrdinal]
-                : null;
-        }
-
-        return trees
-            .AsStackEnumerable()
-            .FirstOrDefault(Path, static (tree, path) => tree.FilePath == path);
     }
 
     // The site of <node> at its report location. A node of a closed copy of a generic declaration reports in the user's

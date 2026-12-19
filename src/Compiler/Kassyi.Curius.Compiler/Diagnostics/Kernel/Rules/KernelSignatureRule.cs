@@ -89,6 +89,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         {
             _ when GpuCodeConstraints.ContainsMultidimensionalArray(type) => GpuCodeConstraints.MultidimensionalArray,
             _ when GpuCodeConstraints.IsFunctionPointer(type) => typeSyntax.Kind().ToString(),
+            _ when GpuCodeConstraints.HasFunctionPointerTypeArgument(type) => GpuCodeConstraints.FunctionPointerTypeArgument,
             _ when !isKernel && GpuCodeConstraints.IsHeapObjectType(type) => GpuCodeConstraints.HeapObjectType,
             _ => null
         };

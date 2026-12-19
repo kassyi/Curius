@@ -157,6 +157,15 @@ internal static class TranspilerFailureCheck
                 return;
             }
 
+            // UnsupportedConstructRule and KernelSignatureRule report a declared type that holds a function pointer in a
+            // type argument at the type, in the method that declares it; the transpiler fails wherever it writes the type,
+            // also in another method, which reports its own declaration
+            if (failure.Descriptor.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
+                failure.MessageArgs is [GpuCodeConstraints.FunctionPointerTypeArgument])
+            {
+                return;
+            }
+
             // A rule reports these in the method it walks; one in code the rule does not walk (the getter of a
             // computed property) stays a failure here
             if (IsInDeclaration(failure.Location) &&
