@@ -836,6 +836,7 @@
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordOrder.Bump", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.Pin", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomForward", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}

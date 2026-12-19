@@ -200,7 +200,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | `unsafe` block in a device function that also reaches a barrier | 1 | Broken: generated C# does not compile (#1253) |
 | Address-of a local, dereference, pointer to pointer, pointer to a struct (`->`, `(*p).F`), `stackalloc int*` | 1 | Supported (not kept across a barrier: see the next row) |
 | Pointer to a local or a `stackalloc` buffer kept across a barrier | 1 | Not supported yet: [CURI0041](../03_bcl_api/diagnostics/CURI0041.md) (#923) |
-| `fixed` over an array, over `&array[i]`, over a field of an array element, with several declarators; pointer indexing, arithmetic, difference, comparison and casts | 1 | Supported |
+| `fixed` over an array, over `&array[i]`, over a field of an array element, with several declarators; pointer indexing, arithmetic, difference, comparison and casts; `fixed (T* p = array)` gives `null` when the array is empty (`&array[i]` on an empty array is an out-of-range index) | 1 | Supported |
 | `Gpu.SyncThreads()` inside a `fixed` block, or a pointer from a `fixed` kept across a barrier | 1 | Not supported yet: [CURI0043](../03_bcl_api/diagnostics/CURI0043.md) (#924) |
 | `fixed (char* p = "abc")` over a string literal | 1 | Supported (reads the UTF-16 code units and the terminating zero of a string literal, a constant, `null` or a string parameter of a device function (a string kernel parameter, which is the only string that could come from the host, is [CURI0002](../03_bcl_api/diagnostics/CURI0002.md), as is a string that the device cannot make, such as `s + s`); the pointer may only be read: a store through it (also through a copy, a moved pointer, a cast, or a member of an element), or a use that may store (a ref to an element, an argument of a callee that is not shown to only read it, a store into a field, a conversion to a non-pointer) is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md)) |
 | `stackalloc` with a thread-dependent size | 1 | Not supported: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - a GPU thread stack cannot grow |
@@ -362,7 +362,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | `ref struct` held across a barrier | 7.2 | Not supported yet: [CURI0039](../03_bcl_api/diagnostics/CURI0039.md) (#921) |
 | `stackalloc` with an initializer (`Span<int>`, `int*`, a sized array, as an argument) | 7.3 | Supported |
 | `stackalloc` span held across a barrier | 7.3 | Not supported yet: [CURI0039](../03_bcl_api/diagnostics/CURI0039.md) (#921) |
-| `fixed` on a `Span<int>` (through `GetPinnableReference`) | 7.3 | Supported |
+| `fixed` on a `Span<int>` (through `GetPinnableReference`); the pointer is `null` when the span is empty | 7.3 | Supported |
 | `fixed` on a struct with an instance `GetPinnableReference` | 7.3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2530) |
 | Indexing a fixed-size buffer without a `fixed` statement | 7.3 | Supported |
 | Generic struct with `where T : unmanaged`, `struct, Enum` or `Delegate` | 7.3 | Supported |
