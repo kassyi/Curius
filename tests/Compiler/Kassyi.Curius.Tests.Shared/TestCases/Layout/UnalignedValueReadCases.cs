@@ -4,8 +4,8 @@ using System.Runtime.InteropServices;
 
 namespace Kassyi.Curius.Tests.Shared.TestCases.Layout;
 
-// The reads of a field at an odd offset of a packed struct that UnalignedValueRead plans or leaves alone: each statement
-// is one case, named by the comment above it
+// The reads of a field at an odd offset of a packed struct that UnalignedValueRead plans or leaves alone: each
+// statement is one case, named by the comment above it
 public struct ReadCaseInner
 {
     public int Tag;
@@ -108,7 +108,12 @@ public static class ReadCases
         return ref p[k].A;
     }
 
-    private static void Reads(ReadCasePacked[] p, ReadCasePacked[] q, ReadCaseAligned[] aligned, ReadCaseDefault[] plain, int k)
+    private static void Reads(
+        ReadCasePacked[] p,
+        ReadCasePacked[] q,
+        ReadCaseAligned[] aligned,
+        ReadCaseDefault[] plain,
+        int k)
     {
         // ElementRead
         var x0 = p[k].A[0];

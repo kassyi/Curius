@@ -164,7 +164,8 @@ internal static class NullRepresentationEmitter
     /// A target in a field at an unaligned offset of a packed struct is not bound by reference: the struct around it is
     /// bound (<see cref="EvaluationOrder.DeclareLocation"/>) and the field is read and written through it, so that the
     /// lambda returns a copy and the C++ never refers to the misaligned field; the value of the assignment is read from
-    /// the field again (<c>(t = &lt;right&gt;, t.Value)</c>), as the reference the assignment returns is taken to be aligned.
+    /// the field again (<c>(t = &lt;right&gt;, t.Value)</c>), as the reference the assignment returns is taken to be
+    /// aligned.
     /// </remarks>
     public static void AppendCoalesceAssignment(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
@@ -210,7 +211,8 @@ internal static class NullRepresentationEmitter
                 context.Visitor.Visit(node.Right);
                 if (unaligned)
                 {
-                    // The assignment returns a reference that C++ takes to be aligned: the value is read from the target
+                    // The assignment returns a reference that C++ takes to be aligned: the value is read from the
+                    // target
                     writer.Append(", ");
                     AppendCoalesceTarget(ref context, unaligned, in location);
                     writer.Append(valueSuffix);

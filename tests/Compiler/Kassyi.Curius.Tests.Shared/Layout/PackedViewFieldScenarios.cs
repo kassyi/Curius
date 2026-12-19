@@ -7,9 +7,9 @@ using Xunit;
 namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
-/// The kernels of <see cref="PackedViewFieldKernels"/>, which read an array, a view of memory or a struct out of a field
-/// at an odd offset of a packed struct, with the values C# computes: each scenario launches its kernel through the runner
-/// it is given (the build's own path, or the managed fallback) and checks the result. The expected values are written
+/// The kernels of <see cref="PackedViewFieldKernels"/>, which read an array, a view of memory or a struct out of a
+/// field at an odd offset of a packed struct, with the values C# computes: each scenario launches its kernel through
+/// the runner it is given (the build's own path, or the managed fallback) and checks the result. The expected values are written
 /// out, not computed by the same C#, so that a path that agrees with a wrong oracle still fails.
 /// </summary>
 internal static class PackedViewFieldScenarios
@@ -279,7 +279,11 @@ internal static class PackedViewFieldScenarios
     internal static void Nested(Action<Action> run)
     {
         var p = Enumerable.Range(0, 4)
-            .Select(static k => new PackedViewNest { B = (byte)k, In = new PackedViewInner { Tag = k, A = ArrayOf(k) } })
+            .Select(static k => new PackedViewNest
+            {
+                B = (byte)k,
+                In = new PackedViewInner { Tag = k, A = ArrayOf(k) }
+            })
             .ToArray();
         var o = Out();
         run(() => PackedViewFieldKernels.LaunchNestedKernel(p, o, blockDimX: Threads));
@@ -428,7 +432,9 @@ internal static class PackedViewFieldScenarios
     internal static void StructAssignment(Action<Action> run)
     {
         var d = NewValues();
-        var q = Enumerable.Range(0, 4).Select(static k => new PackedViewValues { N = new PackedViewPair { X = 7 + k, Y = 8 } }).ToArray();
+        var q = Enumerable.Range(0, 4)
+            .Select(static k => new PackedViewValues { N = new PackedViewPair { X = 7 + k, Y = 8 } })
+            .ToArray();
         var o = Out();
         run(() => PackedViewFieldKernels.LaunchStructAssignmentKernel(d, q, o, blockDimX: Threads));
         Assert.Equal([1107, 11108, 21109, 31110], o);

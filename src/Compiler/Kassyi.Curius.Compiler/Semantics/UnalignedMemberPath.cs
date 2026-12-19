@@ -117,8 +117,8 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
     }
 
     /// <summary>
-    /// Whether a field of <paramref name="fields"/>, a chain from a struct to a field of it (each field the member of the
-    /// struct that the one before it is the type of), sits at an offset that its alignment does not divide, under
+    /// Whether a field of <paramref name="fields"/>, a chain from a struct to a field of it (each field the member of
+    /// the struct that the one before it is the type of), sits at an offset that its alignment does not divide, under
     /// <paramref name="dialect"/>. The chain is then at such an offset as a whole, where it ends in an aligned field of
     /// the struct inside: an address is computed from the first field that is unaligned.
     /// </summary>

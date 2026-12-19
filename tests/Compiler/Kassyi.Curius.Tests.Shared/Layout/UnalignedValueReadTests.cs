@@ -11,8 +11,9 @@ using static Kassyi.Curius.Tests.Shared.Layout.TypeLayoutTestHelper;
 namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
-/// <see cref="UnalignedValueRead"/>: which reads of a field at an odd offset of a packed struct are made on a copy of the
-/// value, and which are left on the field itself (a write, a reference, a receiver that needs the struct where it lies).
+/// <see cref="UnalignedValueRead"/>: which reads of a field at an odd offset of a packed struct are made on a copy of
+/// the value, and which are left on the field itself (a write, a reference, a receiver that needs the struct where it
+/// lies).
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -20,8 +21,8 @@ public class UnalignedValueReadTests
 {
     private const string CaseFile = "Layout/UnalignedValueReadCases.cs";
 
-    // The statement that follows the comment "// <name>", exactly one in the file: a missing row, a doubled one or one whose
-    // name only contains another fails instead of passing
+    // The statement that follows the comment "// <name>", exactly one in the file: a missing row, a doubled one or one
+    // whose name only contains another fails instead of passing
     private static (SemanticModel Model, StatementSyntax Statement) FindStatement(string name)
     {
         var (_, tree, model) = RoslynTestUtility.GetTestCaseContext(CaseFile);
@@ -31,8 +32,8 @@ public class UnalignedValueReadTests
         return (model, statement);
     }
 
-    // The <occurrence>th expression of the statement that names the field <field>: a member access that ends in it, or the
-    // bare name of a field of this
+    // The <occurrence>th expression of the statement that names the field <field>: a member access that ends in it, or
+    // the bare name of a field of this
     private static (SemanticModel Model, ExpressionSyntax Node) Find(string name, string field, int occurrence = 0)
     {
         var (model, statement) = FindStatement(name);
@@ -43,8 +44,10 @@ public class UnalignedValueReadTests
                 MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText == field,
                 IdentifierNameSyntax identifier => identifier.Identifier.ValueText == field &&
                                                    identifier.Parent is not MemberAccessExpressionSyntax parent ||
-                                                   identifier.Parent is MemberAccessExpressionSyntax { Name: var accessName } &&
-                                                   accessName != identifier && identifier.Identifier.ValueText == field,
+                                                   identifier.Parent is MemberAccessExpressionSyntax
+                                                       { Name: var accessName } &&
+                                                   accessName != identifier &&
+                                                   identifier.Identifier.ValueText == field,
                 _ => false
             })
             .ElementAt(occurrence);
@@ -119,7 +122,8 @@ public class UnalignedValueReadTests
     [InlineData("RefConditional", "A", 0)]
     public void TryPlan_WriteOrReference_IsNotPlanned(string name, string field, int occurrence)
     {
-        // mutant: the assignment target, the deconstruction, ??=, the argument ref kind or the ref syntax check is removed
+        // mutant: the assignment target, the deconstruction, ??=, the argument ref kind or the ref syntax check is
+        // removed
         var (model, node) = Find(name, field, occurrence);
 
         // A row that is not unaligned would pass without reaching the check it names

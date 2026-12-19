@@ -3,14 +3,17 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
 /// <summary>
 /// Writes the copy of a value that lies in a field at an offset its alignment does not divide
 /// (<see cref="UnalignedValueRead"/>):
-/// <c>__curius_unaligned_copy&lt;&lt;type&gt;&gt;(static_cast&lt;const void*&gt;(&amp;&lt;holder&gt;.&lt;member&gt;))</c>.
+/// <c>__curius_unaligned_copy&lt;&lt;type&gt;&gt;(
+/// static_cast&lt;const void*&gt;(&amp;&lt;holder&gt;.&lt;member&gt;))</c>.
 /// </summary>
 internal static class UnalignedValueReadEmitter
 {
-    /// <summary>Writes the copy of the value of type <paramref name="type"/> that <paramref name="path"/> names.</summary>
+    /// <summary>
+    /// Writes the copy of the value of type <paramref name="type"/> that <paramref name="path"/> names.
+    /// </summary>
     /// <remarks>
-    /// [WHY] The address goes through a <c>const void*</c>, not a <c>T*</c> or a <c>T&amp;</c>: a pointer or reference to
-    /// a <c>T</c> at an address that the alignment of <c>T</c> does not divide is undefined behavior in C++, and a
+    /// [WHY] The address goes through a <c>const void*</c>, not a <c>T*</c> or a <c>T&amp;</c>: a pointer or reference
+    /// to a <c>T</c> at an address that the alignment of <c>T</c> does not divide is undefined behavior in C++, and a
     /// compiler may assume that alignment for the <c>memcpy</c> that reads it. The copy itself has the alignment of
     /// <c>T</c>, so everything that reads it afterwards is safe.
     /// </remarks>

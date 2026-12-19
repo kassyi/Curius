@@ -87,7 +87,8 @@ public sealed class StackLinqFusionRule : IInvocationTranspilerRule
 
         using (writer.ImmediatelyInvokedLambda("auto"))
         {
-            // A source array proxy that lies in a packed struct is a copy (UnalignedValueRead), which the reference binds
+            // A source array proxy that lies in a packed struct is a copy (UnalignedValueRead), which the reference
+            // binds
             writer.Append($"auto&& {FusionSource} = ");
             ArrayNullCheckEmitter.AppendLinqSource(chain.SourceArrayExpression, ref context);
             writer.AppendLine(";");

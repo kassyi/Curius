@@ -4,17 +4,17 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Kassyi.Curius.Compiler.Semantics;
 
 /// <summary>
-/// A read of a value (an array, a span or another view of memory, a struct) out of a field that sits at an offset its own
-/// type's alignment does not divide (<see cref="UnalignedMemberPath"/>). C++ reads such a value with the alignment of its
-/// type, which is CUDA error 716 (misaligned address): the value is copied out of the field byte by byte instead
+/// A read of a value (an array, a span or another view of memory, a struct) out of a field that sits at an offset its
+/// own type's alignment does not divide (<see cref="UnalignedMemberPath"/>). C++ reads such a value with the alignment
+/// of its type, which is CUDA error 716 (misaligned address): the value is copied out of the field byte by byte instead
 /// (<c>__curius_unaligned_copy</c>), and the code that uses it reads the copy. A write must go to the field itself, a
 /// <c>ref</c> must refer to it and a member that is called or selected on it must reach it: none of them is planned.
 /// </summary>
 internal static class UnalignedValueRead
 {
     /// <summary>
-    /// Plans the copy of <paramref name="node"/> (<c>p[i].A</c>, or the bare name <c>A</c> of a field of this): the field
-    /// is unaligned, its type is a view or a struct that C++ copies, and C# reads its value.
+    /// Plans the copy of <paramref name="node"/> (<c>p[i].A</c>, or the bare name <c>A</c> of a field of this): the
+    /// field is unaligned, its type is a view or a struct that C++ copies, and C# reads its value.
     /// </summary>
     /// <remarks>
     /// The type is asked first: one type lookup that most fields (numbers, booleans, enums) do not pass, before the
@@ -46,13 +46,19 @@ internal static class UnalignedValueRead
     /// <summary>The kind of value that is copied.</summary>
     private enum TypeGroup : byte
     {
-        /// <summary>Not copied: a number, a boolean, a character, an enum, a pointer, or a shared memory handle.</summary>
+        /// <summary>
+        /// Not copied: a number, a boolean, a character, an enum, a pointer, or a shared memory handle.
+        /// </summary>
         None,
 
-        /// <summary>An array, a span, <c>ArraySegment</c>, <c>Memory</c>, <c>ImmutableArray</c>, or a <c>Nullable</c> of one.</summary>
+        /// <summary>
+        /// An array, a span, <c>ArraySegment</c>, <c>Memory</c>, <c>ImmutableArray</c>, or a <c>Nullable</c> of one.
+        /// </summary>
         View,
 
-        /// <summary>Any other struct: a user struct, <c>Nullable&lt;T&gt;</c>, a tuple, an inline array, a vector.</summary>
+        /// <summary>
+        /// Any other struct: a user struct, <c>Nullable&lt;T&gt;</c>, a tuple, an inline array, a vector.
+        /// </summary>
         Struct
     }
 
@@ -71,14 +77,15 @@ internal static class UnalignedValueRead
         // [WHY] A number (int, double, ...) is a struct to Roslyn as well; Nullable<T> is the one special type that is
         // copied
         return type is { TypeKind: TypeKind.Struct } && !type.IsSharedMemoryType() &&
-               (type.SpecialType == SpecialType.None || type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
+               (type.SpecialType == SpecialType.None ||
+                type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T)
             ? TypeGroup.Struct
             : TypeGroup.None;
     }
 
     /// <summary>
-    /// Whether C# reads the value of <paramref name="node"/>: it is neither the target of a write, nor the variable that a
-    /// <c>ref</c> or an <c>out</c> refers to, nor the receiver of a member that may write it.
+    /// Whether C# reads the value of <paramref name="node"/>: it is neither the target of a write, nor the variable
+    /// that a <c>ref</c> or an <c>out</c> refers to, nor the receiver of a member that may write it.
     /// </summary>
     internal static bool IsReadAsValue(ExpressionSyntax node, SemanticModel model)
     {
@@ -106,7 +113,8 @@ internal static class UnalignedValueRead
                     operation = parent;
                     continue;
                 case IFieldReferenceOperation field when field.Instance == operation:
-                    // The field of this value is selected: what is read is that field, which the outer operation decides
+                    // The field of this value is selected: what is read is that field, which the outer operation
+                    // decides
                     operation = parent;
                     continue;
                 case ISimpleAssignmentOperation assignment:
@@ -138,9 +146,9 @@ internal static class UnalignedValueRead
     /// value alone, so that the call may be made on a copy of it.
     /// </summary>
     /// <remarks>
-    /// <see cref="IMethodSymbol.IsReadOnly"/> is true for the members of a <c>readonly</c> struct as well, which are the
-    /// ones that views of memory have. A member of an extension block takes the value as the block's receiver parameter,
-    /// which may be a <c>ref</c>.
+    /// <see cref="IMethodSymbol.IsReadOnly"/> is true for the members of a <c>readonly</c> struct as well, which are
+    /// the ones that views of memory have. A member of an extension block takes the value as the block's receiver
+    /// parameter, which may be a <c>ref</c>.
     /// </remarks>
     internal static bool IsValueReceiver(ISymbol member, ITypeSymbol? receiverType)
     {
@@ -158,7 +166,8 @@ internal static class UnalignedValueRead
         return member switch
         {
             IMethodSymbol method => method.IsReadOnly,
-            IPropertySymbol property => (property.GetMethod?.IsReadOnly ?? true) && (property.SetMethod?.IsReadOnly ?? true),
+            IPropertySymbol property => (property.GetMethod?.IsReadOnly ?? true) &&
+                                        (property.SetMethod?.IsReadOnly ?? true),
             _ => false
         };
     }
