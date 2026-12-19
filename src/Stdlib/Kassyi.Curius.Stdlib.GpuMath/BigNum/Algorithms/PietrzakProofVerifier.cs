@@ -16,7 +16,15 @@ internal static class PietrzakProofVerifier
     /// bound than <see cref="HalfOrderSmoothPart.PrimeBound"/>, so that an exponent whose half order has a prime factor
     /// above a small bound can be forged and refused without the trial division of the full bound.
     /// </summary>
-    public static FermatPrpVerificationResult Verify(FermatPrpProof proof, int primeBound)
+    public static FermatPrpVerificationResult Verify(FermatPrpProof proof, int primeBound) =>
+        Verify(proof, primeBound, HalfGcdOptions.Default);
+
+    /// <summary>
+    /// Verifies <paramref name="proof"/> as <see cref="Verify(FermatPrpProof, int)"/> with the gcd of the unit check
+    /// changing method at <paramref name="gcdOptions"/>. Only tests pass other sizes than
+    /// <see cref="HalfGcdOptions.Default"/>, so that the subquadratic gcd runs on small proofs.
+    /// </summary>
+    internal static FermatPrpVerificationResult Verify(FermatPrpProof proof, int primeBound, HalfGcdOptions gcdOptions)
     {
         ArgumentNullException.ThrowIfNull(proof);
         var stopwatch = Stopwatch.StartNew();
@@ -79,6 +87,13 @@ internal static class PietrzakProofVerifier
         }
 
         var verdict = math.ComputeEndpointVerdict(proof);
+        if (verdict.IsProbablePrime &&
+            ProbablePrimeError(header, math.MultiplyAll(ys), modulus.GetModulus(), gcdOptions) is
+                { } probablePrimeError)
+        {
+            return FermatPrpVerificationResult.Invalid(math.Squarings, stopwatch.Elapsed, probablePrimeError);
+        }
+
         if (!verdict.IsProbablePrime && IsOrderRuleViolated(proof, verdict, primeBound, ref math, out var smoothPart))
         {
             return FermatPrpVerificationResult.Invalid(
@@ -89,6 +104,63 @@ internal static class PietrzakProofVerifier
         }
 
         return FermatPrpVerificationResult.Valid(verdict, math.Squarings, stopwatch.Elapsed);
+    }
+
+    /// <summary>
+    /// Returns why a probable-prime verdict that passed the halving checks cannot be trusted, or
+    /// <see langword="null"/>. Two checks, in this order:
+    /// <list type="number">
+    ///   <item><description>
+    ///     <b>Unit check.</b> The product of the final claims <c>Y_0 * Y_1 * Y_2</c> must be invertible modulo
+    ///     <c>N</c>. A value that shares a prime <c>p</c> with <c>N</c> stays <c>0 (mod p)</c> under every product and
+    ///     power, so the final checks hold modulo <c>p</c> as <c>0 == 0</c> and a prover can claim any <c>u_K</c>
+    ///     there. The product of the three final claims has every value of the proof as a factor: each round
+    ///     multiplies all its witnesses into every copy, and round 0 takes <c>u_E</c> into copies 0 and 2 and
+    ///     <c>u_K</c> into copy 1, so one gcd covers the whole proof. Such a value proves <c>N</c> composite.
+    ///   </description></item>
+    ///   <item><description>
+    ///     <b>Direct check for <c>E &lt;= 31</c>.</b> A prover can also shift <c>u_K</c> by a unit <c>W</c> of small
+    ///     order (<c>W = a^(N-1)</c> when <c>N</c> is composite) and absorb <c>W</c> in the witnesses, trying a few
+    ///     choices per round until the challenges let every copy pass; no check cheaper than the chain removes that.
+    ///     Below <c>2^64</c> the verifier computes <c>a^(N-1) mod N</c> itself, in fewer multiplications than the
+    ///     halving checks take.
+    ///   </description></item>
+    /// </list>
+    /// For <c>E &gt;= 32</c> a probable-prime verdict that passes both checks is still only as good as the prover.
+    /// The checks never refuse an honest proof: its values are powers of <c>a</c>, a unit, and then
+    /// <c>a^(N-1) = 1</c>. The gcd is <see cref="HalfGcd"/>, subquadratic; a divisor it reports is checked to divide
+    /// both values before the verdict is refused.
+    /// </summary>
+    private static string? ProbablePrimeError(FermatPrpProofHeader header, uint[] claimProduct, BigInteger n,
+        HalfGcdOptions gcdOptions)
+    {
+        var product = new BigInteger(MemoryMarshal.AsBytes(claimProduct.AsSpan()), isUnsigned: true);
+        var divisor = HalfGcd.GreatestCommonDivisor(product, n, gcdOptions);
+        if (!divisor.IsOne)
+        {
+            // A refusal must rest on a real common factor, never on a defect of the gcd
+            if (!HalfGcd.Divides(divisor, n, gcdOptions) || !HalfGcd.Divides(divisor, product, gcdOptions))
+            {
+                throw new InvalidOperationException(
+                    "The gcd of the unit check returned a value that does not divide both operands: " +
+                    "an internal error.");
+            }
+
+            // The divisor is N itself when the product is 0 modulo N (Y_0 = N / 3 and Y_1 = 3 for an even E, where 3
+            // divides N), so it is described by its size and its low bits: a decimal string of an N-sized value takes
+            // time quadratic in its length.
+            return $"The final Pietrzak claims share a divisor of {divisor.GetBitLength()} bits " +
+                $"(low 64 bits 0x{(ulong)(divisor & ulong.MaxValue):X16}) with N, so a value of the proof is not " +
+                "invertible modulo N: N is composite and the probable-prime verdict is forged.";
+        }
+
+        if (header.E <= QuadraticHostModulus.MaxExponent && !BigInteger.ModPow(header.Base, n - 1, n).IsOne)
+        {
+            return "The proof claims a^(N-1) = 1 (mod N), but a^(N-1) mod N computed directly is not 1: " +
+                "N is composite and the probable-prime verdict is forged.";
+        }
+
+        return null;
     }
 
     /// <summary>

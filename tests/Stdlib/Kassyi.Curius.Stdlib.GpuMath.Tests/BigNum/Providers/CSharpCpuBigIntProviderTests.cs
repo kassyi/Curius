@@ -227,7 +227,7 @@ public class CSharpCpuBigIntProviderTests : IDisposable
 
     // The CPU provider has the exact integer square root on the host: it writes floor(sqrt(a)) whatever the estimate,
     // r² <= a < (r + 1)², over an estimate of all ones.
-    // mutant: CSharpCpuBigIntProvider.cs:SqrtFloorCorrection `a.Sqrt()` -> `a.Sqrt() + 1` (all three)
+    // mutant: CSharpCpuBigIntProvider.cs:SqrtFloor `a.Sqrt()` -> `a.Sqrt() + 1` (all three)
     [Theory]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.HappyPath)]

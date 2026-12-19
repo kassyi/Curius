@@ -39,9 +39,10 @@ public enum TestCategory
     GpuTrap,
 
     /// <summary>
-    /// A test whose memory peak is set by the size it tests (a 2 GiB buffer), not by leaks. It also carries
-    /// <see cref="Stress"/>, so the default runs skip it; CI runs it in a test host of its own, under the
-    /// <c>large</c> value of <c>tests/memory-budgets.yml</c>.
+    /// A test whose memory peak is set by the size it tests (a 2 GiB buffer), not by leaks; from its start the test
+    /// host runs under the <c>large</c> value of <c>tests/memory-budgets.yml</c>. A test that also carries
+    /// <see cref="Stress"/> is skipped by the default runs, and CI runs it in a test host of its own; a test without
+    /// <see cref="Stress"/> runs in the default host, and the tests after it run under the large value too.
     /// </summary>
     LargeMemory
 }
