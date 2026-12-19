@@ -33,7 +33,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 internal sealed class HostDivstepLeaf : IDisposable
 {
     /// <summary>The steps of one chunk, one 62-bit limb.</summary>
-    public const int ChunkSteps = 62;
+    public const int ChunkSteps = DivstepMatrix.MaxSteps;
 
     // Progress counters sit one per 128 bytes, so that two workers never write the same cache line
     private const int Stride = 16;
@@ -54,6 +54,7 @@ internal sealed class HostDivstepLeaf : IDisposable
     private long _generation;
     private int _chunks;
     private int _steps;
+    private bool _hasMatrix;
     private volatile bool _stop;
 
     /// <summary>
@@ -133,8 +134,9 @@ internal sealed class HostDivstepLeaf : IDisposable
 
     /// <summary>
     /// Runs <paramref name="steps"/> divsteps from <paramref name="delta"/> and the low <paramref name="steps"/> bits
-    /// of <paramref name="f"/> and <paramref name="g"/> (little-endian 32-bit words, two's complement; words beyond the
-    /// spans and bits above <paramref name="steps"/> are ignored), and keeps the matrix for <see cref="CopyEntry"/>.
+    /// of <paramref name="f"/> and <paramref name="g"/> (little-endian 32-bit words; bits above
+    /// <paramref name="steps"/> are ignored, and a span shorter than <paramref name="steps"/> bits reads as zero
+    /// above its words, never sign-extended), and keeps the matrix for <see cref="CopyEntry"/>.
     /// </summary>
     /// <returns>The <c>delta</c> after the steps.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="steps"/> is not in <c>[1, maxSteps]</c>, or
@@ -163,17 +165,29 @@ internal sealed class HostDivstepLeaf : IDisposable
             throw new InvalidOperationException("An earlier leaf failed on a worker thread.", earlier.SourceException);
         }
 
+        _hasMatrix = false;
         _steps = steps;
         _chunks = SignedLimbs62.CountFor(steps);
         _deltas[0] = delta;
         SignedLimbs62.Read(f, _f[0], _chunks);
         SignedLimbs62.Read(g, _g[0], _chunks);
         var generation = _generation + 1;
+        if ((uint)generation == 0)
+        {
+            // A progress tag holds the low 32 bits of its generation, so from here a tag of an earlier run could pass
+            // for one of this run. Every worker is idle (the last Run waited for all of them), so the records of the
+            // runs before this one are dropped instead.
+            Array.Clear(_windowProgress);
+            Array.Clear(_matrixProgress);
+        }
+
         if (_workers.Length == 0)
         {
             _generation = generation;
             for (var c = 0; c < _chunks; c++)
             {
+                // Dispose comes from another thread and ends the run, as it does in the wait of the worker path
+                ObjectDisposedException.ThrowIf(_stop, this);
                 Chunk(c, generation);
             }
         }
@@ -191,10 +205,11 @@ internal sealed class HostDivstepLeaf : IDisposable
                 }
             }
 
-            ObjectDisposedException.ThrowIf(_stop, this);
             _failure?.Throw();
         }
 
+        ObjectDisposedException.ThrowIf(_stop, this);
+        _hasMatrix = true;
         return _deltas[_chunks];
     }
 
@@ -207,14 +222,17 @@ internal sealed class HostDivstepLeaf : IDisposable
     /// 1.</exception>
     /// <exception cref="ArgumentException"><paramref name="magnitude"/> is shorter than
     /// <see cref="EntryWords"/>.</exception>
-    /// <exception cref="InvalidOperationException">No <see cref="Run"/> came before.</exception>
+    /// <exception cref="InvalidOperationException">No <see cref="Run"/> came before, or the last one did not
+    /// finish.</exception>
     public bool CopyEntry(int row, int column, Span<uint> magnitude)
     {
         ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)row, 1u, nameof(row));
         ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)column, 1u, nameof(column));
-        if (_chunks == 0)
+        if (!_hasMatrix)
         {
-            throw new InvalidOperationException("The leaf has not run yet.");
+            // A run that threw leaves the limbs of its chunks half written, which are neither this run's nor the one
+            // before it
+            throw new InvalidOperationException("The leaf has no matrix: no run came before, or the last one failed.");
         }
 
         var words = EntryWords;

@@ -23,7 +23,11 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 /// <item><description><b>P-edges</b>: <c>g = 0</c> gives <c>[[2^t, 0], [0, 1]]</c>, whose entry <c>2^t</c> takes the
 /// extra word; all-ones inputs; <c>g = -f</c>.</description></item>
 /// <item><description><b>P-failure</b>: a failed chunk reaches the caller as its own exception, and disposing during a
-/// run ends it; neither hangs.</description></item>
+/// run ends it, with and without workers; neither hangs. A run that threw leaves no matrix to
+/// copy.</description></item>
+/// <item><description><b>P-generation</b>: the results stay right when the run counter passes the low 32 bits a
+/// progress tag holds, and a step count outside <c>[1, 62]</c> is refused instead of looping
+/// forever.</description></item>
 /// <item><description><b>P-pinning</b>: a worker given a processor runs on it and is counted.</description></item>
 /// </list>
 /// </para>
@@ -252,8 +256,30 @@ public class HostDivstepLeafTests
         Assert.Throws<ObjectDisposedException>(() => leaf.Run(1, odd, odd, 10));
     }
 
+    // 63 steps can overflow a matrix entry; from 64 on the inner loop would never return
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(HostDivstepLeaf.ChunkSteps + 1)]
+    [InlineData(64)]
+    [InlineData(126)]
+    public void DivstepMatrixRun_StepsOutsideItsRange_Throws(int steps) =>
+        AssertEnds(() =>
+            Assert.Throws<ArgumentOutOfRangeException>(() => DivstepMatrix.Run(1, 1, 0, steps, out _)));
+
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_f")]
     private static extern ref long[][] WindowBuffers(HostDivstepLeaf leaf);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_generation")]
+    private static extern ref long RunGeneration(HostDivstepLeaf leaf);
+
+    // One counter per chunk, 16 elements apart
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_windowProgress")]
+    private static extern ref long[] WindowProgress(HostDivstepLeaf leaf);
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_matrixProgress")]
+    private static extern ref long[] MatrixProgress(HostDivstepLeaf leaf);
 
     // Runs the action on its own thread, so that a hang fails the test instead of stopping the test run
     private static void AssertEnds(Action action)
@@ -282,6 +308,89 @@ public class HostDivstepLeafTests
             Assert.Throws<IndexOutOfRangeException>(() => leaf.Run(1, odd, odd, 1000));
             var refused = Assert.Throws<InvalidOperationException>(() => leaf.Run(1, odd, odd, 1000));
             Assert.IsType<IndexOutOfRangeException>(refused.InnerException);
+        });
+
+    // A run that threw leaves the limbs of its chunks half written: they belong to neither run
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void CopyEntry_AfterAFailedRun_Throws(int workers) =>
+        AssertEnds(() =>
+        {
+            var processors = new int[workers];
+            Array.Fill(processors, -1);
+            using var leaf = new HostDivstepLeaf(1000, processors);
+            uint[] odd = [3u];
+
+            leaf.Run(1, odd, odd, 1000);
+            Assert.False(leaf.CopyEntry(0, 0, new uint[leaf.EntryWords]));
+
+            WindowBuffers(leaf)[1] = [];
+            Assert.Throws<IndexOutOfRangeException>(() => leaf.Run(1, odd, odd, 1000));
+            Assert.Throws<InvalidOperationException>(() => leaf.CopyEntry(0, 0, new uint[leaf.EntryWords]));
+        });
+
+    // A progress tag holds the low 32 bits of its generation, so the run that takes the counter over 2^32 drops the
+    // records of the runs before it. Without that, this run's waits pass on the tags of the first run below.
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void Run_GenerationOverTheLowWord_EqualsPlainDivsteps(int workers) =>
+        AssertEnds(() =>
+        {
+            const int steps = 4000;
+            var words = steps / 32 + 1;
+            var processors = new int[workers];
+            Array.Fill(processors, -1);
+            using var leaf = new HostDivstepLeaf(steps, processors);
+            var random = new Random(31);
+            var f = OddWords(random, words);
+            var g = RandomWords(random, words);
+
+            // Generation 1 publishes a tag for every chunk of a long leaf
+            AssertLeaf(leaf, 1, f, g, steps);
+
+            // A short leaf leaves the tags of the chunks above its own untouched, and takes the counter to 2^32 - 1.
+            // The workers run the written generation at once, with the one chunk of this leaf.
+            AssertLeaf(leaf, 1, f, g, HostDivstepLeaf.ChunkSteps);
+            RunGeneration(leaf) = (1L << 32) - 1;
+            AssertLeaf(leaf, 1, f, g, HostDivstepLeaf.ChunkSteps);
+
+            // Generation 2^32 + 1 holds the low 32 bits of generation 1
+            AssertLeaf(leaf, 1, OddWords(random, words), RandomWords(random, words), steps);
+        });
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_DuringRunWithoutWorkers_EndsTheRun() =>
+        AssertEnds(() =>
+        {
+            const int steps = 1_000_000;
+            var words = steps / 32 + 1;
+            var random = new Random(11);
+            var f = OddWords(random, words);
+            var g = RandomWords(random, words);
+            var leaf = new HostDivstepLeaf(steps, []);
+            Exception? failure = null;
+            var runner = new Thread(() => failure = Record.Exception(() => leaf.Run(1, f, g, steps)))
+            {
+                IsBackground = true
+            };
+            runner.Start();
+
+            // The first chunk has published its window, so the run is inside its chunk loop
+            Assert.True(SpinWait.SpinUntil(() => Volatile.Read(ref WindowProgress(leaf)[0]) != 0,
+                TimeSpan.FromSeconds(30)));
+            leaf.Dispose();
+            Assert.True(runner.Join(TimeSpan.FromSeconds(30)), "The run did not return.");
+            Assert.IsType<ObjectDisposedException>(failure);
+
+            // The last chunk never ran: the run stopped between two chunks, not after all of them
+            Assert.Equal(0, MatrixProgress(leaf)[^16]);
         });
 
     [Fact]

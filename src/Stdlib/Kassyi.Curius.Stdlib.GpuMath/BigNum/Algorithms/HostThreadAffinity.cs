@@ -36,10 +36,9 @@ internal static class HostThreadAffinity
         return false;
     }
 
-    // extern [DllImport] and not partial [LibraryImport], for the same reason as the generated native bindings
-    // (NativeBindingEmitter): the LibraryImport generator never sees another generator's view of the library, so the
-    // partial declarations stay unimplemented wherever the library is compiled without it, as the diagnostic audit of
-    // the standard library does (CS8795). Every parameter here is blittable, so the two attributes marshal alike.
+    // extern [DllImport] and not partial [LibraryImport]: the diagnostic audit of the standard library compiles these
+    // sources without the LibraryImport generator, where a partial declaration has no implementation (CS8795). Every
+    // parameter here is blittable, so the two attributes marshal alike.
     [DllImport("kernel32.dll", ExactSpelling = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static extern nint GetCurrentThread();

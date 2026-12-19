@@ -10,10 +10,15 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// <param name="R">The factor of <c>g</c> in the new <c>g</c>.</param>
 internal readonly record struct DivstepMatrix(long U, long V, long Q, long R)
 {
+    /// <summary>The most divsteps one call of <see cref="Run"/> takes, the bits of one limb.</summary>
+    public const int MaxSteps = 62;
+
     /// <summary>
-    /// Runs <paramref name="steps"/> divsteps (1 to 62) on the low words of <c>f</c> and <c>g</c>, in variable time.
+    /// Runs <paramref name="steps"/> divsteps (1 to <see cref="MaxSteps"/>) on the low words of <c>f</c> and <c>g</c>,
+    /// in variable time.
     /// </summary>
     /// <returns>The <c>delta</c> after the steps.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="steps"/> is not in <c>[1, 62]</c>.</exception>
     /// <exception cref="InvalidOperationException"><paramref name="f"/> is even.</exception>
     /// <remarks>
     /// After libsecp256k1's <c>secp256k1_modinv64_divsteps_62_var</c>, with <c>eta = -delta</c>. With <c>i</c> steps
@@ -21,6 +26,11 @@ internal readonly record struct DivstepMatrix(long U, long V, long Q, long R)
     /// </remarks>
     public static long Run(long delta, ulong f, ulong g, int steps, out DivstepMatrix matrix)
     {
+        // With 63 steps an entry can reach 2^63, which a long does not hold. From 64 on the loop below never ends: i is
+        // a shift count, taken mod 64, so at i = 64 no zero is counted and i stays where it is
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(steps);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(steps, MaxSteps);
+
         // With f even, adding a multiple of f cannot clear the low bit of g, and the loop below would never end
         if ((f & 1) == 0)
         {
