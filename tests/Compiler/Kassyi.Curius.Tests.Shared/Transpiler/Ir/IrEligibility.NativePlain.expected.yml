@@ -12029,6 +12029,7 @@
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "SequenceExtensions.GetEnumerator", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "SequenceExtensions.GetEnumerator", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/LanguageFeatures/CSharp8And9Forms.cs", method: "SequenceExtensions.GetEnumerator", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "TestCases/Diagnostics/LocalFunctionGroupQueryResult.cu.cs", method: "LocalFunctionGroupQueryResultKernels.GroupKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/LocalJaggedEscape.cs", method: "LocalJaggedEscapeCases.Make", unsupported: "NativePlain:IrArrayCreation/-", count: 1}

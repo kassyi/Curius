@@ -5287,15 +5287,15 @@
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "ExpressionEmissionDifferentialKernels.BlockLambdaReturnsMixedTypesKernel":
-    "IrBinary/Helper": {matched: 13, unobservable: 6}
+    "IrBinary/Helper": {matched: 14, unobservable: 6}
     "IrBinary/Plain": {matched: 3, unobservable: 5}
-    "IrConstant/Literal": {matched: 23}
+    "IrConstant/Literal": {matched: 24}
     "IrConstant/Value": {matched: 1}
     "IrConversion/Cast": {unobservable: 3}
     "IrConversion/FloatToInteger": {unobservable: 3}
     "IrSequence/Plain": {unobservable: 1}
-    "IrVariableReference/Local": {matched: 17}
-    "IrVariableReference/Parameter": {matched: 15}
+    "IrVariableReference/Local": {matched: 18}
+    "IrVariableReference/Parameter": {matched: 16}
   "ExpressionEmissionDifferentialKernels.ByteEnumValue":
     "IrConversion/Cast": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
@@ -5318,14 +5318,14 @@
     "IrVariableReference/Local": {matched: 48}
     "IrVariableReference/Parameter": {matched: 5}
   "ExpressionEmissionDifferentialKernels.LocalFunctionReturnsMixedTypesKernel":
-    "IrBinary/Helper": {matched: 17, unobservable: 6}
+    "IrBinary/Helper": {matched: 18, unobservable: 6}
     "IrBinary/Plain": {matched: 2, unobservable: 3}
-    "IrConstant/Literal": {matched: 24}
+    "IrConstant/Literal": {matched: 25}
     "IrConstant/Value": {matched: 1}
     "IrConversion/Cast": {unobservable: 3}
     "IrConversion/FloatToInteger": {unobservable: 2}
-    "IrVariableReference/Local": {matched: 22}
-    "IrVariableReference/Parameter": {matched: 19}
+    "IrVariableReference/Local": {matched: 23}
+    "IrVariableReference/Parameter": {matched: 20}
   "ExpressionEmissionDifferentialKernels.NestedMemberInitializerKernel":
     "IrBinary/Helper": {matched: 4, unobservable: 20}
     "IrBinary/Plain": {matched: 2}
@@ -32767,6 +32767,10 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "SequenceExtensions.GetEnumerator":
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/LocalFunctionGroupQueryResult.cu.cs":
+  "LocalFunctionGroupQueryResultKernels.GroupKernel":
+    "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/LocalJaggedEscape.cs":
   "LocalJaggedEscapeCases.Make":
