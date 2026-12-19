@@ -104,11 +104,15 @@
       <_CuriusLatestCopyDir Condition="$([System.IO.File]::Exists('$(_CuriusCompilerCopyPointer)'))">$([System.IO.File]::ReadAllText('$(_CuriusCompilerCopyPointer)').Trim())</_CuriusLatestCopyDir>
       <_CuriusCopyWins Condition="!('$(_CuriusLatestCopyDir)' != '' and $(_CuriusLatestCopyDir.StartsWith('$(_CuriusCompilerCopyPrefix)', System.StringComparison.OrdinalIgnoreCase)) and !$(_CuriusLatestCopyDir.Contains('..')) and Exists('$(_CuriusLatestCopyDir)Microsoft.Build.Tasks.CodeAnalysis.dll'))">true</_CuriusCopyWins>
     </PropertyGroup>
-    <!-- The pointer is replaced by a rename, never rewritten in place, so a reader sees no pointer or a whole one -->
+    <!-- The pointer is replaced by a rename, never rewritten in place, so a reader sees the old pointer or the new one.
+         Move deletes the old pointer before it renames on systems other than Windows, so mv renames there. A skipped
+         task leaves MSBuildLastTaskResult as it was, so the result below is that of whichever one ran. -->
     <WriteLinesToFile Condition="'$(_CuriusCopyWins)' == 'true'" ContinueOnError="WarnAndContinue"
       File="$(_CuriusCompilerCopyPointer).$(_CuriusCopyId)" Lines="$(_CuriusNewCompilerCopyDir)" Overwrite="true" />
-    <Move Condition="'$(_CuriusCopyWins)' == 'true' and '$(MSBuildLastTaskResult)' == 'true'" ContinueOnError="WarnAndContinue"
+    <Move Condition="'$(_CuriusCopyWins)' == 'true' and '$(MSBuildLastTaskResult)' == 'true' and $([MSBuild]::IsOSPlatform('Windows'))" ContinueOnError="WarnAndContinue"
       SourceFiles="$(_CuriusCompilerCopyPointer).$(_CuriusCopyId)" DestinationFiles="$(_CuriusCompilerCopyPointer)" />
+    <Exec Condition="'$(_CuriusCopyWins)' == 'true' and '$(MSBuildLastTaskResult)' == 'true' and !$([MSBuild]::IsOSPlatform('Windows'))" ContinueOnError="WarnAndContinue"
+      Command="mv -f -- &quot;$(_CuriusCompilerCopyPointer).$(_CuriusCopyId)&quot; &quot;$(_CuriusCompilerCopyPointer)&quot;" />
     <PropertyGroup Condition="'$(_CuriusCopyWins)' == 'true'">
       <_CuriusCopyPublished>$(MSBuildLastTaskResult)</_CuriusCopyPublished>
     </PropertyGroup>
@@ -223,8 +227,13 @@
     <ItemGroup Condition="'@(_CuriusAnalyzerPublish)' != ''">
       <_CuriusAnalyzerToMove Include="@(_CuriusAnalyzerPublish)" Condition="!Exists('%(PublishedDir)/%(AnalyzerName)')" />
     </ItemGroup>
+    <!-- Several builds can find the file missing above and all rename their copies onto it, so each rename must replace
+         the file in one step. Move does on Windows (MoveFileEx). On other systems Move deletes the file and then renames,
+         and a compiler that opens the file in between fails with CS0006; mv replaces it with one rename(2). -->
     <Move SourceFiles="@(_CuriusAnalyzerToMove)" DestinationFiles="@(_CuriusAnalyzerToMove->'%(PublishedDir)/%(AnalyzerName)')"
-      ContinueOnError="true" Condition="'@(_CuriusAnalyzerToMove)' != ''" />
+      ContinueOnError="true" Condition="'@(_CuriusAnalyzerToMove)' != '' and $([MSBuild]::IsOSPlatform('Windows'))" />
+    <Exec Command="mv -f -- &quot;%(_CuriusAnalyzerToMove.FullPath)&quot; &quot;%(_CuriusAnalyzerToMove.PublishedDir)/%(_CuriusAnalyzerToMove.AnalyzerName)&quot;"
+      ContinueOnError="true" Condition="'@(_CuriusAnalyzerToMove)' != '' and !$([MSBuild]::IsOSPlatform('Windows'))" />
     <!-- Left when another build published the same bytes first. -->
     <Delete Files="@(_CuriusAnalyzerTemp)" ContinueOnError="true" Condition="'@(_CuriusAnalyzerTemp)' != ''" />
     <ItemGroup Condition="'@(_CuriusAnalyzerCopy)' != ''">
