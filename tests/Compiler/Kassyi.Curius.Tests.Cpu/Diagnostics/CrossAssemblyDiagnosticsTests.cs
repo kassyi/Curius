@@ -515,8 +515,9 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // The finder of the forms that only the state machine cannot keep finds the use of a stack-only library function
-    // where the analyzer reports it, and also when both CPU barrier models are Stack, where nothing is reported: the form
-    // exists whatever the models, only the report depends on them. A CUDA kernel calls its CUDA text, so it has none
+    // where the analyzer reports it, and also when both CPU barrier models are Stack, where nothing is reported: the
+    // form exists whatever the models, only the report depends on them. A CUDA kernel calls its CUDA text, so it has
+    // none
     [Theory]
     [InlineData("Cpu", null, 1)]
     [InlineData("Cpu", "Stack", 1)]
@@ -531,7 +532,8 @@ public class CrossAssemblyDiagnosticsTests
             HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
         var compilation = DeviceLibraryBuilder.CreateConsumer(ConsumerOfTwiceOnly(), library);
         var isCuda = dialect == "Cuda";
-        var tree = compilation.SyntaxTrees.Single(static tree => tree.FilePath.EndsWith("consumer.cs", StringComparison.Ordinal));
+        var tree = compilation.SyntaxTrees.Single(static tree =>
+            tree.FilePath.EndsWith("consumer.cs", StringComparison.Ordinal));
         var model = compilation.GetSemanticModel(tree);
         var context = new StateMachineOnlySourceContext(BuildsCpuPaths: !isCuda, IsCuda: isCuda,
             NeedsManagedStateMachines: !isCuda);

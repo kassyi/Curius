@@ -98,8 +98,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
+        var assignment = (AssignmentExpressionSyntax)context.Node;
         if (StateMachineOnlyFormFinder.FindRefReturnTargetValue(
-                (AssignmentExpressionSyntax)context.Node, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
+                assignment, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
             !IsStackOnlyKernel(context, models))
         {
             ReportFrameUnholdable(context, finding);

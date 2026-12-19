@@ -596,9 +596,10 @@ internal static class GpuCodeConstraints
     }
 
     /// <summary>
-    /// Whether <paramref name="node"/>, an array creation of a lowered body, is the value that the state machine assigns to
-    /// the frame field of a constant-size local array (CURI0003, <see cref="StackArrayAcrossBarrier"/>): the creation of
-    /// an array of one dimension that is no longer the initializer of a declaration, which writes a stack array.
+    /// Whether <paramref name="node"/>, an array creation of a lowered body, is the value that the state machine
+    /// assigns to the frame field of a constant-size local array (CURI0003, <see cref="StackArrayAcrossBarrier"/>): the
+    /// creation of an array of one dimension that is no longer the initializer of a declaration, which writes a stack
+    /// array.
     /// </summary>
     /// <remarks>
     /// The one test of the transpiler, which reports the form where it writes the creation, and of
@@ -622,7 +623,9 @@ internal static class GpuCodeConstraints
             }
         } assignment && assignment.Right == node;
 
-    /// <summary>Whether the size of a stack array is a constant, which a C++ array declaration needs (CURI0003).</summary>
+    /// <summary>
+    /// Whether the size of a stack array is a constant, which a C++ array declaration needs (CURI0003).
+    /// </summary>
     public static bool IsConstantArraySize(ExpressionSyntax size, SemanticModel semanticModel) =>
         semanticModel.GetSafeConstantValue(size).HasValue;
 

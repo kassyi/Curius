@@ -548,7 +548,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     // array would live on the heap, which device code does not have (CURI0001), or has more than one dimension (CURI0003)
     public override void VisitArrayCreationExpression(ArrayCreationExpressionSyntax node)
     {
-        // The form is found as StateMachineOnlyFormFinder.FindAfterLowering finds it, before the state machine is written
+        // The form is found as StateMachineOnlyFormFinder.FindAfterLowering finds it, before the state machine is
+        // written
         if (GpuCodeConstraints.IsStackArrayAcrossBarrier(node, Context.Query.SemanticModel))
         {
             Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,

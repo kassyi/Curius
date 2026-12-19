@@ -51,15 +51,15 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         CheckUses(node, ref context);
 
     // A user-defined conversion operator (implicit or explicit), or the operator true that a condition calls, of an
-    // imported struct comes with the struct's record. An implicit operator macro conversion of a ref struct has none: the
-    // consumer writes its first-field member itself, as ImportedStructMembers and the exporter leave it out
+    // imported struct comes with the struct's record. An implicit operator macro conversion of a ref struct has none:
+    // the consumer writes its first-field member itself, as ImportedStructMembers and the exporter leave it out
     public void Analyze(MethodDeclarationSyntax node, ref ValidationContext context) => CheckUses(node, ref context);
 
     /// <summary>
     /// The uses of device code of another assembly at <paramref name="node"/>, each with the declaration its record is
     /// found by, the declaration its message names and where it is reported: the one list of what this rule checks,
-    /// which the rule reports and <see cref="FindStackOnlyUses"/> asks. Empty for a node of any other kind than the ones
-    /// <see cref="GpuKernelValidationWalker"/> gives to the rule.
+    /// which the rule reports and <see cref="FindStackOnlyUses"/> asks. Empty for a node of any other kind than the
+    /// ones <see cref="GpuKernelValidationWalker"/> gives to the rule.
     /// </summary>
     internal static ImmutableArray<ImportedUse> FindUses(SyntaxNode node, SemanticModel model)
     {
@@ -362,8 +362,8 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     /// <summary>
     /// Whether a use of <paramref name="imported"/> is a use of a function that has only a stack form, by a caller that
     /// runs a managed state machine (<paramref name="needsManagedStateMachine"/>): the use that CURI0089 reports unless
-    /// both CPU paths run on stacks. A record that is not compatible or failed in the dialect is another CURI0089 and not
-    /// this form (<see cref="ReferenceIndex.CheckRecord"/> returns that problem first).
+    /// both CPU paths run on stacks. A record that is not compatible or failed in the dialect is another CURI0089 and
+    /// not this form (<see cref="ReferenceIndex.CheckRecord"/> returns that problem first).
     /// </summary>
     internal static bool IsStackOnlyUse(ImportedDeviceRecord imported, bool isCuda, bool needsManagedStateMachine) =>
         needsManagedStateMachine && imported.IsCompatible && !imported.FailedFor(isCuda) &&
@@ -377,7 +377,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     /// <param name="method">The kernel or device function.</param>
     /// <param name="model">The semantic model of its tree.</param>
     /// <param name="isCuda">Whether the dialect is CUDA.</param>
-    /// <param name="needsManagedStateMachines">Whether the method runs a managed state machine (<see cref="ValidationContext.NeedsManagedStateMachines"/>).</param>
+    /// <param name="needsManagedStateMachines">
+    /// Whether the method runs a managed state machine (<see cref="ValidationContext.NeedsManagedStateMachines"/>).
+    /// </param>
     internal static ImmutableArray<StackOnlyUse> FindStackOnlyUses(SyntaxNode method, SemanticModel model, bool isCuda,
         bool needsManagedStateMachines)
     {
@@ -413,9 +415,9 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     internal readonly record struct Problem(DiagnosticDescriptor? Descriptor, object[] Arguments);
 
     /// <summary>
-    /// A use of device code of another assembly: <see cref="Symbol"/> is what its record is found by (a function, a struct,
-    /// a constructor or a conversion), <see cref="Named"/> what the message names, <see cref="Location"/> where it is
-    /// reported.
+    /// A use of device code of another assembly: <see cref="Symbol"/> is what its record is found by (a function, a
+    /// struct, a constructor or a conversion), <see cref="Named"/> what the message names, <see cref="Location"/> where
+    /// it is reported.
     /// </summary>
     internal readonly record struct ImportedUse(ISymbol Symbol, ISymbol Named, Location Location);
 
