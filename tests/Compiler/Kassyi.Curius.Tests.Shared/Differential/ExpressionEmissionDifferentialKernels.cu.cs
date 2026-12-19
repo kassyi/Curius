@@ -1,6 +1,7 @@
 #nullable enable
 using System.Numerics;
 using Kassyi.Curius.Core;
+using Kassyi.ZeroAlloc.Linq;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
@@ -525,7 +526,7 @@ public static partial class ExpressionEmissionDifferentialKernels
         }
 
         int v = a[t];
-        int col = t * 17;
+        int col = t * 18;
 
         // Col 0: int and long returns
         long Pick(int k)
@@ -765,6 +766,10 @@ public static partial class ExpressionEmissionDifferentialKernels
         }
 
         dst[col + 16] = (long)Conditional(v & 15);
+
+        // Col 17: a StackLinq query has no C++ name to write as the result type
+        StackEnumerable<ArrayEnumerator<int>, int> Seq() => a.AsStackEnumerable();
+        dst[col + 17] = Seq().Count(x => x > v);
     }
 
     // -------------------------------------------------------------------------
@@ -783,7 +788,7 @@ public static partial class ExpressionEmissionDifferentialKernels
         }
 
         int v = a[t];
-        int col = t * 13;
+        int col = t * 14;
 
         // Col 0: int and long returns
         Func<int, long> pick = k =>
@@ -936,5 +941,9 @@ public static partial class ExpressionEmissionDifferentialKernels
             return DiffByteEnum.One;
         };
         dst[col + 12] = (long)conditional(v & 15);
+
+        // Col 13: a StackLinq query has no C++ name to write as the result type
+        var sequence = () => a.AsStackEnumerable();
+        dst[col + 13] = sequence().Count(x => x > v);
     }
 }

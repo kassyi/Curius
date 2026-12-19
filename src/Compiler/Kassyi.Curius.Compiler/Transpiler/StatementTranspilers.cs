@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles the if statement and the local function statement to CUDA C++.</summary>
@@ -65,8 +67,9 @@ internal static class StatementTranspilers
             {
                 RefKind: RefKind.None,
                 ReturnsVoid: false,
-                ReturnType.TypeKind: not (TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error)
-            })
+                ReturnType: { TypeKind: not TypeKind.Delegate } returnType
+            } ||
+            !CppTypeWriter.HasCppSpelling(context.Emitter.Dialect, returnType))
         {
             return;
         }

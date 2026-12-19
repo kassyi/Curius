@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
+
 namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;/// <summary>
 /// Transpiles anonymous function syntax nodes (simple lambdas, parenthesized lambdas, and anonymous methods)
 /// into target dialect C++ capture-by-reference lambdas (<c>[&amp;](...) { ... }</c>).
@@ -95,8 +97,9 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             context.Query.SemanticModel.GetDeclaredSymbol<IParameterSymbol>(node) is
             {
                 RefKind: RefKind.None,
-                Type: { TypeKind: not (TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error) } type
-            } parameter)
+                Type: { TypeKind: not TypeKind.Delegate } type
+            } parameter &&
+            CppTypeWriter.HasCppSpelling(context.Emitter.Dialect, type))
         {
             MethodSignatureTranspiler.WriteParameterDeclaration(node, type, parameter, ref context);
             return;
@@ -119,7 +122,8 @@ public sealed class LambdaExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
                 TypeKind: TypeKind.Delegate,
                 DelegateInvokeMethod: { RefKind: RefKind.None, ReturnsVoid: false, ReturnType: { } result }
             } ||
-            result.TypeKind is TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error)
+            result.TypeKind is TypeKind.Delegate ||
+            !CppTypeWriter.HasCppSpelling(context.Emitter.Dialect, result))
         {
             return;
         }

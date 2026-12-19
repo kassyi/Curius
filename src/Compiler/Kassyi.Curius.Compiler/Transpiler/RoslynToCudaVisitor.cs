@@ -281,10 +281,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     private bool CanSpellInferredType(ParameterSyntax node, IParameterSymbol parameter)
     {
         var type = parameter.Type;
-        if (type is ITypeParameterSymbol or IErrorTypeSymbol or IDynamicTypeSymbol or { IsAnonymousType: true } ||
-            StackLinqParameterTypes.IsLocalFunctionParameter(parameter) ||
-            StackLinqSymbols.IsStackLinqType(type) ||
-            CppTypeWriter.IsSpelledAsAuto(Context.Emitter.Dialect, type))
+        if (StackLinqParameterTypes.IsLocalFunctionParameter(parameter) ||
+            !CppTypeWriter.HasCppSpelling(Context.Emitter.Dialect, type))
         {
             return false;
         }

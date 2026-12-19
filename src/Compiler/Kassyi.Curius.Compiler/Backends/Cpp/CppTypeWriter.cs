@@ -146,6 +146,60 @@ internal static class CppTypeWriter
     public static bool IsSpelledAsAuto(ITranspilerDialect dialect, ITypeSymbol typeSymbol) =>
         dialect.IsCuda && typeSymbol.TypeKind == TypeKind.Delegate;
 
+    /// <summary>
+    /// Whether <see cref="AppendType"/> writes a C++ name of <paramref name="typeSymbol"/> that a declaration or a result
+    /// type can use, looking at the type arguments, the element and the pointee as well. <see langword="false"/> for a
+    /// type that has no such name: a StackLinq query (no struct is written for it), an anonymous, dynamic or unresolved
+    /// type, a delegate that the dialect spells as <c>auto</c>, a function pointer (<c>void*</c>), and a type that holds
+    /// one of them. A caller that cannot write the type lets C++ deduce it. A type parameter that is not the type itself
+    /// is left to <see cref="AppendType"/>, which substitutes it or reports it.
+    /// It differs from <c>CppTypeMapping.HasDirectCppType</c> (a declaration that may deduce) in being stricter about the
+    /// parts of a type and about the dialect, and in leaving a nested type parameter to <see cref="AppendType"/>.
+    /// </summary>
+    public static bool HasCppSpelling(ITranspilerDialect dialect, ITypeSymbol typeSymbol)
+    {
+        if (typeSymbol is ITypeParameterSymbol or IErrorTypeSymbol)
+        {
+            return false;
+        }
+
+        return HasCppSpellingOfParts(dialect, typeSymbol);
+    }
+
+    private static bool HasCppSpellingOfParts(ITranspilerDialect dialect, ITypeSymbol typeSymbol)
+    {
+        switch (typeSymbol)
+        {
+            case ITypeParameterSymbol:
+                return true;
+            case IErrorTypeSymbol or IDynamicTypeSymbol or IFunctionPointerTypeSymbol:
+                return false;
+            case IArrayTypeSymbol array:
+                return HasCppSpellingOfParts(dialect, array.ElementType);
+            case IPointerTypeSymbol pointer:
+                return HasCppSpellingOfParts(dialect, pointer.PointedAtType);
+            case not INamedTypeSymbol:
+                // A kind this predicate does not know: let C++ deduce it
+                return false;
+        }
+
+        var named = (INamedTypeSymbol)typeSymbol;
+        if (named.IsAnonymousType || StackLinqSymbols.IsStackLinqType(named) || IsSpelledAsAuto(dialect, named))
+        {
+            return false;
+        }
+
+        foreach (var argument in named.TypeArguments)
+        {
+            if (!HasCppSpellingOfParts(dialect, argument))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     // The forms written without the type's C++ name: arrays, delegates, pointers, WMMA fragments, dialect-mapped types
     private static bool TryAppendSpecialType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol typeSymbol)
         where TServices : struct, ICppTypeServices
