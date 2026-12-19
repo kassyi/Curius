@@ -99,6 +99,26 @@ internal sealed class UniformitySolver(UniformityState state)
         }
     }
 
+    /// <summary>
+    /// The variance that the flow observed for <paramref name="expression"/> itself, unwrapping parentheses; false when
+    /// the flow did not evaluate it (<see cref="GetObservedVariance"/> then takes the evaluated parts it has, or uniform).
+    /// </summary>
+    public bool TryGetObservedVariance(SyntaxNode expression, out ThreadVariance variance)
+    {
+        if (state.Observed == null)
+        {
+            Observe();
+        }
+
+        if (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.UnwrapParentheses();
+        }
+
+        variance = ThreadVariance.Uniform;
+        return state.Observed != null && state.Observed.TryGetValue(expression, out variance);
+    }
+
     /// <summary>The observed variance of <paramref name="expression"/>, unwrapping parentheses.</summary>
     public ThreadVariance GetObservedVariance(SyntaxNode expression)
     {

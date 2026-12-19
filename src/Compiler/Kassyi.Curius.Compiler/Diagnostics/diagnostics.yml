@@ -913,6 +913,14 @@
   defaultSeverity: Warning
   isEnabledByDefault: true
 
+- name: SharedSpanWrittenByEveryThread
+  id: CURI0132
+  title: "Every thread of a block writes the same elements of a shared span"
+  messageFormat: "'{0}' writes the same elements of '{1}' from every thread of the block that reaches it, which is a data race. Run it on one thread with Gpu.SingleThread (once per launch), or give each thread its own slice."
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"

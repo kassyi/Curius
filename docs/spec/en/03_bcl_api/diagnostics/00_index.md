@@ -126,6 +126,7 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0126](CURI0126.md) | Error | A generic struct creates a larger construction of itself without end |
 | [CURI0127](CURI0127.md) | Error | A captured variable outlives the scope that declares it |
 | [CURI0128](CURI0128.md) | Warning | A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution |
+| [CURI0132](CURI0132.md) | Warning | Every thread of a block writes the same elements of a shared span |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |
 
