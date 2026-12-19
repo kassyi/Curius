@@ -165,6 +165,107 @@ public class GenericInstantiationExpansionTests
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id));
     }
 
+    // Every member of EndlessKernel's structs names a larger construction of its struct for each construction: the member
+    // is reported (the type of the indexer parameter for the indexer of EndlessIndexerArgument), and the build shows no
+    // C# error that would hide the report, since the launcher of a kernel that takes such a struct is not written
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_MemberNamingALargerConstruction_ReportsCURI0126AtTheMember(string dialect)
+    {
+        // mutant: IsLargerConstruction does not ask StructTypeExpansion (the builds show CS0426)
+        // mutant: KernelDeclaration.IsLaunchable does not ask HoldsEndless (the builds show CS0426)
+        // mutant: StructOrdering reports the construction limit only (the members are not reported)
+        var (ranges, errors) = await RunMemberExpansionAsync(dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 114, 44, 114, 48), (Analyzer, 120, 52, 120, 56), (Analyzer, 126, 55, 126, 59),
+                (Analyzer, 132, 33, 132, 37), (Analyzer, 138, 42, 138, 46), (Analyzer, 150, 66, 150, 70),
+                (Analyzer, 156, 46, 156, 50), (Analyzer, 164, 46, 164, 50), (Analyzer, 172, 47, 172, 51),
+                (Analyzer, 178, 48, 178, 50), (Analyzer, 184, 54, 184, 58), (Analyzer, 190, 21, 190, 74),
+                (Analyzer, 196, 59, 196, 63), (Analyzer, 202, 51, 202, 55), (Analyzer, 209, 61, 209, 65),
+                (Analyzer, 215, 42, 215, 46), (Analyzer, 228, 36, 228, 40)
+            ],
+            ranges);
+        Assert.Empty(errors);
+    }
+
+    // The constructions that end are all written: each is named by the launcher, and the build shows no C# error
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Analyze_FiniteMemberConstructions_ReportsNothing(string dialect)
+    {
+        // mutant: StructTypeExpansion takes a type argument that the member struct does not use as used (CURI0126 reported)
+        // mutant: StructTypeExpansion.AddEdges makes the edge of a plain type parameter expansive (CURI0126 reported)
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(MemberExpansion));
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+
+        Assert.DoesNotContain(run.Analyzer, static d => d.Id == CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id &&
+                                                       d.Location.GetLineSpan().StartLinePosition.Line + 1 < FirstEndlessLine);
+        var launchers = string.Join(
+            "\n",
+            run.Output.SyntaxTrees
+                .Where(tree => !compilation.SyntaxTrees.Contains(tree))
+                .Select(static tree => tree.ToString()));
+        Assert.Contains("LaunchFiniteKernel(", launchers, System.StringComparison.Ordinal);
+        Assert.DoesNotContain("LaunchEndlessKernel(", launchers, System.StringComparison.Ordinal);
+    }
+
+    // A delegate that names a larger construction in a type argument is no member of the struct (CURI0078 reports the
+    // field); the walks over type arguments end on it
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Analyze_DelegateFieldNamingALargerConstruction_ReportsTheFieldOnly(string dialect)
+    {
+        // mutant: ImportedDeviceCodeRule and WmmaTypeUsage walk with IsLargerConstruction (the run overflows the stack)
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(MemberExpansion, dialect);
+
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.StructLayoutNotRepresentable.Id));
+    }
+
+    // The isolation of an unaligned receiver follows the fields that the receiver holds: it stops at a struct whose
+    // constructions never end
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void RunGenerator_UnalignedReceiverOfEndlessStruct_DoesNotCrash()
+    {
+        // mutant: UnalignedReceiverIsolation.ReachOf does not stop at an endless struct (the run overflows the stack)
+        var (driver, _, _) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.ReadTestCase(MemberExpansion));
+
+        Assert.All(driver.GetRunResult().Results, static result => Assert.Null(result.Exception));
+    }
+
+    private const string MemberExpansion = "Diagnostics/GenericMemberExpansion.cu.cs";
+
+    // The line of the first struct under "Endless" in MemberExpansion
+    private const int FirstEndlessLine = 110;
+
+    // The CURI0126 ranges, in the order of the source, and the C# errors of the output
+    private static async Task<(
+        IReadOnlyList<(DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)> Ranges,
+        List<string> Errors)> RunMemberExpansionAsync(string dialect)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(MemberExpansion));
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+        var reported = run.Analyzer
+            .Select(static d => ReportedDiagnostic.From(Analyzer, d))
+            .Concat(run.Generator.Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Generator, d)))
+            .OrderBy(static d => d.StartLine)
+            .ThenBy(static d => d.StartColumn)
+            .ToImmutableArray();
+        var errors = run.Output.GetDiagnostics()
+            .Where(static d => d.Severity == DiagnosticSeverity.Error)
+            .Select(static d => d.ToString())
+            .ToList();
+        return (reported.Ranges(CuriusDiagnostics.GenericInstantiationDoesNotTerminate.Id), errors);
+    }
+
     // The generator alone writes every definition that the kernels discover, also after the limit has been reported
     [Theory]
     [InlineData(Limit)]

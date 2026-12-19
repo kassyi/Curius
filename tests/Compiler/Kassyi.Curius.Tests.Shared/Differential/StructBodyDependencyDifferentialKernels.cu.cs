@@ -146,4 +146,87 @@ public static partial class StructBodyDependencyDifferentialKernels
         r[o + 4] = top.Value;
         r[o + 5] = new BodyDepConstantUser(x).X;
     }
+
+    public static readonly string[] SetterValueColumns =
+    [
+        "cycle_x",
+        "cycle_back_x",
+        "one_way_two",
+        "init_x",
+    ];
+
+    [GpuKernel]
+    public static void SetterValueKernel(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        int x = inputs[tid] & 0xFFFF;
+        var cycle = new SetterCycleFirst { X = 1 };
+        cycle.Sink = new SetterCycleSecond { Y = x };
+        var oneWay = new SetterOneWayOwner { X = 1 };
+        oneWay.Sink = new SetterOneWayValue { Y = x + 2 };
+        var init = new SetterInitOwner { Sink = new SetterInitValue { Y = x + 3 } };
+
+        int o = tid * 4;
+        r[o + 0] = cycle.X;
+        r[o + 1] = new SetterCycleSecond { Y = x + 1 }.Back.X;
+        r[o + 2] = oneWay.Two;
+        r[o + 3] = init.X;
+    }
+}
+
+// A struct that only the setter of another struct takes: the setter is written with the struct that has it
+public struct SetterCycleFirst
+{
+    public int X;
+
+    public SetterCycleSecond Sink
+    {
+        set { X = value.Y; }
+    }
+}
+
+public struct SetterCycleSecond
+{
+    public int Y;
+
+    public SetterCycleFirst Back => new SetterCycleFirst { X = Y };
+}
+
+public struct SetterOneWayOwner
+{
+    public int X;
+
+    public SetterOneWayValue Sink
+    {
+        set { X = value.Y; }
+    }
+
+    public int Two => X * 2;
+}
+
+public struct SetterOneWayValue
+{
+    public int Y;
+
+    public int Twice => Y * 2;
+}
+
+public struct SetterInitOwner
+{
+    public int X;
+
+    public SetterInitValue Sink
+    {
+        init { X = value.Y; }
+    }
+}
+
+public struct SetterInitValue
+{
+    public int Y;
 }
