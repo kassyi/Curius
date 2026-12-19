@@ -32,7 +32,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         // Each link: the expression that holds the field (null for the bare name of a field of this), the field, whether
         // its offset is unaligned for its type
         var chain = new List<(ExpressionSyntax? Holder, ISymbol Member, bool IsUnaligned)>();
-        var current = location.UnwrapParentheses();
+        var current = location.UnwrapParenthesesAndNullForgiving();
         while (true)
         {
             if (current is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
@@ -40,7 +40,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
                 GetHolderType(access, field, model) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
             {
                 chain.Add((access.Expression, field, IsUnaligned(owner, field, dialect)));
-                current = access.Expression.UnwrapParentheses();
+                current = access.Expression.UnwrapParenthesesAndNullForgiving();
             }
             else if (current is IdentifierNameSyntax &&
                      model.GetSymbol(current) is { } selfField && IsInstanceMember(selfField) &&
@@ -63,7 +63,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
             return false;
         }
 
-        var holder = chain[outermost].Holder?.UnwrapParentheses();
+        var holder = chain[outermost].Holder?.UnwrapParenthesesAndNullForgiving();
         if (holder is ThisExpressionSyntax)
         {
             holder = null;
@@ -92,7 +92,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
             return true;
         }
 
-        var current = location.UnwrapParentheses();
+        var current = location.UnwrapParenthesesAndNullForgiving();
         while (current is MemberAccessExpressionSyntax access && model.GetSymbol(access) is { } field &&
                IsInstanceMember(field))
         {
@@ -110,7 +110,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
                 return true;
             }
 
-            current = access.Expression.UnwrapParentheses();
+            current = access.Expression.UnwrapParenthesesAndNullForgiving();
         }
 
         return false;
