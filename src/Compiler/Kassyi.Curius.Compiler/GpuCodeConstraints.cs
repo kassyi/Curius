@@ -370,6 +370,14 @@ internal static class GpuCodeConstraints
         "span, ref local, stack array or other local that needs its initializer, used by another switch section than the one that declares it";
 
     /// <summary>
+    /// The CURI0003 text for a local that a local function captures, when the C++ lambda of the function is written in
+    /// front of the declaration of the local (the first use of the function is above it) and the local is of a form that
+    /// C++ cannot declare before its initialization (a <c>using</c> variable).
+    /// </summary>
+    public const string CapturedLocalNotDeclarable =
+        "local that a local function captures and uses above its declaration, of a form that C++ cannot declare first (a using variable)";
+
+    /// <summary>
     /// The CURI0003 text for a <c>ref</c> local that the CPU state machine would have to keep in its frame and CURI0039
     /// does not report: one rebound with <c>= ref</c>, one used in another state than its declaration (a switch
     /// section), or the <c>ref</c> iteration variable of a <c>foreach</c> used across a barrier. The frame cannot hold
