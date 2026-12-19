@@ -1,15 +1,17 @@
 // What holds memory outside the job budgets (the build servers that outlive the commands using them), seen from the
 // samples of its processes: which holder belongs to which worktree, and how far the holders of a job's worktree grew while
-// the job ran. Pure: the sampler (memory-sampler.ts) feeds it, the server reads it. Nothing here changes a grant.
+// the job ran; and how much of a job's test budget its test hosts hold now. The sampler (memory-sampler.ts) feeds it,
+// and the memory headroom of the server (server.ts) reads it for its grants.
 
 import { createRequire } from "node:module";
+import { BudgetedSampleMaxAgeMs } from "./constants.ts";
 import { errorMessage } from "./history.ts";
 import { formatJobId } from "./job-id.ts";
 import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "./plugin-api.ts";
 import type { ProcessLivenessModule } from "./lib/types.ts";
 
 const require = createRequire(import.meta.url);
-const { SpawnToleranceMs } = require("./lib/process-liveness.js") as ProcessLivenessModule;
+const { isGone, SpawnToleranceMs } = require("./lib/process-liveness.js") as ProcessLivenessModule;
 
 /** How many parents the walk up from a holder follows (a process tree is never this deep; a loop stops there). */
 const MaxWalkDepth = 64;
@@ -87,6 +89,15 @@ interface Growth {
   samples: number;
 }
 
+/** A process that the test budget of its job counts (ExternalMemoryHolder.budgetedProcessNames). */
+interface Budgeted {
+  pid: number;
+  /** The job whose budget counts it; null when the walk up from it reached none, and then no job is credited. */
+  jobId: number | null;
+  /** What it takes of the free memory now, in MB. */
+  heldMb: number;
+}
+
 /** Where a key's worktree came from: the command's own build root (`buildRoot`), or the job that started the holder. */
 type MappingSource = "build-root" | "job";
 
@@ -121,12 +132,13 @@ function isJobProcess(job: TrackedJob, parent: number, created: number): boolean
 /**
  * The running job whose client or command is the nearest ancestor of `pid`, or undefined when the walk reaches none:
  * a parent that is gone, or made after its child (the pid of the dead parent, reused), ends it. Creation times in ms,
- * -1 where Windows reported none.
+ * -1 where Windows reported none. The walk also ends at a process of `barriers`.
  */
 export function ownerJob(
   pid: number,
   table: ReadonlyMap<number, ProcessRow>,
   jobs: readonly TrackedJob[],
+  barriers?: ReadonlySet<number>,
 ): TrackedJob | undefined {
   const visited = new Set<number>([pid]);
   let child = pid;
@@ -143,6 +155,9 @@ export function ownerJob(
     if (job !== undefined) {
       return job;
     }
+    if (barriers?.has(row.ppid) === true) {
+      return undefined;
+    }
     visited.add(row.ppid);
     child = row.ppid;
   }
@@ -157,6 +172,8 @@ function measured(jobs: readonly TrackedJob[]): TrackedJob[] {
 export class MemoryTracker {
   private holders: readonly ExternalMemoryHolder[] = [];
   private readonly log: (text: string) => void;
+  /** True when no process has the pid any more (a check replaces it: its pids are made up). */
+  private readonly gone: (pid: number) => boolean;
   /** The holders alive now, by `pid:startMs`. */
   private readonly live = new Map<string, Held>();
   /** The processes of the sampled names that no holder claims, by `pid:startMs` (not asked again). */
@@ -176,15 +193,25 @@ export class MemoryTracker {
   private readonly ambiguous = new Set<string>();
   private readonly tracks = new Map<number, JobTrack>();
   private readonly failed = new Set<string>();
+  /** The names of the processes that a test budget counts, in lower case. */
+  private budgetedNames: ReadonlySet<string> = new Set();
+  /** Those alive in the last sample, by `pid:startMs`. */
+  private readonly budgeted = new Map<string, Budgeted>();
+  /** When the last sample was read, in ms since the epoch. */
+  private sampledAtMs = -Infinity;
   /** True once a sample has been read: the scheduler then knows what its grant log line can say about the holders. */
   sampled = false;
 
-  constructor(log: (text: string) => void) {
+  constructor(log: (text: string) => void, gone: (pid: number) => boolean = isGone) {
     this.log = log;
+    this.gone = gone;
   }
 
   setHolders(holders: readonly ExternalMemoryHolder[]): void {
     this.holders = holders;
+    this.budgetedNames = new Set(
+      holders.flatMap((holder) => holder.budgetedProcessNames ?? []).map((name) => name.toLowerCase()),
+    );
     // A job granted before the holders were loaded (a restarted scheduler adopts running jobs) was given its own
     // worktree: ask again, and drop what was recorded for the worktree it does not build for
     let changed = false;
@@ -216,10 +243,18 @@ export class MemoryTracker {
    */
   ingest(sample: MemorySample, running: readonly TrackedJob[]): void {
     this.sampled = true;
+    this.sampledAtMs = sample.readAtMs ?? Date.now();
     const present = new Set<string>();
+    const hosts = new Set(
+      sample.processes.filter((item) => this.budgetedNames.has(item.name.toLowerCase())).map((item) => item.pid),
+    );
     for (const item of sample.processes) {
       const id = `${item.pid}:${item.startMs}`;
       present.add(id);
+      if (hosts.has(item.pid)) {
+        this.ingestBudgeted(id, item, sample.table, running, hosts);
+        continue;
+      }
       let held = this.live.get(id);
       if (held === undefined && !this.unclaimed.has(id)) {
         // Without its command line (the sampler could not read it) it is looked at again in the next sample
@@ -243,12 +278,59 @@ export class MemoryTracker {
         this.live.delete(id);
       }
     }
+    for (const id of [...this.budgeted.keys()]) {
+      if (!present.has(id)) {
+        this.budgeted.delete(id);
+      }
+    }
     for (const id of [...this.unclaimed]) {
       if (!present.has(id)) {
         this.unclaimed.delete(id);
       }
     }
     this.observe(running, true, sample.readAtMs);
+  }
+
+  /** A process that a test budget counts: its job is found once, when the sample brings the process table. */
+  private ingestBudgeted(
+    id: string,
+    item: SampledProcess,
+    table: ReadonlyMap<number, ProcessRow> | undefined,
+    running: readonly TrackedJob[],
+    hosts: ReadonlySet<number>,
+  ): void {
+    // Free memory falls by what is resident; private memory alone may be paged out, the working set alone may be shared
+    const heldMb = Math.min(item.privateMb, item.workingSetMb);
+    const known = this.budgeted.get(id);
+    if (known !== undefined) {
+      known.heldMb = heldMb;
+    } else if (table !== undefined) {
+      // A test budget is the peak of one host: a host that a test of another one started is not in it
+      const owner = ownerJob(item.pid, table, measured(running), hosts);
+      // A process older than the grant is not the job's, and one with no known start (-1) cannot be told from a later
+      // process with its pid
+      const started = owner !== undefined && item.startMs >= owner.grantedAt;
+      this.budgeted.set(id, { pid: item.pid, jobId: started ? owner.id : null, heldMb });
+    }
+  }
+
+  /**
+   * What the processes that the job's test budget counts hold now, in MB: that part of the budget is gone from the free
+   * memory already. The memory now, not the peak: a test host that gave memory back may take it again. One that
+   * ended since the last sample counts as 0, since its memory is free again and the job's next host may take it. 0 when
+   * none is known or the last sample is too old to tell.
+   */
+  budgetTakenMb(jobId: number, now = Date.now()): number {
+    if (now - this.sampledAtMs > BudgetedSampleMaxAgeMs) {
+      return 0;
+    }
+    let taken = 0;
+    for (const process of this.budgeted.values()) {
+      if (process.jobId === jobId && !this.gone(process.pid)) {
+        taken += process.heldMb;
+      }
+    }
+    return taken;
   }
 
   private claim(
