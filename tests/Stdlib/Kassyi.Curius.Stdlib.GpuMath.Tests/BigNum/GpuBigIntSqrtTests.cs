@@ -436,11 +436,17 @@ public class GpuBigIntSqrtTests
 
     internal static void AssertIsFloorSquareRoot(BigInteger a, BigInteger r, string label)
     {
-        // r² <= a < (r + 1)² defines floor(sqrt(a)) without a reference implementation; the test's own integer square
-        // root must give the same value.
-        Assert.True(r.Sign >= 0 && r * r <= a && a < (r + 1) * (r + 1), $"{label}: the result is not floor(sqrt(a))");
+        // The test's own integer square root must give the same value.
+        AssertIsFloorSquareRootByDefinition(a, r, label);
         Assert.Equal(FloorSqrt(a), r);
     }
+
+    /// <summary>
+    /// Asserts <c>r² &lt;= a &lt; (r + 1)²</c>, which defines <c>floor(sqrt(a))</c> without a reference
+    /// implementation. Two products instead of the divisions of <see cref="FloorSqrt"/>, for wide roots.
+    /// </summary>
+    internal static void AssertIsFloorSquareRootByDefinition(BigInteger a, BigInteger r, string label) =>
+        Assert.True(r.Sign >= 0 && r * r <= a && a < (r + 1) * (r + 1), $"{label}: the result is not floor(sqrt(a))");
 
     internal static BigInteger BuildSqrtOperand(string kind, int words)
     {

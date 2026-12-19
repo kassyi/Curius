@@ -68,7 +68,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1373211627u, "MarshalingAl
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(314347793u, "MarshalingAliasingDifferentialKernels.cs", 108, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(30622060u, "MarshalingAliasingDifferentialKernels.cs", 110, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1703000185u, "MarshalingAliasingDifferentialKernels.cs", 113, 25, "DeepStructSixContainersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(899032379u, "MarshalingAliasingDifferentialKernels.cs", 115, 35, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1283125316u, "MarshalingAliasingDifferentialKernels.cs", 116, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(221048373u, "MarshalingAliasingDifferentialKernels.cs", 118, 13, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1905853209u, "MarshalingAliasingDifferentialKernels.cs", 120, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1797970446u, "MarshalingAliasingDifferentialKernels.cs", 123, 26, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1613115247u, "MarshalingAliasingDifferentialKernels.cs", 123, 26, "DeepStructSixContainersKernel", "Curius: a null array is read"),
@@ -82,6 +84,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(753137037u, "MarshalingAli
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(69048061u, "MarshalingAliasingDifferentialKernels.cs", 127, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(373895319u, "MarshalingAliasingDifferentialKernels.cs", 128, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(830964436u, "MarshalingAliasingDifferentialKernels.cs", 128, 28, "DeepStructSixContainersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1744545661u, "MarshalingAliasingDifferentialKernels.cs", 128, 28, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(668783503u, "MarshalingAliasingDifferentialKernels.cs", 128, 49, "DeepStructSixContainersKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2028508597u, "MarshalingAliasingDifferentialKernels.cs", 129, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1091178407u, "MarshalingAliasingDifferentialKernels.cs", 129, 28, "DeepStructSixContainersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1278593049u, "MarshalingAliasingDifferentialKernels.cs", 130, 13, "DeepStructSixContainersKernel", "Curius: a null array is read"),
@@ -1400,10 +1404,10 @@ auto __curius_seq_0 = __curius_array_at(__curius_id_2_roSpanBags[0].__curius_mb_
 auto __curius_seq_1 = __curius_id_2_roSpanBags[0].__curius_mb_Tag;
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
-__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffDeepBag __curius_id_9_segElem = __curius_id_3_segBags[0];
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffDeepBag __curius_id_9_segElem = __curius_segment_at(__curius_id_3_segBags, 0, 899032379u);
 __curius_array_at(__curius_id_9_segElem.__curius_mb_Data, 0, 1283125316u)=__curius_add_i32(__curius_array_at(__curius_id_9_segElem.__curius_mb_Data, 0, 1283125316u),300);
 __curius_id_9_segElem.__curius_mb_Tag=__curius_add_i32(__curius_id_9_segElem.__curius_mb_Tag,3);
-__curius_id_3_segBags[0]=__curius_id_9_segElem;
+__curius_segment_at(__curius_id_3_segBags, 0, 221048373u)=__curius_id_9_segElem;
 __curius_array_at(__curius_id_4_memBags[0].__curius_mb_Data, 0, 1905853209u)=__curius_add_i32(__curius_array_at(__curius_id_4_memBags[0].__curius_mb_Data, 0, 1905853209u),400);
 __curius_id_4_memBags[0].__curius_mb_Tag=__curius_add_i32(__curius_id_4_memBags[0].__curius_mb_Tag,4);
 int __curius_id_10_immVal = ([&]() {
@@ -1423,8 +1427,8 @@ return __curius_add_i32(__curius_seq_6,__curius_seq_7);
 }());
 __curius_array_at(__curius_id_6_outTotals, 2, 69048061u)=__curius_id_8_roVal;
 __curius_array_at(__curius_id_6_outTotals, 3, 373895319u)=([&]() {
-auto __curius_seq_8 = __curius_array_at(__curius_id_3_segBags[0].__curius_mb_Data, 0, 830964436u);
-auto __curius_seq_9 = __curius_id_3_segBags[0].__curius_mb_Tag;
+auto __curius_seq_8 = __curius_array_at(__curius_segment_at(__curius_id_3_segBags, 0, 1744545661u).__curius_mb_Data, 0, 830964436u);
+auto __curius_seq_9 = __curius_segment_at(__curius_id_3_segBags, 0, 668783503u).__curius_mb_Tag;
 auto __curius_seq_10 = __curius_add_i32(__curius_seq_8,__curius_seq_9);
 auto __curius_seq_11 = __curius_id_3_segBags.length;
 return __curius_add_i32(__curius_seq_10,__curius_seq_11);
