@@ -89,6 +89,12 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
         return toolchain;
     }
 
+    // A test that runs what it built needs a CPU that runs x86-64-v3 code; the compile-only tests run on any x64 CPU
+    private static void RequireV3Cpu() =>
+        Skip.If(
+            NativeModuleCpuLevel.GetMissingFeatures("x86-64-v3", CpuFeatureWords.Read()).Length != 0,
+            "This CPU does not support x86-64-v3.");
+
     private string Build(ClangClToolchain toolchain, string testCase)
     {
         var source = Path.Combine(_directory, "probe.cpp");
@@ -117,6 +123,7 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
     [Scenario(TestScenario.HappyPath)]
     public unsafe void ClangClToolchain_V3Module_RunsWithoutContraction()
     {
+        RequireV3Cpu();
         var toolchain = RequireToolchain(NativeInstructionSet.X8664V3);
         var library = Build(toolchain, "Tasks/ClangClProbe.cpp");
 
@@ -166,6 +173,7 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public unsafe void ClangClToolchain_RawCpuWords_MatchTheManagedRead()
     {
+        RequireV3Cpu();
         var toolchain = RequireToolchain(NativeInstructionSet.X8664V3);
         var handle = Load(Build(toolchain, "Tasks/ClangClProbe.cpp"));
         var cpuidWords = (delegate* unmanaged<uint*, void>)NativeLibrary.GetExport(handle, "CuriusCpuidWords");
@@ -187,6 +195,7 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public unsafe void ClangClToolchain_GuardTable_MatchesFeatureRows()
     {
+        RequireV3Cpu();
         var toolchain = RequireToolchain(NativeInstructionSet.X8664V3);
         var handle = Load(Build(toolchain, "Tasks/ClangClProbe.cpp"));
         var satisfied = (delegate* unmanaged<uint, uint, uint, uint, ulong, int>)NativeLibrary.GetExport(
@@ -240,6 +249,7 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
     public void ClangClToolchain_EndlessLoop_KeepsRunning()
     {
         const int StillRunningExitCode = 42;
+        RequireV3Cpu();
         var toolchain = RequireToolchain(NativeInstructionSet.X8664V3);
         var source = Path.Combine(_directory, "endless.cpp");
         File.WriteAllText(source, RoslynTestUtility.ReadTestCase("Tasks/ClangClEndlessLoop.cpp"));

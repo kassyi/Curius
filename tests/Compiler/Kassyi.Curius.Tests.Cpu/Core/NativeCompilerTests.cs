@@ -32,11 +32,16 @@ public class NativeCompilerTests
         return string.Equals(level, "x86-64", StringComparison.Ordinal) ? null : level;
     }
 
-    private static string? ReadBuildProperty(string name) =>
-        typeof(NativeCompilerTests).Assembly
+    // Trimmed, and null when empty or white space, as NativeCompilerSettings reads the property in the build
+    private static string? ReadBuildProperty(string name)
+    {
+        var value = typeof(NativeCompilerTests).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()
             .FirstOrDefault(a => string.Equals(a.Key, name, StringComparison.OrdinalIgnoreCase))
             ?.Value;
+        var trimmed = value.AsSpan().Trim();
+        return trimmed.IsEmpty ? null : trimmed.ToString();
+    }
 
     // The name stands in the import table as ASCII text
     private static bool ImportsMsvcOpenMp(ReadOnlySpan<byte> module) =>
