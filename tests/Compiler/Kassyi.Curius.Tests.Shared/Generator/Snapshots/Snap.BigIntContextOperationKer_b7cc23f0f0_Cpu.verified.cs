@@ -207,8 +207,8 @@ __curius_id_4_result[__curius_id_5_i]=__curius_fn_Kassyi__Curius__Stdlib__GpuMat
 }
 
 __forceinline__ bool __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__IsSameArray(CuriusArray<const unsigned int> __curius_id_0_a, CuriusArray<const unsigned int> __curius_id_1_b){
-const unsigned int* __curius_id_2_pa = __curius_id_0_a;
-const unsigned int* __curius_id_3_pb = __curius_id_1_b;
+const unsigned int* __curius_id_2_pa = __curius_pinned_data(__curius_id_0_a);
+const unsigned int* __curius_id_3_pb = __curius_pinned_data(__curius_id_1_b);
 {
 return __curius_id_2_pa==__curius_id_3_pb;
 }

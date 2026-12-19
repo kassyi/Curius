@@ -23,7 +23,7 @@ internal static class CuriusSharedCpuDeviceCode
 public const string Source = @"inline void __curius_fn_Kassyi__Curius__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__PokeSecond(CuriusArray<int> __curius_id_0_view);
 
 inline void __curius_fn_Kassyi__Curius__Tests__Shared__Differential__MarshalingOverlapDifferentialKernels__PokeSecond(CuriusArray<int> __curius_id_0_view){
-int* __curius_id_1_p = __curius_id_0_view;
+int* __curius_id_1_p = __curius_pinned_data(__curius_id_0_view);
 {
 __curius_id_1_p[1]=99;
 }
@@ -19520,7 +19520,7 @@ __curius_switch_1_state_0:
 {
 if((int)threadIdx.x==0)
 {
-int* __curius_id_3_p = __curius_id_0_a;
+int* __curius_id_3_p = __curius_pinned_data(__curius_id_0_a);
 {
 __curius_id_3_p[1]=99;
 }
@@ -20593,7 +20593,7 @@ __curius_switch_1_state_0:
 {
 if((int)threadIdx.x==0)
 {
-int* __curius_id_3_p = __curius_id_0_a;
+int* __curius_id_3_p = __curius_pinned_data(__curius_id_0_a);
 {
 __curius_id_3_p[1]=99;
 }

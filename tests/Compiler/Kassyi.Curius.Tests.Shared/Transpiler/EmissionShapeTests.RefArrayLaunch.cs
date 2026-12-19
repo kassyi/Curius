@@ -291,8 +291,8 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("Shared.Rent(__curius_size_", launcher, StringComparison.Ordinal);
     }
 
-    // A kernel with no slot gets the launchers every kernel had: the error is thrown where it is read, and the empty
-    // arrays keep the one address
+    // A kernel with no slot throws the error where it is read. Its two array arguments may still be compared, so each
+    // empty one has an address of its own on CUDA, and one array passed twice has one
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("Cuda")]
@@ -304,7 +304,11 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain(Failure, launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("TakeLaunchError", launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("TakeNativeError", launcher, StringComparison.Ordinal);
-        Assert.DoesNotContain("EmptyArrayDataStride", launcher, StringComparison.Ordinal);
+        Assert.Equal(dialect == "Cuda", launcher.Contains("EmptyArrayDataStride * 1;", StringComparison.Ordinal));
+        Assert.Equal(dialect == "Cuda", launcher.Contains("EmptyArrayDataStride * 2;", StringComparison.Ordinal));
+        Assert.Equal(dialect == "Cuda", launcher.Contains(
+            "else if (second is not null && global::System.Object.ReferenceEquals(second, first)) __curius_proxy_1[0] = ",
+            StringComparison.Ordinal));
         Assert.DoesNotContain("UnassignedArrayData", launcher, StringComparison.Ordinal);
         Assert.Contains(dialect == "Cuda" ? "ThrowIfLaunchError" : "ThrowIfNativeError", launcher, StringComparison.Ordinal);
     }

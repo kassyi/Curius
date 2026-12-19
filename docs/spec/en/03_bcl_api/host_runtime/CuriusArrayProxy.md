@@ -64,6 +64,12 @@ The number of elements the kernel sees as the array's `Length`.
 | [Flags](#flags) | Reserved (`int`) at byte offset `12`, always `0`. |
 | [EmptyArrayData](#emptyarraydata) | The `Data` of an empty array on CUDA. |
 
+## Properties
+
+| Name | Description |
+| --- | --- |
+| [Empty](#empty) | The shared empty array on CUDA, which every empty `GpuBuffer<T>` converts to. |
+
 ## Data
 
 The raw device pointer (`IntPtr`) at byte offset `0`.
@@ -100,6 +106,18 @@ type. No allocation returns it (`cuMemAlloc` rejects zero bytes).
 ```csharp
 public const nint EmptyArrayData = 256;
 ```
+
+## Empty
+
+The shared empty array on CUDA: `Data` is [EmptyArrayData](#emptyarraydata) and `Length` is `0`. It owns no device memory
+and is not a `null` array. Every empty [GpuBuffer\<T\>](GpuBuffer.md#toproxy) converts to it.
+
+```csharp
+public static CuriusArrayProxy Empty { get; }
+```
+
+The array launchers (`Launch{Kernel}`) do not use it for two different empty C# arrays: those stay two objects, so
+`x == y` in the kernel is `false`, as in C#.
 
 ## Remarks
 
