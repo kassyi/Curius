@@ -20,6 +20,10 @@ internal readonly struct MethodEmissionPlan
 {
     private readonly DeferredLowering? _lowering;
 
+    // Shared by the copies of the plan, like the lowering: where the node of an exception of any output of the method is
+    // kept (see FailureNode)
+    private readonly FailureNode _failureNode;
+
     // Shared by the copies of the plan like the lowering, so each route lowers the method to the IR once; null when
     // no IR route was asked for when the plan was made
     private readonly IrBodyCache? _irBodyCache;
@@ -29,8 +33,10 @@ internal readonly struct MethodEmissionPlan
     private MethodEmissionPlan(MethodDeclarationSyntax declaration, SemanticModel semanticModel, MethodEmissionKind kind,
         IMethodSymbol? symbol, DeferredLowering? lowering, bool isGpuKernelEntry, bool hasAutoResult,
         KernelTwoFormsPlan twoFormsPlan = default, IrBodyCache? irBodyCache = null,
-        IrRouteRequest irRoutes = IrRouteRequest.None, IrManagedBodyCache? managedBodyCache = null)
+        IrRouteRequest irRoutes = IrRouteRequest.None, IrManagedBodyCache? managedBodyCache = null,
+        FailureNode? failureNode = null)
     {
+        _failureNode = failureNode ?? new FailureNode();
         Declaration = declaration;
         SemanticModel = semanticModel;
         Kind = kind;
@@ -61,6 +67,12 @@ internal readonly struct MethodEmissionPlan
     }
 
     public MethodDeclarationSyntax Declaration { get; }
+
+    /// <summary>
+    /// Where the node of an exception that an output of this method throws is kept, to report it there (CURI0048). One for
+    /// each method, shared by the copies of the plan.
+    /// </summary>
+    public FailureNode FailureNode => _failureNode;
 
     public SemanticModel SemanticModel { get; }
 
@@ -250,9 +262,14 @@ internal readonly struct MethodEmissionPlan
     /// <exception cref="ArgumentNullException">
     /// <paramref name="declaration"/> or <paramref name="semanticModel"/> is <see langword="null"/>.
     /// </exception>
-    public static MethodEmissionPlan Create(MethodDeclarationSyntax declaration, SemanticModel semanticModel, bool isKernel)
+    /// <param name="failureNode">
+    /// Where the node of an exception is kept, for a caller that reports the exception of the method (CURI0048): it reads
+    /// the node from the same object after the exception, also when the plan was never made. A new one when omitted.
+    /// </param>
+    public static MethodEmissionPlan Create(MethodDeclarationSyntax declaration, SemanticModel semanticModel, bool isKernel,
+        FailureNode? failureNode = null)
     {
-        var plan = CreateWithoutIr(declaration, semanticModel, isKernel);
+        var plan = CreateWithoutIr(declaration, semanticModel, isKernel, failureNode ?? new FailureNode());
 
         // The routes are read here, once: a plan made inside a request keeps them after the request ends
         var routes = IrRouteSwitch.RequestedRoutes(declaration.SyntaxTree);
@@ -263,11 +280,11 @@ internal readonly struct MethodEmissionPlan
 
         return new MethodEmissionPlan(declaration, semanticModel, plan.Kind, symbol, plan._lowering,
             plan.IsGpuKernelEntry, plan.HasAutoResult, plan.TwoFormsPlan,
-            new IrBodyCache(symbol, semanticModel.Compilation), routes, new IrManagedBodyCache());
+            new IrBodyCache(symbol, semanticModel.Compilation), routes, new IrManagedBodyCache(), plan._failureNode);
     }
 
     private static MethodEmissionPlan CreateWithoutIr(MethodDeclarationSyntax declaration,
-        SemanticModel semanticModel, bool isKernel)
+        SemanticModel semanticModel, bool isKernel, FailureNode failureNode)
     {
         if (declaration is null)
         {
@@ -301,7 +318,7 @@ internal readonly struct MethodEmissionPlan
             }
 
             return new MethodEmissionPlan(declaration, semanticModel, MethodEmissionKind.Kernel, symbol, kernelLowering,
-                isGpuKernelEntry, hasAutoResult, twoFormsPlan);
+                isGpuKernelEntry, hasAutoResult, twoFormsPlan, failureNode: failureNode);
         }
 
         if (symbol != null && declaration.HasBody() &&
@@ -309,19 +326,19 @@ internal readonly struct MethodEmissionPlan
             !IteratorTypeResolver.IsRecursiveIterator(symbol, semanticModel.Compilation))
         {
             return new MethodEmissionPlan(declaration, semanticModel, MethodEmissionKind.Iterator, symbol,
-                lowering: null, isGpuKernelEntry, hasAutoResult);
+                lowering: null, isGpuKernelEntry, hasAutoResult, failureNode: failureNode);
         }
 
         if (symbol == null || !declaration.HasBody() ||
             !SuspensionAnalysis.RequiresStateMachine(symbol, semanticModel.Compilation))
         {
             return new MethodEmissionPlan(declaration, semanticModel, MethodEmissionKind.DeviceFunction, symbol, null,
-                isGpuKernelEntry, hasAutoResult);
+                isGpuKernelEntry, hasAutoResult, failureNode: failureNode);
         }
 
         return new MethodEmissionPlan(declaration, semanticModel, MethodEmissionKind.SuspendingDeviceFunction, symbol,
             new DeferredLowering(declaration, semanticModel, symbol, isDeviceFunction: true), isGpuKernelEntry,
-            hasAutoResult);
+            hasAutoResult, failureNode: failureNode);
     }
 }
 

@@ -252,14 +252,18 @@ internal static class MethodSignatureTranspiler
                 continue;
             }
 
-            if (!GpuCodeConstraints.IsFunctionPointer(parameter.Type) ||
+            var isFunctionPointer = GpuCodeConstraints.IsFunctionPointer(parameter.Type);
+            if ((!isFunctionPointer && !GpuCodeConstraints.HasFunctionPointerTypeArgument(parameter.Type)) ||
                 !parameter.TryGetDeclaringSyntax<ParameterSyntax>(out var paramSyntax) ||
                 paramSyntax.Type is not { } typeSyntax)
             {
                 continue;
             }
 
-            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, typeSyntax, typeSyntax.Kind().ToString());
+            context.Reporter.Fail(
+                CuriusDiagnostics.UnsupportedSyntax,
+                typeSyntax,
+                isFunctionPointer ? typeSyntax.Kind().ToString() : GpuCodeConstraints.FunctionPointerTypeArgument);
         }
     }
 

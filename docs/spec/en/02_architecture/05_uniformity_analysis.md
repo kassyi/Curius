@@ -33,6 +33,8 @@ Every value has a variance:
 
 A branch whose condition varies makes the code it decides (its influence region, up to its immediate post-dominator) reached by only some threads, and the values written there differ where the paths meet again (LLVM's sync dependence). A barrier in such a region is divergent. `UniformityRecorder` records what each node writes and evaluates, `UniformitySolver` solves the values and the regions together, `BarrierClassifier` judges the barriers.
 
+An assignment whose value branches (`x = c ? a : b;`, `x ??= v;`, an object initializer, a `with` expression, a switch expression) reaches the data flow through a capture: the control flow graph holds the target in a flow capture before the branches and assigns through it. The recorder keeps the variable, struct field or property that each capture holds (`UniformityValues.RecordCapturedTarget`), and the solver, the write marking and the memory model write that place: a variable replaces its variance when the capture holds one place, and adds to it for `x ??= v` (which keeps the old value) and for each place of a ref conditional (`(c ? ref a : ref b) = v;`). A member of a struct local adds to the variance of the local.
+
 ## 5.2 Memory (C9)
 
 An element of memory that the threads share, read with a uniform index (`buffer[0]`), is not uniform by itself: another thread may have written it. Decision §5-4 of the barrier redesign follows the `noclobber` idea of AMDGPU: such a read is uniform only when no path from the last barrier to the read writes the same memory. `MemoryUniformity` follows this.

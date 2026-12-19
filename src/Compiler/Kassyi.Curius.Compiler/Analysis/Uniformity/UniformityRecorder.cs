@@ -84,10 +84,13 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     public ImmutableArray<ISymbol> GetCaptureRootAliases(IFlowCaptureReferenceOperation reference) =>
         Values.GetRootAliases(reference);
 
-    /// <summary>Gets the captured property or indexer reference for <paramref name="id"/> in <paramref name="graph"/>, if any.</summary>
-    public bool TryGetCapturedProperty(ControlFlowGraph graph, CaptureId id,
-        [NotNullWhen(true)] out IPropertyReferenceOperation? property) =>
-        Values.TryGetCapturedProperty(graph, id, out property);
+    /// <summary>
+    /// The places a write through the flow capture <paramref name="id"/> writes: the variable, field or property that
+    /// the graph captured before the value of the assignment branched (each branch of a ref conditional), none when the
+    /// capture holds something else.
+    /// </summary>
+    public IReadOnlyList<IOperation> GetCapturedTargets(ControlFlowGraph graph, CaptureId id) =>
+        Values.GetCapturedTargets(graph, id);
 
     /// <summary>The value index of a flow capture, given one on first use.</summary>
     public int ValueOf(ControlFlowGraph graph, CaptureId id) => Values.ValueOf(graph, id);
@@ -161,7 +164,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     public void OnAssignment(IAssignmentOperation assignment, ControlFlowGraph graph, int node)
     {
         AddWrite(assignment, graph, node);
-        Memory.AddAssignment(assignment, node);
+        Memory.AddAssignment(assignment, graph, node);
     }
 
     public void OnIncrement(IIncrementOrDecrementOperation increment, ControlFlowGraph graph, int node)
@@ -172,9 +175,9 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     public void OnFlowCapture(IFlowCaptureOperation capture, ControlFlowGraph graph, int node)
     {
-        if (capture.Value is IPropertyReferenceOperation property)
+        if (IsCapturedPlace(capture))
         {
-            Values.RecordCapturedProperty(graph, capture.Id, property);
+            Values.RecordCapturedTarget(graph, capture.Id, capture.Value);
         }
 
         UniformityWrites.AddWritten(Nodes[node], ValueOf(graph, capture.Id));
@@ -186,6 +189,14 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
             Values.AddCaptureAlias(graph, capture.Id, referenced);
         }
     }
+
+    // A variable, field or property that a write through the capture changes. The operand of a with expression is a copy:
+    // a member written through it does not change the variable it was copied from. Elements are memory, which
+    // MemoryUniformity follows; a new object or any other value is not a place
+    private static bool IsCapturedPlace(IFlowCaptureOperation capture) =>
+        capture.Syntax.Parent is not WithExpressionSyntax &&
+        capture.Value is ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation
+            or IFieldReferenceOperation or IPropertyReferenceOperation;
 
     public void OnObjectCreation(IObjectCreationOperation creation, int node) =>
         RecordNode(NodesOf, creation.Syntax, node);

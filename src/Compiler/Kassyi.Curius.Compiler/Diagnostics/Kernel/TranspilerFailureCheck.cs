@@ -157,6 +157,18 @@ internal static class TranspilerFailureCheck
                 return;
             }
 
+            // UnsupportedConstructRule and KernelSignatureRule report a declared type that holds a function pointer in a
+            // type argument at the type: a local, a parameter and the return type of this method. The transpiler fails
+            // wherever it writes the type, also in the initializer of the local and in the body; those failures are the
+            // same report. Any other use (a cast, a member of a struct, a type argument of a call) has no rule and stays
+            // a failure here; one in the signature carries no node, and the return and parameter types state it.
+            if (failure.Descriptor.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
+                failure.MessageArgs is [GpuCodeConstraints.FunctionPointerTypeArgument] &&
+                IsReportedAtDeclaredType(failure.Location))
+            {
+                return;
+            }
+
             // A rule reports these in the method it walks; one in code the rule does not walk (the getter of a
             // computed property) stays a failure here
             if (IsInDeclaration(failure.Location) &&
@@ -175,6 +187,43 @@ internal static class TranspilerFailureCheck
             }
 
             diagnostics.Add(Diagnostic.Create(failure.Descriptor, failure.Location, failure.MessageArgs));
+        }
+
+        private bool IsReportedAtDeclaredType(Location location)
+        {
+            if (!location.IsInSource)
+            {
+                return true;
+            }
+
+            if (!IsInDeclaration(location))
+            {
+                return false;
+            }
+
+            var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+            if (declaration.ReturnType.Span.Contains(location.SourceSpan))
+            {
+                return GpuCodeConstraints.HasFunctionPointerTypeArgument(model.GetTypeSymbol(declaration.ReturnType));
+            }
+
+            for (var node = declaration.FindNode(location.SourceSpan); node is not null && node != declaration; node = node.Parent)
+            {
+                var type = node switch
+                {
+                    VariableDeclarationSyntax variable => variable.Type,
+                    ParameterSyntax { Parent.Parent: MethodDeclarationSyntax owner } parameter when owner == declaration =>
+                        parameter.Type,
+                    _ => null
+                };
+
+                if (type is not null && GpuCodeConstraints.HasFunctionPointerTypeArgument(model.GetTypeSymbol(type)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool IsInDeclaration(Location location) =>

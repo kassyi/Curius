@@ -56,21 +56,56 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     }
 
     /// <summary>
-    /// An assignment: binds a ref local, copies a reference to memory into a local, or writes a location.
+    /// An assignment: binds a ref local, copies a reference to memory into a local, or writes a location. A target that
+    /// the graph captured before the value branched (<c>alias = c ? a : b</c>) is the local the capture holds.
     /// </summary>
-    public void AddAssignment(IAssignmentOperation assignment, int node)
+    public void AddAssignment(IAssignmentOperation assignment, ControlFlowGraph graph, int node)
+    {
+        if (assignment.Target is IFlowCaptureReferenceOperation capture &&
+            recorder.GetCapturedTargets(graph, capture.Id) is { Count: > 0 } places &&
+            IsOnlyLocals(places))
+        {
+            for (var i = 0; i < places.Count; i++)
+            {
+                AddAssignmentTo(assignment, places[i], node);
+            }
+
+            return;
+        }
+
+        AddAssignmentTo(assignment, assignment.Target, node);
+    }
+
+    // The places are variables of the thread that hold a reference (an array, a span), not locations of memory
+    private static bool IsOnlyLocals(IReadOnlyList<IOperation> places)
+    {
+        for (var i = 0; i < places.Count; i++)
+        {
+            if (places[i] is not ILocalReferenceOperation { Local.IsRef: false })
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void AddAssignmentTo(IAssignmentOperation assignment, IOperation target, int node)
     {
         switch (assignment)
         {
-            case ISimpleAssignmentOperation { IsRef: true, Target: ILocalReferenceOperation { Local: var refLocal } }:
+            case ISimpleAssignmentOperation { IsRef: true } when target is ILocalReferenceOperation
+            {
+                Local: var refLocal
+            }:
                 MemoryRecording.Bind(_values, _references, refLocal, assignment.Value);
                 return;
-            case ISimpleAssignmentOperation { Target: ILocalReferenceOperation { Local: { IsRef: false } local } }
-                when IsMemoryType(local.Type):
+            case ISimpleAssignmentOperation when target is ILocalReferenceOperation { Local: { IsRef: false } local } &&
+                                                 IsMemoryType(local.Type):
                 MemoryRecording.Hold(_values, _references, local, assignment.Value);
                 return;
             default:
-                AddWrite(assignment.Target, node);
+                AddWrite(target, node);
                 return;
         }
     }

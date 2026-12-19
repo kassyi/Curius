@@ -99,6 +99,26 @@ internal sealed class UniformitySolver(UniformityState state)
         }
     }
 
+    /// <summary>
+    /// The variance that the flow observed for <paramref name="expression"/> itself, unwrapping parentheses; false when
+    /// the flow did not evaluate it (<see cref="GetObservedVariance"/> then takes the evaluated parts it has, or uniform).
+    /// </summary>
+    public bool TryGetObservedVariance(SyntaxNode expression, out ThreadVariance variance)
+    {
+        if (state.Observed == null)
+        {
+            Observe();
+        }
+
+        if (expression is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized.UnwrapParentheses();
+        }
+
+        variance = ThreadVariance.Uniform;
+        return state.Observed != null && state.Observed.TryGetValue(expression, out variance);
+    }
+
     /// <summary>The observed variance of <paramref name="expression"/>, unwrapping parentheses.</summary>
     public ThreadVariance GetObservedVariance(SyntaxNode expression)
     {
@@ -165,7 +185,7 @@ internal sealed class UniformitySolver(UniformityState state)
     // A member of a flow capture written: the capture, and the locals a ref conditional lets it refer to, keep their
     // other members, so the write only adds to them
     private void AddToCaptureRoot(IFlowCaptureReferenceOperation capture, ThreadVariance variance,
-        ThreadVariance[] current)
+        ControlFlowGraph graph, ThreadVariance[] current)
     {
         var recorder = state.Recorder;
         if (recorder.TryGetCaptureRoot(capture, out var captured))
@@ -176,6 +196,16 @@ internal sealed class UniformitySolver(UniformityState state)
         foreach (var alias in recorder.GetCaptureRootAliases(capture))
         {
             if (recorder.TryGetValue(alias, out var index))
+            {
+                current[index] |= variance;
+            }
+        }
+
+        // The struct that the capture holds, when the graph captured the variable itself (s.X = c ? a : b)
+        var places = recorder.GetCapturedTargets(graph, capture.Id);
+        for (var i = 0; i < places.Count; i++)
+        {
+            if (UniformityWrites.GetRootSymbol(places[i]) is { } symbol && recorder.TryGetValue(symbol, out var index))
             {
                 current[index] |= variance;
             }
@@ -232,8 +262,10 @@ internal sealed class UniformitySolver(UniformityState state)
             case IDeconstructionAssignmentOperation deconstruction:
                 Deconstruct(deconstruction.Target, deconstruction.Value, graph, current, opaque); break;
             case ISimpleAssignmentOperation assignment: WriteSimple(assignment, graph, current, opaque); break;
-            case ICompoundAssignmentOperation compound: WriteCompound(compound, graph, current, opaque); break;
-            case IIncrementOrDecrementOperation increment: WriteIncrement(increment, graph, current, opaque); break;
+            case ICompoundAssignmentOperation compound:
+                WriteUpdate(compound.Target, compound, graph, current, opaque); break;
+            case IIncrementOrDecrementOperation increment:
+                WriteUpdate(increment.Target, increment, graph, current, opaque); break;
             case IInvocationOperation invocation: WriteArguments(invocation, graph, current, opaque); break;
             case IObjectCreationOperation creation: WriteCreationArguments(creation, graph, current, opaque); break;
         }
@@ -242,29 +274,46 @@ internal sealed class UniformitySolver(UniformityState state)
     private void WriteCapture(IFlowCaptureOperation capture, ControlFlowGraph graph, ThreadVariance[] current) =>
         current[state.Recorder.ValueOf(graph, capture.Id)] = state.Reader.Evaluate(capture.Value, graph, current);
 
-    // Assigning through a ref local writes the variable it refers to, which is not followed
+    // Assigning through a ref local writes the variable it refers to, which is not followed; x ??= v keeps the old value
+    // of x when it is not null
     private void WriteSimple(ISimpleAssignmentOperation assignment, ControlFlowGraph graph, ThreadVariance[] current,
-        SyntaxNode? opaque)
+        SyntaxNode? opaque) =>
+        WriteTarget(assignment.Target, assignment.Value, rebindsRefLocal: assignment.IsRef,
+            keepsOld: assignment.Syntax.IsKind(SyntaxKind.CoalesceAssignmentExpression), graph, current, opaque);
+
+    // x += v, x++: the new value of the target is read from the operation itself, and the write always reaches it
+    private void WriteUpdate(IOperation target, IOperation update, ControlFlowGraph graph, ThreadVariance[] current,
+        SyntaxNode? opaque) =>
+        WriteTarget(target, update, rebindsRefLocal: true, keepsOld: false, graph, current, opaque);
+
+    // The value of an assignment to its target; when the graph captured the target before the value branched, to the
+    // place the capture holds, or to each of them when it holds several (the branches of a ref conditional), which the
+    // write may or may not reach
+    private void WriteTarget(IOperation target, IOperation value, bool rebindsRefLocal, bool keepsOld,
+        ControlFlowGraph graph, ThreadVariance[] current, SyntaxNode? opaque)
     {
-        var rebinds = assignment.IsRef || assignment.Target is not ILocalReferenceOperation { Local.IsRef: true };
-        var target = assignment.Target is IFlowCaptureReferenceOperation captureRef &&
-                     assignment.Syntax.IsKind(SyntaxKind.CoalesceAssignmentExpression) &&
-                     state.Recorder.TryGetCapturedProperty(graph, captureRef.Id, out var capturedProperty)
-            ? capturedProperty
-            : assignment.Target;
-        var assigned = EvaluateAssigned(target, assignment.Value, graph, current, opaque);
-        Assign(target, assigned, rebinds, current, opaque);
+        if (target is IFlowCaptureReferenceOperation capture &&
+            state.Recorder.GetCapturedTargets(graph, capture.Id) is { Count: > 0 } places)
+        {
+            for (var i = 0; i < places.Count; i++)
+            {
+                WriteToPlace(places[i], value, rebindsRefLocal, keepsOld, oneOfSeveral: places.Count > 1, graph,
+                    current, opaque);
+            }
+
+            return;
+        }
+
+        WriteToPlace(target, value, rebindsRefLocal, keepsOld, oneOfSeveral: false, graph, current, opaque);
     }
 
-    private void WriteCompound(ICompoundAssignmentOperation compound, ControlFlowGraph graph, ThreadVariance[] current,
-        SyntaxNode? opaque) =>
-        Assign(compound.Target, EvaluateAssigned(compound.Target, compound, graph, current, opaque), strong: true,
-            current, opaque);
-
-    private void WriteIncrement(IIncrementOrDecrementOperation increment, ControlFlowGraph graph,
-        ThreadVariance[] current, SyntaxNode? opaque) =>
-        Assign(increment.Target, EvaluateAssigned(increment.Target, increment, graph, current, opaque),
-            strong: true, current, opaque);
+    private void WriteToPlace(IOperation place, IOperation value, bool rebindsRefLocal, bool keepsOld,
+        bool oneOfSeveral, ControlFlowGraph graph, ThreadVariance[] current, SyntaxNode? opaque)
+    {
+        var strong = !keepsOld && !oneOfSeveral &&
+                     (rebindsRefLocal || place is not ILocalReferenceOperation { Local.IsRef: true });
+        AssignPlace(place, EvaluateAssigned(place, value, graph, current, opaque), strong, graph, current, opaque);
+    }
 
     // The value assigned to a local that a lambda body declares is read with the parameters of the lambda, and of the
     // lambdas that enclose it, as uniform, as the result of the lambda is: the call that takes the lambda decides what
@@ -296,7 +345,7 @@ internal sealed class UniformitySolver(UniformityState state)
 
         if (target is not ITupleOperation targets)
         {
-            Assign(target, state.Reader.Evaluate(value, graph, current), strong: true, current, opaque);
+            Assign(target, state.Reader.Evaluate(value, graph, current), strong: true, graph, current, opaque);
             return;
         }
 
@@ -313,14 +362,14 @@ internal sealed class UniformitySolver(UniformityState state)
         var variance = state.Reader.Evaluate(value, graph, current);
         foreach (var element in targets.Elements)
         {
-            AssignAll(element, variance, current, opaque);
+            AssignAll(element, variance, graph, current, opaque);
         }
     }
 
     // The parameter of a spliced body holds what the call leaves in its argument; a call whose body is not spliced (a
     // recursive call) may leave anything
-    private void WriteLocalFunctionArguments(IInvocationOperation invocation, ThreadVariance[] current,
-        SyntaxNode? opaque)
+    private void WriteLocalFunctionArguments(IInvocationOperation invocation, ControlFlowGraph graph,
+        ThreadVariance[] current, SyntaxNode? opaque)
     {
         var recorder = state.Recorder;
         var spliced = recorder.TryGetResult(invocation.Syntax, out _);
@@ -337,24 +386,25 @@ internal sealed class UniformitySolver(UniformityState state)
                 : ThreadVariance.Block;
             var target =
                 argument.Value is IDeclarationExpressionOperation declared ? declared.Expression : argument.Value;
-            Assign(target, written, strong: parameter.RefKind == RefKind.Out, current, opaque);
+            Assign(target, written, strong: parameter.RefKind == RefKind.Out, graph, current, opaque);
         }
     }
 
-    private void AssignAll(IOperation target, ThreadVariance variance, ThreadVariance[] current, SyntaxNode? opaque)
+    private void AssignAll(IOperation target, ThreadVariance variance, ControlFlowGraph graph,
+        ThreadVariance[] current, SyntaxNode? opaque)
     {
         target = target is IDeclarationExpressionOperation declaration ? declaration.Expression : target;
         if (target is ITupleOperation tuple)
         {
             foreach (var element in tuple.Elements)
             {
-                AssignAll(element, variance, current, opaque);
+                AssignAll(element, variance, graph, current, opaque);
             }
 
             return;
         }
 
-        Assign(target, variance, strong: true, current, opaque);
+        Assign(target, variance, strong: true, graph, current, opaque);
     }
 
     // M(ref x), M(out y): what the callee writes through them, thread-variant when its summary says so (a device
@@ -366,7 +416,7 @@ internal sealed class UniformitySolver(UniformityState state)
     {
         if (invocation.TargetMethod.MethodKind == MethodKind.LocalFunction)
         {
-            WriteLocalFunctionArguments(invocation, current, opaque);
+            WriteLocalFunctionArguments(invocation, graph, current, opaque);
             return;
         }
 
@@ -383,7 +433,7 @@ internal sealed class UniformitySolver(UniformityState state)
         // A member of a struct writes its receiver through this: the receiver keeps what the member did not write
         if (summary is { } called && UniformityWrites.WritesReceiver(invocation) && invocation.Instance is { } receiver)
         {
-            Assign(receiver, called.This, strong: false, current, opaque);
+            Assign(receiver, called.This, strong: false, graph, current, opaque);
         }
 
         foreach (var argument in invocation.Arguments)
@@ -393,7 +443,7 @@ internal sealed class UniformitySolver(UniformityState state)
                 var target = argument.Value is IDeclarationExpressionOperation declared
                     ? declared.Expression
                     : argument.Value;
-                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, current, opaque);
+                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, graph, current, opaque);
             }
         }
     }
@@ -418,7 +468,7 @@ internal sealed class UniformitySolver(UniformityState state)
                 var target = argument.Value is IDeclarationExpressionOperation declared
                     ? declared.Expression
                     : argument.Value;
-                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, current, opaque);
+                Assign(target, written, strong: argument.Parameter.RefKind == RefKind.Out, graph, current, opaque);
             }
         }
     }
@@ -438,10 +488,29 @@ internal sealed class UniformitySolver(UniformityState state)
         return variance;
     }
 
+    // A write to a target: to the place a flow capture holds, or, when it holds several (the branches of a ref
+    // conditional), weakly to each of them
+    private void Assign(IOperation target, ThreadVariance variance, bool strong, ControlFlowGraph graph,
+        ThreadVariance[] current, SyntaxNode? opaque)
+    {
+        if (target is IFlowCaptureReferenceOperation capture &&
+            state.Recorder.GetCapturedTargets(graph, capture.Id) is { Count: > 0 } places)
+        {
+            for (var i = 0; i < places.Count; i++)
+            {
+                AssignPlace(places[i], variance, strong && places.Count == 1, graph, current, opaque);
+            }
+
+            return;
+        }
+
+        AssignPlace(target, variance, strong, graph, current, opaque);
+    }
+
     // A write to a local or parameter: replaces its variance, or adds to it for a write that may not happen (through a
     // ref local, by ref, or in a lambda or local function to a local declared outside it)
-    private void Assign(IOperation target, ThreadVariance variance, bool strong, ThreadVariance[] current,
-        SyntaxNode? opaque)
+    private void AssignPlace(IOperation target, ThreadVariance variance, bool strong, ControlFlowGraph graph,
+        ThreadVariance[] current, SyntaxNode? opaque)
     {
         ISymbol? symbol = target switch
         {
@@ -457,7 +526,7 @@ internal sealed class UniformitySolver(UniformityState state)
         {
             if (root is IFlowCaptureReferenceOperation capture)
             {
-                AddToCaptureRoot(capture, variance, current);
+                AddToCaptureRoot(capture, variance, graph, current);
                 return;
             }
 

@@ -1,5 +1,7 @@
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
+using Microsoft.CodeAnalysis.Operations;
+
 /// <summary>
 /// Reorders invocation arguments to match parameter positions and provides fallback expressions for omitted
 /// optional parameters.
@@ -85,13 +87,59 @@ internal static class ArgumentMatchingHelper
     }
 
     /// <summary>
-    /// Creates the fallback expression for an omitted optional parameter: literal, casted enum literal, or default.
+    /// The first argument that <paramref name="call"/> (a call or an object creation) writes for the <c>params</c>
+    /// parameter of <paramref name="callee"/> in its expanded form (<c>F(1, 2, 3)</c> for <c>F(params int[] values)</c>),
+    /// or <see langword="null"/> when the call passes the collection itself, or no argument for it.
+    /// </summary>
+    /// <remarks>
+    /// C# decides the form, not the count: <c>F(array)</c> has as many arguments as parameters and is the normal form,
+    /// and <c>F(1)</c> has as many and is expanded. The expanded arguments are at the position of the parameter and
+    /// after it.
+    /// </remarks>
+    public static ArgumentSyntax? FindExpandedParamsArgument(SeparatedSyntaxList<ArgumentSyntax> arguments,
+        IMethodSymbol callee, SyntaxNode call, SemanticModel semanticModel)
+    {
+        var parameters = callee.Parameters;
+        if (parameters.Length == 0 || !parameters[parameters.Length - 1].IsParams ||
+            arguments.Count < parameters.Length ||
+            !semanticModel.TryGetOriginalNode(call, out var site, out var siteModel))
+        {
+            return null;
+        }
+
+        var operationArguments = siteModel.GetOperation(site) switch
+        {
+            IInvocationOperation invocation => invocation.Arguments,
+            IObjectCreationOperation creation => creation.Arguments,
+            _ => ImmutableArray<IArgumentOperation>.Empty
+        };
+        foreach (var argument in operationArguments)
+        {
+            if (argument.ArgumentKind is ArgumentKind.ParamArray or ArgumentKind.ParamCollection)
+            {
+                return arguments[parameters.Length - 1];
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Creates the fallback expression for an omitted optional parameter: literal, casted enum literal, or default;
+    /// an empty collection expression for an omitted <c>params</c> parameter.
     /// </summary>
     public static ExpressionSyntax CreateDefaultArgument(IParameterSymbol parameter)
     {
         // [Optional] without [DefaultParameterValue]: the caller passes default(T)
         if (!parameter.HasExplicitDefaultValue)
         {
+            // An omitted params argument is an empty collection of the parameter's type; the declaration of the parameter
+            // is what CURI0034 reports
+            if (parameter.IsParams)
+            {
+                return SyntaxFactory.CollectionExpression();
+            }
+
             return parameter.IsOptional
                 ? SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression)
                 : throw new InvalidOperationException(
@@ -113,6 +161,9 @@ internal static class ArgumentMatchingHelper
                 SyntaxFactory.Literal(single)),
             double number => SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression,
                 SyntaxFactory.Literal(number)),
+            decimal number => SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression,
+                SyntaxFactory.Literal(number)),
+            string text => CallerInfoArgument.CreateLiteral(text),
             // A literal would be -2147483648, which C++ reads as the negation of a literal that does not fit int. The
             // expression is outside the compilation, so int.MinValue would bind to nothing; the arithmetic form needs no
             // binding and is the same constant in C# and C++
@@ -121,13 +172,16 @@ internal static class ArgumentMatchingHelper
             _ => CreateIntegralLiteral(value)
         };
 
-        if (parameter.Type.TypeKind != TypeKind.Enum)
+        // The enum of an Nullable<enum> parameter: the cast names the enum, and the nullable takes the cast value (a null
+        // default stays the literal, which is the null of the nullable)
+        var type = parameter.Type.UnwrapNullable();
+        if (type.TypeKind != TypeKind.Enum || value is null)
         {
             return literal;
         }
 
         using var writer = new SourceWriter();
-        writer.AppendCsharpTypeName(parameter.Type);
+        writer.AppendCsharpTypeName(type);
         return SyntaxFactory.CastExpression(SyntaxFactory.ParseTypeName(writer.ToString()), literal);
     }
 

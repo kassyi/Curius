@@ -20,19 +20,14 @@ internal static class UniformityWrites
             case IDeconstructionAssignmentOperation deconstruction:
                 AllocateTargets(values, node, deconstruction.Target, graph);
                 break;
-            case ISimpleAssignmentOperation
-            {
-                Target: IFlowCaptureReferenceOperation captureRef,
-                Syntax: var syntax
-            } when syntax.IsKind(SyntaxKind.CoalesceAssignmentExpression) &&
-                   values.TryGetCapturedProperty(graph, captureRef.Id, out var capturedProperty):
-                AllocateTargets(values, node, capturedProperty, graph);
-                break;
             case IAssignmentOperation assignment:
                 AllocateTargets(values, node, assignment.Target, graph);
                 break;
             case IIncrementOrDecrementOperation increment:
                 AllocateTargets(values, node, increment.Target, graph);
+                break;
+            case IFlowCaptureReferenceOperation capture:
+                AllocateCapturedTargets(values, node, capture, graph);
                 break;
             case IInvocationOperation invocation:
                 AllocateArguments(values, node, invocation, graph);
@@ -52,6 +47,18 @@ internal static class UniformityWrites
             case IFieldReferenceOperation or IPropertyReferenceOperation:
                 AddMemberWrite(values, node, operation, graph);
                 break;
+        }
+    }
+
+    // A write through a flow capture writes the places it holds: all of them when it holds more than one (the branches
+    // of a ref conditional)
+    private static void AllocateCapturedTargets(UniformityValues values, UniformityNode node,
+        IFlowCaptureReferenceOperation capture, ControlFlowGraph graph)
+    {
+        var places = values.GetCapturedTargets(graph, capture.Id);
+        for (var i = 0; i < places.Count; i++)
+        {
+            AllocateTargets(values, node, places[i], graph);
         }
     }
 
@@ -80,6 +87,13 @@ internal static class UniformityWrites
             foreach (var alias in values.GetRootAliases(capture))
             {
                 AddWritten(node, values.ValueOf(alias));
+            }
+
+            // The struct the capture holds is written too: s.X = c ? a : b
+            var places = values.GetCapturedTargets(graph, capture.Id);
+            for (var i = 0; i < places.Count; i++)
+            {
+                AddNamedWrite(values, node, places[i]);
             }
         }
         else
