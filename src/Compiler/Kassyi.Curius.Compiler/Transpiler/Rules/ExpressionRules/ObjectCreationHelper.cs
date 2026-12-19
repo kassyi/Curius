@@ -231,15 +231,16 @@ internal static class ObjectCreationHelper
             }
             else
             {
-                OmittedArgument.Plan(parameter, creation, context.Query.SemanticModel, isMethodCall: false)
-                    .Append(parameter, ref context);
+                sequence.AppendOmittedArgument(parameter,
+                    OmittedArgument.Plan(parameter, creation, context.Query.SemanticModel, isMethodCall: false),
+                    ref context);
             }
         }
     }
 
-    // T{args}; arguments in another order than the parameters (named arguments) or omitted ones are evaluated into
-    // temporaries in the written order first, so that each lands in its parameter's member:
-    // ([&]() { <P0> __curius_seq_0 = <first written argument>; ...; return T{<temporary or default of each parameter>}; }())
+    // T{args}; arguments in another order than the parameters (named arguments) or omitted ones are evaluated in a
+    // braced list in the written order first (SequencedOperands), so that each lands in its parameter's member:
+    // (__curius_args{<first written argument>, ...}.call([&](auto&& __curius_seq_0, ...) { return T{<temporary or default of each parameter>}; }))
     private static void AppendBraces(ITypeSymbol typeSymbol, IMethodSymbol? constructor, ArgumentListSyntax? argumentList,
         ref TranspileContext context)
     {
