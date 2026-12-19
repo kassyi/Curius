@@ -110,9 +110,7 @@ public interface IGpuAdvancedMathProvider
     /// The GPU provider computes the slack <c>a - r^2</c> on the device and moves <c>r</c> by at most 4 steps, without a
     /// host synchronization; an estimate that is <c>floor(sqrt(a))</c> or one less needs at most one. When 4 steps do
     /// not suffice, the next read of the stream throws <see cref="InvalidOperationException"/>. The CPU provider
-    /// computes <c>floor(sqrt(a))</c> from <paramref name="operand"/> alone: it neither checks, reads nor writes
-    /// <paramref name="rootSquared"/>, <paramref name="slack"/> and <paramref name="trial"/>, and the CPU fallback of
-    /// the square root passes <paramref name="operand"/> for all three.
+    /// computes <c>floor(sqrt(a))</c> directly.
     /// </remarks>
     void SqrtFloorCorrection(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared, GpuBigUInt root,
         GpuBigUInt slack, GpuBigUInt trial);

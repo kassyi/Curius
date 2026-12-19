@@ -226,9 +226,9 @@ public static partial class GpuBigIntDivRem
         var workspace = operand.Workspace;
         if (GpuKernelLoader.IsCpuFallbackMode)
         {
-            // The correction of the CPU fallback computes the exact root from the operand alone and reads no other
-            // buffer, so an estimate would be wasted work
-            workspace.Provider.SqrtFloorCorrection(workspace, operand, operand, root, operand, operand);
+            // The host computes the exact root from the operand alone, so an estimate and the buffers of the
+            // correction would be wasted work
+            CSharpCpuBigIntProvider.Instance.SqrtFloor(operand, root);
             return;
         }
 
