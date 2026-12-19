@@ -45,7 +45,7 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
             {
                 CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2((IntPtr)(&result), resultBuf.DevicePointer,
                     byteSize, workspace.Stream));
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+                CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(workspace.Stream));
             }
         }
         catch

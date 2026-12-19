@@ -44,7 +44,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
     public IntPtr AllocateMemory(int numWords)
     {
         var dPtr = IntPtr.Zero;
-        return InvokeCuda(() => CudaDriverApi.cuMemAlloc_v2(out dPtr, numWords * 4), () => dPtr);
+        return InvokeCuda(() => RelaxedDriverCalls.MemAlloc(out dPtr, numWords * 4), () => dPtr);
     }
 
     /// <inheritdoc/>
@@ -59,8 +59,8 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         // (NVIDIA, "Using the NVIDIA CUDA Stream-Ordered Memory Allocator, Part 1"). Allocations from cuMemAlloc_v2 may
         // be released either way.
         InvokeCuda(stream == IntPtr.Zero
-            ? () => CudaDriverApi.cuMemFree_v2(devicePointer)
-            : () => CudaDriverApi.cuMemFreeAsync(devicePointer, stream));
+            ? () => RelaxedDriverCalls.MemFree(devicePointer)
+            : () => RelaxedDriverCalls.MemFreeAsync(devicePointer, stream));
     }
 
     /// <inheritdoc/>
@@ -95,7 +95,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
 
             // A pageable destination already makes the copy synchronous, but a page-locked one does not. Waiting
             // explicitly keeps the synchronous contract for both, and before 'fixed' unpins the array.
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
             GpuKernelLoader.ThrowIfDeviceError();
         }
     }
@@ -135,7 +135,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         using var scope = new GpuKernelLoader.CudaContextScope();
         CaptureChecks.ThrowIfCapturing(stream);
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2(ptr, source, 4, stream));
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
         return *pWord;
     }
@@ -181,7 +181,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         using (new GpuKernelLoader.CudaContextScope())
         {
             CaptureChecks.ThrowIfCapturing(stream);
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
         }
 
         GpuKernelLoader.ThrowIfDeviceError();

@@ -338,7 +338,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
             foreach (var region in _regions)
             {
                 // [WHY] Runs in the launcher's finally block: a failed free must not hide the launch's own exception
-                _ = CudaDriverApi.cuMemFreeAsync(region, hStream);
+                _ = RelaxedDriverCalls.MemFreeAsync(region, hStream);
             }
 
             _regions.Clear();
