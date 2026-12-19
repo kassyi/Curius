@@ -49,10 +49,31 @@ internal static class DeclarationTranspilerHelper
     {
         // An explicit initializer (= default and new() included) is a C# initialization that [SkipLocalsInit] does not
         // remove (Roslyn emits initobj for it); the attribute only affects the zero fill of a stackalloc
-        if (variable.Initializer != null)
+        if (variable.Initializer == null)
         {
-            context.Emitter.Writer.Append(" = ");
+            return;
+        }
+
+        context.Emitter.Writer.Append(" = ");
+        if (!PinsArrayOrSpan(variable, context.Query.SemanticModel))
+        {
+            context.Visitor.Visit(variable.Initializer.Value);
+            return;
+        }
+
+        // __curius_pinned_data(<initializer>)
+        context.Emitter.Writer.Append(CuriusInternalNames.Prelude.PinnedData);
+        using (context.Emitter.Writer.Parentheses())
+        {
             context.Visitor.Visit(variable.Initializer.Value);
         }
     }
+
+    // fixed (T* p = e) over an array or a span, whose pointer is null when e has no elements (#2902). The other forms
+    // of fixed take the address of a variable (&a[i]), a string (FixedString) or GetPinnableReference
+    // (PinnableReferenceMethod). An initializer whose type cannot be found is pinned too: an array then gets the null
+    // pointer C# defines, a pointer passes through, and any other type fails to compile instead of running
+    private static bool PinsArrayOrSpan(VariableDeclaratorSyntax variable, SemanticModel model) =>
+        variable is { Parent.Parent: FixedStatementSyntax, Initializer.Value: { } initializer } &&
+        (model.GetTypeSymbol(initializer) is not { } type || type is IArrayTypeSymbol || type.IsSpanOrReadOnlySpan());
 }

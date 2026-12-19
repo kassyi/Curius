@@ -226,6 +226,20 @@ internal static class SymbolExtensions
     public static bool IsEqualTo(this ISymbol? symbol, ISymbol? other) =>
         SymbolEqualityComparer.Default.Equals(symbol, other);
 
+    /// <summary>Whether <paramref name="symbol"/> has a declaration in the source of the compilation.</summary>
+    public static bool IsDeclaredInSource(this ISymbol symbol)
+    {
+        foreach (var location in symbol.Locations)
+        {
+            if (location.IsInSource)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static bool IsSystemNumericsVector(this ITypeSymbol? typeSymbol)
     {
         if (typeSymbol?.ContainingNamespace == null)

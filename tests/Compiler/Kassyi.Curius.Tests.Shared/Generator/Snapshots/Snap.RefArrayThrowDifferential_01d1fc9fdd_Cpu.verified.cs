@@ -2443,7 +2443,15 @@ private unsafe delegate void __curius_delegate_SliceThenThrowKernel(uint gridDim
 public static unsafe void LaunchSliceThenThrowKernel(ref global::System.Span<global::System.Int32> s, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayThrowDifferentialKernels.SliceThenThrowKernel", 101376, "sm_86");
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefArrayThrowDifferentialKernels.SliceThenThrowKernel", "its parameter 's' is a ref struct that the GPU threads cannot share");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+fixed (global::System.Span<global::System.Int32>* __curius_csharp_pin_0 = &s)
+{
+global::System.Span<global::System.Int32>* __curius_csharp_arg_0 = __curius_csharp_pin_0;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.SliceThenThrowKernel(ref *__curius_csharp_arg_0));
+}
+return;
+}
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
 int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayThrowDifferentialKernels.SliceThenThrowKernel");
@@ -6643,7 +6651,15 @@ private unsafe delegate void __curius_delegate_SliceTailKernel(uint gridDimX, ui
 public static unsafe void LaunchSliceTailKernel(ref global::System.Span<global::System.Int32> s, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayThrowDifferentialKernels.SliceTailKernel", 101376, "sm_86");
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefArrayThrowDifferentialKernels.SliceTailKernel", "its parameter 's' is a ref struct that the GPU threads cannot share");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+fixed (global::System.Span<global::System.Int32>* __curius_csharp_pin_0 = &s)
+{
+global::System.Span<global::System.Int32>* __curius_csharp_arg_0 = __curius_csharp_pin_0;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.SliceTailKernel(ref *__curius_csharp_arg_0));
+}
+return;
+}
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
 int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "RefArrayThrowDifferentialKernels.SliceTailKernel");
@@ -9852,7 +9868,22 @@ private unsafe delegate void __curius_delegate_ChooseSpanKernel(uint gridDimX, u
 public static unsafe void LaunchChooseSpanKernel(global::System.Span<global::System.Int32> first, global::System.Span<global::System.Int32> second, global::System.Int32 useSecond, ref global::System.Span<global::System.Int32> dst, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "RefArrayThrowDifferentialKernels.ChooseSpanKernel", 101376, "sm_86");
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("RefArrayThrowDifferentialKernels.ChooseSpanKernel", "its parameter 'dst' is a ref struct that the GPU threads cannot share");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::System.Int32 __curius_csharp_arg_2 = useSecond;
+fixed (global::System.Int32* __curius_csharp_pin_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(first))
+fixed (global::System.Int32* __curius_csharp_pin_1 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(second))
+fixed (global::System.Span<global::System.Int32>* __curius_csharp_pin_3 = &dst)
+{
+global::System.Int32* __curius_csharp_arg_0 = __curius_csharp_pin_0;
+int __curius_csharp_len_0 = first.Length;
+global::System.Int32* __curius_csharp_arg_1 = __curius_csharp_pin_1;
+int __curius_csharp_len_1 = second.Length;
+global::System.Span<global::System.Int32>* __curius_csharp_arg_3 = __curius_csharp_pin_3;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.RefArrayThrowDifferentialKernels.ChooseSpanKernel(global::System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref *__curius_csharp_arg_0, __curius_csharp_len_0), global::System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref *__curius_csharp_arg_1, __curius_csharp_len_1), __curius_csharp_arg_2, ref *__curius_csharp_arg_3));
+}
+return;
+}
 // Throw for overlapping arguments that no CUDA address aligns, as the CUDA launcher does
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(first), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(second), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(dst))
 {

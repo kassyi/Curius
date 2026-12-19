@@ -189,7 +189,7 @@ internal static class StructLayoutCache
         var definition = type.OriginalDefinition;
         if (definition.ContainingAssembly is { } assembly)
         {
-            if (IsInSource(definition))
+            if (definition.IsDeclaredInSource())
             {
                 if (owner is not null && !SymbolEqualityComparer.Default.Equals(owner, assembly))
                 {
@@ -222,19 +222,6 @@ internal static class StructLayoutCache
         }
 
         return true;
-    }
-
-    private static bool IsInSource(ISymbol symbol)
-    {
-        foreach (var location in symbol.Locations)
-        {
-            if (location.IsInSource)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private sealed class ConstructionTables

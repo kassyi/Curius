@@ -250,7 +250,8 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
     private (ImmutableArray<StatementSyntax> Prefix, IdentifierNameSyntax Temp) Lower(ExpressionSyntax conditional)
     {
         var name = _names.NextCondition();
-        var temp = SyntaxFactory.IdentifierName(name);
+        // The type of the conditional, which a later rule asks of the temporary (fixed over an array, #2902)
+        var temp = SyntaxFactory.IdentifierName(name).WithSpilledTypeSpanFrom(conditional, _semanticModel?.Compilation);
 
         switch (conditional)
         {

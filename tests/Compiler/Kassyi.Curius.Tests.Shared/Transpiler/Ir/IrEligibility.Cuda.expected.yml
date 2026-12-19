@@ -848,6 +848,7 @@
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "DiffFieldKeywordOrder.Bump", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", unsupported: "Cuda:IrPropertyReference/Getter", count: 2}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.Pin", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.Phantom", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomForward", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -5573,6 +5574,9 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/ChainLibrary.cs", method: "LibMath.Quad", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Diagnostics/CrossAssembly/ConversionConsumer.cs", method: "ConsumerKernels.Take", reason: "OpaqueNode", detail: "Invalid/SimpleMemberAccessExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/DeviceFunctionConsumer.cs", method: "ForwardKernels.Forward", reason: "OpaqueNode", detail: "Invalid/InvocationExpression", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.BlockSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.BlockSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/GridBarrierLibrary.cs", method: "GridLib.Sync", reason: "Macro", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/HelperLibrary.cs", method: "LibMath.Helper", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/InnerLibrary.cs", method: "LibInner.Inc", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/Library.cs", method: "LibMath.Twice", reason: "None", count: 1}
@@ -5582,6 +5586,12 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionLibrary.cs", method: "ScaledKernels.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SamePathConsumer.cs", method: "LibMath.Helper", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/SpreadConversionConsumer.cs", method: "MetersBag.Add", reason: "OpaqueNode", detail: "Invalid/AddAssignmentExpression", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.Shared30KCore", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.Shared40K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaFirst", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaFirst", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaSecond", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/StaticSharedLibrary.cs", method: "SharedLib.ViaSecond", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/DelegateClassTypeArgument.cu.cs", method: "DelegateClassTypeArgumentKernels.TakeClass", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentation.cu.cs", method: "DelegateRepresentationKernels.Negate", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentation.cu.cs", method: "DelegateRepresentationKernels.SetTo", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
@@ -6194,6 +6204,14 @@
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Diagnostics/SplitAfterLeftOperandChange.cu.cs", method: "SplitAfterLeftOperandKernels.ReadInLeftOperandOnly", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.CallsShared40K", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.GridBarrier", reason: "Macro", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared16K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared30K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared32K", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared40KInside", reason: "SharedMemoryLocal", count: 1}
+- {file: "TestCases/Diagnostics/StaticSharedMemoryTotalSadPath.cs", method: "StaticSharedCases.Shared64KNotCalled", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Diagnostics/StructLayoutReturnDiagnostics.cs", method: "StructLayoutReturnKernels.GuidTupleDeviceFunction", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Diagnostics/StructLayoutReturnDiagnostics.cs", method: "StructLayoutReturnKernels.GuidTupleDeviceFunction", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Diagnostics/SuspendingCallInStructMember.cs", method: "AttributedHolder.Rotate", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
@@ -6243,6 +6261,17 @@
 - {file: "TestCases/Diagnostics/SwitchSectionLocals.cu.cs", method: "SwitchSectionLocalDiagnosticKernels.TryHold", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SwitchSectionLocals.cu.cs", method: "SwitchSectionLocalDiagnosticKernels.TryHold", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/SwitchSectionLocals.cu.cs", method: "SwitchSectionLocalDiagnosticKernels.TryHold", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Barrier", reason: "Macro", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.BlockOnly", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.BlockOnly", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Identity", reason: "Macro", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.One", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.One", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Ping", reason: "Macro", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Pong", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Pong", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Two", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/SyncGridThroughDeviceFunctionsSadPath.cs", method: "SyncGridReachCases.Two", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/UniformDynamicSharedMemory.cu.cs", method: "UniformDynamicSharedMemoryKernels.Twice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/UnimplementedIntrinsics.cu.cs", method: "Kernels.ArriveAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/UnimplementedIntrinsics.cu.cs", method: "Kernels.ArriveAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 2}
@@ -6261,6 +6290,20 @@
 - {file: "TestCases/Generator/DelegateCallEmission.cu.cs", method: "Kernels.ApplyParameter", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "TestCases/Generator/DelegateCallEmission.cu.cs", method: "Kernels.Square", reason: "None", count: 1}
 - {file: "TestCases/Generator/DialectDiagnostics.cu.cs", method: "Kernels.PtxInDevice", reason: "Macro", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "Ops.Exchange", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", unsupported: "Cuda:IrElementReference/NullChecked", count: 3}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 2}
+- {file: "TestCases/Generator/HintName_CaseOnlyDeviceFunctionClasses.cu.cs", method: "ops.Exchange", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Generator/MutantSwitches_Instrumented.cs", method: "Kernels.Add", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Generator/MutantSwitches_Instrumented.cs", method: "Kernels.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Generator/MutantSwitches_Instrumented.cs", method: "Kernels.Add", unsupported: "Cuda:IrFieldReference/-", count: 4}
