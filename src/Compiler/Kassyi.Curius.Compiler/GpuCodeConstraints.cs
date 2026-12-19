@@ -244,30 +244,6 @@ internal static class GpuCodeConstraints
     public const string WithOnReferenceType = "with expression on a reference type (heap allocation)";
 
     /// <summary>
-    /// Why <c>with</c> cannot assign <paramref name="member"/> on the device, or <see langword="null"/> when it can
-    /// (CURI0003): a <c>[GpuReadOnly]</c> member is <c>const</c> on the device.
-    /// </summary>
-    /// <param name="member">The member named on the left of a <c>with</c> initializer assignment.</param>
-    public static string? GetWithMemberProblem(ISymbol? member)
-    {
-        var type = member switch
-        {
-            IFieldSymbol field => field.Type,
-            IPropertySymbol property => property.Type,
-            _ => null
-        };
-        if (member == null || type == null)
-        {
-            return null;
-        }
-
-        // [WHY] A [GpuReadOnly] array member stays assignable: the device holds it as a CuriusArray of const elements
-        return member.HasAttribute(KnownAttributes.GpuReadOnly) && !type.TryGetArrayLikeElementType(out _)
-            ? $"with expression assigning the [GpuReadOnly] member '{member.Name}'"
-            : null;
-    }
-
-    /// <summary>
     /// Why device code cannot call the user-defined operator <paramref name="method"/> (CURI0060): the operator name and
     /// the name of the type that declares it, or <see langword="null"/> when the operator has a device definition.
     /// </summary>

@@ -56,8 +56,8 @@ public static partial class AdvancedMemoryKernels
         }
     }
 
-    // A [GpuReadOnly] array is const on the device: the pointers that pin it, one of its elements, or a var local that
-    // holds it, point at const elements; comparing them tells whether two arrays are the same
+    // The pointers that pin a [GpuReadOnly] array, one of its elements, or a var local that holds it, are ordinary
+    // pointers; comparing them tells whether two arrays are the same
     [GpuKernel]
     public static unsafe void ReadOnlyPinKernel([GpuReadOnly] uint[] src, [GpuReadOnly] uint[] other, uint[] dest)
     {
