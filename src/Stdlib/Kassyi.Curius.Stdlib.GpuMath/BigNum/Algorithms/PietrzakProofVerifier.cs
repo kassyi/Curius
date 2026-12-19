@@ -114,9 +114,9 @@ internal static class PietrzakProofVerifier
     ///     <b>Unit check.</b> The product of the final claims <c>Y_0 * Y_1 * Y_2</c> must be invertible modulo
     ///     <c>N</c>. A value that shares a prime <c>p</c> with <c>N</c> stays <c>0 (mod p)</c> under every product and
     ///     power, so the final checks hold modulo <c>p</c> as <c>0 == 0</c> and a prover can claim any <c>u_K</c>
-    ///     there. Every witness and both end points are factors of every final <c>Y</c> (each round multiplies all its
-    ///     witnesses into each copy, and round 0 takes <c>u_E</c> into copies 0 and 2 and <c>u_K</c> into copy 1), so
-    ///     one gcd covers the whole proof. Such a value proves <c>N</c> composite.
+    ///     there. The product of the three final claims has every value of the proof as a factor: each round
+    ///     multiplies all its witnesses into every copy, and round 0 takes <c>u_E</c> into copies 0 and 2 and
+    ///     <c>u_K</c> into copy 1, so one gcd covers the whole proof. Such a value proves <c>N</c> composite.
     ///   </description></item>
     ///   <item><description>
     ///     <b>Direct check for <c>E &lt;= 31</c>.</b> A prover can also shift <c>u_K</c> by a unit <c>W</c> of small
@@ -146,8 +146,9 @@ internal static class PietrzakProofVerifier
                     "an internal error.");
             }
 
-            // The divisor can be as large as N (every value N / 3 for an even E), so it is described by its size and
-            // its low bits: a decimal string of an N-sized value takes time quadratic in its length.
+            // The divisor is N itself when the product is 0 modulo N (Y_0 = N / 3 and Y_1 = 3 for an even E, where 3
+            // divides N), so it is described by its size and its low bits: a decimal string of an N-sized value takes
+            // time quadratic in its length.
             return $"The final Pietrzak claims share a divisor of {divisor.GetBitLength()} bits " +
                 $"(low 64 bits 0x{(ulong)(divisor & ulong.MaxValue):X16}) with N, so a value of the proof is not " +
                 "invertible modulo N: N is composite and the probable-prime verdict is forged.";
