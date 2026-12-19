@@ -615,6 +615,10 @@
     ir:     spill(unsignedShifted) spill(SetTo(ref unsignedShifted, 64)) split(SyncThen(SetTo(ref unsignedShifted, 64)))
     syntax: spill(SetTo(ref unsignedShifted, 64)) split(SyncThen(SetTo(ref unsignedShifted, 64)))
 #991 the read of a compound assignment target
+  StackBodyPairCases.cs PairKernels.PairInSwitchSectionKernel: result[tid] |= Warp.ActiveMask() << 8;
+    ir:     spill(result[tid]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
   StackScopeKernels.cu.cs StackScopeKernels.LocalFunctionAfterUsingDeclarationKernel: result[g] += (uint)a + (Warp.ActiveMask() & 0xFu);
     ir:     spill(result[g]) spill((uint)a) split(Warp.ActiveMask())
     syntax: spill((uint)a) split(Warp.ActiveMask())
