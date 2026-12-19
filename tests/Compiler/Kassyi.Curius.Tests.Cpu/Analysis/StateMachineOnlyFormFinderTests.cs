@@ -10,10 +10,10 @@ using Microsoft.CodeAnalysis.Diagnostics;
 namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 // The finder of the forms that only the CPU state machine cannot keep (StateMachineOnlyFormFinder) against what the
-// diagnostics report under the state machine configuration, the reference: over every GPU method of the corpus (the files
-// of TestCases/ and the differential kernels), a form is found where, and only where, its diagnostic is reported. A
-// form that the finder misses would not show as a missing diagnostic but as a kernel put on the stacks that cannot
-// hold it, as the choice of a model per kernel reads the finder
+// diagnostics report under the state machine configuration, the reference: over every GPU method of the corpus (the
+// files of TestCases/ and the differential kernels), a form is found where, and only where, its diagnostic is
+// reported. A form that the finder misses would not show as a missing diagnostic but as a kernel put on the stacks
+// that cannot hold it, as the choice of a model per kernel reads the finder
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
 [Collection(TestCollections.CorpusScan)]
@@ -61,8 +61,8 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
 
         Assert.True(scan.SourceMismatches.IsEmpty, Describe(scan.SourceMismatches));
 
-        // Each form that the corpus can show is shown, so that a finder that drops one is not left unnoticed. The use of
-        // a function that has only a stack form needs another assembly (CrossAssemblyDiagnosticsTests)
+        // Each form that the corpus can show is shown, so that a finder that drops one is not left unnoticed. The use
+        // of a function that has only a stack form needs another assembly (CrossAssemblyDiagnosticsTests)
         foreach (var form in StateMachineOnlyFormFinder.SourceForms.Where(static form =>
                      form != StateMachineOnlyForm.StackOnlyImport))
         {
@@ -94,34 +94,8 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
     [Scenario(TestScenario.Boundary)]
     public async Task FindAfterLowering_LocalArraysAcrossABarrier_FindsTheOneDimensionalArrayOnly()
     {
-        var compilation = RoslynTestUtility.CreateCompilation("""
-            using Kassyi.Curius.Core;
-
-            namespace FinderArrayShapes;
-
-            public static partial class Kernels
-            {
-                [GpuKernel]
-                public static void FlatKernel(int[] output)
-                {
-                    int tid = ThreadIndex.X;
-                    int[] flat = new int[3];
-                    flat[0] = tid;
-                    Gpu.SyncThreads();
-                    output[tid] = flat[0];
-                }
-
-                [GpuKernel]
-                public static void GridKernel(int[] output)
-                {
-                    int tid = ThreadIndex.X;
-                    int[,] grid = new int[2, 3];
-                    grid[0, 0] = tid;
-                    Gpu.SyncThreads();
-                    output[tid] = grid[0, 0];
-                }
-            }
-            """);
+        var compilation = RoslynTestUtility.CreateCompilation(
+            RoslynTestUtility.ReadTestCase("Analysis/StateMachineOnlyArrayShapeCases.cs"));
         var tree = compilation.SyntaxTrees.Last();
         var model = compilation.GetSemanticModel(tree);
         var found = new Dictionary<string, StateMachineOnlyFinding[]>();
@@ -146,10 +120,10 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         Assert.Empty(found["GridKernel"]);
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
-        // The generated source states the array of FlatKernel and nothing for GridKernel 
+        // The generated source states the array of FlatKernel and nothing for GridKernel
         var place = found["FlatKernel"][0].Location.GetLineSpan().StartLinePosition;
         Assert.Equal(
-            $"{StateMachineOnlyForm.StackArrayAcrossBarrier} {Path.GetFileName(tree.FilePath)}({place.Line + 1},{place.Character + 1})",
+            Key(StateMachineOnlyForm.StackArrayAcrossBarrier, tree.FilePath, place.Line + 1, place.Character + 1),
             Assert.Single(StatedStackArrays(run, tree.FilePath)));
     }
 
@@ -174,8 +148,9 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         var statedArrays = new HashSet<string>(StringComparer.Ordinal);
         if (isShared)
         {
-            var withAnalyzers = compilation.WithAnalyzers(KernelDiagnostics.Analyzers,
-                new AnalyzerOptions(ImmutableArray<AdditionalText>.Empty, new TestAnalyzerConfigOptionsProvider("Cpu")));
+            var options = new AnalyzerOptions(ImmutableArray<AdditionalText>.Empty,
+                new TestAnalyzerConfigOptionsProvider("Cpu"));
+            var withAnalyzers = compilation.WithAnalyzers(KernelDiagnostics.Analyzers, options);
             foreach (var tree in trees)
             {
                 analyzerReports.AddRange(withAnalyzers
@@ -315,8 +290,8 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         }
     }
 
-    // The place as a diagnostic names it, by the file and the start: the generator states the array that lives across a
-    // barrier only as a line and a column in its output, so the span is not compared
+    // The place as a diagnostic names it, by the file and the start: the generator states the array that lives across
+    // a barrier only as a line and a column in its output, so the span is not compared
     private static string Key(StateMachineOnlyForm form, Location location)
     {
         var span = location.GetLineSpan();
@@ -326,8 +301,9 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
     private static string Key(StateMachineOnlyForm form, string path, int line, int column) =>
         $"{form} {Path.GetFileName(path)}({line},{column})";
 
-    // The array creations that the generator states as CURI0003 in its output (#error "<path>(<line>,<column>): CURI0003:
-    // a constant-size local array ..."): a failure of the transpiler is not a diagnostic, so it cannot be read from the run
+    // The array creations that the generator states as CURI0003 in its output (#error "<path>(<line>,<column>):
+    // CURI0003: a constant-size local array ..."): a failure of the transpiler is not a diagnostic, so it cannot be
+    // read from the run
     private static HashSet<string> StatedStackArrays(KernelDiagnosticsRun run, string path)
     {
         var keys = new HashSet<string>(StringComparer.Ordinal);
