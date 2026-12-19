@@ -207,7 +207,7 @@ public partial class EmissionShapeTests
         AssertContainsLines(cuda,
             "__curius_id_4_sum=__curius_add_i32(__curius_id_4_sum," + "__curius_ctor_" + Ns +
             "EarlyReturnConstructor(__curius_id_3_tid).__curius_mb_A);",
-            "auto __curius_id_10_addFound = [&](int __curius_id_11_x) {",
+            "auto __curius_id_10_addFound = [&](int __curius_id_11_x) -> int {",
             "int __curius_id_13_found;",
             $"int __curius_id_12_r = ({Statements}TryGet(__curius_id_0_data,&__curius_id_13_found)?__curius_add_i32(__curius_id_13_found,__curius_id_11_x):__curius_id_11_x);");
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; counts the declarations of one local in a scope
