@@ -49,10 +49,12 @@ internal readonly record struct HeldRefLocalSite(string Path, int TreeOrdinal, T
         var sites = ImmutableArray.CreateBuilder<HeldRefLocalSite>();
         foreach (var finding in StateMachineOnlyFormFinder.FindHeldRefForms(lowered, semanticModel))
         {
-            // A finding of the lowering always has its node (HeldRefLocal: the ref local; HeldRefStruct: the span)
+            // A finding of the lowering always has its node (HeldRefLocal: the ref local; HeldRefStruct: the span).
+            // Skipping one without it would drop a site without a diagnostic, so it is an internal error
             if (finding.Node is not { } node)
             {
-                continue;
+                throw new InvalidOperationException(
+                    $"{finding.Form} finding at {finding.Location} has no syntax node.");
             }
 
             sites.Add(finding.Form == StateMachineOnlyForm.HeldRefStruct
