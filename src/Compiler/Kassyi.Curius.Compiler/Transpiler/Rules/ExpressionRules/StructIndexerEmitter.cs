@@ -47,8 +47,8 @@ internal static class StructIndexerEmitter
 
         var receiver = new ReceiverPlan(ReceiverForm.Copy, node.Expression, default, copyType, ReadOnlyCallee: false);
         using var sequence = copyType is null
-            ? EvaluationOrder.BeginCall(ref context, arguments, getter, node.Expression, spillAll: false)
-            : EvaluationOrder.BeginReceiverCall(ref context, in receiver, arguments, getter);
+            ? EvaluationOrder.BeginCall(ref context, node, arguments, getter, node.Expression, spillAll: false)
+            : EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, arguments, getter);
         if (!sequence.TryAppendReceiverObject(ref context))
         {
             AppendReceiver(node, copyType, ref context);

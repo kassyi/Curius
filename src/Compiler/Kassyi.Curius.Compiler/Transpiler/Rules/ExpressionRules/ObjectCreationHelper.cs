@@ -206,8 +206,8 @@ internal static class ObjectCreationHelper
     {
         var arguments = argumentList?.Arguments ?? default;
         var matched = ArgumentMatchingHelper.MatchArgumentsToParameters(arguments, constructor);
-        using var sequence = EvaluationOrder.BeginCall(ref context, arguments, constructor, receiver: null,
-            spillAll: !IsWrittenInParameterOrder(arguments, matched));
+        using var sequence = EvaluationOrder.BeginCall(ref context, argumentList?.Parent, arguments, constructor,
+            receiver: null, spillAll: !IsWrittenInParameterOrder(arguments, matched));
         context.Emitter.Writer.Append(function);
         using (context.Emitter.Writer.Parentheses())
         {
@@ -247,8 +247,8 @@ internal static class ObjectCreationHelper
         if (constructor != null && !IsInParameterOrder(constructor, argumentList))
         {
             var arguments = argumentList?.Arguments ?? default;
-            using var sequence = EvaluationOrder.BeginCall(ref context, arguments, constructor, receiver: null,
-                spillAll: true, isCall: false);
+            using var sequence = EvaluationOrder.BeginCall(ref context, argumentList?.Parent, arguments, constructor,
+                receiver: null, spillAll: true, isCall: false);
             context.Emitter.Dialect.AppendType(ref context, typeSymbol);
             using (context.Emitter.Writer.Braces())
             {
