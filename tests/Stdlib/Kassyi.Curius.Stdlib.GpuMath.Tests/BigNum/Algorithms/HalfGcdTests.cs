@@ -23,6 +23,9 @@ using static FermatTestMath;
 /// <item><description><b>P-certificate</b>: a matrix whose determinant is not 1 is never applied, and neither is one
 /// that does not take <c>(alpha, beta)</c> back to its input, so a recursion that returns a wrong <c>alpha</c> throws
 /// instead of changing the gcd.</description></item>
+/// <item><description><b>P-release</b>: the outer loop gives back every buffer it takes on the GPU.</description></item>
+/// <item><description><b>P-divides</b>: the divisibility test equals <c>value mod divisor = 0</c> on both sides of the
+/// size where it moves to the GPU.</description></item>
 /// <item><description><b>P-verifier</b>: with the sizes lowered, an honest device-stage proof stays valid and the
 /// "every value N / 3" forgery is refused, both through the new gcd.</description></item>
 /// </list>
@@ -213,6 +216,73 @@ public class HalfGcdTests
             Assert.InRange(statistics.CertifiedMatrices, 3, int.MaxValue);
             Assert.InRange(statistics.FirstLoopMax, 0, 4);
             Assert.InRange(statistics.SecondLoopMax, 0, 4);
+        });
+    }
+
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.HappyPath)]
+    [MemberData(nameof(Modes))]
+    public void Reduce_DeviceNumbers_ReleasesEveryTemporary(bool cpuFallback)
+    {
+        RunIn(cpuFallback, () =>
+        {
+            using var workspace = new GpuWorkspace(1 << 12);
+            var device = new DeviceHalfGcdArithmetic(workspace, 128, new HostHalfGcdArithmetic(40), poolLimitWords: 0);
+            var random = new Random(41);
+
+            // A random pair takes certified matrices; the pair with one huge quotient starts with a division step
+            (BigInteger A, BigInteger B)[] pairs =
+            [
+                (RandomBits(random, 3000) | (BigInteger.One << 2999), RandomBits(random, 2990)),
+                ((RandomBits(random, 900) << 2100) + 777, RandomBits(random, 900))
+            ];
+            foreach (var (a, b) in pairs)
+            {
+                var statistics = new HalfGcdStatistics();
+                var deviceA = device.FromBigInteger(a);
+                var deviceB = device.FromBigInteger(b);
+                var (reducedA, reducedB) = HalfGcd.Reduce<DeviceHalfGcdNumber, DeviceHalfGcdArithmetic>(device,
+                    deviceA, deviceB, 256, statistics);
+                Assert.Equal(BigInteger.GreatestCommonDivisor(a, b), BigInteger.GreatestCommonDivisor(
+                    DeviceHalfGcdArithmetic.ToBigInteger(reducedA), DeviceHalfGcdArithmetic.ToBigInteger(reducedB)));
+                Assert.InRange(statistics.CertifiedMatrices, 1, int.MaxValue);
+                device.Release(deviceA);
+                device.Release(deviceB);
+                device.Release(reducedA);
+                device.Release(reducedB);
+
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:Reduce `arithmetic.Release(lowA);` -> ``
+                Assert.Equal(0, workspace.GetMemoryStatistics().LiveBuffers);
+            }
+        });
+    }
+
+    [SkippableTheory]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(Modes))]
+    public void Divides_BothSidesOfTheDeviceSize_EqualsTheRemainderTest(bool cpuFallback)
+    {
+        RunIn(cpuFallback, () =>
+        {
+            var random = new Random(43);
+            foreach (var bits in new[] { 100, 256, 257, 4000 })
+            {
+                var value = RandomBits(random, bits) | (BigInteger.One << (bits - 1));
+                var divisor = RandomBits(random, bits / 3) | (BigInteger.One << (bits / 3 - 1));
+                var multiple = value - (value % divisor);
+
+                // The verifier refuses a verdict only on a divisor this confirms.
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:Divides `var divides = remainder.Bits == 0;` -> `var divides = true;`
+                // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/HalfGcd.cs:Divides `return (value % divisor).IsZero;` -> `return true;`
+                Assert.True(HalfGcd.Divides(divisor, multiple, s_smallSizes), $"{bits} bits: a multiple");
+                Assert.False(HalfGcd.Divides(divisor, multiple + 1, s_smallSizes), $"{bits} bits: a multiple + 1");
+                Assert.False(HalfGcd.Divides(divisor, multiple - 1, s_smallSizes), $"{bits} bits: a multiple - 1");
+                Assert.True(HalfGcd.Divides(value, value, s_smallSizes), $"{bits} bits: the value itself");
+                Assert.False(HalfGcd.Divides(value + 1, value, s_smallSizes), $"{bits} bits: a larger divisor");
+                Assert.False(HalfGcd.Divides(0, value, s_smallSizes), $"{bits} bits: zero");
+            }
         });
     }
 

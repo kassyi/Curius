@@ -191,9 +191,8 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         var bag = _tempPool.GetOrAdd(buffer.TotalWords,
             static _ => new Lazy<ConcurrentBag<GpuBigIntDeviceBuffer>>(static () => [])).Value;
 
-        // The counters are raised before the bag takes the buffer, never after: a drain between the two would take the
-        // buffer and subtract its words first, and the addition below would then leave the counters high for good. The
-        // other order is safe, because a count without a buffer in the bag only lasts until the line below.
+        // Counted before the bag takes it, so that a drain on another thread never subtracts a buffer that is not
+        // counted yet and the counters never read below the buffers in the pool
         Interlocked.Increment(ref _pooledBuffers);
         Interlocked.Add(ref _pooledWords, buffer.TotalWords);
         bag.Add(buffer);
