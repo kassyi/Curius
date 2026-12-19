@@ -54,6 +54,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2026966056u, "ArrayViewDef
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1836815196u, "ArrayViewDefaultDifferentialKernels.cs", 37, 9, "SegmentSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(701945552u, "ArrayViewDefaultDifferentialKernels.cs", 38, 31, "SegmentSliceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1239743516u, "ArrayViewDefaultDifferentialKernels.cs", 42, 9, "SegmentSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(443268403u, "ArrayViewDefaultDifferentialKernels.cs", 42, 54, "SegmentSliceKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1458947088u, "ArrayViewDefaultDifferentialKernels.cs", 49, 13, "SegmentCopyToKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(242921441u, "ArrayViewDefaultDifferentialKernels.cs", 53, 18, "SegmentCopyToKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1562034742u, "ArrayViewDefaultDifferentialKernels.cs", 58, 9, "SegmentCopyToKernel", "Curius: a null array is read"),
@@ -103,7 +104,7 @@ __curius_array_at(__curius_id_2_dst, 0, 1836815196u)=1;
 CuriusArray<int> __curius_id_4_t = (__curius_array_at(__curius_id_1_mode, 1, 701945552u)==0?__curius_id_3_s.template CheckedSlice<CuriusErrorCode::InvalidOperation>(1,1):__curius_id_3_s.template CheckedSlice<CuriusErrorCode::InvalidOperation>(1));
 __curius_array_at(__curius_id_2_dst, 1, 1239743516u)=([&]() {
 auto __curius_seq_0 = __curius_add_i32(100,__curius_mul_i32(__curius_id_4_t.length,10));
-auto __curius_seq_1 = ((__curius_id_4_t.length>0?__curius_id_4_t[0]:0));
+auto __curius_seq_1 = ((__curius_id_4_t.length>0?__curius_segment_at(__curius_id_4_t, 0, 443268403u):0));
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 __curius_state=-1;

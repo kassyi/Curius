@@ -15,6 +15,7 @@ public class StackArrayDiagnosticsTests
     private const string Escapes = "Analyzers/StackArrays/StackArrayEscapes.cu.cs";
     private const string LambdaCaptures = "Analyzers/StackArrays/StackArrayLambdaCaptures.cu.cs";
     private const string Shapes = "Analyzers/StackArrays/StackArrayShapes.cu.cs";
+    private const string FromEnd = "Analyzers/StackArrays/ElementFromEnd.cu.cs";
     private const string MultidimensionalParameters = "Analyzers/MultidimensionalArrayParameters.cu.cs";
     private const string MultiArgumentIndexerCase = "Analyzers/MultiArgumentIndexer.cu.cs";
     private const string ArrayLikeMultidimensionalField = "Analyzers/ArrayLikeMultidimensionalField.cu.cs";
@@ -244,6 +245,24 @@ public class StackArrayDiagnosticsTests
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'dynamic array size'"));
     }
 
+    // An index from the end has no rule, so the access never reaches the element index helper unchecked
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task IndexFromEnd_StackArrayInlineArrayAndSegment_ReportsCuri0003AtTheIndex(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(FromEnd, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 22, 23, 22, 25),
+                (Analyzer, 29, 23, 29, 25),
+                (Analyzer, 35, 23, 35, 25)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'IndexExpression'"));
+    }
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -259,6 +278,44 @@ public class StackArrayDiagnosticsTests
                 (Analyzer, 27, 19, 27, 21)
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'zero-length array'"));
+    }
+
+    // A size that is a zero of another integer type is the same zero length: the length that the bounds check and the
+    // view read (StackArrayLocals.TryGetConstantSize) and the shape check agree, so that new int[0L] is not declared as
+    // a C++ array of length zero
+    // mutant: the shape check reading only an int zero leaves new int[0L] unreported
+    [Theory]
+    [InlineData("0")]
+    [InlineData("0L")]
+    [InlineData("0u")]
+    [InlineData("0UL")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task ZeroLengthArray_SizeOfAnyIntegerType_ReportsCuri0003(string size)
+    {
+        var source = $$"""
+            using System;
+            using Kassyi.Curius.Core;
+
+            namespace ZeroLengthArraySize;
+
+            public static partial class Kernels
+            {
+                [GpuKernel]
+                public static void ZeroKernel(int[] output)
+                {
+                    int[] a = new int[{{size}}];
+                    Span<int> s = new int[{{size}}];
+                    output[0] = a.Length + s.Length;
+                }
+            }
+            """;
+
+        foreach (var dialect in (string[])["Cpu", "Cuda"])
+        {
+            var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+            Assert.Equal(2, diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'zero-length array'").Count);
+        }
     }
 
     [Theory]

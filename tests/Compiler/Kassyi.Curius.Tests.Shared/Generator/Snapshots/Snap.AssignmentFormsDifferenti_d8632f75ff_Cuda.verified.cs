@@ -264,6 +264,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1833368005u, "AssignmentFo
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1508001308u, "AssignmentFormsDifferentialKernels.cs", 249, 25, "FloatRemainderKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(619495720u, "AssignmentFormsDifferentialKernels.cs", 250, 9, "FloatRemainderKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(394659252u, "AssignmentFormsDifferentialKernels.cs", 253, 16, "FloatRemainderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1059640553u, "AssignmentFormsDifferentialKernels.cs", 256, 9, "FloatRemainderKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(636473495u, "AssignmentFormsDifferentialKernels.cs", 256, 19, "FloatRemainderKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(178819832u, "AssignmentFormsDifferentialKernels.cs", 257, 9, "FloatRemainderKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(319070548u, "AssignmentFormsDifferentialKernels.cs", 260, 9, "FloatRemainderKernel", "Curius: a null array is read"),
@@ -341,6 +342,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1382819047u, "AssignmentFo
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1549287327u, "AssignmentFormsDifferentialKernels.cs", 454, 9, "ComputedPropertyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1517027415u, "AssignmentFormsDifferentialKernels.cs", 457, 9, "ComputedPropertyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(489818199u, "AssignmentFormsDifferentialKernels.cs", 459, 9, "ComputedPropertyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1315985481u, "AssignmentFormsDifferentialKernels.cs", 463, 9, "ComputedPropertyKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2093711839u, "AssignmentFormsDifferentialKernels.cs", 464, 9, "ComputedPropertyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2066649895u, "AssignmentFormsDifferentialKernels.cs", 465, 9, "ComputedPropertyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(882498347u, "AssignmentFormsDifferentialKernels.cs", 470, 9, "ComputedPropertyKernel", "Curius: a null array is read"),
@@ -364,6 +366,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1955976351u, "AssignmentFo
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(977417683u, "AssignmentFormsDifferentialKernels.cs", 533, 9, "DeconstructionShapesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1343929727u, "AssignmentFormsDifferentialKernels.cs", 534, 9, "DeconstructionShapesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1510240019u, "AssignmentFormsDifferentialKernels.cs", 535, 9, "DeconstructionShapesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1691339072u, "AssignmentFormsDifferentialKernels.cs", 539, 10, "DeconstructionShapesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(241193284u, "AssignmentFormsDifferentialKernels.cs", 539, 21, "DeconstructionShapesKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1122361711u, "AssignmentFormsDifferentialKernels.cs", 540, 9, "DeconstructionShapesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(261199563u, "AssignmentFormsDifferentialKernels.cs", 541, 9, "DeconstructionShapesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1209609019u, "AssignmentFormsDifferentialKernels.cs", 542, 9, "DeconstructionShapesKernel", "Curius: a null array is read"),
@@ -1340,7 +1344,7 @@ __curius_id_15_s[0]=__curius_array_at(__curius_id_3_a, __curius_id_2_t, 39465925
 __curius_id_15_s[1]=1.0f;
 int __curius_id_16_k = 0;
 ([&]() {
-auto&& __curius_seq_7 = __curius_id_15_s[__curius_sub_i32((__curius_id_16_k=__curius_add_i32(__curius_id_16_k,1)),1)];
+auto&& __curius_seq_7 = __curius_id_15_s[__curius_element_index(__curius_sub_i32((__curius_id_16_k=__curius_add_i32(__curius_id_16_k,1)),1), 2, 1059640553u)];
 float __curius_seq_8 = __curius_array_at(__curius_id_4_b, __curius_id_2_t, 636473495u);
 return __curius_seq_7 = (float)fmodf(__curius_seq_7,__curius_seq_8);
 }());
@@ -2411,7 +2415,7 @@ return __curius_seq_24;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffScaled __curius_id_15_cells[2]{};
 int __curius_id_16_k = 0;
 ([&]() {
-auto&& __curius_seq_25 = __curius_id_15_cells[__curius_sub_i32((__curius_id_16_k=__curius_add_i32(__curius_id_16_k,1)),1)];
+auto&& __curius_seq_25 = __curius_id_15_cells[__curius_element_index(__curius_sub_i32((__curius_id_16_k=__curius_add_i32(__curius_id_16_k,1)),1), 2, 1315985481u)];
 auto __curius_seq_26 = __curius_seq_25.__curius_mb_Value();
 auto __curius_seq_27 = 5;
 auto __curius_seq_28 = (int)__curius_add_i32(__curius_seq_26,__curius_seq_27);
@@ -2665,8 +2669,8 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_3_o,7), 15102400
 int __curius_id_9_k = 0;
 int __curius_id_10_arr[4]{};
 ([&]() {
-auto&& __curius_seq_0 = __curius_id_10_arr[__curius_sub_i32((__curius_id_9_k=__curius_add_i32(__curius_id_9_k,1)),1)];
-auto&& __curius_seq_1 = __curius_id_10_arr[__curius_sub_i32((__curius_id_9_k=__curius_add_i32(__curius_id_9_k,1)),1)];
+auto&& __curius_seq_0 = __curius_id_10_arr[__curius_element_index(__curius_sub_i32((__curius_id_9_k=__curius_add_i32(__curius_id_9_k,1)),1), 4, 1691339072u)];
+auto&& __curius_seq_1 = __curius_id_10_arr[__curius_element_index(__curius_sub_i32((__curius_id_9_k=__curius_add_i32(__curius_id_9_k,1)),1), 4, 241193284u)];
 auto __curius_tuple_0 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__AssignmentFormsDifferentialKernels__Next(&__curius_id_9_k);
 auto __curius_tuple_1 = __curius_id_9_k;
 auto __curius_tuple_2 = __curius_mul_i32(__curius_id_9_k,2);
