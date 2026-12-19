@@ -48,9 +48,10 @@ internal static class HeldRefLocalReports
     // CURI0003 at the ref locals that the CPU state machines would keep in their frames (HeldRefLocalSite), CURI0039 and
     // CURI0121 (which only the generator reports; a goto across a barrier is CURI0040, the analyzer's); a device
     // function's sites once, however many results it has. A CUDA build emits managed state machines only for the
-    // device functions it exports, so it reports only their CURI0121 (ChainedLabelJumpChecks.FindReported). Under
-    // BothOnStacks, state-machine-only held ref / span sites of stack-eligible methods are skipped unless the method
-    // belongs to a fallback kernel closure, and any kernel falling back to the state machine triggers the safety net.
+    // device functions it exports, so it reports only their CURI0121 (ChainedLabelJumpChecks.FindReported). When every
+    // CPU path is on stacks (CpuModelConfiguration.MayRunOnStacksOnEveryPath), state-machine-only held ref / span
+    // sites of stack-eligible methods are skipped unless the method belongs to a fallback kernel closure, and any
+    // kernel falling back to the state machine triggers the safety net.
     internal static void ReportHeldRefLocals(SourceProductionContext context,
         ImmutableArray<EquatableArray<HeldRefLocalSite>> kernels,
         ImmutableArray<EquatableArray<HeldRefLocalSite>> devices,
@@ -64,7 +65,7 @@ internal static class HeldRefLocalReports
             return;
         }
 
-        var fallbackClosures = config.Models is { BothOnStacks: true, BuildsCpuPaths: true } &&
+        var fallbackClosures = CpuModelConfiguration.MayRunOnStacksOnEveryPath(config.Models) &&
                                !kernelStatuses.IsDefaultOrEmpty
             ? CollectFallbackClosures(config.Models, compilation, kernelStatuses, managedFallbacks)
             : default;
@@ -77,12 +78,11 @@ internal static class HeldRefLocalReports
             {
                 if ((!config.IsCuda || site.IsChainedLabelGoto) && reported.Add(site))
                 {
-                    if (config.Models.BothOnStacks &&
-                        !config.IsCuda &&
+                    if (CpuModelConfiguration.MayRunOnStacksOnEveryPath(config.Models) &&
                         !site.IsChainedLabelGoto &&
                         site.TryFindEnclosingMethod(compilation, out var method, out var decl, out var model))
                     {
-                        if (StackOnlyExecution.FindStateMachineReason(method, decl, model, config.Models) is { } reason)
+                        if (CpuModelChoice.FindStateMachineReason(method, decl, model, config.Models) is { } reason)
                         {
                             ReportHeldRefSite(context, compilation, site,
                                 StackOnlyExecution.FormatRefStructReason(method, reason, config.Models),
@@ -296,7 +296,7 @@ internal static class HeldRefLocalReports
         while (queue.Count > 0)
         {
             var (method, declaration, model) = queue.Dequeue();
-            if (StackOnlyExecution.FindStateMachineReason(method, declaration, model, models) is null)
+            if (CpuModelChoice.RunsOnStacksOnEveryPath(method, declaration, model, models))
             {
                 var definition = GenericExpansion.GetCanonicalDefinition(method);
                 if (!byMethod.ContainsKey(definition))

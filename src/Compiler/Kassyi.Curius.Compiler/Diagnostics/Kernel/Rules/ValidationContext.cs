@@ -48,7 +48,7 @@ internal readonly struct ValidationContext(
     /// Whether both CPU barrier models (<c>CuriusNativeBarrierModel</c> and <c>CuriusManagedBarrierModel</c>) are
     /// <c>Stack</c>.
     /// </summary>
-    public bool BothOnStacks => BarrierModels?.BothOnStacks ?? false;
+    public bool BothOnStacks => BarrierModels is { } models && CpuModelConfiguration.EveryPathConfiguredForStacks(models);
 
     /// <summary>The barrier models of the CPU paths (<c>CuriusNativeBarrierModel</c>,
     /// <c>CuriusManagedBarrierModel</c>).</summary>
