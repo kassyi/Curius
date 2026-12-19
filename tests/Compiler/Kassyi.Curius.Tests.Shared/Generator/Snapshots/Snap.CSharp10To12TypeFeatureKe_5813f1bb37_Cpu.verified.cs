@@ -535,6 +535,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1107520810u, "CSharp10To12
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(900608530u, "CSharp10To12TypeFeatureKernels.cs", 317, 9, "RequiredMembersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1076157374u, "CSharp10To12TypeFeatureKernels.cs", 337, 9, "InlineArrayStructKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(18413922u, "CSharp10To12TypeFeatureKernels.cs", 345, 9, "InlineArrayStructKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(857121784u, "CSharp10To12TypeFeatureKernels.cs", 341, 13, "InlineArrayStructKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1750975890u, "CSharp10To12TypeFeatureKernels.cs", 359, 9, "StaticAbstractMemberKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(244091942u, "CSharp10To12TypeFeatureKernels.cs", 361, 9, "StaticAbstractMemberKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1745331070u, "CSharp10To12TypeFeatureKernels.cs", 375, 9, "GlobalUsingKernel", "Curius: a null array is read"),
@@ -3384,7 +3385,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__InlineBufferHolder 
 for(int __curius_id_3_i = 0;__curius_id_3_i<3;__curius_id_3_i=__curius_add_i32(__curius_id_3_i,1))
 {
 ([&]() {
-auto&& __curius_seq_0 = __curius_id_2_h.__curius_mb_Items[__curius_id_3_i];
+auto&& __curius_seq_0 = __curius_id_2_h.__curius_mb_Items[__curius_element_index(__curius_id_3_i, 3, 857121784u)];
 __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__InlineElement __curius_seq_1 = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__InlineElement __curius_tmp{}; __curius_tmp.__curius_mb_A = __curius_add_i32(__curius_sub_i32(__curius_id_1_t,16),__curius_id_3_i); __curius_tmp.__curius_mb_B = __curius_mul_i32(__curius_id_3_i,7); return __curius_tmp; }
 ());

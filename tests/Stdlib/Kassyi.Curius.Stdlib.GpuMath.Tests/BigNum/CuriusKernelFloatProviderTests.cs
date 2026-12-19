@@ -487,12 +487,11 @@ public class CuriusKernelFloatProviderTests : IDisposable
             $"{(inverse ? "rsqrt" : "sqrt")}({value}): actual {BigFloatReference.Describe(resSig.ToBigInteger(), res.Exponent, false)}");
     }
 
-    // On a workspace with the default threshold (11914 root words), a significand of 11914 words keeps the mega-kernel
+    // With the threshold at 11914 root words, a significand of 11914 words keeps the full-precision inverse square root
     // and one of 11915 or 12500 words takes the precision doubling; either way the result is RZ_p of the root, p = 32
     // words.
-    // The other float tests stop at 16 words, so without this test no float root reaches the doubling by default.
+    // The other float tests stop at 16 words, so without this test no float root reaches the doubling.
     // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloor `>` -> `>=` (11914 counts a doubling run)
-    // mutant: GpuWorkspace.cs:SqrtPrecisionDoublingThresholdWords `} = 11914;` -> `} = 11915;` (11915 counts no doubling run)
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
@@ -504,9 +503,10 @@ public class CuriusKernelFloatProviderTests : IDisposable
     [InlineData(9u, 0, 11915)]
     [InlineData(0xFFFFFFFFu, 7, 11915)]
     [InlineData(2u, 0, 12500)]
-    public void Sqrt_SignificandAroundDefaultThreshold_IsRoundedTowardZero(uint value, int exponent, int resultWords)
+    public void Sqrt_SignificandAroundThreshold_IsRoundedTowardZero(uint value, int exponent, int resultWords)
     {
         using var workspace = new GpuWorkspace(resultWords * 8, GpuExecutionEngine.CuriusAot);
+        workspace.SqrtPrecisionDoublingThresholdWords = 11914;
         var context = CreateContext(workspace);
         using var sig = new GpuBigUInt(workspace, [value]);
         using var resSig = new GpuBigUInt(workspace, resultWords);

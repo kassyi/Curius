@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
 using Kassyi.Curius.Compiler.Marshaling;
 
 namespace Kassyi.Curius.Compiler.Transpiler;
@@ -289,6 +290,11 @@ public struct Emitter(
     /// a failed check there disposes them before the thread ends (<see cref="UnwindingTrap"/>).
     /// </summary>
     internal List<string> ActiveGuards { get; } = [];
+
+    /// <summary>
+    /// The guards that a failed check written now disposes (empty on the CPU dialects, which unwind through exceptions).
+    /// </summary>
+    internal readonly UnwindScope Unwind => Dialect.IsCuda ? new UnwindScope(ActiveGuards) : UnwindScope.None;
 
     /// <summary>
     /// Forgets the guards declared after the first <paramref name="count"/>: their C++ scope has ended.

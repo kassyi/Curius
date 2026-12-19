@@ -124,12 +124,12 @@ for(int __curius_id_7_i = 16;__curius_id_7_i<64;__curius_id_7_i++)
 ([&]() {
 auto&& __curius_seq_8 = __curius_id_4_w[__curius_id_7_i];
 unsigned int __curius_seq_9 = ([&]() {
-auto __curius_seq_10 = __curius_fn_Kassyi__Curius__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__curius_id_4_w[__curius_sub_i32(__curius_id_7_i,2)]);
-auto __curius_seq_11 = __curius_id_4_w[__curius_sub_i32(__curius_id_7_i,7)];
+auto __curius_seq_10 = __curius_fn_Kassyi__Curius__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma1(__curius_id_4_w[__curius_element_index(__curius_sub_i32(__curius_id_7_i,2), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,34)"")]);
+auto __curius_seq_11 = __curius_id_4_w[__curius_element_index(__curius_sub_i32(__curius_id_7_i,7), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,46)"")];
 auto __curius_seq_12 = __curius_seq_10+__curius_seq_11;
-auto __curius_seq_13 = __curius_fn_Kassyi__Curius__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__curius_id_4_w[__curius_sub_i32(__curius_id_7_i,15)]);
+auto __curius_seq_13 = __curius_fn_Kassyi__Curius__Benchmarks__ComputeBenchmarks__Sha256Kernels__MessageSigma0(__curius_id_4_w[__curius_element_index(__curius_sub_i32(__curius_id_7_i,15), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,71)"")]);
 auto __curius_seq_14 = __curius_seq_12+__curius_seq_13;
-auto __curius_seq_15 = __curius_id_4_w[__curius_sub_i32(__curius_id_7_i,16)];
+auto __curius_seq_15 = __curius_id_4_w[__curius_element_index(__curius_sub_i32(__curius_id_7_i,16), 64, ""Index was outside the bounds of the array. at Sha256Kernels.cs(67,84)"")];
 return __curius_seq_14+__curius_seq_15;
 }());
 return __curius_seq_8 = __curius_seq_9;

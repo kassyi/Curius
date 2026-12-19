@@ -433,6 +433,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1058573215u, "LanguageGene
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(270080465u, "LanguageGenericsAndTypesDifferentialKernels.cs", 393, 20, "DeconstructionSideEffectingTargetOrderKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(716846975u, "LanguageGenericsAndTypesDifferentialKernels.cs", 398, 17, "DeconstructionSideEffectingTargetOrderKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(769078041u, "LanguageGenericsAndTypesDifferentialKernels.cs", 399, 17, "DeconstructionSideEffectingTargetOrderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(213123977u, "LanguageGenericsAndTypesDifferentialKernels.cs", 402, 10, "DeconstructionSideEffectingTargetOrderKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(468871172u, "LanguageGenericsAndTypesDifferentialKernels.cs", 402, 26, "DeconstructionSideEffectingTargetOrderKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(272508403u, "LanguageGenericsAndTypesDifferentialKernels.cs", 403, 9, "DeconstructionSideEffectingTargetOrderKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1780993233u, "LanguageGenericsAndTypesDifferentialKernels.cs", 410, 20, "DeconstructionDuplicateTargetOverwriteKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1940023435u, "LanguageGenericsAndTypesDifferentialKernels.cs", 415, 17, "DeconstructionDuplicateTargetOverwriteKernel", "Curius: a null array is read"),
@@ -3154,8 +3156,8 @@ int __curius_id_5_y = __curius_array_at(__curius_id_1_ys, __curius_id_3_tid, 769
 int __curius_id_6_scratch[2]{};
 int __curius_id_7_idx = 0;
 ([&]() {
-auto&& __curius_seq_0 = __curius_id_6_scratch[__curius_sub_i32((__curius_id_7_idx=__curius_add_i32(__curius_id_7_idx,1)),1)];
-auto&& __curius_seq_1 = __curius_id_6_scratch[__curius_sub_i32((__curius_id_7_idx=__curius_add_i32(__curius_id_7_idx,1)),1)];
+auto&& __curius_seq_0 = __curius_id_6_scratch[__curius_element_index(__curius_sub_i32((__curius_id_7_idx=__curius_add_i32(__curius_id_7_idx,1)),1), 2, 213123977u)];
+auto&& __curius_seq_1 = __curius_id_6_scratch[__curius_element_index(__curius_sub_i32((__curius_id_7_idx=__curius_add_i32(__curius_id_7_idx,1)),1), 2, 468871172u)];
 auto __curius_tuple_0 = __curius_add_i32(__curius_id_4_x,10);
 auto __curius_tuple_1 = __curius_add_i32(__curius_id_5_y,20);
 __curius_seq_0 = __curius_tuple_0;

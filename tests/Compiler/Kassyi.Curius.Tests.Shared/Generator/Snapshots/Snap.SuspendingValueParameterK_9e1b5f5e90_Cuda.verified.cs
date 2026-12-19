@@ -205,9 +205,9 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Suspen
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SuspendWithBuffer,__curius_mb_Tag)==16,""Kassyi.Curius.Tests.Shared.Syntax.SuspendWithBuffer.Tag: offset"");
 #endif
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateInlineArrayElementThenSync(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SuspendWithBuffer __curius_id_0_v, int __curius_id_1_index){
-__curius_id_0_v.__curius_mb_Buffer[__curius_id_1_index]=__curius_add_i32(__curius_id_0_v.__curius_mb_Buffer[__curius_id_1_index],100);
+__curius_id_0_v.__curius_mb_Buffer[__curius_element_index(__curius_id_1_index, 4, ""Index was outside the bounds of the array. at SuspendingValueParameterKernels.cs(81,9)"")]=__curius_add_i32(__curius_id_0_v.__curius_mb_Buffer[__curius_element_index(__curius_id_1_index, 4, ""Index was outside the bounds of the array. at SuspendingValueParameterKernels.cs(81,9)"")],100);
 __syncthreads();
-return __curius_add_i32(__curius_id_0_v.__curius_mb_Buffer[__curius_id_1_index],__curius_id_0_v.__curius_mb_Tag);
+return __curius_add_i32(__curius_id_0_v.__curius_mb_Buffer[__curius_element_index(__curius_id_1_index, 4, ""Index was outside the bounds of the array. at SuspendingValueParameterKernels.cs(83,16)"")],__curius_id_0_v.__curius_mb_Tag);
 }
 
 #ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SuspendVector2__
@@ -863,6 +863,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2077714335u, "SuspendingVa
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(300451482u, "SuspendingValueParameterKernels.cs", 148, 9, "StructFieldWriteKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(758239877u, "SuspendingValueParameterKernels.cs", 157, 9, "RefExtensionWriteKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1519430785u, "SuspendingValueParameterKernels.cs", 167, 9, "NestedFieldWriteKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1865245796u, "SuspendingValueParameterKernels.cs", 176, 9, "InlineArrayElementWriteKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1766914405u, "SuspendingValueParameterKernels.cs", 178, 9, "InlineArrayElementWriteKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1127577037u, "SuspendingValueParameterKernels.cs", 187, 9, "PrefixIncrementFieldKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(437287829u, "SuspendingValueParameterKernels.cs", 196, 9, "RefFieldArgumentKernel", "Curius: a null array is read"),
@@ -1359,7 +1360,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SuspendWithBuffer __curius_id_2_v = {};
 int __curius_id_3_index = __curius_id_1_tid&3;
-__curius_id_2_v.__curius_mb_Buffer[__curius_id_3_index]=__curius_id_1_tid;
+__curius_id_2_v.__curius_mb_Buffer[__curius_element_index(__curius_id_3_index, 4, 1865245796u)]=__curius_id_1_tid;
 __curius_id_2_v.__curius_mb_Tag=10000;
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1766914405u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__SuspendingValueParameterKernels__MutateInlineArrayElementThenSync(__curius_id_2_v,__curius_id_3_index);
 }
