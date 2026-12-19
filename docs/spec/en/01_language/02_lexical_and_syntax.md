@@ -70,6 +70,8 @@ Tuple literals (typed locals, arguments and return values of device functions, n
 - deconstructing or comparing an explicit tuple cast that converts an element with a user-defined operator, such as `((long, int))pair` for a `(Wrapped, int)` pair, also when the element is a discard or sits in a `Nullable` tuple element;
 - `==` / `!=` on a `Nullable` tuple, or on an element type that has no `==` in device code (`string`, a struct, `nint`).
 
+A cast of a whole `Nullable` tuple is not in this list. Its value can be deconstructed, also when the cast converts an element with a user-defined operator: `var (a, b) = ((long, int))pair` for a `(Wrapped, int)?` pair converts each element.
+
 A kernel or device function parameter whose tuple type contains a non-array reference type, such as `(int, string)`, reports [CURI0112](../03_bcl_api/diagnostics/CURI0112.md).
 
 A deconstructed variable used after `Gpu.SyncThreads()` stops the managed build (#967).
@@ -81,6 +83,13 @@ var (first, (second, _)) = (x, (y, z));       // ✅ Nested deconstruction with 
 (a, b) = flag ? (b, a) : (a, b);              // ✅ Conditional tuple swap
 
 (int p, int q) = pair;                        // ✅ Deconstruction of a ValueTuple variable
+
+// Wrapped has an implicit conversion to long
+(Wrapped, int)? maybe = (w, 2);
+var (big, small) = ((long, int))maybe;        // ✅ Cast of a Nullable tuple
+(Wrapped, int) plain = (w, 2);
+// ❌ CURI0003: the same cast of a tuple that is not Nullable
+var (big2, small2) = ((long, int))plain;
 
 // ❌ CURI0003: a Deconstruct method has no device form
 (int u, int v) = point;
