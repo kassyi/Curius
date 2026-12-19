@@ -285,16 +285,7 @@ public static void HalfKernel(int[] output, int n)
 
 #### Generic device functions
 
-The site key, and so the CUDA slot, comes from the generic definition, not from an instantiation. Managed execution looks a static region up by site key and element type, so it separates element types, not instantiations; it looks a dynamic region up by site key alone, so all instantiations share it, as on CUDA. For the instantiations of a generic device function (`Fill<int>` and `Fill<float>`) this gives:
-
-| Declaration in the generic device function | CUDA | CPU (native) | Managed |
-| --- | --- | --- | --- |
-| Dynamic, element type is a type parameter (`SharedMemory<T>(n)`) | Shared by all instantiations | Shared | Shared |
-| Dynamic, element type is not a type parameter (`SharedMemory<int>(n)`) | Shared | Shared | Shared |
-| Static, element type is a type parameter (`SharedMemory<T>(256)`) | One array per instantiation (each template instantiation has its own `__shared__` array) | Shared | One region per element type |
-| Static, element type is not a type parameter (`SharedMemory<int>(256)`) | One array per instantiation | Shared | Shared |
-
-The dialects agree only on the dynamic declarations, and there all instantiations share one region, so `Fill<int>` and `Fill<float>` read and write the same bytes as different types. Do not declare dynamic `SharedMemory<T>` in a generic device function (#543).
+A generic device function that uses its type parameters, such as one that declares `SharedMemory<T>`, is rejected ([CURI0123](../diagnostics/CURI0123.md)). One that does not use them is compiled once, as one function for every type argument, so each of its declarations is one buffer for all type arguments in every dialect.
 
 ### CPU Emulation (Testing)
 

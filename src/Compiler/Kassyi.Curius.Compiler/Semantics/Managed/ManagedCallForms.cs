@@ -31,20 +31,22 @@ internal static class ManagedCallForms
     /// that <see cref="AddsCallerInfo"/> rejects. The rewriter appends them to the call it writes, and the check of a block
     /// call binds the call with these arguments too, so that both bind the same method.
     /// </summary>
-    public static List<ArgumentSyntax> CreateCallerInfoArguments(IMethodSymbol method, SyntaxNode call,
+    public static ImmutableArray<ArgumentSyntax> CreateCallerInfoArguments(IMethodSymbol method, SyntaxNode call,
         SemanticModel semanticModel)
     {
-        var arguments = new List<ArgumentSyntax>();
         if (!AddsCallerInfo(method))
         {
-            return arguments;
+            return [];
         }
 
+        // Most calls omit no caller-info parameter, so the builder is made when the first one is found
+        ImmutableArray<ArgumentSyntax>.Builder? arguments = null;
         foreach (var parameter in method.Parameters)
         {
             if (CallerInfoArgument.GetValue(parameter, call, semanticModel) is { } value)
             {
                 // <parameter name>: <value>
+                arguments ??= ImmutableArray.CreateBuilder<ArgumentSyntax>();
                 arguments.Add(SyntaxFactory.Argument(
                     SyntaxFactory.NameColon(parameter.Name.ToCSharpIdentifier()),
                     default,
@@ -52,7 +54,7 @@ internal static class ManagedCallForms
             }
         }
 
-        return arguments;
+        return arguments?.ToImmutable() ?? [];
     }
 
     /// <summary>

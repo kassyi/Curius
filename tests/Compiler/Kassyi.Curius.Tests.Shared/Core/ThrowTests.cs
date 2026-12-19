@@ -29,11 +29,13 @@ public class ThrowTests
     /// <param name="Oracle">Runs the kernel as C#.</param>
     /// <param name="Launch">Launches the kernel.</param>
     /// <param name="CompareMessage">Whether the message of the throw is a text that the paths carry.</param>
+    /// <param name="SourceFile">The file of the kernel, which the message of the native and CUDA paths names.</param>
     private sealed record ThrowCase(
         string Kernel,
         Action<int[], int> Oracle,
         Action<int[], int> Launch,
-        bool CompareMessage = true);
+        bool CompareMessage = true,
+        string SourceFile = KernelFile);
 
 #pragma warning disable CURI0031 // The kernel body run as plain C# is the oracle
     private static readonly Dictionary<string, ThrowCase> s_forms = new()
@@ -49,6 +51,10 @@ public class ThrowTests
             (o, f) => ThrowKernels.LaunchUserTypeKernel(o, f)),
         ["NestedType"] = new("NestedTypeKernel", ThrowKernels.NestedTypeKernel,
             (o, f) => ThrowKernels.LaunchNestedTypeKernel(o, f)),
+        ["KeywordNamespaceType"] = new("KeywordNamespaceTypeKernel",
+            ThrowKeywordNamespaceKernels.KeywordNamespaceTypeKernel,
+            (o, f) => ThrowKeywordNamespaceKernels.LaunchKeywordNamespaceTypeKernel(o, f),
+            SourceFile: "ThrowKeywordNamespaceKernels.cu.cs"),
         ["GenericType"] = new("GenericTypeKernel", ThrowKernels.GenericTypeKernel,
             (o, f) => ThrowKernels.LaunchGenericTypeKernel(o, f)),
         ["ConstMessage"] = new("ConstMessageKernel", ThrowKernels.ConstMessageKernel,
@@ -110,6 +116,7 @@ public class ThrowTests
     [InlineData("FrameworkType")]
     [InlineData("UserType")]
     [InlineData("NestedType")]
+    [InlineData("KeywordNamespaceType")]
     [InlineData("GenericType")]
     [InlineData("ConstMessage")]
     [InlineData("ConstInterpolated")]
@@ -335,26 +342,26 @@ public class ThrowTests
     }
 
     // The line of the place that a message names: ThrowKernels.cu.cs(<line>,<column>)
-    private static int PlaceLine(string message)
+    private static int PlaceLine(string message, string file = KernelFile)
     {
-        var start = message.IndexOf(KernelFile + "(", StringComparison.Ordinal);
+        var start = message.IndexOf(file + "(", StringComparison.Ordinal);
         Assert.True(start >= 0, $"the message names no place: {message}");
-        var numbers = message.AsSpan(start + KernelFile.Length + 1);
+        var numbers = message.AsSpan(start + file.Length + 1);
         return int.Parse(numbers[..numbers.IndexOf(',')].ToString());
     }
 
-    private static string ReadKernelLine(int line) =>
-        File.ReadLines(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Core", KernelFile))
+    private static string ReadKernelLine(int line, string file = KernelFile) =>
+        File.ReadLines(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "Core", file))
             .ElementAt(line - 1);
 
     // The message names the file and the line of a throw: a kernel's statement, or the throw of a device function
     private static void AssertPlace(string label, ThrowCase thrownCase, string message)
     {
-        Assert.Contains($"in {thrownCase.Kernel} at {KernelFile}(", message, StringComparison.Ordinal);
+        Assert.Contains($"in {thrownCase.Kernel} at {thrownCase.SourceFile}(", message, StringComparison.Ordinal);
 
-        var line = PlaceLine(message);
-        var text = ReadKernelLine(line);
+        var line = PlaceLine(message, thrownCase.SourceFile);
+        var text = ReadKernelLine(line, thrownCase.SourceFile);
         Assert.True(text.Contains("throw", StringComparison.Ordinal) || text.Contains("=>", StringComparison.Ordinal),
-            $"{label}: line {line} of {KernelFile} is not the throw: {text}");
+            $"{label}: line {line} of {thrownCase.SourceFile} is not the throw: {text}");
     }
 }
