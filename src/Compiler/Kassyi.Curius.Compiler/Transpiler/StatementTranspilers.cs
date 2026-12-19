@@ -39,6 +39,7 @@ internal static class StatementTranspilers
         LambdaCapture.AppendSpecifiers(context.Emitter.Writer, plan);
         context.Emitter.Writer.Append(' ');
         RefLocals.AppendReferenceReturn(method, ref context);
+        AppendValueReturnType(node, method, ref context);
 
         var previousMaskInScope = context.Emitter.IterationMaskInScope;
         context.Emitter.IterationMaskInScope |= takesIterationMask;
@@ -52,6 +53,30 @@ internal static class StatementTranspilers
         }
 
         context.Emitter.Writer.AppendLine(";");
+    }
+
+    // A local function whose returns have other types than its result type, such as 'return 1;' and 'return 2L;' of a
+    // long: C++ deduces the result of the lambda from the returns, which must agree, so the result type is written
+    // ('-> long long') and C++ converts each value as C# does. A function that has no such return keeps the lambda as it
+    // was written.
+    private static void AppendValueReturnType(LocalFunctionStatementSyntax node, IMethodSymbol? method,
+        ref TranspileContext context)
+    {
+        if (method is not
+            {
+                RefKind: RefKind.None,
+                ReturnsVoid: false,
+                ReturnType.TypeKind: not (TypeKind.Delegate or TypeKind.TypeParameter or TypeKind.Error)
+            } ||
+            !LambdaTranspilerHelper.ReturnsOtherType(node.Body, node.ExpressionBody?.Expression, method.ReturnType,
+                context.Query.SemanticModel))
+        {
+            return;
+        }
+
+        context.Emitter.Writer.Append("-> ");
+        RefLocals.AppendReturnType(method, ref context);
+        context.Emitter.Writer.Append(' ');
     }
 
     /// <summary>

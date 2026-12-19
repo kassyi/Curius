@@ -4,6 +4,9 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
+/// <summary>A delegate type of its own whose result is wider than the values its lambdas return.</summary>
+public delegate long ExpressionEmissionWideOp(int x);
+
 public struct DiffInitInner
 {
     public int A;
@@ -507,5 +510,406 @@ public static partial class ExpressionEmissionDifferentialKernels
         DiffLongEnum sameLong = pick switch { 1 => DiffLongEnum.Zero, _ => 0 };
         dst[col + 22] = (long)sameSByte;
         dst[col + 23] = (long)sameLong;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. A local function returns the type it declares, whatever the types of its return statements are
+    // -------------------------------------------------------------------------
+    [GpuKernel]
+    public static void LocalFunctionReturnsMixedTypesKernel(int[] a, long[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = a[t];
+        int col = t * 16;
+
+        // Col 0: int and long returns
+        long Pick(int k)
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return 2L;
+        }
+
+        dst[col + 0] = Pick(v & 1) * 3_000_000_000L;
+
+        // Col 1: an expression body of another type: the result is a double, so / 2 is not an integer division
+        double Half(int k) => k;
+        dst[col + 1] = (long)(Half(v) / 2 * 1000);
+
+        // Col 2: one return of another type, with a value that needs the 64 bits
+        long Wide(int k)
+        {
+            return k;
+        }
+
+        dst[col + 2] = Wide(v) * 4;
+
+        // Col 3: a null return and a value return of a nullable result
+        int? Maybe(int k)
+        {
+            if (k < 0)
+            {
+                return null;
+            }
+
+            return k;
+        }
+
+        dst[col + 3] = Maybe(v) ?? long.MinValue;
+
+        // Cols 4-5: the literal 0 and an enum member of an enum whose underlying type is not int
+        DiffByteEnum ByteEnumOf(int k)
+        {
+            if (k == 0)
+            {
+                return 0;
+            }
+
+            return DiffByteEnum.Max;
+        }
+
+        DiffULongEnum ULongEnumOf(int k)
+        {
+            if (k == 0)
+            {
+                return 0;
+            }
+
+            return DiffULongEnum.Max;
+        }
+
+        dst[col + 4] = (long)ByteEnumOf(v & 1);
+        dst[col + 5] = (long)ULongEnumOf(v & 1);
+
+        // Cols 6-7: float and unsigned results of int returns
+        float Fraction(int k)
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return 2.5f;
+        }
+
+        uint Unsigned(int k)
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return uint.MaxValue;
+        }
+
+        dst[col + 6] = (long)(Fraction(v & 1) * 4);
+        dst[col + 7] = Unsigned(v & 1);
+
+        // Col 8: a narrow result whose return of 0 is an int
+        byte Narrow(int k)
+        {
+            if (k == 0)
+            {
+                return 0;
+            }
+
+            return (byte)k;
+        }
+
+        dst[col + 8] = Narrow(v);
+
+        // Col 9: the returns of a local function inside a loop and a switch
+        long Search(int k)
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                switch (k & 3)
+                {
+                    case 1:
+                        return i;
+                }
+
+                if (i == (k & 3))
+                {
+                    return i * 10L;
+                }
+            }
+
+            return -1L;
+        }
+
+        dst[col + 9] = Search(v);
+
+        // Col 10: a local function and a lambda inside a local function, each with mixed returns of its own
+        long Outer(int k)
+        {
+            long Inner(int j)
+            {
+                if (j == 0)
+                {
+                    return 1;
+                }
+
+                return 2L * j;
+            }
+
+            Func<int, long> lambda = j =>
+            {
+                if (j == 0)
+                {
+                    return 3;
+                }
+
+                return 4L * j;
+            };
+
+            if (k == 0)
+            {
+                return Inner(k) + lambda(k);
+            }
+
+            return Inner(k) * 1_000_000_000L + lambda(k);
+        }
+
+        dst[col + 10] = Outer(v & 3);
+
+        // Col 11: a local function that calls itself
+        long Factorial(int k)
+        {
+            if (k <= 1)
+            {
+                return 1;
+            }
+
+            return k * Factorial(k - 1);
+        }
+
+        dst[col + 11] = Factorial(v & 15);
+
+        // Col 12: a static local function
+        static long Square(int k)
+        {
+            if (k == 0)
+            {
+                return 0;
+            }
+
+            return (long)k * k;
+        }
+
+        dst[col + 12] = Square(v);
+
+        // Col 13: a local function that returns a value from a lambda inside: the lambda's returns are not its own
+        long Capturing(int k)
+        {
+            Func<int, int> twice = j => j * 2;
+            return twice(k);
+        }
+
+        dst[col + 13] = Capturing(v);
+
+        // Col 14: a tuple result whose literals have other element types
+        (long, int) Pair(int k)
+        {
+            if (k == 0)
+            {
+                return (1, 2);
+            }
+
+            return (3L, 4);
+        }
+
+        var pair = Pair(v & 1);
+        dst[col + 14] = pair.Item1 * 10 + pair.Item2;
+
+        // Col 15: two local functions that call each other
+        long Even(int k)
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return Odd(k - 1);
+        }
+
+        long Odd(int k)
+        {
+            if (k == 0)
+            {
+                return 2L;
+            }
+
+            return Even(k - 1);
+        }
+
+        dst[col + 15] = Even(v & 7);
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. A lambda with a block body returns the result type of its delegate, whatever its return statements are
+    // -------------------------------------------------------------------------
+    [GpuDeviceFunction]
+    private static long ApplyWideBlock(Func<int, long> f, int v) => f(v) * 3;
+
+    [GpuKernel]
+    public static void BlockLambdaReturnsMixedTypesKernel(int[] a, long[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        int v = a[t];
+        int col = t * 12;
+
+        // Col 0: int and long returns
+        Func<int, long> pick = k =>
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return 2L;
+        };
+        dst[col + 0] = pick(v & 1) * 3_000_000_000L;
+
+        // Col 1: one return of another type: the result is a double, so / 2 is not an integer division
+        Func<int, double> half = k =>
+        {
+            return k;
+        };
+        dst[col + 1] = (long)(half(v) / 2 * 1000);
+
+        // Col 2: an expression body of another type
+        Func<int, double> halfExpression = k => k;
+        dst[col + 2] = (long)(halfExpression(v) / 2 * 1000);
+
+        // Col 3: an anonymous method
+        Func<int, long> anonymous = delegate (int k)
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return 2L;
+        };
+        dst[col + 3] = anonymous(v & 1) * 3_000_000_000L;
+
+        // Col 4: a static lambda
+        Func<int, long> staticLambda = static k =>
+        {
+            if (k == 0)
+            {
+                return 0;
+            }
+
+            return (long)k * k;
+        };
+        dst[col + 4] = staticLambda(v);
+
+        // Col 5: a null return and a value return of a nullable result
+        Func<int, int?> maybe = k =>
+        {
+            if (k < 0)
+            {
+                return null;
+            }
+
+            return k;
+        };
+        dst[col + 5] = maybe(v) ?? long.MinValue;
+
+        // Cols 6-7: the literal 0 and an enum member of an enum whose underlying type is not int
+        Func<int, DiffByteEnum> byteEnumOf = k =>
+        {
+            if (k == 0)
+            {
+                return 0;
+            }
+
+            return DiffByteEnum.Max;
+        };
+        Func<int, DiffULongEnum> ulongEnumOf = k =>
+        {
+            if (k == 0)
+            {
+                return 0;
+            }
+
+            return DiffULongEnum.Max;
+        };
+        dst[col + 6] = (long)byteEnumOf(v & 1);
+        dst[col + 7] = (long)ulongEnumOf(v & 1);
+
+        // Col 8: a block lambda as the argument of a device function
+        dst[col + 8] = ApplyWideBlock(
+            k =>
+            {
+                if (k == 0)
+                {
+                    return 1;
+                }
+
+                return 2L;
+            },
+            v & 1);
+
+        // Col 9: a delegate type of its own
+        ExpressionEmissionWideOp own = k =>
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return 2L;
+        };
+        dst[col + 9] = own(v & 1) * 3_000_000_000L;
+
+        // Col 10: a lambda that contains a lambda of another result type
+        Func<int, long> outer = k =>
+        {
+            Func<int, int> inner = j => j + 1;
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return inner(k) * 1_000_000_000L;
+        };
+        dst[col + 10] = outer(v & 3);
+
+        // Col 11: float and unsigned results of int returns
+        Func<int, float> single = k =>
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return 2.5f;
+        };
+        Func<int, uint> unsigned = k =>
+        {
+            if (k == 0)
+            {
+                return 1;
+            }
+
+            return uint.MaxValue;
+        };
+        dst[col + 11] = (long)(single(v & 1) * 4) + unsigned(v & 1);
     }
 }

@@ -57,6 +57,45 @@ internal static class LambdaTranspilerHelper
         }
     }
 
+    /// <summary>
+    /// Whether a value that a lambda or a local function returns (or its expression body) has a type other than
+    /// <paramref name="result"/>, the result type it declares. C++ deduces the result of a lambda from its returns, which
+    /// must agree, so the result type is written then (<c>-&gt; long long</c>) and C++ converts each value as C# does.
+    /// </summary>
+    /// <param name="block">The block body, or null for an expression body.</param>
+    /// <param name="expressionBody">The expression body, or null for a block body.</param>
+    /// <param name="result">The declared result type.</param>
+    /// <param name="model">The semantic model that gives the types of the returned values.</param>
+    public static bool ReturnsOtherType(
+        BlockSyntax? block,
+        ExpressionSyntax? expressionBody,
+        ITypeSymbol result,
+        SemanticModel model)
+    {
+        if (expressionBody is not null)
+        {
+            return !SymbolEqualityComparer.Default.Equals(model.GetTypeSymbol(expressionBody), result);
+        }
+
+        if (block is null)
+        {
+            return false;
+        }
+
+        // The returns of a lambda or a local function inside belong to that one
+        foreach (var child in block.DescendantNodes(
+                     static n => n is not AnonymousFunctionExpressionSyntax and not LocalFunctionStatementSyntax))
+        {
+            if (child is ReturnStatementSyntax { Expression: { } value } &&
+                !SymbolEqualityComparer.Default.Equals(model.GetTypeSymbol(value), result))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static void WriteExpressionBody(
         ref TranspileContext context,
         ExpressionSyntax expressionBody,
