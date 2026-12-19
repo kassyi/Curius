@@ -47,8 +47,9 @@ public static class AstLoweringPipeline
         var bodyModel = ResolveBodyModel(body, semanticModel) ?? semanticModel;
         var reconvergence = ReconvergenceInserter.TryCreate(bodyModel, owner, isDeviceFunction, stackForm: true);
         var names = new LoweringTempNames();
-        var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names,
-            CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack), reconvergence, new UsingDeclarationScopes());
+        var irPass = CreateIrPass(bodyModel, owner, body, names, IrSpillForm.Stack);
+        var structuredBody = RunStructuredPasses(body, ReturnsValue(method), bodyModel, names, irPass, reconvergence,
+            new UsingDeclarationScopes());
         // [WHY] PrepareBody detached the labels of the targets that hold a split point (LabeledStatementSplitter), so a
         // labeled break or continue to them finds its target only by the mark; the state machine turns those into plain
         // jumps and gotos right after the regions, and so does the stack body
@@ -57,7 +58,27 @@ public static class AstLoweringPipeline
         // the locals that the passes left out of the scope of their uses, untyped or not definitely assigned are
         // declared again (StackBodyLocals). The state machine never runs this step
         var localsBody = StackBodyLocals.Normalize(resolvedBody, bodyModel);
-        return new StackLoweredBody(localsBody, reconvergence?.RegionCount ?? 0);
+        return new StackLoweredBody(localsBody, reconvergence?.RegionCount ?? 0, IrLoweredSources(irPass));
+    }
+
+    // The spans of the statements of the source that the split pass of the IR wrote out; none without the pass
+    private static ImmutableHashSet<TextSpan> IrLoweredSources(IrSplitLoweringPass? irPass)
+    {
+        if (irPass == null)
+        {
+            return ImmutableHashSet<TextSpan>.Empty;
+        }
+
+        var sources = ImmutableHashSet.CreateBuilder<TextSpan>();
+        foreach (var outcome in irPass.Outcomes)
+        {
+            if (outcome.IsLowered)
+            {
+                sources.Add(outcome.Source);
+            }
+        }
+
+        return sources.ToImmutable();
     }
 
     // The prepared body after the passes that keep the structure of the source (CreateStructuredPasses)

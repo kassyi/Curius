@@ -206,11 +206,15 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             this, workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations, correctsToFloor: false);
 
     /// <inheritdoc />
+    bool IGpuAdvancedMathProvider.SupportsInverseSqrtLadder => true;
+
+    /// <inheritdoc />
     bool IGpuAdvancedMathProvider.TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace,
-        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, int marginWords, BigInteger seed)
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, InverseSqrtLadderSchedule schedule, int marginWords,
+        BigInteger seed, ReadOnlySpan<uint> topWords)
     {
-        CooperativeMegaKernelLauncher.InverseSqrtLadderMega(
-            this, workspace, targetOperand, resultBuffer, marginWords, seed);
+        InverseSqrtLadderLauncher.Run(
+            this, workspace, targetOperand, resultBuffer, schedule, marginWords, seed, topWords);
         return true;
     }
 
@@ -375,39 +379,21 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuBigUInt reciprocalMod, GpuBigUInt exponent, int n, int targetBits,
         in NttWorkspaceBuffers buffers, in ModPowIterationBuffers iteration) => new()
     {
-        Core = new GpuBigIntDivRemKernels.AotContexts.NewtonRaphson
-        {
-            Operands = new GpuBigIntDivRemKernels.AotContexts.Operand
+        Core = CooperativeMegaKernelLauncher.BuildDivRemContext(
+            new GpuBigIntDivRemKernels.AotContexts.Operand
             {
                 TargetOperand = targetOperand.ToProxy(),
                 ResultBuffer = resultBuffer.ToProxy(),
                 Constant = constant.ToProxy()
             },
-            Dimensions = new GpuBigIntDivRemKernels.AotContexts.Dimension
+            new GpuBigIntDivRemKernels.AotContexts.Dimension
             {
                 NumberOfWords = n,
                 TargetBits = targetBits,
                 Iterations = 1
             },
-            Ntt = new GpuBigIntDivRemKernels.AotContexts.Ntt
-            {
-                TransformLength = buffers.TransformLength,
-                ResidueCount = buffers.ResidueCount,
-                InverseLength1 = buffers.InverseLength1,
-                InverseLength2 = buffers.InverseLength2,
-                TwiddleFactors = new GpuBigIntDivRemKernels.AotContexts.TwiddleFactor
-                {
-                    Forward = buffers.Twiddle.Forward,
-                    Inverse = buffers.Twiddle.Inverse
-                }
-            },
-            Workspace = new GpuBigIntDivRemKernels.AotContexts.WorkspaceState
-            {
-                Iteration = iteration.ToIterationScratch(),
-                NttScratch = buffers.ToDivRemScratch()
-            },
-            CarryBuffer = default
-        },
+            iteration.ToIterationScratch(),
+            in buffers),
         ReciprocalMod = reciprocalMod.ToProxy(),
         Exponent = new GpuBigIntDivRemKernels.AotContexts.ExponentSlice
         {

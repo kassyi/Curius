@@ -70,29 +70,78 @@ public static partial class GpuBigIntDivRem
             operand.Workspace, operand, result, marginWords, actualBits, iterations);
     }
 
-    // Runs the precision-doubling ladder when the operand has at least the words that the ladder is switched on at
-    // (never by default), is normalized (bit length 32n or 32n - 1, which the ladder needs) and has 2 words or more.
-    // An operand that does not qualify, a result buffer of the wrong size and a provider without the ladder leave
-    // everything to the Newton-Raphson iterations, which report the errors.
+    // Runs the precision-doubling ladder when the provider has one, the operand has at least the words that the ladder
+    // is switched on at (2 by default), is normalized (bit length 32n or 32n - 1, which the ladder needs) and has 2
+    // words or more. A provider without the ladder, an operand that does not qualify and a result buffer of the wrong
+    // size leave everything to the Newton-Raphson iterations, which report the errors, and the first two cost no read.
+    // One read of the top words of the operand (the stream's only wait) decides whether the operand is normalized,
+    // gives the seed its leading bits and gives the levels that run on the host their A_k.
     private static bool TryApproximateInverseSqrtLadder(GpuBigUInt operand, GpuBigUInt result, int marginWords)
     {
-        var n = operand.NumWords;
-        if (CooperativeMegaKernelLauncher.InverseSqrtLadderMinWordsOverride is not { } minWords || n < minWords
-            || n < 2 || result.NumWords != n + marginWords)
-        {
-            return false;
-        }
-
         var workspace = operand.Workspace;
-        workspace.Provider.ReadLeadingBits(workspace, operand, out var actualBits, out var leadingBits);
-        if (actualBits < 32 * n - 1)
+        var n = operand.NumWords;
+        var minWords = InverseSqrtLadderLauncher.MinWordsOverride ?? InverseSqrtLadderLauncher.MinWords;
+        if (!workspace.Provider.SupportsInverseSqrtLadder || n < minWords || n < 2
+            || result.NumWords != n + marginWords)
         {
             return false;
         }
 
-        // Y0 ~ 2^(16n + 62) / sqrt(a), the two-word first level of the ladder
-        var seed = InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, 16 * n + 62);
-        return workspace.Provider.TryApproximateInverseSqrtLadderMega(workspace, operand, result, marginWords, seed);
+        var schedule = InverseSqrtLadderSchedule.Build(n, marginWords);
+        var topCount = InverseSqrtLadderLauncher.TopWordCount(schedule);
+        var top = ArrayPool<uint>.Shared.Rent(topCount);
+        try
+        {
+            workspace.Provider.CopyDeviceToHost(
+                top, operand.Handle.Slice(n - topCount, topCount).DevicePointer, topCount, workspace.Stream);
+            var topWords = top.AsSpan(0, topCount);
+            if (!TryLeadingBitsOfNormalized(topWords, n, out var actualBits, out var leadingBits))
+            {
+                return false;
+            }
+
+            // Y0 ~ 2^(16n + 62) / sqrt(a), the two-word first level of the ladder
+            var seed = InitialGuessSquareRootFromLeadingBits(actualBits, leadingBits, 16 * n + 62);
+            return workspace.Provider.TryApproximateInverseSqrtLadderMega(
+                workspace, operand, result, schedule, marginWords, seed, topWords);
+        }
+        finally
+        {
+            ArrayPool<uint>.Shared.Return(top);
+        }
+    }
+
+    /// <summary>
+    /// The bit length and the leading 64 bits of an operand of <paramref name="operandWords"/> words from its top words
+    /// (what <see cref="IGpuBasicMathProvider.ReadLeadingBits"/> returns), when the operand is normalized: its bit
+    /// length is <c>32 * operandWords</c> or one less, which is when its top word is at least <c>2^30</c>.
+    /// </summary>
+    /// <param name="topWords">The top words of the operand, lowest word first: at least the top two, and the top three
+    /// for an operand of more than two words.</param>
+    /// <param name="operandWords">The words of the operand, at least 2.</param>
+    /// <param name="bitLength">The bit length, 0 when the operand is not normalized.</param>
+    /// <param name="leadingBits">The 64 bits from the highest set bit down, 0 when the operand is not
+    /// normalized.</param>
+    /// <returns><see langword="true"/> when the operand is normalized.</returns>
+    internal static bool TryLeadingBitsOfNormalized(
+        ReadOnlySpan<uint> topWords, int operandWords, out int bitLength, out ulong leadingBits)
+    {
+        var highest = topWords[^1];
+        if (highest < 1u << 30)
+        {
+            bitLength = 0;
+            leadingBits = 0;
+            return false;
+        }
+
+        // The top three words as one 96-bit number; the third is zero for a two-word operand, whose last bit is the
+        // bit 0 of the second
+        var third = topWords.Length >= 3 ? topWords[^3] : 0u;
+        var top96 = ((UInt128)highest << 64) | ((UInt128)topWords[^2] << 32) | third;
+        var leadingZeros = BitOperations.LeadingZeroCount(highest);
+        bitLength = 32 * operandWords - leadingZeros;
+        leadingBits = (ulong)((top96 << leadingZeros) >> 32);
+        return true;
     }
 
     // Validates the inverse-square-root buffers, writes the initial guess and computes the Newton iteration count.
@@ -131,7 +180,8 @@ public static partial class GpuBigIntDivRem
     /// failure.</exception>
     /// <exception cref="DivideByZeroException">Thrown, for a root of at most
     /// <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words, when the top <c>n + 1</c> words of
-    /// <paramref name="operand"/> are zero: the inverse square root of <c>A_top</c> has no value.</exception>
+    /// <paramref name="operand"/> are zero: the inverse square root of <c>A_top</c> has no value. The CPU fallback
+    /// takes no inverse square root there and does not throw.</exception>
     /// <remarks>
     /// <para>
     /// The top <c>n + 1</c> words <c>A_top = floor(a / 2^(32(n - 1)))</c> have the bit length that
@@ -174,6 +224,14 @@ public static partial class GpuBigIntDivRem
     {
         var n = root.NumWords;
         var workspace = operand.Workspace;
+        if (GpuKernelLoader.IsCpuFallbackMode)
+        {
+            // The correction of the CPU fallback computes the exact root from the operand alone and reads no other
+            // buffer, so an estimate would be wasted work
+            workspace.Provider.SqrtFloorCorrection(workspace, operand, operand, root, operand, operand);
+            return;
+        }
+
         var marginWords = SqrtFloorMarginWords(n);
 
         // A_top: the top n + 1 words of a, borrowed without a copy.
@@ -237,7 +295,10 @@ public static partial class GpuBigIntDivRem
     /// <remarks>
     /// <para><b>Algorithm:</b> Shifts the operand left by an even number of bits so that its root fills whole words,
     /// takes that root with an inverse square root and an exact correction, and shifts it back: exactly the floor. The
-    /// work is queued on the workspace stream; only the operand's bit length is read back to the host first.</para>
+    /// work is queued on the workspace stream. The host first reads back the operand's bit length. For a root of at
+    /// most <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words and an operand of more than 32 bits it
+    /// also reads top words of the operand (at most 256), from which the short levels of the inverse square root run
+    /// on the calling thread.</para>
     /// <para>A root wider than <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words takes a
     /// half-precision inverse square root by precision doubling driven from the host and one Karp-Markstein step; the
     /// result is the same.</para>

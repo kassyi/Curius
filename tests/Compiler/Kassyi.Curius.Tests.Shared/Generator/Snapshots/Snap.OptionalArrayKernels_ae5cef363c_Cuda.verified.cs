@@ -110,6 +110,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1451728646u, "OptionalArra
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1366585015u, "OptionalArrayKernels.cs", 63, 44, "InOutOptionalKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1561277586u, "OptionalArrayKernels.cs", 66, 17, "InOutOptionalKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2007836084u, "OptionalArrayKernels.cs", 66, 27, "InOutOptionalKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(856954379u, "OptionalArrayKernels.cs", 82, 9, "SegmentScaleKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(901915097u, "OptionalArrayKernels.cs", 82, 22, "SegmentScaleKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1279754681u, "OptionalArrayKernels.cs", 89, 9, "ImmutableAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1075699668u, "OptionalArrayKernels.cs", 89, 16, "ImmutableAddKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1400638278u, "OptionalArrayKernels.cs", 89, 23, "ImmutableAddKernel", "Curius: a null array is read"),
@@ -117,6 +119,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1634038542u, "OptionalArra
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1218725668u, "OptionalArrayKernels.cs", 98, 20, "OptionalMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(247601666u, "OptionalArrayKernels.cs", 108, 13, "OptionalSegmentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1765075708u, "OptionalArrayKernels.cs", 108, 20, "OptionalSegmentKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1460982493u, "OptionalArrayKernels.cs", 108, 27, "OptionalSegmentKernel", "Index was out of range. Must be non-negative and less than the size of the collection. (Parameter 'index')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(92306758u, "OptionalArrayKernels.cs", 115, 16, "ScaleKernel", "Curius: a null array is read"),
 };
 }
@@ -1325,18 +1328,19 @@ public const string SegmentScaleKernel_Source = @"extern ""C"" __global__ void _
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_i = (int)threadIdx.x;
 ([&]() {
-auto&& __curius_seq_0 = __curius_id_0_segment[__curius_id_1_i];
-float __curius_seq_1 = ([&]() {
-auto __curius_seq_2 = __curius_id_0_segment[__curius_id_1_i]*2.0f;
-auto __curius_seq_3 = __curius_id_0_segment.length;
-return __curius_seq_2+__curius_seq_3;
+auto&& __curius_seq_0 = __curius_id_0_segment;
+auto __curius_seq_1 = __curius_id_1_i;
+float __curius_seq_2 = ([&]() {
+auto __curius_seq_3 = __curius_segment_at(__curius_id_0_segment, __curius_id_1_i, 901915097u)*2.0f;
+auto __curius_seq_4 = __curius_id_0_segment.length;
+return __curius_seq_3+__curius_seq_4;
 }());
-return __curius_seq_0 = __curius_seq_1;
+return __curius_segment_at(__curius_seq_0, __curius_seq_1, 856954379u) = __curius_seq_2;
 }());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
-public static void WarmupFunctionPointerSegmentScaleKernel() => global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_functions.__curius_hfunc_SegmentScaleKernel.Resolve();
+public static void WarmupFunctionPointerSegmentScaleKernel() => global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_functions.__curius_hfunc_SegmentScaleKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_sites.Table);
 #pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
@@ -1352,7 +1356,7 @@ return;
 }
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
-global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_functions.__curius_hfunc_SegmentScaleKernel.Resolve();
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_functions.__curius_hfunc_SegmentScaleKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_sites.Table);
 global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "OptionalArrayKernels.SegmentScaleKernel");
 global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
 uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
@@ -1416,7 +1420,7 @@ global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridD
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("OptionalArrayKernels.SegmentScaleKernel", "LaunchSegmentScaleKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSegmentScaleKernel");
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
-global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_functions.__curius_hfunc_SegmentScaleKernel.Resolve();
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_functions.__curius_hfunc_SegmentScaleKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Syntax.OptionalArrayKernels.__curius_host.__curius_sites.Table);
 global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "OptionalArrayKernels.SegmentScaleKernel");
 uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
 try
@@ -1879,7 +1883,7 @@ if((__curius_id_1_bias.HasValue))
 {
 __curius_array_at(__curius_id_0_x, __curius_id_2_i, 247601666u)=([&]() {
 auto __curius_seq_0 = __curius_array_at(__curius_id_0_x, __curius_id_2_i, 1765075708u);
-auto __curius_seq_1 = __curius_id_1_bias.Value[__curius_id_2_i];
+auto __curius_seq_1 = __curius_segment_at(__curius_id_1_bias.Value, __curius_id_2_i, 1460982493u);
 return __curius_seq_0+__curius_seq_1;
 }());
 }

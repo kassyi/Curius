@@ -581,6 +581,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1107520810u, "CSharp10To12
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(900608530u, "CSharp10To12TypeFeatureKernels.cs", 317, 9, "RequiredMembersKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1076157374u, "CSharp10To12TypeFeatureKernels.cs", 337, 9, "InlineArrayStructKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(18413922u, "CSharp10To12TypeFeatureKernels.cs", 345, 9, "InlineArrayStructKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(857121784u, "CSharp10To12TypeFeatureKernels.cs", 341, 13, "InlineArrayStructKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1750975890u, "CSharp10To12TypeFeatureKernels.cs", 359, 9, "StaticAbstractMemberKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(244091942u, "CSharp10To12TypeFeatureKernels.cs", 361, 9, "StaticAbstractMemberKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1745331070u, "CSharp10To12TypeFeatureKernels.cs", 375, 9, "GlobalUsingKernel", "Curius: a null array is read"),

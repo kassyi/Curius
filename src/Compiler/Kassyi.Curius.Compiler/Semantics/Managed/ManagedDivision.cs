@@ -100,36 +100,66 @@ internal static class ManagedDivision
     {
         if (model.GetSafeOperation(node) is not IBinaryOperation operation ||
             operation.Syntax.RawKind != node.RawKind ||
-            operation is not { OperatorMethod: null, IsLifted: false, IsChecked: false } ||
+            operation is not { OperatorMethod: null, IsChecked: false } ||
             operation.ConstantValue.HasValue ||
-            operation.Type is not { } operationType ||
-            IntegerSemantics.Canonical(operationType.SpecialType) is not
+            operation.Type is not { } resultType ||
+            IntegerSemantics.Canonical(resultType.UnwrapNullable().SpecialType) is not
                 (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)))
         {
             return null;
         }
 
+        var operationType = resultType.UnwrapNullable();
+
+        // A lifted operator (int? / int?) divides the values when both have one, so the helper takes Nullable
+        // arguments (its overloads for int?, long? and nint?, whose result keeps the nint? type) and the range is that
+        // of the value
         return PlanBinary(
             operation.OperatorKind,
             isBuiltIn: true,
             isChecked: false,
             hasConstantValue: false,
             operationType,
-            OperationRanges.Of(operation.LeftOperand),
-            OperationRanges.Of(operation.RightOperand));
+            LiftedValueRange(operation.LeftOperand),
+            LiftedValueRange(operation.RightOperand));
+    }
+
+    // The range of the value an operand gives the operator: a Nullable operand has none known, and the conversion of a
+    // value to T? (the lifting of the operand) is the value converted to T: the range of the value when it fits T, as
+    // OperationRanges.Of keeps it for a conversion to T, and the range of T otherwise ((int?)u of a uint u can be
+    // int.MinValue)
+    private static IntegerRange? LiftedValueRange(IOperation operand)
+    {
+        if (operand.Type is not { } type || type.OriginalDefinition.SpecialType != SpecialType.System_Nullable_T)
+        {
+            return OperationRanges.Of(operand);
+        }
+
+        if (operand is not IConversionOperation { OperatorMethod: null, Operand: { Type: { } source } inner } ||
+            source.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T ||
+            OperationRanges.Of(inner) is not { } range ||
+            OperationRanges.OfType(type.UnwrapNullable()) is not { } valueRange)
+        {
+            return null;
+        }
+
+        return range.Min >= valueRange.Min && range.Max <= valueRange.Max ? range : valueRange;
     }
 
     // The operator type of x /= y is the promotion of the target and the value; only an int or long target can hold
-    // the minimum of the operator type, so the result needs no narrowing
+    // the minimum of the operator type, so the result needs no narrowing. A lifted one (int? x /= d) takes the int?,
+    // long? and nint? overloads of the helpers, which store null when an operand is null, as the native path does
     private static ManagedDivisionPlan? PlanCompound(AssignmentExpressionSyntax node, SemanticModel model)
     {
         if (model.GetSafeOperation(node) is not ICompoundAssignmentOperation operation ||
             operation.Syntax.RawKind != node.RawKind ||
-            operation is not { OperatorMethod: null, IsLifted: false, IsChecked: false } ||
-            IntegerSemantics.GetCompoundOperatorType(operation) is not
+            operation is not { OperatorMethod: null, IsChecked: false } ||
+            operation.Target.Type is not { } targetType ||
+            IntegerSemantics.GetCompoundOperatorType(operation.OperatorKind, targetType.UnwrapNullable(),
+                    operation.Value.Type?.UnwrapNullable()) is not
                 (var type and (SpecialType.System_Int32 or SpecialType.System_Int64)) ||
-            IntegerSemantics.Canonical(operation.Target.Type?.SpecialType ?? SpecialType.None) != type ||
-            !MayNeedHelper(type, OperationRanges.Of(operation.Target), OperationRanges.Of(operation.Value)))
+            IntegerSemantics.Canonical(targetType.UnwrapNullable().SpecialType) != type ||
+            !MayNeedHelper(type, LiftedValueRange(operation.Target), LiftedValueRange(operation.Value)))
         {
             return null;
         }
@@ -154,6 +184,8 @@ internal static class ManagedDivision
         {
             targetKind = ManagedDivisionTarget.Property;
             repeatableProperty = IsRepeatableTarget(property, valueWrites, model);
+
+            // A lifted one (int? P /= d) takes the Nullable overloads of the property store helpers
             if (!repeatableProperty)
             {
                 // The rewriter writes the getter and the setter over the receiver of a written <receiver>.<name>; a

@@ -123,6 +123,9 @@ internal static class StructTranspiler
         return collector;
     }
 
+    private const string TruthOperatorNotRecorded =
+        "a member of the struct tests a value with a user-defined operator true, which its record does not carry";
+
     /// <summary>
     /// Writes the definition of <paramref name="type"/> into a writer of its own, with a set of includes of its own,
     /// and returns it with whether it met a construct that could not be emitted; the includes are also added to the
@@ -145,6 +148,7 @@ internal static class StructTranspiler
         var own = new HashSet<string>(StringComparer.Ordinal);
         var failure = new PartFailure();
         var internalError = "";
+        var usesBefore = context.Emitter.TruthOperatorUses;
         using var structWriter = new SourceWriter();
         context.Emitter.Writer = structWriter;
         context.Emitter.RequiredIncludes = own;
@@ -152,6 +156,14 @@ internal static class StructTranspiler
         try
         {
             WriteStructDefinition(type, ref context, placement);
+            if (context.Emitter.TruthOperatorUses > usesBefore)
+            {
+                // [WHY] The function that a member body calls is defined after the structs, in the text of the method
+                // that uses them, and a record holds no such text yet: the consumer states it at the use (CURI0089)
+                // instead of the native build failing on an undefined function
+                failure.Mark();
+                internalError = TruthOperatorNotRecorded;
+            }
         }
         catch (Exception exception) when (isolate && exception is not OperationCanceledException)
         {
@@ -179,7 +191,23 @@ internal static class StructTranspiler
     /// The structs of a cycle of bodies are written in the stages of the cycle (<see cref="WriteCycleParts"/>), as in
     /// front of a method: a definition written whole would name a struct of the cycle before its declaration.
     /// </summary>
+    /// <remarks>
+    /// [WHY] A limit that only these definitions reach is reported for the whole transpilation as well: the failure of
+    /// a part would leave the method's text naming a struct that has no definition, without a diagnostic.
+    /// </remarks>
     public static void WriteDiscoveredDefinitions(ref TranspileContext context, StructSourceCollector collector)
+    {
+        var usedStructs = context.Query.UsedStructs;
+        var wasReached = ConstructionLimit.FindReached(usedStructs) is not null;
+        WriteDiscovered(ref context, collector);
+        if (!wasReached && ConstructionLimit.FindReached(usedStructs) is { OriginalDefinition: var definition })
+        {
+            context.Reporter.Fail(CuriusDiagnostics.GenericInstantiationDoesNotTerminate, definition.Locations[0],
+                definition, definition);
+        }
+    }
+
+    private static void WriteDiscovered(ref TranspileContext context, StructSourceCollector collector)
     {
         while (true)
         {
@@ -199,7 +227,14 @@ internal static class StructTranspiler
             {
                 if (!group.DefersBodies)
                 {
-                    collector.Discovered.Add(WriteDefinitionPart(group.Structs[0], ref context, isolate: true));
+                    foreach (var type in group.Structs)
+                    {
+                        if (!collector.HasDefinition(type))
+                        {
+                            collector.Discovered.Add(WriteDefinitionPart(type, ref context, isolate: true));
+                        }
+                    }
+
                     continue;
                 }
 
@@ -224,18 +259,23 @@ internal static class StructTranspiler
         ref TranspileContext context, bool isolate)
     {
         // [WHY] The forward declarations belong to the text of each recorded struct, so that the parts add up to the text
-        // written in front of the method (the function record cuts that prefix off)
+        // written in front of the method (the function record cuts that prefix off), and so that the record of any one struct
+        // holds the whole cycle, whichever of them a consumer pastes first (StructSourcePart.CycleGroup)
         using var forwards = new SourceWriter();
+        var members = ImmutableArray.CreateBuilder<string>(group.Structs.Length);
         foreach (var structSym in group.Structs)
         {
             forwards.Append("struct ").AppendFullyQualifiedCppName(structSym).AppendLine(";");
+            members.Add(GlobalCppNames.GetTypeName(structSym));
         }
+
+        var cycle = members.MoveToImmutable().AsEquatableArray();
 
         var parts = ImmutableArray.CreateBuilder<StructSourcePart>(group.Structs.Length);
         foreach (var structSym in group.Structs)
         {
             var part = WriteDefinitionPart(structSym, ref context, isolate, StructBodyPlacement.Declaration);
-            parts.Add(part with { Text = forwards.ToString() + part.Text });
+            parts.Add(part with { Text = forwards.ToString() + part.Text, CycleGroup = cycle });
         }
 
         for (var i = 0; i < parts.Count; i++)

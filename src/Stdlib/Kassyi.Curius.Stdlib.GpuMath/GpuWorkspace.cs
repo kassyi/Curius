@@ -121,23 +121,31 @@ public class GpuWorkspace : IGpuResourceScope
 
     /// <summary>
     /// Gets or sets the size of a square root, in 32-bit words, above which it takes a half-precision inverse square
-    /// root by host-driven precision doubling and one Karp-Markstein step instead of one cooperative mega-kernel.
-    /// Default is 11914 words.
+    /// root by host-driven precision doubling and one Karp-Markstein step instead of a full-precision one.
+    /// Default is 262142 words.
     /// </summary>
     /// <remarks>
     /// <para>
     /// The size is the word count of the root: <c>r</c> words for an operand of <c>2r</c> words of
     /// <c>GpuBigIntDivRem.Sqrt</c>, and the significand words of a big-float square root. A root of at most this many
-    /// words runs every Newton iteration at full width in one cooperative kernel; a wider root runs a chain of ordinary
-    /// launches doubling from two words to half the root, then two products and two squarings at most as wide as it.
+    /// words takes a full-precision inverse square root: the precision-doubling ladder, whose short levels run on the
+    /// host and the others in one launch, or the Newton-Raphson iterations of one cooperative kernel when the ladder
+    /// does not apply. A wider root runs a chain of ordinary launches doubling from two words to half the root, then
+    /// two products and two squarings at most as wide as it.
     /// </para>
     /// <para>
     /// The result is exactly the same either way; only the time differs. The size at which the two take the same time
     /// depends on the GPU (its number of SMs and its launch latency), so measure it on yours and set it here. The
-    /// default, 11914 root words, is where the cooperative mega-kernel stops being the faster path: up to 11914 words
-    /// its transforms fit 65536 points, and from 11915 words they need 131072 points, where host-driven precision
-    /// doubling is faster. The value comes from the <c>arithmetic sqrt-path</c> benchmark on an idle machine. 0
-    /// sends every root to the precision doubling, <see cref="int.MaxValue"/> every root to the mega-kernel.</para>
+    /// default, 262142 root words, is the largest size whose ladder transforms fit 524288 points; from 262143 words
+    /// they need 1048576 points. Measured on an RTX 3070 Ti with an idle CPU, the ladder is faster or level up to 262140
+    /// words. At 262141 and 262142 words its shorter levels also need longer transforms, and it is about 10% slower
+    /// than the precision doubling. Above 262142 words the precision doubling is faster. 0 sends every root to the
+    /// host-driven precision doubling, <see cref="int.MaxValue"/> every root to the full-precision inverse square root.
+    /// </para>
+    /// <para>
+    /// The ladder takes more device memory, which the workspace keeps for its next call: 108 MB against 48 MB for a root
+    /// of 262142 words. Lower the value when device memory matters more than the time of a wide root.
+    /// </para>
     /// </remarks>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
     public int SqrtPrecisionDoublingThresholdWords
@@ -148,7 +156,7 @@ public class GpuWorkspace : IGpuResourceScope
             ArgumentOutOfRangeException.ThrowIfNegative(value);
             field = value;
         }
-    } = 11914;
+    } = 262142;
 
     /// <summary>
     /// Gets the tuning parameters of the big-float transcendental functions (<c>Exp</c>, <c>Log</c>, <c>Pow</c>) run on
@@ -540,9 +548,10 @@ public class GpuWorkspace : IGpuResourceScope
         _launchRecord.LastInverseSqrtLadderLaunchShapes;
 
     internal void RecordInverseSqrtLadderLaunchShapes(
-        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape singleBlock,
-        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape? full) =>
-        _launchRecord.RecordInverseSqrtLadderLaunchShapes(singleBlock, full);
+        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape? singleBlock,
+        BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape? full,
+        int hostLevels) =>
+        _launchRecord.RecordInverseSqrtLadderLaunchShapes(singleBlock, full, hostLevels);
 
     internal BigNum.Providers.Handlers.CooperativeMegaKernelLauncher.LaunchShape LastReciprocalMegaLaunchShape =>
         _launchRecord.LastReciprocalMegaLaunchShape;

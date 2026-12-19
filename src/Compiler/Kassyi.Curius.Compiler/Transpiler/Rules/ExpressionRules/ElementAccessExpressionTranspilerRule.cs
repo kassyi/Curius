@@ -19,6 +19,12 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
     /// <inheritdoc />
     public override void Transpile(ElementAccessExpressionSyntax node, ref TranspileContext context)
     {
+        // An indexer of a struct is a call of its accessor function, whatever its number of arguments
+        if (StructIndexerEmitter.TryTranspileAccess(node, ref context))
+        {
+            return;
+        }
+
         if (node.ArgumentList.Arguments.Count > 1)
         {
             // C++17 reads a comma inside [] as the comma operator (#613)
@@ -50,12 +56,13 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
             return;
         }
 
+        // An element of a stack array or an [InlineArray] goes through the check of its index (ElementBounds)
         context.Visitor.Visit(node.Expression);
         using (context.Emitter.Writer.Brackets())
         {
             if (node.ArgumentList.Arguments.Count > 0)
             {
-                ArrayElementIndex.Append(node.ArgumentList.Arguments[0].Expression, ref context);
+                ElementBoundsEmitter.AppendIndex(node, ref context);
             }
         }
     }

@@ -198,6 +198,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1509595294u, "NarrowIntege
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1139404794u, "NarrowIntegerDifferentialKernels.cs", 403, 9, "TargetEvaluationOrderMatrixKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(623899006u, "NarrowIntegerDifferentialKernels.cs", 413, 9, "TargetEvaluationOrderMatrixKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(272806510u, "NarrowIntegerDifferentialKernels.cs", 414, 9, "TargetEvaluationOrderMatrixKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(990727434u, "NarrowIntegerDifferentialKernels.cs", 420, 14, "TargetEvaluationOrderMatrixKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1067566222u, "NarrowIntegerDifferentialKernels.cs", 421, 9, "TargetEvaluationOrderMatrixKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1396048402u, "NarrowIntegerDifferentialKernels.cs", 422, 9, "TargetEvaluationOrderMatrixKernel", "Curius: a null array is read"),
 };
@@ -261,7 +262,7 @@ handle.Free();
 }
 else
 {
-native.Signed64Values.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Signed64Values.Data = deviceArrays?.ShareEmptyArray(host.Signed64Values, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Signed64Values.Length = host.Signed64Values.Length;
 }
@@ -291,7 +292,7 @@ handle.Free();
 }
 else
 {
-native.NonZeroSigned32Divisors.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.NonZeroSigned32Divisors.Data = deviceArrays?.ShareEmptyArray(host.NonZeroSigned32Divisors, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.NonZeroSigned32Divisors.Length = host.NonZeroSigned32Divisors.Length;
 }
@@ -321,7 +322,7 @@ handle.Free();
 }
 else
 {
-native.NonZeroUnsigned32Divisors.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.NonZeroUnsigned32Divisors.Data = deviceArrays?.ShareEmptyArray(host.NonZeroUnsigned32Divisors, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.NonZeroUnsigned32Divisors.Length = host.NonZeroUnsigned32Divisors.Length;
 }
@@ -351,7 +352,7 @@ handle.Free();
 }
 else
 {
-native.NonZeroSigned64Divisors.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.NonZeroSigned64Divisors.Data = deviceArrays?.ShareEmptyArray(host.NonZeroSigned64Divisors, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.NonZeroSigned64Divisors.Length = host.NonZeroSigned64Divisors.Length;
 }
@@ -1227,6 +1228,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_1[0] = __curius_d_1;
 }
+else if (results is not null) __curius_proxy_1[0] = __curius_device_arrays.ShareEmptyArray(results, __curius_proxy_1[0]);
 __curius_kernel_params[1] = __curius_proxy_1;
 __curius_kernel_params[2] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
@@ -1564,7 +1566,7 @@ __curius_id_11_s3[0]=10;
 __curius_id_11_s3[1]=20;
 int __curius_id_12_i3 = 0;
 ([&]() {
-auto&& __curius_seq_4 = __curius_id_11_s3[__curius_id_12_i3];
+auto&& __curius_seq_4 = __curius_id_11_s3[__curius_element_index(__curius_id_12_i3, 2, 990727434u)];
 auto __curius_tuple_0 = 1;
 auto __curius_tuple_1 = __curius_id_4_v;
 __curius_id_12_i3 = __curius_tuple_0;

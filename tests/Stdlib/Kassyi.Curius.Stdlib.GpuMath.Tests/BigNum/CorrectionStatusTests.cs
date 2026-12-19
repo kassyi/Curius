@@ -67,8 +67,9 @@ public class CorrectionStatusTests : IDisposable
         Assert.Contains("ReduceZeroSync", exception.Message);
 
         // The status was reset: the same workspace reduces correctly with an exact reciprocal.
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
-        //         -> `if (count <= 0)` (every positive count reported again)
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:ClaimFailures
+        //         `if (newDevice == reportedDevice && !hostGrew)` -> `if (newDevice <= 0 && !hostGrew)` (every positive
+        //         count reported again)
         // input: this test, every read kind, InverseSqrtMega (the read after the exception throws again)
         using var reciprocal = new GpuBigUInt(workspace, ToWords((BigInteger.One << TargetBits) / b, RecipWords));
         GpuBigIntDivRem.ReduceZeroSync(gpuA, gpuB, reciprocal, TargetBits, DividendWords, gpuQ, gpuR);
@@ -159,8 +160,8 @@ public class CorrectionStatusTests : IDisposable
         // input: KernelResult
         // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Providers/CuriusKernelProvider.cs:SynchronizeStream `status?.EndRead();` (SynchronizeStream) -> removed
         // input: SynchronizeStream
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted `owner.EndRead();` (asynchronous
-        //         reads) -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:OnReadCompleted
+        //         `pending.EndRead();` (asynchronous reads) -> removed
         // input: SynchronizeStreamAsync, CopyDeviceToHostAsync
         // mutant: CooperativeMegaKernelLauncher.cs:ReciprocalMega
         //         `workspace.CorrectionStatus?.MarkPending();` (ReciprocalMega) -> removed
@@ -886,8 +887,8 @@ public class CorrectionStatusTests : IDisposable
 
         var outcomes = await Task.WhenAll(Outcome(first), Outcome(second));
 
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:Claim `if (count <= current)`
-        //         -> `if (count <= 0)`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:ClaimFailures
+        //         `if (newDevice == reportedDevice && !hostGrew)` -> `if (newDevice <= 0 && !hostGrew)`
         // input: this test (both reads and the later read report the same failure)
         Assert.Equal(1, outcomes.Count(failed => failed));
         status.MarkPending();

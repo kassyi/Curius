@@ -18,12 +18,27 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// once after the launch (<see cref="Free"/>). A launch whose only holders are array arguments compares them pairwise
 /// instead and has no table.
 /// </remarks>
-public sealed class DeviceArrayRegions
+public sealed class DeviceArrayRegions : ILaunchArrayRegions
 {
+    // [WHY] Up to this many arrays a scan is cheaper than building an index
+    internal const int ScanLimit = 8;
+
+    // [WHY] The parameter at ordinal n gives an empty argument the index n + 1 (CuriusArrayProxy.EmptyArrayDataStride),
+    // and the parameter space bounds n below 32,765, so the indexes from 32,768 are no parameter's. The limit keeps
+    // every address below 17 MiB, where no allocation lies, as the addresses of the parameters do
+    internal const int FirstEmptyArrayIndex = 32_768;
+
+    /// <summary>The number of empty arrays in one launch that <see cref="ShareEmptyArray"/> gives addresses of their own.</summary>
+    internal const int EmptyArrayLimit = 32_768;
+
     // Created on the first Add, so that a launch whose arrays are all null or empty allocates only this object
     private List<IntPtr>? _regions;
     private Dictionary<object, Entry>? _byArray;
+    // The first array recorded at each region, built only when a launch with many arrays looks a region up
+    private Dictionary<IntPtr, object>? _byRegion;
     private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
+    private string? _unresolvedField;
+    private int _emptyArrayCount;
 
     /// <summary>Gets the region already allocated for <paramref name="array"/> in this launch.</summary>
     /// <param name="array">The host array, compared by reference.</param>
@@ -49,6 +64,9 @@ public sealed class DeviceArrayRegions
     {
         _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
         _byArray.Add(array, new Entry(region));
+        // [WHY] The generated launchers record every array before the launch and look fields up only after it, so the
+        // index does not exist yet here; it is kept up to date anyway, so that the order of the calls cannot matter
+        _byRegion?.TryAdd(region, array);
         (_regions ??= []).Add(region);
     }
 
@@ -70,7 +88,49 @@ public sealed class DeviceArrayRegions
     public void AddShared(object array, IntPtr region)
     {
         _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
-        _byArray.TryAdd(array, new Entry(region));
+        if (_byArray.TryAdd(array, new Entry(region)))
+        {
+            // [WHY] As in Add: unreached by the generated launchers, kept so that the order of the calls cannot matter
+            _byRegion?.TryAdd(region, array);
+        }
+    }
+
+    /// <summary>
+    /// Gets the device address of the empty array <paramref name="array"/> for one of its holders: the address that an
+    /// earlier holder in this launch gave the same array, or else <paramref name="address"/>, which is recorded for the
+    /// holders that follow. A holder that proposes the plain <see cref="CuriusArrayProxy.EmptyArrayData"/> (a struct
+    /// field, an argument of a launch without a <c>ref</c> / <c>out</c> array) gets an address of the array's own instead.
+    /// </summary>
+    /// <param name="array">The empty host array, compared by reference.</param>
+    /// <param name="address">The address this holder would give the array.</param>
+    /// <returns>The address of the array on the device.</returns>
+    /// <remarks>
+    /// An empty array has no region, only an address that is never dereferenced. In C# two empty arrays are two objects
+    /// and one empty array held twice is one, so the device compares them as C# does, and the launcher finds the array
+    /// that the kernel assigned by its address (<see cref="TryFindArray{T}"/>, <see cref="TryFindWhole{T}"/>). The
+    /// addresses of their own lie past those of the parameters (<see cref="CuriusArrayProxy.EmptyArrayDataStride"/>);
+    /// past 32,768 such arrays a launch gives the plain address to the rest, which then share it.
+    /// <see cref="Free"/> releases nothing for them.
+    /// </remarks>
+    public IntPtr ShareEmptyArray(object array, IntPtr address)
+    {
+        _byArray ??= new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
+        ref var entry = ref CollectionsMarshal.GetValueRefOrAddDefault(_byArray, array, out var exists);
+        if (exists)
+        {
+            return entry.Region;
+        }
+
+        if (address == CuriusArrayProxy.EmptyArrayData && _emptyArrayCount < EmptyArrayLimit)
+        {
+            address = CuriusArrayProxy.EmptyArrayData +
+                CuriusArrayProxy.EmptyArrayDataStride * (FirstEmptyArrayIndex + _emptyArrayCount++);
+        }
+
+        entry = new Entry(address);
+        // [WHY] As in Add: kept up to date, so that the order of the calls cannot matter
+        _byRegion?.TryAdd(address, array);
+        return address;
     }
 
     /// <summary>
@@ -155,6 +215,120 @@ public sealed class DeviceArrayRegions
         return true;
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// An empty array has no region: it is the address that <see cref="ShareEmptyArray"/> recorded for it, or
+    /// <see cref="CuriusArrayProxy.EmptyArrayData"/>.
+    /// </remarks>
+    public bool TryGetData(object array, IntPtr preferred, out IntPtr data)
+    {
+        if (TryGetRegion(array, out data))
+        {
+            return true;
+        }
+
+        if (array is Array { Length: 0 })
+        {
+            data = CuriusArrayProxy.EmptyArrayData;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryFindArray<T>(CuriusArrayProxy value, int elementSize, [NotNullWhen(true)] out T[]? array,
+        out int offset)
+    {
+        if (_byArray is not null)
+        {
+            foreach (var pair in _byArray)
+            {
+                if (pair.Key is T[] candidate &&
+                    (offset = ArrayReferenceMatch.OffsetIn(value, pair.Value.Region, candidate.Length, elementSize)) >= 0)
+                {
+                    array = candidate;
+                    return true;
+                }
+            }
+        }
+
+        array = null;
+        offset = -1;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryFindWhole<T>(CuriusArrayProxy value, [NotNullWhen(true)] out T[]? array)
+    {
+        if (_byArray is not null)
+        {
+            if (_byArray.Count <= ScanLimit)
+            {
+                return TryScanWhole(value, out array);
+            }
+
+            if (_byRegion is null)
+            {
+                _byRegion = new Dictionary<IntPtr, object>(_byArray.Count);
+                // [WHY] The first array at a region wins, as in TryScanWhole: _byArray is only added to and cleared,
+                // never removed from, so it enumerates in the order the arrays were recorded. A Remove would break
+                // that agreement
+                foreach (var pair in _byArray)
+                {
+                    _byRegion.TryAdd(pair.Value.Region, pair.Key);
+                }
+            }
+
+            if (_byRegion.TryGetValue(value.Data, out var first))
+            {
+                if (first is T[] candidate && candidate.Length == value.Length)
+                {
+                    array = candidate;
+                    return true;
+                }
+
+                // [WHY] Another array that the launch passed at the same region is still a match; only a lookup that
+                // finds no whole array there pays for the scan
+                return TryScanWhole(value, out array);
+            }
+        }
+
+        array = null;
+        return false;
+    }
+
+    // The array recorded at value's region with value's length, found by visiting every array
+    private bool TryScanWhole<T>(CuriusArrayProxy value, [NotNullWhen(true)] out T[]? array)
+    {
+        if (_byArray is not null)
+        {
+            foreach (var pair in _byArray)
+            {
+                if (pair.Key is T[] candidate && pair.Value.Region == value.Data && candidate.Length == value.Length)
+                {
+                    array = candidate;
+                    return true;
+                }
+            }
+        }
+
+        array = null;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public void MarkUnresolved(string field) => _unresolvedField ??= field;
+
+    /// <inheritdoc />
+    public void ThrowIfUnresolved(string kernel)
+    {
+        if (_unresolvedField is { } field)
+        {
+            throw ArrayReferenceMatch.FieldNotAnArgument(kernel, field);
+        }
+    }
+
     /// <summary>Frees every recorded region on <paramref name="hStream"/> and forgets them.</summary>
     /// <param name="hStream">The stream of the launch.</param>
     public void Free(IntPtr hStream)
@@ -171,7 +345,12 @@ public sealed class DeviceArrayRegions
         }
 
         _byArray?.Clear();
+        // [WHY] Each generated launch creates its own table and frees it once, so it is never used again; the index
+        // is dropped anyway, so that a table used after Free finds only what it records afterwards
+        _byRegion = null;
         _sharedViews?.Clear();
+        _unresolvedField = null;
+        _emptyArrayCount = 0;
     }
 
     // The region of one host array, and whether an array argument already copied it back

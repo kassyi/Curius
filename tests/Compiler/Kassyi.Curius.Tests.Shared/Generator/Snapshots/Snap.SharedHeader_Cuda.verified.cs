@@ -32,6 +32,8 @@ namespace cg = cooperative_groups;
 // --- Standard Types ---
 // Shared by the CUDA prelude (Prelude.cu) and the native CPU prelude (Types.hpp), so that the two define these types
 // once and cannot differ. The CPU prelude defines __device__ and __host__ as empty (Platform.hpp).
+#include <type_traits>
+
 template <typename T>
 struct System_Nullable {
 bool HasValue;
@@ -58,6 +60,58 @@ template <class T> __device__ __host__ inline const T* __curius_temp_address(con
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
+// A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
+// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy
+// assumes no alignment beyond what the compiler can prove for the address, which for a packed member is 1. T is given
+// explicitly and the source arrives as a const void*: a T* or T& to an address T's alignment does not divide is
+// undefined behavior, and would let the compiler assume that alignment for the memcpy.
+// The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
+// the T is copy-constructed from the buffer (aligned reads). Its padding bytes are not determined; a copy that is stored
+// back is __curius_unaligned_store_guard instead.
+template <class T> __device__ __host__ inline T __curius_unaligned_copy(const void* source) {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+alignas(T) unsigned char bytes[sizeof(T)];
+memcpy(bytes, source, sizeof(T));
+return T(*reinterpret_cast<const T*>(bytes));
+}
+// A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
+// (after, reached through __curius_value()), both filled by memcpy and never by a copy of a T, which may leave the padding
+// bytes undetermined. The store writes into target the bytes of after that differ from before: the bytes the call
+// changed, and no other. C# writes only the fields a call assigns, so a field that another thread writes meanwhile is
+// left to it. The store runs at the latest when the guard is destroyed, so a failed check that throws on a CPU path
+// (__curius_step_abort) still leaves the changes made before it, as C# does. A copy of the guard copies the arrays byte
+// by byte, so it holds the same bytes.
+template <class T> struct __curius_unaligned_store_guard {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+unsigned char* target;
+alignas(T) unsigned char before[sizeof(T)];
+alignas(T) unsigned char after[sizeof(T)];
+__device__ __host__ inline __curius_unaligned_store_guard(void* location) : target(static_cast<unsigned char*>(location)) {
+memcpy(before, location, sizeof(T));
+memcpy(after, before, sizeof(T));
+}
+__device__ __host__ inline T& __curius_value() { return *reinterpret_cast<T*>(after); }
+__device__ __host__ inline void __curius_store() {
+if (target == nullptr) {
+return;
+}
+for (unsigned int i = 0; i < sizeof(T); ++i) {
+if (after[i] != before[i]) {
+target[i] = after[i];
+}
+}
+target = nullptr;
+}
+__device__ __host__ inline ~__curius_unaligned_store_guard() { __curius_store(); }
+};
+
+// T is given explicitly and the location arrives as a void*, as for __curius_unaligned_copy. The caller converts the
+// address with static_cast, which cannot remove const: a const location stops the build here
+template <class T>
+__device__ __host__ inline __curius_unaligned_store_guard<T> __curius_unaligned_store_back(void* target) {
+static_assert(!std::is_const<T>::value, ""Curius: a const location is never stored back"");
+return __curius_unaligned_store_guard<T>(target);
+}
 
 // The C++ form of a C# SharedMemory<T>, in a struct field and in the frame of a state machine: the pointer to the
 // block's buffer, with the operators that read it as one
@@ -481,16 +535,21 @@ __device__ __noinline__ void __curius_record_site(CuriusErrorCode code, unsigned
 __curius_record_site_body(code, site_id);
 }
 
-// A failed check inside the scope of a using: records the failure as __curius_trap_site does, disposes the guards
-// of the scopes the check leaves, the innermost first, as C# runs the finally blocks while the exception leaves,
-// and ends the thread. [WHY] The thread ends with exit, which runs no destructor, so the guards are called here.
-// The guards are the ones that the C++ block of the check can see, so the call costs the code that does not fail
-// nothing
+// A failed check inside the scope of a using: disposes the guards of the scopes the check leaves, the innermost first,
+// as C# runs the finally blocks while the exception leaves, records the failure as __curius_trap_site does and ends the
+// thread. [WHY] The thread ends with exit, which runs no destructor, so the guards are called here. The guards are the
+// ones that the C++ block of the check can see, so the call costs the code that does not fail nothing. [WHY] The record
+// comes after the disposals: a Dispose that fails records and ends the thread first, and __curius_record_error keeps the
+// first record, so the failure of the Dispose replaces the failure in flight as C# replaces it when a finally block
+// throws. [WHY] The abort word is set by the record and not before it: a wait inside a Dispose of this thread
+// (__curius_wait_check) takes a set abort word to mean that a failure is recorded and exits, so a word set before the
+// record would let the thread leave without recording anything and the launch would end with no exception. The threads
+// that wait at a barrier counting a fixed number of arrivals leave when the record is made, after the disposals.
 template <class... Guards>
 [[noreturn]] __device__ __forceinline__ void __curius_trap_unwind(CuriusErrorCode code, unsigned int site_id,
 Guards&... guards) {
-__curius_record_site(code, site_id);
 (guards.__curius_unwind(), ...);
+__curius_record_site(code, site_id);
 __curius_exit_thread();
 }
 
@@ -500,7 +559,9 @@ __curius_exit_thread();
 
 // Called every 1024 polls by a thread that waits at a barrier counting a fixed number of arrivals (the Curius grid barrier,
 // an mbarrier); the arrival it waits for may belong to a thread that failed and exited. When the abort word of its
-// launch holds the launch's epoch, a thread of this launch failed and recorded its error, so the waiter leaves: the
+// launch holds the launch's epoch, a thread of this launch failed and recorded its error (the abort word is set by
+// the record, so a thread that waits in the Dispose of its own unwinding, which runs before it records, does not see it
+// for its own failure; __curius_trap_unwind), so the waiter leaves: the
 // arriving thread of the grid barrier writes __CURIUS_WAIT_LEAVE into its block's elected rank (leader) and returns,
 // and the barrier lets the whole block exit (__curius_grid_barrier); an mbarrier waiter (leader is null) exits like the
 // failing thread. The launch completes and the host throws the record. The arriving thread of the grid barrier first
@@ -1398,7 +1459,8 @@ return static_cast<A&&>(array);
 // is never null, so only the literal null (and default) of a delegate type is this tag, whose call fails as C# throws
 // NullReferenceException (the delegate type is the result type R). __curius_delegate_call(<delegate>)(<site>, <arguments>)
 // calls the delegate; for the tag the call is the trap, so a delegate that is not null costs nothing: no compare and no
-// branch is added to it. The place is as for __curius_array_ref
+// branch is added to it. The place is as for __curius_array_ref. The call operator is not const: a closure that copies
+// a variable is mutable (LambdaCapture), and a const target could not call it
 template <typename R>
 struct __curius_null_delegate {};
 
@@ -1425,7 +1487,7 @@ struct __curius_delegate_target
 F delegate_value;
 
 template <typename S, typename... A>
-__device__ __forceinline__ typename __curius_delegate_result<F, A...>::type operator()(S site, A&&... args) const
+__device__ __forceinline__ typename __curius_delegate_result<F, A...>::type operator()(S site, A&&... args)
 {
 if constexpr (__curius_delegate_kind<F>::value == 2)
 {
@@ -1503,6 +1565,37 @@ if (array.data == nullptr)
 __curius_inline_trap(CuriusErrorCode::NullReference, __curius_inline_site(site));
 }
 return array[index];
+}
+// The element segment[index] of an ArraySegment<T> as a location: ArgumentOutOfRangeException for an index outside
+// [0, Count), as the indexer of the C# type throws it (a default segment has no elements, so every index fails). Only
+// the checked build checks, as for the other bounds. The segment and the index are both evaluated before the check, as
+// for __curius_array_at
+template <typename A, typename I, typename S>
+__device__ __forceinline__ decltype(auto) __curius_segment_at(A&& segment, I index, S site)
+{
+#ifdef CURIUS_CHECKED
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(segment.length))
+{
+__curius_inline_trap(CuriusErrorCode::ArgumentOutOfRange, __curius_inline_site(site));
+}
+#endif
+return segment[index];
+}
+// The index of an element of a fixed-size array, a stack array (T name[N]) or an [InlineArray] struct: C# throws
+// IndexOutOfRangeException for an index outside [0, length) when it reads or stores the element, and a negative index
+// is a large unsigned one. The index is returned as it was written, so that the element is still array[index]. Only
+// the checked build checks, as for the other bounds (the release build keeps three checks, section 3 of the semantics
+// charter). The place is as for __curius_array_ref
+template <typename I, typename S>
+__device__ __forceinline__ I __curius_element_index(I index, int length, S site)
+{
+#ifdef CURIUS_CHECKED
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(length))
+{
+__curius_inline_trap(CuriusErrorCode::IndexOutOfRange, __curius_inline_site(site));
+}
+#endif
+return index;
 }
 // The array of Gpu.NotNull(array): a null array fails as the C# method throws NullReferenceException
 template <typename A, typename S>

@@ -113,6 +113,8 @@ struct dim3 { uint32_t x, y, z; };
 
 // Shared by the CUDA prelude (Prelude.cu) and the native CPU prelude (Types.hpp), so that the two define these types
 // once and cannot differ. The CPU prelude defines __device__ and __host__ as empty (Platform.hpp).
+#include <type_traits>
+
 template <typename T>
 struct System_Nullable {
 bool HasValue;
@@ -139,6 +141,58 @@ template <class T> __device__ __host__ inline const T* __curius_temp_address(con
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
+// A copy of a struct that may lie at an address its alignment does not divide (a struct member of a packed struct).
+// nvcc reads a copy-constructed one with the struct's alignment when the source is const (CUDA error 716); memcpy
+// assumes no alignment beyond what the compiler can prove for the address, which for a packed member is 1. T is given
+// explicitly and the source arrives as a const void*: a T* or T& to an address T's alignment does not divide is
+// undefined behavior, and would let the compiler assume that alignment for the memcpy.
+// The bytes go to an aligned buffer first: a struct with a const member ([GpuReadOnly]) has no default constructor, so
+// the T is copy-constructed from the buffer (aligned reads). Its padding bytes are not determined; a copy that is stored
+// back is __curius_unaligned_store_guard instead.
+template <class T> __device__ __host__ inline T __curius_unaligned_copy(const void* source) {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+alignas(T) unsigned char bytes[sizeof(T)];
+memcpy(bytes, source, sizeof(T));
+return T(*reinterpret_cast<const T*>(bytes));
+}
+// A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
+// (after, reached through __curius_value()), both filled by memcpy and never by a copy of a T, which may leave the padding
+// bytes undetermined. The store writes into target the bytes of after that differ from before: the bytes the call
+// changed, and no other. C# writes only the fields a call assigns, so a field that another thread writes meanwhile is
+// left to it. The store runs at the latest when the guard is destroyed, so a failed check that throws on a CPU path
+// (__curius_step_abort) still leaves the changes made before it, as C# does. A copy of the guard copies the arrays byte
+// by byte, so it holds the same bytes.
+template <class T> struct __curius_unaligned_store_guard {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+unsigned char* target;
+alignas(T) unsigned char before[sizeof(T)];
+alignas(T) unsigned char after[sizeof(T)];
+__device__ __host__ inline __curius_unaligned_store_guard(void* location) : target(static_cast<unsigned char*>(location)) {
+memcpy(before, location, sizeof(T));
+memcpy(after, before, sizeof(T));
+}
+__device__ __host__ inline T& __curius_value() { return *reinterpret_cast<T*>(after); }
+__device__ __host__ inline void __curius_store() {
+if (target == nullptr) {
+return;
+}
+for (unsigned int i = 0; i < sizeof(T); ++i) {
+if (after[i] != before[i]) {
+target[i] = after[i];
+}
+}
+target = nullptr;
+}
+__device__ __host__ inline ~__curius_unaligned_store_guard() { __curius_store(); }
+};
+
+// T is given explicitly and the location arrives as a void*, as for __curius_unaligned_copy. The caller converts the
+// address with static_cast, which cannot remove const: a const location stops the build here
+template <class T>
+__device__ __host__ inline __curius_unaligned_store_guard<T> __curius_unaligned_store_back(void* target) {
+static_assert(!std::is_const<T>::value, ""Curius: a const location is never stored back"");
+return __curius_unaligned_store_guard<T>(target);
+}
 
 // The C++ form of a C# SharedMemory<T>, in a struct field and in the frame of a state machine: the pointer to the
 // block's buffer, with the operators that read it as one
@@ -1436,6 +1490,34 @@ if (array.data == nullptr)
 __curius_trap_abort(CuriusErrorCode::NullReference, site);
 }
 return array[index];
+}
+
+// The element segment[index] of an ArraySegment<T> as a location: ArgumentOutOfRangeException for an index outside
+// [0, Count), as the indexer of the C# type throws it. A default segment has no elements (length 0 and no data) and
+// so has an empty one: every index fails. The segment and the index are both evaluated before the check, as for
+// __curius_array_at
+template <typename A, typename I, typename S>
+inline decltype(auto) __curius_segment_at(A&& segment, I index, S site)
+{
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(segment.length))
+{
+__curius_trap_abort(CuriusErrorCode::ArgumentOutOfRange, site);
+}
+return segment[index];
+}
+
+// The index of an element of a fixed-size array, a stack array (T name[N]) or an [InlineArray] struct: C# throws
+// IndexOutOfRangeException for an index outside [0, length) when it reads or stores the element, and a negative index
+// is a large unsigned one. The index is returned as it was written, so that the element is still array[index]. The
+// place is as for __curius_array_ref
+template <typename I, typename S>
+inline I __curius_element_index(I index, int length, S site)
+{
+if (static_cast<unsigned long long>(static_cast<long long>(index)) >= static_cast<unsigned long long>(length))
+{
+__curius_trap_abort(CuriusErrorCode::IndexOutOfRange, site);
+}
+return index;
 }
 
 // The array of Gpu.NotNull(array): a null array ends the step with NullReferenceException, as the C# method throws

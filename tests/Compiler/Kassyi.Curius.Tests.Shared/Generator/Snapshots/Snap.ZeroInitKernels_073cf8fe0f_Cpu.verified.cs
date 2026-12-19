@@ -346,6 +346,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(136721834u, "ZeroInitKerne
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1935640586u, "ZeroInitKernels.cs", 89, 13, "NewArrayKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(749382698u, "ZeroInitKernels.cs", 95, 13, "NewArrayKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(123566194u, "ZeroInitKernels.cs", 96, 13, "NewArrayKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(282837512u, "ZeroInitKernels.cs", 86, 17, "NewArrayKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(816385962u, "ZeroInitKernels.cs", 123, 13, "ElementTypesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(388840774u, "ZeroInitKernels.cs", 173, 13, "ElementTypesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(687929424u, "ZeroInitKernels.cs", 174, 13, "ElementTypesKernel", "Curius: a null array is read"),
@@ -353,6 +354,20 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1023983522u, "ZeroInitKern
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(305173976u, "ZeroInitKernels.cs", 176, 13, "ElementTypesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1144453806u, "ZeroInitKernels.cs", 177, 13, "ElementTypesKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(307218960u, "ZeroInitKernels.cs", 178, 13, "ElementTypesKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1979396572u, "ZeroInitKernels.cs", 114, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1545331962u, "ZeroInitKernels.cs", 115, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1770355143u, "ZeroInitKernels.cs", 116, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2008925350u, "ZeroInitKernels.cs", 117, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(121811308u, "ZeroInitKernels.cs", 118, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(874728522u, "ZeroInitKernels.cs", 119, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(392961351u, "ZeroInitKernels.cs", 120, 17, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1660812103u, "ZeroInitKernels.cs", 142, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1228808285u, "ZeroInitKernels.cs", 142, 40, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(321822191u, "ZeroInitKernels.cs", 147, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1473543257u, "ZeroInitKernels.cs", 152, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1723561331u, "ZeroInitKernels.cs", 157, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(294658807u, "ZeroInitKernels.cs", 162, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1913480297u, "ZeroInitKernels.cs", 167, 21, "ElementTypesKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1630327438u, "ZeroInitKernels.cs", 195, 13, "StackAllocInLoopKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1043185821u, "ZeroInitKernels.cs", 198, 9, "StackAllocInLoopKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1409763357u, "ZeroInitKernels.cs", 223, 9, "GenericStackAllocKernel", "Curius: a null array is read"),
@@ -794,7 +809,7 @@ __curius_switch_1_state_0:
 int __curius_id_1_dirty[10]{};
 for(int __curius_id_2_i = 0;__curius_id_2_i<10;__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1))
 {
-__curius_id_1_dirty[__curius_id_2_i]=9;
+__curius_id_1_dirty[__curius_element_index(__curius_id_2_i, 10, 282837512u)]=9;
 }
 __curius_array_at(__curius_id_0_output, 2, 1935640586u)=__curius_id_1_dirty[4];
 int __curius_id_3_a[10]{};
@@ -1148,13 +1163,13 @@ unsigned long long __curius_id_7_dirtyLongs[4]{};
 int* __curius_id_8_dirtyPointers[4]{};
 for(int __curius_id_9_i = 0;__curius_id_9_i<4;__curius_id_9_i=__curius_add_i32(__curius_id_9_i,1))
 {
-__curius_id_3_dirtyPairs[__curius_id_9_i].__curius_mb_X=7;
-__curius_id_3_dirtyPairs[__curius_id_9_i].__curius_mb_Y=7;
-__curius_id_4_dirtyFloats[__curius_id_9_i]=1.5f;
-__curius_id_5_dirtyBools[__curius_id_9_i]=true;
-__curius_id_6_dirtyBytes[__curius_id_9_i]=0xAB;
-__curius_id_7_dirtyLongs[__curius_id_9_i]=0xFFFFFFFFFFFFFFFFull;
-__curius_id_8_dirtyPointers[__curius_id_9_i]=&__curius_id_2_marker;
+__curius_id_3_dirtyPairs[__curius_element_index(__curius_id_9_i, 4, 1979396572u)].__curius_mb_X=7;
+__curius_id_3_dirtyPairs[__curius_element_index(__curius_id_9_i, 4, 1545331962u)].__curius_mb_Y=7;
+__curius_id_4_dirtyFloats[__curius_element_index(__curius_id_9_i, 4, 1770355143u)]=1.5f;
+__curius_id_5_dirtyBools[__curius_element_index(__curius_id_9_i, 4, 2008925350u)]=true;
+__curius_id_6_dirtyBytes[__curius_element_index(__curius_id_9_i, 4, 121811308u)]=0xAB;
+__curius_id_7_dirtyLongs[__curius_element_index(__curius_id_9_i, 4, 874728522u)]=0xFFFFFFFFFFFFFFFFull;
+__curius_id_8_dirtyPointers[__curius_element_index(__curius_id_9_i, 4, 392961351u)]=&__curius_id_2_marker;
 }
 __curius_array_at(__curius_id_1_sink, 0, 816385962u)=([&]() {
 auto __curius_seq_0 = __curius_id_3_dirtyPairs[3].__curius_mb_X;
@@ -1185,27 +1200,27 @@ int __curius_id_20_badLongs = 0;
 int __curius_id_21_badPointers = 0;
 for(int __curius_id_22_i = 0;__curius_id_22_i<4;__curius_id_22_i=__curius_add_i32(__curius_id_22_i,1))
 {
-if(__curius_id_10_pairs[__curius_id_22_i].__curius_mb_X!=0||__curius_id_10_pairs[__curius_id_22_i].__curius_mb_Y!=0)
+if(__curius_id_10_pairs[__curius_element_index(__curius_id_22_i, 4, 1660812103u)].__curius_mb_X!=0||__curius_id_10_pairs[__curius_element_index(__curius_id_22_i, 4, 1228808285u)].__curius_mb_Y!=0)
 {
 __curius_id_16_badPairs=__curius_add_i32(__curius_id_16_badPairs,1);
 }
-if(__curius_id_11_floats[__curius_id_22_i]!=0.0f)
+if(__curius_id_11_floats[__curius_element_index(__curius_id_22_i, 4, 321822191u)]!=0.0f)
 {
 __curius_id_17_badFloats=__curius_add_i32(__curius_id_17_badFloats,1);
 }
-if(__curius_id_12_bools[__curius_id_22_i])
+if(__curius_id_12_bools[__curius_element_index(__curius_id_22_i, 4, 1473543257u)])
 {
 __curius_id_18_badBools=__curius_add_i32(__curius_id_18_badBools,1);
 }
-if(__curius_id_13_bytes[__curius_id_22_i]!=0)
+if(__curius_id_13_bytes[__curius_element_index(__curius_id_22_i, 4, 1723561331u)]!=0)
 {
 __curius_id_19_badBytes=__curius_add_i32(__curius_id_19_badBytes,1);
 }
-if(__curius_id_14_longs[__curius_id_22_i]!=0ull)
+if(__curius_id_14_longs[__curius_element_index(__curius_id_22_i, 4, 294658807u)]!=0ull)
 {
 __curius_id_20_badLongs=__curius_add_i32(__curius_id_20_badLongs,1);
 }
-if(__curius_id_15_pointers[__curius_id_22_i]!=nullptr)
+if(__curius_id_15_pointers[__curius_element_index(__curius_id_22_i, 4, 1913480297u)]!=nullptr)
 {
 __curius_id_21_badPointers=__curius_add_i32(__curius_id_21_badPointers,1);
 }

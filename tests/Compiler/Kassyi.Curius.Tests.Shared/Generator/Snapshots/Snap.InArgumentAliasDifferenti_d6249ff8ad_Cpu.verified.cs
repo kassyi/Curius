@@ -427,6 +427,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(445856467u, "InArgumentAli
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(160274643u, "InArgumentAliasDifferentialKernels.cs", 116, 9, "NestedInlineElementKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(197360316u, "InArgumentAliasDifferentialKernels.cs", 125, 18, "IndexMovedByCalleeKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(716716819u, "InArgumentAliasDifferentialKernels.cs", 128, 9, "IndexMovedByCalleeKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1357393643u, "InArgumentAliasDifferentialKernels.cs", 128, 44, "IndexMovedByCalleeKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(75285435u, "InArgumentAliasDifferentialKernels.cs", 136, 17, "ValueElementKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1910584499u, "InArgumentAliasDifferentialKernels.cs", 138, 9, "ValueElementKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1628498710u, "InArgumentAliasDifferentialKernels.cs", 138, 47, "ValueElementKernel", "Curius: a null array is passed to the non-nullable parameter 'calls' of MakeInline. Curius checks the nullable annotation at the call, earlier than C#, which throws only when the array is read; declare the parameter nullable (int[]?) to keep the C# behavior."),
@@ -3129,7 +3130,7 @@ goto __curius_switch_1_state_1;
 case 1:
 __curius_switch_1_state_1:
 {
-if(!__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__curius_ctx->__curius_id_3_buf[__curius_ctx->__curius_arg_temp_0],&__curius_ctx->__curius_id_3_buf[0],&__curius_ctx->__curius_id_4_i,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
+if(!__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InArgumentAliasDifferentialKernels__ReadAfterWriteMovingIndex(&__curius_ctx->__curius_id_3_buf[__curius_element_index(__curius_ctx->__curius_arg_temp_0, 4, 1357393643u)],&__curius_ctx->__curius_id_3_buf[0],&__curius_ctx->__curius_id_4_i,&__curius_ctx->__curius_call_frame_0,__curius_root,&(__curius_ctx->__curius_call_temp_1)))
 {
 __curius_state=1;
 return;

@@ -133,6 +133,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1413497597u, "Tier1_IntegrationKernels.cs", 92, 34, "AllInOneKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(223582599u, "Tier1_IntegrationKernels.cs", 99, 36, "AllInOneKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(19984668u, "Tier1_IntegrationKernels.cs", 124, 28, "AllInOneKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(175364620u, "Tier1_IntegrationKernels.cs", 168, 35, "AllInOneKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1142406648u, "Tier1_IntegrationKernels.cs", 172, 13, "AllInOneKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(256409802u, "Tier1_IntegrationKernels.cs", 184, 35, "AllInOneKernel", "Curius: a null array is read"),
@@ -191,7 +192,7 @@ handle.Free();
 }
 else
 {
-native.Integers.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Integers.Data = deviceArrays?.ShareEmptyArray(host.Integers, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Integers.Length = host.Integers.Length;
 }
@@ -221,7 +222,7 @@ handle.Free();
 }
 else
 {
-native.Singles.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Singles.Data = deviceArrays?.ShareEmptyArray(host.Singles, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Singles.Length = host.Singles.Length;
 }
@@ -377,7 +378,7 @@ handle.Free();
 }
 else
 {
-native.Results.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.Results.Data = deviceArrays?.ShareEmptyArray(host.Results, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.Results.Length = host.Results.Length;
 }
@@ -407,7 +408,7 @@ handle.Free();
 }
 else
 {
-native.GlobalCounter.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+native.GlobalCounter.Data = deviceArrays?.ShareEmptyArray(host.GlobalCounter, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
 native.GlobalCounter.Length = host.GlobalCounter.Length;
 }
@@ -653,25 +654,25 @@ float __curius_id_19_sum = 0;
 {
 if(0!=1)
 {
-__curius_id_19_sum+=__curius_id_18_arr[0];
+__curius_id_19_sum+=__curius_id_18_arr[__curius_element_index(0, 4, 19984668u)];
 }
 }
 {
 if(1!=1)
 {
-__curius_id_19_sum+=__curius_id_18_arr[1];
+__curius_id_19_sum+=__curius_id_18_arr[__curius_element_index(1, 4, 19984668u)];
 }
 }
 {
 if(2!=1)
 {
-__curius_id_19_sum+=__curius_id_18_arr[2];
+__curius_id_19_sum+=__curius_id_18_arr[__curius_element_index(2, 4, 19984668u)];
 }
 }
 {
 if(3!=1)
 {
-__curius_id_19_sum+=__curius_id_18_arr[3];
+__curius_id_19_sum+=__curius_id_18_arr[__curius_element_index(3, 4, 19984668u)];
 }
 }
 float __curius_id_21_foreachSum = 0;
