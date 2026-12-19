@@ -180,7 +180,8 @@ public static partial class GpuBigIntDivRem
     /// failure.</exception>
     /// <exception cref="DivideByZeroException">Thrown, for a root of at most
     /// <see cref="GpuWorkspace.SqrtPrecisionDoublingThresholdWords"/> words, when the top <c>n + 1</c> words of
-    /// <paramref name="operand"/> are zero: the inverse square root of <c>A_top</c> has no value.</exception>
+    /// <paramref name="operand"/> are zero: the inverse square root of <c>A_top</c> has no value. The CPU fallback
+    /// takes no inverse square root there and does not throw.</exception>
     /// <remarks>
     /// <para>
     /// The top <c>n + 1</c> words <c>A_top = floor(a / 2^(32(n - 1)))</c> have the bit length that
@@ -223,6 +224,14 @@ public static partial class GpuBigIntDivRem
     {
         var n = root.NumWords;
         var workspace = operand.Workspace;
+        if (GpuKernelLoader.IsCpuFallbackMode)
+        {
+            // The correction of the CPU fallback computes the exact root from the operand alone and reads no other
+            // buffer, so an estimate would be wasted work
+            workspace.Provider.SqrtFloorCorrection(workspace, operand, operand, root, operand, operand);
+            return;
+        }
+
         var marginWords = SqrtFloorMarginWords(n);
 
         // A_top: the top n + 1 words of a, borrowed without a copy.

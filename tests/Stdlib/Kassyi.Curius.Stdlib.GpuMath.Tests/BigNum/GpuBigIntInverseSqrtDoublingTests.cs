@@ -500,4 +500,47 @@ public class GpuBigIntInverseSqrtDoublingCpuFallbackTests
             GpuBigIntSqrtTests.AssertIsFloorSquareRoot(a, result.ToBigInteger(), $"{kind} r={rootWords} (CPU)");
         }
     }
+
+    // In CPU fallback mode a root at or below the threshold is the exact floor, also into the operand's own buffer.
+    // mutant: CSharpCpuBigIntProvider.cs:SqrtFloorCorrection `a.Sqrt()` -> `a.Sqrt() + 1`
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(45)]
+    [InlineData(200)]
+    [InlineData(11915)]
+    public void Sqrt_CpuFallbackWithDefaultThreshold_IsTheFloor(int rootWords)
+    {
+        using var fallback = CpuFallbackScope.Enter();
+        foreach (var kind in new[] { "AllOnes", "Lowest", "Random", "SquareOfMax", "SquareOfMaxMinusOne" })
+        {
+            var a = GpuBigIntInverseSqrtDoublingTests.BuildRootOperand(kind, rootWords);
+            using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
+            using var operand = GpuBigUInt.FromBigInteger(ctx, a, 2 * rootWords);
+
+            GpuBigIntDivRem.Sqrt(operand, operand);
+
+            Assert.Equal(0, ctx.InverseSqrtDoublingRuns);
+            GpuBigIntSqrtTests.AssertIsFloorSquareRootByDefinition(
+                a, operand.ToBigInteger(), $"{kind} r={rootWords} (CPU)");
+        }
+    }
+
+    // The CPU fallback takes the exact root without an estimate. An operand whose top n + 1 words are zero shows it:
+    // the inverse square root of those words, which the estimate needs, throws DivideByZeroException.
+    // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloorMegaKernel `if (GpuKernelLoader.IsCpuFallbackMode)` -> `if (false)`
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void SqrtFloor_CpuFallback_TakesNoEstimate()
+    {
+        using var fallback = CpuFallbackScope.Enter();
+        using var ctx = new GpuWorkspace(4096, GpuExecutionEngine.CuriusAot);
+        using var operand = GpuBigUInt.FromBigInteger(ctx, 1_000_003, 8);
+        using var root = new GpuBigUInt(ctx, 4);
+
+        GpuBigIntDivRem.SqrtFloor(operand, root);
+
+        Assert.Equal(1000, root.ToBigInteger());
+    }
 }
