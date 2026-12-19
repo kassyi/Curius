@@ -33,6 +33,7 @@ internal class MockBuildEngine : IBuildEngine9
     public List<string> LoggedErrorCodes { get; } = new();
     public List<string> LoggedWarnings { get; } = new();
     public List<string> LoggedWarningCodes { get; } = new();
+    public List<(string File, int Line, int Column)> LoggedWarningLocations { get; } = new();
     public List<string> LoggedMessages { get; } = new();
 
     public virtual bool BuildProjectFile(string projectFileName, string[] targetNames,
@@ -127,6 +128,7 @@ internal class MockBuildEngine : IBuildEngine9
         {
             if (e.Message != null) LoggedWarnings.Add(e.Message);
             if (e.Code != null) LoggedWarningCodes.Add(e.Code);
+            LoggedWarningLocations.Add((e.File ?? string.Empty, e.LineNumber, e.ColumnNumber));
         }
     }
 }
@@ -240,6 +242,36 @@ internal sealed class CompileTaskTestContext : IDisposable
 
     public MsvcToolchain CreateMsvcToolchain(bool disableCache = true) =>
         new(Runner, disableCache, FakeVswherePath);
+
+    /// <summary>
+    /// Creates <c>TempDir\llvm\bin\clang-cl.exe</c> (an empty file), and by default <c>bin\libomp.dll</c> and
+    /// <c>lib\libomp.lib</c>; returns the path of <c>clang-cl.exe</c>.
+    /// </summary>
+    public string CreateFakeLlvm(bool withRuntime = true, bool withImportLibrary = true)
+    {
+        var bin = Path.Combine(TempDir, "llvm", "bin");
+        var lib = Path.Combine(TempDir, "llvm", "lib");
+        Directory.CreateDirectory(bin);
+        Directory.CreateDirectory(lib);
+        var clangCl = Path.Combine(bin, "clang-cl.exe");
+        File.WriteAllText(clangCl, "");
+        if (withRuntime)
+        {
+            File.WriteAllText(Path.Combine(bin, "libomp.dll"), "fake libomp.dll");
+        }
+
+        if (withImportLibrary)
+        {
+            File.WriteAllText(Path.Combine(lib, "libomp.lib"), "fake libomp.lib");
+        }
+
+        return clangCl;
+    }
+
+    public ClangClToolchain CreateClangClToolchain(
+        NativeInstructionSet set = NativeInstructionSet.X8664V3,
+        string? clangClPath = null) =>
+        new(Runner, set, clangClPath ?? CreateFakeLlvm(), disableCache: true, FakeVswherePath);
 
     public GccClangToolchain CreateGccClangToolchain(string? compilerExecutable = "g++",
         string? hostArchitecture = null) =>

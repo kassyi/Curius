@@ -36,7 +36,11 @@ public abstract class CompileKernelTaskBase : Microsoft.Build.Utilities.Task, IC
         set;
     }
 
-    private INativeToolchain CreateDefaultToolchain() =>
+    /// <summary>
+    /// Creates the toolchain used when <see cref="Toolchain"/> was not set. Overridden by a task that can select
+    /// another compiler.
+    /// </summary>
+    protected virtual INativeToolchain CreateDefaultToolchain() =>
         RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
             ? new MsvcToolchain(ProcessRunner, DisableVcvarsCache)
             : new GccClangToolchain(ProcessRunner);

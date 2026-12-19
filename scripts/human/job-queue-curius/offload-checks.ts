@@ -297,6 +297,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
     [`dotnet test ${gpuMathTests} --filter 'Category!=GpuExecution'`, false],
     ["just test-differential-cpu", false],
     ["just test-native-stack", false],
+    ["just test-native-clang", false],
     ["just test-managed-stack", false],
     ["just -d . test-differential-cpu", false],
     // Whole-solution runs stay local with 1-line reason
@@ -407,7 +408,7 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   };
 
   // Marked-local Tests.Cpu recipes route locally with 1-line reason and fail --remote
-  for (const cmd of ["just test-differential-cpu", "just test-native-stack", "just test-managed-stack"]) {
+  for (const cmd of ["just test-differential-cpu", "just test-native-stack", "just test-native-clang", "just test-managed-stack"]) {
     const cls = host.classify(cmd, null, ctx);
     assert.strictEqual(cls.offloadable, false, `${cmd} must stay local`);
     assert.strictEqual(cls.memoryMb, 2880, `${cmd} must resolve to Tests.Cpu (2880 MB)`);
