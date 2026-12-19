@@ -514,7 +514,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
             if (!hasArgument)
             {
-                AppendOmittedArgument(parameter, call, ref context);
+                sequence.AppendOmittedArgument(parameter, PlanOmittedArgument(parameter, call, ref context), ref context);
             }
 
             if (i < parameters.Length - 1)
@@ -526,8 +526,7 @@ public sealed class InvocationExpressionTranspilerRule : SyntaxNodeTranspilerRul
 
     // An optional parameter the call omits: the call site's value of a caller-info parameter, its default value, or for
     // [Optional] without one default(T), as C# passes. A params parameter without arguments takes nothing
-    private static void AppendOmittedArgument(IParameterSymbol parameter, InvocationExpressionSyntax call,
+    private static OmittedArgument PlanOmittedArgument(IParameterSymbol parameter, InvocationExpressionSyntax call,
         ref TranspileContext context) =>
-        OmittedArgument.Plan(parameter, call, context.Query.SemanticModel, isMethodCall: true)
-            .Append(parameter, ref context);
+        OmittedArgument.Plan(parameter, call, context.Query.SemanticModel, isMethodCall: true);
 }

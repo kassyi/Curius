@@ -49,7 +49,7 @@ internal static class StructIndexerEmitter
         using var sequence = copyType is null
             ? EvaluationOrder.BeginCall(ref context, arguments, getter, node.Expression, spillAll: false)
             : EvaluationOrder.BeginReceiverCall(ref context, in receiver, arguments, getter);
-        if (!sequence.TryAppendReceiverObject())
+        if (!sequence.TryAppendReceiverObject(ref context))
         {
             AppendReceiver(node, copyType, ref context);
         }
@@ -189,8 +189,9 @@ internal static class StructIndexerEmitter
 
             if (!hasArgument)
             {
-                OmittedArgument.Plan(parameters[i], access, context.Query.SemanticModel, isMethodCall: false)
-                    .Append(parameters[i], ref context);
+                sequence.AppendOmittedArgument(parameters[i],
+                    OmittedArgument.Plan(parameters[i], access, context.Query.SemanticModel, isMethodCall: false),
+                    ref context);
             }
 
             context.Emitter.Writer.AppendIf(i < parameters.Length - 1, ",");
