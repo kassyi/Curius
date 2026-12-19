@@ -27,14 +27,6 @@ public sealed class RefArrayThrowDifferentialTests
         return paths;
     }
 
-    // The managed path runs the kernel's C#, which a ref struct parameter cannot reach from the GPU threads
-    private static DiffPathRunner[] NativePaths()
-    {
-        var paths = DiffPaths.Available.Where(static p => p.Path != DiffPath.Managed).ToArray();
-        Skip.If(paths.Length == 0, "No native or CUDA path in this build");
-        return paths;
-    }
-
     private static string Describe(Exception? thrown) => thrown is null ? "nothing" : thrown.GetType().Name + ": " + thrown.Message;
 
     [SkippableTheory]
@@ -121,7 +113,7 @@ public sealed class RefArrayThrowDifferentialTests
     [Scenario(TestScenario.SadPath)]
     public void SliceThenThrow_RefSpan_CallerHoldsTheSlice()
     {
-        foreach (var path in NativePaths())
+        foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             int[] data = [10, 11, 12, 13];
@@ -908,7 +900,7 @@ public sealed class RefArrayThrowDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void SliceTail_RefSpan_CallerGetsTheEmptySpanAtTheEnd()
     {
-        foreach (var path in NativePaths())
+        foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             int[] data = [10, 11, 12, 13];
@@ -950,7 +942,7 @@ public sealed class RefArrayThrowDifferentialTests
     [InlineData(1)]
     public void ChooseSpan_SpansOverDistinctEmptyArrays_CallerGetsTheChosenOne(int useSecond)
     {
-        foreach (var path in NativePaths())
+        foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             int[] firstArray = new int[0];
@@ -1004,7 +996,7 @@ public sealed class RefArrayThrowDifferentialTests
     [InlineData(1)]
     public void TwoOut_OneVariableForBoth_CallerHoldsTheAssignedArray(int fail)
     {
-        foreach (var path in NativePaths())
+        foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             int[] source = [5, 6];

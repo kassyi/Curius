@@ -1445,6 +1445,9 @@
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TypeArgumentOrderDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TypeArgumentOrderDeviceFunctionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/DelegateTypeArgumentOrderKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.TypeArgumentOrderKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EmptyArrayIdentityDifferentialKernels.cu.cs", method: "EmptyArrayIdentityDifferentialKernels.CompareInKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EmptyArrayIdentityDifferentialKernels.cu.cs", method: "EmptyArrayIdentityDifferentialKernels.CompareKernel", kind: "Kernel", count: 1}
+- {file: "Differential/EmptyArrayIdentityDifferentialKernels.cu.cs", method: "EmptyArrayIdentityDifferentialKernels.CompareThreeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", kind: "DeviceFunction", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", reason: "UnsupportedForm", detail: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/EvaluationOrderDifferentialKernels.cu.cs", method: "EvaluationOrderDifferentialKernels.AliasedArrays", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -1758,6 +1761,19 @@
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", kind: "DeviceFunction", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Getter", count: 1}
 - {file: "Differential/FieldKeywordPropertyDifferentialKernels.cu.cs", method: "FieldKeywordPropertyDifferentialKernels.ReadTwice", unsupported: "NativePlain:IrPropertyReference/Getter", count: 2}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.ArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.ConditionalKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.HeldArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.LocalArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.NullKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.Pin", kind: "DeviceFunction", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.Pin", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.ReadOnlyArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.RefArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.SliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.SpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.StackKernel", kind: "Kernel", count: 1}
+- {file: "Differential/FixedEmptyArrayDifferentialKernels.cu.cs", method: "FixedEmptyArrayDifferentialKernels.WarpConditionalKernel", kind: "Kernel", count: 1}
 - {file: "Differential/FixedScopeDifferentialKernels.cu.cs", method: "FixedScopeDifferentialKernels.BarrierThenFixedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/FixedScopeDifferentialKernels.cu.cs", method: "FixedScopeDifferentialKernels.FixedInNestedBlockThenBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/FixedScopeDifferentialKernels.cu.cs", method: "FixedScopeDifferentialKernels.FixedSameNameAfterBarrierKernel", kind: "Kernel", count: 1}
@@ -2859,27 +2875,35 @@
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.Pair", reason: "None", count: 1}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.ReceiverGetterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignBothKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignDefaultKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignFieldPartialKernel", kind: "Kernel", count: 2}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignHeldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignNullKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignSelfKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignThenFailKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignThenStopKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignThreeTypesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignTwoItemsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.BarrierReadKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.ChooseKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.FillKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.InAddKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.InBesideAssignedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.NullableMemoryKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.OneThreadSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.OutFromRefIncrementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.OutFromRefKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.OutSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.OutThenReadKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.PickKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.ReadAfterAssignKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.ReadOnlySliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.ReassignBesideInKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.ReassignKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.ReassignPartialKernel", kind: "Kernel", count: 2}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.RefReadOnlyBesideAssignedKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.RefSpanWriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.SegmentFromArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.SegmentSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.SliceKernel", kind: "Kernel", count: 1}
@@ -7965,9 +7989,11 @@
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Pong", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Pong", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Pong", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.RefStructByReference", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Removed", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.SharedTile", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Shuffle", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.SpanReferences", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.StepWithBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Twice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/CSharpExecutionCases.cs", method: "Kernels.Twice", reason: "None", count: 1}
@@ -8232,6 +8258,7 @@
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.IneligiblePartialStep", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.IneligiblePartialStep", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.NameofIneligibleGroupKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.NonSpanRefStructByReferenceParameter", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.NonSpanRefStructParameter", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.PartialGenericKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.PartialGenericPlainKernel", kind: "Kernel", count: 1}
@@ -8248,6 +8275,7 @@
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.PassesInstanceGroupHelper", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.PassesSelfGroupKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.PassesStackExtensionGroup", kind: "Kernel", count: 1}
+- {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.RefAndOutSpanParametersWithBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.SelfGroup", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ShuffleDeviceWait", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedStackEligibilityCases.cs", method: "EligibilityKernels.ShuffleWithUsing", kind: "Kernel", count: 1}
