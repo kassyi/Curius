@@ -451,7 +451,20 @@ internal static class InverseSqrtLadderLauncher
     {
         var h = targetOperand.NumWords;
         var ctx = CooperativeMegaKernelLauncher.BuildSqrtContext(
-            targetOperand, resultBuffer, null, h, marginWords, 32 * h, 0, buffers, scratch.ToSqrtScratch());
+            new GpuBigIntSqrtKernels.AotContexts.Operand
+            {
+                TargetOperand = targetOperand.ToProxy(),
+                ResultBuffer = resultBuffer.ToProxy()
+            },
+            new GpuBigIntSqrtKernels.AotContexts.Dimension
+            {
+                NumberOfWords = h,
+                MarginWords = marginWords,
+                ActualBits = 32 * h,
+                MarginBits = 32 * marginWords
+            },
+            scratch.ToSqrtScratch(),
+            in buffers);
         ctx.CorrectionStatus = targetOperand.Workspace.CorrectionStatusProxy;
         ctx.LadderLevels = levelTable.ToProxy();
         if (trace is { } tracePointer)

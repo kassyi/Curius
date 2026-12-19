@@ -39,7 +39,7 @@ internal class Program
                                      (mandelbrot, empty, fma, branch, memcopy, transpose)
           arithmetic [words] [iters] Run GpuBigFloat arithmetic benchmark (default: 2048 words, 1000 iters)
           arithmetic wide            Divide / Rsqrt with operands much wider than the result, cut on and off
-          arithmetic sqrt-path       GpuBigInt.Sqrt mega-kernel vs precision doubling at NTT boundaries
+          arithmetic sqrt-path       GpuBigInt.Sqrt ladder vs precision doubling at NTT boundaries
           arithmetic modpow          GpuBigInt.ModPow zero-sync loop above 1024 bits (ModulusBits x ExponentBits)
           arithmetic ntt-product     Mega-kernel and standalone NTT products (2^10..2^24)
                                      (about 9 minutes; run only when named, not part of the default run)
