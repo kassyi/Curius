@@ -21,10 +21,13 @@
 # the largest peak of each profile sets its value (the Windows peaks, and the runners for the large values: Tests.Cpu
 # 4649 MB on the Windows runner, Tests.Cuda 4629 MB on the Ubuntu runner). One value still comes from the Linux VmHWM measured before Linux counted private memory only:
 # FuzzDiff.Tests (1420 MB on the Ubuntu CI runner, which local runs do not reach). Measure it again before lowering it.
+# Windows counts CUDA device memory in the commit charge of the process, so the GPU suites' Windows peaks include the
+# device memory their tests hold. The large value of GpuMath.Tests is set by Pow10_MaxExponent_IsAccepted, which holds
+# about 650 MB of device memory (1753 MB, the largest whole-run peak of seven local runs); Linux does not count it.
 
 Kassyi.Curius.Benchmarks.Tests: 576
 Kassyi.Curius.Compiler.Generators.Tests: 64
-Kassyi.Curius.Stdlib.GpuMath.Tests: 1536
+Kassyi.Curius.Stdlib.GpuMath.Tests: 1536, large 2112
 Kassyi.Curius.Tests.Cpu: 2880, stress 3392, large 5632
 Kassyi.Curius.Tests.Cuda: 2496, large 5568
 Kassyi.Curius.Tests.Infrastructure.Tests: 320
