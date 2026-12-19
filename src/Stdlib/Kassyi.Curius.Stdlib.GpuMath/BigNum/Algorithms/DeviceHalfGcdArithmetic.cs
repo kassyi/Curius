@@ -190,10 +190,9 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
             throw new DivideByZeroException("A half-gcd division by zero: an internal invariant is broken.");
         }
 
-        if (x.Bits >= y.Bits && x.Bits - y.Bits <= MaxSmallQuotientBits && y.Bits > 64 &&
-            TrySmallQuotientDivRem(x, y) is { } small)
+        if (x.Bits >= y.Bits && x.Bits - y.Bits <= MaxSmallQuotientBits && y.Bits > 64)
         {
-            return small;
+            return SmallQuotientDivRem(x, y);
         }
 
         var quotient = Rent((int)Math.Max(1, (x.Bits - y.Bits + 1 + 31) / 32));
@@ -228,9 +227,10 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
 
     // x / y for 0 <= #x - #y <= 31 and #y > 64 without the general division. With k = #y - 64, xt = floor(x / 2^k) and
     // yt = floor(y / 2^k), q0 = floor(xt / (yt + 1)) is at most the quotient (yt + 1 > y / 2^k) and, as yt has 64
-    // bits, at most one below it. So x - q0 y is the remainder or the remainder plus y. A result that is still not
-    // below y (not reachable by the argument) returns null: the caller then divides in general.
-    private (DeviceHalfGcdNumber Quotient, DeviceHalfGcdNumber Remainder)? TrySmallQuotientDivRem(DeviceHalfGcdNumber x,
+    // bits, at most one below it. So x - q0 y is the remainder or the remainder plus y. xt has at most 95 bits and
+    // yt + 1 more than 63, so q0 is below 2^32. A result against either bound is a broken argument, not a case to
+    // route elsewhere, and throws.
+    private (DeviceHalfGcdNumber Quotient, DeviceHalfGcdNumber Remainder) SmallQuotientDivRem(DeviceHalfGcdNumber x,
         DeviceHalfGcdNumber y)
     {
         var k = y.Bits - 64;
@@ -239,7 +239,8 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
         var q = (ulong)(xt / (yt + 1));
         if (q > uint.MaxValue)
         {
-            return null;
+            throw new InvalidOperationException($"The estimated quotient {q} of a {x.Bits}-bit by {y.Bits}-bit " +
+                "division does not fit a word.");
         }
 
         var product = Rent(y.Words + 1);
@@ -289,7 +290,8 @@ internal readonly struct DeviceHalfGcdArithmetic(GpuWorkspace workspace, long ba
             if (Compare(remainder, y) >= 0)
             {
                 Release(remainder);
-                return null;
+                throw new InvalidOperationException($"The estimated quotient of a {x.Bits}-bit by {y.Bits}-bit " +
+                    "division is more than one below the quotient.");
             }
         }
 

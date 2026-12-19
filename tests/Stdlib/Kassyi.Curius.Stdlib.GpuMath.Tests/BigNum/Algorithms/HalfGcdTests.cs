@@ -277,8 +277,9 @@ public class HalfGcdTests
                         var dx = device.FromBigInteger(x);
                         var dy = device.FromBigInteger(y);
 
-                        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DeviceHalfGcdArithmetic.cs:TrySmallQuotientDivRem `q++;` -> `q += 2;`
-                        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DeviceHalfGcdArithmetic.cs:TrySmallQuotientDivRem `if (Compare(remainder, y) >= 0) { DeviceHalfGcdNumber corrected;` -> `if (false) { DeviceHalfGcdNumber corrected;`
+                        // mutant: DeviceHalfGcdArithmetic.cs:SmallQuotientDivRem `q++;` -> `q += 2;`
+                        // mutant: :SmallQuotientDivRem `if (Compare(remainder, y) >= 0) { DeviceHalfGcdNumber corrected;`
+                        //   -> `if (false) { DeviceHalfGcdNumber corrected;`
                         var (quotient, remainder) = device.DivRem(dx, dy);
 
                         var expected = BigInteger.DivRem(x, y);
