@@ -5601,6 +5601,9 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.ThrowAfterChangeKernel", kind: "Kernel", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedReceiverKernels.WriteAfterStoreKernel", kind: "Kernel", count: 1}
 - {file: "Layout/WideHolderKernels.cu.cs", method: "WideHolderKernels.NestedWideHolderKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/AutoPropertyMarshalingKernels.cu.cs", method: "AutoPropertyMarshalingKernels.AutoPropertyKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/AutoPropertyMarshalingKernels.cu.cs", method: "AutoPropertyMarshalingKernels.GetOnlyAutoPropertyKernel", kind: "Kernel", count: 1}
+- {file: "Marshaling/AutoPropertyMarshalingKernels.cu.cs", method: "AutoPropertyMarshalingKernels.NestedAutoPropertyKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/CpuPointerLaunchKernels.cu.cs", method: "CpuPointerLaunchKernels.AliasedKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/CpuPointerLaunchKernels.cu.cs", method: "CpuPointerLaunchKernels.HolderKernel", kind: "Kernel", count: 1}
 - {file: "Marshaling/CpuPointerLaunchKernels.cu.cs", method: "CpuPointerLaunchKernels.OptionalKernel", kind: "Kernel", count: 1}
@@ -14076,6 +14079,14 @@
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyUnaryOp", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyUnaryOp", reason: "None", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "TestKernels.MacroKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.AutoPropertyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.GetOnlyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.MemoryKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.NestedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.NestedNoRefKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.RefGetOnlyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.RefStructKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Marshaling/AutoPropertyMarshalingCases.cs", method: "AutoPropertyKernels.SpanBesideKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/CpuNativeArgumentSource.cs", method: "Arguments.ArrayKinds", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/CpuNativeArgumentSource.cs", method: "Arguments.ConvertedResult", kind: "Kernel", count: 1}
 - {file: "TestCases/Marshaling/CpuNativeArgumentSource.cs", method: "Arguments.NullableKinds", kind: "Kernel", count: 1}
