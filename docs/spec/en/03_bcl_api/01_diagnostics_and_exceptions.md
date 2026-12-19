@@ -116,10 +116,10 @@ These forms decide whether two accesses can race:
 | Form | Effect |
 | :--- | :--- |
 | `Gpu.SyncThreads()` | Orders the accesses of all threads that arrive at it. |
-| `Gpu.SyncWarp(mask)` | Orders the accesses of two lanes of one warp when the mask holds both lanes. |
+| `Gpu.SyncWarp(mask)` | Orders the accesses of two lanes of one warp when both lanes take part in the same call. A lane that never calls it is not ordered, even when the mask holds it. |
 | Warp shuffle, vote, reduction, `Warp.ActiveMask()` | Orders nothing. |
 | Two atomic operations | Never race with each other. |
-| An atomic operation and a plain access | Race when nothing orders them. |
+| An atomic operation and a plain access | Race when nothing orders them and one of the two writes. `Interlocked.Read` and a plain read never race. |
 
 Threads that all write the same value race too. Use `Interlocked.Exchange` for such a write.
 
