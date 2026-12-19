@@ -16,6 +16,7 @@ public class StateMachineOnlyFormsTests
     private static readonly Dictionary<StateMachineOnlyForm, TestReference> s_evidence = new()
     {
         [StateMachineOnlyForm.HeldRefStruct] = Lifted(),
+        [StateMachineOnlyForm.HeldRefLocal] = Lifted(),
         [StateMachineOnlyForm.HeldStackPointer] = Lifted(),
         [StateMachineOnlyForm.CapturedVariableOutlivesScope] = new TestReference(
             "tests/Compiler/Kassyi.Curius.Tests.Cpu/LanguageFeatures/LambdaCaptureTests.cs",

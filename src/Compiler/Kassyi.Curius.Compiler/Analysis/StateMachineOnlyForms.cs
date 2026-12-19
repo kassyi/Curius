@@ -3,14 +3,28 @@
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// The forms that the CPU state machine cannot keep and that a diagnostic reports today: the closed set that
-/// <see cref="StateMachineOnlyForms.Describe"/> answers for. One member per diagnostic, and one per context of
-/// CURI0062.
+/// The forms that a diagnostic reports today because of the CPU state machine: the closed set that
+/// <see cref="StateMachineOnlyForms.Describe"/> answers for. One member per diagnostic, per CURI0003 text and per
+/// context of CURI0062.
 /// </summary>
+/// <remarks>
+/// A diagnostic belongs here when its message or its CURI0003 text names the state machine or a barrier the state
+/// machine splits at, or when only the state machine lowering reports it. The rules of iterators (CURI0072) are not
+/// here: they belong to the iterator lowering, which every target uses.
+/// </remarks>
 internal enum StateMachineOnlyForm
 {
-    /// <summary>A ref or ref struct variable live across a split (CURI0039).</summary>
+    /// <summary>A ref struct variable live across a split (CURI0039).</summary>
     HeldRefStruct,
+
+    /// <summary>
+    /// A ref local the state machine would keep in its frame: rebound with <c>= ref</c>, used in another switch
+    /// section, or a ref foreach variable (CURI0003).
+    /// </summary>
+    HeldRefLocal,
+
+    /// <summary>A constant-size local array that the state machine moves into its context (CURI0003).</summary>
+    StackArrayAcrossBarrier,
 
     /// <summary>A pointer to a local or <c>stackalloc</c> block live across a split (CURI0041).</summary>
     HeldStackPointer,
@@ -23,6 +37,24 @@ internal enum StateMachineOnlyForm
 
     /// <summary>A recursive local function that contains a barrier (CURI0045).</summary>
     RecursiveLocalFunctionWithBarrier,
+
+    /// <summary>A device function that reaches a barrier and calls itself (CURI0061).</summary>
+    RecursiveSuspendingDeviceFunction,
+
+    /// <summary>An instance device function that reaches a barrier or warp collective (CURI0066).</summary>
+    SuspendingInstanceDeviceFunction,
+
+    /// <summary>A barrier in a <c>fixed</c> block (CURI0043).</summary>
+    BarrierInFixedStatement,
+
+    /// <summary>A barrier in the scope of a <c>using</c> statement or declaration (CURI0003).</summary>
+    BarrierInUsingScope,
+
+    /// <summary>A <c>goto</c> that jumps across a barrier (CURI0040).</summary>
+    GotoAcrossBarrier,
+
+    /// <summary>A <c>goto</c> to an inner label of chained labels, from another state (CURI0121).</summary>
+    GotoToChainedLabelAcrossStates,
 
     SuspendingCallInLambda,
     SuspendingCallInLocalFunction,
@@ -72,8 +104,11 @@ internal enum FormSupport
 /// <param name="DiagnosticId">The diagnostic that reports the form today.</param>
 /// <param name="Context">The context text of CURI0062; <see langword="null"/> for the other diagnostics.</param>
 /// <param name="LiftedOnStacks">
-/// Whether the diagnostic is dropped today when every CPU path runs the method on stacks
-/// (<see cref="CpuModelChoice.RunsOnStacksOnEveryPath"/>).
+/// Whether the diagnostic is dropped today when the CPU paths run the method on stacks. Most rows ask
+/// <see cref="CpuModelChoice.RunsOnStacksOnEveryPath"/> for the method. <see cref="StateMachineOnlyForm.StackOnlyImport"/>
+/// (CURI0089) asks the configuration alone: it is dropped when both paths are configured for stacks, whatever the
+/// method. <see cref="StateMachineOnlyForm.StackArrayAcrossBarrier"/> is reported by the state machine lowering of a
+/// path, so a path that writes the method on stacks never reports it.
 /// </param>
 /// <param name="NativeStack">What the native stack form does with it.</param>
 /// <param name="ManagedStack">What the managed stack form does with it.</param>
@@ -130,13 +165,34 @@ internal static class StateMachineOnlyForms
 
     private static string CapturedVariableId => CuriusDiagnostics.CapturedVariableOutlivesScope.Id;
 
+    private static string UnsupportedSyntaxId => CuriusDiagnostics.UnsupportedSyntax.Id;
+
+    private static string RecursiveDeviceFunctionId => CuriusDiagnostics.RecursiveDeviceFunctionBarrierProhibited.Id;
+
+    private static string InstanceDeviceFunctionId => CuriusDiagnostics.InstanceDeviceFunctionNotSupported.Id;
+
+    private static string FixedBlockBarrierId => CuriusDiagnostics.FixedBlockBarrierProhibited.Id;
+
+    private static string CrossBarrierGotoId => CuriusDiagnostics.CrossBarrierGotoProhibited.Id;
+
+    private static string ChainedLabelGotoId => CuriusDiagnostics.GotoToChainedLabelAcrossStates.Id;
+
     /// <summary>The row of <paramref name="form"/>.</summary>
     public static StateMachineOnlyFormInfo Describe(StateMachineOnlyForm form) => form switch
     {
         // Tests: StackLiftedLocalsDifferentialTests.LocalKeptAcrossBarrier_EveryPath_GivesTheValuesOfTheCSharp
-        // (SpanAcrossBarrier, RefLocalAcrossBarrier, RefForEachAcrossBarrier, ...)
+        // (SpanAcrossBarrier)
         StateMachineOnlyForm.HeldRefStruct => new(RefStructId, null, true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
+
+        // Dropped by HeldRefLocalReports when the method runs on stacks on every path
+        // (StackModelLiftDiagnosticsTests). Tests: the same test (RefForEachAcrossBarrier)
+        StateMachineOnlyForm.HeldRefLocal => new(UnsupportedSyntaxId, null, true,
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
+
+        // Reported by the state machine lowering where it writes the array into its context; no test runs it on stacks
+        StateMachineOnlyForm.StackArrayAcrossBarrier => new(UnsupportedSyntaxId, null, true,
+            FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
 
         // Tests: the same test (LocalAddressAcrossBarrier, StackallocAcrossBarrier)
         StateMachineOnlyForm.HeldStackPointer => new(LocalPointerId, null, true,
@@ -155,6 +211,15 @@ internal static class StateMachineOnlyForms
         // Reported on every dialect and model, also on stacks and on CUDA; no test runs it
         StateMachineOnlyForm.RecursiveLocalFunctionWithBarrier => new(RecursiveBarrierId, null, false,
             FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
+
+        // The analyzer (CURI0061, CURI0043, CURI0003, CURI0040) and the generator (CURI0121, CURI0066) report these on
+        // every model, also on stacks; CURI0121 and CURI0066 also on CUDA. No test runs them
+        StateMachineOnlyForm.RecursiveSuspendingDeviceFunction => Unrun(RecursiveDeviceFunctionId),
+        StateMachineOnlyForm.SuspendingInstanceDeviceFunction => Unrun(InstanceDeviceFunctionId),
+        StateMachineOnlyForm.BarrierInFixedStatement => Unrun(FixedBlockBarrierId),
+        StateMachineOnlyForm.BarrierInUsingScope => Unrun(UnsupportedSyntaxId),
+        StateMachineOnlyForm.GotoAcrossBarrier => Unrun(CrossBarrierGotoId),
+        StateMachineOnlyForm.GotoToChainedLabelAcrossStates => Unrun(ChainedLabelGotoId),
 
         // CURI0062 where the placement of a split is the problem. Reported on every model, also on stacks; no test runs
         // them
@@ -207,8 +272,9 @@ internal static class StateMachineOnlyForms
             "after an earlier operand of the same expression evaluated a ref struct value", true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
-        // A suspending call in a struct member body is rejected by the stack forms as well (StructMemberSuspendingCall
-        // reports it on every model). Only the accessor is tested under the stacks
+        // StructMemberSuspendingCall reports these on every model, because the state machine does not lower a struct
+        // member body; a stack form could suspend in it as in any call, so a limit of today, not of the form. Only
+        // the accessor is reported under the stacks in a test
         // (SuspendingOperatorMacroDiagnosticsTests.SuspendingOperatorMacro_AcrossDialectsAndModels_ReportsCuri0062AtOperatorSpan)
         StateMachineOnlyForm.SuspendingCallInStructConstructor => StructMember(
             "in a constructor"),
@@ -242,7 +308,10 @@ internal static class StateMachineOnlyForms
     private static StateMachineOnlyFormInfo Suspending(string context) => new(SuspendingCallId, context, false,
         FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown);
 
-    // A CURI0062 context in a struct member body: rejected on both stacks
-    private static StateMachineOnlyFormInfo StructMember(string context) => new(SuspendingCallId, context, false,
-        FormSupport.Rejected, FormSupport.Rejected, FormSupport.Unknown);
+    // A CURI0062 context in a struct member body: reported on every model, no test runs it
+    private static StateMachineOnlyFormInfo StructMember(string context) => Suspending(context);
+
+    // A form of another diagnostic that is reported on every model and that no test runs
+    private static StateMachineOnlyFormInfo Unrun(string diagnosticId) => new(diagnosticId, null, false,
+        FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown);
 }

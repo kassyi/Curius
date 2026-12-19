@@ -13,16 +13,22 @@ internal readonly record struct CpuModelDecision(CpuModel Model, StateMachineRea
 
 /// <summary>
 /// Which model a kernel or suspending device function runs on, on each CPU path, as the diagnostics see it. The
-/// analyzers (which diagnostics a state machine form needs) and the generator (which fallback to guard) ask it, never
-/// the project switches (<c>CuriusNativeBarrierModel</c>, <c>CuriusManagedBarrierModel</c>) themselves.
+/// diagnostics ask it which state machine forms they report, and the generator asks it which fallback to guard.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Plan only: it returns values and writes nothing. Today the model of a path is the project switch of that path, and
 /// the project switches decide whether a stack form is wanted; a method runs on stacks on a path when its switch says
 /// <c>Stack</c> and the stack form of that path can run it (<see cref="NativeStackEligibility"/>,
 /// <see cref="ManagedStackEligibility"/>). The managed launcher adds one more condition of its own: a kernel whose
 /// arguments the stack form cannot take keeps the state machine (<c>ManagedStackForms</c>), and the generator's
 /// fallback check catches that kernel.
+/// </para>
+/// <para>
+/// The emitters do not ask it yet. They read the project switches (<c>GeneratorConfig.NativeBarrierModel</c>,
+/// <c>GeneratorConfig.ManagedBarrierModel</c>) to choose which form to write: the state machine fallback pipeline, the
+/// stack pipelines and the host launcher (<c>CpuHostLaunchEmitter</c>), which chooses the model a kernel launches on.
+/// </para>
 /// </remarks>
 internal static class CpuModelChoice
 {
