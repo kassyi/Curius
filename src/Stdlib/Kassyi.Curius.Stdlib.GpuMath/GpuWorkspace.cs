@@ -242,10 +242,10 @@ public class GpuWorkspace : IGpuResourceScope
     /// Whether to create and use an isolated CUDA context instead of the shared global context. The calls that
     /// Curius makes for itself (allocations, frees, waits for its own streams) are made in relaxed capture mode, so
     /// they work while any stream captures in global or thread-local mode, with two exceptions: the first load of a
-    /// module invalidates a capture, and the launch methods that Curius generates for kernels call the driver
-    /// directly: in a Release build every launch method that is not the device pointer form calls
-    /// <c>cuStreamSynchronize</c>, and one with array arguments, a returned value or an <c>AsParallel()</c> aggregate
-    /// also calls <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c>. A direct call of the driver is affected too: a
+    /// module invalidates a capture, and the launch methods that Curius generates for kernels can call
+    /// <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>, <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly,
+    /// in Debug and Release builds, so call no generated launch method while another stream captures in global mode.
+    /// A direct call of the driver is affected too: a
     /// potentially unsafe call of the user (an allocation, a free, or an event query) while a stream captures fails,
     /// and in a context of <c>cuCtxCreate</c> the driver currently ends the process with an access violation instead
     /// of returning <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c> (NVIDIA bug 7081224).
