@@ -340,7 +340,8 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.DoesNotContain("of ''", sources, StringComparison.Ordinal);
     }
 
-    // A member of an extension block called from a kernel without [GpuDeviceFunction]: CURI0107 names the class around the block
+    // A member of an extension block called from a kernel without [GpuDeviceFunction]: CURI0107 names the class around
+    // the block
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]

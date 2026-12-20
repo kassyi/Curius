@@ -229,7 +229,9 @@ internal static class CallTargetClassifier
     public static string GetDisplayName(IMethodSymbol called)
     {
         var method = (called.ReducedFrom ?? called).OriginalDefinition;
-        return method.ContainingType is { } type ? ExtensionBlocks.GetHostType(type).Name + "." + method.Name : method.Name;
+        return method.ContainingType is { } type
+            ? ExtensionBlocks.GetHostType(type).Name + "." + method.Name
+            : method.Name;
     }
 
     // The kind of a method that has a definition on the device, or null
