@@ -335,6 +335,12 @@ export interface ExternalMemoryHolder {
    * taken.
    */
   buildRoot?(command: string, cwd: string): string | undefined;
+  /**
+   * True when the command may make a holder that is no job's (`attributable` false: the build server on the SDK's
+   * default pipe) do part of its work: that holder's growth is not measured, so the run may raise the learned compile
+   * memory but not lower it while one is alive. Called as buildRoot. Without it, every command may.
+   */
+  mayUseUnattributed?(command: string, cwd: string): boolean;
 }
 
 export interface QueuePlugin {
