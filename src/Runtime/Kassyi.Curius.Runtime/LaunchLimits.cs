@@ -12,9 +12,9 @@ namespace Kassyi.Curius.Runtime;
 /// <see cref="CheckLaunch"/> checks the dimension limits shared by every GPU, and
 /// <see cref="CheckTargetSharedMemory(uint, int, int, string, string)"/> checks the per-block shared memory limit of
 /// the target GPUs from <c>CuriusTargetArchitectures</c> (on CUDA, <see cref="Aot.DynamicSharedMemoryOptIn"/> checks
-/// the real device). The run time or the memory of the machine never adds a limit. The managed state machine form, and the managed stack form for a
-/// cooperative kernel, keep a context for every thread of the grid in one array (<see cref="GetManagedContextCount"/>),
-/// a limit of that implementation, not of the launch.
+/// the real device). The run time or the memory of the machine never adds a limit. The managed state machine form,
+/// and the managed stack form for a cooperative kernel, keep a context for every thread of the grid in one array
+/// (<see cref="GetManagedContextCount"/>), a limit of that implementation, not of the launch.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class LaunchLimits
@@ -182,8 +182,9 @@ public static class LaunchLimits
         ((int)(block % gridDimX), (int)(block / gridDimX % gridDimY), (int)(block / ((long)gridDimX * gridDimY)));
 
     /// <summary>
-    /// The number of thread contexts of a launch of a cooperative kernel on the managed CPU path, which keeps one for
-    /// every thread of the grid in one array. For generated code only.
+    /// The number of thread contexts of a launch on the managed CPU path in the state machine form (every kernel) or in
+    /// the stack form of a cooperative kernel, which keeps one for every thread of the grid in one array. For
+    /// generated code only.
     /// </summary>
     /// <param name="totalBlocks">The number of blocks, from <see cref="CheckLaunch"/>.</param>
     /// <param name="blockDimX">The number of threads per block in x.</param>
@@ -208,7 +209,8 @@ public static class LaunchLimits
                 $"{Array.MaxLength} threads that the managed CPU path can hold contexts for at once ({kernelName}). " +
                 "The managed path keeps a context for every thread of the grid in one array: always in the state " +
                 "machine form, and in the stack form for a cooperative kernel, whose blocks are all running at once. " +
-                "The native CPU path and the GPU run the launch. " +
+                "The native CPU path and the GPU run a launch of a kernel that is not cooperative; a cooperative " +
+                "grid must be resident on the GPU at once, so the GPU rejects a grid this large. " +
                 "See https://github.com/kassyi/Curius/issues/1443 .");
         }
 
