@@ -12927,6 +12927,8 @@
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CharIndex", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedElement", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedElement", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedJaggedElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedJaggedElement", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedLength", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedLength", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedU64Element", kind: "DeviceFunction", count: 1}

@@ -44087,6 +44087,9 @@
   "IrCppReadCases.CheckedElement":
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "IrCppReadCases.CheckedJaggedElement":
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
   "IrCppReadCases.CheckedLength":
     "IrPropertyReference/CheckedArrayLength": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}

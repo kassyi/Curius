@@ -75,6 +75,8 @@ public static class IrCppReadCases
     [GpuDeviceFunction] public static int ByteIndex(int[] a, byte i) => a[i];
     [GpuDeviceFunction] public static int CharIndex(int[] a, char i) => a[i];
     [GpuDeviceFunction] public static int JaggedElement(int[][] a, int i, int j) => a[i][j];
+    // Both arrays are checked: the site of the outer element is planned before the one inside its array
+    [GpuDeviceFunction] public static int CheckedJaggedElement(int[]?[]? a, int i, int j) => a![i]![j];
     [GpuDeviceFunction] public static int ParenthesizedElement(int[] a, int i) => (a)[i];
     [GpuDeviceFunction] public static int NestedCheckedElements(int[]? a, int[]? b, int i) => a![b![i]];
     [GpuDeviceFunction] public static int ElementOfIndexOrRange(int[] a) => a[^1];

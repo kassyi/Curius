@@ -5922,6 +5922,7 @@
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.ByteIndex", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CharIndex", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedElement", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedJaggedElement", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedLength", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.CheckedU64Element", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.ConditionalReceiverField", reason: "None", count: 1}
