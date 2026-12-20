@@ -4,6 +4,7 @@
 
 import * as assert from "node:assert";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { createRequire, syncBuiltinESMExports } from "node:module";
@@ -176,9 +177,24 @@ function checkStripQueueEnv(): void {
   assert.strictEqual(testEnv.UNRELATED_VAR, "keep", "unrelated env still preserved");
 }
 
+/**
+ * Points TEMP and TMP (and so os.tmpdir(), here and in the processes the checks start) at the resolved form of the temp
+ * folder. On Windows os.tmpdir() may give the 8.3 short form (C:\Users\RUNNER~1 on the GitHub runner), while the code
+ * under test resolves the paths it checks and prints, and the checks are written for the resolved form: from the short
+ * form, a printed path differs from the expected one, and the quarantine guards read a folder as a link.
+ */
+function useResolvedTempFolder(): void {
+  const resolved = fs.realpathSync.native(os.tmpdir());
+  if (resolved !== os.tmpdir()) {
+    process.env.TEMP = resolved;
+    process.env.TMP = resolved;
+  }
+}
+
 export async function selfTest(options?: { languageFuzz?: number }): Promise<void> {
   // A bad value fails here, before any check runs, instead of as a strange limit in the middle of the run
   setSelfTestWaitMs(parseSelfTestWaitMs(process.env[SelfTestWaitEnvVar]));
+  useResolvedTempFolder();
   await runWithOverallTimeout(
     () => selfTestChecks(options),
     () => (activeFixture !== null ? activeFixture.part : currentCheck),
