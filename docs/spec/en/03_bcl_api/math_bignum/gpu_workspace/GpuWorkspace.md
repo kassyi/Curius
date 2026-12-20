@@ -269,6 +269,19 @@ Prior to this architecture, GPU data structures required granular, per-field man
 - **Deterministic Bulk Disposal**: When `GpuWorkspace.Dispose()` is invoked (typically via a `using` statement), any leaked CUDA Graph capture on `Stream` is aborted first, and all tracked GPU buffers, memory manager pools, streams, and scratchpads are reclaimed collectively within a guarded `CudaContextScope`, eliminating manual disposal boilerplate and leak risks.
 - **Double-Free Safety**: The underlying memory manager maintains active allocation registries to ensure that if a tracked resource is manually disposed early by the caller, redundant teardown during workspace disposal is safely ignored.
 
+### One Workspace per Call
+
+Every GpuMath method that takes several `GpuBigUInt`, `GpuBigInt` or `GpuBigFloat` operands (views, borrowed views and the result included) requires all of them to belong to one `GpuWorkspace`. Each workspace has its own CUDA stream and memory pool, and nothing orders one stream against another, so an operand of another workspace would be read before it is ready or after its memory is reused. The method checks this before it queues any work, in CPU fallback mode as well, and throws `ArgumentException` that names the parameters and says that they must share a workspace.
+
+```csharp
+using var a = new GpuWorkspace(4096);
+using var b = new GpuWorkspace(4096);
+using var x = new GpuBigUInt(a, 64);
+using var y = new GpuBigUInt(b, 64);
+using var sum = new GpuBigUInt(a, 65);
+GpuBigIntMath.Add(x, y, sum); // ArgumentException: y is on another workspace
+```
+
 **Thread Safety:** Instance members are thread-safe for allocation pooling and resource tracking.
 
 ## Examples
