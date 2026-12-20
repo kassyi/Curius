@@ -247,11 +247,13 @@ function closingProblems(pr) {
         lines.push(`#${pr.number} closes #${issue.number}\t${issue.state}\t${issue.milestone || '-'}\t${issue.title}`);
         const where = `#${pr.number} (${pr.title}) closes #${issue.number} (${issue.title})`;
         if (!closingInBody.has(issue.number)) {
-            problems.push(`${where}, but its body names it with no closing keyword; remove the link in the Development box.`);
+            problems.push(`${where}, but its body names it with no closing keyword: a manual link (remove it in the `
+                + 'Development box or with the removeCloseIssueReferences mutation).');
         }
         if (notClosingInBody.has(issue.number)) {
-            problems.push(`${where}, but its body also says it does not close it (Relates to, Part of, Refs); `
-                + 'a phrase such as "the PR that fixes #n" still closes #n.');
+            problems.push(`${where}, but its body also says it does not close it (Relates to, Part of, Refs). Edit the `
+                + 'body until no closing keyword (fixes, closed, ..., also in code) comes right before the number; GitHub then '
+                + 'drops the link.');
         }
         if (issue.subIssues > 0 || issue.labels.includes('tracking')) {
             problems.push(`${where}, which tracks ${issue.subIssues} sub-issues; a merge must not close a tracking issue.`);
