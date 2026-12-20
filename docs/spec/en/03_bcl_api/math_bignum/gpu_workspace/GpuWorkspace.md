@@ -50,7 +50,11 @@ The maximum word count for BigInteger operations.
 The GPU execution backend engine to utilize (`CuriusAot`).
 
 `useIsolatedContext` _Boolean_<br>
-Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. The calls that Curius makes for itself (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, a wait for its own stream) are made in relaxed capture mode, so they work while any stream captures in global or thread-local mode, with two exceptions: the first load of a module invalidates a capture, and the launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds; which of them a launch method calls depends on its form, its arguments and its returned value, so call no generated launch method while another stream captures in global mode. A direct driver call of the user is affected too: a potentially unsafe call (an allocation, a free, or an event query) while a stream captures fails, and in a created context the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224).
+Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. The calls that Curius makes for itself (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, a wait for its own stream) are made in relaxed capture mode, so they work while any stream captures in global or thread-local mode.
+
+Three cases are not covered. A wait for the stream of Curius itself while that stream captures is refused with a `NotSupportedException`, because a capture cannot record a wait. The first load of a module invalidates a capture. The launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds.
+
+Which of them a launch method calls depends on its form, its arguments and its returned value, so call no generated launch method while another stream captures in global mode. A direct driver call of the user is affected too: a potentially unsafe call (an allocation, a free, or an event query) while a stream captures fails, and in a created context the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224).
 
 #### Exceptions
 
@@ -149,7 +153,7 @@ public IntPtr Stream { get; }
 
 While GpuMath captures an internal graph (`GpuBigIntExpr.CompileToGraph` or wide `ModPow`), this property returns the capture's dedicated non-blocking stream to the capturing thread and always returns this workspace's own stream to other threads. The resulting graph replays on this workspace's stream.
 
-Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream cannot be tracked: buffers freed during it stay parked until disposal, and allocations come only from the pool.
+Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream cannot be tracked: buffers freed during it stay parked until disposal. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
 
 ## Transcendental
 
