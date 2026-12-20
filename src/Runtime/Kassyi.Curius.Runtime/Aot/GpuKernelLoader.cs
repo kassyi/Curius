@@ -136,9 +136,15 @@ public static unsafe class GpuKernelLoader
             }
 
             // DestroyContext destroyed the context of this scope and of the scope around it: the default of the thread
-            // is none, and the context that this scope saved is the destroyed one
+            // is none, and the context that this scope saved is the destroyed one. The default of the thread stays as
+            // it is, but a context that was current before this scope (set by a native call) is made current again.
             if (t_activeContext == IntPtr.Zero && _prevActiveContext == _targetContext)
             {
+                if (_prevContext != _targetContext)
+                {
+                    CudaDriverApi.cuCtxSetCurrent(_prevContext);
+                }
+
                 return;
             }
 

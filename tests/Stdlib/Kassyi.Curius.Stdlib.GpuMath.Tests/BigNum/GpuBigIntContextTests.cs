@@ -420,6 +420,45 @@ public class GpuBigIntContextTests
     [SkippableFact]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
+    public void NestedScope_ItsContextDestroyedInside_RestoresTheContextCurrentBeforeIt()
+    {
+        // outer(A), a native call makes X current, inner(A) saves X, DestroyContext(A) makes the shared context
+        // current, and closing inner must put X back: the destroyed A is the only context it may skip.
+        // mutant: GpuKernelLoader.cs:CudaContextScope.Dispose the `cuCtxSetCurrent(_prevContext)` of the early return
+        // removed
+        CudaCapability.EnsureGpuAvailable();
+        _ = GpuKernelLoader.GlobalContext;
+        RunOnOwnThread(() =>
+        {
+            var contextA = CreateContextOffTheStack();
+            var contextX = CreateContextOffTheStack();
+            try
+            {
+                var outer = new GpuKernelLoader.CudaContextScope(contextA);
+                try
+                {
+                    CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(contextX));
+                    var inner = new GpuKernelLoader.CudaContextScope(contextA);
+                    GpuKernelLoader.DestroyContext(contextA);
+                    inner.Dispose();
+
+                    Assert.Equal(contextX, CurrentContext());
+                }
+                finally
+                {
+                    outer.Dispose();
+                }
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(contextX);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
     public void DestroyContext_ZeroHandle_LeavesTheContextStackAlone()
     {
         // No scope holds the zero handle, although the default context of a thread outside every scope is zero too.
