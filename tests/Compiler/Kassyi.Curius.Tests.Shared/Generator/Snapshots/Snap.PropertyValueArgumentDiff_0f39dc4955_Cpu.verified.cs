@@ -993,7 +993,7 @@ switch (__curius_ctx.__curius_state)
 case 0:
 {
 int? q = x;
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(o, 0, global::Kassyi.Curius.Tests.Shared.Differential.PropertyValueArgumentDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__PropertyValueArgumentDifferentialKernels__ReadAfterSet(q.Value!, ref q), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__PropertyValueArgumentDifferentialKernels__SuppressedValueKernel);
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(o, 0, global::Kassyi.Curius.Tests.Shared.Differential.PropertyValueArgumentDifferentialKernels.__curius_managed_Kassyi__Curius__Tests__Shared__Differential__PropertyValueArgumentDifferentialKernels__ReadAfterSet(q.Value!, ref q), __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__PropertyValueArgumentDifferentialKernels__SuppressedValueKernel); // the ! is the form under test; q = x, so Value is set
 __curius_ctx.__curius_state = -1;
 return;
 }

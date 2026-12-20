@@ -37,7 +37,7 @@ public static partial class PropertyValueArgumentDifferentialKernels
     public static void SuppressedValueKernel(int[] o, int x)
     {
         int? q = x;
-        o[0] = ReadAfterSet(q.Value!, ref q);
+        o[0] = ReadAfterSet(q.Value!, ref q); // the ! is the form under test; q = x, so Value is set
     }
 
     [GpuDeviceFunction]
