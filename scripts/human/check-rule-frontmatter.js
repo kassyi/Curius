@@ -103,7 +103,6 @@ function checkFields(fields) {
     return problems;
 }
 
-/** The estimated tokens of a text: 4 bytes per token for ASCII, one token per other character. */
 /**
  * The size of a rule file as a CRLF checkout holds it: Antigravity cuts the file on disk, and a Windows checkout
  * (core.autocrlf) adds one byte per line, so the count is the same on every host and in CI.
@@ -112,6 +111,7 @@ function crlfBytes(text) {
     return Buffer.byteLength(text.replace(/\r?\n/g, '\r\n'), 'utf8');
 }
 
+/** The estimated tokens of a text: 4 bytes per token for ASCII, one token per other character. */
 function estimateTokens(text) {
     let ascii = 0;
     let other = 0;
