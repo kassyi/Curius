@@ -314,6 +314,14 @@ export interface ExternalMemoryHolder {
    * job is still expected to take. A process belongs to the job whose client or command is its nearest ancestor.
    */
   readonly budgetedProcessNames?: readonly string[];
+  /**
+   * Process names (as `processNames`, none of them in it or in `budgetedProcessNames`) that compile inside a job
+   * without the build server: the compiler a build starts itself when it does not use the server. What a job's own
+   * compilers hold now is gone from the free memory already, so the scheduler takes it from the compile memory the job
+   * is still expected to take, and the largest they held together is learned with the server's growth. A process
+   * counts for the job whose client or command is its nearest ancestor, and only when it started after the job's grant.
+   */
+  readonly compileProcessNames?: readonly string[];
   /** What the command line of a sampled process says about its holder; undefined when it is not one of this plugin's. */
   identify(commandLine: string): ExternalMemoryIdentity | undefined;
   /**
@@ -327,6 +335,12 @@ export interface ExternalMemoryHolder {
    * taken.
    */
   buildRoot?(command: string, cwd: string): string | undefined;
+  /**
+   * True when the command may make a holder that is no job's (`attributable` false: the build server on the SDK's
+   * default pipe) do part of its work: that holder's growth is not measured, so the run may raise the learned compile
+   * memory but not lower it while one is alive. Called as buildRoot. Without it, every command may.
+   */
+  mayUseUnattributed?(command: string, cwd: string): boolean;
 }
 
 export interface QueuePlugin {

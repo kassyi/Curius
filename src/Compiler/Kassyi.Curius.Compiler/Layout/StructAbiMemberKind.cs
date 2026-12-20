@@ -6,7 +6,10 @@ public enum StructAbiMemberKind
     /// <summary>An ordinary instance field.</summary>
     Field,
 
-    /// <summary>An auto-property, found through its backing field and named after the property.</summary>
+    /// <summary>
+    /// An auto-property, found through its backing field and named after the property. The launcher reads and writes it
+    /// through the host mirror, because generated code uses a member as a variable (<c>ref</c>, <c>in</c>, assignment).
+    /// </summary>
     AutoProperty,
 
     /// <summary>A <c>fixed</c> buffer: <c>T name[N]</c>.</summary>

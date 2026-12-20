@@ -700,6 +700,21 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
     assert.strictEqual(headroom.outstandingMb(running), 400, "hosts over their budget take nothing off the compile");
     assert.strictEqual(headroom.chargeMb(running), 100 + 700, "what a grant takes is the whole of both");
     Object.assign(tracker, { budgetTakenMb: () => 0 });
+
+    // The job's own compilers (a build without the server): what they hold now is taken off the compile memory too
+    let own = 200;
+    Object.assign(tracker, { compileTakenMb: (id: number) => (id === running.id ? own : 0) });
+    assert.strictEqual(headroom.outstandingMb(running), 100 + 700 - 300 - 200, "the server's growth and its compilers");
+    growth = null;
+    assert.strictEqual(headroom.outstandingMb(running), 100 + 500, "its compilers without a server");
+    own = 900;
+    assert.strictEqual(
+      headroom.outstandingMb(running),
+      100,
+      "compilers over the learned value take nothing off the budget",
+    );
+    assert.strictEqual(headroom.chargeMb(running), 100 + 700, "a grant still takes the whole");
+    Object.assign(tracker, { compileTakenMb: () => 0 });
     growth = 900;
 
     // A GPU turn is charged when its command compiles (`just test --gpu` is not split), and for nothing else
