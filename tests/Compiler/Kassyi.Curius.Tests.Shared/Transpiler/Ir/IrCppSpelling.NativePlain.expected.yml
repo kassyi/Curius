@@ -18508,6 +18508,10 @@
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.IncrementIntKernel":
     "IrConversion/Cast": {unobservable: 1}
+  "CheckedArithmeticKernels.IntToNUIntKernel":
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "CheckedArithmeticKernels.IntToUIntKernel":
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
@@ -18540,6 +18544,34 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "CheckedArithmeticKernels.NIntAddKernel":
+    "IrConversion/Cast": {unobservable: 3}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 3}
+  "CheckedArithmeticKernels.NIntCompoundAddKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.NIntCompoundMultiplyKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.NIntIncrementKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.NIntToIntKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.NUIntCompoundSubtractKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.NUIntDecrementKernel":
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "CheckedArithmeticKernels.NarrowToByteKernel":
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
@@ -18595,6 +18627,23 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "CheckedArithmeticKernels.TupleDeconstructToByteKernel":
+    "IrConversion/Cast": {unobservable: 1}
+  "CheckedArithmeticKernels.TupleLiteralToByteKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConversion/Cast": {unobservable: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CheckedArithmeticKernels.TupleNullableToByteKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CheckedArithmeticKernels.TupleVariableToByteKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
   "CheckedArithmeticKernels.UIntToIntKernel":
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
@@ -18603,10 +18652,18 @@
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.ULongToNIntKernel":
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "CheckedArithmeticKernels.UncheckedBlockInsideCheckedKernel":
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.UncheckedInsideCheckedKernel":
     "IrConversion/Cast": {unobservable: 1}
+  "CheckedArithmeticKernels.UserConversionNarrowedBeforeKernel":
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
   "CheckedArithmeticKernels.WideningKernel":
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
@@ -30974,6 +31031,10 @@
   "CheckedUnsupportedFormKernels.NullableStepAndCompoundKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedUnsupportedFormKernels.NullableUserConversionKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "CheckedUnsupportedFormKernels.PointerArithmeticKernel":
     "IrBinary/Plain": {unobservable: 1}

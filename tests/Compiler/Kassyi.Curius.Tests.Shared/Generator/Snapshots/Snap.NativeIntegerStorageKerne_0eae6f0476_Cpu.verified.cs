@@ -751,7 +751,7 @@ __curius_state = -1;return;
 auto __curius_id_5_pair = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NativeIntegerPair __curius_tmp{}; __curius_tmp.__curius_mb_Tag = (unsigned char)__curius_id_4_t; __curius_tmp.__curius_mb_Signed = (long long)__curius_array_at(__curius_id_0_a, __curius_id_4_t, 207323495u); __curius_tmp.__curius_mb_Unsigned = (unsigned long long)__curius_array_at(__curius_id_1_b, __curius_id_4_t, 532537227u); return __curius_tmp; }
 ());
-__curius_id_5_pair.__curius_mb_Signed=(long long)__curius_add_i64(__curius_id_5_pair.__curius_mb_Signed,3);
+__curius_id_5_pair.__curius_mb_Signed=__curius_add_i64(__curius_id_5_pair.__curius_mb_Signed,3);
 __curius_id_5_pair.__curius_mb_Unsigned-=1;
 __curius_array_at(__curius_id_2_dst, __curius_mul_i32(__curius_id_4_t,2), 745037260u)=__curius_id_5_pair.__curius_mb_Signed;
 __curius_array_at(__curius_id_2_dst, __curius_add_i32(__curius_mul_i32(__curius_id_4_t,2),1), 1619533994u)=__curius_add_i64((long long)__curius_id_5_pair.__curius_mb_Unsigned,__curius_id_5_pair.__curius_mb_Tag);

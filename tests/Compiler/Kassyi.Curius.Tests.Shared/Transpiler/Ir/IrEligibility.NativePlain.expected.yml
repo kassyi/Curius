@@ -5915,6 +5915,7 @@
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.ForEachByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.IncrementByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.IncrementIntKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.IntToNUIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.IntToUIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.LongToIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.LongToULongKernel", kind: "Kernel", count: 1}
@@ -5922,6 +5923,13 @@
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.MultiplyLongKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.MultiplyUIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.MultiplyULongKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NIntAddKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NIntCompoundAddKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NIntCompoundMultiplyKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NIntIncrementKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NIntToIntKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NUIntCompoundSubtractKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NUIntDecrementKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NarrowToByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NarrowToCharKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.NarrowToSByteKernel", kind: "Kernel", count: 1}
@@ -5936,10 +5944,16 @@
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractUIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractULongKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleDeconstructToByteKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleLiteralToByteKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleNullableToByteKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleVariableToByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.UIntToIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.ULongToLongKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.ULongToNIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.UncheckedBlockInsideCheckedKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.UncheckedInsideCheckedKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.UserConversionNarrowedBeforeKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.WideningKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/DeviceErrorChannelKernels.cu.cs", method: "DeviceErrorChannelKernels.ArmValue", kind: "DeviceFunction", count: 1}
 - {file: "Runtime/DeviceErrorChannelKernels.cu.cs", method: "DeviceErrorChannelKernels.ArmValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
@@ -10979,6 +10993,7 @@
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.NullableNarrowShiftKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.NullableNoOverflowKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.NullableStepAndCompoundKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.NullableUserConversionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.PointerArithmeticKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.PointerArithmeticUncheckedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "CollectionExpressionAddAnalysisKernels.QuietAddKernel", kind: "Kernel", count: 1}
