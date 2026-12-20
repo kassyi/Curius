@@ -176,10 +176,36 @@ function builtPaths(words: readonly string[], directory: string): string[] {
  * substitution, a `cd` that fails, has no target, goes to `-` or to `~`).
  */
 export function dotnetBuildRoot(command: string, cwd: string): string | undefined {
+  const scan = scanBuilds(command, cwd);
+  return scan !== undefined && scan.roots.size === 1 ? [...scan.roots][0] : undefined;
+}
+
+/** The MSBuild properties that move a build off its worktree's pipe (Directory.Build.targets). */
+const PipeOverrides = /\b(?:CuriusCompilerServerPerWorktree|SharedCompilationId)\b/i;
+
+/**
+ * True unless every compile of the command is known to go to a worktree's own server: a build of a project with no
+ * key-defining file above it, a command that sets a pipe property, one that builds through something other than the
+ * dotnet verbs (a script, `just`), and one that cannot be read may use the SDK's default pipe.
+ */
+export function dotnetMayUseUnattributed(command: string, cwd: string): boolean {
+  if (PipeOverrides.test(command)) {
+    return true;
+  }
+  const scan = scanBuilds(command, cwd);
+  return scan === undefined || scan.outside || scan.roots.size === 0;
+}
+
+/**
+ * The key-defining folders of the projects the command builds (`roots`), and whether one of them has none (`outside`);
+ * undefined when the command cannot be read (see dotnetBuildRoot).
+ */
+function scanBuilds(command: string, cwd: string): { roots: Set<string>; outside: boolean } | undefined {
   const read = readCommandLine(command);
   if (read === null || cwd === "") {
     return undefined;
   }
+  let outside = false;
   let directory = cwd;
   const pushed: string[] = [];
   const roots = new Set<string>();
@@ -215,11 +241,16 @@ export function dotnetBuildRoot(command: string, cwd: string): string | undefine
         const root = serverRootAbove(startFolder(built), cache);
         if (root !== undefined) {
           roots.add(worktreeKey(resolvedFolder(root)));
+        } else {
+          outside = true;
         }
       }
+    } else {
+      // Anything else may run a build of its own (a script, `just`): not known from here
+      outside = true;
     }
   }
-  return roots.size === 1 ? [...roots][0] : undefined;
+  return { roots, outside };
 }
 
 const holder = {
@@ -230,6 +261,7 @@ const holder = {
   compileProcessNames: ["csc"],
   identify: compilerServerIdentity,
   buildRoot: dotnetBuildRoot,
+  mayUseUnattributed: dotnetMayUseUnattributed,
 } satisfies ExternalMemoryHolder;
 
 export default holder;

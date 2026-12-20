@@ -73,8 +73,9 @@ export interface JobMemory {
   /** The most its own compilers held together in one sample, in MB; null when none was seen. */
   ownCompileMb: number | null;
   /**
-   * A holder that may be its worktree's was not measured: one of its worktree seen in fewer than two samples or moved
-   * to another worktree since, or one of an ambiguous key. growthMb then tells less than the server grew.
+   * A holder that the run may have used was not measured: one of its worktree seen in fewer than two samples or moved
+   * to another worktree since, one of an ambiguous key, or one that is no job's and that its command may use
+   * (ExternalMemoryHolder.mayUseUnattributed). growthMb then tells less than the server grew.
    */
   serverPartial: boolean;
   /** Another job of the same worktree ran at once: the growth cannot be told apart and must not be learned from. */
@@ -131,8 +132,13 @@ interface JobTrack {
   holders: Map<string, Growth>;
   /** The most the job's own compilers held together in one sample, in MB; null while none was seen. */
   ownCompileMb: number | null;
-  /** A holder of an ambiguous key was live in a sample of the run (JobMemory.serverPartial). */
+  /**
+   * A holder of an ambiguous key, or one that is no job's and that the command may use, was live in a sample of the run
+   * (JobMemory.serverPartial).
+   */
   unsure: boolean;
+  /** Per holder name: whether the command may use a holder of it that is no job's (mayUseUnattributed), once asked. */
+  unattributed: Map<string, boolean>;
 }
 
 /** What the next scheduler needs of the tracker, as the state file keeps it (MemoryTracker.snapshot). */
@@ -287,6 +293,26 @@ export class MemoryTracker {
   private moveTrack(track: JobTrack, worktree: string): void {
     track.worktree = worktree;
     track.holders.clear();
+    track.unattributed.clear();
+  }
+
+  /** The holder's answer, asked once per job; without the method, or when it throws, the command may. */
+  private mayUseUnattributed(track: JobTrack, holderName: string): boolean {
+    let may = track.unattributed.get(holderName);
+    if (may === undefined) {
+      const holder = this.holders.find((candidate) => candidate.name === holderName);
+      try {
+        may = holder?.mayUseUnattributed?.(track.job.command, track.job.cwd) ?? true;
+      } catch (error) {
+        if (!this.failed.has(`${holderName}.mayUseUnattributed`)) {
+          this.failed.add(`${holderName}.mayUseUnattributed`);
+          this.log(`memory: ${holderName}.mayUseUnattributed failed: ${errorMessage(error)}; taken as true`);
+        }
+        may = true;
+      }
+      track.unattributed.set(holderName, may);
+    }
+    return may;
   }
 
   /**
@@ -596,6 +622,7 @@ export class MemoryTracker {
           holders: new Map(),
           ownCompileMb: null,
           unsure: false,
+          unattributed: new Map(),
         });
       }
     }
@@ -611,8 +638,9 @@ export class MemoryTracker {
       for (const [id, held] of this.live) {
         if (!this.attributedTo(held, track.worktree)) {
           // A key tied to another worktree is that one's (the pipe follows the folder), and one tied to none was
-          // started outside the queue: a build without the server does not grow it. Only an ambiguous key may be ours
-          if (held.attributable && this.ambiguous.has(held.key)) {
+          // started outside the queue: a build without the server does not grow it. An ambiguous key may be ours, and
+          // a holder that is no job's may do part of the work of a command that does not keep to its worktree's own
+          if (held.attributable ? this.ambiguous.has(held.key) : this.mayUseUnattributed(track, held.holder)) {
             track.unsure = true;
           }
           continue;
@@ -761,6 +789,7 @@ export class MemoryTracker {
         holders,
         ownCompileMb: null,
         unsure: true,
+        unattributed: new Map(),
       });
     }
   }

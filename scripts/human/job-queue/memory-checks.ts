@@ -318,15 +318,27 @@ export function checkMemoryTracker(assert: AssertModule): void {
     );
   }
   {
-    // A server tied to no worktree (started outside the queue) or one that is no job's (attributable false) leaves the
-    // run whole: many may be on the machine, and a build without the server does not grow them
+    // A server tied to no worktree (started outside the queue) leaves the run whole: many may be on the machine, and a
+    // build without the server does not grow them. One that is no job's (attributable false) leaves it whole only when
+    // the holder says the command keeps to its worktree's own (mayUseUnattributed); without the answer it may not
     const orphan = chain();
     orphan.delete(300);
-    for (const [command, partial] of [
-      ["srv:k9", false],
-      ["srv:shared9", false],
+    const keeps = { ...Stand, mayUseUnattributed: () => false };
+    const throws = {
+      ...Stand,
+      mayUseUnattributed: (): boolean => {
+        throw new Error("no answer");
+      },
+    };
+    for (const [command, holder, partial] of [
+      ["srv:k9", Stand, false],
+      ["srv:shared9", keeps, false],
+      ["srv:shared9", Stand, true],
+      ["srv:shared9", throws, true],
+      ["srv:shared9", { ...Stand, mayUseUnattributed: () => true }, true],
     ] as const) {
-      const { tracker: t } = tracker();
+      const t = new MemoryTracker(() => {});
+      t.setHolders([holder]);
       const jobs = [job()];
       t.observe(jobs);
       t.ingest(reading([proc(500, 5000, 100)], { 500: command }, orphan), jobs);
@@ -1238,6 +1250,12 @@ export function checkHolderValidation(assert: AssertModule): void {
     "buildRoot is a function if given",
   );
   assert.notStrictEqual(typeof validateHolder({ ...Stand, buildRoot: () => undefined }), "string");
+  assert.strictEqual(
+    typeof validateHolder({ ...Stand, mayUseUnattributed: true }),
+    "string",
+    "mayUseUnattributed is a function if given",
+  );
+  assert.notStrictEqual(typeof validateHolder({ ...Stand, mayUseUnattributed: () => false }), "string");
   assert.strictEqual(validateHolder(Stand), Stand, "a good holder is taken as it is");
   assert.deepStrictEqual(
     sampledNames([{ ...Stand, budgetedProcessNames: ["Host"], compileProcessNames: ["Csc"] }, Stand]),
@@ -1679,9 +1697,10 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
     // A build without the server: its own compiler, under its client, is learned at its end
     server.memory.tracker.setHolders([{ ...Stand, compileProcessNames: ["Csc"] }]);
     const own = "node -e 1 # builds without the server";
+    // Started after the grant (the rows are made before it); one start for both rows, so that they name one process
+    const compilerStart = Date.now() + 60000;
     const compiler = (privateMb: number, peakMb: number): SampledProcess => ({
-      // Started after the grant (the rows are made before it)
-      ...proc(9003, Date.now() + 60000, privateMb, "Csc"),
+      ...proc(9003, compilerStart, privateMb, "Csc"),
       peakMb,
       held: true,
     });

@@ -262,9 +262,12 @@ sequenceDiagram
     samples is missed. At the end of a run that ended by itself the growth plus that sum goes into `history.json` as
     `compileMb` of the command (`learnedCompile`, `learnCompileMb`: up at once, down by a fifth; a failed run stops
     early, so it may raise the value but never lowers it, and so does a shared run, which learns its own compilers
-    alone, and a run whose server was not measured whole: a server of its worktree seen once, or one of an ambiguous
-    key (`serverPartial`; a server tied to no worktree, started outside the queue, does not count, since a build
-    without the server does not grow it); a job a restarted scheduler adopted learns nothing, and the
+    alone, and a run whose server was not measured whole: a server of its worktree seen once, one of an ambiguous
+    key, or one that is no job's (the SDK's default pipe) while the command may use it (`serverPartial`;
+    `mayUseUnattributed` of the holder: the dotnet plugin says no only when every build of the command is of a project
+    under a key-defining Directory.Build.targets and the command sets no pipe property; a server tied to no worktree,
+    started outside the queue, does not count, since a build without the server does not grow it); a job a restarted
+    scheduler adopted learns nothing, and the
     state file does not keep its compilers' sum),
     found again by the same fallback keys as the run times; a
     command with none takes the median of its fallback group, else the largest learned value, else
