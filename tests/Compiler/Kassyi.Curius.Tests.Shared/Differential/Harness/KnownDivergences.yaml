@@ -173,3 +173,56 @@
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationUpperOnlyKernel
       paths: [Cuda]
       columns: [$exception]
+
+- issue: 2822
+  title: "[Bug]: An array element assigned from && or || over operator macros is checked before the operands, so their exception or writes are lost"
+  entries:
+    # The store checks the element before the right operand runs: the managed and CUDA paths throw
+    # NullReferenceException where C# throws the operand's DivideByZeroException (native matches)
+    - case: EvaluationOrderPendingBugsDifferentialKernels.AndRightThrowsKernel
+      paths: [Managed, Cuda]
+      columns: [$exception]
+    - case: EvaluationOrderPendingBugsDifferentialKernels.OrRightThrowsKernel
+      paths: [Managed, Cuda]
+      columns: [$exception]
+    # The element check throws before an operand writes o
+    - case: EvaluationOrderPendingBugsDifferentialKernels.AndLeftWritesKernel
+      paths: [Managed, Native, Cuda]
+      columns: [o]
+    - case: EvaluationOrderPendingBugsDifferentialKernels.AndRightWritesKernel
+      paths: [Managed, Native, Cuda]
+      columns: [o]
+    - case: EvaluationOrderPendingBugsDifferentialKernels.OrLeftWritesKernel
+      paths: [Managed, Native, Cuda]
+      columns: [o]
+    - case: EvaluationOrderPendingBugsDifferentialKernels.OrRightWritesKernel
+      paths: [Managed, Native, Cuda]
+      columns: [o]
+
+- issue: 2783
+  title: "[Bug]: When two call arguments each check, the native CPU path can throw the later argument's exception first"
+  entries:
+    # MSVC evaluates the arguments right to left
+    - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullDivideKernel
+      paths: [Native]
+      columns: [$exception]
+      hosts: [Windows]
+    - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullConversionKernel
+      paths: [Native]
+      columns: [$exception]
+      hosts: [Windows]
+    - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
+      paths: [Native]
+      columns: [$exception]
+      hosts: [Windows]
+
+- issue: 2978
+  title: "[Bug]: q.GetValueOrDefault(d) passed to an in parameter aliases q or d on the native CPU and CUDA paths"
+  entries:
+    # The in parameter binds to q's value or to d, which the callee writes, instead of a copy
+    - case: EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesValueKernel
+      paths: [Native, Cuda]
+      columns: [o]
+    - case: EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesFallbackKernel
+      paths: [Native, Cuda]
+      columns: [o]
