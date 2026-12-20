@@ -6,7 +6,7 @@ namespace IrBodyReasons;
 public static class IrBodyReasonCases
 {
     public static void Eligible(bool flag) { bool b = flag; return; }
-    public static void OpaqueForeach(int[] a) { foreach (var v in a) { } }
+    public static void OpaqueForeach(int[] a) { foreach (long v in a) { } }
     public static void OpaqueLambda(bool flag) { System.Func<int> f = () => 1; }
     public static void RemovedCallStatement(bool flag) { Trace(1); }
     public static void MacroForUnroll(bool flag) { Gpu.ForUnroll(0, 4, i => { }); }
@@ -16,7 +16,7 @@ public static class IrBodyReasonCases
     public static void UnsupportedCall(bool flag) { Helper(1); }
     public static void UnsupportedSequence(bool flag) { int x = 0; int y = Bump(ref x) + x; }
     public static void BarrierInBody(bool flag) { Gpu.SyncThreads(); return; }
-    public static void BarrierThenForeach(int[] a) { Gpu.SyncThreads(); foreach (var v in a) { } }
+    public static void BarrierThenForeach(int[] a) { Gpu.SyncThreads(); foreach (long v in a) { } }
     public static void SplitInsideRemovedCall(int v) { Trace(Warp.ShuffleXorSync(0xFFFFFFFFu, v, 1)); }
     public static void DefaultConstant(bool flag) { int x = default; var z = default(int); int s = sizeof(int); }
 
