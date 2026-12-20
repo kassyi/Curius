@@ -3,8 +3,7 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <summary>
 /// Adjusts the parentheses of a managed body just before it is printed, so that the text reads as the tree it was
 /// printed from: puts the operand of a prefix <c>+</c>, <c>-</c>, <c>++</c> or <c>--</c> in parentheses when it
-/// begins with the sign the operator ends in, and takes the parentheses off a name that the lowering declared where a
-/// postfix operator follows.
+/// begins with the sign the operator ends in, and takes the parentheses off a name that a postfix operator follows.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -24,13 +23,13 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// wrote was read by Roslyn once and has no such parentheses; only a tree that a rewrite built can.
 /// </para>
 /// <para>
-/// [WHY] The parentheses come off only a name that the compiler declared (<see cref="CuriusInternalNames.IsCompilerName"/>:
-/// a temporary, or a member of the context of a state machine that holds one), never a name the user wrote. A user
-/// name in parentheses is no temporary, and the parentheses can be what the user's text means:
-/// <c>a &lt; (b).C, d &gt; (e)</c> is two comparisons, and without the parentheses <c>a &lt; b.C, d &gt; (e)</c> is the
-/// call of a generic method. A name is a primary expression, so the parentheses of a generated name carry no meaning
-/// where a postfix operator, a call, an element access, a member access or <c>with</c> follows, and the table of those
-/// parents is closed: anywhere else they stay.
+/// [WHY] A name is a primary expression, so the parentheses of a name carry no meaning where a postfix operator, a call,
+/// an element access, a member access or <c>with</c> follows, and the table of those parents is closed: anywhere else
+/// (the left operand of a binary operator: <c>(a) &lt; b &gt; (c)</c> without parentheses is the call of a generic
+/// method) they stay. One more case stays: a name the user wrote, before a member access, in a statement that has a
+/// <c>&lt;</c> comparison. <c>a &lt; (b).C, d &gt; (e)</c> is two comparisons, and without the parentheses
+/// <c>a &lt; b.C, d &gt; (e)</c> is the call of a generic method. A name the compiler declared
+/// (<see cref="CuriusInternalNames.IsCompilerName"/>) is never written by the user, so its parentheses always come off.
 /// </para>
 /// </remarks>
 internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
@@ -60,7 +59,7 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
     public override SyntaxNode? VisitParenthesizedExpression(ParenthesizedExpressionSyntax node)
     {
         var visited = base.VisitParenthesizedExpression(node) as ParenthesizedExpressionSyntax ?? node;
-        if (!IsGeneratedName(visited.Expression) || !IsPostfixReceiver(node))
+        if (!IsName(visited.Expression) || !IsPostfixReceiver(node) || KeepsGenericReading(node, visited.Expression))
         {
             return visited;
         }
@@ -96,6 +95,17 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
             _ => false,
         };
 
+    // A name, or names joined with ".": a, a<T>, global::a, a.b.c
+    private static bool IsName(ExpressionSyntax expression) =>
+        expression switch
+        {
+            IdentifierNameSyntax or GenericNameSyntax or AliasQualifiedNameSyntax => true,
+            MemberAccessExpressionSyntax member => member.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
+                IsName(member.Expression) &&
+                member.Name is IdentifierNameSyntax or GenericNameSyntax,
+            _ => false,
+        };
+
     // A name that the compiler declared: __curius_<name>, or a member with such a name, as
     // __curius_ctx.__curius_call_temp_1. A member the user named (__curius_ctx.b, a user variable of the state machine)
     // is not one
@@ -108,4 +118,35 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
                 CuriusInternalNames.IsCompilerName(memberName.Identifier.ValueText),
             _ => false,
         };
+
+    // The parentheses of a name the user wrote before a member access, in a statement that compares with <: the name
+    // would join a type argument list (a < b.C, d > (e)). A postfix operator, a call or an element access cannot end a
+    // type, so only a member access reads as one. Without a statement around it, the whole tree is the scope
+    private static bool KeepsGenericReading(ParenthesizedExpressionSyntax node, ExpressionSyntax name)
+    {
+        if (node.Parent is not MemberAccessExpressionSyntax || IsGeneratedName(name))
+        {
+            return false;
+        }
+
+        SyntaxNode scope = node;
+        while (scope.Parent is { } parent)
+        {
+            scope = parent;
+            if (scope is StatementSyntax)
+            {
+                break;
+            }
+        }
+
+        foreach (var descendant in scope.DescendantNodes())
+        {
+            if (descendant.IsKind(SyntaxKind.LessThanExpression))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
