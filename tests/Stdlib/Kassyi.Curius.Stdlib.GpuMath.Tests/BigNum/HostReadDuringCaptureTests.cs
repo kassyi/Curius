@@ -289,6 +289,10 @@ public sealed class HostReadDuringCaptureTests : IDisposable
         }
 
         using var graph = expression.CompileToGraph(Workspace, target);
+
+        // CompileToGraph leaves the direct result in the target: clear it, so that only the replay can write it again
+        target.Clear();
+        Workspace.Provider.SynchronizeStream(Workspace.Stream);
         graph.Execute();
 
         Assert.Equal(direct, graph.Result.Value.ToBigInteger(graph.Result.IsNegative));
