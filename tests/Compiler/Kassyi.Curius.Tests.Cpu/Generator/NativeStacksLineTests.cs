@@ -20,23 +20,8 @@ public class NativeStacksLineTests
     private const string AssemblyName = "MegaTestCompilationBase";
 
     // The device function and the kernel that the module holds; one kernel is enough, the module is one unit
-    private const string Source =
-        "using Kassyi.Curius.Core;\n" +
-        "namespace NativeStacksLineTest\n" +
-        "{\n" +
-        "public static partial class Kernels\n" +
-        "{\n" +
-        "    [GpuDeviceFunction]\n" +
-        "    public static int Twice(int x) { return x * 2; }\n" +
-        "\n" +
-        "    [GpuKernel]\n" +
-        "    public static void Fill(int[] data)\n" +
-        "    {\n" +
-        "        int i = ThreadIndex.X;\n" +
-        "        data[i] = Twice(i);\n" +
-        "    }\n" +
-        "}\n" +
-        "}\n";
+    private static readonly string s_source =
+        RoslynTestUtility.ReadTestCase("Generator/NativeStacksLine_OneKernel.cu.cs");
 
     [Theory]
     [InlineData("// curius:native-stacks true", true, true)]
@@ -218,7 +203,7 @@ public class NativeStacksLineTests
             options["build_property.IntermediateOutputPath"] = ".";
             options["build_property.MSBuildProjectDirectory"] = directory;
             var (driver, _, diagnostics) = GeneratorTestRunner.RunGenerator(
-                RoslynTestUtility.CreateCompilation(Source), dialect, options);
+                RoslynTestUtility.CreateCompilation(s_source), dialect, options);
             var path = Path.Combine(directory, $"Kassyi.Curius.Kernels_{AssemblyName}{extension}");
             Assert.True(File.Exists(path),
                 "The generator wrote " + string.Join(", ", Directory.GetFiles(directory)) + "; diagnostics: " +

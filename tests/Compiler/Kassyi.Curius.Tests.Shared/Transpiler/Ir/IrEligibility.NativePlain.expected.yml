@@ -12680,6 +12680,9 @@
 - {file: "TestCases/Generator/NativeModuleAssembly.cu.cs", method: "Kernels.WithString", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
 - {file: "TestCases/Generator/NativeModuleAssembly.cu.cs", method: "Kernels.WithString", unsupported: "NativePlain:IrConstant/NonDeviceValue", count: 1}
 - {file: "TestCases/Generator/NativeModuleAssembly.cu.cs", method: "Kernels.WithString", unsupported: "NativePlain:IrLocalDeclaration/Type:String", count: 1}
+- {file: "TestCases/Generator/NativeStacksLine_OneKernel.cu.cs", method: "Kernels.Fill", kind: "Kernel", count: 1}
+- {file: "TestCases/Generator/NativeStacksLine_OneKernel.cu.cs", method: "Kernels.Twice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Generator/NativeStacksLine_OneKernel.cu.cs", method: "Kernels.Twice", reason: "None", count: 1}
 - {file: "TestCases/Generator/NonAsciiNames.cu.cs", method: "Kernels.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generator/NonAsciiNames.cu.cs", method: "Kernels.計算", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Generator/NonAsciiNames.cu.cs", method: "Kernels.計算", reason: "None", count: 1}
