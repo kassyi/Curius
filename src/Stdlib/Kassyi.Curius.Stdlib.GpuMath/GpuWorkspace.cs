@@ -75,6 +75,9 @@ public class GpuWorkspace : IGpuResourceScope
 
     private readonly IntPtr _stream;
     private readonly DefaultGpuMemoryManager? _manager;
+
+    // Whether the constructor ran on the CPU. The finalizer thread has no ForceCpuFallback, so the workspace records it.
+    private readonly bool _isCpuFallback;
     private int _disposed;
     private int _inverseSqrtDoublingRuns;
     private int _inverseSqrtLadderRuns;
@@ -259,20 +262,21 @@ public class GpuWorkspace : IGpuResourceScope
 
         Constants = new GpuBigFloatConstantCache(this);
 
-        if (GpuKernelLoader.IsCpuFallbackMode)
+        _isCpuFallback = GpuKernelLoader.IsCpuFallbackMode;
+        if (_isCpuFallback)
         {
             DeviceSmCount = 1;
             _manager = new DefaultGpuMemoryManager(Provider, _stream);
             return;
         }
 
-        // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
-        GpuKernelLoader.EnsureInitialized();
-        var isolatedContext = useIsolatedContext ? CreateIsolatedContext() : IntPtr.Zero;
-        IsolatedContext = (isolatedContext, 0);
-
         try
         {
+            // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
+            GpuKernelLoader.EnsureInitialized();
+            var isolatedContext = useIsolatedContext ? CreateIsolatedContext() : IntPtr.Zero;
+            IsolatedContext = (isolatedContext, 0);
+
             using (new GpuKernelLoader.CudaContextScope(isolatedContext))
             {
                 if (useIsolatedContext)
@@ -297,7 +301,8 @@ public class GpuWorkspace : IGpuResourceScope
         catch
         {
             // The scope is closed here. Release what the constructor made (the stream and the isolated context
-            // included): the caller gets no object to dispose, and the finalizer has nothing left to do.
+            // included): the caller gets no object to dispose, and the finalizer has nothing left to do. The caller
+            // gets the exception of the constructor, also when the driver cannot be entered any more.
             DisposeCore(false);
             throw;
         }
@@ -389,36 +394,45 @@ public class GpuWorkspace : IGpuResourceScope
         List<Exception>? exceptions = disposing ? [] : null;
 
         IDisposable? contextScope = null;
-        if (Engine == GpuExecutionEngine.CuriusAot)
+        var canReleaseDeviceObjects = true;
+        // A workspace built on the CPU owns no device object and enters no context, whatever thread disposes it
+        if (Engine == GpuExecutionEngine.CuriusAot && !_isCpuFallback)
         {
-            try
+            var entry = GpuKernelLoader.TryEnterForTeardown(IsolatedContext.Handle, out var scope, out var failure);
+            switch (entry)
             {
-                contextScope = new GpuKernelLoader.CudaContextScope(IsolatedContext.Handle);
-            }
-            catch (CudaException ex)
-            {
-                // The context could not be made current: still release what can be released, and report the failure
-                // with the other teardown errors (dropped on the finalizer thread, which must not throw).
-                exceptions?.Add(ex);
+                case TeardownEntry.Entered:
+                    contextScope = scope;
+                    break;
+                case TeardownEntry.CpuFallback:
+                    // The disposing thread runs on the CPU: there is no context to enter, and the release goes on as before
+                    break;
+                case TeardownEntry.UnsupportedDriver:
+                case TeardownEntry.GlobalContextReset:
+                    // The stream, the buffers and the status words belong to a context that is gone, or to a driver that
+                    // must not be called, and their release reads memory of the global context: release nothing, and
+                    // report why (dropped on the finalizer thread, which must not throw). An isolated context is
+                    // destroyed below, which frees what it holds.
+                    canReleaseDeviceObjects = false;
+                    AddFailure(exceptions, failure);
+                    break;
+                case TeardownEntry.Failed:
+                    // The context could not be made current: still release what can be released, and report the failure
+                    // with the other teardown errors
+                    AddFailure(exceptions, failure);
+                    break;
+                default:
+                    // A new kind of entry must be handled above: releasing on an unknown state could read freed memory
+                    throw new InvalidOperationException($"Unhandled teardown entry {entry}.");
             }
         }
 
         try
         {
-            // Must precede every release: stream-ordered frees on a capturing stream would become nodes of the
-            // discarded graph instead of releasing memory.
-            AbortLeakedCapture(exceptions);
-            DisposeTrackedResources(exceptions);
-            // Before the memory manager, which owns the buffers of the constants.
-            DisposeMember(Constants, exceptions);
-            // The manager releases its buffers in stream order on _stream; DisposeEngineResources waits for those
-            // frees before it destroys the stream.
-            DisposeMember(_manager, exceptions);
-            // Stream-ordered release of the device words; the page-locked slot goes back to the process-wide pool
-            // once no read copies into it.
-            DisposeMember(CorrectionStatus, exceptions);
-
-            DisposeEngineResources(exceptions);
+            if (canReleaseDeviceObjects)
+            {
+                ReleaseDeviceObjects(exceptions);
+            }
         }
         finally
         {
@@ -440,6 +454,32 @@ public class GpuWorkspace : IGpuResourceScope
         {
             throw new AggregateException("One or more errors occurred while disposing GpuWorkspace.", exceptions);
         }
+    }
+
+    private static void AddFailure(List<Exception>? exceptions, Exception? failure)
+    {
+        if (failure is not null)
+        {
+            exceptions?.Add(failure);
+        }
+    }
+
+    private void ReleaseDeviceObjects(List<Exception>? exceptions)
+    {
+        // Must precede every release: stream-ordered frees on a capturing stream would become nodes of the
+        // discarded graph instead of releasing memory.
+        AbortLeakedCapture(exceptions);
+        DisposeTrackedResources(exceptions);
+        // Before the memory manager, which owns the buffers of the constants.
+        DisposeMember(Constants, exceptions);
+        // The manager releases its buffers in stream order on _stream; DisposeEngineResources waits for those
+        // frees before it destroys the stream.
+        DisposeMember(_manager, exceptions);
+        // Stream-ordered release of the device words; the page-locked slot goes back to the process-wide pool
+        // once no read copies into it.
+        DisposeMember(CorrectionStatus, exceptions);
+
+        DisposeEngineResources(exceptions);
     }
 
     private void AbortLeakedCapture(List<Exception>? exceptions)
