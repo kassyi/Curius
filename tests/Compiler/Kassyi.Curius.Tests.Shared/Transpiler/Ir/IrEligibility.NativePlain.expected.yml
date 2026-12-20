@@ -3534,6 +3534,8 @@
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignThroughPointerKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignThroughSecondTwinKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignThroughSetterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignViewHeldInArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.AssignViewHeldInSpanKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.ClearNullableBagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.ClearNullablePairKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StructHeldArrayDifferentialKernels.cu.cs", method: "StructHeldArrayDifferentialKernels.GiveNullableBagKernel", kind: "Kernel", count: 1}
@@ -3699,6 +3701,13 @@
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.UsingDeclarationReturnFromIterator", kind: "Kernel", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.UsingStatementReturnFromIterator", kind: "Kernel", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.YieldThree", kind: "Iterator", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ClearNullableBagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ClearNullableIntBagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ClearNullableSegmentBagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.DefaultBagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.DefaultViewFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.KeepNullableBagKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ReassignViewFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "ActiveMaskProbe.MaskOfLanes", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "WarpActiveMaskDifferentialKernels.AfterBranchKernel", kind: "Kernel", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "WarpActiveMaskDifferentialKernels.AfterDivergentLoopKernel", kind: "Kernel", count: 1}

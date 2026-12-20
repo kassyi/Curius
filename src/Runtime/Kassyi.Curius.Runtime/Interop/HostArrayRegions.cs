@@ -34,6 +34,8 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     // The arrays claimed without an entry, created only when such a claim happens
     private HashSet<object>? _unrecordedClaims;
     private string? _unresolvedField;
+    // The views recorded before the launch, created only when a view is recorded
+    private LaunchViewRecords? _views;
     private readonly HostArrayCopies? _copies;
 
     /// <summary>Creates the table of a launch that passes every held array itself.</summary>
@@ -244,6 +246,22 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
         }
 
         return atAddress;
+    }
+
+    /// <inheritdoc />
+    public void RecordView(object owner, int start, int length, IntPtr data) =>
+        (_views ??= new LaunchViewRecords()).Record(owner, start, length, data);
+
+    /// <inheritdoc />
+    public bool TryGetViewData(object owner, int start, int length, IntPtr preferred, out IntPtr data)
+    {
+        if (_views is null)
+        {
+            data = IntPtr.Zero;
+            return false;
+        }
+
+        return _views.TryGet(owner, start, length, preferred, out data);
     }
 
     /// <inheritdoc />

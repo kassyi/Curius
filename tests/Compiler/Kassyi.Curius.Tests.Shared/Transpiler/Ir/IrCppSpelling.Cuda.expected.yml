@@ -11717,6 +11717,12 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
+  "StructHeldArrayDifferentialKernels.AssignViewHeldInArrayKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StructHeldArrayDifferentialKernels.AssignViewHeldInSpanKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "StructHeldArrayDifferentialKernels.ClearNullableBagKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
@@ -12297,6 +12303,28 @@
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+"Differential/ViewFieldWriteBackDifferentialKernels.cu.cs":
+  "ViewFieldWriteBackDifferentialKernels.ClearNullableBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.ClearNullableIntBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.ClearNullableSegmentBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.DefaultBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.DefaultViewFieldKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.KeepNullableBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.ReassignViewFieldKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
 "Differential/WarpActiveMaskDifferentialKernels.cu.cs":
   "WarpActiveMaskDifferentialKernels.AfterBranchKernel":
     "IrBinary/Plain": {matched: 1}

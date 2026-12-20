@@ -15,10 +15,11 @@ internal static class HeldArrayGate
     /// <summary>
     /// Whether a parameter of <paramref name="kernel"/> lets the caller see an array the kernel assigned:
     /// <list type="bullet">
-    /// <item>a <c>ref</c> / <c>out</c> struct, or <c>Nullable</c> of one, that holds a <c>T[]</c> at any depth of
-    /// struct fields;</item>
-    /// <item>an array-like parameter whose elements are structs that hold arrays (the caller shares the elements),
-    /// unless it is read-only (<c>ReadOnlySpan</c>, <c>ReadOnlyMemory</c>, <c>ImmutableArray</c>);</item>
+    /// <item>a <c>ref</c> / <c>out</c> struct, or <c>Nullable</c> of one, that holds a <c>T[]</c> or a writable view
+    /// (<c>Memory&lt;T&gt;</c>, <c>ArraySegment&lt;T&gt;</c>) at any depth of struct fields;</item>
+    /// <item>an array-like parameter whose elements are structs that hold arrays, or hold them through a writable
+    /// view (the caller shares the elements), unless it is read-only (<c>ReadOnlySpan</c>, <c>ReadOnlyMemory</c>,
+    /// <c>ImmutableArray</c>);</item>
     /// <item>a struct of any ref kind that holds such an array of elements that hold arrays (the caller shares the
     /// elements);</item>
     /// <item>a <c>ref</c> / <c>out</c> array-like parameter whose element type is that of a <c>T[]</c> that another
@@ -33,7 +34,7 @@ internal static class HeldArrayGate
         {
             var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
             var isReference = parameter.RefKind is RefKind.Ref or RefKind.Out;
-            if ((isReference && walk.HoldsArray(type, null, ofHolders: false)) ||
+            if ((isReference && walk.HoldsArray(type, null, ofHolders: false, includeWritableViews: true)) ||
                 IsArrayOfHolders(type, walk) ||
                 walk.HoldsArray(type, null, ofHolders: true) ||
                 (isReference && type.TryGetArrayLikeElementType(out var element) &&
@@ -57,10 +58,11 @@ internal static class HeldArrayGate
 
     // An array-like type whose elements are structs that hold a T[] at any depth of struct fields, and that the kernel
     // can write (not ReadOnlySpan, ReadOnlyMemory or ImmutableArray)
+    // or hold, through a writable view (Memory<T>, ArraySegment<T>), an array-like field whose elements hold a T[]
     private static bool IsArrayOfHolders(ITypeSymbol type, Walk walk) =>
         !InParameterAliasing.IsReadOnlyContainer(type) &&
         type.TryGetArrayLikeElementType(out var element) &&
-        walk.HoldsArray(element, null, ofHolders: false);
+        (walk.HoldsArray(element, null, ofHolders: false) || walk.HoldsArray(element, null, ofHolders: true));
 
     // Whether a parameter other than the array parameter holds a T[] of its element type, in a struct field at any depth
     // or in the elements of an array-like parameter or field
@@ -110,14 +112,17 @@ internal static class HeldArrayGate
         // the device (ArrayViewFieldEmitter) instead of looking up the launch's arrays, so pinning the argument early
         // would not let it share the argument's shadow. With ofHolders, a writable view whose elements hold a T[]
         // (Memory<Holder>) still counts, and the element query still walks the elements of a view
-        public bool HoldsArray(ITypeSymbol type, ITypeSymbol? element, bool ofHolders)
+        // With includeWritableViews (the question whether a ref / out struct needs its launch's arrays to give the
+        // caller what the kernel wrote through it), a writable view field counts as held as well: the view's data is
+        // recorded before the launch, as the kernel may clear or reassign the struct that holds it
+        public bool HoldsArray(ITypeSymbol type, ITypeSymbol? element, bool ofHolders, bool includeWritableViews = false)
         {
             _plain.Clear();
             _ofHolders.Clear();
-            return Holds(type, element, ofHolders, 0);
+            return Holds(type, element, ofHolders, includeWritableViews, 0);
         }
 
-        private bool Holds(ITypeSymbol type, ITypeSymbol? element, bool ofHolders, int depth)
+        private bool Holds(ITypeSymbol type, ITypeSymbol? element, bool ofHolders, bool includeWritableViews, int depth)
         {
             if (depth > MaxDepth)
             {
@@ -138,14 +143,21 @@ internal static class HeldArrayGate
                 {
                     if (ofHolders
                             ? !InParameterAliasing.IsReadOnlyContainer(memberType) &&
-                              Holds(memberElement, null, ofHolders: false, depth + 1)
+                              Holds(memberElement, null, ofHolders: false, includeWritableViews: false, depth + 1)
                             : memberType is IArrayTypeSymbol &&
                               (element is null || SymbolEqualityComparer.Default.Equals(memberElement, element)))
                     {
                         return true;
                     }
 
-                    if (element is not null && Holds(memberElement, element, ofHolders: false, depth + 1))
+                    if (includeWritableViews && !ofHolders && element is null && memberType is not IArrayTypeSymbol &&
+                        !InParameterAliasing.IsReadOnlyContainer(memberType))
+                    {
+                        return true;
+                    }
+
+                    if (element is not null &&
+                        Holds(memberElement, element, ofHolders: false, includeWritableViews: false, depth + 1))
                     {
                         return true;
                     }
@@ -153,7 +165,7 @@ internal static class HeldArrayGate
                     continue;
                 }
 
-                if (Holds(memberType, element, ofHolders, depth + 1))
+                if (Holds(memberType, element, ofHolders, includeWritableViews, depth + 1))
                 {
                     return true;
                 }

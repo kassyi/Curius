@@ -91,12 +91,12 @@ The elements the kernel wrote go back to the array that the field held before th
 
 On CUDA an empty array has an address but no memory. When the launcher resolves such an assignment or the kernel has several array parameters or a `ref` or `out` one, each empty array of the launch gets an address of its own, so the field gets the empty array the kernel assigned. Past 32,768 empty arrays in one launch the rest share one address, and a field assigned one of them gets an empty array, not necessarily that one.
 
-A field of another array-like type (`Memory<T>`, `ArraySegment<T>`, ...) that the kernel assigns is not written back yet.
+A field of another writable array-like type (`Memory<T>`, `ArraySegment<T>`) of a `ref` struct that the kernel assigns `default` holds `default` afterwards; any other view the kernel assigns throws `InvalidOperationException`, as the device cannot create memory for the caller. The elements the kernel wrote through the view reach the caller's memory even when the kernel then sets the struct, or a `Nullable` of it, to `default` or `null`.
 
 The launcher records and resolves the launch's arrays only when such an assignment can reach the caller:
 
-- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]`;
-- an array, span or memory of such structs (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
+- a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]` or a `Memory<T>` / `ArraySegment<T>`;
+- an array, span or memory of such structs, or of structs that hold a `Memory<T>` / `ArraySegment<T>` of structs that hold a `T[]` (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
 - a struct that holds such an array;
 - a `ref` / `out` array parameter of the element type a struct argument holds.
 

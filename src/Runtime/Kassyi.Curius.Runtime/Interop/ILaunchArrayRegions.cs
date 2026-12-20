@@ -55,6 +55,25 @@ public interface ILaunchArrayRegions
     bool TryFindWhole<T>(CuriusArrayProxy value, [NotNullWhen(true)] out T[]? array);
 
     /// <summary>
+    /// Records that the kernel sees the first element of a writable view (<c>Memory&lt;T&gt;</c>,
+    /// <c>ArraySegment&lt;T&gt;</c>) at <paramref name="data"/>; <see cref="HeldArrayResolution"/> keys the view for its callers.
+    /// </summary>
+    /// <param name="owner">The array or memory manager behind the view.</param>
+    /// <param name="start">The start of the view in <paramref name="owner"/>.</param>
+    /// <param name="length">The length of the view.</param>
+    /// <param name="data">The address of the view's first element, or of the first element of its shadow.</param>
+    void RecordView(object owner, int start, int length, IntPtr data);
+
+    /// <summary>Gets the address that <see cref="RecordView"/> recorded for a view.</summary>
+    /// <param name="owner">The array or memory manager behind the view.</param>
+    /// <param name="start">The start of the view in <paramref name="owner"/>.</param>
+    /// <param name="length">The length of the view.</param>
+    /// <param name="preferred">The address a field holds after the launch.</param>
+    /// <param name="data">The address, or <see cref="IntPtr.Zero"/>.</param>
+    /// <returns>Whether the launch recorded the view.</returns>
+    bool TryGetViewData(object owner, int start, int length, IntPtr preferred, out IntPtr data);
+
+    /// <summary>
     /// Records that the kernel assigned to <paramref name="field"/> an array that is none of the launch's, which the
     /// launcher reports after the launch's own error (<see cref="ThrowIfUnresolved"/>). The first one is kept.
     /// </summary>
