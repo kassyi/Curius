@@ -156,6 +156,26 @@ public sealed class UsingUnwindBarrierTests
     public async Task ConvergedLanesFailInDispose_OwnerIsNotTheLeader_ReplacesTheFailure()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+
+        await AssertConvergedLanesReplaceAsync();
+    }
+
+    // [WHY] The same when the record of the launch holds the error of another launch (a record that is not complete,
+    // as of a launch that still runs): the failure of the lane 5 goes to the shared record, and the lane that records
+    // for the warp has to be looked for there as well
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ConvergedLanesFailInDispose_RecordOfLaunchHeldByAnotherLaunch_ReplacesTheFailureInTheSharedRecord()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        GpuKernelLoader.EnsureInitialized();
+
+        using var held = new ForeignRecords();
+        await AssertConvergedLanesReplaceAsync();
+    }
+
+    private static async Task AssertConvergedLanesReplaceAsync()
+    {
         const int Launches = 50;
         var keys = new int[BlockSize];
         keys[5] = UsingUnwindBarrierKernels.FailKey;
@@ -173,6 +193,33 @@ public sealed class UsingUnwindBarrierTests
 
             var ex = Assert.IsType<InvalidOperationException>(thrown);
             Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
+        }
+    }
+
+    // Every record of the ring holds an error that is not complete, as of another launch that still runs: a launch
+    // cannot take its own record and records into the shared one
+    private sealed unsafe class ForeignRecords : IDisposable
+    {
+        private const uint ForeignEpoch = 0x7F000001u;
+        private readonly nint[] _records = new nint[(int)LaunchErrorRecords.Records];
+
+        public ForeignRecords()
+        {
+            for (var index = 0; index < _records.Length; index++)
+            {
+                var record = LaunchErrorRecords.RecordForTest((uint)index);
+                Assert.True(record != null, "the per-launch records were not allocated");
+                _records[index] = (nint)record;
+                Volatile.Write(ref *(ulong*)record, (uint)CuriusErrorCode.IndexOutOfRange | ((ulong)ForeignEpoch << 32));
+            }
+        }
+
+        public void Dispose()
+        {
+            foreach (var record in _records)
+            {
+                Volatile.Write(ref *(ulong*)record, 0ul);
+            }
         }
     }
 
