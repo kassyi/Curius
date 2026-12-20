@@ -13231,6 +13231,7 @@
 - {file: "TestCases/Generators/ExtensionBlockMethodGroup.cs", method: "Kern.K", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockNotPartial.cs", method: "Ext.SyncAdd", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockNotPartial.cs", method: "Kern.K", kind: "Kernel", count: 1}
+- {file: "TestCases/Generators/ExtensionBlockOperators.cs", method: "Kern.Run", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Ext.Chain", kind: "DeviceFunction", count: 2}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Ext.Chain", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 2}
 - {file: "TestCases/Generators/ExtensionBlockOutVariables.cs", method: "Ext.Chain", unsupported: "NativePlain:IrAssignment/-", count: 2}
