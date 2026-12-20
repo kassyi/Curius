@@ -44,6 +44,7 @@
     <Compile Include="..\..\Shared\Cuda\NvccGencode.cs" Link="Cuda\NvccGencode.cs" />
     <!-- Shared with the build tasks: the line that names the functions whose spills are not reported. -->
     <Compile Include="..\..\Shared\Cuda\SpillSuppressionLine.cs" Link="Cuda\SpillSuppressionLine.cs" />
+    <Compile Include="..\..\Shared\Cpu\NativeStacksLine.cs" Link="Cpu\NativeStacksLine.cs" />
   </ItemGroup>
 
   <ItemGroup>
