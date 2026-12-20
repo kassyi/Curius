@@ -6,7 +6,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A property of an imported type passed to an <c>in</c> parameter is a copy of the value, on the managed, native and
-/// CUDA paths. Every value is also checked against the number the C# definition gives, written in the comment of its case.
+/// CUDA paths. Every value is also checked against the number the C# definition gives, written in the comment of its
+/// case.
 /// </summary>
 [TestTarget(ExecutionTarget.GpuExecution)]
 [Category(TestCategory.Differential)]
