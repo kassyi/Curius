@@ -4,7 +4,13 @@
 // failed (not a finite number) is left out, never stored as a value.
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { FreeMemoryDropWindowMs, FreeMemoryKeepMs, FreeMemoryMaxGapMs, FreeMemoryWarmupMs } from "./constants.ts";
+import {
+  FreeMemoryDropWindowMs,
+  FreeMemoryKeepMs,
+  FreeMemoryMaxGapMs,
+  FreeMemorySampleMs,
+  FreeMemoryWarmupMs,
+} from "./constants.ts";
 import { errorMessage, replaceFile } from "./history.ts";
 
 /** One measured reading: when (ms since the epoch) and the free memory then (MB). */
@@ -61,17 +67,17 @@ export function quantileOf(values: readonly number[], quantile: number): number 
   return sorted[Math.floor(quantile * (sorted.length - 1))];
 }
 
+/** The measured drops the margin needs: as many as FreeMemoryWarmupMs of readings gives. */
+export const WarmupDrops = Math.round(FreeMemoryWarmupMs / FreeMemorySampleMs);
+
 /**
- * The margin the extra grant keeps free, in MB: the `quantile` of the recorded drops. Undefined while the record spans
- * less than FreeMemoryWarmupMs or has no measured drop: then nothing is granted on the extra grant.
+ * The margin the extra grant keeps free, in MB: the `quantile` of the recorded drops. Undefined while fewer than
+ * WarmupDrops drops were measured (the span of the record alone is no measure: one old reading would make it long):
+ * then nothing is granted on the extra grant.
  */
 export function extraMarginMb(samples: readonly FreeMemorySample[], quantile: number): number | undefined {
-  const first = samples[0];
-  const last = samples[samples.length - 1];
-  if (first === undefined || last === undefined || last[0] - first[0] < FreeMemoryWarmupMs) {
-    return undefined;
-  }
-  return quantileOf(freeMemoryDrops(samples), quantile);
+  const drops = freeMemoryDrops(samples);
+  return drops.length >= WarmupDrops ? quantileOf(drops, quantile) : undefined;
 }
 
 /** The readings of a free-memory.json, or [] when it is missing or damaged (the damage is logged). */
@@ -119,6 +125,8 @@ export class FreeMemoryRecord {
   private readonly log: (text: string) => void;
   private readonly samples: FreeMemorySample[];
   private unsaved = 0;
+  /** The margin per quantile, worked out once per reading added (a grant pass asks for it several times). */
+  private readonly margins = new Map<number, number | undefined>();
 
   constructor(file: string, log: (text: string) => void, now = Date.now()) {
     this.file = file;
@@ -133,6 +141,7 @@ export class FreeMemoryRecord {
       return;
     }
     this.samples.push([at, mb]);
+    this.margins.clear();
     while ((this.samples[0] as FreeMemorySample)[0] <= at - FreeMemoryKeepMs) {
       this.samples.shift();
     }
@@ -143,7 +152,10 @@ export class FreeMemoryRecord {
 
   /** The extra grant's margin from the record (extraMarginMb). */
   marginMb(quantile: number): number | undefined {
-    return extraMarginMb(this.samples, quantile);
+    if (!this.margins.has(quantile)) {
+      this.margins.set(quantile, extraMarginMb(this.samples, quantile));
+    }
+    return this.margins.get(quantile);
   }
 
   /** The readings, oldest first. */

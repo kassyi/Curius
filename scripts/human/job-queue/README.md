@@ -379,15 +379,16 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     compile memory of every running job, as if their peaks came at once, and they rarely do (on one machine's record of
     a day, what the running jobs took within 10 minutes was a median 0.44 of their outstanding, 0.97 at the 99th
     percentile). So the first job of slots that the headroom alone holds is granted all the same when
-    `available - charges of this pass - charge - reserve >= margin`, fewer than `compilerMemory.extraGrant.count` (1)
+    `available - charges of this pass - outstanding of the jobs granted within the last 10 minutes - charge - reserve >= margin`
+    (a job granted a moment ago has not taken its memory yet), fewer than `compilerMemory.extraGrant.count` (1)
     jobs granted that way run (each keeps the mark `extra` while it runs; every other grant takes it off), no running
     local job was re-registered after a restart (`adopted`: the mark is not kept across a restart), and it is not held
     by a drain of another job. The margin is no configured number: the server records the machine's free memory every
     30 s (only readings that were measured; the last 24 hours, in `free-memory.json` of the state directory, so a
     restart does not start over), and the margin is the `extraGrant.quantile` (0.95) of the drops of free memory over
     10 minutes in that record (`freeMemoryDrops`: per reading, how far the free memory fell within the next 10 minutes;
-    a window with a gap over 90 s or past the end of the record is not measured). With less than an hour of record
-    there is no margin and no extra grant; `count` 0 turns it off. The grant line adds `extra margin <n> MB`. The
+    a window with a gap over 90 s or past the end of the record is not measured). With fewer measured drops than an hour of
+    readings gives (120; a long span of few readings is not enough) there is no margin and no extra grant; `count` 0 turns it off. The grant line adds `extra margin <n> MB`. The
     turns, backfilling and the `status` forecast do not use it.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.

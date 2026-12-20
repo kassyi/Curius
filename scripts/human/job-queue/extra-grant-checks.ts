@@ -7,9 +7,16 @@ import type * as Assert from "node:assert";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { FreeMemoryDropWindowMs, FreeMemoryKeepMs, FreeMemoryWarmupMs, HeadroomDrainMs } from "./constants.ts";
+import { FreeMemoryDropWindowMs, FreeMemoryKeepMs, HeadroomDrainMs } from "./constants.ts";
 import { validateConfig } from "./config.ts";
-import { extraMarginMb, FreeMemoryRecord, freeMemoryDrops, quantileOf, type FreeMemorySample } from "./free-memory.ts";
+import {
+  extraMarginMb,
+  FreeMemoryRecord,
+  freeMemoryDrops,
+  quantileOf,
+  WarmupDrops,
+  type FreeMemorySample,
+} from "./free-memory.ts";
 import { Scheduler, type MemoryHeadroom, type SchedulerJob } from "./scheduler.ts";
 import { job } from "./scheduler-checks.ts";
 
@@ -53,6 +60,29 @@ export function checkExtraGrantWhenMarginCovers(assert: AssertModule): void {
   assert.strictEqual(b.extra, true, "it is marked as granted on the extra grant");
   assert.strictEqual(s.headroomNotes.get(b)?.extraMarginMb, 5000, "the grant line can show the margin");
   assert.strictEqual(a.extra, undefined, "a job granted on the budget is not marked");
+}
+
+/** What is left exactly equal to the margin is enough. */
+export function checkExtraGrantBoundary(assert: AssertModule): void {
+  const { scheduler: s } = machine(20000, 7000);
+  assert.strictEqual(s.enqueue(charged(1, 8000), 0).length, 1);
+  const b = charged(2, 12000);
+  assert.deepStrictEqual(s.enqueue(b, 0), [b], "20000 - 1000 - 12000 = 7000 covers 7000");
+}
+
+/**
+ * A job granted within the drop window has not taken its memory yet: what it still owes is taken off too. Running job
+ * R (4000) granted at 0, 20000 free, reserve 1000, margin 1000, B of 16000: at 1000, 20000 - 1000 - 4000 - 16000 < 1000;
+ * once R was granted longer than the window ago, 20000 - 1000 - 16000 = 3000 covers it.
+ */
+export function checkExtraGrantRecentGrant(assert: AssertModule): void {
+  const { scheduler: s } = machine(20000, 1000);
+  assert.strictEqual(s.enqueue(charged(1, 4000), 0).length, 1);
+  const b = charged(2, 16000);
+  assert.deepStrictEqual(s.enqueue(b, 1000), [], "R was granted a second ago: its 4000 is not in the free memory yet");
+  assert.strictEqual(s.waitFor(b, 1000), "headroom");
+  assert.deepStrictEqual(s.grant(FreeMemoryDropWindowMs + 1), [b], "R is older than the window: B is granted extra");
+  assert.strictEqual(b.extra, true);
 }
 
 /** Short of the margin, or with no margin known yet, or with count 0: the job waits for headroom as before. */
@@ -144,16 +174,21 @@ export function checkFreeMemoryDrops(assert: AssertModule): void {
   assert.strictEqual(quantileOf([], 0.5), undefined);
 }
 
-/** The margin needs FreeMemoryWarmupMs of record; it is the quantile of the drops over FreeMemoryDropWindowMs. */
+/** The margin needs WarmupDrops measured drops, not a long span; it is the quantile of the drops over the window. */
 export function checkExtraMarginWarmup(assert: AssertModule): void {
   const step = 30_000;
   const steps = (ms: number) => Math.round(ms / step);
   const flat = (n: number): FreeMemorySample[] => Array.from({ length: n }, (_, i) => [i * step, 20000] as const);
-  assert.strictEqual(extraMarginMb(flat(steps(FreeMemoryWarmupMs)), 0.95), undefined, "one step short of the warm-up");
-  assert.strictEqual(extraMarginMb(flat(steps(FreeMemoryWarmupMs) + 1), 0.95), 0, "a flat record: no drop");
-  const dipping = flat(steps(FreeMemoryWarmupMs) + steps(FreeMemoryDropWindowMs) + 1).map(
-    ([at, mb], i): FreeMemorySample => [at, i % 40 === 39 ? mb - 6000 : mb],
-  );
+  // n readings measure n - (window / step) drops: the warm-up needs WarmupDrops of them
+  const needed = WarmupDrops + steps(FreeMemoryDropWindowMs);
+  assert.strictEqual(extraMarginMb(flat(needed - 1), 0.95), undefined, "one drop short of the warm-up");
+  assert.strictEqual(extraMarginMb(flat(needed), 0.95), 0, "a flat record: no drop");
+  const oldAndShort: FreeMemorySample[] = [
+    [0, 20000],
+    ...flat(steps(FreeMemoryDropWindowMs) + 5).map(([at, mb]): FreeMemorySample => [at + 23 * 3_600_000, mb]),
+  ];
+  assert.strictEqual(extraMarginMb(oldAndShort, 0.95), undefined, "a long span of few readings is no warm-up");
+  const dipping = flat(needed + 1).map(([at, mb], i): FreeMemorySample => [at, i % 40 === 39 ? mb - 6000 : mb]);
   assert.strictEqual(
     extraMarginMb(dipping, 0.95),
     6000,
@@ -214,6 +249,8 @@ export function checkExtraGrantConfig(assert: AssertModule): void {
 export const ExtraGrantChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   checkExtraGrantWhenMarginCovers,
   checkExtraGrantRefused,
+  checkExtraGrantBoundary,
+  checkExtraGrantRecentGrant,
   checkExtraGrantOneAtATime,
   checkExtraGrantCount,
   checkExtraGrantAfterRestart,
