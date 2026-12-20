@@ -15,7 +15,7 @@ namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 /// </param>
 internal readonly record struct NativeUnitFile(string Sha256Hex, bool Exists, bool? RunsOnNativeStacks)
 {
-    // Line 1 is the symbol header (a hex hash) and line 2 the native stacks line, together about 90 bytes
+    // Line 1 is the symbol header (a hex hash) and line 2 the native stacks line, together under 80 bytes
     private const int PrefixBytes = 512;
     private const int BufferBytes = 81920;
 
