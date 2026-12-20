@@ -29,6 +29,7 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 internal static class IrCppSpellingComparer
 {
     private const string UnsupportedPlaceholder = "/*unsupported:";
+    private const string SequenceStart = "([&]() {";
 
     /// <summary>
     /// Spells every supported expression of the body of <paramref name="method"/> from the IR and with the syntax rules
@@ -70,13 +71,13 @@ internal static class IrCppSpellingComparer
 
         var where = method.ContainingType.Name + "." + method.Name;
         Walk(sequenced.Body, null, null, new Spelling(declaration.SyntaxTree.GetRoot(), visitor, context, profile, where,
-            report));
+            report, new IrCppNamingState(sequenced.Body)));
         return report;
     }
 
     // Everything one comparison of a method needs, so that the walk passes one thing
     private sealed record Spelling(SyntaxNode Root, RoslynToCudaVisitor Visitor, IrCppContext Context,
-        CppBodyProfile Profile, string Method, IrSpellingReport Report);
+        CppBodyProfile Profile, string Method, IrSpellingReport Report, IrCppNamingState Numbers);
 
     private static void Walk(IrNode node, IrNode? parent, IrNode? grandparent, Spelling spelling)
     {
@@ -114,10 +115,11 @@ internal static class IrCppSpellingComparer
             return;
         }
 
-        // A binary operator whose sequence was flattened into the sequence of the operator around it is the initializer
-        // of a temporary there, over temporaries of its own. The syntax route writes it only as the combination inside
-        // the lambda of the outer operator, never as a text of its own
-        if (IsFlattenedOperand(expression, parent, grandparent))
+        // An expression inside a sequence that reads a temporary of it (the initializer of a temporary of a flattened
+        // operator, the target of an assignment whose array and index were stored first) has no text of its own on the
+        // syntax route, which writes the original operands only inside the lambda of the sequence. The comparison of
+        // the sequence covers it; a sequence nested below is compared on its own and is not looked into
+        if (expression is not IrSequence && ReadsTemporary(expression))
         {
             spelling.Report.AddUnobservable(key);
             return;
@@ -151,6 +153,14 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // Both routes number the temporaries of a sequence on from those written before it in the method. The
+        // comparison spells one expression at a time, so the syntax route starts from the number the IR plans for the
+        // first temporary of the expression; the numbers inside the expression are still compared
+        if (FirstTemporaryNumber(expression, spelling.Numbers) is { } first)
+        {
+            spelling.Visitor.Context.Emitter.SequenceTempCounter = first;
+        }
+
         string legacy;
         try
         {
@@ -170,25 +180,72 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // The syntax walk takes sizeof and nameof as operations that may raise (the known effect difference "a nameof
+        // is a constant" of IrEffectDifferences). Over such a constant and an operand that runs a check, the syntax
+        // route keeps the order of an operator in a sequence, which the IR, holding the constant, does not need
+        if (expression is IrBinary binary && legacy.StartsWith(SequenceStart, StringComparison.Ordinal) &&
+            (HoldsSizeOrName(binary.Left, spelling.Root) || HoldsSizeOrName(binary.Right, spelling.Root)))
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
         spelling.Report.AddComparison(key, legacy, SpellFromIrOrMessage(expression, spelling),
             spelling.Method + " [" + Describe(expression, syntax) + "]");
     }
 
-    // A binary operator that reads a temporary and is the initializer of a temporary (below its implicit conversions)
-    private static bool IsFlattenedOperand(IrExpression expression, IrNode? parent, IrNode? grandparent) =>
-        expression is IrBinary binary &&
-        (parent is IrLocalDeclaration { Variable.Kind: IrVariableKind.Temporary } ||
-         (parent is IrConversion && grandparent is IrLocalDeclaration { Variable.Kind: IrVariableKind.Temporary })) &&
-        (ReadsTemporary(binary.Left) || ReadsTemporary(binary.Right));
-
-    private static bool ReadsTemporary(IrExpression operand)
+    // The number the IR plans for the first temporary of the sequences in the node, null when it holds none
+    private static int? FirstTemporaryNumber(IrNode node, IrCppNamingState numbers)
     {
-        while (operand is IrConversion conversion)
+        int? first = null;
+        if (node is IrSequence sequence)
         {
-            operand = conversion.Operand;
+            foreach (var local in sequence.Locals)
+            {
+                if (numbers.TryGetSequenceNumber(local, out var number) && (first is not { } known || number < known))
+                {
+                    first = number;
+                }
+            }
         }
 
-        return operand is IrVariableReference { Variable.Kind: IrVariableKind.Temporary };
+        foreach (var child in IrNodeChildren.Of(node))
+        {
+            if (FirstTemporaryNumber(child, numbers) is { } number && (first is not { } known || number < known))
+            {
+                first = number;
+            }
+        }
+
+        return first;
+    }
+
+    // An operand made of constants only (C# folds it), written with sizeof or nameof
+    private static bool HoldsSizeOrName(IrExpression operand, SyntaxNode root) =>
+        IsConstantTree(operand) && SyntaxOf(operand, root) is { } syntax && syntax
+            .DescendantNodesAndSelf()
+            .Any(static node => node is SizeOfExpressionSyntax or InvocationExpressionSyntax
+            {
+                Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" }
+            });
+
+    private static bool IsConstantTree(IrNode node) =>
+        node is IrConstant ||
+        (node is IrBinary or IrUnary or IrConversion && IrNodeChildren.Of(node).All(IsConstantTree));
+
+    // Whether a temporary is read below the node, outside the sequences nested in it
+    private static bool ReadsTemporary(IrNode node)
+    {
+        foreach (var child in IrNodeChildren.Of(node))
+        {
+            if (child is IrVariableReference { Variable.Kind: IrVariableKind.Temporary } ||
+                (child is not IrSequence && ReadsTemporary(child)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // Whether a node below the expression is one the writer has no row for on the route of the profile. A child
