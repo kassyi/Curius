@@ -18,6 +18,8 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
 
     private const string OperatorInScope = "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs";
 
+    private const string FieldInitializer = "Analyzers/SharedMemoryTypeKeyScope/TypeKeyedFieldInitializer.cs";
+
     private static readonly SharedMemoryTypeKeyScopeAnalyzer s_analyzer = new();
 
     [Fact]
@@ -88,6 +90,21 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
     public async Task TypeKeyedUses_CudaOnlyProject_HaveNoDiagnostics()
     {
         await GeneratorTestRunner.TestAnalyzer(OutsideScope, s_analyzer).ReportsNoDiagnosticsAsync();
+    }
+
+    // The initializer of a field has the struct as its containing symbol, not a declaration of its own: the conversion of
+    // the struct's own closed type is in its scope, the conversion of another closed type is not
+    // mutant: the containing symbol of a field declaration is null (the own conversion is reported too)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task TypeKeyedOperators_InAFieldInitializer_ReportOnlyTheOtherClosedStruct()
+    {
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(FieldInitializer, s_analyzer)
+                                                   .WithDialect("Cpu")
+                                                   .GetDiagnosticsAsync();
+
+        Assert.All(diagnostics, diagnostic => Assert.Equal("CURI0128", diagnostic.Id));
+        Assert.Equal(["014:25-014:61"], diagnostics.Select(diagnostic => Describe(diagnostic)).ToArray());
     }
 
     // line:column-line:column of the report

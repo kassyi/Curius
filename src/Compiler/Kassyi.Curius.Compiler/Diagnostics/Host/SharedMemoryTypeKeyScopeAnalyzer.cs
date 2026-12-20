@@ -264,7 +264,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         }
 
         var kind = Classify(member, model, context.CancellationToken);
-        var self = model.GetDeclaredSymbol(member, context.CancellationToken)?.ContainingType;
+        var self = GetMemberSymbol(member, model, context.CancellationToken)?.ContainingType;
         foreach (var call in calls)
         {
             if (ManagedTypeKeyedMembers.AsOperatorScopeStruct(call.Method, context.Compilation) is not { } closedStruct)
