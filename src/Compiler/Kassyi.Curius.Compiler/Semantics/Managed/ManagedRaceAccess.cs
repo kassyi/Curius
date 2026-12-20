@@ -471,10 +471,11 @@ internal static class ManagedRaceAccess
 
     // Whether the get accessor changes the instance it runs on. An accessor is not a device function and has no managed
     // version that reports its own accesses, so the call that reads the property reports the receiver for what the body does
-    // to it. The body is scanned for what it may do: assign, step or pass by ref or out a field of its struct (a captured
-    // parameter of a primary constructor is one, and so is this), a field of a field that is a value, a property of its
-    // struct whose setter is not readonly, a ref to one of these, a call of a method that is not readonly on one of these
-    // (or an extension with a ref receiver), and a read of a getter that does the same. What it cannot see is not reported
+    // to it. The operations of the body are scanned for what it may do: assign (also as an element of a deconstruction),
+    // step or pass by ref or out a field of its struct (a captured parameter of a primary constructor is one, and so is
+    // this), a field of a field that is a value, a property of its struct whose setter is not readonly, a ref to one of
+    // these, a call of a method that is not readonly on one of these (or an extension with a ref receiver), and a read of
+    // a getter that does the same. What it cannot see is not reported
     // (the getter of another assembly or compilation, a call through a delegate); see the not-reported list of the pull request
     private static bool MayChangeReceiver(IMethodSymbol? getter, Compilation compilation) =>
         getter is { IsReadOnly: false, IsStatic: false, ContainingType.IsValueType: true } &&
@@ -509,6 +510,10 @@ internal static class ManagedRaceAccess
         return changes;
     }
 
+    // Whether the body of the get accessor changes the instance it runs on. The uses of the instance are the operations
+    // that name it (this, explicit or implicit, and a captured parameter of a primary constructor), and the chain of
+    // value-type fields and inline array elements above them; the closed table in ChangesUse says which parent changes
+    // what it holds
     private static bool ScanForChangesToThis(IMethodSymbol getter, Compilation compilation, HashSet<IMethodSymbol> visiting)
     {
         var type = getter.ContainingType.OriginalDefinition;
@@ -522,31 +527,19 @@ internal static class ManagedRaceAccess
             }
 
             var model = compilation.GetSemanticModel(syntax.SyntaxTree);
-            foreach (var node in syntax.DescendantNodesAndSelf())
+            foreach (var body in GetBodies(syntax))
             {
-                var changed = node switch
+                if (model.GetOperation(body) is not { } root)
                 {
-                    AssignmentExpressionSyntax assignment => IsPartOfThis(assignment.Left, type, model),
-                    PrefixUnaryExpressionSyntax
-                    {
-                        RawKind: (int)SyntaxKind.PreIncrementExpression or (int)SyntaxKind.PreDecrementExpression
-                    } prefix => IsPartOfThis(prefix.Operand, type, model),
-                    PostfixUnaryExpressionSyntax
-                    {
-                        RawKind: (int)SyntaxKind.PostIncrementExpression or (int)SyntaxKind.PostDecrementExpression
-                    } postfix => IsPartOfThis(postfix.Operand, type, model),
-                    // ref and out, not in: an in argument is read
-                    ArgumentSyntax { RefKindKeyword.RawKind: (int)SyntaxKind.RefKeyword or (int)SyntaxKind.OutKeyword } argument =>
-                        IsPartOfThis(argument.Expression, type, model),
-                    RefExpressionSyntax reference2 => IsPartOfThis(reference2.Expression, type, model),
-                    InvocationExpressionSyntax invocation => CallChangesThis(invocation, type, model),
-                    IdentifierNameSyntax or MemberAccessExpressionSyntax =>
-                        ReadsChangingGetterOfThis(node, type, model, compilation, visiting),
-                    _ => false
-                };
-                if (changed)
+                    continue;
+                }
+
+                foreach (var operation in root.DescendantsAndSelf())
                 {
-                    return true;
+                    if (IsInstanceReference(operation, type) && ChangesUse(operation, compilation, visiting))
+                    {
+                        return true;
+                    }
                 }
             }
         }
@@ -554,104 +547,136 @@ internal static class ManagedRaceAccess
         return false;
     }
 
-    // this, a field of the struct, a property of it with a setter that is not readonly, or a parameter of its primary
-    // constructor, possibly through fields that are values (a class that a field refers to is another object)
-    private static bool IsPartOfThis(ExpressionSyntax expression, INamedTypeSymbol type, SemanticModel model)
+    // The block or expression of an accessor (an accessor of an auto-property has none)
+    private static IEnumerable<SyntaxNode> GetBodies(SyntaxNode accessor)
     {
+        switch (accessor)
+        {
+            case AccessorDeclarationSyntax declaration:
+                if (declaration.Body is { } block)
+                {
+                    yield return block;
+                }
+
+                if (declaration.ExpressionBody is { } arrow)
+                {
+                    yield return arrow.Expression;
+                }
+
+                break;
+            case ArrowExpressionClauseSyntax clause:
+                yield return clause.Expression;
+                break;
+            case PropertyDeclarationSyntax { ExpressionBody: { } propertyArrow }:
+                yield return propertyArrow.Expression;
+                break;
+            case IndexerDeclarationSyntax { ExpressionBody: { } indexerArrow }:
+                yield return indexerArrow.Expression;
+                break;
+        }
+    }
+
+    // this (named or implied) of the struct, or a parameter of its primary constructor, whose value is part of the struct
+    private static bool IsInstanceReference(IOperation operation, INamedTypeSymbol type) => operation switch
+    {
+        IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } => true,
+        IParameterReferenceOperation { Parameter.ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } ctor } =>
+            SameType(ctor.ContainingType, type),
+        _ => false
+    };
+
+    // Whether the use of the instance, or of the field of it that is a value, changes the instance
+    private static bool ChangesUse(IOperation instance, Compilation compilation, HashSet<IMethodSymbol> visiting)
+    {
+        var use = instance;
+        // C# makes a copy of the receiver of a call through a readonly field, so a call that changes it changes the copy
+        var readonlyPath = false;
         while (true)
         {
-            switch (expression)
+            switch (use.Parent)
             {
-                case ParenthesizedExpressionSyntax parenthesized:
-                    expression = parenthesized.Expression;
-                    continue;
-                case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } forgiving:
-                    expression = forgiving.Operand;
-                    continue;
-                case ThisExpressionSyntax:
-                    return true;
-                case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member
-                    when model.GetTypeSymbol(member.Expression) is { IsValueType: true } &&
-                         model.GetSymbol(member) is IFieldSymbol { IsStatic: false }:
-                    if (member.Expression is ThisExpressionSyntax)
+                case IFieldReferenceOperation { Field.IsStatic: false } field when field.Instance == use:
+                    // Only rebinding a ref field changes the struct; a write through it changes what it refers to
+                    if (field.Field.RefKind != RefKind.None)
                     {
-                        return true;
+                        return field.Parent is ISimpleAssignmentOperation { IsRef: true } rebinding &&
+                               rebinding.Target == field;
                     }
 
-                    expression = member.Expression;
+                    readonlyPath |= field.Field.IsReadOnly;
+                    use = field;
+                    // A field of a reference type is another object: the field itself is changed by an assignment, but
+                    // nothing that happens to the object it refers to changes this
+                    if (field.Type is not { IsValueType: true })
+                    {
+                        return ChangesTarget(use);
+                    }
+
                     continue;
-                // A property of a field that is a value (Inner.P), or of this (this.P): its setter may change what holds it
-                case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } property
-                    when model.GetSymbol(property) is IPropertySymbol { IsStatic: false, SetMethod.IsReadOnly: false }:
-                    if (property.Expression is ThisExpressionSyntax)
-                    {
-                        return true;
-                    }
-
-                    if (model.GetTypeSymbol(property.Expression) is not { IsValueType: true })
-                    {
-                        return false;
-                    }
-
-                    expression = property.Expression;
+                case IInlineArrayAccessOperation access when access.Instance == use:
+                    use = access;
                     continue;
             }
 
-            return model.GetSymbol(expression) switch
-            {
-                IFieldSymbol { IsStatic: false } field => SameType(field.ContainingType, type),
-                IPropertySymbol { IsStatic: false, SetMethod.IsReadOnly: false } property =>
-                    SameType(property.ContainingType, type),
-                IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } ctor } =>
-                    SameType(ctor.ContainingType, type),
-                _ => false
-            };
+            break;
         }
+
+        return ChangesTarget(use) || ChangesThroughMember(use, readonlyPath, compilation, visiting);
     }
 
-    // A call of a method that is not readonly on this (by its name or through this), on a field of it that is a value, or an
-    // extension whose receiver is a ref
-    private static bool CallChangesThis(InvocationExpressionSyntax invocation, INamedTypeSymbol type, SemanticModel model)
+    // The use is the target of a write, or passed so that the callee writes it: an assignment (simple, compound, ??=), an
+    // element of a deconstruction, ref assignment of it, a ref (not ref readonly) local initialized with it, ++ and --, a ref or
+    // out argument (a ref receiver of an extension is one), and its address
+    // [WHY] Every parent that is not in this table is a read. A change makes the access an Update, and an Update on a
+    // read that changes nothing reports a race that is not there (a correct kernel is rejected at run time)
+    private static bool ChangesTarget(IOperation use) => use.Parent switch
     {
-        if (model.GetSymbol(invocation) is not IMethodSymbol method)
-        {
-            return false;
-        }
+        IAssignmentOperation assignment => assignment.Target == use ||
+                                           (assignment is ISimpleAssignmentOperation { IsRef: true } refAssignment &&
+                                            refAssignment.Value == use),
+        ITupleOperation tuple => ParameterChanges.IsDeconstructionTarget(tuple),
+        IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol.RefKind: RefKind.Ref } } => true,
+        IIncrementOrDecrementOperation increment => increment.Target == use,
+        IArgumentOperation argument => argument.Parameter?.RefKind is RefKind.Ref or RefKind.Out,
+        IAddressOfOperation => true,
+        IEventReferenceOperation { Parent: IEventAssignmentOperation } events => events.Instance == use,
+        _ => false
+    };
 
-        if (method.ReducedFrom is { } extension)
-        {
-            return extension.Parameters[0].RefKind == RefKind.Ref &&
-                   invocation.Expression is MemberAccessExpressionSyntax reducedAccess &&
-                   IsPartOfThis(reducedAccess.Expression, type, model);
-        }
-
-        if (method is not { IsStatic: false, IsReadOnly: false } callee)
-        {
-            return false;
-        }
-
-        return callee.MethodKind == MethodKind.Ordinary && callee.ContainingType.IsValueType &&
-               invocation.Expression switch
-               {
-                   IdentifierNameSyntax => SameType(callee.ContainingType, type),
-                   MemberAccessExpressionSyntax access => IsPartOfThis(access.Expression, type, model),
-                   _ => false
-               };
-    }
-
-    // The name of a property of the struct whose getter changes it (this.Next, Next) where it is read
-    private static bool ReadsChangingGetterOfThis(SyntaxNode node, INamedTypeSymbol type, SemanticModel model,
-        Compilation compilation, HashSet<IMethodSymbol> visiting)
+    // The use is the receiver of a call or of a property: a method that is not readonly, on a struct that is not
+    // readonly, a set accessor of that kind, or a get accessor that changes the struct it runs on (the use of a
+    // property is read by its getter, written by its setter, and both by a compound assignment, ++ and --)
+    private static bool ChangesThroughMember(IOperation use, bool readonlyPath, Compilation compilation,
+        HashSet<IMethodSymbol> visiting)
     {
-        if (node is MemberAccessExpressionSyntax { Expression: not ThisExpressionSyntax } ||
-            node.Parent is MemberAccessExpressionSyntax parent && parent.Name == node)
+        if (readonlyPath || use.Type is not { IsValueType: true })
         {
             return false;
         }
 
-        return model.GetSymbol(node) is IPropertySymbol { IsStatic: false, GetMethod: { } other } property &&
-               SameType(property.ContainingType, type) && !other.IsReadOnly &&
-               MayChangeReceiver(other.OriginalDefinition, compilation, visiting);
+        switch (use.Parent)
+        {
+            case IInvocationOperation invocation when invocation.Instance == use:
+                return invocation.TargetMethod is { IsStatic: false, IsReadOnly: false } method &&
+                       method.ContainingType is { IsValueType: true, IsReadOnly: false };
+            case IPropertyReferenceOperation property when property.Instance == use:
+                var (reads, writes) = property.Parent switch
+                {
+                    _ when property.Property.RefKind != RefKind.None => (true, false),
+                    ISimpleAssignmentOperation assignment when assignment.Target == property => (false, true),
+                    IAssignmentOperation assignment when assignment.Target == property => (true, true),
+                    IIncrementOrDecrementOperation increment when increment.Target == property => (true, true),
+                    ITupleOperation tuple when ParameterChanges.IsDeconstructionTarget(tuple) => (false, true),
+                    _ => (true, false)
+                };
+                return (reads && property.Property.GetMethod is { IsStatic: false, IsReadOnly: false } getter &&
+                        getter.ContainingType is { IsValueType: true, IsReadOnly: false } &&
+                        MayChangeReceiver(getter.OriginalDefinition, compilation, visiting)) ||
+                       (writes && property.Property.SetMethod is { IsStatic: false, IsReadOnly: false } setter &&
+                        setter.ContainingType is { IsValueType: true, IsReadOnly: false });
+            default:
+                return false;
+        }
     }
 
     private static bool SameType(INamedTypeSymbol? left, INamedTypeSymbol right) =>
