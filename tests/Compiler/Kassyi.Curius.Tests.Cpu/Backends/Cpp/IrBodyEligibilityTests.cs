@@ -141,8 +141,9 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
     }
 
     // The forms the plain native route spells and CUDA does not are the ones of the rows that differ by dialect, no
-    // other: a delegate type (CUDA writes it as auto) and a method in no CUDA population. The reasons are listed in the
-    // expected file under nativeOnly; this test names what is allowed there
+    // other: a delegate type (CUDA writes it as auto) of a declared local or of a variable read (a parameter of an
+    // array of delegates), and a method in no CUDA population. The reasons are listed in the expected file under
+    // nativeOnly; this test names what is allowed there
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Eligibility_EligibleOnNativeButNotOnCuda_AreDelegateTypesOnly()
@@ -152,7 +153,7 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
         Assert.NotEmpty(onlyNative);
         Assert.All(onlyNative, static entry => Assert.True(
             entry is { InPopulation: true, Reason: IrBodyIneligibility.UnsupportedForm } &&
-            entry.Detail == "Cuda:IrLocalDeclaration/Type:Delegate",
+            entry.Detail is "Cuda:IrLocalDeclaration/Type:Delegate" or "Cuda:IrVariableReference/Type:Delegate",
             $"{entry.Method}: {entry.Reason} {entry.Detail}"));
     }
 

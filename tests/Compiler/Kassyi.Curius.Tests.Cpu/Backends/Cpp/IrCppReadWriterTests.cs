@@ -133,7 +133,9 @@ public class IrCppReadWriterTests
         var planned = SequencedBody(CounterType, "ImplicitField");
         var other = SequencedBody(CounterType, "ExplicitField");
         var names = IrCppNames.Create(planned, new TranspilerCppNameSource());
-        var plannedField = IrNodeChildren.DescendantsAndSelf(planned.Sequenced.Body).OfType<IrFieldReference>().Single();
+        var plannedField = IrNodeChildren.DescendantsAndSelf(planned.Sequenced.Body)
+            .OfType<IrFieldReference>()
+            .Single();
         var otherField = IrNodeChildren.DescendantsAndSelf(other.Sequenced.Body).OfType<IrFieldReference>().Single();
 
         Assert.Equal(MemberText(CounterType, "Total"), names.MemberName(plannedField));

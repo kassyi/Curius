@@ -47,7 +47,15 @@ public struct IrReadCounter
     [GpuDeviceFunction] public int ExplicitField() => this.Total + 1;
     [GpuDeviceFunction] public int ThisElement(int i) => Buckets[i];
     [GpuDeviceFunction] public int ThisLength() => Buckets.Length;
-    [GpuDeviceFunction] public IrReadCounter ThisValue() => this;
+
+    // this read as a value (the struct holds an array, so it is copied to a local and not returned)
+    [GpuDeviceFunction]
+    public int ThisValue()
+    {
+        var copy = this;
+        return copy.Total;
+    }
+
     [GpuDeviceFunction] public readonly int ReadonlyField() => Total;
     [GpuDeviceFunction] public int Get() => Total;
 
