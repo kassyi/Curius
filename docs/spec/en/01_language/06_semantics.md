@@ -49,7 +49,7 @@ A data race is the exception to the second row: only the managed path detects on
 
 ### Checks Kept in Release CUDA Builds
 
-The release CUDA build keeps four checks. Each adds one compare and one branch that normal use does not take:
+The release CUDA build keeps four checks. Each adds a test and a branch that normal use does not take (a compare for a division or an addition, the high word for a 64-bit multiply, both ends of the range for a floating-point conversion):
 
 | Check | Trigger Condition | Exception |
 | :--- | :--- | :--- |
@@ -211,7 +211,7 @@ byte Narrow(int x) { checked { return (byte)x; } } // 256 and -1 throw
 int Wrap(int a, int b) => unchecked(a + b);       // wraps, also in a project with CheckForOverflowUnderflow
 ```
 
-The checked operations are `+`, `-`, `*`, `/`, `%` (`int.MinValue % -1` throws in a checked context), unary `-`, `++`, `--`, the compound assignments, and the explicit conversions between integer types, from a floating-point type to an integer type (a `NaN`, an infinity or a value outside the range throws), and to or from an enum. The result of an operation on a type narrower than `int` is checked when it is narrowed back (`byte b = 255; b++;`). A constant expression that overflows is a compile error in C#, as before. An operation whose operands the compiler can prove to fit has no check. Integer arithmetic, steps and compound assignments on a `Nullable<T>`, and pointer arithmetic, in a checked context are reported as [`CURI0003`](../03_bcl_api/diagnostics/CURI0003.md): their check is not written yet, so use an `unchecked` context for them.
+The checked operations are `+`, `-`, `*`, `/`, `%` (`int.MinValue % -1` throws in a checked context), unary `-`, `++`, `--`, the compound assignments, and the explicit conversions between integer types, from a floating-point type to an integer type (a `NaN`, an infinity or a value outside the range throws), and to or from an enum. The result of an operation on a type narrower than `int` is checked when it is narrowed back (`byte b = 255; b++;`). A constant expression that overflows is a compile error in C#, as before. An operation whose operands the compiler can prove to fit has no check. The explicit conversions of a tuple (`((byte, byte))pair`) and the numeric conversions around a user-defined conversion are checked element by element and step by step. Integer arithmetic, steps and compound assignments on a `Nullable<T>`, a user-defined conversion of a nullable value that needs a narrowing conversion, and pointer arithmetic, in a checked context are reported as [`CURI0003`](../03_bcl_api/diagnostics/CURI0003.md): their check is not written yet, so use an `unchecked` context for them.
 
 ### Explicit Opt-Out Markers
 
