@@ -395,18 +395,24 @@ public class CompileCppToNativeTaskTests
         Assert.Equal(2, linkCalls.Length);
     }
 
+    // The line of the module decides, whatever the project property says: the generator may put a module of a
+    // project without the property on stacks, and a module of a Stack project off them
     [Theory]
     [InlineData("g++", "Stack", true)]
     [InlineData("clang++", "Stack", true)]
+    [InlineData("g++", "", true)]
+    [InlineData("clang++", "StateMachine", true)]
     [InlineData("g++", "StateMachine", false)]
     [InlineData("clang++", "StateMachine", false)]
     [InlineData("g++", "", false)]
+    [InlineData("g++", "Stack", false)]
+    [InlineData("clang++", "Stack", false)]
     [Scenario(TestScenario.Boundary)]
-    public void CompileCppToNativeTask_GccClangStackBarrierModel_PassesStackClashProtection(
-        string compiler, string model, bool expectFlag)
+    public void CompileCppToNativeTask_GccClangNativeStacksLine_PassesStackFlagsOfTheModule(
+        string compiler, string model, bool runsOnNativeStacks)
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.CreateDummySource("kernel.cpp", "// source");
+        ctx.CreateDummySource("kernel.cpp", "// source", runsOnNativeStacks);
 
         var objDir = Path.Combine(ctx.TempDir, "objs");
         var toolchain = ctx.CreateGccClangToolchain(compiler);
@@ -425,7 +431,7 @@ public class CompileCppToNativeTaskTests
         var recordPath = Path.Combine(objDir, hostArch, "kernel.o" + CompileCppToNativeTask.CommandRecordExtension);
         var recordText = File.ReadAllText(recordPath);
 
-        if (expectFlag)
+        if (runsOnNativeStacks)
         {
             Assert.Contains("-fstack-clash-protection", compileCall.Arguments, StringComparison.Ordinal);
             Assert.Contains("-fstack-clash-protection", recordText, StringComparison.Ordinal);
@@ -441,10 +447,10 @@ public class CompileCppToNativeTaskTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void CompileCppToNativeTask_MsvcStackBarrierModel_OmitsGccStackClashFlag()
+    public void CompileCppToNativeTask_MsvcNativeStacksLine_OmitsGccStackClashFlag()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.CreateDummySource("kernel.cpp", "// source");
+        ctx.CreateDummySource("kernel.cpp", "// source", runsOnNativeStacks: true);
 
         var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateMsvcToolchain());
         task.CuriusNativeBarrierModel = "Stack";
@@ -474,5 +480,75 @@ public class CompileCppToNativeTaskTests
         Assert.False(task.Execute());
         var error = Assert.Single(ctx.BuildEngine.LoggedErrors);
         Assert.Contains("CuriusNativeBarrierModel", error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("// source\n")]
+    [InlineData("// curius-symbols: 0000000000000000\n// source\n")]
+    [InlineData("// curius-symbols: 0000000000000000\n// curius:native-stacks maybe\n")]
+    [InlineData("// curius-symbols: 0000000000000000\n// curius:native-stacks true \n")]
+    [InlineData("// curius-symbols: 0000000000000000\n\n// curius:native-stacks true\n")]
+    [InlineData("// curius:native-stacks true\n// curius-symbols: 0000000000000000\n")]
+    [InlineData("")]
+    [Scenario(TestScenario.SadPath)]
+    public void CompileCppToNativeTask_NoNativeStacksLineOnLine2_FailsBeforeCompiling(string content)
+    {
+        using var ctx = new CompileTaskTestContext();
+        var path = Path.Combine(ctx.TempDir, "kernel.cpp");
+        File.WriteAllText(path, content);
+
+        var task = ctx.CreateCppTask(["kernel.cpp"], ctx.CreateGccClangToolchain("g++"));
+
+        Assert.False(task.Execute());
+        var error = Assert.Single(ctx.BuildEngine.LoggedErrors);
+        Assert.Contains(path, error, StringComparison.Ordinal);
+        Assert.Contains("line 2", error, StringComparison.Ordinal);
+        Assert.Contains("Rebuild", error, StringComparison.Ordinal);
+        Assert.Empty(ctx.Runner.Invocations.Where(static i => i.Arguments.Contains("-c ", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CompileCppToNativeTask_UnitsDisagreeOnNativeStacks_FailsBeforeCompiling()
+    {
+        using var ctx = new CompileTaskTestContext();
+        ctx.CreateDummySource("Mod.g.cpp", "// unit 0", runsOnNativeStacks: true);
+        ctx.CreateDummySource("Mod.1.g.cpp", "// unit 1", runsOnNativeStacks: false);
+
+        var task = ctx.CreateCppTask(["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"));
+
+        Assert.False(task.Execute());
+        var error = Assert.Single(ctx.BuildEngine.LoggedErrors);
+        Assert.Contains("disagree", error, StringComparison.Ordinal);
+        Assert.Contains("Mod.g.cpp", error, StringComparison.Ordinal);
+        Assert.Contains("Mod.1.g.cpp", error, StringComparison.Ordinal);
+        Assert.Empty(ctx.Runner.Invocations.Where(static i => i.Arguments.Contains("-c ", StringComparison.Ordinal)));
+    }
+
+    // Two modules of one build decide alone: one on stacks, one not
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CompileCppToNativeTask_ModulesDifferOnNativeStacks_EachGetsItsOwnFlags()
+    {
+        using var ctx = new CompileTaskTestContext();
+        ctx.CreateDummySource("Stacked.g.cpp", "// stacked", runsOnNativeStacks: true);
+        ctx.CreateDummySource("Plain.g.cpp", "// plain", runsOnNativeStacks: false);
+
+        var task = ctx.CreateCppTask(["Stacked.g.cpp", "Plain.g.cpp"], ctx.CreateGccClangToolchain("g++"));
+
+        Assert.True(task.Execute());
+        var invocations = ctx.Runner.Invocations.Where(static i => i.FileName == "g++").ToArray();
+        var stackedCompile = Assert.Single(invocations,
+            static i => i.Arguments.Contains("Stacked.g.cpp", StringComparison.Ordinal));
+        var plainCompile = Assert.Single(invocations,
+            static i => i.Arguments.Contains("Plain.g.cpp", StringComparison.Ordinal));
+        Assert.Contains("-fstack-clash-protection", stackedCompile.Arguments, StringComparison.Ordinal);
+        Assert.DoesNotContain("-fstack-clash-protection", plainCompile.Arguments, StringComparison.Ordinal);
+
+        var links = invocations.Where(static i => i.Arguments.Contains("-shared", StringComparison.Ordinal)).ToArray();
+        var stackedLink = Assert.Single(links, static i => i.Arguments.Contains("Stacked", StringComparison.Ordinal));
+        var plainLink = Assert.Single(links, static i => i.Arguments.Contains("Plain", StringComparison.Ordinal));
+        Assert.Contains("-Wl,-z,nodelete", stackedLink.Arguments, StringComparison.Ordinal);
+        Assert.DoesNotContain("-Wl,-z,nodelete", plainLink.Arguments, StringComparison.Ordinal);
     }
 }
