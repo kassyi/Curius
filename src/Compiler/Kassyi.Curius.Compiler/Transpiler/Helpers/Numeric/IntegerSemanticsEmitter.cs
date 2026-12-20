@@ -1,6 +1,8 @@
 using System.Buffers;
 using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 using Microsoft.CodeAnalysis.Operations;
+using Names = Kassyi.Curius.Compiler.CuriusInternalNames.IntegerSemantics;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Numeric;
 
@@ -102,32 +104,40 @@ internal static class IntegerSemanticsEmitter
                 ? StepForm.OldValue
                 : StepForm.NewValue;
         var undo = IntegerSemantics.GetStepUndoHelper(operation);
-        AppendWithSpilledTarget(operand, value: null, new StepPlan(step, Site: null, cast, form, undo), ref context);
+        var (site, secondSite) = DivisorCheckEmitter.PlanSites(step, node, ref context);
+        var narrowSite = IntegerSemantics.IsStepNarrowingChecked(operation)
+            ? DivisorCheckEmitter.PlanOverflowSite(node, ref context)
+            : (NullCheckSite?)null;
+        var plan = new StepPlan(step, site, secondSite, narrowSite, cast, form, undo);
+        AppendWithSpilledTarget(operand, value: null, plan, ref context);
     }
 
     /// <summary>
-    /// Writes the compound assignment <paramref name="operation"/> (<paramref name="node"/>), for which
-    /// <see cref="IntegerSemantics.GetCompoundHelper"/> gave <paramref name="binaryHelper"/>, as
+    /// Writes the compound assignment <paramref name="operation"/> (<paramref name="node"/>) as
     /// <c>x=(T)__curius_add_i32(x,y)</c> (parenthesized where its value is used; the cast narrows to a target narrower
     /// than the operator), with the parts of the target whose evaluation writes something in temporaries (see
-    /// <see cref="AppendStep"/>). A division passes the place of its divisor check last (<paramref name="site"/>,
-    /// <see cref="DivisorCheck"/>).
+    /// <see cref="AppendStep"/>). <paramref name="compoundOperator"/> gives the function (null for a left shift of a
+    /// narrow target in a checked context, written as the operator with its masked count), the places of its
+    /// checks and the place of the narrowing check (<see cref="DivisorCheck"/>, <see cref="OverflowCheck"/>).
     /// </summary>
     public static void AppendCompound(ICompoundAssignmentOperation operation, AssignmentExpressionSyntax node,
-        string binaryHelper, NullCheckSite? site, ref TranspileContext context)
+        in CompoundOperator compoundOperator, ref TranspileContext context)
     {
         var cast = IntegerSemantics.GetCompoundNarrowing(operation);
         var form = IsValueUsed(node, context.Query.SemanticModel) ? StepForm.NewValue : StepForm.Statement;
-        var plan = new StepPlan(binaryHelper, site, cast, form, Undo: null);
+        var plan = new StepPlan(compoundOperator.Helper, compoundOperator.Site, compoundOperator.SecondSite,
+            compoundOperator.NarrowSite, cast, form, Undo: null, compoundOperator.ShiftMask,
+            node.IsKind(SyntaxKind.LeftShiftAssignmentExpression) ? "<<" : ">>", operation.Value);
         AppendWithSpilledTarget(node.Left, node.Right, plan, ref context);
     }
 
     /// <summary>
-    /// Writes <c>&lt;helper&gt;(&lt;left&gt;,&lt;right&gt;)</c>; a division passes the place of its divisor check last
-    /// (<paramref name="site"/>, <see cref="DivisorCheck"/>).
+    /// Writes <c>&lt;helper&gt;(&lt;left&gt;,&lt;right&gt;)</c>; a division passes the place of its divisor check last,
+    /// and checked arithmetic the place of its overflow check (<paramref name="sites"/>, <see cref="DivisorCheck"/>,
+    /// <see cref="OverflowCheck"/>).
     /// </summary>
-    public static void AppendCall(string helper, ExpressionSyntax left, ExpressionSyntax right, NullCheckSite? site,
-        ref TranspileContext context)
+    public static void AppendCall(string helper, ExpressionSyntax left, ExpressionSyntax right,
+        (NullCheckSite? First, NullCheckSite? Second) sites, ref TranspileContext context)
     {
         context.Emitter.Writer.Append(helper);
         using (context.Emitter.Writer.Parentheses())
@@ -135,18 +145,90 @@ internal static class IntegerSemanticsEmitter
             context.Visitor.Visit(left.UnwrapParentheses());
             context.Emitter.Writer.Append(',');
             context.Visitor.Visit(right.UnwrapParentheses());
-            NullCheckSiteWriter.AppendSiteArgument(context.Emitter.Writer, site);
+            NullCheckSiteWriter.AppendSiteArguments(context.Emitter.Writer, sites);
         }
     }
 
-    /// <summary>Writes <c>&lt;helper&gt;(&lt;operand&gt;)</c> (a negation).</summary>
-    public static void AppendUnaryCall(string helper, ExpressionSyntax operand, ref TranspileContext context)
+    /// <summary>
+    /// Writes <c>&lt;helper&gt;(&lt;operand&gt;)</c> (a negation); a checked negation passes the place of its overflow
+    /// check last (<paramref name="site"/>).
+    /// </summary>
+    public static void AppendUnaryCall(string helper, ExpressionSyntax operand, NullCheckSite? site,
+        ref TranspileContext context)
     {
         context.Emitter.Writer.Append(helper);
         using (context.Emitter.Writer.Parentheses())
         {
             context.Visitor.Visit(operand.UnwrapParentheses());
+            NullCheckSiteWriter.AppendSiteArgument(context.Emitter.Writer, site);
         }
+    }
+
+    /// <summary>
+    /// Writes what precedes the parenthesized operation whose result is narrowed to <paramref name="type"/>: the cast
+    /// <c>(T)</c>, or <c>__curius_narrow_checked&lt;T&gt;</c> when <paramref name="site"/> is the place of the overflow check of
+    /// a checked context (<see cref="AppendNarrowingSite"/> writes its end).
+    /// </summary>
+    public static void AppendNarrowing(ITypeSymbol type, NullCheckSite? site, ref TranspileContext context)
+    {
+        if (site == null)
+        {
+            ArithmeticConversionsEmitter.AppendConversion(type, ref context);
+            return;
+        }
+
+        context.Emitter.Writer.Append(Names.NarrowChecked).Append('<');
+        context.Emitter.Dialect.AppendType(ref context, type);
+        context.Emitter.Writer.Append('>');
+    }
+
+    /// <summary>Writes the place of the check that ends the arguments of <see cref="AppendNarrowing"/>.</summary>
+    public static void AppendNarrowingSite(NullCheckSite? site, ref TranspileContext context) =>
+        NullCheckSiteWriter.AppendSiteArgument(context.Emitter.Writer, site);
+
+    /// <summary>
+    /// Writes what precedes the operand of the checked conversion <paramref name="conversion"/>:
+    /// <c>__curius_to_checked_i32(</c> for a floating-point operand, <c>__curius_narrow_checked&lt;T,V&gt;((V)(</c>
+    /// for an integer.
+    /// </summary>
+    public static void AppendCheckedPrefix(CheckedConversion conversion, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        if (conversion.NeedsCast)
+        {
+            using (writer.Parentheses())
+            {
+                context.Emitter.Dialect.AppendType(ref context, conversion.Target);
+            }
+        }
+
+        if (conversion.IsFloat)
+        {
+            writer.Append(conversion.Helper).Append('(');
+            return;
+        }
+
+        writer.Append(conversion.Helper).Append('<');
+        context.Emitter.Dialect.AppendType(ref context, conversion.Target);
+        writer.Append(',');
+        context.Emitter.Dialect.AppendType(ref context, conversion.Source);
+        writer.Append(">((");
+        context.Emitter.Dialect.AppendType(ref context, conversion.Source);
+        writer.Append(")(");
+    }
+
+    /// <summary>Writes what follows the operand of a checked conversion, with the place of its check.</summary>
+    public static void AppendCheckedSuffix(CheckedConversion conversion, NullCheckSite site,
+        ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        if (!conversion.IsFloat)
+        {
+            writer.Append(')');
+        }
+
+        NullCheckSiteWriter.AppendSiteArgument(writer, site);
+        writer.Append(')');
     }
 
     // How the value of a step or a compound assignment is used: not at all, the new value, or the old value of a
@@ -158,11 +240,14 @@ internal static class IntegerSemanticsEmitter
         OldValue
     }
 
-    // What a step or a compound assignment writes: the Prelude function of its operator and the place of its divisor
-    // check (a division), the type its result is cast back to, how its value is used, and the function that steps the
-    // value back (the old value of a postfix step)
-    private readonly record struct StepPlan(string Helper, NullCheckSite? Site, ITypeSymbol? Cast, StepForm Form,
-        string? Undo);
+    // What a step or a compound assignment writes: the Prelude function of its operator (null for the operator of a
+    // left shift, with its mask and the count) and the places of its checks (the divisor check of a division, the
+    // overflow check of checked arithmetic), the type its result is cast back to and the place of the overflow check
+    // that replaces the cast in a checked context, how its value is used, and the function that steps the value back
+    // (the old value of a postfix step)
+    private readonly record struct StepPlan(string? Helper, NullCheckSite? Site, NullCheckSite? SecondSite,
+        NullCheckSite? NarrowSite, ITypeSymbol? Cast, StepForm Form, string? Undo, int ShiftMask = 0,
+        string? ShiftOperator = null, IOperation? Count = null);
 
     // <target>=(<cast>)<helper>(<target>,<value or 1>) in the form <form>. When finding the target writes something
     // (data[k++].B += 3), those parts are evaluated into temporaries first, in the C# order, and the target is written
@@ -322,7 +407,8 @@ internal static class IntegerSemanticsEmitter
             }
         }
 
-        writer.Append(plan.Undo ?? plan.Helper);
+        var undo = plan.Undo ?? plan.Helper;
+        writer.Append(undo);
         using (writer.Parentheses())
         {
             using (writer.Parentheses())
@@ -331,10 +417,17 @@ internal static class IntegerSemanticsEmitter
             }
 
             writer.Append(",1");
+            // The tested function of an unsigned step that stepping back cannot fail
+            if (undo != null && IntegerSemantics.TakesErrorSite(undo))
+            {
+                NullCheckSiteWriter.AppendSiteArguments(writer, (plan.Site, plan.SecondSite));
+            }
         }
     }
 
-    // <target>=(<cast>)<helper>(<target>,<value or 1>[,<site>])
+    // <target>=(<cast>)<helper>(<target>,<value or 1>[,<site>[,<site>]]), or in a checked context
+    // <target>=__curius_narrow_checked<T>(<helper>(...),<site>) (a left shift of a narrow target is
+    // <target>=__curius_narrow_checked<T>(<target><<<masked count>,<site>))
     private static void AppendRepeatedAssignment(ExpressionSyntax target, ExpressionSyntax? value, in StepPlan plan,
         ref TranspileContext context)
     {
@@ -343,12 +436,38 @@ internal static class IntegerSemanticsEmitter
         writer.Append('=');
         if (plan.Cast is { } cast)
         {
-            using (writer.Parentheses())
-            {
-                context.Emitter.Dialect.AppendType(ref context, cast);
-            }
+            AppendNarrowing(cast, plan.NarrowSite, ref context);
         }
 
+        if (plan.Helper == null)
+        {
+            using (writer.Parentheses())
+            {
+                AppendShiftOperation(target, value, plan, ref context);
+                AppendNarrowingSite(plan.NarrowSite, ref context);
+            }
+
+            return;
+        }
+
+        if (plan.NarrowSite != null)
+        {
+            using (writer.Parentheses())
+            {
+                AppendHelperCall(target, value, plan, ref context);
+                AppendNarrowingSite(plan.NarrowSite, ref context);
+            }
+
+            return;
+        }
+
+        AppendHelperCall(target, value, plan, ref context);
+    }
+
+    private static void AppendHelperCall(ExpressionSyntax target, ExpressionSyntax? value, in StepPlan plan,
+        ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
         writer.Append(plan.Helper);
         using (writer.Parentheses())
         {
@@ -363,7 +482,19 @@ internal static class IntegerSemanticsEmitter
                 context.Visitor.Visit(value.UnwrapParentheses());
             }
 
-            NullCheckSiteWriter.AppendSiteArgument(writer, plan.Site);
+            NullCheckSiteWriter.AppendSiteArguments(writer, (plan.Site, plan.SecondSite));
+        }
+    }
+
+    // <target><<<masked count>
+    private static void AppendShiftOperation(ExpressionSyntax target, ExpressionSyntax? value, in StepPlan plan,
+        ref TranspileContext context)
+    {
+        context.Visitor.Visit(target.UnwrapParentheses());
+        context.Emitter.Writer.Append(plan.ShiftOperator ?? "<<");
+        if (value != null)
+        {
+            AppendShiftCount(plan.Count, value, plan.ShiftMask, ref context);
         }
     }
 

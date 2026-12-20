@@ -142,8 +142,13 @@ internal static class LoopStatementTranspilers
             : null;
         var targetType = ForEachElementConversion.GetTarget(node, sourceElementType, model);
         var conversionHelper = IntegerSemantics.GetConversionHelper(sourceElementType, targetType, out var needsCast);
+        // In a checked context the conversion throws OverflowException for an element that does not fit (#2265)
+        var checkedConversion = node.Type is not RefTypeSyntax && OverflowContext.IsChecked(model, node)
+            ? CheckedIntegerSemantics.GetConversion(sourceElementType, targetType, operandRange: null)
+            : null;
         var isRefElement = node.Type is RefTypeSyntax;
-        var rawElement = conversionHelper != null || isRefElement ? context.Emitter.ForEachElementCounter++ : -1;
+        var isConverted = conversionHelper != null || checkedConversion != null;
+        var rawElement = isConverted || isRefElement ? context.Emitter.ForEachElementCounter++ : -1;
 
         context.Emitter.Writer.Append("for");
         using (context.Emitter.Writer.Parentheses())
@@ -153,7 +158,7 @@ internal static class LoopStatementTranspilers
                 // The variable is a pointer to the element, declared in the body (RefLocals)
                 context.Emitter.Writer.Append($"auto& {CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
-            else if (conversionHelper != null)
+            else if (isConverted)
             {
                 context.Emitter.Writer.Append($"auto {CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
@@ -185,18 +190,21 @@ internal static class LoopStatementTranspilers
             return;
         }
 
-        if (conversionHelper == null)
+        if (!isConverted)
         {
             LoopBodyWriter.Write(node, node.Statement, ref context);
             return;
         }
 
-        TranspileConvertedElementBody(node, targetType, conversionHelper, needsCast, rawElement, ref context);
+        TranspileConvertedElementBody(node, targetType, checkedConversion, conversionHelper, needsCast, rawElement,
+            ref context);
     }
 
-    // { <type> x = <helper>(__curius_foreach_e_<n>); <body> }
+    // { <type> x = <helper>(__curius_foreach_e_<n>); <body> }; in a checked context the element is converted by the
+    // function that tests it (__curius_narrow_checked<T,V>((V)(__curius_foreach_e_<n>),<site>))
     private static void TranspileConvertedElementBody(ForEachStatementSyntax node, ITypeSymbol? targetType,
-        string conversionHelper, bool needsCast, int rawElement, ref TranspileContext context)
+        CheckedConversion? checkedConversion, string? conversionHelper, bool needsCast, int rawElement,
+        ref TranspileContext context)
     {
         using (context.Emitter.Writer.Scope())
         {
@@ -204,18 +212,28 @@ internal static class LoopStatementTranspilers
             context.Emitter.Writer.Append(' ');
             CppNameResolver.AppendDeclaredName(node, node.Identifier, ref context);
             context.Emitter.Writer.Append(" = ");
-            if (needsCast)
+            if (checkedConversion is { } conversion)
             {
+                var site = DivisorCheckEmitter.PlanOverflowSite(node.Expression, ref context);
+                IntegerSemanticsEmitter.AppendCheckedPrefix(conversion, ref context);
+                context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
+                IntegerSemanticsEmitter.AppendCheckedSuffix(conversion, site, ref context);
+            }
+            else
+            {
+                if (needsCast)
+                {
+                    using (context.Emitter.Writer.Parentheses())
+                    {
+                        context.Emitter.Dialect.AppendType(ref context, targetType);
+                    }
+                }
+
+                context.Emitter.Writer.Append(conversionHelper);
                 using (context.Emitter.Writer.Parentheses())
                 {
-                    context.Emitter.Dialect.AppendType(ref context, targetType);
+                    context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
                 }
-            }
-
-            context.Emitter.Writer.Append(conversionHelper);
-            using (context.Emitter.Writer.Parentheses())
-            {
-                context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
 
             context.Emitter.Writer.AppendLine(";");

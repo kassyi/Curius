@@ -124,6 +124,18 @@ internal static class IntegerSemantics
             out resultType
         );
 
+    /// <summary>
+    /// Whether the enum operation <paramref name="facts"/> that <see cref="TryGetNarrowEnumResultType(in IntegerBinaryFacts, out ITypeSymbol)"/>
+    /// casts back to the narrow underlying type throws for a result that does not fit it: <c>checked(e + 1)</c> of a
+    /// <see langword="byte"/> enum at its largest value.
+    /// </summary>
+    public static bool IsNarrowEnumChecked(in IntegerBinaryFacts facts) =>
+        facts.IsChecked && facts.Kind is BinaryOperatorKind.Add or BinaryOperatorKind.Subtract &&
+        TryGetNarrowEnumResultType(in facts, out _);
+
+    public static bool IsNarrowEnumChecked(IBinaryOperation operation) =>
+        IsNarrowEnumChecked(IntegerBinaryFacts.Of(operation));
+
     // The binary operators of an enum that C++ computes in int: + - & | ^
     private static bool IsNarrowEnumBinary(BinaryOperatorKind kind) =>
         kind is BinaryOperatorKind.Add or BinaryOperatorKind.Subtract or BinaryOperatorKind.And or
@@ -158,15 +170,38 @@ internal static class IntegerSemantics
         var (helper, _) = Lookup(facts.Kind, type.SpecialType);
         if (IsDivision(facts.Kind))
         {
-            return DecideDivision(facts.Left, facts.Right, type.SpecialType) == DivisionCheck.None
-                ? null
-                : helper;
+            return GetDivisionHelper(
+                facts.Kind == BinaryOperatorKind.Divide,
+                type.SpecialType,
+                DecideDivision(facts.Left, facts.Right, type.SpecialType, facts.IsChecked),
+                helper);
         }
 
         var arithmetic = facts.Kind is BinaryOperatorKind.Add or BinaryOperatorKind.Subtract or
             BinaryOperatorKind.Multiply;
-        return arithmetic && FitsWithoutWrap(facts) ? null : helper;
+        if (!arithmetic)
+        {
+            return helper;
+        }
+
+        if (FitsWithoutWrap(facts))
+        {
+            return null;
+        }
+
+        return facts.IsChecked ? CheckedIntegerSemantics.GetArithmeticHelper(facts.Kind, type.SpecialType) : helper;
     }
+
+    // The function of a division or remainder from what its check decided: the one that tests the divisor (the
+    // unchecked helper, which also gives the GPU result of MinValue / -1), or one of a checked context that tests the
+    // overflow of MinValue / -1 as well
+    private static string? GetDivisionHelper(bool isDivision, SpecialType type, DivisionCheck check, string? helper) =>
+        check switch
+        {
+            DivisionCheck.None => null,
+            DivisionCheck.Divisor => helper,
+            _ => CheckedIntegerSemantics.GetDivisionHelper(isDivision, type, check)
+        };
 
     public static string? GetBinaryHelper(IBinaryOperation operation) =>
         GetBinaryHelper(IntegerBinaryFacts.Of(operation));
@@ -201,7 +236,9 @@ internal static class IntegerSemantics
             return null;
         }
 
-        return Pick(width, Names.NegateInt32, Names.NegateInt64);
+        return facts.IsChecked
+            ? CheckedIntegerSemantics.GetNegationHelper(width)
+            : Pick(width, Names.NegateInt32, Names.NegateInt64);
     }
 
     public static string? GetNegationHelper(IUnaryOperation operation) =>
@@ -222,7 +259,15 @@ internal static class IntegerSemantics
         }
 
         var add = facts.IsIncrement != undo;
-        return Lookup(add ? BinaryOperatorKind.Add : BinaryOperatorKind.Subtract, Promote(facts.Type)).Helper;
+        var kind = add ? BinaryOperatorKind.Add : BinaryOperatorKind.Subtract;
+        // The step itself throws in a checked context where the target is the operator type; a narrower target
+        // computes in int, which cannot overflow, and the narrowing is what throws (GetStepNarrowing). Stepping back
+        // undoes a step that succeeded: it wraps where a function wraps (int and long), and is the tested function
+        // where there is none (uint and ulong), which then cannot fail
+        var plain = Lookup(kind, Promote(facts.Type)).Helper;
+        return facts.IsChecked && GetStepNarrowing(in facts) is null
+            ? (undo ? plain : null) ?? CheckedIntegerSemantics.GetArithmeticHelper(kind, Promote(facts.Type))
+            : plain;
     }
 
     /// <summary>
@@ -246,6 +291,16 @@ internal static class IntegerSemantics
         GetStepNarrowing(IntegerStepFacts.Of(operation));
 
     /// <summary>
+    /// Whether the narrowing of the step <paramref name="facts"/> (<see cref="GetStepNarrowing(in IntegerStepFacts)"/>)
+    /// throws for a result that does not fit the target: <c>byte b = 255; checked { b++; }</c>.
+    /// </summary>
+    public static bool IsStepNarrowingChecked(in IntegerStepFacts facts) =>
+        facts.IsChecked && GetStepNarrowing(in facts) is not null;
+
+    public static bool IsStepNarrowingChecked(IIncrementOrDecrementOperation operation) =>
+        IsStepNarrowingChecked(IntegerStepFacts.Of(operation));
+
+    /// <summary>
     /// The Prelude function of the operator of the compound assignment <paramref name="facts"/>
     /// (<c>__curius_add_i32</c> for an int <c>+=</c>), which <c>IntegerSemanticsEmitter.AppendStep</c> and the
     /// form that evaluates the operands into temporaries call; null for an assignment that C++ gives the C# result (see
@@ -260,9 +315,23 @@ internal static class IntegerSemantics
 
         var type = GetCompoundOperatorType(facts.Kind, facts.TargetType, facts.ValueType);
         var helper = Lookup(facts.Kind, type).Helper;
-        return helper != null && IsDivision(facts.Kind) &&
-               DecideDivision(facts.Target, facts.Value, type) == DivisionCheck.None
-            ? null
+        if (IsDivision(facts.Kind))
+        {
+            return helper == null
+                ? null
+                : GetDivisionHelper(
+                    facts.Kind == BinaryOperatorKind.Divide,
+                    type,
+                    DecideDivision(facts.Target, facts.Value, type, facts.IsChecked),
+                    helper);
+        }
+
+        // A target narrower than the operator computes in int, which cannot overflow: the narrowing throws
+        // (IsCompoundNarrowingChecked)
+        var arithmetic = facts.Kind is BinaryOperatorKind.Add or BinaryOperatorKind.Subtract or
+            BinaryOperatorKind.Multiply;
+        return arithmetic && facts.IsChecked && GetCompoundNarrowing(in facts) is null
+            ? CheckedIntegerSemantics.GetArithmeticHelper(facts.Kind, type)
             : helper;
     }
 
@@ -274,9 +343,13 @@ internal static class IntegerSemantics
     /// division or remainder (<c>__curius_div_i32</c>), which takes the place of a failing divisor check as its last
     /// argument (<see cref="DivisorCheck"/>).
     /// </summary>
-    public static bool TakesErrorSite(string helper) =>
-        helper is Names.DivideInt32 or Names.DivideInt64 or Names.DivideUInt32 or Names.DivideUInt64 or
-            Names.RemainderInt32 or Names.RemainderInt64 or Names.RemainderUInt32 or Names.RemainderUInt64;
+    public static bool TakesErrorSite(string helper) => GetErrorSites(helper) != CheckSites.None;
+
+    /// <summary>
+    /// The places that <paramref name="helper"/> takes as its last arguments: the divisor check of a division, the
+    /// overflow check of checked arithmetic or a conversion, or both, in that order.
+    /// </summary>
+    public static CheckSites GetErrorSites(string helper) => CheckedIntegerSemantics.GetErrorSites(helper);
 
     /// <summary>
     /// The mask of the count of a compound shift that stays a C++ operator (<c>&gt;&gt;=</c>, and <c>&lt;&lt;=</c> and
@@ -305,6 +378,26 @@ internal static class IntegerSemantics
 
     public static ITypeSymbol? GetCompoundNarrowing(ICompoundAssignmentOperation operation) =>
         GetCompoundNarrowing(IntegerCompoundFacts.Of(operation));
+
+    /// <summary>
+    /// Whether the narrowing of the compound assignment <paramref name="facts"/> throws for a result that does not fit
+    /// the target (<c>byte b = 200; checked { b += 100; }</c>, <c>b &lt;&lt;= 1</c>, <c>short s /= -1</c> of -32768).
+    /// A result that cannot leave the target (a bitwise operator, a right shift, a remainder, <c>&gt;&gt;&gt;</c> of an
+    /// unsigned target) is not tested.
+    /// </summary>
+    public static bool IsCompoundNarrowingChecked(in IntegerCompoundFacts facts) =>
+        facts.IsChecked && facts.IsBuiltIn && GetCompoundNarrowing(in facts) is { } target &&
+        facts.Kind switch
+        {
+            BinaryOperatorKind.Add or BinaryOperatorKind.Subtract or BinaryOperatorKind.Multiply or
+                BinaryOperatorKind.Divide or BinaryOperatorKind.LeftShift => true,
+            BinaryOperatorKind.UnsignedRightShift =>
+                UnderlyingOrSelf(target)?.SpecialType is SpecialType.System_SByte or SpecialType.System_Int16,
+            _ => false
+        };
+
+    public static bool IsCompoundNarrowingChecked(ICompoundAssignmentOperation operation) =>
+        IsCompoundNarrowingChecked(IntegerCompoundFacts.Of(operation));
 
     // The one table of the integer operators, keyed by the operator kind (a compound assignment has the kind of its
     // binary operator) and the type of the operator: the Prelude function of a signed int or long operator that C++
@@ -484,7 +577,7 @@ internal static class IntegerSemantics
     /// <see cref="DivisionCheckRule.Decide"/>, which the transpiler and <see cref="ExpressionTraps"/> both read.
     /// </summary>
     internal static DivisionCheck DecideDivision(IntegerRange? dividend, IntegerRange? divisor,
-        SpecialType operatorType)
+        SpecialType operatorType, bool isChecked = false)
     {
         operatorType = Canonical(operatorType);
         if (IntegerRange.OfType(operatorType) is not { } operatorRange)
@@ -495,7 +588,8 @@ internal static class IntegerSemantics
         return DivisionCheckRule.Decide(
             operatorType,
             dividend ?? operatorRange,
-            divisor ?? operatorRange
+            divisor ?? operatorRange,
+            isChecked
         );
     }
 
@@ -517,7 +611,11 @@ internal static class IntegerSemantics
     // Whether the operand ranges bound the exact result inside the type of the operation, so that it cannot wrap
     private static bool FitsWithoutWrap(in IntegerBinaryFacts facts)
     {
-        if (GetWidth(facts.Type) is not (var width and not 0) ||
+        // The range of the type of the operation: only int and long have a helper unchecked, and uint and ulong are
+        // tested in a checked context
+        if (GetWidth(facts.Type) == 0 ||
+            IntegerRange.OfType(Canonical(UnderlyingOrSelf(facts.Type)?.SpecialType ?? SpecialType.None)) is not
+                { } typeRange ||
             facts.Left is not { Min: var leftMin, Max: var leftMax } ||
             facts.Right is not { Min: var rightMin, Max: var rightMax })
         {
@@ -545,7 +643,7 @@ internal static class IntegerSemantics
                 return false;
         }
 
-        return min >= MinValue(width) && max <= MaxValue(width);
+        return min >= typeRange.Min && max <= typeRange.Max;
     }
 
     /// <summary>The value of an integer constant of any integer type (char included).</summary>

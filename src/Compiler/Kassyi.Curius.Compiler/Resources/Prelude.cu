@@ -1380,6 +1380,7 @@ __device__ __forceinline__ T __curius_struct_ref(T&& value, Check... check)
 // [WHY] A trap stops the kernel, so a trap in the comparison of a sort needs no translation (ErrorChannel.hpp does it on the CPU)
 struct __curius_sort_compare_scope { };
 #include "Prelude/IntegerDivision.hpp"
+#include "Prelude/CheckedArithmetic.hpp"
 
 // --- AsParallel() aggregates (ParallelAggregatePlanner, Block strategy) ---
 // The linear rank and the number of the threads of the block (all three dimensions)

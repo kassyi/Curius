@@ -53,8 +53,8 @@ internal static class IrStatementBuilder
         switch (statement)
         {
             case IBlockOperation { Syntax.Parent: CheckedStatementSyntax checkedStatement } checkedBlock:
-                // [WHY] The analyzer reports checked and unchecked statements (CURI0003), so they stay to the
-                // syntax rules.
+                // [WHY] checked and unchecked statements set the overflow context, which the syntax route reads, so
+                // they stay to the syntax rules.
                 // Roslyn binds the block of a checked statement, so the statement is the block's parent
                 statements.Add(new IrOpaqueStatement(checkedStatement, checkedBlock, IrOpaqueReason.UnsupportedShape,
                     IrOpaqueSplit.Unclassified, context.SourceOf(checkedStatement, synthesized: false)));
