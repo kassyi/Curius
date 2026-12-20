@@ -10,6 +10,7 @@ public sealed class GccClangToolchain : INativeToolchain
     private readonly IProcessRunner _processRunner;
     private readonly string[] _compilerCandidates;
     private readonly string _hostArchitecture;
+    private readonly bool _freestanding;
     private readonly object _compilerResolutionLock = new();
     private string? _resolvedCompiler;
     private string? _resolvedVersion;
@@ -23,10 +24,15 @@ public sealed class GccClangToolchain : INativeToolchain
     /// The architecture (<c>x64</c> or <c>arm64</c>) the compiler builds for; defaults to the architecture of the build
     /// process.
     /// </param>
+    /// <param name="freestanding">
+    /// Builds a module with no C runtime, no C++ runtime and no OpenMP: <c>-ffreestanding -nostdlib</c>, as one shared
+    /// object that only imports what the module itself names.
+    /// </param>
     public GccClangToolchain(IProcessRunner processRunner, string? compilerExecutable = null,
-        string? hostArchitecture = null)
+        string? hostArchitecture = null, bool freestanding = false)
     {
         _processRunner = processRunner;
+        _freestanding = freestanding;
         _hostArchitecture = hostArchitecture ?? CompileCppToNativeTask.HostArchitecture;
         if (compilerExecutable is { Length: > 0 } && !string.IsNullOrWhiteSpace(compilerExecutable))
         {
@@ -133,6 +139,11 @@ public sealed class GccClangToolchain : INativeToolchain
         string? pdbPath = null,
         bool runsOnNativeStacks = false)
     {
+        if (_freestanding)
+        {
+            return BuildFreestandingCompileArguments(sourcePath, objPath);
+        }
+
         var stackClashFlag = runsOnNativeStacks ? " -fstack-clash-protection" : "";
         // Clang has no such parameter (it warns about it). It does not inline a function into itself, but it does inline
         // the functions of a longer cycle into one frame, so the documented limit counts them together
@@ -142,6 +153,16 @@ public sealed class GccClangToolchain : INativeToolchain
         return "-c -O2 -fno-strict-aliasing -fPIC -std=c++17 -fopenmp -Wno-unused-label" +
                $"{finiteLoopsFlag}{frameGrowthFlag}{stackClashFlag}{BuildSanitizerFlags(sanitizers)} " +
                $"\"{sourcePath}\" -o \"{objPath}\"";
+    }
+
+    // [WHY] -ffreestanding: the compiler assumes no library function (the module defines memset and memcpy itself).
+    // -fno-stack-protector and -fno-exceptions: the cookie check and the unwinder live in the runtime. No -fopenmp.
+    private string BuildFreestandingCompileArguments(string sourcePath, string objPath)
+    {
+        var version = ResolveCompilerAndVersion(CancellationToken.None).Version;
+        var finiteLoopsFlag = GccClangVersion.AcceptsNoFiniteLoops(version) ? NoFiniteLoopsFlag : "";
+        return "-c -O2 -fno-strict-aliasing -fPIC -std=c++17 -ffreestanding -fno-stack-protector -fno-exceptions " +
+               $"-fno-rtti{finiteLoopsFlag} \"{sourcePath}\" -o \"{objPath}\"";
     }
 
     /// <inheritdoc />
@@ -189,7 +210,9 @@ public sealed class GccClangToolchain : INativeToolchain
         var joinedObjs = NativeToolchainHelper.JoinQuotedPaths(objPaths);
         // Keep the shared library mapped after dlopen/NativeLibrary.Free so an installed SIGSEGV handler is never unmapped.
         var nodeleteFlag = runsOnNativeStacks ? " -Wl,-z,nodelete" : "";
-        var args = $"-shared -fopenmp{nodeleteFlag}{BuildSanitizerFlags(sanitizers)} {joinedObjs} -o \"{outputPath}\"";
+        var args = _freestanding
+            ? $"-shared -ffreestanding -nostdlib -fPIC {joinedObjs} -o \"{outputPath}\""
+            : $"-shared -fopenmp{nodeleteFlag}{BuildSanitizerFlags(sanitizers)} {joinedObjs} -o \"{outputPath}\"";
 
         log.LogMessage(
             MessageImportance.Normal,

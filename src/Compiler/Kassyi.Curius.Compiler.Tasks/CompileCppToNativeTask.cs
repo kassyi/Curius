@@ -51,6 +51,28 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     /// </summary>
     public string CuriusClangClPath { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Gets or sets a value indicating whether to build a module with no C runtime and no system header: clang with
+    /// <c>-ffreestanding</c> and no Visual Studio environment (<c>lld-link</c> of the same LLVM on Windows),
+    /// <c>-ffreestanding -nostdlib</c> on GCC and Clang. The source defines everything it uses. On Windows it needs
+    /// <c>CuriusNativeCompiler=ClangCl</c>; sanitizers are not supported. It applies to the toolchain the task creates
+    /// itself, not to one that was set.
+    /// </summary>
+    public bool Freestanding
+    {
+        get; set;
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a missing clang-cl is warning CURI5010 and skips the compilation, where
+    /// it is error CURI5007 otherwise. A compile or link error stays an error. It applies to the toolchain the task
+    /// creates itself, and only to <c>CuriusNativeCompiler=ClangCl</c>: the GCC / Clang toolchain already warns.
+    /// </summary>
+    public bool MissingCompilerIsWarning
+    {
+        get; set;
+    }
+
     /// <summary>Gets or sets a value indicating whether to compile for multiple architectures (x64, arm64).</summary>
     public bool CuriusMultiTarget
     {
@@ -96,8 +118,12 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
                 ProcessRunner,
                 _instructionSet,
                 string.IsNullOrWhiteSpace(CuriusClangClPath) ? null : CuriusClangClPath,
-                DisableVcvarsCache)
-            : base.CreateDefaultToolchain();
+                DisableVcvarsCache,
+                freestanding: Freestanding,
+                missingCompilerIsWarning: MissingCompilerIsWarning)
+            : !RuntimeInformation.IsOSPlatform(OSPlatform.Windows) && Freestanding
+                ? new GccClangToolchain(ProcessRunner, freestanding: true)
+                : base.CreateDefaultToolchain();
 
     /// <inheritdoc />
     protected override bool OnBeforeExecute()
@@ -215,6 +241,15 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     // given a toolchain directly ignores the properties, except that a ClangClToolchain decides the compiler kind.
     private bool TryReadNativeCompilerSettings()
     {
+        // Before the checks that depend on the operating system, so that every OS gives this message
+        if (Freestanding && NativeSanitizerParser.TryParse(CuriusNativeSanitizers, out var requested, out _) &&
+            requested != NativeSanitizers.None)
+        {
+            Log.LogError(
+                "Freestanding is not supported with CuriusNativeSanitizers: a sanitizer needs its runtime library.");
+            return false;
+        }
+
         if (!NativeCompilerSettings.TryParseCompiler(CuriusNativeCompiler, out _compiler))
         {
             Log.LogError(
@@ -253,6 +288,23 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
             Log.LogError(
                 $"CuriusNativeInstructionSet '{NativeCompilerSettings.GetLevelName(_instructionSet)}' needs " +
                 "CuriusNativeCompiler=ClangCl; MSVC builds the native module for x86-64.");
+            return false;
+        }
+
+        if (Freestanding && _compiler != NativeCompilerKind.ClangCl)
+        {
+            Log.LogError(
+                "Freestanding builds the native module with clang-cl on Windows. Set CuriusNativeCompiler=ClangCl, " +
+                "or leave Freestanding off.");
+            return false;
+        }
+
+        if (Freestanding && _instructionSet != NativeInstructionSet.X8664)
+        {
+            // A module that checks the CPU itself must not have the compiler use newer instructions in its other code
+            Log.LogError(
+                "Freestanding builds the native module for x86-64 only. Set CuriusNativeInstructionSet=x86-64 " +
+                "(an empty value means x86-64-v3 for clang-cl), and put the newer instructions behind a CPU check.");
             return false;
         }
 
