@@ -12,6 +12,7 @@ public sealed class CudaEventTimer : IDisposable
     private IntPtr _endStream;
     private long _startTimestamp;
     private long _endTimestamp;
+    private bool _endRecordedWhileCapturing;
     private bool _hasStarted;
     private bool _hasStopped;
     private bool _disposed;
@@ -88,6 +89,7 @@ public sealed class CudaEventTimer : IDisposable
 
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuEventRecord(_endEvent, hStream));
+        _endRecordedWhileCapturing = StreamCaptureGuard.IsCapturing(hStream);
         _endStream = hStream;
         _hasStopped = true;
     }
@@ -104,8 +106,13 @@ public sealed class CudaEventTimer : IDisposable
             return;
         }
 
+        // The stream is borrowed and may be destroyed by now, so it is never queried here (see Stop)
+        if (_endRecordedWhileCapturing)
+        {
+            throw StreamCaptureGuard.Refused("CudaEventTimer.Synchronize");
+        }
+
         using var scope = new GpuKernelLoader.CudaContextScope();
-        StreamCaptureGuard.ThrowIfCapturing(_endStream, "CudaEventTimer.Synchronize");
         CudaException.ThrowIfError(CudaDriverApi.cuEventSynchronize(_endEvent));
     }
 
