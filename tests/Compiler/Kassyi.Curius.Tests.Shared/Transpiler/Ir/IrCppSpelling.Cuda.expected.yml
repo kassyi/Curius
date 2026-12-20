@@ -18042,6 +18042,23 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 4}
+"Marshaling/AutoPropertyMarshalingKernels.cu.cs":
+  "AutoPropertyMarshalingKernels.AutoPropertyKernel":
+    "IrBinary/Plain": {unobservable: 3}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 5}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "AutoPropertyMarshalingKernels.GetOnlyAutoPropertyKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "AutoPropertyMarshalingKernels.NestedAutoPropertyKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
 "Marshaling/CpuPointerLaunchKernels.cu.cs":
   "CpuPointerLaunchKernels.AliasedKernel":
     "IrBinary/Helper": {unobservable: 1}
@@ -37828,6 +37845,38 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {unobservable: 3}
+"TestCases/Marshaling/AutoPropertyMarshalingCases.cs":
+  "AutoPropertyKernels.AutoPropertyKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 5}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "AutoPropertyKernels.GetOnlyKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AutoPropertyKernels.MemoryKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AutoPropertyKernels.NestedKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AutoPropertyKernels.NestedNoRefKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "AutoPropertyKernels.RefGetOnlyKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "AutoPropertyKernels.RefStructKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "AutoPropertyKernels.SpanBesideKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
 "TestCases/Marshaling/CpuNativeArgumentSource.cs":
   "Arguments.NullableKinds":
     "IrVariableReference/Parameter": {matched: 1}
