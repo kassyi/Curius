@@ -134,14 +134,15 @@ internal readonly struct MethodEmissionPlan
     /// is written as its declaration holds it. The plain native route takes the device functions that do not suspend.
     /// The CUDA route takes the ones that suspend as well, which are ordinary functions there, but not a function that
     /// reaches a dynamic <c>SharedMemory&lt;T&gt;</c>, whose signature takes the hidden table of regions. The stack
-    /// native route takes only the kernels that run on one stack per thread and whose only split is a block barrier
-    /// statement; no other route takes a kernel.
+    /// native route takes the kernels and the stack forms of the suspending device functions that run on one stack per
+    /// thread; whether their only splits are block barrier statements is the scan's question. No other route takes a
+    /// kernel.
     /// </summary>
     public bool IsInIrPopulation(CppBodyProfile profile)
     {
         if (profile.Route == IrBodyRoute.NativeStack)
         {
-            return IsStackKernelInIrPopulation(profile);
+            return IsStackKernelInIrPopulation(profile) || IsStackFormInIrPopulation(profile);
         }
 
         // The kind comes before the body: asking whether a suspending function of the plain native route is written
@@ -162,12 +163,18 @@ internal readonly struct MethodEmissionPlan
                !DynamicSharedMemoryEmitter.TakesTable(symbol, profile.Dialect, SemanticModel.Compilation);
     }
 
-    // A block-bodied kernel entry that the stack model runs with no obstacle and that has no by-address second form,
-    // written as its declaration holds it
+    // A kernel entry that the stack model runs with no obstacle, written as its declaration holds it (a block or an
+    // expression body); its by-address in parameters are pointers that IrCppMethodBodies plans
     private bool IsStackKernelInIrPopulation(CppBodyProfile profile) =>
-        Kind == MethodEmissionKind.Kernel && IsGpuKernelEntry && Symbol is { } symbol && Declaration.Body != null &&
-        !TwoFormsPlan.HasTwoForms &&
+        Kind == MethodEmissionKind.Kernel && IsGpuKernelEntry && Symbol is { } symbol &&
         NativeStackEligibility.Classify(symbol, Declaration, SemanticModel) == NativeStackObstacle.None &&
+        WritesDeclaredBody(profile);
+
+    // The stack form of a suspending device function (NativeStackTranslator.TranslateDeviceStackForm): an ordinary
+    // function on the stacks, written as its declaration holds it when the stack model runs it with no obstacle
+    private bool IsStackFormInIrPopulation(CppBodyProfile profile) =>
+        Kind == MethodEmissionKind.SuspendingDeviceFunction && !IsGpuKernelEntry &&
+        NativeStackEligibility.ClassifyDeviceFunction(Declaration, SemanticModel) == NativeStackObstacle.None &&
         WritesDeclaredBody(profile);
 
     /// <summary>

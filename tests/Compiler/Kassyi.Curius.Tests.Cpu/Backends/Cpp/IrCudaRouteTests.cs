@@ -272,10 +272,10 @@ public class IrCudaRouteTests(ITestOutputHelper output)
     // The population of each route: the plain native route takes the device functions that do not suspend; CUDA takes
     // the suspending ones as well (they are ordinary functions there) but not a function that reaches a dynamic
     // SharedMemory<T> through itself or through a callee, whose signature takes the hidden table of regions; the
-    // stack route and the kernels take none yet
+    // stack route takes only the stack form of a suspending function, and no route takes a kernel here
     [Theory]
     [InlineData("Plain", true, true, false)]
-    [InlineData("Suspends", true, false, false)]
+    [InlineData("Suspends", true, false, true)]
     [InlineData("ReachesDynamic", false, true, false)]
     [InlineData("CallsReachingDynamic", false, true, false)]
     [InlineData("StaticShared", true, true, false)]

@@ -246,6 +246,41 @@ public class IrCppWriterTests
             () => WriteStackKernel("StackEarlyReturn", IrCppReturnForm.KernelResultBuffer));
     }
 
+    // The writer reads a parameter through a pointer exactly when the table of its context says so, whatever the
+    // RefKind: the in parameter of StackInByValue is a value in the one native form
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Scenario(TestScenario.HappyPath)]
+    public void Write_KernelParameterPointers_FollowTheTable(bool pointer)
+    {
+        var body = StackBody("StackInByValue");
+        var n = body.Sequenced.Parameters.Single();
+        var table = IrCppParameterPointers.Of(body.Sequenced.Symbol, new Dictionary<IrVariable, bool> { [n] = pointer });
+        using var environment = new RecordingCppEnvironment(CppBodyProfile.For(new StackCppDialect()));
+        var context = StackContextOf(environment, body, IrCppReturnForm.KernelVoid, table);
+
+        IrCppBodyWriter.Write(in context);
+
+        var written = new Written(environment.Text, context.Names, body, [], []);
+        var read = pointer ? $"(*{written.NameOf("n")})" : written.NameOf("n");
+        Assert.Equal(
+            $"{CuriusInternalNames.NativeStack.Barrier}();\nInt32 {written.NameOf("y")} = {read};\n", written.Text);
+    }
+
+    // A parameter of the method that the table does not hold is not guessed from its RefKind
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Write_ParameterMissingFromTheTable_Throws()
+    {
+        var body = StackBody("StackInByValue");
+        var table = IrCppParameterPointers.Of(body.Sequenced.Symbol, []);
+        using var environment = new RecordingCppEnvironment(CppBodyProfile.For(new StackCppDialect()));
+        var context = StackContextOf(environment, body, IrCppReturnForm.KernelVoid, table);
+
+        Assert.Throws<InvalidOperationException>(() => IrCppBodyWriter.Write(in context));
+    }
+
     // The body of a kernel of the stack input lowered for the stack route
     private static IrBody StackBody(string name) =>
         Assert.IsType<IrBody>(Lower(IrSplitPolicyTests.StackKernelCases, IrSplitPolicyTests.StackKernelType, name,
@@ -264,12 +299,13 @@ public class IrCppWriterTests
             [.. environment.AppendedTypes.Select(static type => type?.Name ?? "")]);
     }
 
-    private static IrCppContext StackContextOf(RecordingCppEnvironment environment, IrBody body, IrCppReturnForm form)
+    private static IrCppContext StackContextOf(RecordingCppEnvironment environment, IrBody body, IrCppReturnForm form,
+        IrCppParameterPointers? pointers = null)
     {
         var outputs = new IrEmissionOutputs(IrTestCases.Compile(IrSplitPolicyTests.StackKernelCases), "Method", null,
             [], ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         return new IrCppContext(environment, IrCppNames.Create(body, new TranspilerCppNameSource()), outputs, body,
-            form);
+            form, pointers);
     }
 
     // What the writer wrote, the plan of names it wrote from, and the types it asked the environment for

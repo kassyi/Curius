@@ -299,6 +299,31 @@ public class IrCppOperatorWriterTests
         Assert.Equal("KernelInParameter", support.Shape);
     }
 
+    // The stack route's glue gives the writer the pointers of a kernel's parameters, so it spells the read
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Write_KernelInParameterOnTheStackRoute_IsSpelled()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            "using Kassyi.Curius.Core;\n" +
+            "public static class KernelInput\n" +
+            "{\n" +
+            "    [GpuKernel]\n" +
+            "    public static void Entry(in int r, int[] o) { int t = r; }\n" +
+            "}\n");
+        var method = IrTestCases.FindMethod(compilation, "KernelInput", "Entry");
+        var built = IrBuilder.TryBuild(method, compilation, CancellationToken.None) ??
+                    throw new InvalidOperationException("No IR for the kernel.");
+        var reference = IrNodeChildren.DescendantsAndSelf(built.Body)
+            .OfType<IrVariableReference>()
+            .First(static read => read.Variable.Name == "r");
+
+        var support = IrCppSupport.Of(reference, null, CppBodyProfile.For(new StackCppDialect()));
+
+        Assert.True(support.IsSupported, support.Shape);
+        Assert.Equal("RefParameter", support.Shape);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Write_UnsupportedOperator_Throws()
