@@ -249,8 +249,10 @@ function lookUpClosing(repo, number) {
     };
 }
 
-// "Fixes #12" or "Fixes owner/name#12" (and the phrases that do not close), as "owner/name#12" keys; a bare number
-// belongs to the repository of the pull request.
+// "Fixes #12", "Fixes owner/name#12", "Fixes GH-12" or "Fixes https://github.com/owner/name/issues/12" (and the phrases
+// that do not close), as "owner/name#12" keys; a bare number belongs to the repository of the pull request. Markdown
+// emphasis around the keyword ("**Fixes:** #12") is read through: whether GitHub does is not verified, and missing a
+// close is the worse error.
 const keywordWords = String.raw`close[sd]?|fix(?:e[sd])?|resolve[sd]?`;
 const notClosingWords = [
     String.raw`relate[sd]?\s+to`,
@@ -262,10 +264,15 @@ const notClosingWords = [
     String.raw`follow[- ]?up\s+(?:to|of)`,
     String.raw`tracked\s+in`,
 ].join('|');
+const repositoryName = String.raw`[\w.-]+\/[\w.-]+`;
+const issueTarget = String.raw`(?:https?:\/\/(?:www\.)?github\.com\/(${repositoryName})\/issues\/`
+    + String.raw`|(${repositoryName})?#|GH-)(\d{1,6})\b`;
 function keyedRefs(text, words, repo) {
-    const pattern = new RegExp(String.raw`\b(?:${words})\b:?\s+([\w.-]+\/[\w.-]+)?#(\d{1,6})\b`, 'gi');
+    const before = String.raw`(?<![A-Za-z0-9])(?:${words})(?![A-Za-z0-9])[*_]*:?[*_]*\s+`;
     const keys = new Set();
-    for (const match of text.matchAll(pattern)) keys.add(`${(match[1] || repo).toLowerCase()}#${match[2]}`);
+    for (const match of text.matchAll(new RegExp(before + issueTarget, 'gi'))) {
+        keys.add(`${(match[1] || match[2] || repo).toLowerCase()}#${match[3]}`);
+    }
     return keys;
 }
 
@@ -1158,6 +1165,45 @@ function selfTest() {
             const body = 'Fixes #5\n\nMerging #20 closed #7.';
             const merged = pr(20, 'Relates to #7', [issue(7)], 'MERGED');
             assert.deepStrictEqual(closingOf(pr(10, body, [issue(5)]), [merged]), []);
+        });
+        test('closing: an issue URL and GH-n after a keyword are read', () => {
+            const url = 'https://github.com/owner/name/issues/5';
+            for (const body of [`Fixes ${url}`, `Closes: ${url}`, 'Resolves GH-5', '**Fixes** #5', '__Fixes:__ #5']) {
+                assert.deepStrictEqual(closingOf(pr(10, body, [issue(5)])), [], body);
+            }
+            const both = closingOf(pr(10, `Fixes #5\n\nRelates to ${url}`, [issue(5)]));
+            assert.match(both.join('\n'), /does not close it/);
+            const external = issue(5, { repo: 'other/repo' });
+            const otherUrl = 'Fixes https://github.com/other/repo/issues/5';
+            assert.deepStrictEqual(closingOf(pr(10, otherUrl, [external])), []);
+            for (const message of [`Closes ${url.replace('/5', '/9')}`, 'Closes GH-9', '**Closes** #9']) {
+                const commits = [{ oid: 'c'.repeat(40), message }];
+                assert.match(closingOf({ ...pr(10, '', []), commits }).join('\n'), /closes #9 /, message);
+            }
+        });
+        test('closing: one sub-issue is enough, and an incomplete response fails', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { subIssues: 1 })])).join('\n'), /tracking issue/);
+            const truncated = { ...pr(10, 'Fixes #5', [issue(5)]), complete: false };
+            assert.match(closingOf(truncated).join('\n'), /more commits or closing links/);
+        });
+        test('closing: repository names match whatever their case', () => {
+            const mixed = issue(5, { repo: 'Other/Repo' });
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes other/REPO#5', [mixed])), []);
+            const renamed = { ...pr(10, '', [issue(5, { repo: 'Owner/Name' })]), repo: 'Owner/Name' };
+            assert.match(closingOf(renamed).join('\n'), /closes #5 .*no closing keyword/);
+        });
+        test('closing: "Refs" denies a close, but not inside code', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5\n\nRefs #5', [issue(5)])).join('\n'), /does not close it/);
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes #5\n\n`Relates to #5`', [issue(5)])), []);
+        });
+        test('closing: a number inside code is not looked up, and the pull request is not its own member', () => {
+            const lookUpNumbers = (repo, numbers) => new Map(numbers.map(n => [
+                n, n === 11 ? null : { __typename: n === 10 ? 'PullRequest' : 'Issue', state: 'OPEN' },
+            ]));
+            const body = 'Fixes #5\n\n`#11` in #10';
+            const result = checkClosing('owner/name', 10, lookUpNumbers, () => pr(10, body, [issue(5)]));
+            assert.deepStrictEqual(result.problems, []);
+            assert.strictEqual(result.lines.length, 1);
         });
         test('close: a text that quotes a close command is data', () => {
             assert.ok(!closeDenied('gh issue comment 1 --body "run gh pr close 1"'));
