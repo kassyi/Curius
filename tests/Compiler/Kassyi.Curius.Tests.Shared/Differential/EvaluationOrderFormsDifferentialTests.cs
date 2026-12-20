@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using Xunit;
 using K = Kassyi.Curius.Tests.Shared.Differential.EvaluationOrderFormsDifferentialKernels;
 
@@ -224,6 +225,81 @@ public class EvaluationOrderFormsDifferentialTests
         launch: static (b, s) => K.LaunchTupleSwapIndexMovesOnKernel(
             b.Get<int>("o"), b.Get<int>("a"), b.Get<int>("ks"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    // An element out of range is written past the array on native and on CUDA, so those paths do not run these cases
+    private static readonly Dictionary<DiffPath, string> s_writesOutOfRange = new()
+    {
+        [DiffPath.Native] = "#718 (an array element out of range is written past the array on native)",
+        [DiffPath.Cuda] = "#718 (an array element out of range is written past the array on CUDA, checked or not)",
+    };
+
+    // C#: a[i] += x / y reads the element first: index 5 throws IndexOutOfRangeException whether y is 0 or 2; with
+    // index 0 and y = 0 the division throws DivideByZeroException; 3 + 8 / 2 = 7
+    internal static readonly DifferentialCase s_outOfRangeElementCompoundDivision = Create(
+        nameof(K.OutOfRangeElementCompoundDivisionKernel),
+        seeds: [0, 1, 2, 3],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(7).In("a", new[] { 3 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
+            1 => Scalars(0).In("a", new[] { 3 }, OutputPolicy.Exact).InScalar("i", 5).InScalar("x", 8).InScalar("y", 0),
+            2 => Scalars(0).In("a", new[] { 3 }, OutputPolicy.Exact).InScalar("i", 5).InScalar("x", 8).InScalar("y", 2),
+            _ => Scalars(0).In("a", new[] { 3 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("x", 8).InScalar("y", 0),
+        },
+        launch: static (b, s) => K.LaunchOutOfRangeElementCompoundDivisionKernel(
+            b.Get<int>("o"), b.Get<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("x"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed switch
+        {
+            1 or 2 => Throws<IndexOutOfRangeException>(),
+            3 => Throws<DivideByZeroException>(),
+            _ => null,
+        },
+        skipped: s_writesOutOfRange);
+
+    // C#: a[i].X = x / y checks the element first: index 5 throws IndexOutOfRangeException whether y is 0 or 2; with
+    // index 0 and y = 0 the division throws DivideByZeroException; 8 / 2 = 4
+    internal static readonly DifferentialCase s_outOfRangeFieldOfElementDivision = Create(
+        nameof(K.OutOfRangeFieldOfElementDivisionKernel),
+        seeds: [0, 1, 2, 3],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(4).In("a", Holders(3), OutputPolicy.Exact).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
+            1 => Scalars(0).In("a", Holders(3), OutputPolicy.Exact).InScalar("i", 5).InScalar("x", 8).InScalar("y", 0),
+            2 => Scalars(0).In("a", Holders(3), OutputPolicy.Exact).InScalar("i", 5).InScalar("x", 8).InScalar("y", 2),
+            _ => Scalars(0).In("a", Holders(3), OutputPolicy.Exact).InScalar("i", 0).InScalar("x", 8).InScalar("y", 0),
+        },
+        launch: static (b, s) => K.LaunchOutOfRangeFieldOfElementDivisionKernel(
+            b.Get<int>("o"), b.Get<EvalOrderFormHolder>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("x"),
+            b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed switch
+        {
+            1 or 2 => Throws<IndexOutOfRangeException>(),
+            3 => Throws<DivideByZeroException>(),
+            _ => null,
+        },
+        skipped: s_writesOutOfRange);
+
+    // C#: a[i] = x / y runs the division before the check of the element: index 5 with y = 0 throws
+    // DivideByZeroException, with y = 2 IndexOutOfRangeException; 8 / 2 = 4
+    internal static readonly DifferentialCase s_outOfRangeElementDivision = Create(
+        nameof(K.OutOfRangeElementDivisionKernel),
+        seeds: [0, 1, 2],
+        inputs: static seed => seed switch
+        {
+            0 => Scalars(4).In("a", new[] { 3 }, OutputPolicy.Exact).InScalar("i", 0).InScalar("x", 8).InScalar("y", 2),
+            1 => Scalars(0).In("a", new[] { 3 }, OutputPolicy.Exact).InScalar("i", 5).InScalar("x", 8).InScalar("y", 0),
+            _ => Scalars(0).In("a", new[] { 3 }, OutputPolicy.Exact).InScalar("i", 5).InScalar("x", 8).InScalar("y", 2),
+        },
+        launch: static (b, s) => K.LaunchOutOfRangeElementDivisionKernel(
+            b.Get<int>("o"), b.Get<int>("a"), b.GetScalar<int>("i"), b.GetScalar<int>("x"), b.GetScalar<int>("y"),
+            gridDimX: s.GridX, blockDimX: s.BlockX),
+        thrown: static seed => seed switch
+        {
+            1 => Throws<DivideByZeroException>(),
+            2 => Throws<IndexOutOfRangeException>(),
+            _ => null,
+        },
+        skipped: s_writesOutOfRange);
+
     // C#: (x / y) runs before (a[0] / x): a null array with y = 0 throws DivideByZeroException, with y = 1
     // NullReferenceException; 8 and 4, 2: (4 / 2) / (8 / 4) = 1; x = 0, y = 1: the left is 0, the right divides by 0
     internal static readonly DifferentialCase s_nestedDivisionOrder = Create(
@@ -303,6 +379,21 @@ public class EvaluationOrderFormsDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
+    public void CompoundAssignment_IndexOutOfRangeAndZeroDivisor_ThrowsIndexOutOfRangeFirst() =>
+        DifferentialRunner.Run(s_outOfRangeElementCompoundDivision);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void FieldAssignment_IndexOutOfRangeAndZeroDivisor_ThrowsIndexOutOfRangeFirst() =>
+        DifferentialRunner.Run(s_outOfRangeFieldOfElementDivision);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ElementAssignment_IndexOutOfRangeAndZeroDivisor_ThrowsDivideByZeroFirst() =>
+        DifferentialRunner.Run(s_outOfRangeElementDivision);
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
     public void NestedDivision_ZeroDivisorLeftAndNullArrayRight_ThrowsTheLeftExceptionFirst() =>
         DifferentialRunner.Run(s_nestedDivisionOrder);
 
@@ -333,9 +424,11 @@ public class EvaluationOrderFormsDifferentialTests
         int[] seeds,
         Func<int, DiffBuffers> inputs,
         Action<DiffBuffers, LaunchShape> launch,
-        Func<int, ExceptionPolicy?>? thrown = null) =>
+        Func<int, ExceptionPolicy?>? thrown = null,
+        IReadOnlyDictionary<DiffPath, string>? skipped = null) =>
         new(DiffKernelNames.Of(typeof(K), kernel))
         {
+            SkippedPaths = skipped,
             Shape = LaunchShapes.SingleThread(),
             Seeds = seeds,
             Inputs = (rng, _) => inputs(rng.Seed),
