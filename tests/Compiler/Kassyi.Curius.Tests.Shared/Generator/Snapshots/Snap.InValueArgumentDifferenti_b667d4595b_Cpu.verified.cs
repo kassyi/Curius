@@ -214,7 +214,7 @@ __curius_switch_1_state_0:
 {
 System_Nullable<int> __curius_id_2_q = __curius_id_1_x;
 int __curius_id_3_d = 3;
-__curius_array_at(__curius_id_0_o, 0, 431432948u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullable(__curius_temp_address<int>((__curius_id_2_q.HasValue?__curius_id_2_q.Value:__curius_id_3_d)),&__curius_id_2_q);
+__curius_array_at(__curius_id_0_o, 0, 431432948u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullable(__curius_temp_address<int>(__curius_value_copy<int>((__curius_id_2_q.HasValue?__curius_id_2_q.Value:__curius_id_3_d))),&__curius_id_2_q);
 __curius_state=-1;
 return;
 }
@@ -518,7 +518,7 @@ __curius_switch_1_state_0:
 {
 System_Nullable<int> __curius_id_2_n = nullptr;
 int __curius_id_3_e = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 374444280u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>((__curius_id_2_n.HasValue?__curius_id_2_n.Value:__curius_id_3_e)),&__curius_id_3_e);
+__curius_array_at(__curius_id_0_o, 0, 374444280u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>(__curius_value_copy<int>((__curius_id_2_n.HasValue?__curius_id_2_n.Value:__curius_id_3_e))),&__curius_id_3_e);
 __curius_state=-1;
 return;
 }
@@ -822,11 +822,11 @@ __curius_switch_1_state_0:
 {
 System_Nullable<int> __curius_id_2_n = nullptr;
 int __curius_id_3_e = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 1292757936u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>(([&]() {
+__curius_array_at(__curius_id_0_o, 0, 1292757936u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>(__curius_value_copy<int>(([&]() {
 auto&& __curius_seq_0 = __curius_id_2_n;
 int __curius_seq_1 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__Increment(&__curius_id_3_e);
 return __curius_seq_0.HasValue?__curius_seq_0.Value:__curius_seq_1;
-}())),&__curius_id_3_e);
+}()))),&__curius_id_3_e);
 __curius_state=-1;
 return;
 }
@@ -1129,7 +1129,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 System_Nullable<int> __curius_id_2_q = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 135380592u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullable(__curius_temp_address<int>((__curius_id_2_q.HasValue?__curius_id_2_q.Value:__curius_type<int>())),&__curius_id_2_q);
+__curius_array_at(__curius_id_0_o, 0, 135380592u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullable(__curius_temp_address<int>(__curius_value_copy<int>((__curius_id_2_q.HasValue?__curius_id_2_q.Value:__curius_type<int>()))),&__curius_id_2_q);
 __curius_state=-1;
 return;
 }
@@ -1431,7 +1431,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 System_Nullable<int> __curius_id_2_q = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 1051546710u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullable(__curius_temp_address<int>((__curius_id_2_q.HasValue?__curius_id_2_q.Value:3)),&__curius_id_2_q);
+__curius_array_at(__curius_id_0_o, 0, 1051546710u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullable(__curius_temp_address<int>(__curius_value_copy<int>((__curius_id_2_q.HasValue?__curius_id_2_q.Value:3))),&__curius_id_2_q);
 __curius_state=-1;
 return;
 }
@@ -2345,7 +2345,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_a = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 1430365358u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>((__curius_id_2_a=__curius_add_i32(__curius_id_2_a,1))),&__curius_id_2_a);
+__curius_array_at(__curius_id_0_o, 0, 1430365358u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>(__curius_value_copy<int>((__curius_id_2_a=__curius_add_i32(__curius_id_2_a,1)))),&__curius_id_2_a);
 __curius_state=-1;
 return;
 }
@@ -2647,7 +2647,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_a = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 239489478u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>((__curius_id_2_a=__curius_sub_i32(__curius_id_2_a,1))),&__curius_id_2_a);
+__curius_array_at(__curius_id_0_o, 0, 239489478u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetInt(__curius_temp_address<int>(__curius_value_copy<int>((__curius_id_2_a=__curius_sub_i32(__curius_id_2_a,1)))),&__curius_id_2_a);
 __curius_state=-1;
 return;
 }
@@ -2949,7 +2949,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 double __curius_id_2_a = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 474996918u)=__curius_to_i32(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetDouble(__curius_temp_address<double>(++__curius_id_2_a),&__curius_id_2_a));
+__curius_array_at(__curius_id_0_o, 0, 474996918u)=__curius_to_i32(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetDouble(__curius_temp_address<double>(__curius_value_copy<double>(++__curius_id_2_a)),&__curius_id_2_a));
 __curius_state=-1;
 return;
 }
@@ -3251,12 +3251,12 @@ case 0:
 __curius_switch_1_state_0:
 {
 System_Nullable<int> __curius_id_2_q = __curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 2139524830u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullableIn(__curius_temp_address<System_Nullable<int>>(([&]() {
+__curius_array_at(__curius_id_0_o, 0, 2139524830u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__InValueArgumentDifferentialKernels__SetNullableIn(__curius_temp_address<System_Nullable<int>>(__curius_value_copy<System_Nullable<int>>(([&]() {
 auto&& __curius_seq_0 = __curius_id_2_q;
 auto __curius_seq_1 = __curius_seq_0;
 __curius_seq_0 = __curius_seq_1.HasValue ? System_Nullable<int>(__curius_add_i32(__curius_seq_1.Value,1)) : System_Nullable<int>();
 return __curius_seq_0;
-}())),&__curius_id_2_q);
+}()))),&__curius_id_2_q);
 __curius_state=-1;
 return;
 }
