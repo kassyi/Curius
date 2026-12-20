@@ -142,7 +142,7 @@ internal readonly struct MethodEmissionPlan
     {
         if (profile.Route == IrBodyRoute.NativeStack)
         {
-            return IsStackKernelInIrPopulation(profile) || IsStackFormInIrPopulation(profile);
+            return IsInStackIrPopulation(profile);
         }
 
         // The kind comes before the body: asking whether a suspending function of the plain native route is written
@@ -163,19 +163,23 @@ internal readonly struct MethodEmissionPlan
                !DynamicSharedMemoryEmitter.TakesTable(symbol, profile.Dialect, SemanticModel.Compilation);
     }
 
-    // A kernel entry that the stack model runs with no obstacle, written as its declaration holds it (a block or an
-    // expression body); its by-address in parameters are pointers that IrCppMethodBodies plans
-    private bool IsStackKernelInIrPopulation(CppBodyProfile profile) =>
-        Kind == MethodEmissionKind.Kernel && IsGpuKernelEntry && Symbol is { } symbol &&
-        NativeStackEligibility.Classify(symbol, Declaration, SemanticModel) == NativeStackObstacle.None &&
-        WritesDeclaredBody(profile);
-
-    // The stack form of a suspending device function (NativeStackTranslator.TranslateDeviceStackForm): an ordinary
-    // function on the stacks, written as its declaration holds it when the stack model runs it with no obstacle
-    private bool IsStackFormInIrPopulation(CppBodyProfile profile) =>
-        Kind == MethodEmissionKind.SuspendingDeviceFunction && !IsGpuKernelEntry &&
-        NativeStackEligibility.ClassifyDeviceFunction(Declaration, SemanticModel) == NativeStackObstacle.None &&
-        WritesDeclaredBody(profile);
+    // The kind comes first, so that no other kind classifies or lowers anything. A kernel entry that the stack model
+    // runs with no obstacle is written as its declaration holds it (a block or an expression body); its by-address in
+    // parameters are pointers that IrCppMethodBodies plans. The stack form of a suspending device function
+    // (NativeStackTranslator.TranslateDeviceStackForm) is an ordinary function on the stacks, taken when the stack
+    // model runs it with no obstacle. The stack dialect writes no other kind
+    private bool IsInStackIrPopulation(CppBodyProfile profile) => Kind switch
+    {
+        MethodEmissionKind.Kernel =>
+            IsGpuKernelEntry && Symbol is { } symbol &&
+            NativeStackEligibility.Classify(symbol, Declaration, SemanticModel) == NativeStackObstacle.None &&
+            WritesDeclaredBody(profile),
+        MethodEmissionKind.SuspendingDeviceFunction =>
+            !IsGpuKernelEntry &&
+            NativeStackEligibility.ClassifyDeviceFunction(Declaration, SemanticModel) == NativeStackObstacle.None &&
+            WritesDeclaredBody(profile),
+        _ => false
+    };
 
     /// <summary>
     /// The IR body that the route of <paramref name="profile"/> writes in place of the declaration, or

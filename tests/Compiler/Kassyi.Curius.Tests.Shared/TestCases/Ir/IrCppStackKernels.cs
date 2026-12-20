@@ -51,12 +51,14 @@ public static partial class IrCppStackKernels
     [GpuKernel] public static void StackBarrierByAddress(in int n, int[] data) { Gpu.SyncThreads(); data[0] = n; }
     [GpuKernel] public static void StackInByAddress(in int n, int[] data) { Gpu.SyncThreads(); int y = n; }
     [GpuKernel] public static void StackInByValue(in int n) { Gpu.SyncThreads(); int y = n; }
-    [GpuKernel] public static void StackRefReadonlyByAddress(ref readonly int n, int[] data) { Gpu.SyncThreads(); int y = n + 1; }
+    [GpuKernel]
+    public static void StackRefReadonlyByAddress(ref readonly int n, int[] data) { Gpu.SyncThreads(); int y = n + 1; }
     [GpuKernel] public static void StackRefScalarRead(ref int r) { Gpu.SyncThreads(); int y = r; }
     [GpuKernel] public static void StackRefArrayByValue(ref int[] a) { Gpu.SyncThreads(); int[] b = a; }
     [GpuDeviceFunction] public static int StackFormResult(int n) { int x = n + 1; Gpu.SyncThreads(); return x; }
     [GpuDeviceFunction] public static void StackFormInParameter(in int n) { Gpu.SyncThreads(); int y = n; }
     [GpuDeviceFunction] public static void StackFormEarlyReturn(bool flag) { if (flag) return; Gpu.SyncThreads(); }
     [GpuDeviceFunction] public static void StackFormExpressionBody() => Gpu.SyncThreads();
-    [GpuDeviceFunction] public static void StackFormCaseNaN(float x) { switch (x) { case float.NaN: break; } Gpu.SyncThreads(); }
+    [GpuDeviceFunction]
+    public static void StackFormCaseNaN(float x) { switch (x) { case float.NaN: break; } Gpu.SyncThreads(); }
 }

@@ -256,7 +256,8 @@ public class IrCppWriterTests
     {
         var body = StackBody("StackInByValue");
         var n = body.Sequenced.Parameters.Single();
-        var table = IrCppParameterPointers.Of(body.Sequenced.Symbol, new Dictionary<IrVariable, bool> { [n] = pointer });
+        var table = IrCppParameterPointers.Of(body.Sequenced.Symbol,
+            new Dictionary<IrVariable, bool> { [n] = pointer });
         using var environment = new RecordingCppEnvironment(CppBodyProfile.For(new StackCppDialect()));
         var context = StackContextOf(environment, body, IrCppReturnForm.KernelVoid, table);
 

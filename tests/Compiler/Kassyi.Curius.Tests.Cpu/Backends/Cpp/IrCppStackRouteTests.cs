@@ -44,7 +44,9 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         "StackBarrierExpressionBody"
     ];
 
-    /// <summary>The suspending device functions of the input whose stack form the stack route writes from the IR.</summary>
+    /// <summary>
+    /// The suspending device functions of the input whose stack form the stack route writes from the IR.
+    /// </summary>
     public static TheoryData<string> StackForms { get; } =
     [
         "StackCallee", "StackCalleeNoArguments", "StackFormResult", "StackFormInParameter", "StackFormEarlyReturn",
