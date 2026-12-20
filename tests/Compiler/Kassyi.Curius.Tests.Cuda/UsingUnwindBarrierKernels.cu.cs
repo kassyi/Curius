@@ -28,15 +28,6 @@ public unsafe struct OwnArrivalWaitingResource : IDisposable
     }
 }
 
-/// <summary>A resource whose <c>Dispose</c> waits at the grid barrier.</summary>
-public struct GridBarrierWaitingResource : IDisposable
-{
-    public void Dispose()
-    {
-        Gpu.SyncGrid();
-    }
-}
-
 /// <summary>A resource whose <c>Dispose</c> fails an index check.</summary>
 public struct IndexFailingResource : IDisposable
 {
@@ -125,45 +116,40 @@ public static partial class UsingUnwindBarrierKernels
         }
     }
 
-    // Block 0: its thread 0 fails in the body of a using whose Dispose waits at the grid barrier, and the other threads
-    // of the block wait at an mbarrier for the arrival of thread 0 that it never makes. Block 1 waits at the grid
-    // barrier. The block barrier inside the grid barrier waits for the threads of block 0 that wait at the mbarrier
+    // Thread 0 of block 0 fails in the body of its using, whose Dispose waits at an mbarrier for the arrivals of the other
+    // threads of its block. Those threads arrive only after the grid barrier, whose block barrier waits for thread 0,
+    // which is in the Dispose: a wait for a wait across two kinds of barrier. The threads of block 1 wait at the grid
+    // barrier for block 0. Thread 0 never reaches the grid barrier, so no run without a failure completes
     [GpuKernel(Cooperative = true)]
-    public static unsafe void DisposeAtGridBarrierKernel(int[] keys, int[] result)
+    public static unsafe void DisposeWaitsForMatesAtGridBarrierKernel(int[] keys, int[] result)
     {
         int tid = ThreadIndex.X;
         int index = BlockIndex.X * BlockDimension.X + tid;
         var barrier = new SharedMemory<ulong>(1);
         if (tid == 0)
         {
-            Gpu.MBarrierInit(ref barrier[0], (uint)BlockDimension.X);
+            Gpu.MBarrierInit(ref barrier[0], (uint)BlockDimension.X - 1);
         }
 
         Gpu.SyncThreads();
-        if (BlockIndex.X == 0)
+        if (tid == 0 && BlockIndex.X == 0)
         {
             fixed (ulong* p = &barrier[0])
             {
-                if (tid == 0)
+                using (var r = new OwnArrivalWaitingResource { Barrier = p })
                 {
-                    using (var r = new GridBarrierWaitingResource())
-                    {
-                        int value = keys[0] switch { 0 => 1, 1 => 2 };
-                        Gpu.MBarrierArrive(ref *p);
-                        result[0] = value;
-                    }
-                }
-                else
-                {
-                    Gpu.MBarrierArrive(ref *p);
-                    Gpu.MBarrierWait(ref *p, 0);
-                    result[index] = tid + 1;
+                    result[0] = keys[0] switch { 0 => 1, 1 => 2 };
                 }
             }
         }
         else
         {
             Gpu.SyncGrid();
+            fixed (ulong* p = &barrier[0])
+            {
+                Gpu.MBarrierArrive(ref *p);
+            }
+
             result[index] = tid + 1;
         }
     }

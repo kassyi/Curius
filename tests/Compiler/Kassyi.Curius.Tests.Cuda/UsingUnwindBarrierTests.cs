@@ -103,42 +103,24 @@ public sealed class UsingUnwindBarrierTests
         AssertArrivedThreadsWrote(result, 3, 40);
     }
 
-    // [WHY] The Dispose of thread 0 waits at the grid barrier, whose block barrier waits for the threads of its block that
-    // wait at an mbarrier for the arrival of thread 0 (a wait for a wait): both leave on the record of the failure,
-    // the block of the other threads that wait at the grid barrier too
+    // [WHY] The Dispose of thread 0 waits at an mbarrier for threads that wait at the grid barrier, whose block barrier
+    // waits for thread 0 (a wait for a wait): both leave on the record of the failure, the other block too
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public async Task DisposeAtGridBarrier_MatesWaitAtMBarrierForThread_ThrowsTheCheck()
+    public async Task DisposeWaitsForMatesAtGridBarrier_ThreadFailedInBody_ThrowsTheCheck()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         int[] keys = [UsingUnwindBarrierKernels.FailKey];
         var result = Filled(2 * BlockSize);
 
         var launch = Task.Run(() => Record.Exception(() =>
-            UsingUnwindBarrierKernels.LaunchDisposeAtGridBarrierKernel(keys, result, gridDimX: 2,
+            UsingUnwindBarrierKernels.LaunchDisposeWaitsForMatesAtGridBarrierKernel(keys, result, gridDimX: 2,
                 blockDimX: BlockSize)));
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
         var ex = Assert.IsType<SwitchExpressionException>(thrown);
         Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
-    }
-
-    // [WHY] The same without a failure: the kernel itself does not hang
-    [SkippableFact]
-    [Scenario(TestScenario.HappyPath)]
-    public async Task DisposeAtGridBarrier_NoFailure_EveryThreadPasses()
-    {
-        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
-        int[] keys = [0];
-        var result = Filled(2 * BlockSize);
-
-        var launch = Task.Run(() =>
-            UsingUnwindBarrierKernels.LaunchDisposeAtGridBarrierKernel(keys, result, gridDimX: 2,
-                blockDimX: BlockSize));
-        await launch.WaitAsync(TimeSpan.FromSeconds(30));
-
-        Assert.Equal(Enumerable.Range(0, 2 * BlockSize).Select(static i => i % BlockSize + 1), result);
     }
 
     // [WHY] A Dispose that fails after the failure of the body replaces it: the host throws the exception of the
