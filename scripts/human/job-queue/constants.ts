@@ -25,10 +25,12 @@ export const OrphanPollMs = 2000;
 export const MemorySampleMs = 2000;
 
 /**
- * How long a reading of the processes that a test budget counts stands for what they hold now, in ms. After it (the
- * sampler stopped or hangs) the whole budget counts as still to be taken: a process may have ended since.
+ * How long a reading of the processes that a job counts (test hosts, its own compilers) stands for what they hold now,
+ * in ms. The sampler closes the handle of a process that has ended two periods after the reading that last listed it,
+ * and its pid may name a new process from then on; after this (the sampler stopped, hangs, or the scheduler has not
+ * read its next line) the whole budget counts as still to be taken.
  */
-export const BudgetedSampleMaxAgeMs = 15 * 1000;
+export const HeldHandleTrustMs = 2 * MemorySampleMs;
 /** The compile memory of a command with no learned value anywhere, in MB (about what one Tests.Cpu compile adds). */
 export const DefaultCompilerUnknownMb = 3800;
 /** The free memory of the machine kept back from the grants of jobs that compile, in MB (memory headroom). */

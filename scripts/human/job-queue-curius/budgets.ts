@@ -150,6 +150,7 @@ const SingleProjectJustRecipes: Readonly<Record<string, string>> = {
   "time-barrier-models": "Kassyi.Curius.Tests.Cpu",
   "test-differential-cuda": "Kassyi.Curius.Tests.Cuda",
   "test-checked": "Kassyi.Curius.Tests.Cuda",
+  "test-cuda-both-stacks": "Kassyi.Curius.Tests.Cuda",
   "test-gpu-trap": "Kassyi.Curius.Tests.Cuda",
 };
 
