@@ -5,7 +5,8 @@
 // it), a `description` that says when to read the rule, and for model_decision optionally `paths`, a quoted string of
 // comma-separated patterns relative to the repository root, the files whose reading or editing makes Claude Code load
 // the rule (the agent setup, `just update-agents`, copies it to .claude/rules with them; Antigravity ignores the key).
-// It also checks the limits of Antigravity: each file at most 24,000 bytes (longer ones are cut), and the always-on
+// It also checks the limits of Antigravity: each file at most 24,000 bytes counted with CRLF line ends, as a Windows
+// checkout holds it (longer ones are cut), and the always-on
 // rules with AGENTS.md within a share of the 20,000-token rules budget, leaving room for the global rules (estimated at
 // 4 bytes per token for ASCII and one token per other character). AGENTS.md must link every tracked rule, and CLAUDE.md
 // must import AGENTS.md and no rule (an import loads at every start, whatever the trigger).
@@ -103,6 +104,14 @@ function checkFields(fields) {
 }
 
 /** The estimated tokens of a text: 4 bytes per token for ASCII, one token per other character. */
+/**
+ * The size of a rule file as a CRLF checkout holds it: Antigravity cuts the file on disk, and a Windows checkout
+ * (core.autocrlf) adds one byte per line, so the count is the same on every host and in CI.
+ */
+function crlfBytes(text) {
+    return Buffer.byteLength(text.replace(/\r?\n/g, '\r\n'), 'utf8');
+}
+
 function estimateTokens(text) {
     let ascii = 0;
     let other = 0;
@@ -148,9 +157,9 @@ function checkRoot(root) {
         const full = path.join(rulesDir, file);
         const text = fs.readFileSync(full, 'utf8');
         const where = `.agents/rules/${file}`;
-        const bytes = Buffer.byteLength(text, 'utf8');
+        const bytes = crlfBytes(text);
         if (bytes > MaxFileBytes) {
-            problems.push(`${where}: ${bytes} bytes, over the ${MaxFileBytes}-byte limit of a rule file`);
+            problems.push(`${where}: ${bytes} bytes with CRLF line ends, over the ${MaxFileBytes}-byte limit of a rule file`);
         }
         if (claude.includes(`@.agents/rules/${file}`)) {
             problems.push(`${where}: imported by CLAUDE.md, so Claude Code loads it at every start; remove the import`);
@@ -201,6 +210,9 @@ function selfTest() {
     assert.deepStrictEqual(checkFields(ok('---\ntrigger: always_on\ndescription: C# rules - none\n---\n')), []);
     assert.strictEqual(estimateTokens('abcdefgh'), 2);
     assert.strictEqual(estimateTokens('日本'), 2);
+    assert.strictEqual(crlfBytes('a\nb\n'), 6);
+    assert.strictEqual(crlfBytes('a\r\nb\r\n'), 6);
+    assert.strictEqual(crlfBytes('日\n'), 5);
     process.stdout.write('check-rule-frontmatter self-test passed\n');
 }
 
