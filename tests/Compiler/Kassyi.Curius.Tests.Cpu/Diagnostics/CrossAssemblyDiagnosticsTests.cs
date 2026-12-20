@@ -193,8 +193,8 @@ public class CrossAssemblyDiagnosticsTests
     [Theory]
     [InlineData("Cpu", "LeaseConsumer.cs", 1)]
     [InlineData("Cuda", "LeaseConsumer.cs", 0)]
-    [InlineData("Cpu", "LeaseStatementConsumer.cu.cs", 1)]
-    [InlineData("Cuda", "LeaseStatementConsumer.cu.cs", 0)]
+    [InlineData("Cpu", "LeaseStatementConsumer.cs", 1)]
+    [InlineData("Cuda", "LeaseStatementConsumer.cs", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task UsingOfStructThatFailedInTheDialect_FailedTypeUsage_ReportsCuri0089(
         string dialect,

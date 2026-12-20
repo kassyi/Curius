@@ -1887,7 +1887,7 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/ImplicitNewConsumer.cs", method: "ConsumerKernels.CallKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "SimpleMemberAccessExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/LeaseConsumer.cs", method: "LeaseKernels.CallKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "SimpleMemberAccessExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/LeaseConsumer.cs", method: "LeaseKernels.CallKernel", node: "statement", reason: "UnsupportedOperation", operation: "UsingDeclaration", syntax: "LocalDeclarationStatement", count: 1}
-- {file: "TestCases/Diagnostics/CrossAssembly/LeaseStatementConsumer.cu.cs", method: "LeaseStatementKernels.CallKernel", node: "statement", reason: "UnsupportedOperation", operation: "Using", syntax: "UsingStatement", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/LeaseStatementConsumer.cs", method: "LeaseStatementKernels.CallKernel", node: "statement", reason: "UnsupportedOperation", operation: "Using", syntax: "UsingStatement", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleConsumer.cs", method: "MiddleKernels.CallKernel", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/MiddleLibrary.cs", method: "LibMiddle.IncTwice", node: "expression", reason: "Invalid", operation: "Invalid", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterPathConsumer.cs", method: "ParameterPathKernels.ReadKernel", node: "expression", reason: "Invalid", operation: "Binary", syntax: "AddExpression", count: 1}
