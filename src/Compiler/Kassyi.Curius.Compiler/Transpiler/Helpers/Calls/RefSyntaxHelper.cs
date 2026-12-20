@@ -332,7 +332,8 @@ internal static class RefSyntaxHelper
     /// <summary>
     /// Whether <paramref name="expression"/>, a C# value/rvalue, emits as a C++ lvalue (an auto-property, a property
     /// of an imported type or a member chain on one, a non-variable inline array element access, or a conditional or
-    /// assignment expression or member chain on one) and must therefore be copied into a temporary before taking its address.
+    /// assignment expression or member chain on one) and must therefore be copied into a temporary before taking its
+    /// address.
     /// </summary>
     public static bool NeedsTemporaryValueCopy(ExpressionSyntax expression, SemanticModel semanticModel)
     {
@@ -393,8 +394,8 @@ internal static class RefSyntaxHelper
         return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
     }
 
-    // [WHY] The prelude writes a property of an imported type (Value and HasValue of a Nullable<T>, Length of an array or
-    // a span) as a field, so its C++ expression names storage of the receiver, where C# gives a value
+    // [WHY] The prelude writes a property of an imported type (Value and HasValue of a Nullable<T>, Length of an array
+    // or a span) as a field, so its C++ expression names storage of the receiver, where C# gives a value
     private static bool IsImportedPropertyValue(MemberAccessExpressionSyntax access, SemanticModel model) =>
         model.GetSymbol(access) is IPropertySymbol
         {
