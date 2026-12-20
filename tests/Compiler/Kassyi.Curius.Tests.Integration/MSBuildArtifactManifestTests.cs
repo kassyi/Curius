@@ -237,11 +237,15 @@ public class MSBuildArtifactManifestTests : IDisposable
         File.WriteAllText(Path.Combine(_objDir, "X.g.hpp"), "inline int shared_helper(int v) { return v + 1; }\n");
         File.WriteAllText(
             Path.Combine(_objDir, "X.g.cpp"),
-            "#include \"X.g.hpp\"\nextern \"C\" int unit0(int v) { return shared_helper(v); }\n");
+            NativeUnitFixtures.ForFile(
+                "X.g.cpp",
+                "#include \"X.g.hpp\"\nextern \"C\" int unit0(int v) { return shared_helper(v); }\n"));
         var unit1Path = Path.Combine(_objDir, "X.1.g.cpp");
         File.WriteAllText(
             unit1Path,
-            "#include \"X.g.hpp\"\nextern \"C\" int unit1(int v) { return shared_helper(v) + 1; }\n");
+            NativeUnitFixtures.ForFile(
+                "X.1.g.cpp",
+                "#include \"X.g.hpp\"\nextern \"C\" int unit1(int v) { return shared_helper(v) + 1; }\n"));
         WriteManifest("X.g.cpp", "X.1.g.cpp");
 
         await BuildAsync("-p:CuriusMockCompilation=false");
@@ -270,7 +274,9 @@ public class MSBuildArtifactManifestTests : IDisposable
             "Skipping C++ object compilation: all 2 translation unit(s) are up-to-date.");
 
         // Shrink B=2 -> B=1: IncrementalClean should remove unit 1's object, record, and stale header
-        File.WriteAllText(Path.Combine(_objDir, "X.g.cpp"), "extern \"C\" int unit0(int v) { return v + 1; }\n");
+        File.WriteAllText(
+            Path.Combine(_objDir, "X.g.cpp"),
+            NativeUnitFixtures.ForFile("X.g.cpp", "extern \"C\" int unit0(int v) { return v + 1; }\n"));
         File.Delete(Path.Combine(_objDir, "X.g.hpp"));
         File.Delete(unit1Path);
         WriteManifest("X.g.cpp");
@@ -291,7 +297,7 @@ public class MSBuildArtifactManifestTests : IDisposable
     private string WriteObjFile(string fileName)
     {
         var path = Path.Combine(_objDir, fileName);
-        File.WriteAllText(path, "// generated");
+        File.WriteAllText(path, NativeUnitFixtures.ForFile(fileName, "// generated"));
         return path;
     }
 

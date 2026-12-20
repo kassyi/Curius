@@ -31,11 +31,12 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// because <c>a^(N-1) = -1 (mod N)</c> is impossible for this <c>N</c>.
 /// </para>
 /// <para>
-/// A probable-prime verdict is not certified in the other direction: for a composite <c>N</c> an element of small
-/// order need not divide <c>N - 1</c>, so a forged proof of "probable prime" can pass. The verifier refuses the
-/// forgeries it can detect: a proof with a value that shares a factor with <c>N</c>, and, for <c>E &lt;= 31</c>, any
-/// proof whose <c>a^(N-1) mod N</c>, computed directly, is not 1. For <c>E &gt;= 32</c> confirm such a report with
-/// another run.
+/// The proof does not certify a probable-prime verdict: for a composite <c>N</c> an element of small order need not
+/// divide <c>N - 1</c>, so a forged proof of "probable prime" passes the halving checks. The verifier refuses the
+/// forgeries it can detect cheaply (a proof with a value that shares a factor with <c>N</c>) and then computes
+/// <c>a^(N-1) mod N</c> itself, without the proof: <see cref="System.Numerics.BigInteger.ModPow"/> for
+/// <c>E &lt;= 31</c>, a full <see cref="FermatAlgorithm.Run"/> for <c>E &gt;= 32</c>. A probable-prime verdict of
+/// <see cref="FermatAlgorithm.VerifyProof"/> therefore costs one full test; a composite verdict rests on the proof.
 /// </para>
 /// <para>Instances are immutable; every residue buffer is defensively copied on construction.</para>
 /// </remarks>
