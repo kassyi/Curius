@@ -60,7 +60,7 @@ public class NativeStacksLineTests
         Assert.Equal(runsOnNativeStacks, value);
     }
 
-    // Today the module follows the project property; P2b changes this one method
+    // Today the module follows the project property; the per-kernel choice changes this one method
     [Theory]
     [InlineData("Cpu", true, true)]
     [InlineData("Cpu", false, false)]
