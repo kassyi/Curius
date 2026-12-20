@@ -103,6 +103,30 @@ public class TeardownEntryTests
         Assert.Contains("was reset", reset.Message, StringComparison.Ordinal);
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void TryEnterForTeardown_IsolatedContextAfterPrimaryContextReset_ReturnsTheResetError()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(TryEnterForTeardown_IsolatedContextAfterPrimaryContextReset_ReturnsTheResetError);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(TeardownEntryTests), Name);
+            return;
+        }
+
+        // The context survives the reset, but whatever the teardown of an object in it reads from the global context
+        // does not
+        using var isolated = IsolatedContext.Create();
+        PrimaryContextReset.Run();
+
+        var entry = GpuKernelLoader.TryEnterForTeardown(isolated.Handle, out _, out var failure);
+
+        Assert.Equal(TeardownEntry.GlobalContextReset, entry);
+        var reset = Assert.IsType<InvalidOperationException>(failure);
+        Assert.Contains("was reset", reset.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void SimulateDriverStateForTests_OutsideAnIsolatedProcess_Throws()
