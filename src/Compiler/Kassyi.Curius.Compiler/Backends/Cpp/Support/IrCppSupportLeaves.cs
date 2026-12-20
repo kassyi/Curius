@@ -17,6 +17,7 @@ internal static class IrCppSupportLeaves
         IrSupport? row = node switch
         {
             IrConstant constant => OfConstant(constant, profile),
+            IrVariableReference { Variable.Kind: IrVariableKind.This } self => OfThis(self, parent),
             IrVariableReference reference => OfReference(reference, profile),
             // The legacy route spells a default by its position (a braced list or a typed value); the IR has no plan
             // of that position yet
@@ -69,11 +70,6 @@ internal static class IrCppSupportLeaves
     private static IrSupport OfReference(IrVariableReference reference, CppBodyProfile profile)
     {
         var variable = reference.Variable;
-        if (variable.Kind == IrVariableKind.This)
-        {
-            return IrSupport.Unspelled("This");
-        }
-
         if (reference.IsDeclaration)
         {
             return IrSupport.Unspelled("Declaration");
@@ -95,8 +91,28 @@ internal static class IrCppSupportLeaves
             IrVariableKind.Parameter =>
                 IrSupport.Spelled(variable.RefKind == RefKind.None ? "Parameter" : "RefParameter"),
             IrVariableKind.Temporary => IrSupport.Spelled("Temporary"),
-            _ => throw new InvalidOperationException("A variable is a local, a parameter, this or a temporary.")
+            _ => throw new InvalidOperationException("A variable read here is a local, a parameter or a temporary.")
         };
+    }
+
+    // The receiver of the method. An explicit this of a struct is written by the environment in the form of the method;
+    // an implicit one only as the receiver of a field, whose writer decides whether it is written at all. The this of a
+    // class has no meaning in device code
+    private static IrSupport OfThis(IrVariableReference self, IrNode? parent)
+    {
+        if (!self.Variable.Type.IsValueType)
+        {
+            return IrSupport.Unspelled("ClassThis");
+        }
+
+        if (!self.Source.Synthesized)
+        {
+            return IrSupport.Spelled("This");
+        }
+
+        return parent is IrFieldReference field && field.Receiver == self
+            ? IrSupport.Spelled("ImplicitThis")
+            : IrSupport.Unspelled("ImplicitThisNotField");
     }
 
     // The answer for a variable passed or held by reference when it is one the writer does not spell; null when it is
