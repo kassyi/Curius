@@ -222,7 +222,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             .Combine(stackForms.Select(static (forms, _) => forms.Fallbacks))
             .Combine(configProvider)
             .Select(static (input, _) =>
-                input.Right.Models is { BothOnStacks: true, BuildsCpuPaths: true }
+                CpuModelConfiguration.MayRunOnStacksOnEveryPath(input.Right.Models)
                     ? (KernelStatuses: HeldRefLocalReports.CreateKernelStackStatuses(input.Left.Left),
                         ManagedFallbacks: input.Left.Right)
                     : default);

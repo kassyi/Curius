@@ -121,7 +121,7 @@ internal static class CrossBarrierChecks
         }
 
         var models = CpuBarrierModels.Read(scan.Context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (StackOnlyExecution.FindStateMachineReason(method, scan.Method, scan.SemanticModel, models) is not { } reason)
+        if (CpuModelChoice.FindStateMachineReason(method, scan.Method, scan.SemanticModel, models) is not { } reason)
         {
             return;
         }

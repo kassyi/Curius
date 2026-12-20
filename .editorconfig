@@ -287,6 +287,11 @@ dotnet_diagnostic.SA1615.severity = none
 dotnet_diagnostic.SA1618.severity = none
 dotnet_diagnostic.SA1600.severity = none
 
+# The lookup of the form table has no discard arm: a form that it does not list must not compile
+[src/Compiler/Kassyi.Curius.Compiler/Analysis/StateMachineOnlyForms.cs]
+dotnet_diagnostic.CS8509.severity = error
+dotnet_diagnostic.CS8524.severity = none
+
 # ==============================================================================
 # Low-Level Interop & P/Invoke (src/Runtime/Interop) Documentation Rules
 # ==============================================================================
