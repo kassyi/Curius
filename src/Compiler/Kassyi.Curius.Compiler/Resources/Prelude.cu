@@ -121,6 +121,20 @@ __device__ __forceinline__ unsigned int* __curius_launch_abort_word(unsigned int
     return __curius_launch_abort_word_of(epoch);
 }
 
+// Set in the code of a record that a thread made while it unwinds (__curius_trap_unwind), before the Dispose of its using
+// scopes ran. A failure of the same thread after it replaces such a record, as C# throws the exception of a finally
+// block instead of the one in flight. The host masks the code with 0xFFFF.
+#define __CURIUS_REPLACEABLE 0x20000u
+
+// The coordinates of the calling thread as a record holds them
+__device__ __forceinline__ unsigned int __curius_thread_linear() {
+    return (threadIdx.x & 0x3FFu) | ((threadIdx.y & 0x3FFu) << 10) | ((threadIdx.z & 0x3FFu) << 20);
+}
+
+__device__ __forceinline__ unsigned int __curius_block_yz() {
+    return (blockIdx.y & 0xFFFFu) | ((blockIdx.z & 0xFFFFu) << 16);
+}
+
 // Claims a record for the error of the running launch and writes it (first writer wins). A launch that records into
 // the shared record (__curius_error_slot) itself, a launch captured into a CUDA graph or every launch when the host has
 // no ring, keeps the error that is already there when another such launch (epoch 0 or bit 31) holds it, as the
@@ -132,9 +146,14 @@ __device__ __forceinline__ unsigned int* __curius_launch_abort_word(unsigned int
 // (an unconsumed record of the launch __CURIUS_LAUNCH_RECORDS epochs before, which may still run), the error goes to
 // the shared record, tagged with this epoch. When that one is held by another launch as well, nothing can record the
 // error, and the thread traps rather than letting a launcher that reads only its own record return partial results
-// with no exception (as without a record, __curius_trap_site). Returns the record that holds an error.
+// with no exception (as without a record, __curius_trap_site). With replace, a complete record of this launch with
+// __CURIUS_REPLACEABLE that the calling thread made itself is replaced by this error (its code carries
+// __CURIUS_REPLACEABLE when the new error is again one of an unwinding thread). [WHY] Only the recording of the noinline
+// traps replaces (__curius_record_site_body): the code of the replacement in __curius_inline_trap raised the registers
+// of the cooperative ModPowNttMegaKernel of GpuMath from 72 to 80, so a Dispose that fails an inline check (a null
+// array read, an integer divisor) does not replace the failure in flight. Returns the record that holds an error.
 __device__ __forceinline__ CuriusDeviceErrorSlot* __curius_record_error(CuriusDeviceErrorSlot* record,
-    unsigned int epoch, unsigned int code, unsigned int site_id) {
+    unsigned int epoch, unsigned int code, unsigned int site_id, const bool replace) {
     const unsigned long long claim = (static_cast<unsigned long long>(epoch) << 32) | code;
     unsigned long long held = atomicCAS(reinterpret_cast<unsigned long long*>(&record->code), 0ull, claim);
     if (held != 0ull && static_cast<unsigned int>(held >> 32) != epoch) {
@@ -152,15 +171,26 @@ __device__ __forceinline__ CuriusDeviceErrorSlot* __curius_record_error(CuriusDe
             __builtin_unreachable();
         }
     }
+    if (replace && held != 0ull
+        && (static_cast<unsigned int>(held) & (0x10000u | __CURIUS_REPLACEABLE)) == (0x10000u | __CURIUS_REPLACEABLE)) {
+        // The record of this launch is complete and replaceable; it is the calling thread's own when the coordinates in
+        // it are this thread's (the fence orders the reads after the completion that the claim word shows)
+        __threadfence();
+        if (*reinterpret_cast<volatile unsigned int*>(&record->thread_linear) == __curius_thread_linear()
+            && *reinterpret_cast<volatile unsigned int*>(&record->block_x) == blockIdx.x
+            && *reinterpret_cast<volatile unsigned int*>(&record->block_yz) == __curius_block_yz()
+            && atomicCAS(reinterpret_cast<unsigned long long*>(&record->code), held, claim) == held) {
+            held = 0ull;
+        }
+    }
     if (held == 0ull) {
         // Orders the payload after the claim by a fence, not only by the dependency on the CAS result
         __threadfence();
         record->site_id = site_id;
         record->module_id = __curius_error_module_id;
-        record->thread_linear = (threadIdx.x & 0x3FFu) | ((threadIdx.y & 0x3FFu) << 10)
-            | ((threadIdx.z & 0x3FFu) << 20);
+        record->thread_linear = __curius_thread_linear();
         record->block_x = blockIdx.x;
-        record->block_yz = (blockIdx.y & 0xFFFFu) | ((blockIdx.z & 0xFFFFu) << 16);
+        record->block_yz = __curius_block_yz();
         __threadfence_system();
         atomicExch(&record->code, code | 0x10000u);
         __threadfence_system();
@@ -218,8 +248,10 @@ __device__ __host__ constexpr unsigned int __curius_builtin_message_id(const cha
     __builtin_unreachable();
 }
 
-// The record of __curius_trap_site, without the end of the thread (shared by it and __curius_record_site)
-__device__ __forceinline__ void __curius_record_site_body(CuriusErrorCode code, unsigned int site_id) {
+// The record of __curius_trap_site, without the end of the thread (shared by it, __curius_record_site and
+// __curius_record_site_unwinding, which passes __CURIUS_REPLACEABLE as flags)
+__device__ __forceinline__ void __curius_record_site_body(CuriusErrorCode code, unsigned int site_id,
+    unsigned int flags) {
     const unsigned int epoch = __curius_launch_epoch;
     CuriusDeviceErrorSlot* record = __curius_launch_record(epoch);
     // [WHY] Without a record (the host could not allocate it) nothing records the error, and a thread that exited would
@@ -234,8 +266,8 @@ __device__ __forceinline__ void __curius_record_site_body(CuriusErrorCode code, 
         asm volatile("mov.u32 %0, %%laneid;" : "=r"(lane));
         unsigned int leader = __ffs(active) - 1u;
         if (lane == leader) {
-            const unsigned int c = static_cast<unsigned int>(code) & 0xFFFFu;
-            CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, c, site_id);
+            const unsigned int c = (static_cast<unsigned int>(code) & 0xFFFFu) | flags;
+            CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, c, site_id, true);
             __curius_signal_abort(epoch);
 #ifndef __CURIUS_TRAP_EXITS
             // trap aborts every thread of the launch, so a thread that lost the record waits until the winner has
@@ -259,31 +291,43 @@ __device__ __forceinline__ void __curius_record_site_body(CuriusErrorCode code, 
 }
 
 [[noreturn]] __device__ __noinline__ void __curius_trap_site(CuriusErrorCode code, unsigned int site_id) {
-    __curius_record_site_body(code, site_id);
+    __curius_record_site_body(code, site_id, 0u);
     __curius_exit_thread();
 }
 
 // Records the failure of the calling thread and returns, so that the code of a failing check can run the finally of
 // the scopes it leaves (__curius_trap_unwind) before the thread ends
 __device__ __noinline__ void __curius_record_site(CuriusErrorCode code, unsigned int site_id) {
-    __curius_record_site_body(code, site_id);
+    __curius_record_site_body(code, site_id, 0u);
 }
 
-// A failed check inside the scope of a using: disposes the guards of the scopes the check leaves, the innermost first,
-// as C# runs the finally blocks while the exception leaves, records the failure as __curius_trap_site does and ends the
-// thread. [WHY] The thread ends with exit, which runs no destructor, so the guards are called here. The guards are the
-// ones that the C++ block of the check can see, so the call costs the code that does not fail nothing. [WHY] The record
-// comes after the disposals: a Dispose that fails records and ends the thread first, and __curius_record_error keeps the
-// first record, so the failure of the Dispose replaces the failure in flight as C# replaces it when a finally block
-// throws. [WHY] The abort word is set by the record and not before it: a wait inside a Dispose of this thread
-// (__curius_wait_check) takes a set abort word to mean that a failure is recorded and exits, so a word set before the
-// record would let the thread leave without recording anything and the launch would end with no exception. The threads
-// that wait at a barrier counting a fixed number of arrivals leave when the record is made, after the disposals.
+// The record that a failing thread makes before the Dispose of the scopes it leaves runs (__curius_trap_unwind): it is
+// replaceable by a failure of the same thread, and a launch without an abort word (epoch 0) has no waiter that the
+// record could release, so it records nothing here
+__device__ __noinline__ void __curius_record_site_unwinding(CuriusErrorCode code, unsigned int site_id) {
+    if (__curius_launch_epoch != 0u) {
+        __curius_record_site_body(code, site_id, __CURIUS_REPLACEABLE);
+    }
+}
+
+// A failed check inside the scope of a using: records the failure, disposes the guards of the scopes the check leaves,
+// the innermost first, as C# runs the finally blocks while the exception leaves, and ends the thread. [WHY] The thread
+// ends with exit, which runs no destructor, so the guards are called here. The guards are the ones that the C++ block of
+// the check can see, so the call costs the code that does not fail nothing. [WHY] The record comes before the
+// disposals, and sets the abort word: a Dispose that waits at a barrier counting a fixed number of arrivals
+// (__curius_wait_check) would otherwise wait for an arrival that this thread, or a thread that waits for it, never makes.
+// The record is replaceable by this thread (__CURIUS_REPLACEABLE), so a Dispose that fails replaces the failure in
+// flight as C# replaces it when a finally block throws, and a Dispose that goes on to wait leaves its wait on the
+// word of the record, so the rest of that Dispose does not run. A launch with no abort word (epoch 0) has no such
+// waiter and records after the disposals, as before.
 template <class... Guards>
 [[noreturn]] __device__ __forceinline__ void __curius_trap_unwind(CuriusErrorCode code, unsigned int site_id,
     Guards&... guards) {
+    __curius_record_site_unwinding(code, site_id);
     (guards.__curius_unwind(), ...);
-    __curius_record_site(code, site_id);
+    if (__curius_launch_epoch == 0u) {
+        __curius_record_site(code, site_id);
+    }
     __curius_exit_thread();
 }
 
@@ -294,8 +338,8 @@ template <class... Guards>
 // Called every 1024 polls by a thread that waits at a barrier counting a fixed number of arrivals (the Curius grid barrier,
 // an mbarrier); the arrival it waits for may belong to a thread that failed and exited. When the abort word of its
 // launch holds the launch's epoch, a thread of this launch failed and recorded its error (the abort word is set by
-// the record, so a thread that waits in the Dispose of its own unwinding, which runs before it records, does not see it
-// for its own failure; __curius_trap_unwind), so the waiter leaves: the
+// the record, which a failing thread makes before the Dispose of its using scopes runs, so a thread that waits in the
+// Dispose of its own unwinding leaves too; __curius_trap_unwind), so the waiter leaves: the
 // arriving thread of the grid barrier writes __CURIUS_WAIT_LEAVE into its block's elected rank (leader) and returns,
 // and the barrier lets the whole block exit (__curius_grid_barrier); an mbarrier waiter (leader is null) exits like the
 // failing thread. The launch completes and the host throws the record. The arriving thread of the grid barrier first
@@ -1168,7 +1212,7 @@ __device__ __forceinline__ unsigned int __curius_inline_site(unsigned int site_i
         __builtin_unreachable();
     }
     const unsigned int code = static_cast<unsigned int>(error);
-    CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, code, site_id);
+    CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, code, site_id, false);
     __curius_signal_abort(epoch);
 #ifdef __CURIUS_TRAP_EXITS
     // A thread that exits stops only itself, so a thread that lost the record does not wait for the winner's record

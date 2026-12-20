@@ -117,6 +117,10 @@ Other checks do not dispose the resource on CUDA yet. This covers a check in a l
 
 If `Dispose` fails while guards unwind on CUDA, its failure replaces the first one, as on the CPU paths, but the outer guards are not run.
 
+On CUDA the failure is recorded before the guards are disposed. A `Dispose` that waits at a barrier counting a fixed number of arrivals (`Gpu.MBarrierWait`) therefore does not hang when the arrival it waits for belongs to a thread that failed, itself included. The wait ends once the failure is recorded, and the rest of that `Dispose` does not run, so the launch throws the recorded failure.
+
+On CUDA, a `Dispose` that fails with a `throw`, an unmatched `switch` expression or another check that calls the trap function replaces the failure in flight. A null array read or an integer divisor of zero in a `Dispose` does not: the launch throws the first failure.
+
 A `using` can make a kernel larger. Kernels without a `using` are generated as before. A kernel with a `using` and a failing check grows in code size, because each guard's `Dispose` is copied into every failing check, and it may use more registers.
 
 ### Members of Unaligned Structs

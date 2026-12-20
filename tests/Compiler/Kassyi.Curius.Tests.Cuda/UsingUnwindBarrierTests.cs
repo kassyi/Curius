@@ -127,7 +127,7 @@ public sealed class UsingUnwindBarrierTests
     // Dispose, as C# throws the one of a finally block
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public async Task DisposeFailsAfterCheck_InlineDivisorCheck_ReplacesTheFailure()
+    public async Task DisposeFailsAfterCheck_ThrowInDispose_ReplacesTheFailure()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         int[] keys = [UsingUnwindBarrierKernels.FailKey];
@@ -138,7 +138,7 @@ public sealed class UsingUnwindBarrierTests
             UsingUnwindBarrierKernels.LaunchDisposeFailsAfterCheckKernel(keys, data, result, blockDimX: BlockSize)));
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        var ex = Assert.IsType<DivideByZeroException>(thrown);
+        var ex = Assert.IsType<InvalidOperationException>(thrown);
         Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
         AssertArrivedThreadsWrote(result, 0);
     }

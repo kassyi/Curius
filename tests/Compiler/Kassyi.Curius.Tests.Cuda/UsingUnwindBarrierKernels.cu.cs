@@ -28,15 +28,17 @@ public unsafe struct OwnArrivalWaitingResource : IDisposable
     }
 }
 
-/// <summary>A resource whose <c>Dispose</c> divides by zero, a check that the release build keeps.</summary>
-public struct DivisionFailingResource : IDisposable
+/// <summary>A resource whose <c>Dispose</c> throws.</summary>
+public struct ThrowingResource : IDisposable
 {
     public int[] Data;
-    public int Divisor;
 
     public void Dispose()
     {
-        Data[0] = 10 / Divisor;
+        if (Data[0] == 0)
+        {
+            throw new InvalidOperationException("dispose");
+        }
     }
 }
 
@@ -154,7 +156,7 @@ public static partial class UsingUnwindBarrierKernels
         }
     }
 
-    // The body of thread 0 fails a switch expression, then its Dispose divides by zero: the second failure
+    // The body of thread 0 fails a switch expression, then its Dispose throws: the second failure
     // replaces the first, as C# throws the exception of a finally block instead of the one in flight
     [GpuKernel]
     public static void DisposeFailsAfterCheckKernel(int[] keys, int[] data, int[] result)
@@ -162,7 +164,7 @@ public static partial class UsingUnwindBarrierKernels
         int tid = ThreadIndex.X;
         if (tid == 0)
         {
-            using (var r = new DivisionFailingResource { Data = data, Divisor = data[1] })
+            using (var r = new ThrowingResource { Data = data })
             {
                 result[0] = keys[0] switch { 0 => 1, 1 => 2 };
             }
