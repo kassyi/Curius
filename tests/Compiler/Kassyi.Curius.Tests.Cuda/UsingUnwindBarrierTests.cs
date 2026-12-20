@@ -22,9 +22,9 @@ public sealed class UsingUnwindBarrierTests
     private const int BlockSize = 32;
 
     // [WHY] A wait checks the abort word every 1024 polls, so only a slow arrival (spin) reaches the check; with spin 0
-    // the wait completes before it. The abort word is set when the failure is recorded, which comes before the
-    // Dispose: a wait that reaches the check leaves the thread inside the Dispose, so the cleanup after the wait
-    // (log[1]) does not run
+    // thread 0 fails only after every other thread arrived, so its wait completes at its first poll. The abort word is
+    // set when the failure is recorded, which comes before the Dispose: a wait that reaches the check leaves the thread
+    // inside the Dispose, so the cleanup after the wait (log[1]) does not run
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(0, 1)]
@@ -35,9 +35,11 @@ public sealed class UsingUnwindBarrierTests
         int[] keys = [2, 0, 1, 0];
         var log = new int[2];
         var result = new int[64];
+        var arrived = new int[1];
 
         var launch = Task.Run(() => Record.Exception(() =>
-            UsingUnwindBarrierKernels.LaunchDisposeWaitsAtMBarrierKernel(keys, log, result, spin, blockDimX: 64)));
+            UsingUnwindBarrierKernels.LaunchDisposeWaitsAtMBarrierKernel(keys, log, result, spin, arrived,
+                blockDimX: 64)));
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(60));
 
         Assert.IsType<SwitchExpressionException>(thrown);
@@ -121,6 +123,57 @@ public sealed class UsingUnwindBarrierTests
         var ex = Assert.IsType<SwitchExpressionException>(thrown);
         Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
+    }
+
+    // [WHY] The record of thread 0 is replaceable only by thread 0 itself: a thread of another warp that fails
+    // while the Dispose of thread 0 is still waiting must not take it over. Without the check of the coordinates of
+    // the record, thread 32 replaces it and the host throws its ArgumentException
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task OtherWarpFailsAfterDisposeStarted_ThreadFailedInBody_KeepsTheFailureOfTheOwner()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        int[] keys = [UsingUnwindBarrierKernels.FailKey];
+        var flag = new int[1];
+        var result = Filled(64);
+
+        var launch = Task.Run(() => Record.Exception(() =>
+            UsingUnwindBarrierKernels.LaunchOtherWarpFailsAfterDisposeStartedKernel(keys, flag, result,
+                blockDimX: 64)));
+        var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
+
+        var ex = Assert.IsType<SwitchExpressionException>(thrown);
+        Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
+    }
+
+    // [WHY] Lane 5 owns the record, lane 3 is the leader of the warp when both Dispose calls throw converged: the
+    // exception of the Dispose is the final one, so it replaces the record of lane 5. A Dispose cannot call a warp
+    // barrier and an mbarrier wait there ends on the record, so the lanes cannot be forced to throw converged: they
+    // wait for each other in the Dispose and throw close to each other, and the launch is repeated. Apart, each lane
+    // replaces in its own turn, so a run where they do not converge passes without proving the case
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ConvergedLanesFailInDispose_OwnerIsNotTheLeader_ReplacesTheFailure()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const int Launches = 50;
+        var keys = new int[BlockSize];
+        keys[5] = UsingUnwindBarrierKernels.FailKey;
+        keys[3] = UsingUnwindBarrierKernels.FailKey;
+
+        for (var launchIndex = 0; launchIndex < Launches; launchIndex++)
+        {
+            var flag = new int[1];
+            var result = Filled(BlockSize);
+
+            var launch = Task.Run(() => Record.Exception(() =>
+                UsingUnwindBarrierKernels.LaunchConvergedLanesFailInDisposeKernel(keys, flag, result,
+                    blockDimX: BlockSize)));
+            var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
+
+            var ex = Assert.IsType<InvalidOperationException>(thrown);
+            Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
+        }
     }
 
     // [WHY] A Dispose that fails after the failure of the body replaces it: the host throws the exception of the
