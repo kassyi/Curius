@@ -2730,6 +2730,7 @@
 - {file: "Differential/NativeOptimizerDifferentialKernels.cu.cs", method: "NativeOptimizerDifferentialKernels.SByteSubtractPicksRefTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NativeOptimizerDifferentialKernels.cu.cs", method: "NativeOptimizerDifferentialKernels.ShortIncrementPicksRefTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NativeOptimizerDifferentialKernels.cu.cs", method: "NativeOptimizerDifferentialKernels.ShortWidenedTwiceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/NestedUnrollLabelDifferentialKernels.cu.cs", method: "NestedUnrollLabelDifferentialKernels.NestedUnrollGotoOnce", kind: "Kernel", count: 1}
 - {file: "Differential/NullableAssignmentDifferentialKernels.cu.cs", method: "NullableAssignmentDifferentialKernels.BoolCode", kind: "DeviceFunction", count: 1}
 - {file: "Differential/NullableAssignmentDifferentialKernels.cu.cs", method: "NullableAssignmentDifferentialKernels.BoolCode", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Differential/NullableAssignmentDifferentialKernels.cu.cs", method: "NullableAssignmentDifferentialKernels.BoolCode", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
@@ -14644,6 +14645,8 @@
 - {file: "TestCases/Transpiler/Emission/IteratorDepthKernels.cu.cs", method: "IteratorDepthKernels.SixteenLevelsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/MixedSignPromotionShapeKernels.cu.cs", method: "MixedSignPromotionShapeKernels.ConvertedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/MixedSignPromotionShapeKernels.cu.cs", method: "MixedSignPromotionShapeKernels.UnchangedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/NestedUnrollLabelKernels.cu.cs", method: "NestedUnrollLabelKernels.LabelInNestedUnrollKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/NestedUnrollLabelKernels.cu.cs", method: "NestedUnrollLabelKernels.LabelInTripleUnrollKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/NonNullableDelegateKernels.cu.cs", method: "NonNullableDelegateKernels.DelegateKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/NonNullableDelegateKernels.cu.cs", method: "NonNullableDelegateKernels.ReadFirst", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/Emission/NonNullableDelegateKernels.cu.cs", method: "NonNullableDelegateKernels.ReadFirst", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/None", count: 1}
