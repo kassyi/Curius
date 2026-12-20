@@ -84,6 +84,11 @@ export interface SchedulerJob {
    */
   startNow?: boolean;
   backfilled?: boolean;
+  /**
+   * Granted on the extra grant of the memory headroom (MemoryHeadroom.extraMarginMb): while it runs, it counts against
+   * extraCount. Set by that grant only; every other grant takes it off.
+   */
+  extra?: boolean;
   /** Its run started before this scheduler (re-registered after a restart): no run time is recorded for it. */
   adopted?: boolean;
   /**
@@ -156,6 +161,14 @@ export interface MemoryHeadroom<J extends SchedulerJob = SchedulerJob> {
   outstandingMb(job: J): number;
   /** Free memory never handed out, in MB. */
   reserveMb: number;
+  /**
+   * The extra grant: the free memory, in MB, that must remain beyond the reserve after the charge of a job the headroom
+   * holds for it to be granted all the same (the server takes it from the drops of free memory it recorded).
+   * Undefined, or absent: no extra grant.
+   */
+  extraMarginMb?(): number | undefined;
+  /** How many jobs granted on the extra grant may run at once; absent or 0: none. */
+  extraCount?: number;
 }
 
 /** What one reading of a MemoryHeadroom said, and what is left of it (`budgetMb`) for the jobs of a grant. */
@@ -171,6 +184,8 @@ export interface HeadroomReading {
 /** The reading a job was granted on, and its charge: for the grant log line. */
 export interface HeadroomNote extends HeadroomReading {
   chargeMb: number;
+  /** The margin of the extra grant, for a job granted on it. */
+  extraMarginMb?: number;
 }
 
 /**
@@ -536,13 +551,40 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /** A grant takes the job's charge from the reading, and the job keeps what it saw for the grant log line. */
-  private chargeHeadroom(job: J, reading: HeadroomReading | undefined): void {
+  private chargeHeadroom(job: J, reading: HeadroomReading | undefined, extraMarginMb?: number): void {
     if (reading === undefined || !this.takesLocalMemory(job)) {
       return;
     }
     const chargeMb = this.chargeOf(job);
-    this.headroomNotes.set(job, { ...reading, chargeMb });
+    this.headroomNotes.set(job, { ...reading, chargeMb, ...(extraMarginMb !== undefined ? { extraMarginMb } : {}) });
     reading.budgetMb -= chargeMb;
+  }
+
+  /**
+   * The extra grant for a job the headroom holds: its margin when the job may be granted all the same, else undefined.
+   * It may when fewer than extraCount jobs granted that way run, no running local job was re-registered after a restart
+   * (it may have been granted that way, and the mark is not kept across a restart), and what the machine has free (less
+   * the charges of this pass) still covers the margin after the job's charge and the reserve.
+   */
+  private extraGrantMargin(job: J, reading: HeadroomReading | undefined): number | undefined {
+    const headroom = this.headroom;
+    if (reading === undefined || headroom?.extraMarginMb === undefined || !this.takesLocalMemory(job)) {
+      return undefined;
+    }
+    const local = this.running.filter((other) => this.takesLocalMemory(other));
+    if (local.filter((other) => other.extra === true).length >= (headroom.extraCount ?? 0)) {
+      return undefined;
+    }
+    if (local.some((other) => other.adopted === true)) {
+      return undefined;
+    }
+    const margin = headroom.extraMarginMb();
+    if (margin === undefined || !Number.isFinite(margin)) {
+      return undefined;
+    }
+    // budgetMb is available - outstanding - reserve - the charges of this pass: what is free now less those charges and
+    // the reserve is budgetMb + outstandingMb
+    return reading.budgetMb + reading.outstandingMb - this.chargeOf(job) >= Math.max(0, margin) ? margin : undefined;
   }
 
   /**
@@ -780,7 +822,12 @@ export class Scheduler<J extends SchedulerJob> {
       }
       return "memory";
     }
-    if (!this.fitsHeadroom(job, this.headroomReading()?.budgetMb ?? Infinity) || this.drainHolds(job, now)) {
+    const reading = this.headroomReading();
+    const extra = (): boolean =>
+      job === this.firstGrantable(now) &&
+      this.extraGrantMargin(job, reading) !== undefined &&
+      !this.drainHolds(job, now);
+    if ((!this.fitsHeadroom(job, reading?.budgetMb ?? Infinity) && !extra()) || this.drainHolds(job, now)) {
       for (const state of this.remotes.values()) {
         if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
           return undefined;
@@ -789,18 +836,23 @@ export class Scheduler<J extends SchedulerJob> {
       return "headroom";
     }
     // The first job that takes local slots and fits is granted by the next settle: it waits for nothing
-    const first = this.waiting.find(
+    const first = this.firstGrantable(now);
+    // Nor does a later job that backfilling grants now (not under fifo, as in grant)
+    if (first === job || (this.policy !== "fifo" && this.backfill(now).includes(job))) {
+      return undefined;
+    }
+    return "in-line";
+  }
+
+  /** The first waiting job that takes local slots and that grant looks at (the `first` of its loop). */
+  private firstGrantable(now: number): J | undefined {
+    return this.waiting.find(
       (other) =>
         !other.gpuTurn &&
         !this.isBlocked(other) &&
         !this.mustRunRemotely(other, now) &&
         !this.awaitsRemoteProbe(other, now),
     );
-    // Nor does a later job that backfilling grants now (not under fifo, as in grant)
-    if (first === job || (this.policy !== "fifo" && this.backfill(now).includes(job))) {
-      return undefined;
-    }
-    return "in-line";
   }
 
   /** move --first: ahead of every waiting job, the pinned ones included. */
@@ -1015,6 +1067,8 @@ export class Scheduler<J extends SchedulerJob> {
       // A grant ends the wait for headroom, also in a paused pass, which never reaches noteHeadroomWaits: a job that
       // waits again (a downgrade) must not come back with the old wait
       this.headroomSince.delete(job);
+      // Only the extra grant marks a job (it sets the mark after this); a job granted again any other way has none
+      job.extra = undefined;
       job.grantedAt = now;
       this.start(job);
       granted.push(job);
@@ -1121,17 +1175,23 @@ export class Scheduler<J extends SchedulerJob> {
       }
       const lacksHeadroom = !this.fitsHeadroom(first, reading?.budgetMb ?? Infinity);
       const heldBySlots = this.used + first.weight > this.capacity || !this.fitsMemory(first);
+      const drained = this.drainHolds(first, now);
+      // A job the headroom alone holds may still be granted on the extra grant
+      const extraMargin = lacksHeadroom && !heldBySlots && !drained ? this.extraGrantMargin(first, reading) : undefined;
       if (!lacksHeadroom) {
         fitting.add(first);
-      } else if (!heldBySlots) {
+      } else if (!heldBySlots && extraMargin === undefined) {
         short.add(first); // the headroom is all that it waits for
       }
       // Nothing is granted ahead of a job that has waited for headroom too long (starvingJob)
-      if (heldBySlots || lacksHeadroom || this.drainHolds(first, now)) {
+      if (heldBySlots || (lacksHeadroom && extraMargin === undefined) || drained) {
         break;
       }
-      this.chargeHeadroom(first, reading);
+      this.chargeHeadroom(first, reading, extraMargin);
       take(first);
+      if (extraMargin !== undefined) {
+        first.extra = true;
+      }
       this.serve(first);
     }
     // Spillover remotes take eligible jobs only after local CPU slots are full
