@@ -1568,6 +1568,85 @@
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Step", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Step", unsupported: "Managed:IrVariableReference/-", count: 7}
 - {file: "Differential/PendingBugsDifferentialKernels.cu.cs", method: "PendingBugsDifferentialKernels.AllocateDynamicInNonSuspendingHelper", reason: "SharedMemoryLocal", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrConstant/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.DigitsIn", unsupported: "Managed:IrVariableReference/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrConditional/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrConstant/-", count: 5}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterClear", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrConversion/Unsupported", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSet", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrConversion/Unsupported", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSetPair", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterSlice", unsupported: "Managed:IrVariableReference/-", count: 4}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrConstant/-", count: 4}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrElementReference/None", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ReadAfterWrite", unsupported: "Managed:IrVariableReference/-", count: 3}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", unsupported: "Managed:IrConversion/Unsupported", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.Replace", unsupported: "Managed:IrVariableReference/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrAssignment/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrBlock/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrCall/TargetNull", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrConstant/-", count: 2}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrConversion/Unsupported", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrExpressionStatement/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrInitializedObject/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrReturn/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValuePair.ReadAfterSet", unsupported: "Managed:IrVariableReference/-", count: 3}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.BumpAt", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.BumpAt", unsupported: "Managed:IrBlock/-", count: 1}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.BumpAt", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
@@ -6189,55 +6268,6 @@
 - {file: "TestCases/Ir/IrCppDeviceFunctions.cs", method: "IrCppDeviceFunctions.RefParameterRead", unsupported: "Managed:IrLocalDeclaration/-", count: 2}
 - {file: "TestCases/Ir/IrCppDeviceFunctions.cs", method: "IrCppDeviceFunctions.RefParameterRead", unsupported: "Managed:IrReturn/-", count: 1}
 - {file: "TestCases/Ir/IrCppDeviceFunctions.cs", method: "IrCppDeviceFunctions.RefParameterRead", unsupported: "Managed:IrVariableReference/-", count: 5}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ExplicitField", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ExplicitField", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ExplicitField", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ExplicitField", unsupported: "Managed:IrConstant/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ExplicitField", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ExplicitField", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ExplicitField", unsupported: "Managed:IrVariableReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Get", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Get", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Get", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Get", unsupported: "Managed:IrVariableReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ImplicitField", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ImplicitField", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ImplicitField", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ImplicitField", unsupported: "Managed:IrConstant/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ImplicitField", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ImplicitField", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ImplicitField", unsupported: "Managed:IrVariableReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ReadonlyField", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ReadonlyField", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ReadonlyField", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ReadonlyField", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ReadonlyField", unsupported: "Managed:IrVariableReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisElement", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisElement", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisElement", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisElement", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisElement", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisElement", unsupported: "Managed:IrVariableReference/-", count: 2}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisLength", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisLength", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisLength", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisLength", unsupported: "Managed:IrPropertyReference/ArrayMember", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisLength", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisLength", unsupported: "Managed:IrVariableReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisValue", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisValue", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisValue", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisValue", unsupported: "Managed:IrLocalDeclaration/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisValue", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.ThisValue", unsupported: "Managed:IrVariableReference/-", count: 2}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Twice", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Twice", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Twice", unsupported: "Managed:IrBlock/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Twice", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Twice", unsupported: "Managed:IrConstant/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Twice", unsupported: "Managed:IrReturn/-", count: 1}
-- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrReadCounter.Twice", unsupported: "Managed:IrVariableReference/-", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackBarrierRemainderTwin", reason: "UnsupportedForm", detail: "Managed:IrBlock/-", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackBarrierRemainderTwin", unsupported: "Managed:IrBinary/-", count: 2}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackBarrierRemainderTwin", unsupported: "Managed:IrBlock/-", count: 1}
