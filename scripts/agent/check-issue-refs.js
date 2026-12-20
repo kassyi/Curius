@@ -7,6 +7,8 @@
 //   node scripts/agent/check-issue-refs.js --stdin              check the numbers in standard input
 //   node scripts/agent/check-issue-refs.js --hook               PreToolUse hook of Claude Code and Antigravity
 //   node scripts/agent/check-issue-refs.js --self-test          runs the hook on fixed payloads, GitHub lookup stubbed
+//   node scripts/agent/check-issue-refs.js --closing <pr>       before a merge: the issues the pull request and every
+//                                                               pull request its body names (a batch) will close
 //   --repo <owner/name>   repository to look the numbers up in (default: the origin remote)
 // Prints one line per number: number, kind (issue / PR), state, milestone and title. A "#n" inside an inline code span or
 // a fenced code block is not a reference (GitHub does not link it) and is not checked.
@@ -15,6 +17,9 @@
 // is passed back to the agent as additional context, and the command goes on to the normal permission check.
 // The hook also denies a `gh issue create` with the `bug` label that has no `found-by:` label (foundByProblem),
 // and a command that closes an issue or a pull request without a comment that says why (closeReasonProblem).
+// --closing fails when the merge would close an issue that the body does not name with a closing keyword (GitHub keeps
+// a link recorded at creation after the body drops the keyword), a tracking issue or an issue with sub-issues, or an
+// issue that is already closed.
 'use strict';
 
 const fs = require('fs');
@@ -24,13 +29,17 @@ const shellReader = require('./check-queued-command/shell-reader.js');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 
-const usage = 'Usage: check-issue-refs.js (--text <text> | --file <path>... | --stdin | --hook | --self-test) '
+const usage = 'Usage: check-issue-refs.js (--text <text> | --file <path>... | --stdin | --closing <pr> | --hook '
+    + '| --self-test) '
     + '[--repo <owner/name>]';
 
 // "#1234" not preceded by a word character, "&" (HTML entity) or "/" (owner/repo#1234, a URL fragment).
 const refPattern = /(?<![\w&\/])#(\d{1,6})\b/g;
 // "Fixes #12", "closes: #12", "Resolved #12" (GitHub's closing keywords)
 const closingPattern = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+#(\d{1,6})\b/gi;
+// Phrases that say a pull request does not close the issue: "Relates to #12", "Related to #12", "Part of #12",
+// "Refs #12", "References #12", "See #12", "Follow-up to #12", "Tracked in #12"
+const notClosingPattern = /\b(?:relate[sd]?\s+to|related\s+to|part\s+of|refs?|references?|see|follow[- ]?up\s+(?:to|of)|tracked\s+in)\b:?\s+#(\d{1,6})\b/gi;
 // Branch names that carry the issue number (<type>/issue-<n>-<slug>)
 const branchPattern = /\bissue-(\d{1,6})\b/g;
 // The issue or PR a gh command acts on (gh issue comment 1234)
@@ -57,7 +66,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-    const options = { texts: [], files: [], stdin: false, hook: false, selfTest: false, repo: null };
+    const options = { texts: [], files: [], stdin: false, hook: false, selfTest: false, closing: null, repo: null };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         const value = () => {
@@ -71,6 +80,12 @@ function parseArgs(argv) {
             case '--stdin': options.stdin = true; break;
             case '--hook': options.hook = true; break;
             case '--self-test': options.selfTest = true; break;
+            case '--closing': {
+                const v = value();
+                if (!/^\d{1,6}$/.test(v)) fail(`--closing takes a pull request number, not ${v}.`);
+                options.closing = Number(v);
+                break;
+            }
             case '--repo': options.repo = value(); break;
             case '--help':
             case '-h': console.log(usage); process.exit(0); break;
@@ -78,7 +93,7 @@ function parseArgs(argv) {
         }
     }
     const hasInput = options.stdin || options.texts.length > 0 || options.files.length > 0;
-    if (!options.hook && !options.selfTest && !hasInput) fail(usage);
+    if (!options.hook && !options.selfTest && options.closing === null && !hasInput) fail(usage);
     return options;
 }
 
@@ -179,6 +194,90 @@ function check(text, repo, lookUpNumbers = lookUp) {
         lines.push(`#${n}\t${kind}\t${item.state}\t${milestone}\t${item.title}`);
         if (closing.has(n) && kind === 'PR') problems.push(`A closing keyword names #${n}, which is a pull request (${item.title}).`);
         else if (closing.has(n) && item.state !== 'OPEN') problems.push(`A closing keyword names #${n}, which is already closed (${item.title}).`);
+    }
+    return { lines, problems };
+}
+
+// One pull request with the issues GitHub will close when it merges (closingIssuesReferences). GitHub keeps a link it
+// recorded when the pull request was created even after the body drops the keyword, so this list, not the body, says
+// what the merge closes.
+function lookUpClosing(repo, number) {
+    const [owner, name] = repo.split('/');
+    const query = 'query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { '
+        + 'pullRequest(number: $number) { number title state body closingIssuesReferences(first: 50) { nodes { '
+        + 'number title state milestone { title } labels(first: 30) { nodes { name } } subIssuesSummary { total } } } } } }';
+    let output;
+    try {
+        output = execFileSync(
+            'gh',
+            ['api', 'graphql', '-f', `query=${query}`, '-F', `owner=${owner}`, '-F', `name=${name}`, '-F', `number=${number}`],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+        );
+    } catch (error) {
+        fail(`gh api graphql failed for pull request #${number}: ${String(error.stderr || error.message).trim()}`);
+    }
+    const pr = JSON.parse(output).data.repository.pullRequest;
+    if (!pr) fail(`#${number} is not a pull request in ${repo}.`);
+    return {
+        number: pr.number,
+        title: pr.title,
+        state: pr.state,
+        body: pr.body || '',
+        closing: pr.closingIssuesReferences.nodes.map(issue => ({
+            number: issue.number,
+            title: issue.title,
+            state: issue.state,
+            milestone: issue.milestone ? issue.milestone.title : null,
+            labels: issue.labels.nodes.map(label => label.name),
+            subIssues: issue.subIssuesSummary ? issue.subIssuesSummary.total : 0,
+        })),
+    };
+}
+
+// The table lines and the problems of the issues one pull request closes when it merges. Every closed issue must be
+// named by a closing keyword in the current body (a "Relates to" or a dropped keyword leaves the link behind), must not
+// be a tracking issue or the parent of sub-issues, and must still be open unless the pull request is already merged.
+function closingProblems(pr) {
+    const prose = withoutCode(pr.body);
+    const closingInBody = collect(prose, closingPattern);
+    const notClosingInBody = collect(prose, notClosingPattern);
+    const lines = [];
+    const problems = [];
+    for (const issue of pr.closing) {
+        lines.push(`#${pr.number} closes #${issue.number}\t${issue.state}\t${issue.milestone || '-'}\t${issue.title}`);
+        const where = `#${pr.number} (${pr.title}) closes #${issue.number} (${issue.title})`;
+        if (!closingInBody.has(issue.number)) {
+            problems.push(`${where}, but its body names it with no closing keyword; remove the link in the Development box.`);
+        }
+        if (notClosingInBody.has(issue.number)) {
+            problems.push(`${where}, but its body also says it does not close it (Relates to, Part of, Refs); `
+                + 'a phrase such as "the PR that fixes #n" still closes #n.');
+        }
+        if (issue.subIssues > 0 || issue.labels.includes('tracking')) {
+            problems.push(`${where}, which tracks ${issue.subIssues} sub-issues; a merge must not close a tracking issue.`);
+        }
+        if (issue.state !== 'OPEN' && pr.state !== 'MERGED') {
+            problems.push(`${where}, which is already ${issue.state.toLowerCase()}.`);
+        }
+    }
+    return { lines, problems };
+}
+
+// Checks a pull request and every open pull request its body names (the pull requests a batch takes in, which GitHub
+// marks merged, and whose issues it closes, when the batch merges). A merged one closes nothing more, so a body that only
+// mentions it is not read as a batch.
+function checkClosing(repo, number, lookUpNumbers = lookUp, lookUpPr = lookUpClosing) {
+    const pr = lookUpPr(repo, number);
+    const named = [...collect(withoutCode(pr.body), refPattern)].filter(n => n !== number).sort((a, b) => a - b);
+    const found = named.length > 0 ? lookUpNumbers(repo, named) : new Map();
+    const included = named.filter(n => found.get(n) && found.get(n).__typename === 'PullRequest' && found.get(n).state === 'OPEN');
+    const lines = [];
+    const problems = [];
+    for (const each of [pr, ...included.map(n => lookUpPr(repo, n))]) {
+        const result = closingProblems(each);
+        if (result.lines.length === 0) lines.push(`#${each.number} closes nothing`);
+        lines.push(...result.lines);
+        problems.push(...result.problems);
     }
     return { lines, problems };
 }
@@ -924,6 +1023,55 @@ function selfTest() {
             assert.strictEqual(hook('gh api -X PATCH repos/o/n/milestones/1 -f state=closed'), null);
             assert.strictEqual(hook('gh pr list --state closed'), null);
         });
+        const issue = (number, extra = {}) => ({
+            number, title: `Issue ${number}`, state: 'OPEN', milestone: null, labels: [], subIssues: 0, ...extra,
+        });
+        const pr = (number, body, closing, state = 'OPEN') => ({ number, title: `PR ${number}`, state, body, closing });
+        const closingOf = (main, others = []) => checkClosing(
+            'owner/name',
+            main.number,
+            (repo, numbers) => new Map(numbers.map(n => [
+                n,
+                others.some(p => p.number === n)
+                    ? { __typename: 'PullRequest', state: others.find(p => p.number === n).state }
+                    : { __typename: 'Issue', state: 'OPEN' },
+            ])),
+            (repo, n) => [main, ...others].find(p => p.number === n)
+        ).problems;
+        test('closing: an issue the body fixes passes', () => {
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes #5', [issue(5)])), []);
+        });
+        test('closing: "Relates to" with "the PR that fixes #n" later in the body fails', () => {
+            const problems = closingOf(pr(10, 'Relates to #5\n\nThe PR that fixes #5 removes it.', [issue(5)]));
+            assert.strictEqual(problems.length, 1);
+            assert.match(problems[0], /does not close it/);
+        });
+        test('closing: a link the body does not name with a closing keyword fails', () => {
+            assert.match(closingOf(pr(10, 'Relates to #5', [issue(5)])).join('\n'), /no closing keyword/);
+            assert.match(closingOf(pr(10, 'No numbers.', [issue(5)])).join('\n'), /no closing keyword/);
+        });
+        test('closing: a keyword inside code is not a closing keyword', () => {
+            assert.match(closingOf(pr(10, '`Fixes #5`', [issue(5)])).join('\n'), /no closing keyword/);
+        });
+        test('closing: an issue with sub-issues or the tracking label fails', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { subIssues: 3 })])).join('\n'), /tracking issue/);
+            assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { labels: ['tracking'] })])).join('\n'), /tracking issue/);
+        });
+        test('closing: a closed issue fails before the merge, not after it', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { state: 'CLOSED' })])).join('\n'), /already closed/);
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes #5', [issue(5, { state: 'CLOSED' })], 'MERGED')), []);
+        });
+        test('closing: the pull requests a batch names are checked, the issues it names are not fetched', () => {
+            const batch = pr(10, 'Fixes #5\n\n| #20 | x |\n\nRelates to #6', [issue(5)]);
+            const taken = pr(20, 'Part of #7\n\nThe PR that fixes #7 follows.', [issue(7)]);
+            const problems = closingOf(batch, [taken]);
+            assert.strictEqual(problems.length, 1);
+            assert.match(problems[0], /^#20 \(PR 20\) closes #7/);
+        });
+        test('closing: a merged pull request the body only mentions is not checked', () => {
+            const body = 'Fixes #5\n\nMerging #20 closed #7.';
+            assert.deepStrictEqual(closingOf(pr(10, body, [issue(5)]), [pr(20, 'Relates to #7', [issue(7)], 'MERGED')]), []);
+        });
         test('close: a text that quotes a close command is data', () => {
             assert.ok(!closeDenied('gh issue comment 1 --body "run gh pr close 1"'));
             assert.ok(!closeDenied("cat > x.md <<'EOF'\ngh pr close 1\nEOF"));
@@ -962,6 +1110,12 @@ function main() {
     const options = parseArgs(process.argv.slice(2));
     if (options.selfTest) return selfTest();
     if (options.hook) return runHook(options);
+    if (options.closing !== null) {
+        const result = checkClosing(options.repo || defaultRepo(repoRoot), options.closing);
+        console.log(result.lines.join('\n'));
+        if (result.problems.length > 0) fail(result.problems.join('\n'));
+        return;
+    }
     const texts = [...options.texts];
     for (const file of options.files) {
         try {
