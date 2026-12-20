@@ -44,21 +44,36 @@ internal static class ManagedMemberObstacles
                 return ClosureReason;
             }
 
+            if (ManagedSelfMemberUses.FindUnreachableCall(node, plan, model, compilation) is { } unreachable)
+            {
+                return unreachable;
+            }
+
             if (node is not SimpleNameSyntax name || IsInNameof(name, model) || model.GetSymbol(name) is not { } symbol)
             {
                 continue;
             }
 
-            if (IsMemberOf(symbol, self))
+            if (ManagedSelfMemberUses.IsMemberOf(symbol, self))
             {
                 // A member of the struct is read through the reference that the copy takes, which a lambda cannot capture
                 if (!symbol.IsStatic && IsImplicitSelfPosition(name) && IsInClosure(name, declaration))
                 {
                     return ClosureReason;
                 }
+
+                // The one decision that the rewriter makes again when it writes the copy
+                var use = ManagedSelfMemberUses.Decide(name, symbol, plan, model, compilation);
+                if (use.Form == ManagedSelfMemberUse.FormKind.Obstacle)
+                {
+                    return use.Reason;
+                }
+
+                continue;
             }
-            else if (symbol is IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } constructor } &&
-                     SymbolEqualityComparer.Default.Equals(constructor.ContainingType.OriginalDefinition, self))
+
+            if (symbol is IParameterSymbol { ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } constructor } &&
+                SymbolEqualityComparer.Default.Equals(constructor.ContainingType.OriginalDefinition, self))
             {
                 return "its body reads a parameter of the primary constructor, which a copy cannot reach";
             }
@@ -72,7 +87,8 @@ internal static class ManagedMemberObstacles
                 continue;
             }
 
-            if (!CanReach(symbol, self, plan, compilation))
+            // Anything else (a type, a member of another type, a static member): by its name, so the holder must name it
+            if (!plan.CanName(symbol, compilation))
             {
                 return $"its body names '{symbol.Name}', which generated code outside the struct cannot reach";
             }
@@ -149,31 +165,7 @@ internal static class ManagedMemberObstacles
         return false;
     }
 
-    private static bool IsMemberOf(ISymbol symbol, INamedTypeSymbol self) =>
-        symbol is IFieldSymbol or IPropertySymbol or IEventSymbol or IMethodSymbol { MethodKind: MethodKind.Ordinary } &&
-        SymbolEqualityComparer.Default.Equals(symbol.ContainingType?.OriginalDefinition, self);
-
-    // Whether the copy can name the symbol: it is reachable from the holder, or it is an instance field or auto-property
-    // of the struct, which a stub reaches
-    private static bool CanReach(ISymbol symbol, INamedTypeSymbol self, ManagedHolderPlan plan, Compilation compilation)
-    {
-        if (plan.CanName(symbol, compilation))
-        {
-            return true;
-        }
-
-        return symbol switch
-        {
-            IFieldSymbol { IsStatic: false, IsConst: false } field when IsMemberOf(field, self) =>
-                CanNameType(field.Type, plan, compilation),
-            IPropertySymbol { IsStatic: false } property when IsMemberOf(property, self) &&
-                                                              StructAbiMembers.TryGetBackingField(property, out _) =>
-                CanNameType(property.Type, plan, compilation),
-            _ => false
-        };
-    }
-
-    private static bool CanNameType(ITypeSymbol type, ManagedHolderPlan plan, Compilation compilation) => type switch
+    internal static bool CanNameType(ITypeSymbol type, ManagedHolderPlan plan, Compilation compilation) => type switch
     {
         IArrayTypeSymbol array => CanNameType(array.ElementType, plan, compilation),
         IPointerTypeSymbol pointer => CanNameType(pointer.PointedAtType, plan, compilation),

@@ -154,6 +154,22 @@ public class OperatorMacroStructMemberDifferentialTests
         OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyTarget,
         static x => 2 * x + 1);
 
+    // Stores into a private auto-property and a private field: deconstruction, ??=, compound assignment, increment, the result of an operator macro
+    internal static readonly DifferentialCase s_propertyDeconstruct = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyDeconstruct,
+        static x => 2 * x + 57);
+
+    internal static readonly DifferentialCase s_propertyCoalesce = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyCoalesce,
+        static x => 2 * x + 4);
+
+    internal static readonly DifferentialCase s_propertyImplicitTarget = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposePropertyImplicitTarget,
+        static x => 2 * x + 1);
+
+    internal static readonly DifferentialCase s_fieldWrites = Case(
+        OperatorMacroStructMemberDifferentialKernels.LaunchDisposeFieldWrites,
+        static x => 2 * x + 68);
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
@@ -339,6 +355,34 @@ public class OperatorMacroStructMemberDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void Dispose_PrivateFieldInReadonlyDispose_CallsTheChangingMemberOnACopy() =>
         DifferentialRunner.Run(s_fieldReadonlyDispose);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateAutoProperty_AssignedByDeconstruction_StoresEachElement() =>
+        DifferentialRunner.Run(s_propertyDeconstruct);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateAutoProperty_CoalesceAssigned_StoresTheProperty() =>
+        DifferentialRunner.Run(s_propertyCoalesce);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_OperatorMacroResultAssignedToPrivateAutoProperty_StoresTheProperty() =>
+        DifferentialRunner.Run(s_propertyImplicitTarget);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_PrivateField_WrittenByDeconstructionCompoundAndIncrement_ChangesTheField() =>
+        DifferentialRunner.Run(s_fieldWrites);
 
     // A case of a kernel (int[] inputs, int[] r) that logs one value per input, which the model computes from input % 1000
     private static DifferentialCase Case(

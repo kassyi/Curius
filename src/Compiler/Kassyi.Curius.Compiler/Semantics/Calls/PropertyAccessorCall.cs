@@ -159,11 +159,7 @@ internal static class PropertyAccessorCall
     // (an element of the left side of a deconstruction, nested or not, as well)
     internal static bool IsAssignmentTarget(SyntaxNode node)
     {
-        while (node.Parent is ParenthesizedExpressionSyntax or ArgumentSyntax { Parent: TupleExpressionSyntax })
-        {
-            node = node.Parent is ArgumentSyntax { Parent: { } tuple } ? tuple : node.Parent;
-        }
-
+        node = SkipTargetWrappers(node);
         return node.Parent switch
         {
             AssignmentExpressionSyntax assignment => assignment.Left == node,
@@ -173,5 +169,19 @@ internal static class PropertyAccessorCall
                 SyntaxKind.PostIncrementExpression, SyntaxKind.PostDecrementExpression),
             _ => false
         };
+    }
+
+    /// <summary>
+    /// <paramref name="node"/> inside the parentheses and tuple expressions around it, the node whose parent is the
+    /// assignment or the step that it is the target of.
+    /// </summary>
+    internal static SyntaxNode SkipTargetWrappers(SyntaxNode node)
+    {
+        while (node.Parent is ParenthesizedExpressionSyntax or ArgumentSyntax { Parent: TupleExpressionSyntax })
+        {
+            node = node.Parent is ArgumentSyntax { Parent: { } tuple } ? tuple : node.Parent;
+        }
+
+        return node;
     }
 }

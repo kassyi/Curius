@@ -483,6 +483,80 @@ public partial struct DiffDisposePropertyTargetGuard : IDisposable
     }
 }
 
+/// <summary>A <c>Dispose</c> that assigns private auto-properties by deconstruction: each element is a store into its property.</summary>
+public partial struct DiffDisposePropertyDeconstructGuard : IDisposable
+{
+    private int Tally { get; set; }
+    private int Other { get; set; }
+    public int[] Log;
+    public int Index;
+    public int X;
+
+    public void Dispose()
+    {
+        (Tally, Other) = (5, 7);
+        var a = new DiffDisposeValue { V = X };
+        var c = new DiffDisposeValue();
+        c = a + a;
+        Log[Index] = c.V + Tally * 10 + Other;
+    }
+}
+
+/// <summary>A <c>Dispose</c> that assigns a private auto-property of a nullable type with <c>??=</c>.</summary>
+public partial struct DiffDisposePropertyCoalesceGuard : IDisposable
+{
+    private int? Maybe { get; set; }
+    public int[] Log;
+    public int Index;
+    public int X;
+
+    public void Dispose()
+    {
+        Maybe ??= 4;
+        var a = new DiffDisposeValue { V = X };
+        var c = new DiffDisposeValue();
+        c = a + a;
+        Log[Index] = c.V + Maybe.GetValueOrDefault();
+    }
+}
+
+/// <summary>A <c>Dispose</c> whose operator macro writes its result into a private auto-property of the struct itself (an implicit <c>this</c>).</summary>
+public partial struct DiffDisposePropertyImplicitTargetGuard : IDisposable
+{
+    private DiffDisposeValue Sum { get; set; }
+    public int[] Log;
+    public int Index;
+    public int X;
+
+    public void Dispose()
+    {
+        var a = new DiffDisposeValue { V = X };
+        Sum = a + a;
+        Log[Index] = Sum.V + 1;
+    }
+}
+
+/// <summary>A <c>Dispose</c> that writes private fields by deconstruction, compound assignment and increment.</summary>
+public partial struct DiffDisposeFieldWritesGuard : IDisposable
+{
+    private int _first;
+    private int _second;
+    public int[] Log;
+    public int Index;
+    public int X;
+
+    public void Dispose()
+    {
+        (_first, _second) = (5, 7);
+        _first += 1;
+        _second++;
+        var a = new DiffDisposeValue { V = X };
+        var c = new DiffDisposeValue();
+        c = a + a;
+        Log[Index] = c.V + _first * 10 + _second;
+    }
+}
+
 /// <summary>
 /// A <c>Dispose</c> that holds an operator macro, called by <c>using</c> in every form: the managed path calls a copy
 /// of it that Curius writes beside the struct, on the variable that C# disposes.
@@ -926,5 +1000,53 @@ public static partial class OperatorMacroStructMemberDifferentialKernels
         }
 
         using var g = new DiffDisposeFieldReadonlyDisposeGuard(r, tid, inputs[tid] % 1000);
+    }
+
+    [GpuKernel]
+    public static void DisposePropertyDeconstruct(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        using var g = new DiffDisposePropertyDeconstructGuard { Log = r, Index = tid, X = inputs[tid] % 1000 };
+    }
+
+    [GpuKernel]
+    public static void DisposePropertyCoalesce(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        using var g = new DiffDisposePropertyCoalesceGuard { Log = r, Index = tid, X = inputs[tid] % 1000 };
+    }
+
+    [GpuKernel]
+    public static void DisposePropertyImplicitTarget(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        using var g = new DiffDisposePropertyImplicitTargetGuard { Log = r, Index = tid, X = inputs[tid] % 1000 };
+    }
+
+    [GpuKernel]
+    public static void DisposeFieldWrites(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (tid >= inputs.Length)
+        {
+            return;
+        }
+
+        using var g = new DiffDisposeFieldWritesGuard { Log = r, Index = tid, X = inputs[tid] % 1000 };
     }
 }

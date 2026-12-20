@@ -17,22 +17,47 @@ internal sealed partial class ManagedExecutionRewriter
     public override SyntaxNode? VisitThisExpression(ThisExpressionSyntax node) =>
         SelfType is null ? base.VisitThisExpression(node) : Self().WithTriviaFrom(node);
 
+    // The holder that the copy is written into, which ManagedMemberObstacles asked when it decided that the copy can be
+    // written
+    private ManagedHolderPlan? _selfPlan;
+
+    private ManagedHolderPlan SelfPlan =>
+        _selfPlan ??= ManagedHolderPlan.Of(
+            SelfType ?? throw new InvalidOperationException("A body without a struct has no holder."));
+
+    // How the copy writes the use of a member of its struct: the decision that reported the struct as copyable. A use
+    // that the decision refuses cannot get here, as the struct would have no copy
+    private ManagedSelfMemberUse.FormKind DecideSelfMember(SimpleNameSyntax name, ISymbol symbol)
+    {
+        var use = ManagedSelfMemberUses.Decide(name, symbol, SelfPlan, semanticModel, semanticModel.Compilation);
+        return use.Form == ManagedSelfMemberUse.FormKind.Obstacle
+            ? throw new InvalidOperationException(
+                $"The managed copy of a member of '{SelfType?.Name}' uses '{symbol.Name}' in a form that it " +
+                $"cannot write: {use.Reason}.")
+            : use.Form;
+    }
+
     // The name of an instance member of the struct without a qualifier reads it through the implicit this:
     // __curius_copy_self.<name>, or the stub of a member that the holder cannot name
     private SyntaxNode? RewriteImplicitSelf(IdentifierNameSyntax node, SyntaxNode? rewritten)
     {
         if (SelfType is null ||
             rewritten is not SimpleNameSyntax name ||
-            !ManagedMemberObstacles.IsImplicitSelfPosition(node) ||
-            semanticModel.GetSymbol(node) is not { IsStatic: false } symbol ||
-            !IsSelfMember(symbol))
+            semanticModel.GetSymbol(node) is not { } symbol ||
+            !ManagedSelfMemberUses.IsMemberOf(symbol, SelfType.OriginalDefinition))
         {
             return rewritten;
         }
 
-        if (TryStubSelfMember(symbol, Self(), node) is { } stub)
+        var form = DecideSelfMember(node, symbol);
+        if (symbol.IsStatic || !ManagedMemberObstacles.IsImplicitSelfPosition(node))
         {
-            return stub;
+            return rewritten;
+        }
+
+        if (form == ManagedSelfMemberUse.FormKind.Stub)
+        {
+            return StubSelfMember(symbol, Self(), node);
         }
 
         return SyntaxFactory.MemberAccessExpression(
@@ -46,36 +71,30 @@ internal sealed partial class ManagedExecutionRewriter
     private SyntaxNode? TryRewriteSelfMemberAccess(MemberAccessExpressionSyntax node)
     {
         if (SelfType is null ||
-            !node.IsKind(SyntaxKind.SimpleMemberAccessExpression) ||
-            semanticModel.GetSymbol(node) is not { IsStatic: false } symbol ||
-            !IsSelfMember(symbol) ||
-            accessors.IsAccessible(symbol))
+            semanticModel.GetSymbol(node) is not { } symbol ||
+            !ManagedSelfMemberUses.IsMemberOf(symbol, SelfType.OriginalDefinition) ||
+            DecideSelfMember(node.Name, symbol) != ManagedSelfMemberUse.FormKind.Stub)
         {
             return null;
         }
 
         var receiver = Visit(node.Expression) as ExpressionSyntax ?? node.Expression;
-        return TryStubSelfMember(symbol, receiver.WithoutTrivia(), node);
+        return StubSelfMember(symbol, receiver.WithoutTrivia(), node);
     }
 
-    private bool IsSelfMember(ISymbol symbol) =>
-        symbol is IFieldSymbol or IPropertySymbol or IEventSymbol or IMethodSymbol { MethodKind: MethodKind.Ordinary } &&
-        SymbolEqualityComparer.Default.Equals(symbol.ContainingType?.OriginalDefinition, SelfType?.OriginalDefinition);
-
-    // The field, or the auto-property, through the stub of the holder; null for a member that the holder names. A field is
-    // a variable, so the stub returns it by reference. A property is a value: its getter returns a copy (a call on it, and
-    // a pass to an in parameter, work on the copy as in C#). Only what stores into it (an assignment, a compound
-    // assignment, an increment) goes to the backing field
-    private ExpressionSyntax? TryStubSelfMember(ISymbol symbol, ExpressionSyntax receiver, SyntaxNode node) =>
+    // The field, or the auto-property, through the stub of the holder. A field is a variable, so the stub returns it by
+    // reference. A property is a value: its getter returns a copy (a call on it, and a pass to an in parameter, work on
+    // the copy as in C#). Only what stores into it (an assignment, a compound assignment, an increment) goes to the
+    // backing field
+    private ExpressionSyntax StubSelfMember(ISymbol symbol, ExpressionSyntax receiver, SyntaxNode node) =>
         symbol switch
         {
-            IFieldSymbol field when !accessors.IsAccessible(field) =>
-                accessors.SpellField(field, receiver).WithTriviaFrom(node),
-            IPropertySymbol property when !accessors.IsAccessible(property) =>
+            IFieldSymbol field => accessors.SpellField(field, receiver).WithTriviaFrom(node),
+            IPropertySymbol property =>
                 (PropertyAccessorCall.IsAssignmentTarget(node)
                     ? accessors.SpellBackingField(property, receiver)
                     : accessors.SpellGetter(property, receiver)).WithTriviaFrom(node),
-            _ => null
+            _ => throw new InvalidOperationException($"'{symbol.Name}' has no stub.")
         };
 
     // The copy of the Dispose that a using over a value of this type runs, or null when the user's Dispose runs
