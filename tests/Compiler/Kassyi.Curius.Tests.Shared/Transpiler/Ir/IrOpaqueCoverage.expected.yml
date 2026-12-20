@@ -2640,6 +2640,7 @@
 - {file: "TestCases/Ir/IrClassifierCases.cs", method: "Cases.BarrierInLoop", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "TestCases/Ir/IrClassifierCases.cs", method: "Cases.FenceInLoop", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "TestCases/Ir/IrClassifierCases.cs", method: "Cases.RemovedBarrierInLoop", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
+- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.PointerMemberField", node: "expression", reason: "UnsupportedOperation", operation: "None", syntax: "IdentifierName", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "StackLengthOracleKernels.StackLengthKernel", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.AddressOfMethod", node: "expression", reason: "UnsupportedOperation", operation: "FunctionPointerInvocation", syntax: "InvocationExpression", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.AddressOfMethod", node: "expression", reason: "UnsupportedShape", operation: "AddressOf", syntax: "AddressOfExpression", count: 1}
