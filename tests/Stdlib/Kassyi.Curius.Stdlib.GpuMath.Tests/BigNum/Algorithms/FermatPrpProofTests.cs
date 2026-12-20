@@ -99,6 +99,13 @@ public class FermatPrpProofTests
             // A composite verdict raises |u_K * a^10| and u_E to L, the part of (N - 1) / 2 made of primes up to 2^28.
             expectedVerifySquarings += 2 * ((long)SmoothPartOfHalfOrder(e).GetBitLength() - 1);
         }
+        else if (e > 31)
+        {
+            // A probable-prime verdict above the host stage runs the whole test again without the proof; the runner
+            // uses the default block size, so that run squares to the same end point.
+            // mutant: PietrzakProofVerifier.cs IsFermatProbablePrime `squarings = result.Iterations;` -> `squarings = 0;`
+            expectedVerifySquarings += endIteration;
+        }
 
         Assert.True(verification.IsValid, verification.FailureReason);
         Assert.Null(verification.FailureReason);

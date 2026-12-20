@@ -145,8 +145,10 @@ public sealed class FermatAlgorithm : IDisposable
     /// first computes <c>L</c> by trial division of <c>(N - 1) / 2</c> by the primes up to <c>2^28</c>, which takes
     /// seconds on one thread and is done once per exponent. A probable-prime verdict instead takes one gcd of a residue
     /// with <c>N</c>, a subquadratic half-gcd on the GPU numbers (measured once each: 3.5 seconds at
-    /// <c>E = 3,000,000</c>, 14 seconds at <c>E = 10,000,000</c>, 2 minutes at <c>E = 71,428,571</c>), and, for
-    /// <c>E &lt;= 31</c>, a direct <c>a^(N-1) mod N</c>.
+    /// <c>E = 3,000,000</c>, 14 seconds at <c>E = 10,000,000</c>, 2 minutes at <c>E = 71,428,571</c>), and
+    /// <c>a^(N-1) mod N</c> computed without the proof: <see cref="BigInteger.ModPow"/> for <c>E &lt;= 31</c>, a full
+    /// <see cref="Run"/> with the proof's base for <c>E &gt;= 32</c> (the time of the test itself; probable primes are
+    /// rare).
     /// </summary>
     /// <param name="proof">The Pietrzak proof to verify.</param>
     /// <returns>The proof validity, probable-prime verdict, 64-bit residues and modular squaring count.</returns>

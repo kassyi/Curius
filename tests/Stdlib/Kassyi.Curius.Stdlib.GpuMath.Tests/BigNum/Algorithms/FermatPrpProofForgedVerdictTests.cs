@@ -9,7 +9,8 @@ using static FermatTestMath;
 /// <summary>
 /// Tests of the two checks of <see cref="FermatAlgorithm.VerifyProof"/> that refuse a forged probable-prime verdict for
 /// a composite <c>N</c>: the unit check (the product of the final claims must be invertible modulo <c>N</c>) and the
-/// direct check (for <c>E &lt;= 31</c> the verifier computes <c>a^(N-1) mod N</c> itself).
+/// direct check (the verifier computes <c>a^(N-1) mod N</c> itself; the vectors here are below <c>E = 32</c>, where it
+/// uses <see cref="BigInteger.ModPow"/>, and <see cref="FermatPrpProofTests"/> counts the full run above it).
 /// </summary>
 /// <remarks>
 /// <para>

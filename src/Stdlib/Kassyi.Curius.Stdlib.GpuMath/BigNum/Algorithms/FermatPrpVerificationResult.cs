@@ -10,8 +10,9 @@ public readonly record struct FermatPrpVerificationResult
     /// such a small order can pass the halving checks of a prime <c>N</c> in about as many tries as the order, so a
     /// proof that could be one of those is reported as invalid and the test is to be repeated with another base.
     /// A probable-prime verdict also needs the product of the final claims to be invertible modulo <c>N</c> (a value of
-    /// the proof that shares a factor with <c>N</c> makes every final check hold modulo that factor), and for
-    /// <c>E &lt;= 31</c> the verifier computes <c>a^(N-1) mod N</c> itself; a proof that fails either is invalid.
+    /// the proof that shares a factor with <c>N</c> makes every final check hold modulo that factor), and the verifier
+    /// computes <c>a^(N-1) mod N</c> itself (<see cref="System.Numerics.BigInteger.ModPow"/> for <c>E &lt;= 31</c>, a
+    /// full <see cref="FermatAlgorithm.Run"/> for <c>E &gt;= 32</c>); a proof that fails either is invalid.
     /// </summary>
     public bool IsValid { get; init; }
 
@@ -21,10 +22,11 @@ public readonly record struct FermatPrpVerificationResult
     /// <see langword="false"/> when <see cref="IsValid"/> is <see langword="false"/>.
     /// </summary>
     /// <remarks>
-    /// For <c>E &gt;= 32</c> a <see langword="true"/> value is only as trustworthy as the prover: for a composite
-    /// <c>N</c>, a prover who picks a base whose <c>a^(N-1)</c> has a small order can shift <c>u_K</c> by that element
-    /// and pass every check with a few tries per halving round. A composite verdict carries no such condition. Trust a
-    /// probable-prime report only from a run you made, or for a base you chose, and confirm it with another run.
+    /// A <see langword="true"/> value rests on the verifier's own computation of <c>a^(N-1) mod N</c>, not on the
+    /// proof: for a composite <c>N</c>, a prover who picks a base whose <c>a^(N-1)</c> has a small order can shift
+    /// <c>u_K</c> by that element and pass every halving check with a few tries per round, and no known check cheaper
+    /// than the chain detects that. For <c>E &gt;= 32</c> this costs one full test per reported probable prime.
+    /// A composite verdict rests on the proof alone.
     /// </remarks>
     public bool IsProbablePrime { get; init; }
 

@@ -87,11 +87,15 @@ internal static class PietrzakProofVerifier
         }
 
         var verdict = math.ComputeEndpointVerdict(proof);
+        var recomputeSquarings = 0L;
         if (verdict.IsProbablePrime &&
-            ProbablePrimeError(header, math.MultiplyAll(ys), modulus.GetModulus(), gcdOptions) is
+            ProbablePrimeError(header, math.MultiplyAll(ys), modulus.GetModulus(), gcdOptions, out recomputeSquarings) is
                 { } probablePrimeError)
         {
-            return FermatPrpVerificationResult.Invalid(math.Squarings, stopwatch.Elapsed, probablePrimeError);
+            return FermatPrpVerificationResult.Invalid(
+                math.Squarings + recomputeSquarings,
+                stopwatch.Elapsed,
+                probablePrimeError);
         }
 
         if (!verdict.IsProbablePrime && IsOrderRuleViolated(proof, verdict, primeBound, ref math, out var smoothPart))
@@ -103,7 +107,7 @@ internal static class PietrzakProofVerifier
                 $"primes up to {primeBound}. Such a proof cannot be told from a forged one; run the test again with another base.");
         }
 
-        return FermatPrpVerificationResult.Valid(verdict, math.Squarings, stopwatch.Elapsed);
+        return FermatPrpVerificationResult.Valid(verdict, math.Squarings + recomputeSquarings, stopwatch.Elapsed);
     }
 
     /// <summary>
@@ -119,21 +123,23 @@ internal static class PietrzakProofVerifier
     ///     <c>u_K</c> into copy 1, so one gcd covers the whole proof. Such a value proves <c>N</c> composite.
     ///   </description></item>
     ///   <item><description>
-    ///     <b>Direct check for <c>E &lt;= 31</c>.</b> A prover can also shift <c>u_K</c> by a unit <c>W</c> of small
-    ///     order (<c>W = a^(N-1)</c> when <c>N</c> is composite) and absorb <c>W</c> in the witnesses, trying a few
-    ///     choices per round until the challenges let every copy pass; no check cheaper than the chain removes that.
-    ///     Below <c>2^64</c> the verifier computes <c>a^(N-1) mod N</c> itself, in fewer multiplications than the
-    ///     halving checks take.
+    ///     <b>Direct check.</b> A prover can also shift <c>u_K</c> by a unit <c>W</c> of small order
+    ///     (<c>W = a^(N-1)</c> when <c>N</c> is composite) and absorb <c>W</c> in the witnesses, trying a few choices
+    ///     per round until the challenges let every copy pass; no known check cheaper than the chain removes that. The
+    ///     verifier computes <c>a^(N-1) mod N</c> itself: below <c>2^64</c> by <see cref="BigInteger.ModPow"/>, in fewer
+    ///     multiplications than the halving checks take, and for <c>E &gt;= 32</c> by a full <see cref="FermatAlgorithm"/>
+    ///     run with the proof's base. Probable primes are rare, so this costs one test per reported probable prime,
+    ///     as the double checks of GIMPS and PrimeGrid do.
     ///   </description></item>
     /// </list>
-    /// For <c>E &gt;= 32</c> a probable-prime verdict that passes both checks is still only as good as the prover.
     /// The checks never refuse an honest proof: its values are powers of <c>a</c>, a unit, and then
     /// <c>a^(N-1) = 1</c>. The gcd is <see cref="HalfGcd"/>, subquadratic; a divisor it reports is checked to divide
     /// both values before the verdict is refused.
     /// </summary>
     private static string? ProbablePrimeError(FermatPrpProofHeader header, uint[] claimProduct, BigInteger n,
-        HalfGcdOptions gcdOptions)
+        HalfGcdOptions gcdOptions, out long recomputeSquarings)
     {
+        recomputeSquarings = 0;
         var product = new BigInteger(MemoryMarshal.AsBytes(claimProduct.AsSpan()), isUnsigned: true);
         var divisor = HalfGcd.GreatestCommonDivisor(product, n, gcdOptions);
         if (!divisor.IsOne)
@@ -154,13 +160,32 @@ internal static class PietrzakProofVerifier
                 "invertible modulo N: N is composite and the probable-prime verdict is forged.";
         }
 
-        if (header.E <= QuadraticHostModulus.MaxExponent && !BigInteger.ModPow(header.Base, n - 1, n).IsOne)
+        if (!IsFermatProbablePrime(header, n, out recomputeSquarings))
         {
             return "The proof claims a^(N-1) = 1 (mod N), but a^(N-1) mod N computed directly is not 1: " +
                 "N is composite and the probable-prime verdict is forged.";
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Returns whether <c>a^(N-1) = 1 (mod N)</c>, computed without the proof: by <see cref="BigInteger.ModPow"/> for
+    /// <c>E &lt;= 31</c>, otherwise by a full <see cref="FermatAlgorithm"/> run (its Gerbicz-Li check guards the chain);
+    /// <paramref name="squarings"/> receives the squarings of that run.
+    /// </summary>
+    private static bool IsFermatProbablePrime(FermatPrpProofHeader header, BigInteger n, out long squarings)
+    {
+        if (header.E <= QuadraticHostModulus.MaxExponent)
+        {
+            squarings = 0;
+            return BigInteger.ModPow(header.Base, n - 1, n).IsOne;
+        }
+
+        using var recompute = new FermatAlgorithm(header.E, header.Base);
+        var result = recompute.Run();
+        squarings = result.Iterations;
+        return result.IsProbablePrime;
     }
 
     /// <summary>
