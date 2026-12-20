@@ -398,7 +398,8 @@ public class GpuWorkspace : IGpuResourceScope
         // A workspace built on the CPU owns no device object and enters no context, whatever thread disposes it
         if (Engine == GpuExecutionEngine.CuriusAot && !_isCpuFallback)
         {
-            switch (GpuKernelLoader.TryEnterForTeardown(IsolatedContext.Handle, out var scope, out var failure))
+            var entry = GpuKernelLoader.TryEnterForTeardown(IsolatedContext.Handle, out var scope, out var failure);
+            switch (entry)
             {
                 case TeardownEntry.Entered:
                     contextScope = scope;
@@ -409,16 +410,20 @@ public class GpuWorkspace : IGpuResourceScope
                 case TeardownEntry.UnsupportedDriver:
                 case TeardownEntry.GlobalContextReset:
                     // The stream, the buffers and the status words belong to a context that is gone, or to a driver that
-                    // must not be called: release nothing, and report why (dropped on the finalizer thread, which must
-                    // not throw).
+                    // must not be called, and their release reads memory of the global context: release nothing, and
+                    // report why (dropped on the finalizer thread, which must not throw). An isolated context is
+                    // destroyed below, which frees what it holds.
                     canReleaseDeviceObjects = false;
                     AddFailure(exceptions, failure);
                     break;
-                default:
+                case TeardownEntry.Failed:
                     // The context could not be made current: still release what can be released, and report the failure
                     // with the other teardown errors
                     AddFailure(exceptions, failure);
                     break;
+                default:
+                    // A new kind of entry must be handled above: releasing on an unknown state could read freed memory
+                    throw new InvalidOperationException($"Unhandled teardown entry {entry}.");
             }
         }
 

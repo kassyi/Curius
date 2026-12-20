@@ -118,19 +118,21 @@ public static unsafe class GpuKernelLoader
                 ThrowIfGlobalContextReset();
             }
 
-            t_activeContext = _targetContext;
-
             CudaDriverApi.cuCtxGetCurrent(out _prevContext);
             if (_prevContext != _targetContext)
             {
                 CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(_targetContext));
             }
+
+            // After the last call that can throw: a scope that fails to open must leave the default of the thread as it was
+            t_activeContext = _targetContext;
         }
 
         /// <inheritdoc/>
         public void Dispose()
         {
-            if (_isFallback)
+            // A fallback scope and default(CudaContextScope) opened no context; a real scope never targets the zero handle
+            if (_isFallback || _targetContext == IntPtr.Zero)
             {
                 return;
             }
@@ -351,10 +353,14 @@ public static unsafe class GpuKernelLoader
     /// thread or after a failed constructor, where an exception ends the process or hides the original error.
     /// </summary>
     /// <param name="context">The context to enter; zero for the default context of the thread.</param>
-    /// <param name="scope">The open scope when the result is <see cref="TeardownEntry.Entered"/>; otherwise a scope that does nothing.</param>
+    /// <param name="scope">
+    /// The open scope when the result is <see cref="TeardownEntry.Entered"/>, which the caller disposes; otherwise
+    /// <see langword="default"/>, whose <c>Dispose</c> does nothing.
+    /// </param>
     /// <param name="failure">
     /// The exception that <c>new CudaContextScope(context)</c> would throw, for every result except
     /// <see cref="TeardownEntry.Entered"/> and <see cref="TeardownEntry.CpuFallback"/>; otherwise <see langword="null"/>.
+    /// The global context reset is reported also when <paramref name="context"/> is another context.
     /// </param>
     /// <returns>Why the context was entered or not.</returns>
     internal static TeardownEntry TryEnterForTeardown(IntPtr context, out CudaContextScope scope,
@@ -374,8 +380,9 @@ public static unsafe class GpuKernelLoader
             return TeardownEntry.UnsupportedDriver;
         }
 
-        var target = context != IntPtr.Zero ? context : CudaContextScope.DefaultTarget;
-        if (target == s_globalContext && IsGlobalContextReset(out var result))
+        // For every target: a context created for an isolated workspace survives the reset, but what its teardown reads
+        // from the global context (the page-locked error slot) does not
+        if (IsGlobalContextReset(out var result))
         {
             failure = GlobalContextResetException(result);
             return TeardownEntry.GlobalContextReset;
@@ -388,6 +395,13 @@ public static unsafe class GpuKernelLoader
         }
         catch (Exception ex)
         {
+            // The reset may have come after the check above
+            if (IsGlobalContextReset(out var resetAfterCheck))
+            {
+                failure = GlobalContextResetException(resetAfterCheck);
+                return TeardownEntry.GlobalContextReset;
+            }
+
             failure = ex;
             return TeardownEntry.Failed;
         }

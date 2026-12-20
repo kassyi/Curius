@@ -1,4 +1,6 @@
 
+using System.Runtime.ExceptionServices;
+
 namespace Kassyi.Curius.Runtime.Interop;
 
 /// <summary>
@@ -89,6 +91,8 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
     /// freed the page-locked memory.
     /// </remarks>
     /// <exception cref="CudaException">The driver failed to free the memory.</exception>
+    /// <exception cref="NotSupportedException">The driver is older than the CUDA 13.0 driver.</exception>
+    /// <exception cref="InvalidOperationException">The global context could not be made current.</exception>
     public void Dispose()
     {
         var pointer = Interlocked.Exchange(ref _pointer, IntPtr.Zero);
@@ -105,7 +109,7 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
 
         if (failure is not null)
         {
-            throw failure;
+            ExceptionDispatchInfo.Throw(failure);
         }
 
         using (scope)
