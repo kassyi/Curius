@@ -47,6 +47,14 @@
     ir:     spill(cursor++) check(data[cursor++]) split(IncrementAcrossBarrier(ref data[cursor++], published))
     syntax: spill(cursor++) split(IncrementAcrossBarrier(ref data[cursor++], published))
 #991 a location C# checks before the split
+  InstanceDeviceFunctionKernels.cu.cs InstanceDeviceFunctionKernels.InstanceMultiArgSplitOrderKernel: s1 = items[k++].AddTwo(k++ - baseIdx, Warp.ShuffleSync(0xFu, k - baseIdx, 0));
+    ir:     spill(k++) check(items[k++]) spill(k++ - baseIdx) spill(k - baseIdx) split(Warp.ShuffleSync(0xFu, k - baseIdx, 0))
+    syntax: spill(k++) spill(k++ - baseIdx) spill(k - baseIdx) split(Warp.ShuffleSync(0xFu, k - baseIdx, 0))
+#991 a location C# checks before the split
+  InstanceDeviceFunctionKernels.cu.cs InstanceDeviceFunctionKernels.InstanceSplitArgOrderKernel: s1 = items[k++].AddGet(Warp.ShuffleSync(0xFu, k, 0));
+    ir:     spill(k++) check(items[k++]) split(Warp.ShuffleSync(0xFu, k, 0))
+    syntax: spill(k++) split(Warp.ShuffleSync(0xFu, k, 0))
+#991 a location C# checks before the split
   IrReceiverOrderCases.cs Cases.IndexWritesAnotherVariable: SetAfterBarrier(ref d[u = t], 5);
     ir:     spill(u = t) check(d[u = t]) split(SetAfterBarrier(ref d[u = t], 5))
     syntax: spill(u = t) split(SetAfterBarrier(ref d[u = t], 5))
@@ -247,6 +255,10 @@
     ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
     syntax: split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
 #991 a part of a target location that the split may change
+  ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.AnyIterationKernel: result[t + 32 * i] = Warp.ActiveMask(ActiveMaskScope.AnyIteration);
+    ir:     spill(result) spill(t + 32 * i) split(Warp.ActiveMask(ActiveMaskScope.AnyIteration))
+    syntax: split(Warp.ActiveMask(ActiveMaskScope.AnyIteration))
+#991 a part of a target location that the split may change
   ActiveMaskNestedCallableKernels.cu.cs ActiveMaskNestedCallableKernels.LocalFunctionLoopKernel: result[t + 256] = Warp.ActiveMask();
     ir:     spill(result) spill(t + 256) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
@@ -306,6 +318,14 @@
   ReconvergenceJumpNestedFunctionKernels.cu.cs ReconvergenceJumpNestedFunctionKernels.MiddleGotoAroundLocalFunctionSplitKernel: result[tid] = LocalSplit() ^ lambdaSplit() ^ Warp.ActiveMask();
     ir:     spill(result) spill(tid) spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
     syntax: spill(LocalSplit() ^ lambdaSplit()) split(Warp.ActiveMask())
+#991 a part of a target location that the split may change
+  WarpActiveMaskDifferentialKernels.cu.cs WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantEightForLoopKernel: result[t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))] = Warp.ActiveMask();
+    ir:     spill(t + 32 * (3 + (i == 0 ? 0 : i == 7 ? 2 : 1))) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 a part of a target location that the split may change
+  WarpActiveMaskDifferentialKernels.cu.cs WarpActiveMaskDifferentialKernels.GotoLoopThroughConstantSixtyFourForLoopKernel: result[t + 32 * (3 + (i == 0 ? 0 : i == 63 ? 2 : 1))] = Warp.ActiveMask();
+    ir:     spill(t + 32 * (3 + (i == 0 ? 0 : i == 63 ? 2 : 1))) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
 #991 a part of a target location that the split may change + #991 the array of an element, which the index of the element writes
   IrReceiverOrderCases.cs Cases.IndexWritesReceiverOfAssignment: d[(d = other).Length - other.Length + t] = Suspend();
     ir:     spill(d) spill((d = other).Length - other.Length + t) split(Suspend())
@@ -563,13 +583,25 @@
     ir:     spill(s[t]) split(WaitFor(1))
     syntax: split(WaitFor(1))
 #991 the read of a compound assignment target
+  ManagedStackEligibilityCases.cs EligibilityKernels.ActiveMaskWithUsing: data[ThreadIndex.X] += (int)Warp.ActiveMask() + guard.V;
+    ir:     spill(data[ThreadIndex.X]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
   ManagedStackEligibilityCases.cs WarpEligibilityKernels.ActiveMaskAt: data[i] += (int)Warp.ActiveMask();
     ir:     spill(data[i]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  ManagedStackFallbackCases.cs FallbackKernels.UsingAfterContinueKernel: data[ThreadIndex.X] += (int)Warp.ActiveMask() + guard.V;
+    ir:     spill(data[ThreadIndex.X]) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
 #991 the read of a compound assignment target
   ManagedStackOperatorMacroCases.cs MacroKernels.MacroAndActiveMaskKernel: x.V += (int)Warp.ActiveMask();
     ir:     spill(x.V) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  RefForEachAroundSplit.cu.cs RefForEachAroundSplitKernels.ShuffleInLoop: e += Warp.ShuffleDownSync(FullMask, e, 1);
+    ir:     spill(e) spill(e) split(Warp.ShuffleDownSync(FullMask, e, 1))
+    syntax: spill(e) split(Warp.ShuffleDownSync(FullMask, e, 1))
 #991 the read of a compound assignment target
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.CompoundOrderKernel: a[l] += Warp.ShuffleSync(Full, Bump(a, l), l);
     ir:     spill(a[l]) spill(Bump(a, l)) split(Warp.ShuffleSync(Full, Bump(a, l), l))
@@ -615,6 +647,22 @@
     ir:     spill(unsignedShifted) spill(SetTo(ref unsignedShifted, 64)) split(SyncThen(SetTo(ref unsignedShifted, 64)))
     syntax: spill(SetTo(ref unsignedShifted, 64)) split(SyncThen(SetTo(ref unsignedShifted, 64)))
 #991 the read of a compound assignment target
+  StackScopeKernels.cu.cs StackScopeKernels.ContinueAfterUsingDeclarationKernel: result[g] += Warp.ActiveMask() & 0xFu;
+    ir:     spill(result[g]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  StackScopeKernels.cu.cs StackScopeKernels.ContinueBeforeUsingDeclarationKernel: result[g] += Warp.ActiveMask() & 0xFu;
+    ir:     spill(result[g]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  StackScopeKernels.cu.cs StackScopeKernels.GotoLoopCrossingFixedStatementKernel: result[g] += (Warp.ActiveMask() & 0xFFu) << (n * 8);
+    ir:     spill(result[g]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  StackScopeKernels.cu.cs StackScopeKernels.GotoLoopCrossingUsingStatementKernel: result[g] += (Warp.ActiveMask() & 0xFFu) << (n * 8);
+    ir:     spill(result[g]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
   StackScopeKernels.cu.cs StackScopeKernels.LocalFunctionAfterUsingDeclarationKernel: result[g] += (uint)a + (Warp.ActiveMask() & 0xFu);
     ir:     spill(result[g]) spill((uint)a) split(Warp.ActiveMask())
     syntax: spill((uint)a) split(Warp.ActiveMask())
@@ -628,6 +676,10 @@
     syntax: split(Warp.ActiveMask())
 #991 the read of a compound assignment target
   StackScopeKernels.cu.cs StackScopeKernels.TwoUsingDeclarationsWithBreakAndContinueKernel: result[g] += (Warp.ActiveMask() & 0xFFu) << 8;
+    ir:     spill(result[g]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  StackScopeKernels.cu.cs StackScopeKernels.TwoUsingDeclarationsWithBreakAndContinueKernel: result[g] += Warp.ActiveMask() & 0xFu;
     ir:     spill(result[g]) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
 #991 the read of a compound assignment target
@@ -661,4 +713,8 @@
 #991 the read of a compound assignment target
   StackScopeLoweringCases.cs StackScopeLoweringCases.LabeledUsingDeclarationKernel: r[t] += Warp.ActiveMask();
     ir:     spill(r[t]) split(Warp.ActiveMask())
+    syntax: split(Warp.ActiveMask())
+#991 the read of a compound assignment target
+  WarpStackModelKernels.cu.cs WarpStackModelKernels.ContinuePastUsingKernel: output[t] += (int)Warp.ActiveMask() + guard.V;
+    ir:     spill(output[t]) split(Warp.ActiveMask())
     syntax: split(Warp.ActiveMask())
