@@ -32,7 +32,7 @@ public static class IrReadStatics
 }
 
 // The receiver of an instance device function is read through this, written or not
-public struct IrReadCounter
+public partial struct IrReadCounter
 {
     public int Total;
     public readonly int[] Buckets;
