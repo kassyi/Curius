@@ -340,6 +340,47 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
         Assert.DoesNotContain("of ''", sources, StringComparison.Ordinal);
     }
 
+    // A member of an extension block called from a kernel without [GpuDeviceFunction]: CURI0107 names the class around the block
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Analyzers_HostMemberOfExtensionBlockCalledFromKernel_ReportsCURI0107WithTheClassAroundTheBlock(string dialect)
+    {
+        var run = await KernelDiagnostics.RunCompilationAsync(CreateCompilation("ExtensionBlockHostCalls"), dialect);
+
+        var reported = run.Analyzer
+            .Where(static d => d.Id == "CURI0107")
+            .Select(static d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture))
+            .ToList();
+
+        Assert.Equal(2, reported.Count);
+        Assert.Contains(reported, static m => m.Contains("'VecExt.Doubled'", StringComparison.Ordinal));
+        Assert.Contains(reported, static m => m.Contains("'VecExt.One'", StringComparison.Ordinal));
+        Assert.DoesNotContain(reported, static m => m.Contains("'.", StringComparison.Ordinal));
+    }
+
+    // The analyzer is off in the test projects, so the generator's own report of the same call is fixed here
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void Generator_HostMemberOfExtensionBlockCalledFromKernel_ReportsCURI0107WithTheClassAroundTheBlock(string dialect)
+    {
+        var (result, _, diagnostics) = Run("ExtensionBlockHostCalls", dialect);
+
+        Assert.Null(result.Exception);
+        var reported = diagnostics
+            .Where(static d => d.Id == "CURI0107")
+            .Select(static d => d.GetMessage(System.Globalization.CultureInfo.InvariantCulture))
+            .ToList();
+        var all = string.Join("\n", reported) + GetAllSources(result);
+        Assert.Contains("'VecExt.Doubled'", all, StringComparison.Ordinal);
+        Assert.Contains("'VecExt.One'", all, StringComparison.Ordinal);
+        Assert.DoesNotContain("'.Doubled'", all, StringComparison.Ordinal);
+        Assert.DoesNotContain("'.One'", all, StringComparison.Ordinal);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Analyzers_StaticAccessorOfExtensionBlock_ReportsCURI0065WithTheClassAroundTheBlock()
