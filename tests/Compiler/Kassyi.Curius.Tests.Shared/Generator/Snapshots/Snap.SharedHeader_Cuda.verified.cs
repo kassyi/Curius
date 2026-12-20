@@ -57,6 +57,10 @@ __device__ inline void __curius_unwind() { resource.__curius_dispose(); }
 };
 
 template <class T> __device__ __host__ inline const T* __curius_temp_address(const T& v) { return &v; }
+// A copy of a variable that C# passes as a value: __curius_temp_address<int>(__curius_value_copy<int>(x)). Not a cast:
+// MSVC without /Zc:rvalueCast, and nvcc on Windows after it, take static_cast<int>(x) and (int)x of an int x as x itself.
+// By value: no reference can be bound to a member of a packed struct.
+template <class T> __device__ __host__ inline T __curius_value_copy(T v) { return v; }
 // Only prvalues reach this helper (planned by ReceiverPlanner); the temporary lives until the end of the full
 // expression, unlike __curius_temp_address which binds a const reference that must not be written.
 template <class T> __device__ __host__ inline T* __curius_temp_mutable_address(T&& v) { return &v; }
@@ -112,6 +116,45 @@ __device__ __host__ inline __curius_unaligned_store_guard<T> __curius_unaligned_
 static_assert(!std::is_const<T>::value, ""Curius: a const location is never stored back"");
 return __curius_unaligned_store_guard<T>(target);
 }
+
+// The operands of a call that must be evaluated in the order written, and the call over them:
+// __curius_args{A, B}.call([&](auto&& a, auto&& b) { return f(a, b); }). A braced list is evaluated from left to right
+// (C++17 [dcl.init.list]/4), and the temporaries of an operand live until the end of the full expression, as they do in
+// f(A, B). The operands are held by value: an operand passed by reference is written as its address.
+template <class... T> struct __curius_args;
+template <class... T> __curius_args(T...) -> __curius_args<T...>;
+template <class A> struct __curius_args<A> {
+A a;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a); }
+};
+template <class A, class B> struct __curius_args<A, B> {
+A a; B b;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b); }
+};
+template <class A, class B, class C> struct __curius_args<A, B, C> {
+A a; B b; C c;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c); }
+};
+template <class A, class B, class C, class D> struct __curius_args<A, B, C, D> {
+A a; B b; C c; D d;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d); }
+};
+template <class A, class B, class C, class D, class E> struct __curius_args<A, B, C, D, E> {
+A a; B b; C c; D d; E e;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e); }
+};
+template <class A, class B, class C, class D, class E, class F> struct __curius_args<A, B, C, D, E, F> {
+A a; B b; C c; D d; E e; F f;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f); }
+};
+template <class A, class B, class C, class D, class E, class F, class G> struct __curius_args<A, B, C, D, E, F, G> {
+A a; B b; C c; D d; E e; F f; G g;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f, g); }
+};
+template <class A, class B, class C, class D, class E, class F, class G, class H> struct __curius_args<A, B, C, D, E, F, G, H> {
+A a; B b; C c; D d; E e; F f; G g; H h;
+template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f, g, h); }
+};
 
 // The C++ form of a C# SharedMemory<T>, in a struct field and in the frame of a state machine: the pointer to the
 // block's buffer, with the operators that read it as one
@@ -902,6 +945,14 @@ return static_cast<long long>(index);
 // A stack array (T name[N]) viewed as a span, for a receiver or a template argument that deduces CuriusArray<T>
 template <typename T, int N>
 __device__ inline CuriusArray<T> __curius_stackalloc_span(T (&storage)[N]) { return CuriusArray<T>(storage, N); }
+// The pointer of fixed (T* p = e) over an array or a span: null when e has no elements, as C# defines it. The
+// conversion to T* keeps the address of an empty array, by which == tells two arrays apart. A stack array is a pointer
+template <typename T>
+__device__ inline T* __curius_pinned_data(const CuriusArray<T>& array) {
+return array.length == 0 ? nullptr : array.data;
+}
+template <typename T>
+__device__ inline T* __curius_pinned_data(T* storage) { return storage; }
 // The array operand of a System.Array method (Array.Fill, Clear, Reverse): ArgumentNullException for a null array,
 // before any other check of the call, as .NET throws it
 template <typename T>

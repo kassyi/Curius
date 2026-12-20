@@ -1,6 +1,7 @@
 // The scheduler's watch on the memory that build servers hold outside the job budgets: loads what the plugins say about
-// their holders (plugins/<name>/memory-holder.ts), runs the sampler (Windows only) and keeps the tracker up to date. It only
-// observes: no grant, order or backfill decision reads it. Every failure is logged and ends the watch, never the scheduler.
+// their holders (plugins/<name>/memory-holder.ts), runs the sampler (Windows only) and keeps the tracker up to date. It
+// only observes; the memory headroom of the scheduler reads the tracker (server.ts). Every failure is logged and ends
+// the watch, never the scheduler.
 
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -38,13 +39,57 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
   ) {
     return "processNames must be a list of plain process names";
   }
+  const own = new Set(processNames.map((item: string) => item.toLowerCase()));
+  const budgeted = value["budgetedProcessNames"];
+  if (
+    budgeted !== undefined &&
+    !(
+      Array.isArray(budgeted) &&
+      budgeted.every((item) => typeof item === "string" && isSafeProcessName(item) && !own.has(item.toLowerCase()))
+    )
+  ) {
+    return "budgetedProcessNames must be a list of plain process names that processNames does not have";
+  }
+  const taken = new Set([
+    ...own,
+    ...(Array.isArray(budgeted) ? budgeted : []).map((item: string) => item.toLowerCase()),
+  ]);
+  const compile = value["compileProcessNames"];
+  if (
+    compile !== undefined &&
+    !(
+      Array.isArray(compile) &&
+      compile.every((item) => typeof item === "string" && isSafeProcessName(item) && !taken.has(item.toLowerCase()))
+    )
+  ) {
+    return (
+      "compileProcessNames must be a list of plain process names " +
+      "that processNames and budgetedProcessNames do not have"
+    );
+  }
   if (typeof identify !== "function") {
     return "identify must be a function";
   }
   if (value["buildRoot"] !== undefined && typeof value["buildRoot"] !== "function") {
     return "buildRoot must be a function when given";
   }
+  if (value["mayUseUnattributed"] !== undefined && typeof value["mayUseUnattributed"] !== "function") {
+    return "mayUseUnattributed must be a function when given";
+  }
   return value as unknown as ExternalMemoryHolder;
+}
+
+/** The process names the sampler reads for the holders: their own, those a test budget counts and the compilers. */
+export function sampledNames(holders: readonly ExternalMemoryHolder[]): string[] {
+  return [
+    ...new Set(
+      holders.flatMap((holder) => [
+        ...holder.processNames,
+        ...(holder.budgetedProcessNames ?? []),
+        ...(holder.compileProcessNames ?? []),
+      ]),
+    ),
+  ];
 }
 
 /** The holders the plugins of the configuration offer; a plugin whose file fails is logged and left out. */
@@ -126,11 +171,13 @@ export class MemoryWatch {
         return;
       }
       this.tracker.setHolders(holders);
-      const names = [...new Set(holders.flatMap((holder) => holder.processNames))];
+      const names = sampledNames(holders);
       this.sampler = new MemorySampler({
         names,
         log: options.log,
         onSample: (sample) => this.tracker.ingest(sample, options.running()),
+        // The handles that kept the pids of the counted processes from reuse went with the child
+        onChildEnd: () => this.tracker.handlesLost(),
         ...options.sampler,
       });
       this.sampler.start();

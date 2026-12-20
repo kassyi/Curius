@@ -13,9 +13,11 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// </para>
 /// <para>
 /// Two kinds of calls are not covered. The first load of a module while another stream captures still uses
-/// legacy-stream calls and invalidates that capture. The launch methods that Curius generates for kernels with array
-/// arguments call <c>cuMemAllocAsync</c>, <c>cuMemFreeAsync</c> and <c>cuStreamSynchronize</c> directly, which the
-/// call-site test cannot see because it scans only the text of <c>src/Runtime</c> and <c>src/Stdlib</c>.
+/// legacy-stream calls and invalidates that capture. The launch methods that Curius generates for kernels can call
+/// <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>, <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly, in
+/// Debug and Release builds; which of them a launch method calls depends on its form, its arguments and its returned
+/// value. The call-site test cannot see these calls because it scans only the text of <c>src/Runtime</c> and
+/// <c>src/Stdlib</c>.
 /// </para>
 /// <para>
 /// A wrapper never throws: when the mode cannot be exchanged it returns that failure and does not make the call, so

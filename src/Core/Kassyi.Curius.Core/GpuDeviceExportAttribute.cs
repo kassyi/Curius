@@ -273,4 +273,11 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// writes of the other operands of its expression.
     /// </summary>
     public bool MayThrow { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the static <c>SharedMemory&lt;T&gt;</c> declarations (a constant count) that the function reaches, in
+    /// its own body and through the functions it calls, as <c>"&lt;site key&gt;:&lt;bytes&gt;"</c>; the bytes are -1 when
+    /// the size is not known. A kernel in another assembly adds them to its own static shared memory, each site once.
+    /// </summary>
+    public string[] StaticSharedMemorySites { get; set; } = [];
 }
