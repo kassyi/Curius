@@ -35340,6 +35340,12 @@
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Generators/ExtensionBlockHostCalls.cs":
+  "Kern.Run":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Generators/ExtensionBlockImportConsumer.cs":
   "ImportKernels.ImportKernel":
     "IrConstant/Literal": {matched: 5}
