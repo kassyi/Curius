@@ -222,11 +222,16 @@ internal static class CallTargetClassifier
         (reference.Parent is MemberAccessExpressionSyntax access && access.Name == reference &&
          access.Parent is InvocationExpressionSyntax outer && outer.Expression == access);
 
-    /// <summary>The name of <paramref name="called"/> in the CURI0107 message: <c>Type.Method</c>.</summary>
+    /// <summary>
+    /// The name of <paramref name="called"/> in the CURI0107 message: <c>Type.Method</c>. A member of a C# 14 extension
+    /// block shows the class around the block, because the block itself has no name.
+    /// </summary>
     public static string GetDisplayName(IMethodSymbol called)
     {
         var method = (called.ReducedFrom ?? called).OriginalDefinition;
-        return method.ContainingType is { } type ? type.Name + "." + method.Name : method.Name;
+        return method.ContainingType is { } type
+            ? ExtensionBlocks.GetHostType(type).Name + "." + method.Name
+            : method.Name;
     }
 
     // The kind of a method that has a definition on the device, or null
