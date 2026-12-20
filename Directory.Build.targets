@@ -262,4 +262,55 @@
     <RemoveDir Directories="@(_CuriusStaleAnalyzerDir)" ContinueOnError="WarnAndContinue" Condition="'@(_CuriusStaleAnalyzerDir)' != ''" />
     <Delete Files="@(_CuriusStaleAnalyzerDir->'%(FullPath).used')" ContinueOnError="WarnAndContinue" Condition="'@(_CuriusStaleAnalyzerDir)' != ''" />
   </Target>
+
+  <!--
+    Check the copy of the reference assembly (obj/.../refint to obj/.../ref) that CopyRefAssembly makes, and make it
+    again when it differs. On ReFS that copy is a block clone, and a clone that replaces the existing ref file sometimes
+    reads back with its first 16 pages zero (Windows defect; dotnet/roslyn#86928 asks CopyRefAssembly to guard against
+    it). The next project then fails with CS0009 on ref/*.dll and
+    hundreds of CS0246. The check hashes the two files. A copy that differs is written again by reading the source and
+    writing the bytes, which is not a clone, and hashed again; if it still differs the build fails here instead of in
+    the next project.
+    CopyRefAssembly copies only when the compile wrote a new refint, so a stamp written after each good check skips the
+    check while refint is older than the stamp (a build that compiled nothing).
+    Set CuriusVerifyReferenceAssembly to false to skip the check.
+  -->
+  <UsingTask TaskName="CuriusRewriteFile" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <SourcePath ParameterType="System.String" Required="true" />
+      <DestinationPath ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        System.IO.File.WriteAllBytes(DestinationPath, System.IO.File.ReadAllBytes(SourcePath));
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="CuriusVerifyReferenceAssemblyCopy" AfterTargets="CopyFilesToOutputDirectory"
+    Condition="'$(CuriusVerifyReferenceAssembly)' != 'false' and '$(ProduceReferenceAssembly)' == 'true' and '$(CopyBuildOutputToOutputDirectory)' == 'true' and '$(SkipCopyBuildProduct)' != 'true' and '@(IntermediateRefAssembly)' != '' and Exists('$(TargetRefPath)')">
+    <PropertyGroup>
+      <_CuriusRefCheckStamp>$(IntermediateOutputPath)CuriusRefAssemblyChecked.stamp</_CuriusRefCheckStamp>
+      <_CuriusRefIntPath>@(IntermediateRefAssembly->'%(FullPath)')</_CuriusRefIntPath>
+      <_CuriusRefCheckNeeded>true</_CuriusRefCheckNeeded>
+      <_CuriusRefCheckNeeded Condition="Exists('$(_CuriusRefCheckStamp)') and $([System.IO.File]::GetLastWriteTime('$(_CuriusRefIntPath)').Ticks) &lt; $([System.IO.File]::GetLastWriteTime('$(_CuriusRefCheckStamp)').Ticks)">false</_CuriusRefCheckNeeded>
+    </PropertyGroup>
+    <GetFileHash Condition="'$(_CuriusRefCheckNeeded)' == 'true'" Files="@(IntermediateRefAssembly)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_CuriusRefIntHash" />
+    </GetFileHash>
+    <GetFileHash Files="$(TargetRefPath)" Algorithm="SHA256" Condition="'$(_CuriusRefCheckNeeded)' == 'true'">
+      <Output TaskParameter="Hash" PropertyName="_CuriusRefHash" />
+    </GetFileHash>
+    <Message Importance="high" Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'"
+      Text="$(TargetRefPath) differs from @(IntermediateRefAssembly) after CopyRefAssembly; copying it again without a block clone." />
+    <CuriusRewriteFile Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'" SourcePath="@(IntermediateRefAssembly->'%(FullPath)')" DestinationPath="$(TargetRefPath)" />
+    <GetFileHash Files="$(TargetRefPath)" Algorithm="SHA256" Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'">
+      <Output TaskParameter="Hash" PropertyName="_CuriusRefHash" />
+    </GetFileHash>
+    <Error Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'"
+      Text="$(TargetRefPath) still differs from @(IntermediateRefAssembly) after it was copied again. Delete it and build again." />
+    <Touch Condition="'$(_CuriusRefCheckNeeded)' == 'true'" Files="$(_CuriusRefCheckStamp)" AlwaysCreate="true" ContinueOnError="true" />
+    <ItemGroup>
+      <FileWrites Include="$(_CuriusRefCheckStamp)" />
+    </ItemGroup>
+  </Target>
 </Project>
