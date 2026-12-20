@@ -159,7 +159,9 @@ function checkRoot(root) {
         const where = `.agents/rules/${file}`;
         const bytes = crlfBytes(text);
         if (bytes > MaxFileBytes) {
-            problems.push(`${where}: ${bytes} bytes with CRLF line ends, over the ${MaxFileBytes}-byte limit of a rule file`);
+            problems.push(
+                `${where}: ${bytes} bytes with CRLF line ends, over the ${MaxFileBytes}-byte limit of a rule file`,
+            );
         }
         if (claude.includes(`@.agents/rules/${file}`)) {
             problems.push(`${where}: imported by CLAUDE.md, so Claude Code loads it at every start; remove the import`);
