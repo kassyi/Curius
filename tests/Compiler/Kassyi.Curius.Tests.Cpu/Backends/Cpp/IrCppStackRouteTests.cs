@@ -27,8 +27,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
     private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new CuriusCudaDialect());
 
-    private static readonly Lazy<StackCorpus> s_corpus = new(static () => ScanCorpus(kernels: true));
-    private static readonly Lazy<StackCorpus> s_stackForms = new(static () => ScanCorpus(kernels: false));
+    private static readonly Lazy<StackCorpus> s_corpus = new(ScanCorpus);
+    private static readonly Lazy<StackFormCorpus> s_stackForms = new(ScanStackForms);
 
     /// <summary>The kernels of the input whose parameters are read by reference or by value.</summary>
     private static readonly string[] s_parameterKernels =
@@ -138,27 +138,16 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     [Scenario(TestScenario.HappyPath)]
     public void Generate_CorpusStackForms_AreByteIdenticalToTheLegacyStackRoute()
     {
-        var taken = s_stackForms.Value.Kernels;
+        var taken = s_stackForms.Value.Forms;
         Assert.NotEmpty(taken);
         var others = taken.Count(static function => !function.InNewInput);
         output.WriteLine($"Stack forms of the corpus that the stack route writes from the IR: {taken.Count}, " +
                          $"outside the input of this test class: {others}, " +
                          $"GPU functions in the corpus: {s_stackForms.Value.Total}");
 
-        var differing = new List<string>();
-        foreach (var function in taken)
-        {
-            // TranslateDeviceStackForm gives the stack form no error site table
-            var comparison = IrCppRouteComparer.Compare(function.Compilation, function.Symbol, new StackCppDialect(),
-                withErrorSiteTable: false);
-            if (!comparison.Ir.UsedIr || comparison.Legacy.Source != comparison.Ir.Source ||
-                !SameSideOutputs(comparison))
-            {
-                differing.Add(function.Where + (comparison.Ir.UsedIr ? "" : " (the IR route did not run)"));
-            }
-        }
-
-        Assert.Empty(differing);
+        Assert.Empty(taken
+            .Where(static function => function.Difference is not null)
+            .Select(static function => function.Where + function.Difference));
     }
 
     [Fact]
@@ -168,30 +157,15 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         var taken = s_corpus.Value.Kernels;
         Assert.True(taken.Count >= BarrierOnlyKernels.Length, $"Only {taken.Count} kernels take the stack route.");
 
-        foreach (var kernel in (IEnumerable<StackKernel>)[.. taken, .. s_stackForms.Value.Kernels])
+        IEnumerable<(string Where, (int Splits, int Statements) Count)> counted =
+        [
+            .. taken.Select(static kernel => (kernel.Where, SplitsOf(kernel.Symbol, kernel.Compilation))),
+            .. s_stackForms.Value.Forms.Select(static form => (form.Where, (form.Splits, form.Statements)))
+        ];
+        foreach (var (where, (splits, statements)) in counted)
         {
-            var front = IrBodyFronts.Create(kernel.Symbol, kernel.Compilation, CancellationToken.None);
-            var result = IrBodyLowering.TryLower(front, s_stack, CancellationToken.None);
-            var body = Assert.IsType<IrBody>(result.Body);
-
-            var splits = 0;
-            var statements = 0;
-            foreach (var node in IrNodeChildren.DescendantsAndSelf(body.Sequenced.Body))
-            {
-                if (node is IrCall { Classification.Split.IsSplit: true })
-                {
-                    splits++;
-                }
-
-                if (node is IrExpressionStatement { Expression: IrCall { Classification.Split.IsSplit: true } call } &&
-                    IrInPlaceBarrier.IsBare(call))
-                {
-                    statements++;
-                }
-            }
-
-            Assert.True(splits >= 1, kernel.Where + ": no split call");
-            Assert.True(splits == statements, $"{kernel.Where}: {splits} split calls, {statements} barrier statements");
+            Assert.True(splits >= 1, where + ": no split call");
+            Assert.True(splits == statements, $"{where}: {splits} split calls, {statements} barrier statements");
         }
     }
 
@@ -438,9 +412,82 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         return MethodEmissionPlan.Create(declaration, model, isKernel);
     }
 
-    // The kernels, or the GPU functions planned as suspending device functions, of every input of the corpus that the
-    // stack route writes from the IR
-    private static StackCorpus ScanCorpus(bool kernels)
+    // The split calls of the body the stack route lowers, and how many of them are bare barrier statements
+    private static (int Splits, int Statements) SplitsOf(IMethodSymbol method, Compilation compilation)
+    {
+        var front = IrBodyFronts.Create(method, compilation, CancellationToken.None);
+        var result = IrBodyLowering.TryLower(front, s_stack, CancellationToken.None);
+        var body = Assert.IsType<IrBody>(result.Body);
+
+        var splits = 0;
+        var statements = 0;
+        foreach (var node in IrNodeChildren.DescendantsAndSelf(body.Sequenced.Body))
+        {
+            if (node is IrCall { Classification.Split.IsSplit: true })
+            {
+                splits++;
+            }
+
+            if (node is IrExpressionStatement { Expression: IrCall { Classification.Split.IsSplit: true } call } &&
+                IrInPlaceBarrier.IsBare(call))
+            {
+                statements++;
+            }
+        }
+
+        return (splits, statements);
+    }
+
+    // The stack forms of the GPU functions of every input of the corpus that the stack route writes from the IR, each
+    // compared and counted while its compilation is at hand, so that the scan holds no compilation afterwards
+    private static StackFormCorpus ScanStackForms()
+    {
+        var taken = new ConcurrentBag<StackFormResult>();
+        var total = 0;
+        IrCoverageInputs.ForEach((compilation, trees) =>
+        {
+            foreach (var tree in trees)
+            {
+                var model = compilation.GetSemanticModel(tree);
+                foreach (var declaration in tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
+                {
+                    if (model.GetDeclaredSymbol(declaration) is not { } symbol || !declaration.HasBody() ||
+                        !GpuExecutionSpace.IsGpuFunction(symbol) || symbol.HasAttribute(KnownAttributes.GpuKernel) ||
+                        GenericDefinitions.IsLeftOut(symbol, compilation))
+                    {
+                        continue;
+                    }
+
+                    Interlocked.Increment(ref total);
+                    MethodEmissionPlan plan;
+                    using (IrCppRouteComparer.AskForIr(IrRouteRequest.Native))
+                    {
+                        plan = MethodEmissionPlan.Create(declaration, model, isKernel: false);
+                    }
+
+                    if (!plan.UsesIr(s_stack))
+                    {
+                        continue;
+                    }
+
+                    // TranslateDeviceStackForm gives the stack form no error site table
+                    var comparison = IrCppRouteComparer.Compare(compilation, symbol, new StackCppDialect(),
+                        withErrorSiteTable: false);
+                    var difference = !comparison.Ir.UsedIr ? " (the IR route did not run)"
+                        : comparison.Legacy.Source != comparison.Ir.Source || !SameSideOutputs(comparison) ? ""
+                        : null;
+                    var (splits, statements) = SplitsOf(symbol, compilation);
+                    taken.Add(new StackFormResult(IrCoverageInputs.Where(tree, symbol),
+                        tree.FilePath.EndsWith(NewInputFile, StringComparison.Ordinal), difference, splits,
+                        statements));
+                }
+            }
+        }, everyKernelFile: true);
+        return new StackFormCorpus([.. taken.OrderBy(static form => form.Where, StringComparer.Ordinal)], total);
+    }
+
+    // The kernels of every input of the corpus that the stack route writes from the IR
+    private static StackCorpus ScanCorpus()
     {
         var taken = new ConcurrentBag<StackKernel>();
         var total = 0;
@@ -451,11 +498,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
                 var model = compilation.GetSemanticModel(tree);
                 foreach (var declaration in tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
                 {
-                    if (model.GetDeclaredSymbol(declaration) is not { } symbol || !declaration.HasBody() ||
-                        !(kernels
-                            ? symbol.HasAttribute(KnownAttributes.GpuKernel)
-                            : GpuExecutionSpace.IsGpuFunction(symbol) &&
-                              !symbol.HasAttribute(KnownAttributes.GpuKernel)) ||
+                    if (model.GetDeclaredSymbol(declaration) is not { } symbol ||
+                        !symbol.HasAttribute(KnownAttributes.GpuKernel) || !declaration.HasBody() ||
                         GenericDefinitions.IsLeftOut(symbol, compilation))
                     {
                         continue;
@@ -465,7 +509,7 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
                     MethodEmissionPlan plan;
                     using (IrCppRouteComparer.AskForIr(IrRouteRequest.Native))
                     {
-                        plan = MethodEmissionPlan.Create(declaration, model, isKernel: kernels);
+                        plan = MethodEmissionPlan.Create(declaration, model, isKernel: true);
                     }
 
                     if (plan.UsesIr(s_stack))
@@ -482,4 +526,10 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     private sealed record StackKernel(string Where, Compilation Compilation, IMethodSymbol Symbol, bool InNewInput);
 
     private sealed record StackCorpus(IReadOnlyList<StackKernel> Kernels, int Total);
+
+    // A stack form of the corpus: null as the difference when it is written as the syntax route writes it
+    private sealed record StackFormResult(string Where, bool InNewInput, string? Difference, int Splits,
+        int Statements);
+
+    private sealed record StackFormCorpus(IReadOnlyList<StackFormResult> Forms, int Total);
 }
