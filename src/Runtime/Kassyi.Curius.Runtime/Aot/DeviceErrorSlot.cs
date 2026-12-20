@@ -274,6 +274,16 @@ public static unsafe class DeviceErrorSlot
                 return false;
             }
 
+            // [WHY] The record is taken before the payload is copied. A complete record whose code carries
+            // __CURIUS_REPLACEABLE may still be replaced by its own thread (the thread is in a Dispose that fails);
+            // the replacement is a CAS on this word from the complete value, so clearing the completion bit first makes
+            // it fail, and the copy below is of a payload no thread writes. When this CAS loses, the device replaced
+            // the record first and it is not complete yet: it is left for the next call
+            if (Interlocked.CompareExchange(ref claim, word & ~(ulong)CuriusErrorMapper.CompletionBit, word) != word)
+            {
+                return false;
+            }
+
             slot = *record;
             slot.Code = rawCode;
             // [WHY] The payload is cleared before the claim word, so a device thread that claims the record as soon as
