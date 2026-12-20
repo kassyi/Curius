@@ -350,7 +350,10 @@ internal static class RefSyntaxHelper
         }
 
         var current = UnwrapValueWrappers(expression);
-        // An element of an array or a span is a variable, wherever the array or the span comes from (q.Value.Items[0])
+        // Past an element access, the expression reads the storage that the array, span or indexer points to, not
+        // the receiver of a property of an imported type (q.Value.Items[0]), so such a property asks for no copy. An
+        // element that is a C# variable already returned above; this keeps an element of a non-ref indexer from being
+        // copied
         var isPastElement = false;
         while (current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
         {
