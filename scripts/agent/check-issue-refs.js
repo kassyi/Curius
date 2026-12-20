@@ -238,9 +238,9 @@ function lookUpClosing(repo, number) {
 // named by a closing keyword in the current body (a "Relates to" or a dropped keyword leaves the link behind), must not
 // be a tracking issue or the parent of sub-issues, and must still be open unless the pull request is already merged.
 function closingProblems(pr) {
-    const prose = withoutCode(pr.body);
-    const closingInBody = collect(prose, closingPattern);
-    const notClosingInBody = collect(prose, notClosingPattern);
+    // GitHub reads a closing keyword inside inline code as well ("`fixes #12`" closes #12), so the body is read whole.
+    const closingInBody = collect(pr.body, closingPattern);
+    const notClosingInBody = collect(withoutCode(pr.body), notClosingPattern);
     const lines = [];
     const problems = [];
     for (const issue of pr.closing) {
@@ -1050,8 +1050,9 @@ function selfTest() {
             assert.match(closingOf(pr(10, 'Relates to #5', [issue(5)])).join('\n'), /no closing keyword/);
             assert.match(closingOf(pr(10, 'No numbers.', [issue(5)])).join('\n'), /no closing keyword/);
         });
-        test('closing: a keyword inside code is not a closing keyword', () => {
-            assert.match(closingOf(pr(10, '`Fixes #5`', [issue(5)])).join('\n'), /no closing keyword/);
+        test('closing: a keyword inside inline code still counts, as GitHub reads it', () => {
+            assert.deepStrictEqual(closingOf(pr(10, '`Fixes #5`', [issue(5)])), []);
+            assert.match(closingOf(pr(10, 'Relates to #5, `the PR that fixes #5`', [issue(5)])).join('\n'), /does not close it/);
         });
         test('closing: an issue with sub-issues or the tracking label fails', () => {
             assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { subIssues: 3 })])).join('\n'), /tracking issue/);
