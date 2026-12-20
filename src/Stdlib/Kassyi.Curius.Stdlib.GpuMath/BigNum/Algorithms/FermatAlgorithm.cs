@@ -148,11 +148,16 @@ public sealed class FermatAlgorithm : IDisposable
     /// <c>E = 3,000,000</c>, 14 seconds at <c>E = 10,000,000</c>, 2 minutes at <c>E = 71,428,571</c>), and
     /// <c>a^(N-1) mod N</c> computed without the proof: <see cref="BigInteger.ModPow"/> for <c>E &lt;= 31</c>, a full
     /// <see cref="Run"/> with the proof's base for <c>E &gt;= 32</c> (the time of the test itself; probable primes are
-    /// rare).
+    /// rare). That run adds the squarings of its chain to <see cref="FermatPrpVerificationResult.Squarings"/>:
+    /// <c>2E + 1</c> rounded up to a Gerbicz-Li block, plus any repeated after a rollback; the squarings of its
+    /// Gerbicz-Li checks are not counted.
     /// </summary>
     /// <param name="proof">The Pietrzak proof to verify.</param>
     /// <returns>The proof validity, probable-prime verdict, 64-bit residues and modular squaring count.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="proof"/> is <see langword="null"/>.</exception>
+    /// <exception cref="InvalidOperationException">GPU context initialization fails, or, for a probable-prime verdict at
+    /// <c>E &gt;= 32</c>, the Gerbicz-Li check of the recomputing run fails
+    /// <see cref="FermatPrpOptions.MaxConsecutiveRollbacks"/> times in a row.</exception>
     public static FermatPrpVerificationResult VerifyProof(FermatPrpProof proof) =>
         PietrzakProofVerifier.Verify(proof);
 

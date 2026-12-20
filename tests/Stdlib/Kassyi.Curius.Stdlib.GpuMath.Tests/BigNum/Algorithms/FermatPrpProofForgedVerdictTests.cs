@@ -150,7 +150,7 @@ public class FermatPrpProofForgedVerdictTests
             Assert.True(BigInteger.GreatestCommonDivisor(BigInteger.Parse(witness), n).IsOne);
         }
 
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:ProbablePrimeError `!BigInteger.ModPow(header.Base, n - 1, n).IsOne` -> `false`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsFermatProbablePrime `return BigInteger.ModPow(header.Base, n - 1, n).IsOne;` -> `return true;`
         var verification = FermatAlgorithm.VerifyProof(proof);
 
         Assert.False(verification.IsValid);
@@ -174,7 +174,7 @@ public class FermatPrpProofForgedVerdictTests
         Assert.NotNull(proof);
         Assert.True(PrpReference(e, @base).IsProbablePrime);
 
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:ProbablePrimeError `!BigInteger.ModPow(header.Base, n - 1, n).IsOne` -> `BigInteger.ModPow(header.Base, n - 1, n).IsOne`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsFermatProbablePrime `return BigInteger.ModPow(header.Base, n - 1, n).IsOne;` -> `return !BigInteger.ModPow(header.Base, n - 1, n).IsOne;`
         // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:ProbablePrimeError `if (!divisor.IsOne)` -> `if (divisor.IsOne)`
         var verification = FermatAlgorithm.VerifyProof(proof);
 

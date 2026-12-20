@@ -303,13 +303,7 @@ public class FermatPrpProofSmallOrderTests
         var stepSize = e / leafCount;
         var remainder = e - leafCount * stepSize;
         var orderRule = isComposite ? 2 * ((long)smoothPart.GetBitLength() - 1) : 0;
-
-        // A probable-prime verdict above the host stage runs the whole test again: 2E + 1 squarings rounded up to a
-        // block of the default size.
-        var chainLength = (2L * e) + 1;
-        var blockSize = Math.Clamp((long)Math.Sqrt(chainLength), 2, 1000);
-        var recompute = !isComposite && e > 31 ? (chainLength + blockSize - 1) / blockSize * blockSize : 0;
-        return (2L * remainder) + 1 + (3L * stepSize) + 756 + (1134L * (proofPower - 1)) + orderRule + recompute;
+        return (2L * remainder) + 1 + (3L * stepSize) + 756 + (1134L * (proofPower - 1)) + orderRule;
     }
 
     private static FermatPrpProof BuildProof(

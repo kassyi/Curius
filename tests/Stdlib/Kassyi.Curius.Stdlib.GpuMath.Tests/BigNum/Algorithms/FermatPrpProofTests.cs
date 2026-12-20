@@ -117,6 +117,32 @@ public class FermatPrpProofTests
         Assert.Equal(expectedVerifySquarings, verification.Squarings);
     }
 
+    // The direct check of a probable-prime verdict, called on its own: no forged proof for E >= 32 is known with a
+    // 32-bit base, so the composite answer of the recomputing run is reached here and not through VerifyProof.
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(2, 5u)]
+    [InlineData(2, 14u)]
+    [InlineData(41, 3u)]
+    [InlineData(61, 3u)]
+    [InlineData(63, 3u)]
+    [InlineData(87, 3u)]
+    public void IsFermatProbablePrime_ComputedWithoutTheProof_MatchesTheReference(int e, uint @base)
+    {
+        using var context = Enter(e);
+        var expected = PrpReference(e, @base).IsProbablePrime;
+
+        // mutant: PietrzakProofVerifier.cs IsFermatProbablePrime `return result.IsProbablePrime;` -> `return true;`
+        var isProbablePrime = PietrzakProofVerifier.IsFermatProbablePrime(
+            new FermatPrpProofHeader(e, @base, 1),
+            out var squarings);
+
+        Assert.Equal(expected, isProbablePrime);
+        var chainLength = 2L * e + 1;
+        var blockSize = Math.Clamp((long)Math.Sqrt(chainLength), 2, 1000);
+        Assert.Equal(e > 31 ? (chainLength + blockSize - 1) / blockSize * blockSize : 0, squarings);
+    }
+
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void RunAndVerifyProof_UnderCpuFallback_MatchesReferenceProof()

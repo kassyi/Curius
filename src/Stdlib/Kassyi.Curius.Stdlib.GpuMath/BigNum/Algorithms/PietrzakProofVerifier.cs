@@ -145,8 +145,8 @@ internal static class PietrzakProofVerifier
     /// <c>u_K</c> there. The product of the three final claims has every value of the proof as a factor: each round
     /// multiplies all its witnesses into every copy, and round 0 takes <c>u_E</c> into copies 0 and 2 and <c>u_K</c>
     /// into copy 1, so one gcd covers the whole proof. Such a value proves <c>N</c> composite. The check never refuses
-    /// an honest proof: its values are powers of <c>a</c>, a unit. The gcd is <see cref="HalfGcd"/>, subquadratic; a divisor it reports is checked to divide
-    /// both values before the verdict is refused.
+    /// an honest proof: its values are powers of <c>a</c>, a unit. The gcd is <see cref="HalfGcd"/>, subquadratic; a
+    /// divisor it reports is checked to divide both values before the verdict is refused.
     /// </summary>
     private static string? ProbablePrimeError(uint[] claimProduct, BigInteger n, HalfGcdOptions gcdOptions)
     {
@@ -181,9 +181,11 @@ internal static class PietrzakProofVerifier
     /// multiplications than the halving checks take; for <c>E &gt;= 32</c> a full <see cref="FermatAlgorithm"/> run
     /// with the proof's base, whose Gerbicz-Li check guards the chain. Probable primes are rare, so this costs one test
     /// per reported probable prime, as the double checks of GIMPS and PrimeGrid do. <paramref name="squarings"/>
-    /// receives the squarings of that run.
+    /// receives the squarings of that run's chain (<see cref="FermatPrpResult.Iterations"/>), without the squarings of
+    /// its Gerbicz-Li checks. The run throws <see cref="InvalidOperationException"/> when its check fails
+    /// <see cref="FermatPrpOptions.MaxConsecutiveRollbacks"/> times in a row.
     /// </summary>
-    private static bool IsFermatProbablePrime(FermatPrpProofHeader header, out long squarings)
+    internal static bool IsFermatProbablePrime(FermatPrpProofHeader header, out long squarings)
     {
         if (header.E <= QuadraticHostModulus.MaxExponent)
         {

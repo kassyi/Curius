@@ -42,7 +42,10 @@ public readonly record struct FermatPrpVerificationResult
     /// </summary>
     public ulong CheckResidue64 { get; init; }
 
-    /// <summary>Gets the modular squarings performed during verification.</summary>
+    /// <summary>
+    /// Gets the modular squarings performed during verification, including the chain of the run that confirms a
+    /// probable-prime verdict for <c>E &gt;= 32</c> but not the squarings of that run's Gerbicz-Li checks.
+    /// </summary>
     public long Squarings { get; init; }
 
     /// <summary>Gets the wall-clock verification time.</summary>
