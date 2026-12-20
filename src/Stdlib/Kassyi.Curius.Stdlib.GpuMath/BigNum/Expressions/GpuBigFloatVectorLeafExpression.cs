@@ -14,6 +14,8 @@ internal sealed class GpuBigFloatVectorLeafExpression(GpuBigFloatArray array) : 
         int? elementCount = null,
         GpuBigFloatArrayView targetResult = default)
     {
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), array.Workspace, "array",
+            targetResult.Workspace, nameof(targetResult));
         DeviceCounted.ThrowIfCpuFallback(workspace);
         var count = elementCount ?? (Length - elementOffset);
 

@@ -11,6 +11,8 @@ internal class GpuBigIntVectorLeafExpression(GpuBigIntArray array) : IGpuBigIntV
     public GpuBigIntArrayView Evaluate(GpuWorkspace workspace, int elementOffset = 0, int? elementCount = null,
         GpuBigUIntArrayView targetResult = default)
     {
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), array.Values.Workspace, "array",
+            targetResult.Workspace, nameof(targetResult));
         DeviceCounted.ThrowIfCpuFallback(workspace);
         var count = elementCount ?? (Length - elementOffset);
 

@@ -4,6 +4,8 @@ internal readonly ref struct FloatVectorScalarOperands
 {
     public FloatVectorScalarOperands(GpuBigFloatArrayView vector, GpuFloatOperand scalar, GpuBigFloatArrayView destination)
     {
+        WorkspaceChecks.ThrowIfDifferent(vector.Workspace, nameof(vector), destination.Workspace,
+            nameof(destination));
         Vector = vector;
         Scalar = scalar;
         Destination = destination;
