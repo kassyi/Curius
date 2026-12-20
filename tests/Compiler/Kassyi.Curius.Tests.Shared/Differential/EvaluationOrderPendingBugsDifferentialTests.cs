@@ -159,7 +159,7 @@ public class EvaluationOrderPendingBugsDifferentialTests
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the pull request that fixes it
+    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroAnd_RightOperandThrowsIntoNullArray_ThrowsTheOperandException() =>
@@ -167,7 +167,7 @@ public class EvaluationOrderPendingBugsDifferentialTests
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the pull request that fixes it
+    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroOr_RightOperandThrowsIntoNullArray_ThrowsTheOperandException() =>
@@ -175,7 +175,7 @@ public class EvaluationOrderPendingBugsDifferentialTests
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the pull request that fixes it
+    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroAnd_LeftOperandWritesIntoNullArray_KeepsTheWrite() =>
@@ -183,7 +183,7 @@ public class EvaluationOrderPendingBugsDifferentialTests
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the pull request that fixes it
+    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroAnd_RightOperandWritesIntoNullArray_KeepsTheWrite() =>
@@ -191,7 +191,7 @@ public class EvaluationOrderPendingBugsDifferentialTests
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the pull request that fixes it
+    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroOr_LeftOperandWritesIntoNullArray_KeepsTheWrite() =>
@@ -199,7 +199,7 @@ public class EvaluationOrderPendingBugsDifferentialTests
 
     // #2822 (an array element assigned from && or || over operator macros is checked before the operands, so their
     // exception or writes are lost): the entry in KnownDivergences.yaml lists the cells that still differ; #2981 (IR:
-    // operator macros, with their C++ and managed writers) is the pull request that fixes it
+    // operator macros, with their C++ and managed writers) is the issue whose work fixes it
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void MacroOr_RightOperandWritesIntoNullArray_KeepsTheWrite() =>

@@ -202,19 +202,16 @@
 - issue: 2783
   title: "[Bug]: When two call arguments each check, the native CPU path can throw the later argument's exception first"
   entries:
-    # MSVC evaluates the arguments right to left
+    # MSVC and g++ evaluate the arguments right to left
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullDivideKernel
       paths: [Native]
       columns: [$exception]
-      hosts: [Windows]
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullConversionKernel
       paths: [Native]
       columns: [$exception]
-      hosts: [Windows]
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
       paths: [Native]
       columns: [$exception]
-      hosts: [Windows]
 
 - issue: 2978
   title: "[Bug]: q.GetValueOrDefault(d) passed to an in parameter aliases q or d on the native CPU and CUDA paths"
