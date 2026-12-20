@@ -287,28 +287,43 @@
     </Task>
   </UsingTask>
   <Target Name="CuriusVerifyReferenceAssemblyCopy" AfterTargets="CopyFilesToOutputDirectory"
-    Condition="'$(CuriusVerifyReferenceAssembly)' != 'false' and '$(ProduceReferenceAssembly)' == 'true' and '$(CopyBuildOutputToOutputDirectory)' == 'true' and '$(SkipCopyBuildProduct)' != 'true' and '@(IntermediateRefAssembly)' != '' and Exists('$(TargetRefPath)')">
+    Condition="'$(CuriusVerifyReferenceAssembly)' != 'false'
+      and '$(ProduceReferenceAssembly)' == 'true'
+      and '$(CopyBuildOutputToOutputDirectory)' == 'true'
+      and '$(SkipCopyBuildProduct)' != 'true'
+      and '@(IntermediateRefAssembly)' != ''
+      and Exists('$(TargetRefPath)')">
     <PropertyGroup>
       <_CuriusRefCheckStamp>$(IntermediateOutputPath)CuriusRefAssemblyChecked.stamp</_CuriusRefCheckStamp>
       <_CuriusRefIntPath>@(IntermediateRefAssembly->'%(FullPath)')</_CuriusRefIntPath>
+      <_CuriusRefCheckTicks Condition="Exists('$(_CuriusRefCheckStamp)')"
+        >$([System.IO.File]::GetLastWriteTime('$(_CuriusRefCheckStamp)').Ticks)</_CuriusRefCheckTicks>
+      <_CuriusRefIntTicks>$([System.IO.File]::GetLastWriteTime('$(_CuriusRefIntPath)').Ticks)</_CuriusRefIntTicks>
+      <_CuriusRefCreatedTicks>$([System.IO.File]::GetCreationTime('$(TargetRefPath)').Ticks)</_CuriusRefCreatedTicks>
+      <!-- A new refint, or a ref file made again after the last check (deleted, then copied: a copy keeps the write
+           time of its source but gets a new creation time) -->
       <_CuriusRefCheckNeeded>true</_CuriusRefCheckNeeded>
-      <_CuriusRefCheckNeeded Condition="Exists('$(_CuriusRefCheckStamp)') and $([System.IO.File]::GetLastWriteTime('$(_CuriusRefIntPath)').Ticks) &lt; $([System.IO.File]::GetLastWriteTime('$(_CuriusRefCheckStamp)').Ticks)">false</_CuriusRefCheckNeeded>
+      <_CuriusRefCheckNeeded Condition="'$(_CuriusRefCheckTicks)' != ''
+        and $(_CuriusRefIntTicks) &lt; $(_CuriusRefCheckTicks)
+        and $(_CuriusRefCreatedTicks) &lt; $(_CuriusRefCheckTicks)">false</_CuriusRefCheckNeeded>
     </PropertyGroup>
-    <GetFileHash Condition="'$(_CuriusRefCheckNeeded)' == 'true'" Files="@(IntermediateRefAssembly)" Algorithm="SHA256">
+    <GetFileHash Files="@(IntermediateRefAssembly)" Algorithm="SHA256" Condition="'$(_CuriusRefCheckNeeded)' == 'true'">
       <Output TaskParameter="Hash" PropertyName="_CuriusRefIntHash" />
     </GetFileHash>
     <GetFileHash Files="$(TargetRefPath)" Algorithm="SHA256" Condition="'$(_CuriusRefCheckNeeded)' == 'true'">
       <Output TaskParameter="Hash" PropertyName="_CuriusRefHash" />
     </GetFileHash>
     <Message Importance="high" Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'"
-      Text="$(TargetRefPath) differs from @(IntermediateRefAssembly) after CopyRefAssembly; copying it again without a block clone." />
-    <CuriusRewriteFile Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'" SourcePath="@(IntermediateRefAssembly->'%(FullPath)')" DestinationPath="$(TargetRefPath)" />
+      Text="$(TargetRefPath) differs from refint after CopyRefAssembly; copying it again without a block clone." />
+    <CuriusRewriteFile Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'"
+      SourcePath="$(_CuriusRefIntPath)" DestinationPath="$(TargetRefPath)" />
     <GetFileHash Files="$(TargetRefPath)" Algorithm="SHA256" Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'">
       <Output TaskParameter="Hash" PropertyName="_CuriusRefHash" />
     </GetFileHash>
     <Error Condition="'$(_CuriusRefHash)' != '$(_CuriusRefIntHash)'"
-      Text="$(TargetRefPath) still differs from @(IntermediateRefAssembly) after it was copied again. Delete it and build again." />
-    <Touch Condition="'$(_CuriusRefCheckNeeded)' == 'true'" Files="$(_CuriusRefCheckStamp)" AlwaysCreate="true" ContinueOnError="true" />
+      Text="$(TargetRefPath) still differs from refint after a second copy. Delete it and build again." />
+    <Touch Files="$(_CuriusRefCheckStamp)" AlwaysCreate="true" ContinueOnError="true"
+      Condition="'$(_CuriusRefCheckNeeded)' == 'true'" />
     <ItemGroup>
       <FileWrites Include="$(_CuriusRefCheckStamp)" />
     </ItemGroup>
