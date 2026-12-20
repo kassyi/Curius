@@ -334,6 +334,28 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         Assert.False(functionAsKernel.IsInIrPopulation(s_stack));
     }
 
+    // A kernel planned as a function is a suspending device function only when the splitting analysis reads its body,
+    // which it does for a method that is also a device function; a plain kernel planned so is a DeviceFunction
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void IsInIrPopulation_SuspendingKernelPlannedAsFunction_IsNotInTheStackPopulation()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(
+            "using Kassyi.Curius.Core;\n" +
+            "public static class StackPopulation\n" +
+            "{\n" +
+            "    [GpuKernel, GpuDeviceFunction] public static void Both(int n) { Gpu.SyncThreads(); }\n" +
+            "}\n");
+        var method = IrTestCases.FindMethod(compilation, "StackPopulation", "Both");
+        var plan = PlanWithIr(compilation, method, isKernel: false);
+
+        Assert.Equal(MethodEmissionKind.SuspendingDeviceFunction, plan.Kind);
+        Assert.True(plan.IsGpuKernelEntry);
+        Assert.Equal(NativeStackObstacle.None,
+            NativeStackEligibility.ClassifyDeviceFunction(plan.Declaration, plan.SemanticModel));
+        Assert.False(plan.IsInIrPopulation(s_stack));
+    }
+
     [Theory]
     [MemberData(nameof(TargetKernels))]
     [Scenario(TestScenario.SadPath)]
