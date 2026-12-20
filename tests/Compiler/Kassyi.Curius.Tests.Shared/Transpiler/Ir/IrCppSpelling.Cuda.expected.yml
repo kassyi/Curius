@@ -36543,6 +36543,9 @@
   "IrInvariantForms.UnboxEnum":
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Ir/IrManagedDeviceFunctions.cs":
+  "IrManagedDeviceFunctions.ManagedDivideConditionalDirective":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "IrManagedDeviceFunctions.ManagedDivideExpressionBodied":
     "IrBinary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
@@ -36558,6 +36561,10 @@
     "IrVariableReference/Parameter": {matched: 2}
   "IrManagedDeviceFunctions.ManagedDivideParenthesized":
     "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "IrManagedDeviceFunctions.ManagedDividePragma":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "IrManagedDeviceFunctions.ManagedDivideUnsigned":
     "IrBinary/Helper": {matched: 1}
@@ -36592,6 +36599,77 @@
     "IrVariableReference/RefParameter": {matched: 1}
   "IrManagedDeviceFunctions.ManagedReturnVerbatimParameter":
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Ir/IrManagedStatementCases.cs":
+  "IrManagedStatementCases.BoolLiteral":
+    "IrConstant/Value": {matched: 1}
+  "IrManagedStatementCases.CharLiteral":
+    "IrConstant/Value": {matched: 1}
+  "IrManagedStatementCases.CommentedBody":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.ConditionalDirective":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.ConstLocal":
+    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Value": {matched: 1}
+  "IrManagedStatementCases.DeducedLocal":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.DefaultLocal":
+    "IrVariableReference/Local": {matched: 1}
+  "IrManagedStatementCases.DoubleLiteral":
+    "IrConstant/Literal": {matched: 1}
+  "IrManagedStatementCases.ElseIf":
+    "IrVariableReference/Parameter": {matched: 5}
+  "IrManagedStatementCases.ExpressionBodiedLiteral":
+    "IrConstant/Literal": {matched: 1}
+  "IrManagedStatementCases.FloatLiteral":
+    "IrConstant/Literal": {matched: 1}
+  "IrManagedStatementCases.IfElse":
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedStatementCases.IfWithoutBraces":
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedStatementCases.KeywordNames":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.LongLiteral":
+    "IrConstant/Literal": {matched: 1}
+  "IrManagedStatementCases.NativeIntegerLocal":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.NestedBlocks":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.NullableLocal":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.PragmaBeforeSemicolon":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.PragmaInBody":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.ReadRef":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "IrManagedStatementCases.RefReturn":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "IrManagedStatementCases.SameNameInSiblingBlocks":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedStatementCases.StructLocal":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.SystemInt32Local":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.TwoDeclarators":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.UninitializedLocal":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.VoidReturn":
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrManagedStatementCases.WhileReturns":
+    "IrVariableReference/Parameter": {matched: 3}
+  "IrManagedStatementCases.WhileWithoutBraces":
+    "IrVariableReference/Parameter": {matched: 3}
 "TestCases/Ir/IrReceiverMatrixCases.cs":
   "Cases.InParamFieldIndexReferent":
     "IrBinary/Helper": {unobservable: 1}
