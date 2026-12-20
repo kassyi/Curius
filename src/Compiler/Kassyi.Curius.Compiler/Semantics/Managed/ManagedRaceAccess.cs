@@ -529,18 +529,24 @@ internal static class ManagedRaceAccess
             var model = compilation.GetSemanticModel(syntax.SyntaxTree);
             foreach (var body in GetBodies(syntax))
             {
-                if (model.GetOperation(body) is not { } root)
+                if (model.GetOperation(body) is { } root && ChangesInstance(root, type, compilation, visiting))
                 {
-                    continue;
+                    return true;
                 }
+            }
+        }
 
-                foreach (var operation in root.DescendantsAndSelf())
-                {
-                    if (IsInstanceReference(operation, type) && ChangesUse(operation, compilation, visiting))
-                    {
-                        return true;
-                    }
-                }
+        return false;
+    }
+
+    private static bool ChangesInstance(IOperation root, INamedTypeSymbol type, Compilation compilation,
+        HashSet<IMethodSymbol> visiting)
+    {
+        foreach (var operation in root.DescendantsAndSelf())
+        {
+            if (IsInstanceReference(operation, type) && ChangesUse(operation, compilation, visiting))
+            {
+                return true;
             }
         }
 
