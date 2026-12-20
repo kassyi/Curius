@@ -319,17 +319,113 @@ public static unsafe class GpuKernelLoader
     /// </remarks>
     internal static void ThrowIfGlobalContextReset()
     {
-        var result = CudaDriverApi.cuCtxGetId(s_globalContext, out var id);
-        if (result == CUresult.CudaSuccess && id == s_globalContextId)
+        if (IsGlobalContextReset(out var result))
         {
-            return;
+            throw GlobalContextResetException(result);
         }
+    }
 
-        throw new InvalidOperationException(
+    // One driver call; result is the answer of the context ID check
+    private static bool IsGlobalContextReset(out CUresult result)
+    {
+        result = CudaDriverApi.cuCtxGetId(s_globalContext, out var id);
+        return result != CUresult.CudaSuccess || id != s_globalContextId;
+    }
+
+    private static InvalidOperationException GlobalContextResetException(CUresult result) =>
+        new(
             "The primary CUDA context of device 0, which Curius uses as its global context, was reset by another " +
             "component of the process (cudaDeviceReset or cuDevicePrimaryCtxReset; context ID check returned " +
-            $"{result}). The device memory, modules and page-locked memory of Curius went with it, so Curius cannot be used " +
-            "in this process any more. Do not reset the device while Curius is in use.");
+            $"{result}). The device memory, modules and page-locked memory of Curius went with it, so Curius cannot " +
+            "be used in this process any more. Do not reset the device while Curius is in use.");
+
+    /// <summary>
+    /// Makes <paramref name="context"/> current for the release of the objects that live in it, without throwing for
+    /// the states in which that is impossible. For the code that releases device objects on a finalizer or thread-pool
+    /// thread or after a failed constructor, where an exception ends the process or hides the original error.
+    /// </summary>
+    /// <param name="context">The context to enter; zero for the default context of the thread.</param>
+    /// <param name="scope">The open scope when the result is <see cref="TeardownEntry.Entered"/>; otherwise a scope that does nothing.</param>
+    /// <param name="failure">
+    /// The exception that <c>new CudaContextScope(context)</c> would throw, for every result except
+    /// <see cref="TeardownEntry.Entered"/> and <see cref="TeardownEntry.CpuFallback"/>; otherwise <see langword="null"/>.
+    /// </param>
+    /// <returns>Why the context was entered or not.</returns>
+    internal static TeardownEntry TryEnterForTeardown(IntPtr context, out CudaContextScope scope,
+        out Exception? failure)
+    {
+        scope = default;
+        failure = null;
+        var use = CudaDriverStatus.DecideGpuUse(ForceCpuFallback, s_getDriverState);
+        if (use == GpuUse.Cpu)
+        {
+            return TeardownEntry.CpuFallback;
+        }
+
+        if (use == GpuUse.Unsupported)
+        {
+            failure = UnsupportedDriver();
+            return TeardownEntry.UnsupportedDriver;
+        }
+
+        var target = context != IntPtr.Zero ? context : CudaContextScope.DefaultTarget;
+        if (target == s_globalContext && IsGlobalContextReset(out var result))
+        {
+            failure = GlobalContextResetException(result);
+            return TeardownEntry.GlobalContextReset;
+        }
+
+        try
+        {
+            scope = new CudaContextScope(context);
+            return TeardownEntry.Entered;
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+            return TeardownEntry.Failed;
+        }
+    }
+
+    /// <summary>
+    /// Makes <see cref="GetDriverState"/> report <paramref name="state"/> in the whole process until the returned scope
+    /// is disposed, so that a test can run the code for a driver that Curius does not support on a machine that has a
+    /// supported one. The device and the global context stay as they are.
+    /// </summary>
+    /// <param name="state">The state to report.</param>
+    /// <param name="reason">The text of <see cref="DriverUnavailableReason"/>, and the message of the exception for <see cref="CudaDriverState.Unsupported"/>.</param>
+    /// <returns>The scope, which restores the real state when disposed.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The process is not a child that <c>IsolatedTestProcess</c> started: the state is process-wide, and a test that
+    /// shares its process with others must not change it.
+    /// </exception>
+    internal static IDisposable SimulateDriverStateForTests(CudaDriverState state, string reason)
+    {
+        if (Environment.GetEnvironmentVariable(IsolatedTestChildVariable) is null)
+        {
+            throw new InvalidOperationException(
+                "SimulateDriverStateForTests changes the driver state of the whole process. Call it only in a child " +
+                "process that IsolatedTestProcess started.");
+        }
+
+        // Initializes the real state first, so that the restore has something to return to. The child runs its test
+        // on one thread: nothing reads the state while it is replaced.
+        GetDriverState();
+        var simulation = new DriverStateSimulation(s_driverState, s_driverUnavailableReason);
+        s_driverState = state;
+        s_driverUnavailableReason = reason;
+        return simulation;
+    }
+
+    private const string IsolatedTestChildVariable = "CURIUS_TEST_ISOLATED_METHOD";
+
+    private sealed class DriverStateSimulation(CudaDriverState state, string? reason) : IDisposable
+    {
+        public void Dispose()
+        {
+            s_driverState = state;
+            s_driverUnavailableReason = reason;
+        }
     }
 
     /// <summary>
