@@ -133,6 +133,11 @@ internal static class IntegerSemantics
         facts.IsChecked && facts.Kind is BinaryOperatorKind.Add or BinaryOperatorKind.Subtract &&
         TryGetNarrowEnumResultType(in facts, out _);
 
+    /// <summary>
+    /// Whether the enum operation <paramref name="operation"/> casts its result back to a narrow underlying type that
+    /// throws for a value that does not fit, in a checked context (the syntax path of
+    /// <see cref="IsNarrowEnumChecked(in IntegerBinaryFacts)"/>).
+    /// </summary>
     public static bool IsNarrowEnumChecked(IBinaryOperation operation) =>
         IsNarrowEnumChecked(IntegerBinaryFacts.Of(operation));
 
@@ -297,6 +302,10 @@ internal static class IntegerSemantics
     public static bool IsStepNarrowingChecked(in IntegerStepFacts facts) =>
         facts.IsChecked && GetStepNarrowing(in facts) is not null;
 
+    /// <summary>
+    /// Whether the narrowing of the step <paramref name="operation"/> throws for a result that does not fit its target,
+    /// in a checked context (the syntax path of <see cref="IsStepNarrowingChecked(in IntegerStepFacts)"/>).
+    /// </summary>
     public static bool IsStepNarrowingChecked(IIncrementOrDecrementOperation operation) =>
         IsStepNarrowingChecked(IntegerStepFacts.Of(operation));
 
@@ -372,7 +381,8 @@ internal static class IntegerSemantics
         UnderlyingOrSelf(facts.TargetType) is { } target &&
         GetCompoundOperatorType(facts.Kind, facts.TargetType, facts.ValueType) is var operatorType and
             not SpecialType.None &&
-        target.SpecialType != operatorType
+        // nint and nuint compute in long and ulong: the target is not narrower than its own operator
+        Canonical(target.SpecialType) != Canonical(operatorType)
             ? target
             : null;
 
@@ -396,6 +406,11 @@ internal static class IntegerSemantics
             _ => false
         };
 
+    /// <summary>
+    /// Whether the narrowing of the compound assignment <paramref name="operation"/> throws for a result that does not
+    /// fit its target, in a checked context (the syntax path of
+    /// <see cref="IsCompoundNarrowingChecked(in IntegerCompoundFacts)"/>).
+    /// </summary>
     public static bool IsCompoundNarrowingChecked(ICompoundAssignmentOperation operation) =>
         IsCompoundNarrowingChecked(IntegerCompoundFacts.Of(operation));
 
@@ -691,7 +706,8 @@ internal static class IntegerSemantics
     private static bool IsSigned(SpecialType type) =>
         Canonical(type) is SpecialType.System_Int32 or SpecialType.System_Int64;
 
-    private static ITypeSymbol? UnderlyingOrSelf(ITypeSymbol? type) =>
+    /// <summary>The underlying integer type of an enum, or <paramref name="type"/> itself.</summary>
+    internal static ITypeSymbol? UnderlyingOrSelf(ITypeSymbol? type) =>
         type is INamedTypeSymbol { TypeKind: TypeKind.Enum, EnumUnderlyingType: { } underlying } ? underlying : type;
 
     private static int Mask(int width) => width - 1;

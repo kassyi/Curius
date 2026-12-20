@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Analysis.Checks;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers;
@@ -65,10 +66,22 @@ internal static class TupleValues
         {
             // C++ has no conversion between two System_ValueTuple specializations, also as the value of a Nullable:
             // (int, int)? to (long, long)? keeps an absent value and converts the elements of a present one
+            var checkedAt = OverflowContext.IsChecked(context.Query.SemanticModel, conversionOperand)
+                ? conversionOperand
+                : null;
             if (TupleElementConversion.ConvertsElements(operandType, type))
             {
                 TupleConversions.Append(operandType, type, (ref TranspileContext ctx) => ctx.Visitor.Visit(operand),
-                    ref context);
+                    ref context, checkedAt);
+                return;
+            }
+
+            // The element of a literal that is cast as a whole, ((byte, byte))(a, b), is converted explicitly: in a
+            // checked context a value that does not fit throws
+            if (checkedAt != null &&
+                CheckedConversionEmitter.TryAppend(operandType, type, OperationRanges.Of(conversion.Operand),
+                    checkedAt, (ref TranspileContext ctx) => ctx.Visitor.Visit(operand), ref context))
+            {
                 return;
             }
 

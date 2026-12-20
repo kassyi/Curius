@@ -372,7 +372,13 @@ internal static class DeconstructionAssignment
             var source = current;
             var castType = conversion.Cast;
             var readPath = writePath;
-            writePath = (ref TranspileContext ctx) => TupleConversions.Append(source, castType, readPath, ref ctx);
+            // The cast is explicit: in a checked context each element that may not fit is tested
+            var checkedAt = conversion.Origin is ExpressionSyntax origin &&
+                            OverflowContext.IsChecked(context.Query.SemanticModel, origin)
+                ? origin
+                : null;
+            writePath = (ref TranspileContext ctx) =>
+                TupleConversions.Append(source, castType, readPath, ref ctx, checkedAt);
             current = castType;
         }
 

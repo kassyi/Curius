@@ -147,7 +147,7 @@ internal static class IntegerOperationFacts
                 IntegerSemantics.GetCompoundOperatorType(operation) is
                     SpecialType.System_Int32 or SpecialType.System_Int64,
             BinaryOperatorKind.LeftShift or BinaryOperatorKind.UnsignedRightShift =>
-                IsNarrowerThanInt(operation.Target.Type),
+                IsNarrowingShift(operation.OperatorKind, operation.Target.Type),
             _ => false
         } && InCheckedContext(operation));
 
@@ -169,10 +169,15 @@ internal static class IntegerOperationFacts
         IntegerSemantics.Canonical(type?.SpecialType ?? SpecialType.None) is
             SpecialType.System_Int32 or SpecialType.System_Int64;
 
-    private static bool IsNarrowerThanInt(ITypeSymbol? type) =>
-        (type is INamedTypeSymbol { TypeKind: TypeKind.Enum, EnumUnderlyingType: { } underlying } ? underlying : type)
-        ?.SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or
-            SpecialType.System_UInt16 or SpecialType.System_Char;
+    /// <summary>
+    /// Whether a compound assignment of the operator <paramref name="kind"/> narrows its result into
+    /// <paramref name="targetType"/>, narrower than <see langword="int"/>, in a way that throws in a checked context:
+    /// <c>byte b; b &lt;&lt;= 1</c> computes in int and the cast back to byte tests the value.
+    /// </summary>
+    public static bool IsNarrowingShift(BinaryOperatorKind kind, ITypeSymbol? targetType) =>
+        kind is BinaryOperatorKind.LeftShift or BinaryOperatorKind.UnsignedRightShift &&
+        IntegerSemantics.UnderlyingOrSelf(targetType)?.SpecialType is SpecialType.System_SByte or
+            SpecialType.System_Byte or SpecialType.System_Int16 or SpecialType.System_UInt16 or SpecialType.System_Char;
 
     private static bool InvolvesEnumOrNullable(ITypeSymbol? type) =>
         type is INamedTypeSymbol { TypeKind: TypeKind.Enum } or

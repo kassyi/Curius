@@ -97,7 +97,8 @@ internal static class CheckedIntegerSemantics
     public static CheckedConversion? GetConversion(ITypeSymbol? source, ITypeSymbol? target,
         IntegerRange? operandRange)
     {
-        if (UnderlyingOrSelf(source) is not { } from || UnderlyingOrSelf(target) is not { } to)
+        if (IntegerSemantics.UnderlyingOrSelf(source) is not { } from ||
+            IntegerSemantics.UnderlyingOrSelf(target) is not { } to)
         {
             return null;
         }
@@ -137,7 +138,4 @@ internal static class CheckedIntegerSemantics
         SpecialType.System_UInt64 => Names.ConvertToCheckedUInt64,
         _ => null
     };
-
-    private static ITypeSymbol? UnderlyingOrSelf(ITypeSymbol? type) =>
-        type is INamedTypeSymbol { TypeKind: TypeKind.Enum, EnumUnderlyingType: { } underlying } ? underlying : type;
 }

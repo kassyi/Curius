@@ -163,8 +163,7 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     private static void AppendCompoundInPlace(AssignmentExpressionSyntax node, ICompoundAssignmentOperation? compound,
         CompoundOperator? compoundOperator, ref TranspileContext context)
     {
-        if (compound != null && compoundOperator is { } integerOperator &&
-            (integerOperator.Helper != null || (integerOperator.NarrowSite != null && integerOperator.ShiftMask != 0)))
+        if (compound != null && compoundOperator is { Helper: not null } integerOperator)
         {
             IntegerSemanticsEmitter.AppendCompound(compound, node, integerOperator, ref context);
             return;

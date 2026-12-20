@@ -47,7 +47,9 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
         if (StructConversionEmitter.IsEmittedStructConversion(conversionMethod, model.Compilation) &&
             conversionMethod != null)
         {
-            UserDefinedConversionHelper.AppendConversionCall(conversionMethod, node.Expression, targetType, ref context);
+            // The standard conversions around the operator are explicit: a checked context tests them
+            UserDefinedConversionHelper.AppendConversionCall(conversionMethod, node.Expression, targetType, ref context,
+                OverflowContext.IsChecked(model, node) ? node : null);
             return;
         }
 
@@ -213,92 +215,30 @@ public sealed class CastExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             return false;
         }
 
+        // The elements are converted explicitly: in a checked context each one that may not fit is tested
         TupleConversions.Append(sourceType, targetType,
-            (ref TranspileContext ctx) => ctx.Visitor.Visit(node.Expression), ref context);
+            (ref TranspileContext ctx) => ctx.Visitor.Visit(node.Expression), ref context,
+            OverflowContext.IsChecked(context.Query.SemanticModel, node) ? node : null);
         return true;
     }
 
     // checked((byte)x): __curius_narrow_checked<unsigned char,int>((int)(x),<site>), checked((int)f):
-    // __curius_to_checked_i32(f,<site>); a nullable operand reads its Value, a nullable target wraps the result, and a
-    // nullable converted to a nullable is the lambda that tests HasValue first
+    // __curius_to_checked_i32(f,<site>) (CheckedConversionEmitter)
     private static bool TryAppendCheckedConversion(CastExpressionSyntax node, IConversionOperation? operation,
         ITypeSymbol? sourceType, ITypeSymbol? targetType, ref TranspileContext context)
     {
         var isChecked = operation != null
             ? operation.OperatorMethod == null && IntegerOperationFacts.IsChecked(operation)
             : sourceType != null && OverflowContext.IsChecked(context.Query.SemanticModel, node);
-        if (targetType == null || !isChecked)
-        {
-            return false;
-        }
-
-        var sourceNullable = IsNullable(sourceType);
-        var targetNullable = IsNullable(targetType);
-        if (CheckedIntegerSemantics.GetConversion(
-                UnwrapNullable(sourceType),
-                UnwrapNullable(targetType),
-                sourceNullable || operation == null ? null : OperationRanges.Of(operation.Operand)
-            ) is not { } conversion)
-        {
-            return false;
-        }
-
-        var site = DivisorCheckEmitter.PlanOverflowSite(node, ref context);
-        var writer = context.Emitter.Writer;
-        if (sourceNullable && targetNullable)
-        {
-            const string temp = CuriusInternalNames.Lowering.CoalesceTemp;
-            using (writer.ImmediatelyInvokedLambda())
-            {
-                writer.Append($"auto {temp} = ");
-                context.Visitor.Visit(node.Expression);
-                writer.AppendLine(";");
-                writer.Append($"return {temp}.HasValue ? ");
-                context.Emitter.Dialect.AppendType(ref context, targetType);
-                using (writer.Parentheses())
-                {
-                    IntegerSemanticsEmitter.AppendCheckedPrefix(conversion, ref context);
-                    writer.Append($"{temp}.Value");
-                    IntegerSemanticsEmitter.AppendCheckedSuffix(conversion, site, ref context);
-                }
-
-                writer.Append(" : ");
-                context.Emitter.Dialect.AppendType(ref context, targetType);
-                writer.AppendLine("();");
-            }
-
-            return true;
-        }
-
-        if (targetNullable)
-        {
-            context.Emitter.Dialect.AppendType(ref context, targetType);
-            writer.Append('(');
-        }
-
-        IntegerSemanticsEmitter.AppendCheckedPrefix(conversion, ref context);
-        if (sourceNullable)
-        {
-            AppendValueOf(node.Expression, ref context);
-        }
-        else
-        {
-            context.Visitor.Visit(node.Expression);
-        }
-
-        IntegerSemanticsEmitter.AppendCheckedSuffix(conversion, site, ref context);
-        if (targetNullable)
-        {
-            writer.Append(')');
-        }
-
-        return true;
+        return isChecked &&
+               CheckedConversionEmitter.TryAppend(
+                   sourceType,
+                   targetType,
+                   operation == null ? null : OperationRanges.Of(operation.Operand),
+                   node,
+                   (ref TranspileContext ctx) => ctx.Visitor.Visit(node.Expression),
+                   ref context);
     }
-
-    private static ITypeSymbol? UnwrapNullable(ITypeSymbol? type) =>
-        type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [var s] }
-            ? s
-            : type;
 
     // A Nullable<S> converted to S or to another type reads its Value, then converts it as S converts (#1143):
     // (int)opt is (opt).Value, (long)opt is (long long)(opt).Value

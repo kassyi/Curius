@@ -64,8 +64,7 @@ internal static class CheckedArithmetic
     }
 
     private static bool IsIntegral(ITypeSymbol type) =>
-        (type is INamedTypeSymbol { TypeKind: TypeKind.Enum, EnumUnderlyingType: { } underlying} ? underlying : type)
-        .SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or
+        IntegerSemantics.UnderlyingOrSelf(type)?.SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or
             SpecialType.System_UInt16 or SpecialType.System_Int32 or SpecialType.System_UInt32 or
             SpecialType.System_Int64 or SpecialType.System_UInt64 or SpecialType.System_Char or
             SpecialType.System_IntPtr or SpecialType.System_UIntPtr;
@@ -76,9 +75,5 @@ internal static class CheckedArithmetic
 
     // A shift narrowed into a target narrower than int throws in a checked context (byte b; b <<= 1)
     private static bool IsNarrowingShift(ICompoundAssignmentOperation compound) =>
-        compound.OperatorKind is BinaryOperatorKind.LeftShift or BinaryOperatorKind.UnsignedRightShift &&
-        compound.Target.Type?.UnwrapNullable() is { } target &&
-        (target is INamedTypeSymbol { TypeKind: TypeKind.Enum, EnumUnderlyingType: { } underlying } ? underlying : target)
-        .SpecialType is SpecialType.System_SByte or SpecialType.System_Byte or SpecialType.System_Int16 or
-            SpecialType.System_UInt16 or SpecialType.System_Char;
+        IntegerOperationFacts.IsNarrowingShift(compound.OperatorKind, compound.Target.Type?.UnwrapNullable());
 }
