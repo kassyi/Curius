@@ -15,6 +15,7 @@ namespace Kassyi.Curius.Tests.Shared.Helpers;
 /// </remarks>
 public static class IsolatedTestProcess
 {
+    // Also read by GpuKernelLoader.SimulateDriverStateForTests, which only a child may call; keep the two names equal
     private const string ChildVariable = "CURIUS_TEST_ISOLATED_METHOD";
     private const string ChildResultFile = "child.trx";
 

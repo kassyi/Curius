@@ -437,6 +437,8 @@ public static unsafe class GpuKernelLoader
         return simulation;
     }
 
+    // The name that IsolatedTestProcess (ChildVariable, in the shared test helpers) gives the child it starts; the
+    // runtime cannot reference the test project, so the literal is kept in both places
     private const string IsolatedTestChildVariable = "CURIUS_TEST_ISOLATED_METHOD";
 
     private sealed class DriverStateSimulation(CudaDriverState state, string? reason) : IDisposable
