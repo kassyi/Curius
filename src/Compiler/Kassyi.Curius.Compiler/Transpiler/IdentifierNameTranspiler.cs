@@ -73,23 +73,15 @@ internal static class IdentifierNameTranspiler
         (owner.ContainingNamespace.IsCoreNamespace() || owner.IsSystemMathType()) &&
         MemberAccessExpressionTranspilerRule.TryTranspileIntrinsic(symbol, ref context);
 
-    // A ref or out parameter (but a kernel's ref array that the kernel never assigns, a value), a ref local, an in /
-    // ref readonly parameter of a device function, or an in parameter of a kernel that another argument may write the
-    // memory of (InParameterAliasing) is a C++ pointer; so is a reference that a lowering pass made, which has no symbol
+    // A parameter the signature declares as a pointer (ParameterPointers, the rule the IR writer is given too) and a
+    // ref local are C++ pointers; so is a reference that a lowering pass made, which has no symbol
     private static bool IsDereferencedReference(IdentifierNameSyntax node, ISymbol? symbol,
         ref TranspileContext context) =>
         RefLocals.IsCompilerMade(node) ||
         symbol switch
         {
-            IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } parameter =>
-                !context.Emitter.IsArrayPassedByValue(parameter),
+            IParameterSymbol parameter => ParameterPointers.IsPointer(parameter, ref context),
             ILocalSymbol { IsRef: true } => true,
-            IParameterSymbol
-            {
-                RefKind: RefKind.In or RefKind.RefReadOnlyParameter,
-                ContainingSymbol: IMethodSymbol method
-            } inParameter => !method.HasAttribute(KnownAttributes.GpuKernel) ||
-                context.Emitter.IsParameterPassedByAddress(inParameter),
             _ => false
         };
 
