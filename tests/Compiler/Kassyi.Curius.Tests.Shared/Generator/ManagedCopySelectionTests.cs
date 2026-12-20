@@ -204,4 +204,61 @@ public class ManagedCopySelectionTests
         Assert.DoesNotContain("extern alias", text, StringComparison.Ordinal);
         Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
     }
+
+    // A partial class whose files name different extern aliases: the generated file repeats the directives of every
+    // declaration, not only those of the first (#2621)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ExternAlias_PartialClassWithDifferentAliasPerFile_RepeatsEveryDirective()
+    {
+        const string fileA = """
+            extern alias X;
+            using Kassyi.Curius.Core;
+            namespace Probe;
+            public static partial class SplitKernels
+            {
+                [GpuKernel]
+                public static void KernelA(int[] o)
+                {
+                    int t = ThreadIndex.X;
+                    Gpu.SyncThreads();
+                    X::N.T v = new X::N.T { V = 5 };
+                    o[t] = v.V + t;
+                }
+            }
+            """;
+        const string fileB = """
+            extern alias Y;
+            using Kassyi.Curius.Core;
+            namespace Probe;
+            public static partial class SplitKernels
+            {
+                [GpuKernel]
+                public static void KernelB(int[] o)
+                {
+                    int t = ThreadIndex.X;
+                    Gpu.SyncThreads();
+                    Y::M.U v = new Y::M.U { W = 7 };
+                    o[t] = v.W + t;
+                }
+            }
+            """;
+        var libraryY = CSharpCompilation.Create(
+            "AliasedLibY",
+            [CSharpSyntaxTree.ParseText("namespace M { public struct U { public int W; } }")],
+            RoslynTestUtility.BaseReferences,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        var compilation = RoslynTestUtility.CreateCompilationAt(("A.cs", fileA), ("B.cs", fileB))
+            .AddReferences(
+                CreateAliasedLibrary().ToMetadataReference().WithAliases(["X"]),
+                libraryY.ToMetadataReference().WithAliases(["Y"]));
+
+        var text = GenerateText(compilation, out var generatorDiagnostics, out var output);
+
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Empty(generatorDiagnostics.Where(static d => d.Id.StartsWith("CURI", StringComparison.Ordinal)));
+        Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Contains("extern alias X;", text, StringComparison.Ordinal);
+        Assert.Contains("extern alias Y;", text, StringComparison.Ordinal);
+    }
 }
