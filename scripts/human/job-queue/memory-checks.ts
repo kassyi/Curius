@@ -318,12 +318,12 @@ export function checkMemoryTracker(assert: AssertModule): void {
     );
   }
   {
-    // A server that may be the worktree's but is tied to none (started under no running job) leaves the run partial;
-    // a server that is no job's (attributable false) does not
+    // A server tied to no worktree (started outside the queue) or one that is no job's (attributable false) leaves the
+    // run whole: many may be on the machine, and a build without the server does not grow them
     const orphan = chain();
     orphan.delete(300);
     for (const [command, partial] of [
-      ["srv:k9", true],
+      ["srv:k9", false],
       ["srv:shared9", false],
     ] as const) {
       const { tracker: t } = tracker();
@@ -474,6 +474,17 @@ const twoJobs = (): TrackedJob[] => [
 /** A server that two worktrees started is nobody's; one restarted under its own worktree stays; buildRoot corrects the owner. */
 export function checkMemoryWorktreeMapping(assert: AssertModule): void {
   const ambiguity = (line: string): boolean => line.includes("was started from") && line.includes("not attributed");
+  {
+    // A server of an ambiguous key may be the worktree's: a run that saw one is not measured whole
+    const { tracker: t } = tracker();
+    const jobs = twoJobs();
+    t.observe(jobs);
+    t.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), jobs);
+    t.ingest(reading([]), jobs);
+    t.ingest(reading([proc(600, 6000, 50)], { 600: "srv:k1" }, chainFor(101, 600)), jobs);
+    t.ingest(reading([proc(600, 6000, 90)]), jobs);
+    assert.strictEqual(t.finish(2)?.serverPartial, true, "job 2 saw an ambiguous server");
+  }
   {
     // The same key claimed for two worktrees: not attributed to either, one line, whatever grew meanwhile
     const { tracker: t, lines } = tracker();

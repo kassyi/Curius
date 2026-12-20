@@ -73,8 +73,8 @@ export interface JobMemory {
   /** The most its own compilers held together in one sample, in MB; null when none was seen. */
   ownCompileMb: number | null;
   /**
-   * A holder that may be its worktree's was not measured: seen in fewer than two samples, or of a key that is
-   * ambiguous, tied to no worktree, or moved to another since. growthMb then tells less than the server grew.
+   * A holder that may be its worktree's was not measured: one of its worktree seen in fewer than two samples or moved
+   * to another worktree since, or one of an ambiguous key. growthMb then tells less than the server grew.
    */
   serverPartial: boolean;
   /** Another job of the same worktree ran at once: the growth cannot be told apart and must not be learned from. */
@@ -131,7 +131,7 @@ interface JobTrack {
   holders: Map<string, Growth>;
   /** The most the job's own compilers held together in one sample, in MB; null while none was seen. */
   ownCompileMb: number | null;
-  /** A holder that may be this worktree's was live in a sample of the run, tied to none (JobMemory.serverPartial). */
+  /** A holder of an ambiguous key was live in a sample of the run (JobMemory.serverPartial). */
   unsure: boolean;
 }
 
@@ -610,7 +610,9 @@ export class MemoryTracker {
       }
       for (const [id, held] of this.live) {
         if (!this.attributedTo(held, track.worktree)) {
-          if (held.attributable && (this.ambiguous.has(held.key) || !this.worktreeOf.has(held.key))) {
+          // A key tied to another worktree is that one's (the pipe follows the folder), and one tied to none was
+          // started outside the queue: a build without the server does not grow it. Only an ambiguous key may be ours
+          if (held.attributable && this.ambiguous.has(held.key)) {
             track.unsure = true;
           }
           continue;
