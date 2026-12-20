@@ -28,6 +28,38 @@ internal static class PietrzakProofVerifier
     {
         ArgumentNullException.ThrowIfNull(proof);
         var stopwatch = Stopwatch.StartNew();
+        var result = VerifyHalvings(proof, primeBound, gcdOptions, stopwatch);
+        if (!result.IsProbablePrime)
+        {
+            return result;
+        }
+
+        // The halving checks have released their modulus, so the recomputing run does not hold two sets of GPU buffers.
+        var isProbablePrime = IsFermatProbablePrime(proof.Header, out var recomputeSquarings);
+        var squarings = result.Squarings + recomputeSquarings;
+        if (!isProbablePrime)
+        {
+            return FermatPrpVerificationResult.Invalid(
+                squarings,
+                stopwatch.Elapsed,
+                "The proof claims a^(N-1) = 1 (mod N), but a^(N-1) mod N computed directly is not 1: " +
+                "N is composite and the probable-prime verdict is forged.");
+        }
+
+        return result with { Squarings = squarings, Elapsed = stopwatch.Elapsed };
+    }
+
+    /// <summary>
+    /// Runs every check of <see cref="Verify(FermatPrpProof, int, HalfGcdOptions)"/> that reads the proof: the domain
+    /// guards, the halving rounds, the final checks, the unit check of a probable-prime verdict and the order rule of a
+    /// composite one. The GPU modulus it creates is released before it returns.
+    /// </summary>
+    private static FermatPrpVerificationResult VerifyHalvings(
+        FermatPrpProof proof,
+        int primeBound,
+        HalfGcdOptions gcdOptions,
+        Stopwatch stopwatch)
+    {
         var header = proof.Header;
 
         if (ValidateMetadata(proof) is { } metadataError)
@@ -88,8 +120,7 @@ internal static class PietrzakProofVerifier
 
         var verdict = math.ComputeEndpointVerdict(proof);
         if (verdict.IsProbablePrime &&
-            ProbablePrimeError(header, math.MultiplyAll(ys), modulus.GetModulus(), gcdOptions) is
-                { } probablePrimeError)
+            ProbablePrimeError(math.MultiplyAll(ys), modulus.GetModulus(), gcdOptions) is { } probablePrimeError)
         {
             return FermatPrpVerificationResult.Invalid(math.Squarings, stopwatch.Elapsed, probablePrimeError);
         }
@@ -108,31 +139,16 @@ internal static class PietrzakProofVerifier
 
     /// <summary>
     /// Returns why a probable-prime verdict that passed the halving checks cannot be trusted, or
-    /// <see langword="null"/>. Two checks, in this order:
-    /// <list type="number">
-    ///   <item><description>
-    ///     <b>Unit check.</b> The product of the final claims <c>Y_0 * Y_1 * Y_2</c> must be invertible modulo
-    ///     <c>N</c>. A value that shares a prime <c>p</c> with <c>N</c> stays <c>0 (mod p)</c> under every product and
-    ///     power, so the final checks hold modulo <c>p</c> as <c>0 == 0</c> and a prover can claim any <c>u_K</c>
-    ///     there. The product of the three final claims has every value of the proof as a factor: each round
-    ///     multiplies all its witnesses into every copy, and round 0 takes <c>u_E</c> into copies 0 and 2 and
-    ///     <c>u_K</c> into copy 1, so one gcd covers the whole proof. Such a value proves <c>N</c> composite.
-    ///   </description></item>
-    ///   <item><description>
-    ///     <b>Direct check for <c>E &lt;= 31</c>.</b> A prover can also shift <c>u_K</c> by a unit <c>W</c> of small
-    ///     order (<c>W = a^(N-1)</c> when <c>N</c> is composite) and absorb <c>W</c> in the witnesses, trying a few
-    ///     choices per round until the challenges let every copy pass; no check cheaper than the chain removes that.
-    ///     Below <c>2^64</c> the verifier computes <c>a^(N-1) mod N</c> itself, in fewer multiplications than the
-    ///     halving checks take.
-    ///   </description></item>
-    /// </list>
-    /// For <c>E &gt;= 32</c> a probable-prime verdict that passes both checks is still only as good as the prover.
-    /// The checks never refuse an honest proof: its values are powers of <c>a</c>, a unit, and then
-    /// <c>a^(N-1) = 1</c>. The gcd is <see cref="HalfGcd"/>, subquadratic; a divisor it reports is checked to divide
-    /// both values before the verdict is refused.
+    /// <see langword="null"/>: the unit check. The product of the final claims <c>Y_0 * Y_1 * Y_2</c> must be
+    /// invertible modulo <c>N</c>. A value that shares a prime <c>p</c> with <c>N</c> stays <c>0 (mod p)</c> under
+    /// every product and power, so the final checks hold modulo <c>p</c> as <c>0 == 0</c> and a prover can claim any
+    /// <c>u_K</c> there. The product of the three final claims has every value of the proof as a factor: each round
+    /// multiplies all its witnesses into every copy, and round 0 takes <c>u_E</c> into copies 0 and 2 and <c>u_K</c>
+    /// into copy 1, so one gcd covers the whole proof. Such a value proves <c>N</c> composite. The check never refuses
+    /// an honest proof: its values are powers of <c>a</c>, a unit. The gcd is <see cref="HalfGcd"/>, subquadratic; a
+    /// divisor it reports is checked to divide both values before the verdict is refused.
     /// </summary>
-    private static string? ProbablePrimeError(FermatPrpProofHeader header, uint[] claimProduct, BigInteger n,
-        HalfGcdOptions gcdOptions)
+    private static string? ProbablePrimeError(uint[] claimProduct, BigInteger n, HalfGcdOptions gcdOptions)
     {
         var product = new BigInteger(MemoryMarshal.AsBytes(claimProduct.AsSpan()), isUnsigned: true);
         var divisor = HalfGcd.GreatestCommonDivisor(product, n, gcdOptions);
@@ -154,13 +170,35 @@ internal static class PietrzakProofVerifier
                 "invertible modulo N: N is composite and the probable-prime verdict is forged.";
         }
 
-        if (header.E <= QuadraticHostModulus.MaxExponent && !BigInteger.ModPow(header.Base, n - 1, n).IsOne)
+        return null;
+    }
+
+    /// <summary>
+    /// Returns whether <c>a^(N-1) = 1 (mod N)</c>, computed without the proof (the direct check). A prover can shift
+    /// <c>u_K</c> by a unit <c>W</c> of small order (<c>W = a^(N-1)</c> when <c>N</c> is composite) and absorb <c>W</c>
+    /// in the witnesses, trying a few choices per round until the challenges let every copy pass; no known check
+    /// cheaper than the chain removes that. Below <c>2^64</c> this is <see cref="BigInteger.ModPow"/>, in fewer
+    /// multiplications than the halving checks take; for <c>E &gt;= 32</c> a full <see cref="FermatAlgorithm"/> run
+    /// with the proof's base, whose Gerbicz-Li check guards the chain. Probable primes are rare, so this costs one test
+    /// per reported probable prime, as the double checks of GIMPS and PrimeGrid do. <paramref name="squarings"/>
+    /// receives the squarings of that run's chain (<see cref="FermatPrpResult.Iterations"/>), without the squarings of
+    /// its Gerbicz-Li checks. The run throws <see cref="InvalidOperationException"/> when its check fails
+    /// <see cref="FermatPrpOptions.MaxConsecutiveRollbacks"/> times in a row.
+    /// </summary>
+    internal static bool IsFermatProbablePrime(FermatPrpProofHeader header, out long squarings)
+    {
+        if (header.E <= QuadraticHostModulus.MaxExponent)
         {
-            return "The proof claims a^(N-1) = 1 (mod N), but a^(N-1) mod N computed directly is not 1: " +
-                "N is composite and the probable-prime verdict is forged.";
+            var n = (BigInteger.One << (2 * header.E + 1)) - (BigInteger.One << header.E) +
+                QuadraticFoldModulus.ConstantTerm;
+            squarings = 0;
+            return BigInteger.ModPow(header.Base, n - 1, n).IsOne;
         }
 
-        return null;
+        using var recompute = new FermatAlgorithm(header.E, header.Base);
+        var result = recompute.Run();
+        squarings = result.Iterations;
+        return result.IsProbablePrime;
     }
 
     /// <summary>

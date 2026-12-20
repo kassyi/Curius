@@ -71,10 +71,12 @@ internal static class NativeModuleSplitter
 
     /// <summary>
     /// Materializes <paramref name="splitPlan"/> into <see cref="NativeModuleFiles"/>, emitting the header and each
-    /// unit sequentially so <see cref="SourceWriter"/> never nests across units.
+    /// unit sequentially so <see cref="SourceWriter"/> never nests across units. Every unit starts with
+    /// <paramref name="unitFirstLine"/> (empty, or one line with its line break); the shared header does not.
     /// </summary>
     public static NativeModuleFiles Emit(
         NativeModuleSplitPlan splitPlan,
+        string unitFirstLine,
         HashSet<string> requiredIncludes,
         string preludeSource,
         string commonDeviceSource,
@@ -83,7 +85,7 @@ internal static class NativeModuleSplitter
         if (splitPlan.HeaderFileName is not { } headerFileName)
         {
             var body = NativeModuleAssembler.AssembleBody(
-                requiredIncludes, preludeSource, commonDeviceSource, kernelSources);
+                unitFirstLine, requiredIncludes, preludeSource, commonDeviceSource, kernelSources);
             return new NativeModuleFiles(
                 null,
                 [new NativeModuleFile(splitPlan.UnitFileNames[0], body, IncludeErrorSites: true)]);
@@ -96,7 +98,7 @@ internal static class NativeModuleSplitter
         for (var i = 0; i < unitCount; i++)
         {
             var unitBody = NativeModuleAssembler.AssembleUnit(
-                headerFileName, kernelSources, splitPlan.UnitKernelIndices[i]);
+                unitFirstLine, headerFileName, kernelSources, splitPlan.UnitKernelIndices[i]);
             units.Add(new NativeModuleFile(splitPlan.UnitFileNames[i], unitBody, IncludeErrorSites: false));
         }
 
