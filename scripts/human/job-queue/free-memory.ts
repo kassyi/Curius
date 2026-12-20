@@ -173,7 +173,12 @@ export class FreeMemoryRecord {
       replaceFile(temporary, this.file);
     } catch (error) {
       this.log(`could not write ${this.file}: ${errorMessage(error)}`);
-      fs.rmSync(temporary, { force: true });
+      // The save runs from the sampling timer: a cleanup that throws would end the scheduler
+      try {
+        fs.rmSync(temporary, { force: true });
+      } catch (cleanupError) {
+        this.log(`could not remove ${temporary}: ${errorMessage(cleanupError)}`);
+      }
     }
   }
 }

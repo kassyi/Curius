@@ -242,6 +242,19 @@ export function checkFreeMemoryRecordFile(assert: AssertModule): void {
     fs.writeFileSync(file, "{not json");
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
     assert.strictEqual(lines.filter((line) => line.includes("damaged")).length, 2, "each damaged file is reported");
+    // The temporary file is a directory with a file in it: the write fails, and so does the removal after it. Both
+    // are reported and the save returns (an exception here would end the scheduler from its sampling timer).
+    const temporary = `${file}.${process.pid}.tmp`;
+    fs.mkdirSync(temporary);
+    fs.writeFileSync(path.join(temporary, "held"), "");
+    lines.length = 0;
+    assert.doesNotThrow(() => record.save(), "a failed save is logged, not thrown");
+    assert.deepStrictEqual(
+      lines.map((line) => line.split(" ").slice(0, 3).join(" ")),
+      ["could not write", "could not remove"],
+      `both failures are reported: ${lines.join(" | ")}`,
+    );
+    assert.deepStrictEqual(record.readings, [[now - 1000, 500]], "the record in memory is kept");
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
