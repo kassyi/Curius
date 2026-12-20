@@ -509,7 +509,7 @@ public class ManagedStackRunnerTests
     [Scenario(TestScenario.Boundary)]
     public void Run_MoreThreadsThanAnArrayHolds_ReachesTheFirstBlock()
     {
-        var blocksSeen = new List<int>();
+        var blocksSeen = new List<long>();
 
         using (ManagedStackRunner.UseThreadOrder(round =>
                {
@@ -523,7 +523,7 @@ public class ManagedStackRunnerTests
             Assert.Equal("a round started", exception.Message);
         }
 
-        Assert.Equal([0], blocksSeen);
+        Assert.Equal([0L], blocksSeen);
     }
 
     // Every block of a cooperative kernel runs at once, so the contexts of the grid are in one array of at most
@@ -969,7 +969,7 @@ public class ManagedStackRunnerTests
     {
         const uint blocks = 3;
         const uint threadsPerBlock = 2;
-        var recorded = new List<(int Phase, int BlockIndex, int Round)>();
+        var recorded = new List<(int Phase, long BlockIndex, int Round)>();
 
         using (ManagedStackRunner.UseThreadOrder(round =>
                {

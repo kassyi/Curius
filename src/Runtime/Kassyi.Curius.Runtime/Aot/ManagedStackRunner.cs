@@ -672,7 +672,7 @@ public static class ManagedStackRunner
             var roundInfo = new ManagedStackRound(
                 dimensions.GridDimX, dimensions.GridDimY, dimensions.GridDimZ,
                 dimensions.BlockDimX, dimensions.BlockDimY, dimensions.BlockDimZ,
-                checked((int)block), round, phase, threadsPerBlock);
+                block, round, phase, threadsPerBlock);
             return GetOrder(orderProvider, roundInfo, seen);
         }
 
@@ -700,7 +700,7 @@ internal readonly record struct ManagedStackRound(
     uint BlockDimX,
     uint BlockDimY,
     uint BlockDimZ,
-    int BlockIndex,
+    long BlockIndex,
     int Round,
     int Phase,
     int ThreadCount
