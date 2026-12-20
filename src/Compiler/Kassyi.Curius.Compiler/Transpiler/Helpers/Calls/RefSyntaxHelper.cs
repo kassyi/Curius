@@ -77,7 +77,7 @@ internal static class RefSyntaxHelper
             current = UnwrapValueWrappers(cast.Expression);
         }
 
-        return ClassifyStorage(current, model) is not CppLocation.None;
+        return ClassifyStorage(current, model) is not CppLocation.None || NeedsTemporaryValueCopy(current, model);
     }
 
     /// <summary>
@@ -330,9 +330,10 @@ internal static class RefSyntaxHelper
         ClassifyLocation(expression, semanticModel) is CppLocation.AutoPropertyStorage;
 
     /// <summary>
-    /// Whether <paramref name="expression"/>, a C# value/rvalue, emits as a C++ lvalue (an auto-property or member
-    /// chain on one, a non-variable inline array element access, or a conditional or assignment expression or member
-    /// chain on one) and must therefore be copied into a temporary before taking its address.
+    /// Whether <paramref name="expression"/>, a C# value/rvalue, emits as a C++ lvalue (an auto-property, a property
+    /// of an imported type or a member chain on one, a non-variable inline array element access, or a conditional or
+    /// assignment expression or member chain on one) and must therefore be copied into a temporary before taking its
+    /// address.
     /// </summary>
     public static bool NeedsTemporaryValueCopy(ExpressionSyntax expression, SemanticModel semanticModel)
     {
@@ -349,10 +350,20 @@ internal static class RefSyntaxHelper
         }
 
         var current = UnwrapValueWrappers(expression);
+        // Past an element access, the expression reads the storage that the array, span or indexer points to, not
+        // the receiver of a property of an imported type (q.Value.Items[0]), so such a property asks for no copy. An
+        // element that is a C# variable already returned above; this keeps an element of a non-ref indexer from being
+        // copied
+        var isPastElement = false;
         while (current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax)
         {
             if (current is MemberAccessExpressionSyntax access)
             {
+                if (!isPastElement && IsImportedPropertyValue(access, semanticModel))
+                {
+                    return true;
+                }
+
                 current = UnwrapValueWrappers(access.Expression);
             }
             else if (current is ElementAccessExpressionSyntax element)
@@ -376,6 +387,7 @@ internal static class RefSyntaxHelper
                     }
                 }
 
+                isPastElement = true;
                 current = UnwrapValueWrappers(element.Expression);
             }
         }
@@ -384,6 +396,15 @@ internal static class RefSyntaxHelper
         // that variable's location, not a value to copy
         return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
     }
+
+    // [WHY] The prelude writes a property of an imported type (Value and HasValue of a Nullable<T>, Length of an array
+    // or a span) as a field, so its C++ expression names storage of the receiver, where C# gives a value
+    private static bool IsImportedPropertyValue(MemberAccessExpressionSyntax access, SemanticModel model) =>
+        model.GetSymbol(access) is IPropertySymbol
+        {
+            IsStatic: false, RefKind: RefKind.None, ContainingType: { } containingType
+        } &&
+        !EmittedUserTypes.IsEmittedUserType(containingType);
 
     // Strips (x), x! and checked(x), which have the value of x
     private static ExpressionSyntax UnwrapValueWrappers(ExpressionSyntax expression)
