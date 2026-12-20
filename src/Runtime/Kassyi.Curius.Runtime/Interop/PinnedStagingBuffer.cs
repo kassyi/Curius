@@ -85,7 +85,8 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
     /// </summary>
     /// <remarks>
     /// <c>cuMemFreeHost</c> waits for all work on every stream of the device, so this must never run on a caller's thread
-    /// or on the driver's host-function thread.
+    /// or on the driver's host-function thread. After a reset of the primary context nothing is freed: the reset already
+    /// freed the page-locked memory.
     /// </remarks>
     /// <exception cref="CudaException">The driver failed to free the memory.</exception>
     public void Dispose()
@@ -96,7 +97,20 @@ internal sealed unsafe class PinnedStagingBuffer : IStreamCompletionHook, IDispo
             return;
         }
 
-        using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
-        CudaException.ThrowIfError(RelaxedDriverCalls.MemFreeHost(pointer));
+        var entry = GpuKernelLoader.TryEnterForTeardown(GpuKernelLoader.GlobalContext, out var scope, out var failure);
+        if (entry == TeardownEntry.GlobalContextReset)
+        {
+            return;
+        }
+
+        if (failure is not null)
+        {
+            throw failure;
+        }
+
+        using (scope)
+        {
+            CudaException.ThrowIfError(RelaxedDriverCalls.MemFreeHost(pointer));
+        }
     }
 }
