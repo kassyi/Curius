@@ -445,6 +445,20 @@ __device__ __forceinline__ unsigned int __curius_block_yz() {
 return (blockIdx.y & 0xFFFFu) | ((blockIdx.z & 0xFFFFu) << 16);
 }
 
+// Whether the claim word of a record is a complete record that carries __CURIUS_REPLACEABLE
+__device__ __forceinline__ bool __curius_is_replaceable_record(unsigned long long word) {
+return (static_cast<unsigned int>(word) & (0x10000u | __CURIUS_REPLACEABLE)) == (0x10000u | __CURIUS_REPLACEABLE);
+}
+
+// Whether the coordinates in a complete record are the calling thread's (the fence orders the reads after the
+// completion that the claim word shows)
+__device__ __forceinline__ bool __curius_record_has_own_coordinates(CuriusDeviceErrorSlot* record) {
+__threadfence();
+return *reinterpret_cast<volatile unsigned int*>(&record->thread_linear) == __curius_thread_linear()
+&& *reinterpret_cast<volatile unsigned int*>(&record->block_x) == blockIdx.x
+&& *reinterpret_cast<volatile unsigned int*>(&record->block_yz) == __curius_block_yz();
+}
+
 // Claims a record for the error of the running launch and writes it (first writer wins). A launch that records into
 // the shared record (__curius_error_slot) itself, a launch captured into a CUDA graph or every launch when the host has
 // no ring, keeps the error that is already there when another such launch (epoch 0 or bit 31) holds it, as the
@@ -481,17 +495,10 @@ asm volatile(""trap;"");
 __builtin_unreachable();
 }
 }
-if (replace && held != 0ull
-&& (static_cast<unsigned int>(held) & (0x10000u | __CURIUS_REPLACEABLE)) == (0x10000u | __CURIUS_REPLACEABLE)) {
-// The record of this launch is complete and replaceable; it is the calling thread's own when the coordinates in
-// it are this thread's (the fence orders the reads after the completion that the claim word shows)
-__threadfence();
-if (*reinterpret_cast<volatile unsigned int*>(&record->thread_linear) == __curius_thread_linear()
-&& *reinterpret_cast<volatile unsigned int*>(&record->block_x) == blockIdx.x
-&& *reinterpret_cast<volatile unsigned int*>(&record->block_yz) == __curius_block_yz()
+if (replace && held != 0ull && __curius_is_replaceable_record(held) && __curius_record_has_own_coordinates(record)
 && atomicCAS(reinterpret_cast<unsigned long long*>(&record->code), held, claim) == held) {
+// The record of this launch is complete, replaceable and the calling thread's own
 held = 0ull;
-}
 }
 if (held == 0ull) {
 // Orders the payload after the claim by a fence, not only by the dependency on the CAS result
@@ -574,8 +581,15 @@ __builtin_unreachable();
 unsigned int active = __activemask();
 unsigned int lane;
 asm volatile(""mov.u32 %0, %%laneid;"" : ""=r""(lane));
-unsigned int leader = __ffs(active) - 1u;
-if (lane == leader) {
+unsigned int recorder = __ffs(active) - 1u;
+// The lane that made the replaceable record of this launch records instead of the leader, so that the failure
+// of a Dispose of any lane that is converged with the leader replaces it. [WHY] The record holds the
+// coordinates of the lane that made it, and only that lane may replace it (__curius_record_error)
+const unsigned long long word = *reinterpret_cast<volatile unsigned long long*>(&record->code);
+const unsigned int owners = __ballot_sync(active, static_cast<unsigned int>(word >> 32) == epoch
+&& __curius_is_replaceable_record(word) && __curius_record_has_own_coordinates(record));
+if (owners != 0u) { recorder = __ffs(owners) - 1u; }
+if (lane == recorder) {
 const unsigned int c = (static_cast<unsigned int>(code) & 0xFFFFu) | flags;
 CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, c, site_id, true);
 __curius_signal_abort(epoch);
