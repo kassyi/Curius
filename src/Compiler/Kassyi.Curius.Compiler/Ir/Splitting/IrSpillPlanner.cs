@@ -36,13 +36,16 @@ internal sealed class IrSpillPlanner
 {
     private readonly IrSplitMarks _marks;
     private readonly IMethodSymbol _enclosing;
+    private readonly IrExpression _root;
     private IrSpillFallback _fallback;
 
-    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks, IMethodSymbol enclosing, IrSpillForm form)
+    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks, IMethodSymbol enclosing, IrSpillForm form,
+        IrExpression root)
     {
         Compilation = compilation;
         _marks = marks;
         _enclosing = enclosing;
+        _root = root;
         Form = form;
         _fallback = marks.Fallback;
     }
@@ -67,6 +70,19 @@ internal sealed class IrSpillPlanner
 
     /// <summary>Whether a call below <paramref name="node"/>, or the node itself, splits.</summary>
     public bool Holds(IrNode node) => _marks.Holds(node);
+
+    /// <summary>
+    /// Whether the statement being planned rebinds <paramref name="variable"/> with a ref assignment
+    /// (<c>r = ref other</c>) anywhere in its expression.
+    /// </summary>
+    /// <remarks>
+    /// An operand inside an opaque node is not seen; such an operand before a split already falls back
+    /// (<see cref="IrSpillFallback.OpaqueOperand"/>), and after the last split it runs in the remaining statement,
+    /// after the target is selected there.
+    /// </remarks>
+    public bool Rebinds(IrVariable variable) =>
+        IrNodeChildren.Exists(_root, node => node is IrAssignment { IsRef: true, Target: IrVariableReference target } &&
+                                             target.Variable == variable);
 
     // A block, an if and a while hold statements of their own; the condition is evaluated before them
     private static void PlanStatement(IrStatement statement, Compilation compilation, IMethodSymbol enclosing,
@@ -142,7 +158,7 @@ internal sealed class IrSpillPlanner
             return;
         }
 
-        var planner = new IrSpillPlanner(compilation, marks, enclosing, form);
+        var planner = new IrSpillPlanner(compilation, marks, enclosing, form, expression);
         var steps = ImmutableArray.CreateBuilder<IrSpillStep>();
         if (IsLocation(expression))
         {

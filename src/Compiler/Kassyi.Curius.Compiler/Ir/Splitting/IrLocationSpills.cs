@@ -20,15 +20,22 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// <c>SpillSequenceSpiller</c> spills such a location by reference; the frame of the state machine holds no reference,
 /// so it leaves the statement to the syntax passes (<see cref="IrSpillFallback.LocationNotRebuildable"/>).
 /// </para>
+/// <para>
+/// On a stack, a span element selected before a split is bound into a reference where C# calls the span indexer, after
+/// its receiver and indices, so an operand after it that assigns the span does not move the element; the frame keeps
+/// its check. A ref local or a ref parameter that the statement rebinds (<c>r = ref other</c>) is bound into a
+/// reference to the variable it refers to on a stack in the same way.
+/// </para>
 /// </remarks>
 internal static class IrLocationSpills
 {
     /// <summary>
     /// Plans the parts of <paramref name="location"/>, evaluated before a split: the array (unless it is a stack array)
     /// and the index of an element, the receiver of a field, the receiver and the indices of a span element; a variable
-    /// has none. An element is then checked where <paramref name="check"/> says. A location that a call, a property or
-    /// an inline array element selects is kept as a reference on a stack; any other location falls back
-    /// (<see cref="IrSpillFallback.LocationNotRebuildable"/>).
+    /// has none. An element is then checked where <paramref name="check"/> says, except a span element on a stack,
+    /// which is kept as a reference. A location that a call, a property or an inline array element selects, and a ref
+    /// local or ref parameter that the statement rebinds, are kept as a reference on a stack; any other location
+    /// falls back (<see cref="IrSpillFallback.LocationNotRebuildable"/>).
     /// </summary>
     public static void PlanParts(IrSpillPlanner planner, IrExpression location, in IrSpillContext context,
         ImmutableArray<IrSpillStep>.Builder steps, IrLocationCheck check = IrLocationCheck.WhereSelected)
@@ -37,6 +44,18 @@ internal static class IrLocationSpills
         var receiverCheck = check == IrLocationCheck.ByRead ? IrLocationCheck.ByRead : IrLocationCheck.WhereSelected;
         switch (location)
         {
+            case IrVariableReference
+                {
+                    Variable: { RefKind: RefKind.Ref or RefKind.RefReadOnly or RefKind.In
+                        or RefKind.RefReadOnlyParameter, Kind: not IrVariableKind.This } variable
+                } reference when planner.Form == IrSpillForm.Stack && planner.Rebinds(variable):
+                // [WHY] C# fixes the variable a ref local or a ref parameter refers to where it evaluates the location,
+                // before the operands after it, so an operand that rebinds it (`r = ref other`) does not move the
+                // store (#2735). Without a rebinding in the statement the referent cannot change, and the variable
+                // stays in place
+                steps.Add(new IrSpillReference(reference, context.Role,
+                    IrReadOnlyReceivers.IsReadOnlyVariable(reference, enclosing: null), context.ForcedByConditional));
+                return;
             case IrVariableReference or IrDiscard or IrFieldReference { Receiver: null }:
                 return;
             case IrElementReference element:
@@ -72,7 +91,7 @@ internal static class IrLocationSpills
                     PlanIndex(planner, index, context, steps);
                 }
 
-                AddCheck(property, check != IrLocationCheck.ByRead, steps);
+                PlanSelectedElement(planner, property, context, check, steps);
                 return;
             case var reference when planner.Form == IrSpillForm.Stack && IsReferenceToKeep(reference) &&
                                     !planner.Holds(reference):
@@ -119,9 +138,9 @@ internal static class IrLocationSpills
     /// </summary>
     /// <remarks>
     /// It decides where the span variable is read when the member is called, after the arguments of the call and the
-    /// index of the indexer. It does not cover a split on the value side of an element store whose value assigns the
-    /// span variable (<c>v[0] = (v = other).Length * Split()</c>): C# binds the element reference before the value, and
-    /// the planner still writes through the new span there, as the syntax passes on <c>main</c> do. A receiver that a
+    /// index of the indexer. The element itself is bound where C# selects it (<see cref="PlanSelectedElement"/>), so a
+    /// value that assigns the span variable after it (<c>v[0] = (v = other).Length * Split()</c>) does not move the
+    /// store. A receiver that a
     /// call returns by reference is not a variable here; Curius does not build a device function that returns a span by
     /// reference (CURI0004).
     /// </remarks>
@@ -159,6 +178,31 @@ internal static class IrLocationSpills
         }
 
         planner.PlanBefore(receiver, context, steps, receiverCheck);
+    }
+
+    // [WHY] C# calls a ref-returning indexer (the span indexer) where it selects the element, after its receiver and
+    // indices and before the operands after it, and stores or reads through the reference it returned: an operand
+    // after it that assigns the span variable, the field that holds it or the span a ref local refers to does not
+    // move the element (#2735). A stack keeps that reference across the split; the frame cannot, so it keeps the
+    // check, and a span variable live across a split is CURI0039 there. An indexer that returns no reference is an
+    // accessor that C# calls at the store (the setter) or at the read of a compound assignment: nothing is called
+    // where it is selected, so it gets neither a reference nor a check
+    private static void PlanSelectedElement(IrSpillPlanner planner, IrPropertyReference element,
+        in IrSpillContext context, IrLocationCheck check, ImmutableArray<IrSpillStep>.Builder steps)
+    {
+        if (!IsReferenceToKeep(element))
+        {
+            return;
+        }
+
+        if (planner.Form == IrSpillForm.Stack)
+        {
+            steps.Add(new IrSpillReference(element, context.Role,
+                IrReadOnlyReceivers.IsReadOnlyVariable(element, enclosing: null), context.ForcedByConditional));
+            return;
+        }
+
+        AddCheck(element, check != IrLocationCheck.ByRead, steps);
     }
 
     // A reference that no part of a location rebuilds: what a call, a property or an indexer returns by reference, and an

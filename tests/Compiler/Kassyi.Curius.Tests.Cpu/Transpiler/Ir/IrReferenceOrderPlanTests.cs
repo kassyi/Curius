@@ -93,7 +93,7 @@ public class IrReferenceOrderPlanTests
     {
         Assert.Equal(
             "spill[TargetPart](result.AsSpan(t - log)) spill[TargetPart](Bump(ref log) - 1) " +
-            "check(result.AsSpan(t - log)[Bump(ref log) - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, log, 0))",
+            "ref[TargetPart](result.AsSpan(t - log)[Bump(ref log) - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, log, 0))",
             PrintLast("SpanIndexWritesReceiver", IrSpillForm.Stack));
     }
 
@@ -103,7 +103,7 @@ public class IrReferenceOrderPlanTests
     {
         Assert.Equal(
             "spill[TargetPart]((s = log.AsSpan(t, 1)).Length - 1) " +
-            "check(s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))",
+            "ref[TargetPart](s[(s = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))",
             PrintLast("SpanIndexReassignsSpan", IrSpillForm.Stack));
     }
 
