@@ -13,18 +13,14 @@ import * as path from "node:path";
 import { PassThrough } from "node:stream";
 import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
-import {
-  BudgetedSampleMaxAgeMs,
-  MemoryHeadroomVariable,
-  MemoryWatchVariable,
-  StateDirectoryVariable,
-} from "./constants.ts";
+import { HeldHandleTrustMs, MemoryHeadroomVariable, MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
 import type { KeyContext } from "./estimate-key.ts";
 import { learnCompileMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
 import {
   learnedCompile,
   MemoryTracker,
+  type JobMemory,
   ownerJob,
   type MemorySample,
   type ProcessRow,
@@ -265,14 +261,14 @@ export function checkMemoryTracker(assert: AssertModule): void {
     assert.strictEqual(t.growthMb(1), 300, "peak 400 minus the 100 it was first seen at");
     assert.strictEqual(t.heldMb("wa"), 300, "what the server holds now");
     assert.strictEqual(t.heldMb("wb"), null, "another worktree has none");
-    assert.deepStrictEqual(t.finish(1), { growthMb: 300, ownCompileMb: null, shared: false });
+    assert.deepStrictEqual(t.finish(1), { growthMb: 300, ownCompileMb: null, serverPartial: false, shared: false });
     assert.strictEqual(t.finish(1), null, "a finished job is forgotten");
     // The next job of the worktree starts from the first sample taken while it runs
     const next = [job({ id: 2 })];
     t.observe(next);
     t.ingest(reading([proc(500, 5000, 350)]), next);
     t.ingest(reading([proc(500, 5000, 410)]), next);
-    assert.deepStrictEqual(t.finish(2), { growthMb: 60, ownCompileMb: null, shared: false });
+    assert.deepStrictEqual(t.finish(2), { growthMb: 60, ownCompileMb: null, serverPartial: false, shared: false });
   }
   {
     // What an earlier job left unseen is nobody's growth: the cached 100 MB is not the start of the next job
@@ -300,7 +296,7 @@ export function checkMemoryTracker(assert: AssertModule): void {
     t.observe(short);
     assert.deepStrictEqual(
       t.finish(2),
-      { growthMb: null, ownCompileMb: null, shared: false },
+      { growthMb: null, ownCompileMb: null, serverPartial: false, shared: false },
       "no sample during the run",
     );
     const flat = [job({ id: 3 })];
@@ -308,14 +304,39 @@ export function checkMemoryTracker(assert: AssertModule): void {
     t.ingest(reading([proc(500, 5000, 100)]), flat);
     assert.deepStrictEqual(
       t.finish(3),
-      { growthMb: null, ownCompileMb: null, shared: false },
-      "one sample is only the start",
+      { growthMb: null, ownCompileMb: null, serverPartial: true, shared: false },
+      "one sample is only the start: the server was not measured whole",
     );
     const twice = [job({ id: 4 })];
     t.observe(twice);
     t.ingest(reading([proc(500, 5000, 100)]), twice);
     t.ingest(reading([proc(500, 5000, 100)]), twice);
-    assert.deepStrictEqual(t.finish(4), { growthMb: 0, ownCompileMb: null, shared: false }, "two samples, flat");
+    assert.deepStrictEqual(
+      t.finish(4),
+      { growthMb: 0, ownCompileMb: null, serverPartial: false, shared: false },
+      "two samples, flat",
+    );
+  }
+  {
+    // A server that may be the worktree's but is tied to none (started under no running job) leaves the run partial;
+    // a server that is no job's (attributable false) does not
+    const orphan = chain();
+    orphan.delete(300);
+    for (const [command, partial] of [
+      ["srv:k9", true],
+      ["srv:shared9", false],
+    ] as const) {
+      const { tracker: t } = tracker();
+      const jobs = [job()];
+      t.observe(jobs);
+      t.ingest(reading([proc(500, 5000, 100)], { 500: command }, orphan), jobs);
+      t.ingest(reading([proc(500, 5000, 900)]), jobs);
+      assert.deepStrictEqual(
+        t.finish(1),
+        { growthMb: null, ownCompileMb: null, serverPartial: partial, shared: false },
+        command,
+      );
+    }
   }
   {
     // A server on the default pipe is measured but never blamed on a job, however its parents lead
@@ -641,10 +662,14 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     );
     assert.deepStrictEqual(
       t.finish(1),
-      { growthMb: 220, ownCompileMb: null, shared: true },
+      { growthMb: 220, ownCompileMb: null, serverPartial: false, shared: true },
       "shared: it cannot be told apart",
     );
-    assert.deepStrictEqual(t.finish(2), { growthMb: 220, ownCompileMb: null, shared: true }, "for either job");
+    assert.deepStrictEqual(
+      t.finish(2),
+      { growthMb: 220, ownCompileMb: null, serverPartial: false, shared: true },
+      "for either job",
+    );
     // The same job alone is learned from, with the growth of what it built
     const lone = new MemoryTracker(() => {});
     lone.setHolders([stand()]);
@@ -652,7 +677,7 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     lone.observe(alone);
     lone.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), alone);
     lone.ingest(reading([proc(500, 5000, 300)]), alone);
-    assert.deepStrictEqual(lone.finish(1), { growthMb: 200, ownCompileMb: null, shared: false });
+    assert.deepStrictEqual(lone.finish(1), { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: false });
   }
   {
     // Holders that load after a job's grant (a restarted scheduler adopts running jobs): the job is asked again
@@ -666,7 +691,7 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), 300, "the job builds for wb, as the holders now say");
     assert.deepStrictEqual(
       t.finish(1),
-      { growthMb: 200, ownCompileMb: null, shared: true },
+      { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: true },
       "and shares wb with the job of wb",
     );
     assert.strictEqual(t.finish(2)?.shared, true);
@@ -697,7 +722,7 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), 300, "the job builds for wb, as its command now says");
     assert.deepStrictEqual(
       t.finish(1),
-      { growthMb: 200, ownCompileMb: null, shared: true },
+      { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: true },
       "it is blamed for wb's growth, with wb's job",
     );
     assert.strictEqual(t.finish(2)?.shared, true);
@@ -788,8 +813,14 @@ export function checkBudgetTaken(assert: AssertModule): void {
     assert.strictEqual(t.growthMb(1), null, "and it is no growth of a build server");
     t.ingest(reading([host(500, 300, 700)], {}, undefined, at), jobs);
     assert.strictEqual(t.budgetTakenMb(1, at), 300, "what it gave back it may take again: not the peak");
-    assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs), 300, "recent enough");
-    assert.strictEqual(t.budgetTakenMb(1, at + BudgetedSampleMaxAgeMs + 1), 0, "too old: the sampler has stopped");
+    assert.strictEqual(t.budgetTakenMb(1, at + HeldHandleTrustMs - 1), 300, "recent enough");
+    assert.strictEqual(
+      t.budgetTakenMb(1, at + HeldHandleTrustMs),
+      0,
+      "too old: the sampler may have closed the handle",
+    );
+    // The scheduler was busy past two periods (a 5.7 s stall was seen): the next line is unread, the handle closed
+    assert.strictEqual(t.budgetTakenMb(1, at + 5700), 0, "a late line keeps no credit");
     assert.strictEqual(t.budgetTakenMb(1, at + 60000), 0, "a minute is too old whatever the limit is");
     gone.add(500);
     assert.strictEqual(t.budgetTakenMb(1, at), 0, "ended since the sample: its memory is free again");
@@ -892,7 +923,11 @@ export function checkOwnCompilers(assert: AssertModule): void {
     gone.clear();
     t.ingest(reading([], {}, undefined, at), jobs);
     assert.strictEqual(t.compileTakenMb(1, at), 0, "nor once the sample has no row for it");
-    assert.deepStrictEqual(t.finish(1), { growthMb: null, ownCompileMb: 1300, shared: false }, "its peak is kept");
+    assert.deepStrictEqual(
+      t.finish(1),
+      { growthMb: null, ownCompileMb: 1300, serverPartial: false, shared: false },
+      "its peak is kept",
+    );
   }
   {
     // Two compilers at once add up in one sample; one after the other do not
@@ -938,29 +973,43 @@ export function checkOwnCompilers(assert: AssertModule): void {
     assert.strictEqual(t.compileTakenMb(1, at), 0, "the sampler's child ended: the pid may be another process's now");
     t.ingest(reading([{ ...csc(500, 900, 700, 1200), held: false }], {}, undefined, at), jobs);
     assert.strictEqual(t.compileTakenMb(1, at), 0, "a compiler the sampler could not open is not counted");
-    assert.strictEqual(t.compileTakenMb(1, at + BudgetedSampleMaxAgeMs + 1), 0, "nor after the sampler stopped");
+    assert.strictEqual(
+      t.compileTakenMb(1, at + HeldHandleTrustMs),
+      0,
+      "nor after the sampler may have closed the handle",
+    );
   }
   {
-    // A restarted scheduler keeps the largest sum so far from the state file; an older file, or a value no sample could
-    // have made, has none
+    // A restarted scheduler adopts the job and learns nothing from it: the largest sum is not kept in the state file,
+    // and the adopted job's server is not measured whole
     const t = made();
     const jobs = [job()];
     t.observe(jobs);
     t.ingest(reading([csc(500, 900, 700, 1200)], {}, chain(), at), jobs);
     const saved = JSON.parse(JSON.stringify(t.snapshot())) as { jobs: Record<string, unknown>[] };
+    assert.ok(
+      saved.jobs.every((entry) => !("ownCompileMb" in entry)),
+      "not saved",
+    );
     const next = made();
     next.restore(saved, jobs);
-    assert.strictEqual(next.finish(1)?.ownCompileMb, 1200, "the round trip keeps it");
-    for (const [value, why] of [
-      [undefined, "an older state file"],
-      [-1, "below zero"],
-      ["1200", "not a number"],
-      [2_000_000, "more than any compile"],
-    ] as const) {
-      const older = made();
-      older.restore({ ...saved, jobs: saved.jobs.map((entry) => ({ ...entry, ownCompileMb: value })) }, jobs);
-      assert.strictEqual(older.finish(1)?.ownCompileMb, null, why);
-    }
+    assert.deepStrictEqual(next.finish(1), { growthMb: null, ownCompileMb: null, serverPartial: true, shared: false });
+  }
+  {
+    // A compiler that a test host started (a test that builds) is the test's, not the job's compile
+    const t = new MemoryTracker(
+      () => {},
+      () => false,
+    );
+    t.setHolders([{ ...Stand, budgetedProcessNames: ["testhost"], compileProcessNames: ["csc"] }]);
+    const jobs = [job({ command: "dotnet test X --no-build" })];
+    t.observe(jobs);
+    const table = new Map([...chain(), [450, { ppid: 300, created: 4500 }], [500, { ppid: 450, created: 5000 }]]);
+    const host = { ...proc(450, 4500, 2000, "testhost"), held: true };
+    t.ingest(reading([host, csc(500, 1500, 1500, 3000)], {}, table, at), jobs);
+    assert.strictEqual(t.budgetTakenMb(1, at), 1000, "the test host is counted");
+    assert.strictEqual(t.compileTakenMb(1, at), 0, "not the job's compiler");
+    assert.strictEqual(t.finish(1)?.ownCompileMb, null, "and not learned as its compile");
   }
   {
     // A row without peaks counts its memory now as its peak
@@ -970,26 +1019,37 @@ export function checkOwnCompilers(assert: AssertModule): void {
     assert.strictEqual(t.finish(1)?.ownCompileMb, 300, "min(private 600, resident 300)");
   }
   // What a run teaches: the server's growth and its own compilers as one value
-  assert.deepStrictEqual(learnedCompile({ growthMb: 500, ownCompileMb: 300, shared: false }, true), {
-    mb: 800,
-    mayLower: true,
+  const run = (memory: Partial<JobMemory>): JobMemory => ({
+    growthMb: null,
+    ownCompileMb: null,
+    serverPartial: false,
+    shared: false,
+    ...memory,
   });
+  assert.deepStrictEqual(learnedCompile(run({ growthMb: 500, ownCompileMb: 300 }), true), { mb: 800, mayLower: true });
   assert.deepStrictEqual(
-    learnedCompile({ growthMb: null, ownCompileMb: 1200, shared: false }, true),
+    learnedCompile(run({ ownCompileMb: 1200 }), true),
     { mb: 1200, mayLower: true },
     "a build without the server is learned from",
   );
   assert.deepStrictEqual(
-    learnedCompile({ growthMb: 500, ownCompileMb: 300, shared: true }, true),
+    learnedCompile(run({ ownCompileMb: 1200, serverPartial: true }), true),
+    { mb: 1200, mayLower: false },
+    "a server that was not measured whole: only upwards",
+  );
+  assert.deepStrictEqual(
+    learnedCompile(run({ growthMb: 500, ownCompileMb: 300, serverPartial: true }), true),
+    { mb: 800, mayLower: false },
+    "nor with the part of it that was measured",
+  );
+  assert.deepStrictEqual(
+    learnedCompile(run({ growthMb: 500, ownCompileMb: 300, shared: true }), true),
     { mb: 300, mayLower: false },
     "a shared worktree: its own compilers only, and only upwards",
   );
-  assert.strictEqual(learnedCompile({ growthMb: 500, ownCompileMb: null, shared: true }, true), undefined);
-  assert.deepStrictEqual(learnedCompile({ growthMb: 500, ownCompileMb: null, shared: false }, false), {
-    mb: 500,
-    mayLower: false,
-  });
-  assert.strictEqual(learnedCompile({ growthMb: null, ownCompileMb: null, shared: false }, true), undefined);
+  assert.strictEqual(learnedCompile(run({ growthMb: 500, shared: true }), true), undefined);
+  assert.deepStrictEqual(learnedCompile(run({ growthMb: 500 }), false), { mb: 500, mayLower: false });
+  assert.strictEqual(learnedCompile(run({}), true), undefined);
   assert.strictEqual(learnedCompile(null, true), undefined);
 }
 
@@ -1407,10 +1467,12 @@ export async function checkMemorySamplerChild(assert: AssertModule): Promise<voi
     }
     assert.ok(logs.some((text) => text.includes("no powershell")));
     let silentStarts = 0;
+    let silentEnds = 0;
     const silent = new MemorySampler({
       names: ["Srv"],
       log: (text) => logs.push(text),
       onSample: () => {},
+      onChildEnd: () => silentEnds++,
       spawnChild: nodeChild("setInterval(() => {}, 1000)", () => silentStarts++),
       restartMs: { first: 30, longest: 60 },
       silentMs: 100,
@@ -1418,6 +1480,8 @@ export async function checkMemorySamplerChild(assert: AssertModule): Promise<voi
     silent.start();
     try {
       await until("the silent child to be started again", () => silentStarts >= 2, undefined, 30000);
+      // The child the watchdog stopped exits later and is no longer the sampler's: only the watchdog tells its end
+      assert.ok(silentEnds >= 1, "the end of a silent child is told");
     } finally {
       silent.stop();
     }

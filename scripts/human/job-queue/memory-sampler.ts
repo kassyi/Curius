@@ -58,18 +58,22 @@ while ($true) {
     $live = @{}
     $readAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
     foreach ($p in @(Get-Process -Name $names -ErrorAction SilentlyContinue)) {
+      # The handle first: the start time is then read through it, so the key names the process the handle keeps
+      $opened = $false
+      try { $null = $p.Handle; $opened = $true } catch { }
       $start = -1
       try { $start = ToMs $p.StartTime } catch { }
       $key = '' + $p.Id + ':' + $start
       $live[$key] = $true
       if (-not $known.ContainsKey($key)) { $fresh.Add($p.Id) }
       $held = 0
-      if ($handles.ContainsKey($key)) { $held = 1 } elseif ($start -ge 0) {
-        try { $null = $p.Handle; $handles[$key] = $p; $held = 1 } catch { }
-      }
+      if ($handles.ContainsKey($key)) { $held = 1 }
+      elseif ($opened -and $start -ge 0) { $handles[$key] = $p; $held = 1 }
       $fields = @($p.Id, $start, $p.PrivateMemorySize64, $p.WorkingSet64, ('"' + $p.ProcessName + '"'),
         $p.PeakPagedMemorySize64, $p.PeakWorkingSet64, $held)
       $rows.Add('[' + ($fields -join ',') + ']')
+      # A handle that is not the kept one (the process is held already, or has no start time) is closed now
+      if ($opened -and -not ($held -eq 1 -and [object]::ReferenceEquals($handles[$key], $p))) { $p.Dispose() }
     }
     $extra = ''
     $cimOk = $false
