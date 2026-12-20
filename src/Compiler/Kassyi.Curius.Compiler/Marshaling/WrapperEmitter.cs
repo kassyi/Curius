@@ -95,12 +95,15 @@ internal static class WrapperEmitter
     }
 
     // extern alias <name>; for each directive of the class's declarations, after the #define lines and before the first
-    // using, as C# requires; the copied code names types as Alias::Type, which binds only with the directive (CS0432)
+    // using, as C# requires; the copied code names types as Alias::Type, which binds only with the directive (CS0432).
+    // The names are ValueText, so a keyword alias (extern alias @class;) gets its @ back here
     private static void WriteExternAliases(SourceWriter writer, in HostClassHeader header)
     {
         foreach (var alias in header.ExternAliases)
         {
-            writer.AppendLine($"extern alias {alias};");
+            writer.Append("extern alias ");
+            writer.AppendCsharpIdentifier(alias);
+            writer.AppendLine(";");
         }
     }
 
