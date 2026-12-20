@@ -10,11 +10,9 @@ namespace Kassyi.Curius.Compiler.Backends.Cpp;
 /// <param name="outputs">The tables of the method that the writer adds to.</param>
 /// <param name="body">The IR body to spell.</param>
 /// <param name="returnForm">How a <c>return</c> is spelled.</param>
-/// <param name="parameterPointers">
-/// Which parameters are read through a pointer; <see cref="IrCppParameterPointers.ByRefKind"/> when not given.
-/// </param>
+/// <param name="parameterPointers">Which parameters are read through a pointer.</param>
 internal readonly struct IrCppContext(IIrCppEnvironment environment, IrCppNames names, IrEmissionOutputs outputs,
-    IrBody body, IrCppReturnForm returnForm, IrCppParameterPointers? parameterPointers = null)
+    IrBody body, IrCppReturnForm returnForm, IrCppParameterPointers parameterPointers)
 {
     /// <summary>The environment that writes types and counts; its writer is the one written to.</summary>
     public IIrCppEnvironment Environment { get; } = environment;
@@ -31,8 +29,6 @@ internal readonly struct IrCppContext(IIrCppEnvironment environment, IrCppNames 
     /// <summary>How a <c>return</c> is spelled.</summary>
     public IrCppReturnForm ReturnForm { get; } = returnForm;
 
-    /// <summary>
-    /// Which parameters are read through a pointer; <see cref="IrCppParameterPointers.ByRefKind"/> when not given.
-    /// </summary>
-    public IrCppParameterPointers ParameterPointers { get; } = parameterPointers ?? IrCppParameterPointers.ByRefKind;
+    /// <summary>Which parameters are read through a pointer.</summary>
+    public IrCppParameterPointers ParameterPointers { get; } = parameterPointers;
 }
