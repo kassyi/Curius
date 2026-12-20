@@ -39,6 +39,15 @@ internal sealed class RecordingCppEnvironment(CppBodyProfile profile) : IIrCppEn
     /// <inheritdoc/>
     public int Advance(IrCppCounter counter, int count = 1) => count;
 
+    /// <summary>The text <see cref="AppendThis"/> writes; the form of a member function by default.</summary>
+    public string ThisText { get; init; } = "(*this)";
+
+    /// <inheritdoc/>
+    public bool QualifiesImplicitThis { get; init; }
+
+    /// <inheritdoc/>
+    public void AppendThis() => _writer.Append(ThisText);
+
     /// <inheritdoc/>
     public void Dispose() => _writer.Dispose();
 }

@@ -196,15 +196,28 @@ internal static class IdentifierNameTranspiler
         }
     }
 
+    /// <summary>
+    /// Whether a member of the receiver read without <c>this.</c> is written after the receiver under
+    /// <paramref name="self"/>: in a lowered struct constructor or an instance device function with an explicit
+    /// receiver, whose struct type is <paramref name="type"/>. A member function finds its members by itself.
+    /// </summary>
+    internal static bool QualifiesSelfMembers(StructSelfReference self, [NotNullWhen(true)] out INamedTypeSymbol? type)
+    {
+        if (self is { Form: SelfForm.ConstructorSelf or SelfForm.ReceiverParameter, Type: { } selfType })
+        {
+            type = selfType;
+            return true;
+        }
+
+        type = null;
+        return false;
+    }
+
     // In a lowered struct constructor or explicit-receiver instance device function, unqualified instance members belong
     // to <self>
     private static bool IsSelfMember(IdentifierNameSyntax node, ISymbol? symbol,
         ref TranspileContext context) =>
-        context.Emitter.StructSelf is
-        {
-            Form: SelfForm.ConstructorSelf or SelfForm.ReceiverParameter,
-            Type: { } selfType
-        } &&
+        QualifiesSelfMembers(context.Emitter.StructSelf, out var selfType) &&
         symbol is IFieldSymbol { IsStatic: false, IsConst: false } or IPropertySymbol { IsStatic: false } &&
         symbol.ContainingType != null &&
         symbol.ContainingType.OriginalDefinition.IsEqualTo(selfType.OriginalDefinition) &&
