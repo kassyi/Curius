@@ -9,7 +9,8 @@ using static FermatTestMath;
 /// <summary>
 /// Tests of the two checks of <see cref="FermatAlgorithm.VerifyProof"/> that refuse a forged probable-prime verdict for
 /// a composite <c>N</c>: the unit check (the product of the final claims must be invertible modulo <c>N</c>) and the
-/// direct check (for <c>E &lt;= 31</c> the verifier computes <c>a^(N-1) mod N</c> itself).
+/// direct check (the verifier computes <c>a^(N-1) mod N</c> itself; the vectors here are below <c>E = 32</c>, where it
+/// uses <see cref="BigInteger.ModPow"/>, and <see cref="FermatPrpProofTests"/> counts the full run above it).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -149,7 +150,7 @@ public class FermatPrpProofForgedVerdictTests
             Assert.True(BigInteger.GreatestCommonDivisor(BigInteger.Parse(witness), n).IsOne);
         }
 
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:ProbablePrimeError `!BigInteger.ModPow(header.Base, n - 1, n).IsOne` -> `false`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsFermatProbablePrime `return BigInteger.ModPow(header.Base, n - 1, n).IsOne;` -> `return true;`
         var verification = FermatAlgorithm.VerifyProof(proof);
 
         Assert.False(verification.IsValid);
@@ -173,7 +174,7 @@ public class FermatPrpProofForgedVerdictTests
         Assert.NotNull(proof);
         Assert.True(PrpReference(e, @base).IsProbablePrime);
 
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:ProbablePrimeError `!BigInteger.ModPow(header.Base, n - 1, n).IsOne` -> `BigInteger.ModPow(header.Base, n - 1, n).IsOne`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:IsFermatProbablePrime `return BigInteger.ModPow(header.Base, n - 1, n).IsOne;` -> `return !BigInteger.ModPow(header.Base, n - 1, n).IsOne;`
         // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:ProbablePrimeError `if (!divisor.IsOne)` -> `if (divisor.IsOne)`
         var verification = FermatAlgorithm.VerifyProof(proof);
 
