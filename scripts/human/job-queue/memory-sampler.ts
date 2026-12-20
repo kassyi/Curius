@@ -24,7 +24,11 @@ export function isSafeProcessName(name: string): boolean {
 
 /**
  * The PowerShell program of the sampler. It reads the processes named `names` every `periodMs` and writes one line
- * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name"],...]}` (`t`: epoch ms taken just before the processes were
+ * `{"t":ms,"p":[[pid,startMs,privateBytes,workingSetBytes,"name",peakPagedBytes,peakWorkingSetBytes,held],...]}`
+ * (`held`: 1 while the child keeps a handle open to the process, which keeps Windows from giving its pid to another
+ * process: so a pid the scheduler finds alive between two lines is still the process of the last line; the handle is
+ * closed one period
+ * after the line that no longer lists the process; `t`: epoch ms taken just before the processes were
  * read, not when the line is written, which comes after the table query; a reading counts for a job only if it is not
  * older than the job's grant); when a process appears that it has not
  * reported, the line also has `"new":{"<pid>":"<command line>"}` and `"table":[[pid,ppid,createdMs],...]`, read from
@@ -42,20 +46,34 @@ $parentPid = ${parentPid}
 $names = @(${list})
 function ToMs($d) { [long]([DateTimeOffset]$d).ToUnixTimeMilliseconds() }
 $known = @{}
+$handles = @{}
+$released = New-Object System.Collections.Generic.List[object]
 while ($true) {
   if (-not (Get-Process -Id $parentPid -ErrorAction SilentlyContinue)) { break }
+  foreach ($old in $released) { try { $old.Dispose() } catch { } }
+  $released.Clear()
   try {
     $rows = New-Object System.Collections.Generic.List[string]
     $fresh = New-Object System.Collections.Generic.List[int]
     $live = @{}
     $readAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
     foreach ($p in @(Get-Process -Name $names -ErrorAction SilentlyContinue)) {
+      # The handle first: the start time is then read through it, so the key names the process the handle keeps
+      $opened = $false
+      try { $null = $p.Handle; $opened = $true } catch { }
       $start = -1
       try { $start = ToMs $p.StartTime } catch { }
       $key = '' + $p.Id + ':' + $start
       $live[$key] = $true
       if (-not $known.ContainsKey($key)) { $fresh.Add($p.Id) }
-      $rows.Add('[' + $p.Id + ',' + $start + ',' + $p.PrivateMemorySize64 + ',' + $p.WorkingSet64 + ',"' + $p.ProcessName + '"]')
+      $held = 0
+      if ($handles.ContainsKey($key)) { $held = 1 }
+      elseif ($opened -and $start -ge 0) { $handles[$key] = $p; $held = 1 }
+      $fields = @($p.Id, $start, $p.PrivateMemorySize64, $p.WorkingSet64, ('"' + $p.ProcessName + '"'),
+        $p.PeakPagedMemorySize64, $p.PeakWorkingSet64, $held)
+      $rows.Add('[' + ($fields -join ',') + ']')
+      # A handle that is not the kept one (the process is held already, or has no start time) is closed now
+      if ($opened -and -not ($held -eq 1 -and [object]::ReferenceEquals($handles[$key], $p))) { $p.Dispose() }
     }
     $extra = ''
     $cimOk = $false
@@ -80,6 +98,11 @@ while ($true) {
     foreach ($k in $live.Keys) { if ($known.ContainsKey($k) -or $cimOk) { $next[$k] = $true } }
     [Console]::Out.WriteLine('{"t":' + $readAt + ',"p":[' + ($rows -join ',') + ']' + $extra + '}')
     $known = $next
+    # A handle is closed one period after the line that no longer lists its process, so the pid stays unused until the
+    # scheduler has read that line
+    foreach ($k in @($handles.Keys)) {
+      if (-not $live.ContainsKey($k)) { $released.Add($handles[$k]); $handles.Remove($k) }
+    }
   } catch {
     [Console]::Out.WriteLine('{"error":' + (ConvertTo-Json -Compress -InputObject ([string]$_.Exception.Message)) + '}')
   }
@@ -124,13 +147,21 @@ export function parseSampleLine(line: string): MemorySample | { error: string } 
       isFiniteNumber(row[3]) &&
       typeof row[4] === "string"
     ) {
-      processes.push({
+      const item: SampledProcess = {
         pid: row[0] as number,
         startMs: row[1],
         privateMb: bytesToMb(row[2]),
         workingSetMb: bytesToMb(row[3]),
         name: row[4],
-      });
+      };
+      // The peaks as the free memory saw them: the smaller of the committed and the resident peak
+      if (isFiniteNumber(row[5]) && isFiniteNumber(row[6]) && row[5] >= 0 && row[6] >= 0) {
+        item.peakMb = bytesToMb(Math.min(row[5], row[6]));
+      }
+      if (row[7] === 1) {
+        item.held = true;
+      }
+      processes.push(item);
     }
   }
   const sample: MemorySample = { processes };
@@ -182,6 +213,8 @@ export interface SamplerOptions {
   names: readonly string[];
   log: (text: string) => void;
   onSample: (sample: MemorySample) => void;
+  /** Called when a child ends or is stopped: the handles it held are closed, so the pids it kept may be reused. */
+  onChildEnd?: () => void;
   spawnChild?: SpawnSampler;
   periodMs?: number;
   /** The least and the most wait before a restart; a self-test shortens them. */
@@ -248,6 +281,18 @@ export class MemorySampler {
     if (child !== null && child.exitCode === null) {
       child.kill();
     }
+    if (child !== null) {
+      this.childEnded();
+    }
+  }
+
+  /** Tells the owner that the child's handles are gone; a throw there is logged, never fatal. */
+  private childEnded(): void {
+    try {
+      this.options.onChildEnd?.();
+    } catch (error) {
+      this.options.log(`memory sampler end could not be handled: ${errorMessage(error)}`);
+    }
   }
 
   private launch(): void {
@@ -268,6 +313,11 @@ export class MemorySampler {
     let buffered = "";
     child.stdout?.setEncoding("utf8");
     child.stdout?.on("data", (chunk: string) => {
+      // A child that ended, was stopped or replaced may still have lines in the pipe: their `held` rows name handles
+      // that are closed now, so they are not read
+      if (this.child !== child) {
+        return;
+      }
       buffered += chunk;
       let end = buffered.indexOf("\n");
       while (end >= 0) {
@@ -293,6 +343,7 @@ export class MemorySampler {
         return; // stopped or replaced on purpose
       }
       this.child = null;
+      this.childEnded();
       log(`memory sampler ended (exit ${code ?? "by signal"})`);
       this.schedule();
     });
@@ -334,6 +385,7 @@ export class MemorySampler {
       const child = this.child;
       this.child = null;
       child.kill();
+      this.childEnded();
       this.schedule();
     }
   }
