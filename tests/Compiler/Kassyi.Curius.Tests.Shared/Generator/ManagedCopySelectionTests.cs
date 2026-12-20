@@ -261,4 +261,39 @@ public class ManagedCopySelectionTests
         Assert.Contains("extern alias X;", text, StringComparison.Ordinal);
         Assert.Contains("extern alias Y;", text, StringComparison.Ordinal);
     }
+
+    // An alias spelled as a keyword keeps its @ in the generated directive; without it the file does not parse (CS1001).
+    // The second alias is not used in the kernel: the generated file still repeats it, so it must parse as well
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public void ExternAlias_KeywordAlias_KeepsTheVerbatimPrefix(string dialect)
+    {
+        const string source = """
+            extern alias @class;
+            extern alias @int;
+            using Kassyi.Curius.Core;
+            namespace Probe;
+            public static partial class KeywordAliasKernels
+            {
+                [GpuKernel]
+                public static void K(int[] o)
+                {
+                    int t = ThreadIndex.X;
+                    Gpu.SyncThreads();
+                    @class::N.T v = new @class::N.T { V = 5 };
+                    o[t] = v.V + t;
+                }
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(source)
+            .AddReferences(CreateAliasedLibrary().ToMetadataReference().WithAliases(["class", "int"]));
+
+        var (_, output, generatorDiagnostics) = GeneratorTestRunner.RunGenerator(compilation, dialect);
+
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        Assert.Empty(generatorDiagnostics.Where(static d => d.Id.StartsWith("CURI", StringComparison.Ordinal)));
+        Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+    }
 }
