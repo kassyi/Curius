@@ -101,15 +101,16 @@ public sealed class LaunchEpochTests
         try
         {
             int turn = 0;
+            bool stop = false;
             var device = Task.Run(() =>
             {
                 var recordOfDevice = (CuriusDeviceErrorSlot*)address;
                 ref var claim = ref *(ulong*)recordOfDevice;
                 for (var round = 1; round <= Rounds; round++)
                 {
-                    while (Volatile.Read(ref turn) != round * 2 - 1)
+                    if (!WaitForTurn(ref turn, round * 2 - 1, ref stop, null))
                     {
-                        Thread.SpinWait(1);
+                        return;
                     }
 
                     // The replacement of the thread's own record: a CAS from the complete word, the payload, the
@@ -140,9 +141,10 @@ public sealed class LaunchEpochTests
                 Volatile.Write(ref turn, round * 2 - 1);
                 Thread.SpinWait(round % 3);
                 var consumed = DeviceErrorSlot.TryConsumeSlot(out var slot);
-                while (Volatile.Read(ref turn) != round * 2)
+                if (!WaitForTurn(ref turn, round * 2, ref stop, device))
                 {
-                    Thread.SpinWait(1);
+                    failure.Enqueue($"round {round}: the device thread did not answer");
+                    break;
                 }
 
                 if (consumed && (slot.SiteId != slot.ThreadLinear || slot.SiteId != slot.BlockX))
@@ -161,7 +163,8 @@ public sealed class LaunchEpochTests
                 Volatile.Write(ref word, 0ul);
             }
 
-            device.Wait(WaitTimeout);
+            Volatile.Write(ref stop, true);
+            Assert.True(device.Wait(WaitTimeout), "the device thread did not finish");
             Assert.Empty(failure.Take(5));
         }
         finally
@@ -171,6 +174,26 @@ public sealed class LaunchEpochTests
             record->ThreadLinear = 0u;
             record->BlockX = 0u;
         }
+    }
+
+    // Waits until turn reaches target. False when the other thread stopped, finished or did not answer in time, so that a
+    // thread that failed does not leave the other one waiting for ever
+    private static bool WaitForTurn(ref int turn, int target, ref bool stop, Task? other)
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (Volatile.Read(ref turn) != target)
+        {
+            if (Volatile.Read(ref stop) || (other?.IsCompleted ?? false) ||
+                System.Diagnostics.Stopwatch.GetElapsedTime(start) > WaitTimeout)
+            {
+                Volatile.Write(ref stop, true);
+                return false;
+            }
+
+            Thread.SpinWait(1);
+        }
+
+        return true;
     }
 
     // [WHY] Between the end of a kernel and the read of its launcher's record (after the copy-back) another thread may
