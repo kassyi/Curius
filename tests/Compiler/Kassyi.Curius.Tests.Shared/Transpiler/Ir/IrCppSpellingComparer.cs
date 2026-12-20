@@ -142,6 +142,15 @@ internal static class IrCppSpellingComparer
             return;
         }
 
+        // The syntax route writes checked(x) and unchecked(x) as (x), which the IR does not spell: no method that holds
+        // one takes the IR route (the CheckedExpression key), so the text of an expression around one is not one that
+        // the IR writer gives
+        if (syntax.DescendantNodesAndSelf().Any(static node => node is CheckedExpressionSyntax))
+        {
+            spelling.Report.AddUnobservable(key);
+            return;
+        }
+
         string legacy;
         try
         {
