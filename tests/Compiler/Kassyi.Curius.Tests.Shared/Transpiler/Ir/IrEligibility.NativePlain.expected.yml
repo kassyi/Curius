@@ -2589,6 +2589,13 @@
 - {file: "Differential/LaunchShapeDifferentialKernels.cu.cs", method: "LaunchShapeDifferentialKernels.MultiDimSharedMemoryAndBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/LaunchShapeDifferentialKernels.cu.cs", method: "LaunchShapeDifferentialKernels.SingleThreadMultiDimAndEarlyReturnKernel", kind: "Kernel", count: 1}
 - {file: "Differential/LaunchShapeDifferentialKernels.cu.cs", method: "LaunchShapeDifferentialKernels.ThreeDimensionalIndexAndSignednessKernel", kind: "Kernel", count: 1}
+- {file: "Differential/LocalFunctionEffectsDifferentialKernels.cu.cs", method: "LocalFunctionEffectsDifferentialKernels.DirectKernel", kind: "Kernel", count: 1}
+- {file: "Differential/LocalFunctionEffectsDifferentialKernels.cu.cs", method: "LocalFunctionEffectsDifferentialKernels.LambdaKernel", kind: "Kernel", count: 1}
+- {file: "Differential/LocalFunctionEffectsDifferentialKernels.cu.cs", method: "LocalFunctionEffectsDifferentialKernels.MutualKernel", kind: "Kernel", count: 1}
+- {file: "Differential/LocalFunctionEffectsDifferentialKernels.cu.cs", method: "LocalFunctionEffectsDifferentialKernels.SelfRecursiveKernel", kind: "Kernel", count: 1}
+- {file: "Differential/LocalFunctionEffectsDifferentialKernels.cu.cs", method: "LocalFunctionEffectsDifferentialKernels.SelfRecursiveWriteAfterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/LocalFunctionEffectsDifferentialKernels.cu.cs", method: "LocalFunctionEffectsDifferentialKernels.SiblingKernel", kind: "Kernel", count: 1}
+- {file: "Differential/LocalFunctionEffectsDifferentialKernels.cu.cs", method: "LocalFunctionEffectsDifferentialKernels.SiblingRefKernel", kind: "Kernel", count: 1}
 - {file: "Differential/M1DiffWarpExtraKernels.cu.cs", method: "M1DiffWarpExtraKernels.GenericPairStructStaticSharedMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Differential/M1DiffWarpExtraKernels.cu.cs", method: "M1DiffWarpExtraKernels.GenericStructNestedCalleeSharedMemoryKernel", kind: "Kernel", count: 1}
 - {file: "Differential/M1DiffWarpExtraKernels.cu.cs", method: "M1DiffWarpExtraKernels.GenericStructNestedInnerSharedMemoryKernel", kind: "Kernel", count: 1}
@@ -8437,6 +8444,12 @@
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.LocalsOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.LoggingUsing", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.LoggingUsing", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.MutualRecursionWritingCapturedOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.MutualRecursionWritingCapturedOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.MutualRecursionWritingNothingOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.MutualRecursionWritingNothingOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.NestedLocalFunctionOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.NestedLocalFunctionOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.Ping", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.Ping", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.Ping", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
@@ -8456,12 +8469,26 @@
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.ReadsMemory", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.ReadsMemory", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.ReadsMemory", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SelfRecursionPassingCapturedByRefOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SelfRecursionPassingCapturedByRefOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SelfRecursionWritingCapturedOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SelfRecursionWritingCapturedOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SelfRecursionWritingNothingOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SelfRecursionWritingNothingOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SetterWrite", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SetterWrite", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SetterWrite", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SetterWrite", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SiblingReadsCapturedOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SiblingReadsCapturedOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SiblingWriteCaller", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SiblingWriteCaller", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SiblingWritesThroughRefOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.SiblingWritesThroughRefOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.Square", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.Square", reason: "None", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.StaticSiblingWritesThroughRefOwner", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.StaticSiblingWritesThroughRefOwner", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.UsesSharedMemory", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.UsesSharedMemory", reason: "SharedMemoryLocal", count: 1}
 - {file: "TestCases/Analysis/DeviceFunctionEffectCases.cs", method: "Effects.WriteElement", kind: "DeviceFunction", count: 1}
@@ -11313,6 +11340,21 @@
 - {file: "TestCases/Diagnostics/DelegateRepresentationAccepted.cu.cs", method: "DelegateRepresentationAcceptedKernels.Twice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationAccepted.cu.cs", method: "DelegateRepresentationAcceptedKernels.Twice", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationAccepted.cu.cs", method: "DelegateRepresentationAcceptedKernels.UnqualifiedGenericStaticMethodValuesKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.MakePair", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.MakePair", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.NestedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.NonLiteralValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.NotReportedKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.SimpleKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.StaticMethodsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.StaticVariableGivenLambdaKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.StaticVariableGivenUnseenValueKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.SwapKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.Thrice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.Thrice", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.Twice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.Twice", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs", method: "DelegateRepresentationDeconstructionKernels.WithoutInitialValueKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationForms.cu.cs", method: "DelegateRepresentationFormsKernels.ArraysKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationForms.cu.cs", method: "DelegateRepresentationFormsKernels.ClassKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/DelegateRepresentationForms.cu.cs", method: "DelegateRepresentationFormsKernels.CoalesceAssignKernel", kind: "Kernel", count: 1}

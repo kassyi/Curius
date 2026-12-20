@@ -7822,6 +7822,35 @@
     "IrUnary/Helper": {matched: 3}
     "IrVariableReference/Local": {matched: 49}
     "IrVariableReference/Parameter": {matched: 7}
+"Differential/LocalFunctionEffectsDifferentialKernels.cu.cs":
+  "LocalFunctionEffectsDifferentialKernels.DirectKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "LocalFunctionEffectsDifferentialKernels.LambdaKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "LocalFunctionEffectsDifferentialKernels.MutualKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "LocalFunctionEffectsDifferentialKernels.SelfRecursiveKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "LocalFunctionEffectsDifferentialKernels.SelfRecursiveWriteAfterKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "LocalFunctionEffectsDifferentialKernels.SiblingKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "LocalFunctionEffectsDifferentialKernels.SiblingRefKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "Differential/M1DiffWarpExtraKernels.cu.cs":
   "M1DiffWarpExtraKernels.GenericPairStructStaticSharedMemoryKernel":
     "IrBinary/Helper": {matched: 10, unobservable: 8}
@@ -25452,6 +25481,8 @@
     "IrVariableReference/Parameter": {matched: 2}
   "Effects.LoggingUsing":
     "IrConstant/Literal": {matched: 1}
+  "Effects.MutualRecursionWritingCapturedOwner":
+    "IrConstant/Literal": {matched: 1}
   "Effects.Ping":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
@@ -25474,9 +25505,32 @@
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "Effects.SelfRecursionPassingCapturedByRefOwner":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+  "Effects.SelfRecursionWritingCapturedOwner":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
   "Effects.SetterWrite":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "Effects.SiblingReadsCapturedOwner":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "Effects.SiblingWriteCaller":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+  "Effects.SiblingWritesThroughRefOwner":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
   "Effects.Square":
     "IrBinary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
@@ -31403,6 +31457,68 @@
     "IrConditional/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Diagnostics/DelegateRepresentationDeconstruction.cu.cs":
+  "DelegateRepresentationDeconstructionKernels.NestedKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.NonLiteralValueKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.NotReportedKernel":
+    "IrBinary/Helper": {unobservable: 7}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.SimpleKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.StaticMethodsKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.StaticVariableGivenLambdaKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.StaticVariableGivenUnseenValueKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.SwapKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.Thrice":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.Twice":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateRepresentationDeconstructionKernels.WithoutInitialValueKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/DelegateRepresentationForms.cu.cs":
   "DelegateRepresentationFormsKernels.ArraysKernel":
     "IrConstant/Literal": {matched: 3}
