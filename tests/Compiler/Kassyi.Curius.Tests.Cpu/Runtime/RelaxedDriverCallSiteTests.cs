@@ -1,5 +1,7 @@
 #nullable enable
-using System.Text.RegularExpressions;
+using Kassyi.Curius.Compiler.NativeApi;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Kassyi.Curius.Tests.Cpu.Runtime;
 
@@ -10,7 +12,7 @@ namespace Kassyi.Curius.Tests.Cpu.Runtime;
 /// </summary>
 [Category(TestCategory.Runtime)]
 [TestTarget(ExecutionTarget.CpuExecution)]
-public partial class RelaxedDriverCallSiteTests
+public class RelaxedDriverCallSiteTests
 {
     // Refused while a stream captures in global mode (or thread-local mode, on the capturing thread): 900, and for a
     // context of cuCtxCreate an access violation of the driver. Measured, except the three last ones (not used by
@@ -64,7 +66,6 @@ public partial class RelaxedDriverCallSiteTests
     {
         // mutant: KernelMemoryHandler.cs ReadWord `RelaxedDriverCalls.StreamSynchronize(stream)` back to
         // `CudaDriverApi.cuStreamSynchronize(stream)`
-        var call = CallPattern();
         var violations = new List<string>();
         foreach (var file in SourceFiles())
         {
@@ -74,14 +75,9 @@ public partial class RelaxedDriverCallSiteTests
                 continue;
             }
 
-            var lines = File.ReadAllLines(file);
-            for (var i = 0; i < lines.Length; i++)
+            foreach (var (line, function) in RefusedCalls(File.ReadAllText(file)))
             {
-                var match = call.Match(lines[i]);
-                if (match.Success && !lines[i].TrimStart().StartsWith("//", StringComparison.Ordinal))
-                {
-                    violations.Add($"{Path.GetRelativePath(RepositoryPaths.Root, file)}:{i + 1}: {match.Value}");
-                }
+                violations.Add($"{Path.GetRelativePath(RepositoryPaths.Root, file)}:{line}: {function}");
             }
         }
 
@@ -93,12 +89,36 @@ public partial class RelaxedDriverCallSiteTests
     public void RefusedDriverFunctions_AreFoundInTheSourcesOfTheUserWaits()
     {
         // The two files that are skipped by the scan above really do call a refused function: the scan sees such a call
-        var call = CallPattern();
         foreach (var name in s_userWaitFiles)
         {
             var file = SourceFiles().Single(path => Path.GetFileName(path) == name);
-            Assert.Matches(call, File.ReadAllText(file));
+            Assert.NotEmpty(RefusedCalls(File.ReadAllText(file)));
         }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RefusedCalls_CallSplitOverLines_IsFoundAtItsLine()
+    {
+        // A call whose receiver and member are on different lines, a qualified receiver and a call in a comment or a
+        // string: only the two real calls count.
+        // mutant: RefusedCalls reads the source line by line instead of through the syntax tree
+        const string Source = """
+            class C
+            {
+                void M()
+                {
+                    // CudaDriverApi.cuMemAlloc_v2(out p, 8);
+                    var text = "CudaDriverApi.cuMemFree_v2";
+                    CudaDriverApi
+                        .cuMemAlloc_v2(out var p, 8);
+                    Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(s);
+                    CudaDriverApi.cuEventCreate(out var e, 0);
+                }
+            }
+            """;
+
+        Assert.Equal([(8, "cuMemAlloc_v2"), (9, "cuStreamSynchronize")], RefusedCalls(Source));
     }
 
     [Fact]
@@ -107,7 +127,12 @@ public partial class RelaxedDriverCallSiteTests
     {
         // A function that is added to the binding is refused, allowed or unmeasured only once someone has decided
         var yaml = File.ReadAllText(RepositoryPaths.Combine("src", "NativeApi", "cuda_driver_api.yml"));
-        var declared = NamePattern().Matches(yaml).Select(static match => match.Groups[1].Value).ToHashSet();
+        if (!NativeApiYamlReader.TryRead(yaml, out var definition, out var readError))
+        {
+            Assert.Fail("cuda_driver_api.yml does not read: " + readError);
+        }
+
+        var declared = definition.Methods.Select(static method => method.Name).ToHashSet();
         var classified = s_refused.Concat(s_allowed).Concat(s_unmeasured).ToArray();
 
         Assert.NotEmpty(declared);
@@ -131,9 +156,27 @@ public partial class RelaxedDriverCallSiteTests
         return parts.Contains("obj") || parts.Contains("bin");
     }
 
-    private static Regex CallPattern() =>
-        new(@"CudaDriverApi\.(" + string.Join("|", s_refused) + @")\b", RegexOptions.CultureInvariant);
+    // The calls of a refused function of the driver binding, as (line, function): a member access whose receiver ends in
+    // the name CudaDriverApi, found in the syntax tree, so a split call counts and a comment or a string does not
+    private static List<(int Line, string Function)> RefusedCalls(string source)
+    {
+        var found = new List<(int Line, string Function)>();
+        var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+        foreach (var access in root.DescendantNodes().OfType<MemberAccessExpressionSyntax>())
+        {
+            var receiver = access.Expression switch
+            {
+                IdentifierNameSyntax identifier => identifier.Identifier.Text,
+                MemberAccessExpressionSyntax qualified => qualified.Name.Identifier.Text,
+                _ => string.Empty
+            };
+            var function = access.Name.Identifier.Text;
+            if (receiver == "CudaDriverApi" && s_refused.Contains(function))
+            {
+                found.Add((access.Name.GetLocation().GetLineSpan().StartLinePosition.Line + 1, function));
+            }
+        }
 
-    [GeneratedRegex(@"^  - name:\s+(\w+)\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
-    private static partial Regex NamePattern();
+        return found;
+    }
 }
