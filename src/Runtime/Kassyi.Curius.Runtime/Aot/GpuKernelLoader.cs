@@ -426,8 +426,7 @@ public static unsafe class GpuKernelLoader
         // on one thread: nothing reads the state while it is replaced.
         GetDriverState();
         var simulation = new DriverStateSimulation(s_driverState, s_driverUnavailableReason);
-        s_driverState = state;
-        s_driverUnavailableReason = reason;
+        (s_driverState, s_driverUnavailableReason) = (state, reason);
         return simulation;
     }
 
@@ -437,11 +436,7 @@ public static unsafe class GpuKernelLoader
 
     private sealed class DriverStateSimulation(CudaDriverState state, string? reason) : IDisposable
     {
-        public void Dispose()
-        {
-            s_driverState = state;
-            s_driverUnavailableReason = reason;
-        }
+        public void Dispose() => (s_driverState, s_driverUnavailableReason) = (state, reason);
     }
 
     /// <summary>
