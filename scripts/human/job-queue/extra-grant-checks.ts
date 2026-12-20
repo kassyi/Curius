@@ -28,6 +28,9 @@ interface Charged extends SchedulerJob {
 
 const charged = (id: number, charge: number): Charged => Object.assign(job(id, 1, id), { charge });
 
+/** A time after the drop window of a job granted at 0: what that job owes is in the free memory by then. */
+const Later = FreeMemoryDropWindowMs + 1;
+
 /**
  * A machine with `state.availableMb` free and an extra grant of `state.marginMb` (undefined: none known yet), for up to
  * `count` jobs at once. Reserve 1000 MB; a running job still owes its whole charge.
@@ -55,8 +58,12 @@ export function checkExtraGrantWhenMarginCovers(assert: AssertModule): void {
   assert.deepStrictEqual(s.enqueue(a, 0), [a]);
   const b = charged(2, 12000);
   s.add(b);
-  assert.strictEqual(s.waitFor(b, 0), undefined, "the next grant takes it, and its wait reason says so");
-  assert.deepStrictEqual(s.grant(0), [b], "11000 of budget is short of 12000, but 7000 left covers the margin 5000");
+  assert.strictEqual(s.waitFor(b, Later), undefined, "the next grant takes it, and its wait reason says so");
+  assert.deepStrictEqual(
+    s.grant(Later),
+    [b],
+    "11000 of budget is short of 12000, but 7000 left covers the margin 5000",
+  );
   assert.strictEqual(b.extra, true, "it is marked as granted on the extra grant");
   assert.strictEqual(s.headroomNotes.get(b)?.extraMarginMb, 5000, "the grant line can show the margin");
   assert.strictEqual(a.extra, undefined, "a job granted on the budget is not marked");
@@ -67,7 +74,7 @@ export function checkExtraGrantBoundary(assert: AssertModule): void {
   const { scheduler: s } = machine(20000, 7000);
   assert.strictEqual(s.enqueue(charged(1, 8000), 0).length, 1);
   const b = charged(2, 12000);
-  assert.deepStrictEqual(s.enqueue(b, 0), [b], "20000 - 1000 - 12000 = 7000 covers 7000");
+  assert.deepStrictEqual(s.enqueue(b, Later), [b], "20000 - 1000 - 12000 = 7000 covers 7000");
 }
 
 /**
@@ -85,6 +92,24 @@ export function checkExtraGrantRecentGrant(assert: AssertModule): void {
   assert.strictEqual(b.extra, true);
 }
 
+/**
+ * A job the same pass started before reading the free memory (a job started by hand) is in the reading's outstanding,
+ * but has not taken its memory yet either: what it owes is taken off as well. A (0) runs since long ago, 20000 free,
+ * reserve 1000, margin 1000; R (4000, started by hand) and B (16000) later: 20000 - 1000 - 4000 - 16000 < 1000.
+ */
+export function checkExtraGrantSamePassStart(assert: AssertModule): void {
+  const { scheduler: s } = machine(20000, 1000);
+  assert.strictEqual(s.enqueue(charged(1, 0), 0).length, 1);
+  const now = FreeMemoryDropWindowMs + 1000;
+  const b = charged(2, 16000);
+  s.add(b);
+  const r = Object.assign(charged(3, 4000), { startNow: true });
+  s.add(r);
+  assert.deepStrictEqual(s.grant(now), [r], "R starts by hand; its 4000 is not in the free memory yet, so B is held");
+  assert.strictEqual(b.extra, undefined);
+  assert.deepStrictEqual(s.grant(now), [], "a second pass in the same millisecond holds B as well");
+}
+
 /** Short of the margin, or with no margin known yet, or with count 0: the job waits for headroom as before. */
 export function checkExtraGrantRefused(assert: AssertModule): void {
   for (const [label, margin, count] of [
@@ -96,8 +121,8 @@ export function checkExtraGrantRefused(assert: AssertModule): void {
     assert.deepStrictEqual(s.enqueue(charged(1, 8000), 0).length, 1);
     const b = charged(2, 12000);
     s.add(b);
-    assert.strictEqual(s.waitFor(b, 0), "headroom", `${label}: it says it waits for headroom`);
-    assert.deepStrictEqual(s.grant(0), [], `${label}: held`);
+    assert.strictEqual(s.waitFor(b, Later), "headroom", `${label}: it says it waits for headroom`);
+    assert.deepStrictEqual(s.grant(Later), [], `${label}: held`);
     assert.strictEqual(b.extra, undefined);
   }
 }
@@ -107,12 +132,12 @@ export function checkExtraGrantOneAtATime(assert: AssertModule): void {
   const { state, scheduler: s } = machine(20000, 1000);
   assert.strictEqual(s.enqueue(charged(1, 8000), 0).length, 1);
   const b = charged(2, 12000);
-  assert.deepStrictEqual(s.enqueue(b, 0), [b], "on the extra grant");
+  assert.deepStrictEqual(s.enqueue(b, Later), [b], "on the extra grant");
   const c = charged(3, 2000);
-  assert.deepStrictEqual(s.enqueue(c, 0), [], "the budget is spent and the extra grant is taken");
-  assert.strictEqual(s.waitFor(c, 0), "headroom");
+  assert.deepStrictEqual(s.enqueue(c, Later), [], "the budget is spent and the extra grant is taken");
+  assert.strictEqual(s.waitFor(c, Later), "headroom");
   state.availableMb = 32000; // b's memory is back: 32000 - 8000 - 1000 = 23000 of budget
-  assert.deepStrictEqual(s.remove(b, 0), [c], "b ended: c fits the budget");
+  assert.deepStrictEqual(s.remove(b, Later), [c], "b ended: c fits the budget");
   assert.strictEqual(c.extra, undefined, "and it was not granted on the extra grant");
 }
 
@@ -127,7 +152,7 @@ export function checkExtraGrantCount(assert: AssertModule): void {
   s.add(c);
   s.add(d);
   // b: 9000 + 30000 - 10000 = 29000 >= 1000; c: -1000 + 30000 - 10000 = 19000; d: count reached
-  assert.deepStrictEqual(s.grant(0), [b, c]);
+  assert.deepStrictEqual(s.grant(Later), [b, c]);
   assert.deepStrictEqual([b.extra, c.extra, d.extra], [true, true, undefined]);
 }
 
@@ -138,9 +163,9 @@ export function checkExtraGrantAfterRestart(assert: AssertModule): void {
   s.adopt(a, 0);
   const b = charged(2, 12000);
   s.add(b);
-  assert.strictEqual(s.waitFor(b, 0), "headroom");
-  assert.deepStrictEqual(s.grant(0), [], "an adopted job runs");
-  assert.deepStrictEqual(s.remove(a, 0), [b], "it ended: nothing runs, so b is granted (alone)");
+  assert.strictEqual(s.waitFor(b, Later), "headroom");
+  assert.deepStrictEqual(s.grant(Later), [], "an adopted job runs");
+  assert.deepStrictEqual(s.remove(a, Later), [b], "it ended: nothing runs, so b is granted (alone)");
 }
 
 /** The drain: a job that has waited HeadroomDrainMs goes first, and the extra grant takes it, not a later job. */
@@ -251,6 +276,7 @@ export const ExtraGrantChecks: Record<string, (assert: AssertModule) => void | P
   checkExtraGrantRefused,
   checkExtraGrantBoundary,
   checkExtraGrantRecentGrant,
+  checkExtraGrantSamePassStart,
   checkExtraGrantOneAtATime,
   checkExtraGrantCount,
   checkExtraGrantAfterRestart,

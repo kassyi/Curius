@@ -180,6 +180,11 @@ export interface HeadroomReading {
   reserveMb: number;
   /** availableMb - outstandingMb - reserveMb, less what the jobs of this grant took. */
   budgetMb: number;
+  /**
+   * The part of outstandingMb owed by the jobs granted within FreeMemoryDropWindowMs of the reading's time, those of the
+   * same millisecond included; undefined when the reading was taken without a time.
+   */
+  recentMb?: number;
 }
 
 /** The reading a job was granted on, and its charge: for the grant log line. */
@@ -514,7 +519,7 @@ export class Scheduler<J extends SchedulerJob> {
    * One reading of the machine's free memory: what it has free less what the running local jobs are still to take and
    * the reserve. Undefined without a headroom. An available memory that cannot be read counts as unlimited.
    */
-  headroomReading(): HeadroomReading | undefined {
+  headroomReading(now?: number): HeadroomReading | undefined {
     const headroom = this.headroom;
     if (headroom === undefined) {
       return undefined;
@@ -522,14 +527,20 @@ export class Scheduler<J extends SchedulerJob> {
     const read = headroom.availableMb();
     const availableMb = Number.isFinite(read) ? read : Infinity;
     let outstandingMb = 0;
+    let recentMb = 0;
     for (const job of this.running) {
       if (this.takesLocalMemory(job)) {
         const owed = headroom.outstandingMb(job);
-        outstandingMb += Number.isFinite(owed) ? Math.max(0, owed) : 0;
+        const mb = Number.isFinite(owed) ? Math.max(0, owed) : 0;
+        outstandingMb += mb;
+        if (now !== undefined && job.grantedAt > now - FreeMemoryDropWindowMs) {
+          recentMb += mb;
+        }
       }
     }
     const reserveMb = headroom.reserveMb;
-    return { availableMb, outstandingMb, reserveMb, budgetMb: availableMb - outstandingMb - reserveMb };
+    const budgetMb = availableMb - outstandingMb - reserveMb;
+    return { availableMb, outstandingMb, reserveMb, budgetMb, ...(now !== undefined ? { recentMb } : {}) };
   }
 
   /**
@@ -557,7 +568,10 @@ export class Scheduler<J extends SchedulerJob> {
       return;
     }
     const chargeMb = this.chargeOf(job);
-    this.headroomNotes.set(job, { ...reading, chargeMb, ...(extraMarginMb !== undefined ? { extraMarginMb } : {}) });
+    // What the grant saw, for its log line (the recent sum is only for the extra grant)
+    const { availableMb, outstandingMb, reserveMb, budgetMb } = reading;
+    const seen = { availableMb, outstandingMb, reserveMb, budgetMb, chargeMb };
+    this.headroomNotes.set(job, { ...seen, ...(extraMarginMb !== undefined ? { extraMarginMb } : {}) });
     reading.budgetMb -= chargeMb;
   }
 
@@ -569,7 +583,7 @@ export class Scheduler<J extends SchedulerJob> {
    * the last FreeMemoryDropWindowMs still owe: a job granted a moment ago has not taken its memory yet, and the margin,
    * a drop of free memory over that window, does not count a grant at its start.
    */
-  private extraGrantMargin(job: J, reading: HeadroomReading | undefined, now: number): number | undefined {
+  private extraGrantMargin(job: J, reading: HeadroomReading | undefined): number | undefined {
     const headroom = this.headroom;
     if (reading === undefined || headroom?.extraMarginMb === undefined || !this.takesLocalMemory(job)) {
       return undefined;
@@ -585,16 +599,15 @@ export class Scheduler<J extends SchedulerJob> {
     if (margin === undefined || !Number.isFinite(margin)) {
       return undefined;
     }
-    // The jobs granted before this pass and within the window (those of this pass are in the budget already)
-    let recentMb = 0;
-    for (const other of local) {
-      if (other.grantedAt < now && other.grantedAt > now - FreeMemoryDropWindowMs) {
-        const owed = headroom.outstandingMb(other);
-        recentMb += Number.isFinite(owed) ? Math.max(0, owed) : 0;
-      }
+    // What the jobs granted within the window still owed when the memory was read: those started earlier in this pass
+    // (by hand, GPU holders) and in an earlier pass of the same millisecond included. The jobs this pass charged after
+    // the reading are in budgetMb already. A reading without that sum grants nothing extra.
+    const recentMb = reading.recentMb;
+    if (recentMb === undefined) {
+      return undefined;
     }
-    // budgetMb is available - outstanding - reserve - the charges of this pass: what is free now less those charges and
-    // the reserve is budgetMb + outstandingMb
+    // budgetMb is available - outstanding - reserve - the charges of this pass since the reading: what is free now less
+    // those charges and the reserve is budgetMb + outstandingMb
     const left = reading.budgetMb + reading.outstandingMb - recentMb - this.chargeOf(job);
     return left >= Math.max(0, margin) ? margin : undefined;
   }
@@ -834,10 +847,10 @@ export class Scheduler<J extends SchedulerJob> {
       }
       return "memory";
     }
-    const reading = this.headroomReading();
+    const reading = this.headroomReading(now);
     const extra = (): boolean =>
       job === this.firstGrantable(now) &&
-      this.extraGrantMargin(job, reading, now) !== undefined &&
+      this.extraGrantMargin(job, reading) !== undefined &&
       !this.drainHolds(job, now);
     if ((!this.fitsHeadroom(job, reading?.budgetMb ?? Infinity) && !extra()) || this.drainHolds(job, now)) {
       for (const state of this.remotes.values()) {
@@ -1127,7 +1140,7 @@ export class Scheduler<J extends SchedulerJob> {
     }
     // The machine's free memory, read once for the local grants of this pass (the turns and the jobs of slots); each
     // grant takes its charge from it. The jobs that are short of it are those that wait for headroom.
-    const reading = this.headroomReading();
+    const reading = this.headroomReading(now);
     // The jobs that wait for headroom alone, and those that fit it (noteHeadroomWaits)
     const short = new Set<J>();
     const fitting = new Set<J>();
@@ -1189,8 +1202,7 @@ export class Scheduler<J extends SchedulerJob> {
       const heldBySlots = this.used + first.weight > this.capacity || !this.fitsMemory(first);
       const drained = this.drainHolds(first, now);
       // A job the headroom alone holds may still be granted on the extra grant
-      const extraMargin =
-        lacksHeadroom && !heldBySlots && !drained ? this.extraGrantMargin(first, reading, now) : undefined;
+      const extraMargin = lacksHeadroom && !heldBySlots && !drained ? this.extraGrantMargin(first, reading) : undefined;
       if (!lacksHeadroom) {
         fitting.add(first);
       } else if (!heldBySlots && extraMargin === undefined) {
