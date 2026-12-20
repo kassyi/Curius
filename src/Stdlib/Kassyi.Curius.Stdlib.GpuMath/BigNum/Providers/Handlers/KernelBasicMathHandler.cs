@@ -179,6 +179,13 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     /// <inheritdoc/>
     public int CompareTo(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand)
     {
+        // The result is read back, so a capture is refused before the pads are allocated and copied: EvaluateKernelResult
+        // would refuse it too late, and the pads would stay in the capture of the user
+        using (new GpuKernelLoader.CudaContextScope())
+        {
+            CaptureChecks.ThrowIfCapturing(workspace.Stream);
+        }
+
         var numWords = Math.Max(leftOperand.NumWords, rightOperand.NumWords);
         var dims = KernelGraphHandler.CalculateGridDim(numWords);
 

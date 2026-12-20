@@ -111,6 +111,42 @@ public sealed class HostReadDuringCaptureTests : IDisposable
         Assert.Equal(CUresult.CudaSuccess, end);
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CompareTo_UnequalWidthsDuringCapture_IsRefusedBeforeThePadsAreEnqueued()
+    {
+        // The widths differ, so the operation would pad the narrow operand (an allocation and a copy) before it reads
+        // the result. The refusal comes first: the capture holds no node of the refused operation and the workspace
+        // defers no buffer and makes no driver allocation for it.
+        // mutant: KernelBasicMathHandler.cs:CompareTo `CaptureChecks.ThrowIfCapturing(workspace.Stream)` removed
+        var narrow = Own(GpuBigUInt.FromBigInteger(Workspace, 5, 2));
+        _ = _a.CompareTo(narrow); // the warm-up: the kernel and the pad buffer are made outside the capture
+        var before = Workspace.GetMemoryStatistics();
+
+        var stream = Workspace.Stream;
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream, CUstreamCaptureMode.Relaxed));
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.IsType<NotSupportedException>(Record.Exception(() => _a.CompareTo(narrow)));
+        }
+
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(stream, out var status));
+        var end = CudaDriverApi.cuStreamEndCapture(stream, out var graph);
+        nuint nodes = 0;
+        if (graph != IntPtr.Zero)
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuGraphGetNodes(graph, IntPtr.Zero, ref nodes));
+            CudaDriverApi.cuGraphDestroy(graph);
+        }
+
+        var after = Workspace.GetMemoryStatistics();
+        Assert.Equal(CUstreamCaptureStatus.Active, status);
+        Assert.Equal(CUresult.CudaSuccess, end);
+        Assert.Equal(0, (int)nodes);
+        Assert.Equal(before.DeferredBuffers, after.DeferredBuffers);
+        Assert.Equal(before.DriverAllocations, after.DriverAllocations);
+    }
+
     [SkippableTheory]
     [InlineData("SelectSqrt")]
     [InlineData("Any")]
