@@ -122,7 +122,7 @@ public const string DebugName_LongMode = "global::Kassyi.Curius.Tests.Shared.Mar
 public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldLongMode LongMode;
 public const string DebugName_Property = "global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMode";
 [global::System.Runtime.InteropServices.FieldOffset(32)]
-public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMode Property;
+public global::System.Int32 Property;
 public const string DebugName_Nested = "global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner";
 [global::System.Runtime.InteropServices.FieldOffset(36)]
 public AotContexts.EnumFieldInner Nested;
@@ -132,10 +132,39 @@ public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldSByteMode SByteMod
 public const string DebugName_ULongMode = "global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldULongMode";
 [global::System.Runtime.InteropServices.FieldOffset(48)]
 public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldULongMode ULongMode;
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Sequential)]
+public unsafe struct __curius_host_mirror
+{
+public global::System.Int32[] Data;
+public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMode Mode;
+public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldByteMode ByteMode;
+public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldLongMode LongMode;
+public global::System.Int32 Property;
+public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner Nested;
+public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldSByteMode SByteMode;
+public global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldULongMode ULongMode;
+public static readonly bool FieldOffsetsMatch = CheckFieldOffsets();
+private static bool CheckFieldOffsets()
+{
+global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob s = default;
+ref __curius_host_mirror m = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, __curius_host_mirror>(ref s);
+return true &&
+global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, byte>(ref s), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32[], byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in s.Data))) == global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<__curius_host_mirror, byte>(ref m), ref global::System.Runtime.CompilerServices.Unsafe.As<global::System.Int32[], byte>(ref m.Data)) &&
+global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, byte>(ref s), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMode, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in s.Mode))) == global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<__curius_host_mirror, byte>(ref m), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldMode, byte>(ref m.Mode)) &&
+global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, byte>(ref s), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldByteMode, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in s.ByteMode))) == global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<__curius_host_mirror, byte>(ref m), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldByteMode, byte>(ref m.ByteMode)) &&
+global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, byte>(ref s), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldLongMode, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in s.LongMode))) == global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<__curius_host_mirror, byte>(ref m), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldLongMode, byte>(ref m.LongMode)) &&
+global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, byte>(ref s), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in s.Nested))) == global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<__curius_host_mirror, byte>(ref m), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldInner, byte>(ref m.Nested)) &&
+global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, byte>(ref s), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldSByteMode, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in s.SByteMode))) == global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<__curius_host_mirror, byte>(ref m), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldSByteMode, byte>(ref m.SByteMode)) &&
+global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, byte>(ref s), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldULongMode, byte>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in s.ULongMode))) == global::System.Runtime.CompilerServices.Unsafe.ByteOffset(ref global::System.Runtime.CompilerServices.Unsafe.As<__curius_host_mirror, byte>(ref m), ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldULongMode, byte>(ref m.ULongMode));
 }
-public static unsafe void Marshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+}
+}
+public static unsafe void Marshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob hostValue, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
 {
 native = default;
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>()) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>());
+if (!AotContexts.EnumFieldJob.__curius_host_mirror.FieldOffsetsMatch) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob");
+ref AotContexts.EnumFieldJob.__curius_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, AotContexts.EnumFieldJob.__curius_host_mirror>(ref hostValue);
 if (host.Data != null)
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
@@ -174,8 +203,11 @@ Marshal_EnumFieldInner(ref host.Nested, ref native.Nested, deviceArrays, hStream
 native.SByteMode = host.SByteMode;
 native.ULongMode = host.ULongMode;
 }
-public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob hostValue, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
 {
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>()) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>());
+if (!AotContexts.EnumFieldJob.__curius_host_mirror.FieldOffsetsMatch) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob");
+ref AotContexts.EnumFieldJob.__curius_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, AotContexts.EnumFieldJob.__curius_host_mirror>(ref hostValue);
 if (native.Data.Data == global::System.IntPtr.Zero)
 {
 host.Data = default;
@@ -204,8 +236,11 @@ Unmarshal_EnumFieldInner(ref host.Nested, ref native.Nested, hStream);
 host.SByteMode = native.SByteMode;
 host.ULongMode = native.ULongMode;
 }
-public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob hostValue, ref AotContexts.EnumFieldJob native, global::System.IntPtr hStream = default)
 {
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>()) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>());
+if (!AotContexts.EnumFieldJob.__curius_host_mirror.FieldOffsetsMatch) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob");
+ref readonly AotContexts.EnumFieldJob.__curius_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, AotContexts.EnumFieldJob.__curius_host_mirror>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in hostValue));
 if (native.Data.Data != global::System.IntPtr.Zero && host.Data != null)
 {
 int size = checked(host.Data.Length * sizeof(global::System.Int32));
@@ -223,8 +258,11 @@ handle.Free();
 }
 }
 }
-public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void Unmarshal_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob hostValue, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>()) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>());
+if (!AotContexts.EnumFieldJob.__curius_host_mirror.FieldOffsetsMatch) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob");
+ref AotContexts.EnumFieldJob.__curius_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, AotContexts.EnumFieldJob.__curius_host_mirror>(ref hostValue);
 {
 global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
 if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
@@ -254,8 +292,11 @@ Unmarshal_EnumFieldInner(ref host.Nested, ref native.Nested, launchArrays, hStre
 host.SByteMode = native.SByteMode;
 host.ULongMode = native.ULongMode;
 }
-public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+public static unsafe void UnmarshalArrays_EnumFieldJob(in global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob hostValue, ref AotContexts.EnumFieldJob native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>()) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>());
+if (!AotContexts.EnumFieldJob.__curius_host_mirror.FieldOffsetsMatch) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob");
+ref readonly AotContexts.EnumFieldJob.__curius_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, AotContexts.EnumFieldJob.__curius_host_mirror>(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in hostValue));
 {
 global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Data, native.Data);
 if (before != global::System.IntPtr.Zero && host.Data != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Data))
@@ -276,8 +317,11 @@ handle.Free();
 }
 }
 }
-public static void AliasHeldArrays_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
+public static void AliasHeldArrays_EnumFieldJob(ref global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob hostValue, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
 {
+if (global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>() != global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>()) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowSizeMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob", global::System.Runtime.CompilerServices.Unsafe.SizeOf<AotContexts.EnumFieldJob.__curius_host_mirror>(), global::System.Runtime.CompilerServices.Unsafe.SizeOf<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob>());
+if (!AotContexts.EnumFieldJob.__curius_host_mirror.FieldOffsetsMatch) global::Kassyi.Curius.Runtime.Interop.LayoutGuard.ThrowFieldOffsetMismatch("Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob");
+ref AotContexts.EnumFieldJob.__curius_host_mirror host = ref global::System.Runtime.CompilerServices.Unsafe.As<global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldJob, AotContexts.EnumFieldJob.__curius_host_mirror>(ref hostValue);
 if (host.Data != null)
 {
 held.Add(host.Data, 4, 0, false);
