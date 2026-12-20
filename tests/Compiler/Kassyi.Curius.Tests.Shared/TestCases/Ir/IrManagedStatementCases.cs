@@ -100,8 +100,8 @@ public static partial class IrManagedStatementCases
 
     [GpuDeviceFunction] public static string NullForgiving(string? s) { return s!; }
 
-    // Not a device function, so not in the IR corpus: the C++ syntax route spells the type of a scoped local as void,
-    // which the C++ IR route does not, and the corpus comparison of the C++ routes allows no such difference
+    // Not a device function, so not in the IR corpus: the C++ syntax route spells the type of a scoped local as void
+    // (#2994), which the C++ IR route does not, and the corpus comparison of the C++ routes allows no such difference
     public static int ScopedLocal(Span<int> span) { scoped Span<int> s = span; return 0; }
 
     [GpuDeviceFunction] public static int DefaultLocal() { int y = default; return y; }

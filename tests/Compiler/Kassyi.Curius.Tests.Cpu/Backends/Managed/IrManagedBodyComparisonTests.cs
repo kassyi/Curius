@@ -198,14 +198,17 @@ public class IrManagedBodyComparisonTests(ITestOutputHelper output)
     private static bool LegacyBodyIsGenerated(in MethodEmissionPlan plan, MethodDeclarationSyntax declaration,
         SemanticModel model, IMethodSymbol symbol)
     {
+        // The same options as the comparer, so both texts parse in the language version of the user's tree
+        var options = (CSharpParseOptions)declaration.SyntaxTree.Options;
         var generated = SyntaxFactory.ParseCompilationUnit(
-                "class Generated {\n" + MethodTranspiler.GenerateManagedVersionSource(in plan) + "\n}")
+                "class Generated {\n" + MethodTranspiler.GenerateManagedVersionSource(in plan) + "\n}",
+                options: options)
             .DescendantNodes()
             .OfType<MethodDeclarationSyntax>()
             .First();
         var legacy = IrManagedBodyComparer.WriteLegacy(declaration, model, symbol).Method;
         var legacyParsed = SyntaxFactory.ParseMemberDeclaration(
-            ManagedStateMachineEmitter.ToSource(legacy.WithoutTrivia()));
+            ManagedStateMachineEmitter.ToSource(legacy.WithoutTrivia()), options: options);
         return legacyParsed is MethodDeclarationSyntax legacyMethod &&
                legacyMethod.GetBodyNode() is { } legacyBody && generated.GetBodyNode() is { } generatedBody &&
                SyntaxFactory.AreEquivalent(legacyBody.NormalizeWhitespace(), generatedBody.NormalizeWhitespace(),
