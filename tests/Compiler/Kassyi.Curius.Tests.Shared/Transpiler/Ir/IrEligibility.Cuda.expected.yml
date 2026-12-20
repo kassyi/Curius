@@ -1245,10 +1245,24 @@
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeAttributedGuard.Dispose", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeAttributedGuard.Dispose", unsupported: "Cuda:IrStructCreation/-", count: 2}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeAttributedGuard.Dispose", unsupported: "Cuda:IrVariableReference/This", count: 3}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", unsupported: "Cuda:IrVariableReference/This", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.BumpedCopy", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.BumpedCopy", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.BumpedCopy", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", unsupported: "Cuda:IrVariableReference/This", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "Cuda:IrFieldReference/-", count: 2}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "Cuda:IrVariableReference/This", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeReadonlyGuard.Bump", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeReadonlyGuard.Bump", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeReadonlyGuard.Bump", unsupported: "Cuda:IrIncrement/-", count: 1}

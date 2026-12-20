@@ -9978,6 +9978,11 @@
 "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs":
   "DiffDisposeAttributedGuard.Dispose":
     "IrVariableReference/Local": {matched: 4}
+  "DiffDisposeCounter.BumpedCopy":
+    "IrVariableReference/Parameter": {matched: 2}
+  "DiffDisposePropertyInGuard.ReadWhileOverwriting":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "DiffDisposeValue.Add":
     "IrBinary/Helper": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
@@ -10012,6 +10017,21 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposeFieldMutable":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposeFieldReadonly":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposeFieldReadonlyDispose":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "OperatorMacroStructMemberDifferentialKernels.DisposeNestedPrivateStruct":
     "IrBinary/Helper": {unobservable: 2}
     "IrBinary/Plain": {unobservable: 1}
@@ -10024,6 +10044,41 @@
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
   "OperatorMacroStructMemberDifferentialKernels.DisposePrivateMembers":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposePropertyByValue":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposePropertyCall":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposePropertyIn":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposePropertyInit":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposePropertyReadonly":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposePropertyTarget":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "OperatorMacroStructMemberDifferentialKernels.DisposePropertyWrite":
     "IrBinary/Helper": {unobservable: 2}
     "IrBinary/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 1}

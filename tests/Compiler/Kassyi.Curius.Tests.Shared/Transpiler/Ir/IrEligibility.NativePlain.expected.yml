@@ -2915,11 +2915,28 @@
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeAttributedGuard.Dispose", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeAttributedGuard.Dispose", unsupported: "NativePlain:IrStructCreation/-", count: 2}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeAttributedGuard.Dispose", unsupported: "NativePlain:IrVariableReference/This", count: 3}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", kind: "DeviceFunction", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.Bump", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.BumpedCopy", kind: "DeviceFunction", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.BumpedCopy", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.BumpedCopy", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeCounter.BumpedCopy", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", kind: "DeviceFunction", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", unsupported: "NativePlain:IrFieldReference/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeGuard.Bump", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", kind: "DeviceFunction", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "NativePlain:IrFieldReference/-", count: 2}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposePropertyInGuard.ReadWhileOverwriting", unsupported: "NativePlain:IrVariableReference/This", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeReadonlyGuard.Bump", kind: "DeviceFunction", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeReadonlyGuard.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "DiffDisposeReadonlyGuard.Bump", unsupported: "NativePlain:IrFieldReference/-", count: 1}
@@ -2946,9 +2963,19 @@
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeContinuesTheLoop", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeDeviceFunctionMember", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeExplicitImplementation", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeFieldMutable", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeFieldReadonly", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeFieldReadonlyDispose", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeNestedPrivateStruct", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeNestedUsings", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePrivateMembers", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePropertyByValue", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePropertyCall", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePropertyIn", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePropertyInit", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePropertyReadonly", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePropertyTarget", kind: "Kernel", count: 1}
+- {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposePropertyWrite", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeReadonlyUsingDeclaration", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeReadonlyUsingExpression", kind: "Kernel", count: 1}
 - {file: "Differential/OperatorMacroStructMemberDifferentialKernels.cu.cs", method: "OperatorMacroStructMemberDifferentialKernels.DisposeReadonlyUsingStatement", kind: "Kernel", count: 1}
