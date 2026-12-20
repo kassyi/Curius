@@ -54,6 +54,15 @@ internal static class IrCppSpellingComparer
 
         var model = compilation.GetSemanticModel(declaration.SyntaxTree);
         using var visitor = RoslynToCudaVisitor.Rent(dialect, model);
+        // The receiver of an instance device function is the explicit parameter, as MethodTranspiler sets it for the
+        // body: this and the members read without this. are spelled in that form by both routes
+        if (declaration is MethodDeclarationSyntax methodDeclaration &&
+            ReceiverParameter.Plan(MethodEmissionPlan.Create(methodDeclaration, model, isKernel: false)).Type is
+                { } receiverType)
+        {
+            visitor.Context.Emitter.StructSelf = new StructSelfReference(receiverType, SelfForm.ReceiverParameter);
+        }
+
         var outputs = new IrEmissionOutputs(compilation, method.Name, null, [],
             ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         var context = new IrCppContext(new TranspilationCppEnvironment(visitor, profile), names, outputs, body,
