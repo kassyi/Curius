@@ -251,9 +251,22 @@ sequenceDiagram
     grant) and the peak; the growth
     is the sum of peak minus start. A holder seen in fewer than two samples of the run (the start and one more) has no
     growth, so a job that ended before that has none (null), not zero, and learns nothing, as does a worktree with two
-    running jobs at once (shared). At the end of a run that ended by itself the growth goes into `history.json` as
-    `compileMb` of the command (`learnCompileMb`: up at once, down by a fifth; a failed run stops early, so it may raise the value but never
-    lowers it), found again by the same fallback keys as the run times; a
+    running jobs at once (shared). A build that does not use the server runs its own compiler (`csc`) under its MSBuild
+    node: the processes a holder names in `compileProcessNames` (the dotnet plugin: `csc`) are tied once to the job
+    whose client or command is their nearest ancestor and that was granted before they started, as the test hosts are
+    (one under an ended job's node reaches no running job and counts for none, and one that a test host started is the
+    test's and counts for none either), and the job keeps the largest sum, over
+    the samples of its run, of the peaks of those alive in the sample (each the smaller of its committed and resident
+    peak; one sample is enough). Peaks of compilers that ran side by side may have come at different times, so the sum
+    may be more than they held at once, never less than one of them held; a compiler that started and ended between two
+    samples is missed. At the end of a run that ended by itself the growth plus that sum goes into `history.json` as
+    `compileMb` of the command (`learnedCompile`, `learnCompileMb`: up at once, down by a fifth; a failed run stops
+    early, so it may raise the value but never lowers it, and so does a shared run, which learns its own compilers
+    alone, and a run whose server was not measured whole: a server of its worktree seen once, or one of an ambiguous
+    key (`serverPartial`; a server tied to no worktree, started outside the queue, does not count, since a build
+    without the server does not grow it); a job a restarted scheduler adopted learns nothing, and the
+    state file does not keep its compilers' sum),
+    found again by the same fallback keys as the run times; a
     command with none takes the median of its fallback group, else the largest learned value, else
     `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`
     and `compileFrom` for a local job whose value was learned (its own, or the median of a fallback group) and, when it was
@@ -315,16 +328,25 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test budget less what the test
     hosts of the job hold now (`MemoryTracker.budgetTakenMb`), plus the compile memory less how far the compiler servers
     of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for too few samples, counts as 0, so the
-    whole learned value stays). Builds of one worktree share one compiler server, so its growth is credited once: to the
+    whole learned value stays) and less what its own compilers hold now (`MemoryTracker.compileTakenMb`, counted as the
+    test hosts are). Builds of one worktree share one compiler server, so its growth is credited once: to the
     earliest granted of the jobs of the worktree that have a growth to tell, and the others get 0. The test hosts are
     the processes a holder names in `budgetedProcessNames` (the dotnet plugin: `testhost`), sampled with the servers and
     tied once to the job whose client or command is their nearest ancestor. Each counts with the smaller of its private
     memory and its working set, as it is now and not at its peak (a host that gave memory back may take it again). A
     host that ended since the last sample counts as 0 at once (its memory is free again, and the next host of the job
     may take it); one that only shrank counts with its old size until the next sample. A host that a test of another
-    host started (the budget is the peak of one host), one tied to no job or made before its job's grant, a test process
-    of another name, a platform without the sampler, and a last sample older than `BudgetedSampleMaxAgeMs` (15 s) take
-    nothing off: the whole budget stays outstanding. A remote job charges nothing (its worker's memory is not this
+    host started (the budget is the peak of one host), one tied to no job or made before its job's grant, one the
+    sampler holds no handle to (below), a test process of another name, a platform without the sampler, and a last
+    sample older than `HeldHandleTrustMs` (two sample periods, 4 s) take nothing off: the whole budget stays
+    outstanding. A pid names its process only while the sampler's child holds a
+    handle to it (`held` in the line; Windows gives the pid of a process with an open handle to no other process): the
+    child opens one for each process it reports before it reads the start time, and closes it one period after the
+    line that no longer lists the process, so a host or compiler that ended between two lines is gone for `isGone` and
+    its pid cannot name a new process yet. That holds for two periods after a line was read, which is why a line older
+    than `HeldHandleTrustMs` counts nothing, also when the scheduler was too busy to read the next one. When the child
+    ends, its handles close, and the processes count for nothing until the next child's
+    line (`handlesLost`). A remote job charges nothing (its worker's memory is not this
     machine's). A GPU turn is charged its compile memory when its command compiles (`just test --gpu` is not split into
     a build and its tests, as the dotnet commands are, so the compile starts inside the turn), and
     nothing otherwise; it is granted at the head of its resource only when it fits, and waits for `headroom` otherwise.

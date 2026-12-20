@@ -226,6 +226,8 @@ const holder = {
   name: "compiler-server",
   processNames: ["VBCSCompiler"],
   budgetedProcessNames: ["testhost"],
+  // A build with UseSharedCompilation=false runs csc.exe under its MSBuild node instead of asking the server
+  compileProcessNames: ["csc"],
   identify: compilerServerIdentity,
   buildRoot: dotnetBuildRoot,
 } satisfies ExternalMemoryHolder;

@@ -4,7 +4,7 @@
 // and the memory headroom of the server (server.ts) reads it for its grants.
 
 import { createRequire } from "node:module";
-import { BudgetedSampleMaxAgeMs } from "./constants.ts";
+import { HeldHandleTrustMs } from "./constants.ts";
 import { errorMessage, isObject, LargestCompileMb } from "./history.ts";
 import { formatJobId } from "./job-id.ts";
 import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "./plugin-api.ts";
@@ -25,6 +25,10 @@ export interface SampledProcess {
   name: string;
   privateMb: number;
   workingSetMb: number;
+  /** The smaller of its committed and resident peaks, in MB, when the sampler read them. */
+  peakMb?: number;
+  /** True while the sampler holds a handle to it: its pid then names no other process until the sampler lets go. */
+  held?: boolean;
 }
 
 /** A process of the machine's table: its parent and creation time (-1 when unknown), as lib/process-liveness.js reads it. */
@@ -66,6 +70,13 @@ export interface TrackedJob {
 export interface JobMemory {
   /** How far they grew while it ran, in MB; null when no holder of its worktree was in two samples taken during the run. */
   growthMb: number | null;
+  /** The most its own compilers held together in one sample, in MB; null when none was seen. */
+  ownCompileMb: number | null;
+  /**
+   * A holder that may be its worktree's was not measured: one of its worktree seen in fewer than two samples or moved
+   * to another worktree since, or one of an ambiguous key. growthMb then tells less than the server grew.
+   */
+  serverPartial: boolean;
   /** Another job of the same worktree ran at once: the growth cannot be told apart and must not be learned from. */
   shared: boolean;
 }
@@ -96,6 +107,10 @@ interface Budgeted {
   jobId: number | null;
   /** What it takes of the free memory now, in MB. */
   heldMb: number;
+  /** The smaller of its committed and resident peaks, in MB (heldMb when the sampler read no peak). */
+  peakMb: number;
+  /** The sampler holds a handle to it, so its pid is still this process while it is alive. */
+  handle: boolean;
 }
 
 /** Where a key's worktree came from: the command's own build root (`buildRoot`), or the job that started the holder. */
@@ -114,13 +129,22 @@ interface JobTrack {
   shared: boolean;
   /** By process (`pid:startMs`): the private MB in the first sample taken during the job, the largest since, and the count. */
   holders: Map<string, Growth>;
+  /** The most the job's own compilers held together in one sample, in MB; null while none was seen. */
+  ownCompileMb: number | null;
+  /** A holder of an ambiguous key was live in a sample of the run (JobMemory.serverPartial). */
+  unsure: boolean;
 }
 
 /** What the next scheduler needs of the tracker, as the state file keeps it (MemoryTracker.snapshot). */
 export interface MemorySnapshot {
   /** Per holder key: its worktree, where that came from, and whether the key is ambiguous. */
   worktrees: [key: string, worktree: string, source: MappingSource, ambiguous: boolean][];
-  jobs: { id: number; worktree: string; shared: boolean; holders: [process: string, growth: Growth][] }[];
+  jobs: {
+    id: number;
+    worktree: string;
+    shared: boolean;
+    holders: [process: string, growth: Growth][];
+  }[];
 }
 
 /** A saved Growth, or undefined when it is none that a sample could have made. */
@@ -218,6 +242,10 @@ export class MemoryTracker {
   private budgetedNames: ReadonlySet<string> = new Set();
   /** Those alive in the last sample, by `pid:startMs`. */
   private readonly budgeted = new Map<string, Budgeted>();
+  /** The names of the processes that compile inside a job without the build server, in lower case. */
+  private compileNames: ReadonlySet<string> = new Set();
+  /** Those alive in the last sample, by `pid:startMs`. */
+  private readonly compilers = new Map<string, Budgeted>();
   /** When the last sample was read, in ms since the epoch. */
   private sampledAtMs = -Infinity;
   /** True once a sample has been read: the scheduler then knows what its grant log line can say about the holders. */
@@ -232,6 +260,9 @@ export class MemoryTracker {
     this.holders = holders;
     this.budgetedNames = new Set(
       holders.flatMap((holder) => holder.budgetedProcessNames ?? []).map((name) => name.toLowerCase()),
+    );
+    this.compileNames = new Set(
+      holders.flatMap((holder) => holder.compileProcessNames ?? []).map((name) => name.toLowerCase()),
     );
     // A job granted before the holders were loaded (a restarted scheduler adopts running jobs) was given its own
     // worktree: ask again, and drop what was recorded for the worktree it does not build for
@@ -276,6 +307,11 @@ export class MemoryTracker {
         this.ingestBudgeted(id, item, sample.table, running, hosts);
         continue;
       }
+      if (this.compileNames.has(item.name.toLowerCase())) {
+        // A compiler that a test host started (a test that builds) is the test's, not the job's compile
+        this.ingestCounted(this.compilers, id, item, sample.table, running, hosts);
+        continue;
+      }
       let held = this.live.get(id);
       if (held === undefined && !this.unclaimed.has(id)) {
         // Without its command line (the sampler could not read it) it is looked at again in the next sample
@@ -299,9 +335,11 @@ export class MemoryTracker {
         this.live.delete(id);
       }
     }
-    for (const id of [...this.budgeted.keys()]) {
-      if (!present.has(id)) {
-        this.budgeted.delete(id);
+    for (const counted of [this.budgeted, this.compilers]) {
+      for (const id of [...counted.keys()]) {
+        if (!present.has(id)) {
+          counted.delete(id);
+        }
       }
     }
     for (const id of [...this.unclaimed]) {
@@ -310,6 +348,39 @@ export class MemoryTracker {
       }
     }
     this.observe(running, true, sample.readAtMs);
+    this.observeCompilers(running, sample.readAtMs);
+  }
+
+  /**
+   * Moves each running job's largest sum of its own compilers: the peaks of those alive in this sample, added. A
+   * compiler's peak is its own largest, which several of them may have reached at different times, so the sum may count
+   * more than they ever held at once (the reserve stays the larger), never less than one of them held.
+   */
+  private observeCompilers(running: readonly TrackedJob[], readAtMs?: number): void {
+    for (const job of measured(running)) {
+      const track = this.tracks.get(job.id);
+      if (track === undefined || (readAtMs !== undefined && readAtMs < job.grantedAt)) {
+        continue;
+      }
+      let sum: number | null = null;
+      for (const process of this.compilers.values()) {
+        if (process.jobId === job.id) {
+          sum = (sum ?? 0) + process.peakMb;
+        }
+      }
+      if (sum !== null) {
+        track.ownCompileMb = Math.max(track.ownCompileMb ?? 0, sum);
+      }
+    }
+  }
+
+  /** The sampler's child ended: the pids it kept from reuse may name other processes now, until its next line. */
+  handlesLost(): void {
+    for (const counted of [this.budgeted, this.compilers]) {
+      for (const process of counted.values()) {
+        process.handle = false;
+      }
+    }
   }
 
   /** A process that a test budget counts: its job is found once, when the sample brings the process table. */
@@ -320,18 +391,37 @@ export class MemoryTracker {
     running: readonly TrackedJob[],
     hosts: ReadonlySet<number>,
   ): void {
+    // A test budget is the peak of one host: a host that a test of another one started is not in it
+    this.ingestCounted(this.budgeted, id, item, table, running, hosts);
+  }
+
+  /**
+   * A process that its job counts already (a test host, a compiler of its own): its job is found once, when the sample
+   * brings the process table; the walk up ends at a process of `barriers`.
+   */
+  private ingestCounted(
+    counted: Map<string, Budgeted>,
+    id: string,
+    item: SampledProcess,
+    table: ReadonlyMap<number, ProcessRow> | undefined,
+    running: readonly TrackedJob[],
+    barriers?: ReadonlySet<number>,
+  ): void {
     // Free memory falls by what is resident; private memory alone may be paged out, the working set alone may be shared
     const heldMb = Math.min(item.privateMb, item.workingSetMb);
-    const known = this.budgeted.get(id);
+    const peakMb = Math.max(heldMb, item.peakMb ?? heldMb);
+    const handle = item.held === true;
+    const known = counted.get(id);
     if (known !== undefined) {
       known.heldMb = heldMb;
+      known.peakMb = peakMb;
+      known.handle = handle;
     } else if (table !== undefined) {
-      // A test budget is the peak of one host: a host that a test of another one started is not in it
-      const owner = ownerJob(item.pid, table, measured(running), hosts);
+      const owner = ownerJob(item.pid, table, measured(running), barriers);
       // A process older than the grant is not the job's, and one with no known start (-1) cannot be told from a later
       // process with its pid
       const started = owner !== undefined && item.startMs >= owner.grantedAt;
-      this.budgeted.set(id, { pid: item.pid, jobId: started ? owner.id : null, heldMb });
+      counted.set(id, { pid: item.pid, jobId: started ? owner.id : null, heldMb, peakMb, handle });
     }
   }
 
@@ -342,12 +432,31 @@ export class MemoryTracker {
    * none is known or the last sample is too old to tell.
    */
   budgetTakenMb(jobId: number, now = Date.now()): number {
-    if (now - this.sampledAtMs > BudgetedSampleMaxAgeMs) {
+    return this.takenMb(this.budgeted, jobId, now);
+  }
+
+  /**
+   * What the job's own compilers (ExternalMemoryHolder.compileProcessNames) hold now, in MB: that part of its compile
+   * memory is gone from the free memory already. As budgetTakenMb: the memory now, 0 for one that ended.
+   */
+  compileTakenMb(jobId: number, now = Date.now()): number {
+    return this.takenMb(this.compilers, jobId, now);
+  }
+
+  /**
+   * What the job's processes of `counted` hold now. A pid answers for its process only while the sampler holds a
+   * handle to it (Windows gives no pid of a process with an open handle to another one): without one, an ended
+   * process's pid may name a new process, which `gone` cannot tell, so the process is not counted. The sampler keeps
+   * the handle of an ended process only until two periods after the reading (HeldHandleTrustMs): a reading older than
+   * that counts nothing, even when the next line is late because the scheduler was busy.
+   */
+  private takenMb(counted: ReadonlyMap<string, Budgeted>, jobId: number, now: number): number {
+    if (now - this.sampledAtMs >= HeldHandleTrustMs) {
       return 0;
     }
     let taken = 0;
-    for (const process of this.budgeted.values()) {
-      if (process.jobId === jobId && !this.gone(process.pid)) {
+    for (const process of counted.values()) {
+      if (process.jobId === jobId && process.handle && !this.gone(process.pid)) {
         taken += process.heldMb;
       }
     }
@@ -480,7 +589,14 @@ export class MemoryTracker {
     }
     for (const job of jobs) {
       if (!this.tracks.has(job.id)) {
-        this.tracks.set(job.id, { job, worktree: this.buildWorktreeOf(job), shared: false, holders: new Map() });
+        this.tracks.set(job.id, {
+          job,
+          worktree: this.buildWorktreeOf(job),
+          shared: false,
+          holders: new Map(),
+          ownCompileMb: null,
+          unsure: false,
+        });
       }
     }
     this.markShared();
@@ -494,6 +610,11 @@ export class MemoryTracker {
       }
       for (const [id, held] of this.live) {
         if (!this.attributedTo(held, track.worktree)) {
+          // A key tied to another worktree is that one's (the pipe follows the folder), and one tied to none was
+          // started outside the queue: a build without the server does not grow it. Only an ambiguous key may be ours
+          if (held.attributable && this.ambiguous.has(held.key)) {
+            track.unsure = true;
+          }
           continue;
         }
         const growth = track.holders.get(id);
@@ -532,12 +653,17 @@ export class MemoryTracker {
     }
     // A process seen once in the run has only its start: a sample that lands mid-compile would read 0 growth
     let growth: number | null = null;
-    for (const { key, start, peak, samples } of track.holders.values()) {
-      if (samples >= 2 && !this.ambiguous.has(key) && this.worktreeOf.get(key)?.worktree === track.worktree) {
-        growth = (growth ?? 0) + Math.max(0, peak - start);
+    for (const holder of track.holders.values()) {
+      if (this.measuredGrowth(holder, track)) {
+        growth = (growth ?? 0) + Math.max(0, holder.peak - holder.start);
       }
     }
     return growth;
+  }
+
+  /** True when the holder's growth counts for the job: seen twice in its run and still tied to its worktree alone. */
+  private measuredGrowth({ key, samples }: Growth, track: JobTrack): boolean {
+    return samples >= 2 && !this.ambiguous.has(key) && this.worktreeOf.get(key)?.worktree === track.worktree;
   }
 
   /**
@@ -580,6 +706,7 @@ export class MemoryTracker {
       worktrees: [...this.worktreeOf]
         .filter(([key]) => !this.sampled || keys.has(key))
         .map(([key, { worktree, source }]) => [key, worktree, source, this.ambiguous.has(key)]),
+      // The compilers' largest sum is not kept: a job that a restarted scheduler adopts is learned from no more
       jobs: [...this.tracks].map(([id, { worktree, shared, holders }]) => ({
         id,
         worktree,
@@ -627,7 +754,14 @@ export class MemoryTracker {
           holders.set(item[0], growth);
         }
       }
-      this.tracks.set(job.id, { job, worktree: entry.worktree, shared: entry.shared !== false, holders });
+      this.tracks.set(job.id, {
+        job,
+        worktree: entry.worktree,
+        shared: entry.shared !== false,
+        holders,
+        ownCompileMb: null,
+        unsure: true,
+      });
     }
   }
 
@@ -637,7 +771,12 @@ export class MemoryTracker {
     if (track === undefined) {
       return null;
     }
-    const memory = { growthMb: this.growthMb(jobId), shared: track.shared };
+    const memory = {
+      growthMb: this.growthMb(jobId),
+      ownCompileMb: track.ownCompileMb,
+      serverPartial: track.unsure || [...track.holders.values()].some((growth) => !this.measuredGrowth(growth, track)),
+      shared: track.shared,
+    };
     this.tracks.delete(jobId);
     return memory;
   }
@@ -675,6 +814,31 @@ export class MemoryTracker {
     }
     return found ? total : null;
   }
+}
+
+/**
+ * What a finished run teaches about its command's compile memory: the growth of its worktree's server and the most its
+ * own compilers held at once, as one value; undefined when it has nothing to tell. The server's growth counts only from
+ * a run that had the worktree to itself; a run that shared it knows its own compilers alone, which may raise the
+ * learned
+ * value but not lower it (the server's part is missing). So may a run whose server was not measured whole
+ * (serverPartial), and a failed run, which often stops before the whole compile.
+ */
+export function learnedCompile(
+  memory: JobMemory | null,
+  succeeded: boolean,
+): { mb: number; mayLower: boolean } | undefined {
+  if (memory === null) {
+    return undefined;
+  }
+  const server = memory.shared ? null : memory.growthMb;
+  if (server === null && memory.ownCompileMb === null) {
+    return undefined;
+  }
+  return {
+    mb: (server ?? 0) + (memory.ownCompileMb ?? 0),
+    mayLower: succeeded && !memory.shared && !memory.serverPartial,
+  };
 }
 
 /** Bytes as the MB the tracker keeps. */

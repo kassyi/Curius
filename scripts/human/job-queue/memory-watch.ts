@@ -50,6 +50,23 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
   ) {
     return "budgetedProcessNames must be a list of plain process names that processNames does not have";
   }
+  const taken = new Set([
+    ...own,
+    ...(Array.isArray(budgeted) ? budgeted : []).map((item: string) => item.toLowerCase()),
+  ]);
+  const compile = value["compileProcessNames"];
+  if (
+    compile !== undefined &&
+    !(
+      Array.isArray(compile) &&
+      compile.every((item) => typeof item === "string" && isSafeProcessName(item) && !taken.has(item.toLowerCase()))
+    )
+  ) {
+    return (
+      "compileProcessNames must be a list of plain process names " +
+      "that processNames and budgetedProcessNames do not have"
+    );
+  }
   if (typeof identify !== "function") {
     return "identify must be a function";
   }
@@ -59,9 +76,17 @@ export function validateHolder(value: unknown): ExternalMemoryHolder | string {
   return value as unknown as ExternalMemoryHolder;
 }
 
-/** The process names the sampler reads for the holders: their own and those that a test budget counts. */
+/** The process names the sampler reads for the holders: their own, those a test budget counts and the compilers. */
 export function sampledNames(holders: readonly ExternalMemoryHolder[]): string[] {
-  return [...new Set(holders.flatMap((holder) => [...holder.processNames, ...(holder.budgetedProcessNames ?? [])]))];
+  return [
+    ...new Set(
+      holders.flatMap((holder) => [
+        ...holder.processNames,
+        ...(holder.budgetedProcessNames ?? []),
+        ...(holder.compileProcessNames ?? []),
+      ]),
+    ),
+  ];
 }
 
 /** The holders the plugins of the configuration offer; a plugin whose file fails is logged and left out. */
@@ -148,6 +173,8 @@ export class MemoryWatch {
         names,
         log: options.log,
         onSample: (sample) => this.tracker.ingest(sample, options.running()),
+        // The handles that kept the pids of the counted processes from reuse went with the child
+        onChildEnd: () => this.tracker.handlesLost(),
         ...options.sampler,
       });
       this.sampler.start();
