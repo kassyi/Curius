@@ -192,10 +192,13 @@ internal readonly struct MethodEmissionPlan
 
     /// <summary>
     /// The method is one whose managed body the managed route may write from the IR: a device function that gets a
-    /// managed version (<see cref="HasManagedVersion"/>). The managed bodies of the other methods are the declarations
-    /// as they are, or the kernel launchers, which the syntax route writes.
+    /// managed version (<see cref="HasManagedVersion"/>) and whose body holds no directive that the managed copy keeps
+    /// (<see cref="ManagedCopiedTrivia.HoldsKeptDirective"/>): the IR writer writes no trivia, so such a directive
+    /// (a <c>#pragma warning</c>) would be lost. The managed bodies of the other methods are the declarations as they
+    /// are, or the kernel launchers, which the syntax route writes.
     /// </summary>
-    public bool IsInManagedIrPopulation => Kind == MethodEmissionKind.DeviceFunction && HasManagedVersion;
+    public bool IsInManagedIrPopulation => Kind == MethodEmissionKind.DeviceFunction && HasManagedVersion &&
+                                           !ManagedCopiedTrivia.HoldsKeptDirective(Declaration);
 
     /// <summary>
     /// The result of lowering the method for the managed route, or <see langword="null"/> when the managed route was
