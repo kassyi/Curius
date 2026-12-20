@@ -161,7 +161,9 @@ public class RelaxedDriverCallSiteTests
     private static List<(int Line, string Function)> RefusedCalls(string source)
     {
         var found = new List<(int Line, string Function)>();
+#pragma warning disable RS0030 // Parses source files of src/ that are outside the compilation of this test project
         var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+#pragma warning restore RS0030
         foreach (var access in root.DescendantNodes().OfType<MemberAccessExpressionSyntax>())
         {
             var receiver = access.Expression switch
