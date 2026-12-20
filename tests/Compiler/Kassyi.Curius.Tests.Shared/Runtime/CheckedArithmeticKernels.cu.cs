@@ -10,6 +10,14 @@ public enum CheckedSmallEnum : byte
     High = 200
 }
 
+/// <summary>A struct with an explicit conversion from int: a cast from long narrows to int before it.</summary>
+public struct CheckedWide
+{
+    public int Value;
+
+    public static explicit operator CheckedWide(int value) => new() { Value = value };
+}
+
 // Each kernel does one operation in a checked context on the elements its thread index names, so that a test gives it
 // the values in range and the values at the edge of the type
 [SkipSnapshotConsistency("Executed on every path by CheckedArithmeticTests, which check each result and each overflow")]
@@ -578,5 +586,157 @@ public static partial class CheckedArithmeticKernels
         }
 
         o[i] = sum;
+    }
+
+    // --- nint and nuint compute in long and ulong: a checked context checks them like those ---
+
+    [GpuKernel]
+    public static void NIntCompoundAddKernel(long[] a, long[] b, long[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nint n = (nint)a[i];
+        checked
+        {
+            n += (nint)b[i];
+        }
+
+        o[i] = n;
+    }
+
+    [GpuKernel]
+    public static void NUIntCompoundSubtractKernel(ulong[] a, ulong[] b, ulong[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nuint n = (nuint)a[i];
+        checked
+        {
+            n -= (nuint)b[i];
+        }
+
+        o[i] = n;
+    }
+
+    [GpuKernel]
+    public static void NIntCompoundMultiplyKernel(long[] a, long[] b, long[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nint n = (nint)a[i];
+        checked
+        {
+            n *= (nint)b[i];
+        }
+
+        o[i] = n;
+    }
+
+    [GpuKernel]
+    public static void NUIntDecrementKernel(ulong[] a, ulong[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nuint n = (nuint)a[i];
+        checked
+        {
+            n--;
+        }
+
+        o[i] = n;
+    }
+
+    [GpuKernel]
+    public static void NIntIncrementKernel(long[] a, long[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nint n = (nint)a[i];
+        checked
+        {
+            n++;
+        }
+
+        o[i] = n;
+    }
+
+    [GpuKernel]
+    public static void NIntAddKernel(long[] a, long[] b, long[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nint x = (nint)a[i];
+        nint y = (nint)b[i];
+        nint r = checked(x + y);
+        o[i] = r;
+    }
+
+    [GpuKernel]
+    public static void NIntToIntKernel(long[] a, int[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nint n = (nint)a[i];
+        o[i] = checked((int)n);
+    }
+
+    [GpuKernel]
+    public static void ULongToNIntKernel(ulong[] a, long[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nint n = checked((nint)a[i]);
+        o[i] = n;
+    }
+
+    [GpuKernel]
+    public static void IntToNUIntKernel(int[] a, ulong[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        nuint n = checked((nuint)a[i]);
+        o[i] = n;
+    }
+
+    // --- tuple conversions check each element ---
+
+    [GpuKernel]
+    public static void TupleLiteralToByteKernel(int[] a, int[] b, byte[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        var t = checked(((byte, byte))(a[i], b[i]));
+        o[i] = (byte)(t.Item1 ^ t.Item2);
+    }
+
+    [GpuKernel]
+    public static void TupleVariableToByteKernel(int[] a, int[] b, byte[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        (int, int) source = (a[i], b[i]);
+        var t = checked(((byte, byte))source);
+        o[i] = (byte)(t.Item1 ^ t.Item2);
+    }
+
+    [GpuKernel]
+    public static void TupleNullableToByteKernel(int[] a, int[] b, byte[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        (int, int)? source = (a[i], b[i]);
+        var t = checked(((byte, byte)?)source);
+        o[i] = (byte)(t.Value.Item1 ^ t.Value.Item2);
+    }
+
+    [GpuKernel]
+    public static void TupleDeconstructToByteKernel(int[] a, int[] b, byte[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        (int, int) source = (a[i], b[i]);
+        checked
+        {
+            (byte x, byte y) = ((byte, byte))source;
+            o[i] = (byte)(x ^ y);
+        }
+    }
+
+    // --- a user-defined conversion has an explicit numeric conversion before it (long to int) ---
+
+    [GpuKernel]
+    public static void UserConversionNarrowedBeforeKernel(long[] a, int[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        long l = a[i];
+        CheckedWide wide = checked((CheckedWide)l);
+        o[i] = wide.Value;
     }
 }

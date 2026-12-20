@@ -94,4 +94,22 @@ public static unsafe partial class CheckedUnsupportedFormKernels
         p++;
         data[0] = (int)(q - p);
     }
+
+    // A user-defined conversion of a nullable value that needs a narrowing conversion before its operator: the generator
+    // states CURI0003 (the analyzer does not report it)
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NullableUserConversionKernel(long[] data, int[] output)
+    {
+        long? value = data[0];
+        CheckedUnsupportedWide? wide = checked((CheckedUnsupportedWide?)value);
+        output[0] = wide?.Value ?? 0;
+    }
+}
+
+public struct CheckedUnsupportedWide
+{
+    public int Value;
+
+    public static explicit operator CheckedUnsupportedWide(int value) => new() { Value = value };
 }

@@ -28,11 +28,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Add_Int_FitsAtTheEdgesAndThrowsPastThem(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddIntKernel(x, y, z, blockDimX: n),
-            [2, -5, int.MaxValue - 1, int.MinValue + 1], [3, 2, 1, -1], [5, -3, int.MaxValue, int.MinValue]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddIntKernel(x, y, z, blockDimX: n), [2, -5, int.MaxValue - 1, int.MinValue + 1], [3, 2, 1, -1], (x, y) => checked(x + y));
         foreach (var (a, b) in new[] { (int.MaxValue, 1), (int.MinValue, -1), (int.MaxValue, int.MaxValue), (int.MinValue, int.MinValue) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddIntKernel(x, y, z, blockDimX: n), [1, a], [1, b], 2);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddIntKernel(x, y, z, blockDimX: n), [1, a], [1, b], (x, y) => checked(x + y));
         }
     }
 
@@ -42,11 +41,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Add_Long_FitsAtTheEdgesAndThrowsPastThem(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddLongKernel(x, y, z, blockDimX: n),
-            [2L, long.MaxValue - 1, long.MinValue + 1], [3L, 1L, -1L], [5L, long.MaxValue, long.MinValue]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddLongKernel(x, y, z, blockDimX: n), [2L, long.MaxValue - 1, long.MinValue + 1], [3L, 1L, -1L], (x, y) => checked(x + y));
         foreach (var (a, b) in new[] { (long.MaxValue, 1L), (long.MinValue, -1L), (long.MaxValue, long.MaxValue) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddLongKernel(x, y, z, blockDimX: n), [1L, a], [1L, b], 2L);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddLongKernel(x, y, z, blockDimX: n), [1L, a], [1L, b], (x, y) => checked(x + y));
         }
     }
 
@@ -57,11 +55,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Add_UInt_FitsAtTheEdgeAndThrowsPastIt(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddUIntKernel(x, y, z, blockDimX: n),
-            [2u, uint.MaxValue - 1u, 0u], [3u, 1u, 0u], [5u, uint.MaxValue, 0u]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddUIntKernel(x, y, z, blockDimX: n), [2u, uint.MaxValue - 1u, 0u], [3u, 1u, 0u], (x, y) => checked(x + y));
         foreach (var (a, b) in new[] { (uint.MaxValue, 1u), (uint.MaxValue, uint.MaxValue) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddUIntKernel(x, y, z, blockDimX: n), [1u, a], [1u, b], 2u);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddUIntKernel(x, y, z, blockDimX: n), [1u, a], [1u, b], (x, y) => checked(x + y));
         }
     }
 
@@ -71,11 +68,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Add_ULong_FitsAtTheEdgeAndThrowsPastIt(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddULongKernel(x, y, z, blockDimX: n),
-            [2UL, ulong.MaxValue - 1UL], [3UL, 1UL], [5UL, ulong.MaxValue]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddULongKernel(x, y, z, blockDimX: n), [2UL, ulong.MaxValue - 1UL], [3UL, 1UL], (x, y) => checked(x + y));
         foreach (var (a, b) in new[] { (ulong.MaxValue, 1UL), (ulong.MaxValue, ulong.MaxValue) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddULongKernel(x, y, z, blockDimX: n), [1UL, a], [1UL, b], 2UL);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchAddULongKernel(x, y, z, blockDimX: n), [1UL, a], [1UL, b], (x, y) => checked(x + y));
         }
     }
 
@@ -85,11 +81,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Subtract_Int_FitsAtTheEdgesAndThrowsPastThem(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractIntKernel(x, y, z, blockDimX: n),
-            [5, int.MinValue + 1, int.MaxValue], [3, 1, 0], [2, int.MinValue, int.MaxValue]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractIntKernel(x, y, z, blockDimX: n), [5, int.MinValue + 1, int.MaxValue], [3, 1, 0], (x, y) => checked(x - y));
         foreach (var (a, b) in new[] { (int.MinValue, 1), (int.MaxValue, -1), (0, int.MinValue) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractIntKernel(x, y, z, blockDimX: n), [5, a], [3, b], 2);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractIntKernel(x, y, z, blockDimX: n), [5, a], [3, b], (x, y) => checked(x - y));
         }
     }
 
@@ -99,11 +94,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Subtract_UInt_FitsAtZeroAndThrowsBelowIt(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractUIntKernel(x, y, z, blockDimX: n),
-            [5u, uint.MaxValue], [3u, uint.MaxValue], [2u, 0u]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractUIntKernel(x, y, z, blockDimX: n), [5u, uint.MaxValue], [3u, uint.MaxValue], (x, y) => checked(x - y));
         foreach (var (a, b) in new[] { (0u, 1u), (1u, 2u), (0u, uint.MaxValue) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractUIntKernel(x, y, z, blockDimX: n), [5u, a], [3u, b], 2u);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractUIntKernel(x, y, z, blockDimX: n), [5u, a], [3u, b], (x, y) => checked(x - y));
         }
     }
 
@@ -113,11 +107,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Subtract_ULong_FitsAtZeroAndThrowsBelowIt(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractULongKernel(x, y, z, blockDimX: n),
-            [5UL, ulong.MaxValue], [3UL, ulong.MaxValue], [2UL, 0UL]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractULongKernel(x, y, z, blockDimX: n), [5UL, ulong.MaxValue], [3UL, ulong.MaxValue], (x, y) => checked(x - y));
         foreach (var (a, b) in new[] { (0UL, 1UL), (1UL, 2UL) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractULongKernel(x, y, z, blockDimX: n), [5UL, a], [3UL, b], 2UL);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchSubtractULongKernel(x, y, z, blockDimX: n), [5UL, a], [3UL, b], (x, y) => checked(x - y));
         }
     }
 
@@ -127,12 +120,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Multiply_Int_FitsAtTheEdgesAndThrowsPastThem(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyIntKernel(x, y, z, blockDimX: n),
-            [46341, -46341, 0, int.MinValue, int.MaxValue], [46340, 46340, int.MaxValue, 1, -1],
-            [2147441940, -2147441940, 0, int.MinValue, -int.MaxValue]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyIntKernel(x, y, z, blockDimX: n), [46341, -46341, 0, int.MinValue, int.MaxValue], [46340, 46340, int.MaxValue, 1, -1], (x, y) => checked(x * y));
         foreach (var (a, b) in new[] { (46341, 46341), (int.MaxValue, 2), (int.MinValue, -1), (int.MinValue, 2), (-46341, 46341) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyIntKernel(x, y, z, blockDimX: n), [3, a], [4, b], 12);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyIntKernel(x, y, z, blockDimX: n), [3, a], [4, b], (x, y) => checked(x * y));
         }
     }
 
@@ -143,16 +134,14 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Multiply_Long_FitsAtTheEdgesAndThrowsPastThem(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyLongKernel(x, y, z, blockDimX: n),
-            [3037000499L, -3037000499L, long.MinValue, long.MaxValue, 0L], [3037000499L, 3037000499L, 1L, -1L, long.MinValue],
-            [9223372030926249001L, -9223372030926249001L, long.MinValue, -long.MaxValue, 0L]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyLongKernel(x, y, z, blockDimX: n), [3037000499L, -3037000499L, long.MinValue, long.MaxValue, 0L], [3037000499L, 3037000499L, 1L, -1L, long.MinValue], (x, y) => checked(x * y));
         foreach (var (a, b) in new[]
                  {
                      (3037000500L, 3037000500L), (long.MaxValue, 2L), (long.MinValue, -1L), (long.MinValue, 2L),
                      (-3037000500L, 3037000500L)
                  })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyLongKernel(x, y, z, blockDimX: n), [3L, a], [4L, b], 12L);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyLongKernel(x, y, z, blockDimX: n), [3L, a], [4L, b], (x, y) => checked(x * y));
         }
     }
 
@@ -162,11 +151,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Multiply_UInt_FitsAtTheEdgeAndThrowsPastIt(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyUIntKernel(x, y, z, blockDimX: n),
-            [65535u, uint.MaxValue, 0u], [65537u, 1u, uint.MaxValue], [uint.MaxValue, uint.MaxValue, 0u]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyUIntKernel(x, y, z, blockDimX: n), [65535u, uint.MaxValue, 0u], [65537u, 1u, uint.MaxValue], (x, y) => checked(x * y));
         foreach (var (a, b) in new[] { (65536u, 65536u), (uint.MaxValue, 2u) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyUIntKernel(x, y, z, blockDimX: n), [3u, a], [4u, b], 12u);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyUIntKernel(x, y, z, blockDimX: n), [3u, a], [4u, b], (x, y) => checked(x * y));
         }
     }
 
@@ -176,11 +164,10 @@ public class CheckedArithmeticTests : TranspilerTestBase
     [InlineData(true)]
     public void Multiply_ULong_FitsAtTheEdgeAndThrowsPastIt(bool forceManaged)
     {
-        Check(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyULongKernel(x, y, z, blockDimX: n),
-            [4294967295UL, ulong.MaxValue, 0UL], [4294967297UL, 1UL, ulong.MaxValue], [ulong.MaxValue, ulong.MaxValue, 0UL]);
+        CheckAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyULongKernel(x, y, z, blockDimX: n), [4294967295UL, ulong.MaxValue, 0UL], [4294967297UL, 1UL, ulong.MaxValue], (x, y) => checked(x * y));
         foreach (var (a, b) in new[] { (4294967296UL, 4294967296UL), (ulong.MaxValue, 2UL) })
         {
-            Overflows(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyULongKernel(x, y, z, blockDimX: n), [3UL, a], [4UL, b], 12UL);
+            OverflowsAgainst(forceManaged, (x, y, z, n) => CheckedArithmeticKernels.LaunchMultiplyULongKernel(x, y, z, blockDimX: n), [3UL, a], [4UL, b], (x, y) => checked(x * y));
         }
     }
 
@@ -560,6 +547,210 @@ public class CheckedArithmeticTests : TranspilerTestBase
         }
     }
 
+    // --- nint and nuint: the compound forms and the conversions that are checked as long and ulong are (#2265) ---
+
+    // mutant: GetCompoundNarrowing compares the target type without Canonical: a nint compound counts as narrowing and wraps
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NInt_CompoundAdd_ThrowsPastTheEdge(bool forceManaged)
+    {
+        var launch = (long[] x, long[] y, long[] z, uint n) => CheckedArithmeticKernels.LaunchNIntCompoundAddKernel(x, y, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5L, long.MaxValue - 1, long.MinValue + 1], [3L, 1L, -1L], (x, y) => checked(x + y));
+        foreach (var (a, b) in new[] { (long.MaxValue, 1L), (long.MinValue, -1L), (long.MaxValue, long.MaxValue) })
+        {
+            OverflowsAgainst(forceManaged, launch, [1L, a], [1L, b], (x, y) => checked(x + y));
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NUInt_CompoundSubtract_ThrowsBelowZero(bool forceManaged)
+    {
+        var launch = (ulong[] x, ulong[] y, ulong[] z, uint n) => CheckedArithmeticKernels.LaunchNUIntCompoundSubtractKernel(x, y, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5UL, ulong.MaxValue, 0UL], [3UL, ulong.MaxValue, 0UL], (x, y) => checked(x - y));
+        foreach (var (a, b) in new[] { (0UL, 1UL), (1UL, 2UL), (0UL, ulong.MaxValue) })
+        {
+            OverflowsAgainst(forceManaged, launch, [5UL, a], [3UL, b], (x, y) => checked(x - y));
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NInt_CompoundMultiply_ThrowsPastTheEdge(bool forceManaged)
+    {
+        var launch = (long[] x, long[] y, long[] z, uint n) => CheckedArithmeticKernels.LaunchNIntCompoundMultiplyKernel(x, y, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [3L, long.MaxValue, long.MinValue], [4L, 1L, 1L], (x, y) => checked(x * y));
+        foreach (var (a, b) in new[] { (long.MaxValue, 2L), (long.MinValue, -1L), (3037000500L, 3037000500L) })
+        {
+            OverflowsAgainst(forceManaged, launch, [3L, a], [4L, b], (x, y) => checked(x * y));
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NUInt_Decrement_ThrowsBelowZero(bool forceManaged)
+    {
+        var launch = (ulong[] x, ulong[] z, uint n) => CheckedArithmeticKernels.LaunchNUIntDecrementKernel(x, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5UL, 1UL, ulong.MaxValue], x => checked(x - 1));
+        OverflowsAgainst(forceManaged, launch, [5UL, 0UL], x => checked(x - 1));
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NInt_Increment_ThrowsPastTheEdge(bool forceManaged)
+    {
+        var launch = (long[] x, long[] z, uint n) => CheckedArithmeticKernels.LaunchNIntIncrementKernel(x, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5L, -1L, long.MaxValue - 1], x => checked(x + 1));
+        OverflowsAgainst(forceManaged, launch, [5L, long.MaxValue], x => checked(x + 1));
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NInt_BinaryAdd_ThrowsPastTheEdge(bool forceManaged)
+    {
+        var launch = (long[] x, long[] y, long[] z, uint n) => CheckedArithmeticKernels.LaunchNIntAddKernel(x, y, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5L, long.MaxValue - 1], [3L, 1L], (x, y) => checked(x + y));
+        OverflowsAgainst(forceManaged, launch, [5L, long.MaxValue], [3L, 1L], (x, y) => checked(x + y));
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NInt_ToInt_ThrowsOutsideTheIntRange(bool forceManaged)
+    {
+        var launch = (long[] x, int[] z, uint n) => CheckedArithmeticKernels.LaunchNIntToIntKernel(x, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5L, int.MaxValue, int.MinValue, -1L], x => checked((int)x));
+        foreach (var bad in new[] { int.MaxValue + 1L, int.MinValue - 1L, long.MaxValue, long.MinValue })
+        {
+            OverflowsAgainst(forceManaged, launch, [5L, bad], x => checked((int)x));
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ULong_ToNInt_ThrowsAboveTheLongRange(bool forceManaged)
+    {
+        var launch = (ulong[] x, long[] z, uint n) => CheckedArithmeticKernels.LaunchULongToNIntKernel(x, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5UL, (ulong)long.MaxValue], x => (long)checked((nint)x));
+        foreach (var bad in new[] { (ulong)long.MaxValue + 1UL, ulong.MaxValue })
+        {
+            OverflowsAgainst(forceManaged, launch, [5UL, bad], x => (long)checked((nint)x));
+        }
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Int_ToNUInt_ThrowsBelowZero(bool forceManaged)
+    {
+        var launch = (int[] x, ulong[] z, uint n) => CheckedArithmeticKernels.LaunchIntToNUIntKernel(x, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5, 0, int.MaxValue], x => (ulong)checked((nuint)x));
+        foreach (var bad in new[] { -1, int.MinValue })
+        {
+            OverflowsAgainst(forceManaged, launch, [5, bad], x => (ulong)checked((nuint)x));
+        }
+    }
+
+    // --- tuple conversions check each element (#2265) ---
+
+    // mutant: the tuple element conversion is written as a static_cast without the checked helper: an element of 300 gives 44
+    // An explicit tuple conversion of a tuple literal throws for the element that does not fit
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TupleLiteral_ToByte_ThrowsForAnElementThatDoesNotFit(bool forceManaged)
+    {
+        var launch = (int[] x, int[] y, byte[] z, uint n) => CheckedArithmeticKernels.LaunchTupleLiteralToByteKernel(x, y, z, blockDimX: n);
+        Func<int, int, byte> oracle = (x, y) => { var t = checked(((byte, byte))(x, y)); return (byte)(t.Item1 ^ t.Item2); };
+        CheckAgainst(forceManaged, launch, [1, 255, 0, 7], [2, 0, 255, 7], oracle);
+        foreach (var (a, b) in new[] { (300, 1), (1, 300), (-1, 0), (0, -1), (256, 0), (0, int.MinValue) })
+        {
+            OverflowsAgainst(forceManaged, launch, [1, a], [2, b], oracle);
+        }
+    }
+
+    // An explicit tuple conversion of a tuple variable throws for the element that does not fit
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TupleVariable_ToByte_ThrowsForAnElementThatDoesNotFit(bool forceManaged)
+    {
+        var launch = (int[] x, int[] y, byte[] z, uint n) => CheckedArithmeticKernels.LaunchTupleVariableToByteKernel(x, y, z, blockDimX: n);
+        Func<int, int, byte> oracle = (x, y) => { (int, int) source = (x, y); var t = checked(((byte, byte))source); return (byte)(t.Item1 ^ t.Item2); };
+        CheckAgainst(forceManaged, launch, [1, 255, 0, 7], [2, 0, 255, 7], oracle);
+        foreach (var (a, b) in new[] { (300, 1), (1, 300), (-1, 0), (0, -1), (256, 0), (0, int.MinValue) })
+        {
+            OverflowsAgainst(forceManaged, launch, [1, a], [2, b], oracle);
+        }
+    }
+
+    // An explicit conversion of a nullable tuple throws for the element that does not fit
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TupleNullable_ToByte_ThrowsForAnElementThatDoesNotFit(bool forceManaged)
+    {
+        var launch = (int[] x, int[] y, byte[] z, uint n) => CheckedArithmeticKernels.LaunchTupleNullableToByteKernel(x, y, z, blockDimX: n);
+        Func<int, int, byte> oracle = (x, y) => { (int, int)? source = (x, y); var t = checked(((byte, byte)?)source); return (byte)(t.Value.Item1 ^ t.Value.Item2); };
+        CheckAgainst(forceManaged, launch, [1, 255, 0, 7], [2, 0, 255, 7], oracle);
+        foreach (var (a, b) in new[] { (300, 1), (1, 300), (-1, 0), (0, -1), (256, 0), (0, int.MinValue) })
+        {
+            OverflowsAgainst(forceManaged, launch, [1, a], [2, b], oracle);
+        }
+    }
+
+    // A deconstruction of an explicit tuple conversion throws for the element that does not fit
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TupleDeconstruct_ToByte_ThrowsForAnElementThatDoesNotFit(bool forceManaged)
+    {
+        var launch = (int[] x, int[] y, byte[] z, uint n) => CheckedArithmeticKernels.LaunchTupleDeconstructToByteKernel(x, y, z, blockDimX: n);
+        Func<int, int, byte> oracle = (x, y) => { checked { (byte p, byte q) = ((byte, byte))(x, y); return (byte)(p ^ q); } };
+        CheckAgainst(forceManaged, launch, [1, 255, 0, 7], [2, 0, 255, 7], oracle);
+        foreach (var (a, b) in new[] { (300, 1), (1, 300), (-1, 0), (0, -1), (256, 0), (0, int.MinValue) })
+        {
+            OverflowsAgainst(forceManaged, launch, [1, a], [2, b], oracle);
+        }
+    }
+
+    // --- a user-defined conversion checks the numeric conversion before its operator (#2265) ---
+
+    // mutant: the numeric conversion before the user-defined operator is written as an implicit narrowing: 5e9 gives 705032704
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UserConversion_NarrowedBefore_ThrowsOutsideTheOperandType(bool forceManaged)
+    {
+        var launch = (long[] x, int[] z, uint n) => CheckedArithmeticKernels.LaunchUserConversionNarrowedBeforeKernel(x, z, blockDimX: n);
+        CheckAgainst(forceManaged, launch, [5L, int.MaxValue, int.MinValue], x => checked((CheckedWide)x).Value);
+        foreach (var bad in new[] { 5_000_000_000L, int.MaxValue + 1L, int.MinValue - 1L })
+        {
+            OverflowsAgainst(forceManaged, launch, [5L, bad], x => checked((CheckedWide)x).Value);
+        }
+    }
+
     // --- context ---
 
     [SkippableTheory]
@@ -730,5 +921,45 @@ public class CheckedArithmeticTests : TranspilerTestBase
         var o = new TO[a.Length];
         Assert.Throws<OverflowException>(() => Run(forceManaged, () => launch(a, o, (uint)a.Length)));
         Assert.Equal(firstResult, o[0]);
+    }
+
+    // The expected values come from the C# operator of the same context, so that the test checks the kernel against C#
+    // and not against a literal written by hand: the pair that overflows must make the oracle throw too
+    private void CheckAgainst<TA, TB, TO>(bool forceManaged, Action<TA[], TB[], TO[], uint> launch, TA[] a, TB[] b,
+        Func<TA, TB, TO> oracle)
+    {
+        var expected = new TO[a.Length];
+        for (var i = 0; i < a.Length; i++)
+        {
+            expected[i] = oracle(a[i], b[i]);
+        }
+
+        Check(forceManaged, launch, a, b, expected);
+    }
+
+    private void CheckAgainst<TA, TO>(bool forceManaged, Action<TA[], TO[], uint> launch, TA[] a, Func<TA, TO> oracle)
+    {
+        var expected = new TO[a.Length];
+        for (var i = 0; i < a.Length; i++)
+        {
+            expected[i] = oracle(a[i]);
+        }
+
+        Check(forceManaged, launch, a, expected);
+    }
+
+    private void OverflowsAgainst<TA, TB, TO>(bool forceManaged, Action<TA[], TB[], TO[], uint> launch, TA[] a, TB[] b,
+        Func<TA, TB, TO> oracle)
+    {
+        var last = a.Length - 1;
+        Assert.Throws<OverflowException>(() => oracle(a[last], b[last]));
+        Overflows(forceManaged, launch, a, b, oracle(a[0], b[0]));
+    }
+
+    private void OverflowsAgainst<TA, TO>(bool forceManaged, Action<TA[], TO[], uint> launch, TA[] a, Func<TA, TO> oracle)
+    {
+        var last = a.Length - 1;
+        Assert.Throws<OverflowException>(() => oracle(a[last]));
+        Overflows(forceManaged, launch, a, oracle(a[0]));
     }
 }
