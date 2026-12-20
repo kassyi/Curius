@@ -5283,6 +5283,11 @@
 - {file: "TestCases/Analyzers/ManagedStructMemberCopy.cu.cs", method: "MacroOps.Add", unsupported: "Cuda:IrFieldReference/-", count: 3}
 - {file: "TestCases/Analyzers/ManagedStructMemberCopy.cu.cs", method: "MacroOps.Add", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "TestCases/Analyzers/ManagedStructMemberCopy.cu.cs", method: "MacroOps.Add", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedStructMemberCopyForms.cu.cs", method: "MacroOps.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedStructMemberCopyForms.cu.cs", method: "MacroOps.Add", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedStructMemberCopyForms.cu.cs", method: "MacroOps.Add", unsupported: "Cuda:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedStructMemberCopyForms.cu.cs", method: "MacroOps.Add", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedStructMemberCopyForms.cu.cs", method: "MacroOps.Add", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "TestCases/Analyzers/MethodAttributes.cs", method: "CustomKernelClass.CustomMethod", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/MethodAttributes.cs", method: "SYN28_MethodAttributesTestCases.AggressiveInlinedFunc", reason: "None", count: 1}
 - {file: "TestCases/Analyzers/MethodAttributes.cs", method: "SYN28_MethodAttributesTestCases.MultipleAttributesFunc", reason: "None", count: 1}
