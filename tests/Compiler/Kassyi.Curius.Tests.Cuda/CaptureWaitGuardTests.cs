@@ -2,6 +2,7 @@
 using Kassyi.Curius.Runtime;
 using Kassyi.Curius.Runtime.Aot;
 using Kassyi.Curius.Runtime.Interop;
+using Kassyi.Curius.Tests.Shared.Helpers;
 
 namespace Kassyi.Curius.Tests.Cuda;
 
@@ -37,7 +38,7 @@ public class CaptureWaitGuardTests
     [Scenario(TestScenario.SadPath)]
     public void CudaEventTimerSynchronize_WhileItsStreamCaptures_ThrowsNotSupportedAndKeepsTheCapture()
     {
-        // mutant: CudaEventTimer.cs:Synchronize `StreamCaptureGuard.ThrowIfCapturing(_endStream, ...)` removed
+        // mutant: CudaEventTimer.cs:Stop `_endRecordedWhileCapturing = StreamCaptureGuard.IsCapturing(hStream)` set to false
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var stream = new CudaStream();
@@ -54,6 +55,32 @@ public class CaptureWaitGuardTests
         Assert.Contains("CudaEventTimer.Synchronize", refused.Message);
         Assert.Equal(CUstreamCaptureStatus.Active, status);
         Assert.Equal(CUresult.CudaSuccess, end);
+    }
+
+    // [WHY] The timer borrows the stream of Stop. Synchronize must not query it: a destroyed handle gives
+    // CudaErrorInvalidHandle or an access violation inside the driver, so the check runs in a child process.
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CudaEventTimerSynchronize_AfterTheStopStreamIsDestroyed_Returns()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        if (!IsolatedTestProcess.IsChild(nameof(CudaEventTimerSynchronize_AfterTheStopStreamIsDestroyed_Returns)))
+        {
+            IsolatedTestProcess.Run(
+                typeof(CaptureWaitGuardTests),
+                nameof(CudaEventTimerSynchronize_AfterTheStopStreamIsDestroyed_Returns));
+            return;
+        }
+
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var timer = new CudaEventTimer();
+        var stream = new CudaStream();
+        timer.Start(stream.Handle);
+        timer.Stop(stream.Handle);
+        stream.Dispose();
+
+        Assert.Null(Record.Exception(timer.Synchronize));
+        Assert.True(timer.GetElapsedTimeMilliseconds() >= 0f);
     }
 
     [SkippableFact]
