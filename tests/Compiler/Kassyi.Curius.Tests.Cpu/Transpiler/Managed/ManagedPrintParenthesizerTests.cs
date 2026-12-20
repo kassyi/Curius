@@ -20,12 +20,9 @@ public class ManagedPrintParenthesizerTests
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("tmp", "tmp!")]
+    [InlineData("__curius_tmp", "__curius_tmp!")]
     [InlineData("__curius_warp_temp_0", "__curius_warp_temp_0!")]
     [InlineData("__curius_ctx.__curius_call_temp_1", "__curius_ctx.__curius_call_temp_1!")]
-    [InlineData("a.b.c", "a.b.c!")]
-    [InlineData("global::N.tmp", "global::N.tmp!")]
-    [InlineData("Id<int>", "Id<int>!")]
     public void ToSource_NameInParenthesesBeforeNullForgiving_DropsTheParentheses(string name, string expected) =>
         Assert.Equal(expected, ManagedStateMachineEmitter.ToSource(NullForgiving(Parenthesized(name))));
 
@@ -33,7 +30,7 @@ public class ManagedPrintParenthesizerTests
     [Scenario(TestScenario.HappyPath)]
     public void ToSource_NameInParenthesesBeforeNullForgiving_ReadsBackAsThePostfixOperator()
     {
-        var printed = ManagedStateMachineEmitter.ToSource(NullForgiving(Parenthesized("tmp")));
+        var printed = ManagedStateMachineEmitter.ToSource(NullForgiving(Parenthesized("__curius_tmp")));
 
         var reread = SyntaxFactory.ParseExpression(printed);
 
@@ -65,40 +62,66 @@ public class ManagedPrintParenthesizerTests
     {
         var access = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
-            NullForgiving(Parenthesized("tmp")),
+            NullForgiving(Parenthesized("__curius_tmp")),
             SyntaxFactory.IdentifierName("A"));
 
-        Assert.Equal("tmp!.A", ManagedStateMachineEmitter.ToSource(access));
+        Assert.Equal("__curius_tmp!.A", ManagedStateMachineEmitter.ToSource(access));
     }
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(SyntaxKind.PostIncrementExpression, "tmp++")]
-    [InlineData(SyntaxKind.PostDecrementExpression, "tmp--")]
+    [InlineData(SyntaxKind.PostIncrementExpression, "__curius_tmp++")]
+    [InlineData(SyntaxKind.PostDecrementExpression, "__curius_tmp--")]
     public void ToSource_NameInParenthesesBeforeIncrementOrDecrement_DropsTheParentheses(
         SyntaxKind kind,
         string expected) =>
         Assert.Equal(
             expected,
-            ManagedStateMachineEmitter.ToSource(SyntaxFactory.PostfixUnaryExpression(kind, Parenthesized("tmp"))));
+            ManagedStateMachineEmitter.ToSource(SyntaxFactory.PostfixUnaryExpression(kind, Parenthesized("__curius_tmp"))));
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ToSource_NameInParenthesesAsReceiverOfInvocationElementAndMember_DropsTheParentheses()
     {
-        var invocation = SyntaxFactory.InvocationExpression(Parenthesized("callback"));
+        var invocation = SyntaxFactory.InvocationExpression(Parenthesized("__curius_callback"));
         var element = SyntaxFactory.ElementAccessExpression(
-            Parenthesized("table"),
+            Parenthesized("__curius_table"),
             SyntaxFactory.BracketedArgumentList(
                 SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(SyntaxFactory.ParseExpression("0")))));
         var member = SyntaxFactory.MemberAccessExpression(
             SyntaxKind.SimpleMemberAccessExpression,
-            Parenthesized("holder"),
+            Parenthesized("__curius_holder"),
             SyntaxFactory.IdentifierName("Field"));
 
-        Assert.Equal("callback()", ManagedStateMachineEmitter.ToSource(invocation));
-        Assert.Equal("table[0]", ManagedStateMachineEmitter.ToSource(element));
-        Assert.Equal("holder.Field", ManagedStateMachineEmitter.ToSource(member));
+        Assert.Equal("__curius_callback()", ManagedStateMachineEmitter.ToSource(invocation));
+        Assert.Equal("__curius_table[0]", ManagedStateMachineEmitter.ToSource(element));
+        Assert.Equal("__curius_holder.Field", ManagedStateMachineEmitter.ToSource(member));
+    }
+
+    // A name the user wrote is no temporary: the parentheses the user wrote stay, where a postfix operator, a call, an
+    // element access or a member access follows, as in anywhere else
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("tmp")]
+    [InlineData("a.b.c")]
+    [InlineData("global::N.tmp")]
+    [InlineData("Id<int>")]
+    [InlineData("__curius_ctx.b")]
+    public void ToSource_UserNameInParenthesesBeforeNullForgiving_KeepsTheParentheses(string name) =>
+        Assert.Equal($"({name})!", ManagedStateMachineEmitter.ToSource(NullForgiving(Parenthesized(name))));
+
+    // a < (b).C, d > (e) is two comparisons; with b.C unparenthesized it is the call of a generic method
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ToSource_UserMemberInParenthesesBeforeMemberAccess_KeepsTheParentheses()
+    {
+        var source = "M(a < (b).C, d > (e))";
+
+        var printed = ManagedStateMachineEmitter.ToSource(SyntaxFactory.ParseExpression(source));
+
+        Assert.Equal(source, printed);
+        var call = Assert.IsType<InvocationExpressionSyntax>(SyntaxFactory.ParseExpression(printed));
+        Assert.Equal(2, call.ArgumentList.Arguments.Count);
     }
 
     [Fact]
