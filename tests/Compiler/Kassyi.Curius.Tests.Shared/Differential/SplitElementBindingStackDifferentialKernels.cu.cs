@@ -16,7 +16,7 @@ public ref struct ElementBindingHolder
 /// A ref struct whose indexer is a get / set accessor pair (it returns no reference); each accessor appends a digit to
 /// the log (1 for the getter, 2 for the setter).
 /// </summary>
-public ref struct ElementBindingLoggedWrap
+public ref partial struct ElementBindingLoggedWrap
 {
     public Span<int> S;
     public Span<int> Log;

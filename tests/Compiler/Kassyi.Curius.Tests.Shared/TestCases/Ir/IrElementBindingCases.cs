@@ -3,7 +3,7 @@ using Kassyi.Curius.Core;
 
 namespace IrElementBindingCases;
 
-public struct Pair
+public partial struct Pair
 {
     public int X;
 
@@ -25,7 +25,7 @@ public ref struct Outer
 }
 
 // A ref struct whose indexer is a get / set accessor pair (it returns no reference) that logs each call
-public ref struct LoggedWrap
+public ref partial struct LoggedWrap
 {
     public Span<int> S;
     public Span<int> Log;
