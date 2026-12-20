@@ -65,6 +65,47 @@ public class GpuWorkspaceTeardownTests
 
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
+    public void Finalizer_IsolatedAfterPrimaryContextReset_DoesNotEndTheProcess()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(Finalizer_IsolatedAfterPrimaryContextReset_DoesNotEndTheProcess);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuWorkspaceTeardownTests), Name);
+            return;
+        }
+
+        // The isolated context survives the reset, but the page-locked error slot of the global context does not
+        var workspace = CreateIsolatedWorkspace();
+        PrimaryContextReset.Run();
+
+        AssertFinalized(workspace);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Dispose_IsolatedAfterPrimaryContextReset_ThrowsAggregateWithTheResetError()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(Dispose_IsolatedAfterPrimaryContextReset_ThrowsAggregateWithTheResetError);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuWorkspaceTeardownTests), Name);
+            return;
+        }
+
+        var workspace = new GpuWorkspace(Words, useIsolatedContext: true);
+        PrimaryContextReset.Run();
+
+        var thrown = Assert.Throws<AggregateException>(workspace.Dispose);
+
+        var inner = Assert.IsType<InvalidOperationException>(Assert.Single(thrown.InnerExceptions));
+        Assert.Contains("was reset", inner.Message, StringComparison.Ordinal);
+        workspace.Dispose();
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
     public void Ctor_SharedAfterReset_ThrowsTheResetErrorOnce()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
@@ -121,7 +162,8 @@ public class GpuWorkspaceTeardownTests
             var thrown = TryCreate();
 
             Assert.Equal(SimulatedReason, thrown.Message);
-            // The failed constructor leaves an object whose finalizer runs here, while the driver is still unsupported
+            // The failed constructor leaves an object that nothing refers to. If the collection below finalizes it, it
+            // does so while the driver is still unsupported; the object is not observable, so only a crash shows it
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
@@ -152,6 +194,10 @@ public class GpuWorkspaceTeardownTests
     // The workspace of the caller is dropped by the callee, so that no local of the test keeps it alive
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference CreateWorkspace() => new(new GpuWorkspace(Words), trackResurrection: true);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference CreateIsolatedWorkspace() =>
+        new(new GpuWorkspace(Words, useIsolatedContext: true), trackResurrection: true);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference CreateCpuWorkspace()
