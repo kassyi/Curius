@@ -99,7 +99,7 @@ public sealed class UsingUnwindBarrierTests
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
         var ex = Assert.IsType<SwitchExpressionException>(thrown);
-        Assert.Contains(ex.Data["Curius.ThreadIndex"], new object?[] { "(3,0,0)", "(40,0,0)" });
+        Assert.Contains((string)ex.Data["Curius.ThreadIndex"], new[] { "(3,0,0)", "(40,0,0)" });
         AssertArrivedThreadsWrote(result, 3, 40);
     }
 
@@ -127,7 +127,7 @@ public sealed class UsingUnwindBarrierTests
     // Dispose, as C# throws the one of a finally block
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
-    public async Task DisposeFailsAfterCheck_InlineIndexCheck_ReplacesTheFailure()
+    public async Task DisposeFailsAfterCheck_InlineDivisorCheck_ReplacesTheFailure()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         int[] keys = [UsingUnwindBarrierKernels.FailKey];
@@ -138,7 +138,7 @@ public sealed class UsingUnwindBarrierTests
             UsingUnwindBarrierKernels.LaunchDisposeFailsAfterCheckKernel(keys, data, result, blockDimX: BlockSize)));
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
-        var ex = Assert.IsType<IndexOutOfRangeException>(thrown);
+        var ex = Assert.IsType<DivideByZeroException>(thrown);
         Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
         AssertArrivedThreadsWrote(result, 0);
     }

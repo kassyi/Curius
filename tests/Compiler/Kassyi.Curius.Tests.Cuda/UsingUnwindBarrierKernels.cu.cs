@@ -28,15 +28,15 @@ public unsafe struct OwnArrivalWaitingResource : IDisposable
     }
 }
 
-/// <summary>A resource whose <c>Dispose</c> fails an index check.</summary>
-public struct IndexFailingResource : IDisposable
+/// <summary>A resource whose <c>Dispose</c> divides by zero, a check that the release build keeps.</summary>
+public struct DivisionFailingResource : IDisposable
 {
     public int[] Data;
-    public int Index;
+    public int Divisor;
 
     public void Dispose()
     {
-        Data[Index] = 1;
+        Data[0] = 10 / Divisor;
     }
 }
 
@@ -154,7 +154,7 @@ public static partial class UsingUnwindBarrierKernels
         }
     }
 
-    // The body of thread 0 fails a switch expression, then its Dispose fails an index check: the second failure
+    // The body of thread 0 fails a switch expression, then its Dispose divides by zero: the second failure
     // replaces the first, as C# throws the exception of a finally block instead of the one in flight
     [GpuKernel]
     public static void DisposeFailsAfterCheckKernel(int[] keys, int[] data, int[] result)
@@ -162,7 +162,7 @@ public static partial class UsingUnwindBarrierKernels
         int tid = ThreadIndex.X;
         if (tid == 0)
         {
-            using (var r = new IndexFailingResource { Data = data, Index = data.Length + 5 })
+            using (var r = new DivisionFailingResource { Data = data, Divisor = data[1] })
             {
                 result[0] = keys[0] switch { 0 => 1, 1 => 2 };
             }
