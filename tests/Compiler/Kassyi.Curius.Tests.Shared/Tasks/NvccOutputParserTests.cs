@@ -180,4 +180,28 @@ public class NvccOutputParserTests
             SpillSuppression.IsSuppressed("ptxas info    : Function properties for __curius_k_Foo", suppressed)
         );
     }
+
+    // #695: ptxas stops an entry function above 48 KB of static shared memory; Curius adds the way out
+    [Fact]
+    public void TryFindSharedMemoryOverflow_PtxasError_ReturnsEntryAndSizes()
+    {
+        var error = "ptxas error   : Entry function '_Z12K695Fill_Kernel' uses too much shared data (0x10004 bytes, 0xc000 max)";
+
+        var found = NvccOutputParser.TryFindSharedMemoryOverflow("noise\n" + error, out var entry, out var used,
+            out var max);
+
+        Assert.True(found);
+        Assert.Equal("_Z12K695Fill_Kernel", entry);
+        Assert.Equal(0x10004, used);
+        Assert.Equal(0xc000, max);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("ptxas info    : Used 16 registers, 49156 bytes smem")]
+    [InlineData("ptxas error   : Entry function 'k' uses too much shared data (0xZZ bytes, 0xc000 max)")]
+    public void TryFindSharedMemoryOverflow_OtherText_ReturnsFalse(string text)
+    {
+        Assert.False(NvccOutputParser.TryFindSharedMemoryOverflow(text, out _, out _, out _));
+    }
 }

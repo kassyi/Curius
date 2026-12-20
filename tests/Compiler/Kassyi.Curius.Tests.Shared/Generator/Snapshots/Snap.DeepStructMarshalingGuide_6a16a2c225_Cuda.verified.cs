@@ -1168,10 +1168,10 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Crypto
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__ModernKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CryptoContext __curius_id_0_ctx, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-unsigned int* __curius_id_1_a = __curius_id_0_ctx.__curius_mb_OperandA;
-unsigned int* __curius_id_2_b = __curius_id_0_ctx.__curius_mb_OperandB;
-unsigned int* __curius_id_3_result = __curius_id_0_ctx.__curius_mb_Result;
-unsigned int* __curius_id_4_scratch = __curius_id_0_ctx.__curius_mb_Scratch;
+unsigned int* __curius_id_1_a = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_OperandA);
+unsigned int* __curius_id_2_b = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_OperandB);
+unsigned int* __curius_id_3_result = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_Result);
+unsigned int* __curius_id_4_scratch = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_Scratch);
 {
 __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__FastMontgomeryMultiply(__curius_id_1_a,__curius_id_2_b,__curius_id_3_result,__curius_id_4_scratch,__curius_id_0_ctx.__curius_mb_Length);
 }

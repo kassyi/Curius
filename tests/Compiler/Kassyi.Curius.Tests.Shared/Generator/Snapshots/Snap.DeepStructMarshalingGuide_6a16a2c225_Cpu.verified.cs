@@ -938,10 +938,10 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-unsigned int* __curius_id_1_a = __curius_id_0_ctx.__curius_mb_OperandA;
-unsigned int* __curius_id_2_b = __curius_id_0_ctx.__curius_mb_OperandB;
-unsigned int* __curius_id_3_result = __curius_id_0_ctx.__curius_mb_Result;
-unsigned int* __curius_id_4_scratch = __curius_id_0_ctx.__curius_mb_Scratch;
+unsigned int* __curius_id_1_a = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_OperandA);
+unsigned int* __curius_id_2_b = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_OperandB);
+unsigned int* __curius_id_3_result = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_Result);
+unsigned int* __curius_id_4_scratch = __curius_pinned_data(__curius_id_0_ctx.__curius_mb_Scratch);
 {
 __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__DeepStructMarshalingGuideKernels__FastMontgomeryMultiply(__curius_id_1_a,__curius_id_2_b,__curius_id_3_result,__curius_id_4_scratch,__curius_id_0_ctx.__curius_mb_Length);
 }
