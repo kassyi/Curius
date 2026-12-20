@@ -153,8 +153,8 @@ __device__ __forceinline__ bool __curius_record_has_own_coordinates(CuriusDevice
 // [WHY] The system-scope forms. The CUDA programming guide (memory model, atomicity) makes an atomic at system scope
 // atomic with respect to the host for an object in mapped memory only when the device reports
 // hostNativeAtomicSupported = 1; the guide's section on mapped memory says that atomics on mapped host memory are not
-// guaranteed to be atomic from the host's point of view on every system. On a system that reports 0 (the GPU of the
-// development machine does), the host's Interlocked and these atomics are not guaranteed to exclude each other either;
+// guaranteed to be atomic from the host's point of view on every system. On a system that reports 0 (a link without
+// native atomics), the host's Interlocked and these atomics are not guaranteed to exclude each other either;
 // the host takes a record by one CAS before it copies (DeviceErrorSlot.TryConsumeRecord) so that a host that wins the
 // race leaves the device's replacement nothing to take, and the rest is the limit of the hardware
 __device__ __forceinline__ unsigned long long __curius_record_cas(unsigned long long* word, unsigned long long compare,

@@ -283,7 +283,7 @@ public static unsafe class DeviceErrorSlot
             // replacement happens depends on this timing. The device side uses the system-scope atomics
             // (Prelude.cu, __curius_record_cas), which the CUDA programming guide makes atomic with respect to this
             // Interlocked only when the device reports hostNativeAtomicSupported = 1; where it reports 0 (a link
-            // without native atomics, as the development GPU), the guide does not guarantee that the two exclude each
+            // without native atomics), the guide does not guarantee that the two exclude each
             // other, and a torn payload cannot be ruled out by this code
             if (Interlocked.CompareExchange(ref claim, word & ~(ulong)CuriusErrorMapper.CompletionBit, word) != word)
             {
