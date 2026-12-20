@@ -113,7 +113,7 @@ public class MSBuildNativeRuntimeLibraryTests : IDisposable
         var projectDir = Path.Combine(_testRoot, name);
         var objDir = Path.Combine(projectDir, "obj", "Debug", "net10.0");
         Directory.CreateDirectory(objDir);
-        File.WriteAllText(Path.Combine(objDir, name + ".cpp"), "// kernel");
+        File.WriteAllText(Path.Combine(objDir, name + ".cpp"), NativeUnitFixtures.ModuleHeader() + "// kernel");
         File.WriteAllLines(Path.Combine(objDir, "Kassyi.Curius.Kernels.artifacts"), [name + ".cpp"]);
         File.WriteAllText(Path.Combine(projectDir, name + ".csproj"), $"""
             <Project Sdk="Microsoft.NET.Sdk">

@@ -448,50 +448,63 @@ public class CppParallelBuildTests
         Assert.Contains("Mod.1.g.cpp", compiledUnit.Arguments);
     }
 
+    // The line that the generator writes decides; a build that flips it recompiles the units (their hash and their
+    // arguments change) and links the module with the other flags
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void CompileCppToNativeTask_NativeBarrierModelChanged_RecompilesAllUnits()
+    public void CompileCppToNativeTask_NativeStacksLineChanged_RecompilesAllUnits()
     {
         using var ctx = new CompileTaskTestContext();
-        ctx.CreateDummySource("Mod.g.cpp", "// unit 0");
-        ctx.CreateDummySource("Mod.1.g.cpp", "// unit 1");
         var objDir = Path.Combine(ctx.TempDir, "objs");
         var hostArch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
 
-        var stateMachine1 = ctx.CreateCppTask(
-            ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stateMachine1.CuriusNativeBarrierModel = "StateMachine";
-        Assert.True(stateMachine1.Execute());
+        void WriteUnits(bool runsOnNativeStacks)
+        {
+            ctx.CreateDummySource("Mod.g.cpp", "// unit 0", runsOnNativeStacks);
+            ctx.CreateDummySource("Mod.1.g.cpp", "// unit 1", runsOnNativeStacks);
+        }
+
+        CompileCppToNativeTask CreateTask() =>
+            ctx.CreateCppTask(["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
+
+        WriteUnits(runsOnNativeStacks: false);
+        Assert.True(CreateTask().Execute());
         Assert.Equal(2, CountGccCompiles(ctx.Runner));
 
         ctx.Runner.Invocations.Clear();
-        var stateMachine2 = ctx.CreateCppTask(
-            ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stateMachine2.CuriusNativeBarrierModel = "StateMachine";
-        Assert.True(stateMachine2.Execute());
+        Assert.True(CreateTask().Execute());
         Assert.Equal(0, CountGccCompiles(ctx.Runner));
 
         ctx.Runner.Invocations.Clear();
-        var stackTask = ctx.CreateCppTask(
-            ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stackTask.CuriusNativeBarrierModel = "Stack";
-        Assert.True(stackTask.Execute());
+        WriteUnits(runsOnNativeStacks: true);
+        Assert.True(CreateTask().Execute());
         Assert.Equal(2, CountGccCompiles(ctx.Runner));
         Assert.All(
             ctx.Runner.Invocations.Where(i => i.FileName == "g++" && i.Arguments.StartsWith("-c ", StringComparison.Ordinal)),
             i => Assert.Contains("-fstack-clash-protection", i.Arguments, StringComparison.Ordinal));
+        var stackLink = Assert.Single(
+            ctx.Runner.Invocations, i => i.FileName == "g++" && i.Arguments.Contains("-shared"));
+        Assert.Contains("-Wl,-z,nodelete", stackLink.Arguments, StringComparison.Ordinal);
         var recordPath = Path.Combine(objDir, hostArch, "Mod.o" + CompileCppToNativeTask.CommandRecordExtension);
         Assert.Contains("-fstack-clash-protection", File.ReadAllText(recordPath), StringComparison.Ordinal);
 
+        // Nothing to compile, but the module is linked again with the flag of its line
         ctx.Runner.Invocations.Clear();
-        var stateMachine3 = ctx.CreateCppTask(
-            ["Mod.g.cpp", "Mod.1.g.cpp"], ctx.CreateGccClangToolchain("g++"), objDir);
-        stateMachine3.CuriusNativeBarrierModel = "StateMachine";
-        Assert.True(stateMachine3.Execute());
+        Assert.True(CreateTask().Execute());
+        Assert.Equal(0, CountGccCompiles(ctx.Runner));
+        var relink = Assert.Single(ctx.Runner.Invocations, i => i.FileName == "g++" && i.Arguments.Contains("-shared"));
+        Assert.Contains("-Wl,-z,nodelete", relink.Arguments, StringComparison.Ordinal);
+
+        ctx.Runner.Invocations.Clear();
+        WriteUnits(runsOnNativeStacks: false);
+        Assert.True(CreateTask().Execute());
         Assert.Equal(2, CountGccCompiles(ctx.Runner));
         Assert.All(
             ctx.Runner.Invocations.Where(i => i.FileName == "g++" && i.Arguments.StartsWith("-c ", StringComparison.Ordinal)),
             i => Assert.DoesNotContain("-fstack-clash-protection", i.Arguments, StringComparison.Ordinal));
+        var plainLink = Assert.Single(
+            ctx.Runner.Invocations, i => i.FileName == "g++" && i.Arguments.Contains("-shared"));
+        Assert.DoesNotContain("-Wl,-z,nodelete", plainLink.Arguments, StringComparison.Ordinal);
     }
 
     [Theory]
