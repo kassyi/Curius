@@ -8,7 +8,8 @@
 //       configured remote Linux worker via `job-queue.js run --remote`, falling back to WSL on Windows if remote
 //       offload is unconfigured or unreachable before execution.
 //     - GPU lane (main worktree, one step at a time): differential fuzzer, test-stability loop, coverage,
-//       mutate-gpumath, and mutate-compiler-cuda, which takes no GPU turn but builds in the same worktree.
+//       cuda-both-stacks (Tests.Cuda with both CPU paths on stacks), mutate-gpumath, and mutate-compiler-cuda,
+//       which takes no GPU turn but builds in the same worktree.
 //     - Heavy CPU lane (isolated temporary git worktree when clean): `mutate-compiler`, avoiding MSBuild bin/obj
 //       file-lock collisions with the GPU lane.
 // Each step is queued as its own job-queue.js job, so live progress appears in `just queue-watch` and other chats can
