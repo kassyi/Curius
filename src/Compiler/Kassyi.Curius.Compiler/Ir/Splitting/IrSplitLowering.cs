@@ -34,6 +34,15 @@ internal static class IrSplitLowering
             return null;
         }
 
+        // [WHY] The state machine has no rule yet for the continue position of these loops, for the state of a
+        // foreach, or for code moved across a jump or a label
+        if (FindFirstUnsupportedStatement(method.Body) is { } unsupported)
+        {
+            failure = new IrSplitLoweringFailure(IrSplitLoweringFailureKind.UnsupportedStatement,
+                IrSpillFallback.None, IrSpillApplySkip.None, unsupported.Source);
+            return null;
+        }
+
         var loweredStatements = new Dictionary<IrStatement, IrLoweredStatement>();
         var originalLoopConditions = new Dictionary<IrWhile, IrLoweredCondition>();
         foreach (var statementPlan in plan.Statements)
@@ -109,6 +118,19 @@ internal static class IrSplitLowering
         return IrNodeChildren.Of(node)
             .AsStackEnumerable()
             .Any(trees, static (child, syntaxTrees) => HoldsSplit(child, syntaxTrees));
+    }
+
+    private static IrStatement? FindFirstUnsupportedStatement(IrNode node)
+    {
+        foreach (var descendant in IrNodeChildren.DescendantsAndSelf(node))
+        {
+            if (descendant is IrDoWhile or IrFor or IrForEach or IrJump or IrLabeledStatement)
+            {
+                return (IrStatement)descendant;
+            }
+        }
+
+        return null;
     }
 
     private static IrOpaqueStatement? FindFirstOpaqueStatement(IrNode node)

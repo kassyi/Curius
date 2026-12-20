@@ -7,9 +7,11 @@ namespace Kassyi.Curius.Compiler.Ir;
 internal static class IrNodeChildren
 {
     /// <summary>
-    /// The nodes directly below <paramref name="node"/>, in the order of its fields: a receiver before the arguments,
-    /// the arguments in parameter order; an opaque node has none.
+    /// The nodes directly below <paramref name="node"/>, in spelling order: the order a writer spells them, a receiver
+    /// before the arguments, the arguments in parameter order; an opaque node, a leaf and a jump have none. For an
+    /// <see cref="IrLoop"/> this is not the order of evaluation: use <see cref="LoopRoleOf"/>.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The kind of <paramref name="node"/> has no row.</exception>
     public static IrNode[] Of(IrNode node) => node switch
     {
         IrBlock block => [.. block.Statements],
@@ -18,6 +20,10 @@ internal static class IrNodeChildren
         IrReturn @return => Optional(@return.Value),
         IrIf @if => @if.Else is { } @else ? [@if.Condition, @if.Then, @else] : [@if.Condition, @if.Then],
         IrWhile @while => [@while.Condition, @while.Body],
+        IrDoWhile doWhile => [doWhile.Body, doWhile.Condition],
+        IrFor @for => OfFor(@for),
+        IrForEach forEach => [forEach.Collection, forEach.Body],
+        IrLabeledStatement labeled => Optional(labeled.Statement),
         IrFieldReference field => Optional(field.Receiver),
         IrElementReference element => [element.Receiver, element.Index],
         IrPropertyReference property => WithArguments(property.Receiver, property.Arguments),
@@ -37,8 +43,54 @@ internal static class IrNodeChildren
         IrArrayCreation array => [array.Length, .. array.Elements],
         IrSequence sequence => [.. sequence.SideEffects, sequence.Value],
         IrRuntimeCall runtime => WithRuntimeArguments(runtime.Arguments),
-        _ => []
+        IrConstant or IrDefaultValue or IrDiscard or IrInitializedObject or IrVariableReference or IrOpaqueExpression
+            or IrOpaqueStatement or IrJump => [],
+        _ => throw new InvalidOperationException(
+            $"IrNodeChildren has no row for a node of kind {node.GetType().Name}.")
     };
+
+    /// <summary>
+    /// When <paramref name="child"/>, a node directly below <paramref name="loop"/>, is evaluated in the C# order of
+    /// evaluation.
+    /// </summary>
+    /// <exception cref="InvalidOperationException"><paramref name="child"/> is not directly below the loop.</exception>
+    public static IrLoopRole LoopRoleOf(IrLoop loop, IrNode child)
+    {
+        if (child == loop.Body)
+        {
+            return IrLoopRole.Body;
+        }
+
+        IrLoopRole? role = loop switch
+        {
+            IrWhile @while when child == @while.Condition => IrLoopRole.EachIterationBeforeBody,
+            IrDoWhile doWhile when child == doWhile.Condition => IrLoopRole.EachIterationAfterBody,
+            IrFor @for when child == @for.Condition => IrLoopRole.EachIterationBeforeBody,
+            IrFor @for when child is IrStatement initializer && @for.Before.Contains(initializer) =>
+                IrLoopRole.Once,
+            IrFor @for when child is IrExpression incrementor && @for.Incrementors.Contains(incrementor) =>
+                IrLoopRole.EachIterationAfterBody,
+            IrForEach forEach when child == forEach.Collection => IrLoopRole.Once,
+            _ => null
+        };
+        return role ?? throw new InvalidOperationException(
+            $"A node of kind {child.GetType().Name} is not a child of the {loop.GetType().Name}.");
+    }
+
+    // Spelled as for (before; condition; incrementors) body
+    private static IrNode[] OfFor(IrFor @for)
+    {
+        var children = new List<IrNode>(@for.Before.Length + @for.Incrementors.Length + 2);
+        children.AddRange(@for.Before);
+        if (@for.Condition is { } condition)
+        {
+            children.Add(condition);
+        }
+
+        children.AddRange(@for.Incrementors);
+        children.Add(@for.Body);
+        return [.. children];
+    }
 
     /// <summary>Whether <paramref name="predicate"/> holds for <paramref name="node"/> or a node below it; stops at
     /// the first match.</summary>
