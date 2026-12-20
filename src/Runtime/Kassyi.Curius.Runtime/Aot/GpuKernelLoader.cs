@@ -96,6 +96,13 @@ public static unsafe class GpuKernelLoader
     /// was destroyed meanwhile makes the shared context current in its place.
     /// </para>
     /// <para>
+    /// A scope on an isolated context checks that the primary context was not reset (the device error slot that every
+    /// launch and copy reads is memory of the primary context), except a scope inside an open scope of the same
+    /// context: it relies on the check of the outer scope, so a reset made by another component while the outer scope
+    /// is open is not found by the nested one, and the next launch may read freed memory. Scopes that are not nested
+    /// (one after the other) check every time.
+    /// </para>
+    /// <para>
     /// A context that is destroyed while a thread has it open (a thread other than the one that calls
     /// <see cref="DestroyContext"/>) stays current on that thread, and the driver fails the calls that use it. The thread
     /// must not use it again: see <see cref="DestroyContext"/>.
@@ -169,10 +176,11 @@ public static unsafe class GpuKernelLoader
             _prevActiveContext = active;
             var global = GlobalLifetime;
             var target = explicitContext ?? Default(active, global);
-            if (target == global || explicitContext is not null)
+            if (target == global || (explicitContext is not null && target != active))
             {
                 // The device error slot that each launch and copy reads is memory of the global context, also when the
-                // scope is on another context
+                // scope is on another context. A scope inside an open scope of the same context (the thread's active
+                // one, which a scope on another context or the first scope on this one has checked) does not ask again
                 ThrowIfGlobalContextReset();
             }
 

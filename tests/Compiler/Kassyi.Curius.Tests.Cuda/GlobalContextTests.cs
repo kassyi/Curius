@@ -92,6 +92,117 @@ public class GlobalContextTests
         }
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Scope_OnIsolatedContextAfterAResetBetweenTwoScopes_ThrowsInvalidOperation()
+    {
+        // A scope that is not inside an open scope of the same context checks the primary context, also when an earlier
+        // scope of that context passed the check.
+        // mutant: GpuKernelLoader.cs:CudaContextScope the reset check of an explicit context always skipped
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(Scope_OnIsolatedContextAfterAResetBetweenTwoScopes_ThrowsInvalidOperation);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GlobalContextTests), Name);
+            return;
+        }
+
+        var isolated = IsolatedContext.Create();
+        try
+        {
+            AssertAddKernelAdds();
+            using (new GpuKernelLoader.CudaContextScope(isolated.Handle))
+            {
+            }
+
+            CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+            CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxReset_v2(device));
+
+            var refused = Assert.Throws<InvalidOperationException>(() =>
+            {
+                using var scope = new GpuKernelLoader.CudaContextScope(isolated.Handle);
+            });
+            Assert.Contains("was reset", refused.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            isolated.Dispose();
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Scope_OnIsolatedContextAfterAResetBeforeTheOuterScope_ThrowsAtTheOuterScope()
+    {
+        // The outer scope is the one that checks: a nested scope of the same context is never reached.
+        // mutant: GpuKernelLoader.cs:CudaContextScope the reset check of an explicit context always skipped
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(Scope_OnIsolatedContextAfterAResetBeforeTheOuterScope_ThrowsAtTheOuterScope);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GlobalContextTests), Name);
+            return;
+        }
+
+        var isolated = IsolatedContext.Create();
+        try
+        {
+            AssertAddKernelAdds();
+            CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+            CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxReset_v2(device));
+
+            var nestedOpened = false;
+            var refused = Assert.Throws<InvalidOperationException>(() =>
+            {
+                using var outer = new GpuKernelLoader.CudaContextScope(isolated.Handle);
+                nestedOpened = true;
+            });
+            Assert.Contains("was reset", refused.Message, StringComparison.Ordinal);
+            Assert.False(nestedOpened);
+        }
+        finally
+        {
+            isolated.Dispose();
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Scope_NestedInScopeOfTheSameContextAfterAReset_IsNotChecked()
+    {
+        // Documented limit: a scope inside an open scope of the same isolated context relies on the check of the outer
+        // scope, so a reset made inside the outer scope is not found by the nested one.
+        // mutant: none; documents the skip, which Scope_OnIsolatedContextAfterAResetBetweenTwoScopes_ThrowsInvalidOperation bounds
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(Scope_NestedInScopeOfTheSameContextAfterAReset_IsNotChecked);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GlobalContextTests), Name);
+            return;
+        }
+
+        var isolated = IsolatedContext.Create();
+        try
+        {
+            AssertAddKernelAdds();
+            using (new GpuKernelLoader.CudaContextScope(isolated.Handle))
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+                CudaException.ThrowIfError(CudaDriverApi.cuDevicePrimaryCtxReset_v2(device));
+
+                var nested = Record.Exception(() =>
+                {
+                    using var inner = new GpuKernelLoader.CudaContextScope(isolated.Handle);
+                });
+                Assert.Null(nested);
+            }
+        }
+        finally
+        {
+            isolated.Dispose();
+        }
+    }
+
     private static void AssertRefused()
     {
         var thrown = Record.Exception(AssertAddKernelAdds);
