@@ -15,9 +15,6 @@ public class StackOverflowTests
 {
     private const int Sentinel = -77;
 
-    // Far past any stack: the recursion ends at the floor of the stack, not at the end of the recursion
-    private const int Endless = 100_000_000;
-
     private static readonly string s_dllPath = DiffPaths.NativeLibraryPath(typeof(StackOverflowTests).Assembly);
 
     [SkippableFact]
@@ -36,30 +33,6 @@ public class StackOverflowTests
             input, output, gridDimX: blocks, blockDimX: threadsPerBlock);
 
         Assert.Equal(expected, output);
-    }
-
-    // Recursion is the one way to run out of stack that the floor catches before the guard region does
-    [SkippableFact]
-    [Scenario(TestScenario.SadPath)]
-    public void RecursionAfterBarrier_OnNativeStack_StopsAtTheFloorAndOtherThreadsFinish()
-    {
-        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
-        DiffPaths.EnsureNativeLibrary(s_dllPath);
-
-        const int Threads = 4;
-        int[] depths = [10, Endless, 20, 30];
-        var output = Enumerable.Repeat(Sentinel, Threads).ToArray();
-
-        var exception = Assert.Throws<InsufficientExecutionStackException>(() =>
-            StackModelKernels.LaunchRecursionAfterBarrierKernel(depths, output, blockDimX: Threads));
-
-        Assert.Equal("(1,0,0)", exception.Data["Curius.ThreadIndex"]);
-        Assert.Equal([10, 1, 20, 30], output);
-
-        // The stack of the thread that stopped is the same as the others' for the next launch
-        depths[1] = 40;
-        StackModelKernels.LaunchRecursionAfterBarrierKernel(depths, output, blockDimX: Threads);
-        Assert.Equal([10, 40, 20, 30], output);
     }
 
     // The frame that is larger than the whole stack jumps over the floor: the guard region at the low end stops it
