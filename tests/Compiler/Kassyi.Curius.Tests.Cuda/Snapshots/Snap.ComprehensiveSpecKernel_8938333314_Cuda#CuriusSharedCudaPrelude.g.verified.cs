@@ -431,9 +431,9 @@ if (epoch == 0u) { return nullptr; }
 return __curius_launch_abort_word_of(epoch);
 }
 
-// Set in the code of a record that a thread made while it unwinds (__curius_trap_unwind), before the Dispose of its using
-// scopes ran. A failure of the same thread after it replaces such a record, as C# throws the exception of a finally
-// block instead of the one in flight. The host masks the code with 0xFFFF.
+// Set in the code of a record that a thread made while it unwinds (__curius_trap_unwind),
+// before the Dispose of its using scopes ran. A failure of the same thread after it replaces such a record,
+// as C# throws the exception of a finally block instead of the one in flight. The host masks the code with 0xFFFF.
 #define __CURIUS_REPLACEABLE 0x20000u
 
 // The coordinates of the calling thread as a record holds them
