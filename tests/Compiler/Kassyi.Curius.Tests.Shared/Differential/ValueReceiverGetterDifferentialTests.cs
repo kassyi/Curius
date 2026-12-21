@@ -25,6 +25,12 @@ public class ValueReceiverGetterDifferentialTests
         ["ConditionalReceiver"] = Case(nameof(K.ReadConditionalKernel),
             static (r, c) => K.LaunchReadConditionalKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static t => (t + 1) * 100 + t),
+        ["FieldOfConditionalReceiver"] = Case(nameof(K.ReadFieldOfConditionalKernel),
+            static (r, c) => K.LaunchReadFieldOfConditionalKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => (t + 1) * 100 + t),
+        ["PackedConditionalReceiver"] = Case(nameof(K.ReadPackedConditionalKernel),
+            static (r, c) => K.LaunchReadPackedConditionalKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => (t + 1) * 100 + t),
         ["AutoPropertyReceiver"] = Case(nameof(K.ReadAutoPropertyKernel),
             static (r, c) => K.LaunchReadAutoPropertyKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static t => (t + 1) * 100 + t),
@@ -50,6 +56,14 @@ public class ValueReceiverGetterDifferentialTests
         ["RefConditionalReceiver"] = Case(nameof(K.ReadRefConditionalKernel),
             static (r, c) => K.LaunchReadRefConditionalKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static t => (t + 1) * 100 + t + 1),
+
+        // A ref assignment is the variable it binds: the getter and the indexer write p
+        ["RefAssignmentReceiver"] = Case(nameof(K.ReadRefAssignmentKernel),
+            static (r, c) => K.LaunchReadRefAssignmentKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => (t + 1) * 100 + t + 1),
+        ["IndexerOfRefAssignmentReceiver"] = Case(nameof(K.ReadIndexerOfRefAssignmentKernel),
+            static (r, c) => K.LaunchReadIndexerOfRefAssignmentKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => (t + 3) * 100 + t + 3),
 
         // The getter writes nothing, so a copy and the variable read the same
         ["ReadonlyGetterOfConditionalReceiver"] = Case(nameof(K.ReadReadonlyGetterOfConditionalKernel),

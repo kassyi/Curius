@@ -13466,6 +13466,16 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "SpanReceiverDifferentialKernels.ParenthesizedLocalReceiverKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SpanReceiverDifferentialKernels.RefConditionalReceiverKernel":
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 3}
   "SpanReceiverDifferentialKernels.SliceOfParameter":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
@@ -15743,6 +15753,39 @@
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
   "ValueReceiverGetterDifferentialKernels.ReadRefConditionalKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+"Differential/ValueReceiverGetterIrExcluded.cu.cs":
+  "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditionalKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadIndexerOfRefAssignment":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadIndexerOfRefAssignmentKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadPackedConditional":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadPackedConditionalKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadRefAssignment":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadRefAssignmentKernel":
     "IrVariableReference/Parameter": {matched: 1}
 "Differential/WarpActiveMaskDifferentialKernels.cu.cs":
   "WarpActiveMaskDifferentialKernels.AfterBranchKernel":

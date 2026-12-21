@@ -175,10 +175,30 @@ internal static class RefLocals
             return false;
         }
 
+        // [WHY] `(r = ref p).Counted`: C# reads the variable that r now binds, and the C++ assignment yields the pointer
+        var isReceiver = IsReceiverOfMemberOrElementAccess(node);
+        context.Emitter.Writer.Append(isReceiver ? "(*(" : "");
         CppNameResolver.AppendSymbolName(local, ref context);
         context.Emitter.Writer.Append('=');
         context.Visitor.Visit(node.Right);
+        context.Emitter.Writer.Append(isReceiver ? "))" : "");
         return true;
+    }
+
+    private static bool IsReceiverOfMemberOrElementAccess(AssignmentExpressionSyntax node)
+    {
+        SyntaxNode current = node;
+        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            current = parenthesized;
+        }
+
+        return current.Parent switch
+        {
+            MemberAccessExpressionSyntax access => access.Expression == current,
+            ElementAccessExpressionSyntax element => element.Expression == current,
+            _ => false
+        };
     }
 
     /// <summary>
