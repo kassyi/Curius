@@ -227,7 +227,7 @@ internal static class StructUnmarshalMethodEmitter
         if (arrayLikeType is not IArrayTypeSymbol { ElementType: var elementType })
         {
             ArrayViewFieldEmitter.WriteUnmarshal(writer, ArrayFieldView.Create(arrayLikeType, dialect, names), host,
-                native, dialect, resolves);
+                native, dialect, resolves, field);
             return;
         }
 
