@@ -348,6 +348,24 @@ public class CheckedArithmeticTests : TranspilerTestBase
         Assert.Equal(new short[] { 3, -3, short.MinValue }, d);
     }
 
+    // mutant: the in-place compound path without its narrowing check (a constant divisor has no helper)
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Compound_NarrowTargetDividedByConstantMinusOne_ThrowsAtMinValue(bool forceManaged)
+    {
+        short[] s = [7, short.MaxValue, short.MinValue];
+        Assert.Throws<OverflowException>(() => Run(forceManaged,
+            () => CheckedArithmeticKernels.LaunchCompoundDivideShortByMinusOneKernel(s, blockDimX: 3)));
+        Assert.Equal(new short[] { -7, -short.MaxValue, short.MinValue }, s);
+
+        sbyte[] b = [7, sbyte.MaxValue, sbyte.MinValue];
+        Assert.Throws<OverflowException>(() => Run(forceManaged,
+            () => CheckedArithmeticKernels.LaunchCompoundDivideSByteByMinusOneKernel(b, blockDimX: 3)));
+        Assert.Equal(new sbyte[] { -7, -sbyte.MaxValue, sbyte.MinValue }, b);
+    }
+
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [InlineData(false)]

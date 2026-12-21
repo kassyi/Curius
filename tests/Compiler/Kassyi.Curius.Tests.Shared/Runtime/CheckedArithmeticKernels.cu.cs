@@ -279,6 +279,27 @@ public static partial class CheckedArithmeticKernels
         }
     }
 
+    // A constant divisor needs no divisor check, but MinValue / -1 still overflows the narrow target
+    [GpuKernel]
+    public static void CompoundDivideShortByMinusOneKernel(short[] a)
+    {
+        int i = (int)ThreadIndex.X;
+        checked
+        {
+            a[i] /= -1;
+        }
+    }
+
+    [GpuKernel]
+    public static void CompoundDivideSByteByMinusOneKernel(sbyte[] a)
+    {
+        int i = (int)ThreadIndex.X;
+        checked
+        {
+            a[i] /= -1;
+        }
+    }
+
     // The target is its own value: a[i] += a[i] reads and writes the same element
     [GpuKernel]
     public static void CompoundSelfAliasKernel(int[] a)

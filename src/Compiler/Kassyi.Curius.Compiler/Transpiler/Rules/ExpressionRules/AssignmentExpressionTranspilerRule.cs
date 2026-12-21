@@ -146,11 +146,13 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         }
 
         // A floating-point remainder whose value has another type than the target converts it first (fmod has no device
-        // overload for two types)
+        // overload for two types). A checked narrowing without a helper (short s; s /= -1 divides in int and needs no
+        // divisor check) is written only by the sequenced form: the in-place form x op= y has no place for the check
         if (compoundOperator is { } sequencedOperator &&
             (OperandsInterfere(node, readsTarget: true, ref context, out var rightEffects) ||
              (sequencedOperator.ConvertsValue && compound?.Target.Type is { } targetType &&
-              ArithmeticConversions.IsConverted(compound.Value, targetType))))
+              ArithmeticConversions.IsConverted(compound.Value, targetType)) ||
+             sequencedOperator is { NarrowSite: not null, Helper: null }))
         {
             TranspileSequencedCompoundAssignment(node, sequencedOperator, rightEffects, ref context);
             return;

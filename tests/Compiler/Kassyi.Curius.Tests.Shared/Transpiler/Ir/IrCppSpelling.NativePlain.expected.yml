@@ -18631,6 +18631,10 @@
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.CompoundAddShortKernel":
     "IrConversion/Cast": {unobservable: 1}
+  "CheckedArithmeticKernels.CompoundDivideSByteByMinusOneKernel":
+    "IrConversion/Cast": {unobservable: 1}
+  "CheckedArithmeticKernels.CompoundDivideShortByMinusOneKernel":
+    "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.CompoundDivideShortKernel":
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.CompoundMultiplyByteKernel":
