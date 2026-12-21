@@ -28,14 +28,16 @@
 #else
 #define __CURIUS_STACK_ASAN_SCALE 1u
 #endif
-#define __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES (static_cast<size_t>(__CURIUS_STACK_RESERVE_BYTES) * __CURIUS_STACK_ASAN_SCALE)
-// [WHY] The stack range that the sanitizer is told about is read from the thread information block, which is known for x64
+#define __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES \
+    (static_cast<size_t>(__CURIUS_STACK_RESERVE_BYTES) * __CURIUS_STACK_ASAN_SCALE)
+// [WHY] The stack range that the sanitizer is told about is read from the thread information block, which is known for
+// x64
 #if defined(__CURIUS_STACK_ASAN) && defined(_WIN32) && !defined(_M_X64)
 #error "CuriusNativeBarrierModel=Stack with AddressSanitizer on Windows is supported for x64 only"
 #endif
 
-// An instrumented local of the frame that leaves a stack for good would stay poisoned: the code that runs after the last
-// switch of a GPU thread is not instrumented
+// An instrumented local of the frame that leaves a stack for good would stay poisoned: the code that runs after the
+// last switch of a GPU thread is not instrumented
 #if defined(__CURIUS_STACK_ASAN) && !defined(_WIN32)
 #define __CURIUS_STACK_NO_ASAN __attribute__((no_sanitize("address")))
 #else
@@ -109,10 +111,10 @@ struct __curius_stack_thread {
     size_t committed = 0;
     void* sp = nullptr;                              // Linux: the stack pointer saved while the thread does not run
     uintptr_t floor = 0;                             // __curius_stack_floor while this thread runs; 0 = ask the OS
-    // AddressSanitizer only (the members exist in every build, so that translation units built with and without it agree
-    // on the layout). Linux: the fake stack of the frames of this thread while it does not run, which the thread takes
-    // back when it runs and the launcher destroys when it drops the thread. Windows x64: the range the stack has used,
-    // which the launcher clears of poison when it drops a thread that has not ended
+    // AddressSanitizer only (the members exist in every build, so that translation units built with and without it
+    // agree on the layout). Linux: the fake stack of the frames of this thread while it does not run, which the thread
+    // takes back when it runs and the launcher destroys when it drops the thread. Windows x64: the range the stack has
+    // used, which the launcher clears of poison when it drops a thread that has not ended
     void* asan_fake = nullptr;
     uintptr_t asan_stack_base = 0;
     uintptr_t asan_stack_limit = 0;
@@ -197,8 +199,8 @@ struct __curius_stack_pool {
     bool converted = false;      // Windows: this pool made the OpenMP thread a fiber
     __curius_stack_fp_state fp{};
     const __curius_stack_pool* previous_owner = nullptr;
-    // AddressSanitizer on Linux: the fake stack of the launcher while a GPU thread runs, and the bounds of the launcher's
-    // stack as the last switch to a GPU thread reported them (the stack that thread leaves for)
+    // AddressSanitizer on Linux: the fake stack of the launcher while a GPU thread runs, and the bounds of the
+    // launcher's stack as the last switch to a GPU thread reported them (the stack that thread leaves for)
     void* asan_save = nullptr;
     const void* asan_bottom = nullptr;
     size_t asan_size = 0;
@@ -257,9 +259,9 @@ extern "C" __declspec(dllexport) CURIUS_EXPORT_INLINE uint64_t __curius_stack_ge
     return __curius_stack_kept_total.load(std::memory_order_relaxed);
 }
 
-// What the stacks of GPU threads that were dropped left in AddressSanitizer's state (a fake stack that was not destroyed,
-// poison in the range of a stack), counted when a stack is released or destroyed; 0 in a build without it. The tests read
-// the difference over a launch
+// What the stacks of GPU threads that were dropped left in AddressSanitizer's state (a fake stack that was not
+// destroyed, poison in the range of a stack), counted when a stack is released or destroyed; 0 in a build without it.
+// The tests read the difference over a launch
 inline std::atomic<uint64_t> __curius_stack_asan_residue{0};
 
 extern "C" __declspec(dllexport) CURIUS_EXPORT_INLINE uint64_t __curius_stack_get_asan_residue_count() noexcept {
@@ -727,8 +729,8 @@ inline void __curius_stack_asan_range_of(const __curius_stack_thread& thread, vo
 #endif
 }
 
-// Clears the poison in the range of the stack, reading the shadow memory first: writing it would commit it for the whole
-// range. Returns whether there was any
+// Clears the poison in the range of the stack, reading the shadow memory first: writing it would commit it for the
+// whole range. Returns whether there was any
 inline bool __curius_stack_asan_unpoison(const __curius_stack_thread& thread) noexcept {
     void* low = nullptr;
     size_t bytes = 0;
@@ -744,10 +746,12 @@ inline bool __curius_stack_asan_unpoison(const __curius_stack_thread& thread) no
 // runs on its stack (the destructors of its locals and the Dispose of a using included, as for a state machine that is
 // dropped). The fake stack and the poison of its frames are cleared, as the stack is about to be reused or unmapped
 // [WHY] Linux: the frames of a suspended thread live in a fake stack that only the thread itself can free by its last
-// switch. The launcher does that switch on its own stack as a pseudo switch, in the order of the real ones: the switch to
-// the thread's stack is started and finished with its fake stack, then the switch back to the launcher's own stack is
-// started with nullptr, which destroys it, and finished
-__noinline__ inline void __curius_stack_asan_abandon(__curius_stack_pool& pool, __curius_stack_thread& thread) noexcept {
+// switch. The launcher does that switch on its own stack as a pseudo switch, in the order of the real ones: the switch
+// to the thread's stack is started and finished with its fake stack, then the switch back to the launcher's own stack
+// is started with nullptr, which destroys it, and finished
+__noinline__ inline void __curius_stack_asan_abandon(
+    __curius_stack_pool& pool,
+    __curius_stack_thread& thread) noexcept {
 #if !defined(_WIN32)
     // A thread suspends only after it yielded, and the first switch back to the launcher reported its bounds
     assert(pool.asan_bottom != nullptr && pool.asan_size != 0);
@@ -765,15 +769,16 @@ __noinline__ inline void __curius_stack_asan_abandon(__curius_stack_pool& pool, 
     __curius_stack_asan_unpoison(thread);
 }
 
-// At the release or destruction of the stack of a GPU thread: counts what AddressSanitizer still holds for it, and clears
-// the poison so that the next user of the memory does not meet it
+// At the release or destruction of the stack of a GPU thread: counts what AddressSanitizer still holds for it, and
+// clears the poison so that the next user of the memory does not meet it
 inline void __curius_stack_asan_check(__curius_stack_thread& thread) noexcept {
     uint64_t found = 0;
     if (thread.asan_fake != nullptr) {
         ++found;
         thread.asan_fake = nullptr;
     }
-    if (__curius_stack_asan_unpoison(thread)) {
+    // A thread that never started never ran instrumented code on its stack, so nothing poisoned it
+    if (thread.started && __curius_stack_asan_unpoison(thread)) {
         ++found;
     }
     if (found != 0) {
@@ -1326,7 +1331,8 @@ inline void __curius_stack_trim_kept() noexcept {
     size_t usable = 0;
     for (size_t i = 0; i < kept->size(); ++i) {
         __curius_stack_free_entry entry = (*kept)[i];
-        if (entry.reserve == __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES && entry.committed <= __curius_stack_keep_commit_bytes) {
+        if (entry.reserve == __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES &&
+            entry.committed <= __curius_stack_keep_commit_bytes) {
             (*kept)[usable++] = entry;
         } else {
             __curius_stack_pool::destroy(entry.stack, entry.reserve);
@@ -1388,7 +1394,8 @@ inline __curius_stack_pool::~__curius_stack_pool() noexcept {
 }
 
 // Caps OpenMP concurrency per launch so active stacks stay within Linux's VMA budget (2 VMAs per stack, 3 under
-// AddressSanitizer: the fake stack that each suspended thread holds is a mapping of its own, made while the launch runs)
+// AddressSanitizer: the fake stack that each suspended thread holds is a mapping of its own, made while the launch
+// runs)
 inline int __curius_stack_thread_limit(
     uint64_t threadsPerBlock,
     int64_t totalBlocks = 0,
