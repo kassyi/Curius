@@ -28,8 +28,10 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     public string CuriusNativeSanitizers { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the native barrier model (<c>StateMachine</c> or <c>Stack</c>); <c>Stack</c> enables
-    /// stack-clash probing on GCC/Clang.
+    /// Gets or sets the native barrier model (<c>StateMachine</c> or <c>Stack</c>), checked for a valid value only. The
+    /// flags that native stacks need (stack-clash probing on the compile and <c>-Wl,-z,nodelete</c> on the link of
+    /// GCC/Clang) follow each module's native stacks line, which the generator decides
+    /// (<see cref="Cpu.NativeStacksLine"/>), not this property.
     /// </summary>
     public string CuriusNativeBarrierModel { get; set; } = string.Empty;
 
@@ -98,7 +100,6 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
     private NativeSanitizers _sanitizers;
     private NativeCompilerKind _compiler;
     private NativeInstructionSet _instructionSet;
-    private bool _runsOnNativeStacks;
     private bool _skipCompilation;
 
     /// <inheritdoc />
@@ -159,16 +160,9 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
         }
 
         var trimmedModel = (CuriusNativeBarrierModel ?? string.Empty).AsSpan().Trim();
-        if (trimmedModel.IsEmpty ||
-            trimmedModel.Equals("StateMachine".AsSpan(), StringComparison.OrdinalIgnoreCase))
-        {
-            _runsOnNativeStacks = false;
-        }
-        else if (trimmedModel.Equals("Stack".AsSpan(), StringComparison.OrdinalIgnoreCase))
-        {
-            _runsOnNativeStacks = true;
-        }
-        else
+        if (!trimmedModel.IsEmpty &&
+            !trimmedModel.Equals("StateMachine".AsSpan(), StringComparison.OrdinalIgnoreCase) &&
+            !trimmedModel.Equals("Stack".AsSpan(), StringComparison.OrdinalIgnoreCase))
         {
             Log.LogError(
                 $"CuriusNativeBarrierModel value '{CuriusNativeBarrierModel}' is invalid. " +
@@ -347,9 +341,12 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
             Toolchain.IsWindows ? ".obj" : ".o",
             Toolchain.IsWindows && (_sanitizers & NativeSanitizers.Address) != 0,
             _sanitizers,
-            pathComparer,
-            _runsOnNativeStacks);
+            pathComparer);
         var plan = NativeUnitBuildPlanner.Plan(modules, _architectures, settings, Toolchain, Log, CancellationToken);
+        if (plan is null)
+        {
+            return false;
+        }
 
         var intermediateBag = new ConcurrentBag<ITaskItem>();
         foreach (var artifacts in plan.UpToDateUnits)
@@ -464,7 +461,7 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
                 CancellationToken,
                 _sanitizers,
                 artifacts.VcPdbPath,
-                _runsOnNativeStacks))
+                work.RunsOnNativeStacks))
         {
             return false;
         }
@@ -500,7 +497,7 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
                     Log,
                     CancellationToken,
                     _sanitizers,
-                    _runsOnNativeStacks))
+                    target.RunsOnNativeStacks))
             {
                 return false;
             }

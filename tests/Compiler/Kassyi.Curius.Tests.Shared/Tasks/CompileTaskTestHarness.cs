@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Diagnostics;
 using Kassyi.Curius.Compiler.Tasks;
+using Kassyi.Curius.Cpu;
 using Kassyi.Curius.Compiler.Tasks.Helpers;
 using Kassyi.Curius.Compiler.Tasks.Toolchains;
 using Microsoft.Build.Framework;
@@ -216,7 +217,12 @@ internal sealed class CompileTaskTestContext : IDisposable
         Environment.SetEnvironmentVariable(key, value);
     }
 
-    public string CreateDummySource(string fileName, string content = "dummy")
+    /// <summary>
+    /// Writes a source file. A <c>.cpp</c> file gets the two lines that the generator writes above a native module
+    /// (the symbol header and the native stacks line, <paramref name="runsOnNativeStacks"/>), which the C++ task
+    /// reads; other files hold <paramref name="content"/> alone.
+    /// </summary>
+    public string CreateDummySource(string fileName, string content = "dummy", bool runsOnNativeStacks = false)
     {
         var p = Path.Combine(TempDir, fileName);
         var dir = Path.GetDirectoryName(p);
@@ -225,9 +231,19 @@ internal sealed class CompileTaskTestContext : IDisposable
             Directory.CreateDirectory(dir);
         }
 
+        if (fileName.EndsWith(".cpp", StringComparison.Ordinal))
+        {
+            content = DummySymbolHeader + NativeStacksLine.Format(runsOnNativeStacks) + content;
+        }
+
         File.WriteAllText(p, content);
         return p;
     }
+
+    /// <summary>
+    /// The first line of a native module as the generator writes it, with a hash that no reader checks here.
+    /// </summary>
+    public const string DummySymbolHeader = "// curius-symbols: 0000000000000000\n";
 
     private TaskItem[] CreateTaskItems(string[] sourceFiles)
     {
