@@ -32,6 +32,25 @@ public static partial class SpanReceiverDifferentialKernels
         SliceOfParameter(result.AsSpan(t, 1), log, t);
     }
 
+    // Parentheses around a variable do not make it a value
+    [GpuKernel]
+    public static void ParenthesizedLocalReceiverKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> s = result.AsSpan(t, 1);
+        (s).Slice((s = log.AsSpan(t, 1)).Length - 1, 1)[0] = 5;
+    }
+
+    // A ref conditional is a variable: the call reads the one it chose after the argument
+    [GpuKernel]
+    public static void RefConditionalReceiverKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> s = result.AsSpan(t, 1);
+        Span<int> other = result.AsSpan(t, 1);
+        (t > 100 ? ref other : ref s).Slice((s = log.AsSpan(t, 1)).Length - 1, 1)[0] = 5;
+    }
+
     // A conditional expression is a value: the call takes it before the argument reassigns the variable it came from
     [GpuKernel]
     public static void ConditionalValueReceiverKernel(int[] log, int[] result)

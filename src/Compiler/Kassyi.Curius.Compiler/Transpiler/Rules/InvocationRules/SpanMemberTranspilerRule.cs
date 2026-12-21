@@ -191,7 +191,7 @@ public sealed class SpanMemberTranspilerRule : IInvocationTranspilerRule
     // The receiver that C# reads at the call: a variable that the call receives by reference. A value (the result of a
     // call, a conditional expression) is taken before the arguments
     private static bool IsLocationReceiver(Operand operand, SemanticModel model) =>
-        operand.IsByReferenceReceiver && model.GetSafeOperation(operand.Expression).IsVariable();
+        operand.IsByReferenceReceiver && model.GetSafeOperation(operand.Expression.UnwrapParentheses()).IsVariable();
 
     private static void EmitCall(InvocationExpressionSyntax node, SpanMemberKind kind, ReadOnlySpan<Operand> operands, ref TranspileContext context)
     {

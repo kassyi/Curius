@@ -24,6 +24,12 @@ public class SpanReceiverDifferentialTests
             static (l, r, c) => K.LaunchLocalReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX), true),
         ["ParameterSpan"] = Case(nameof(K.ParameterReceiverKernel),
             static (l, r, c) => K.LaunchParameterReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX), true),
+        ["ParenthesizedLocal"] = Case(nameof(K.ParenthesizedLocalReceiverKernel),
+            static (l, r, c) => K.LaunchParenthesizedLocalReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            true),
+        ["RefConditional"] = Case(nameof(K.RefConditionalReceiverKernel),
+            static (l, r, c) => K.LaunchRefConditionalReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            true),
 
         // The value taken before the argument: the result is written
         ["ConditionalValue"] = Case(nameof(K.ConditionalValueReceiverKernel),
