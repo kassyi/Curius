@@ -22,8 +22,8 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// prime, where every order divides <c>N - 1</c>; the three mixed copies of the proof (<see cref="FermatPrpProof"/>) cover
 /// the elements of larger order. For a composite <c>N</c> the group can have elements of any small order (the
 /// non-trivial square roots of 1 among them) and the range check admits values that share a factor with <c>N</c>; the
-/// verifier refuses the latter on the probable-prime path, and the former limit what a probable-prime verdict proves
-/// (<see cref="FermatPrpVerificationResult.IsProbablePrime"/>).
+/// verifier refuses the latter on the probable-prime path, and because of the former it confirms a probable-prime
+/// verdict by computing <c>a^(N-1) mod N</c> without the proof (<see cref="FermatPrpVerificationResult.IsProbablePrime"/>).
 /// </para>
 /// </remarks>
 internal sealed class SignedResidueForm

@@ -80,11 +80,11 @@ internal static class NativeModuleAssembler
     }
 
     /// <summary>
-    /// <see cref="GetPreludeSource(in GeneratorConfig)"/> followed by the <see cref="OnDemandHeaders"/> that
+    /// <see cref="GetPreludeSource(in GeneratorConfig, bool)"/> followed by the <see cref="OnDemandHeaders"/> that
     /// <paramref name="deviceSource"/> names.
     /// </summary>
-    public static string GetPreludeSource(in GeneratorConfig config, string deviceSource) =>
-        AppendOnDemandHeaders(GetPreludeSource(in config), deviceSource);
+    public static string GetPreludeSource(in GeneratorConfig config, bool runsOnNativeStacks, string deviceSource) =>
+        AppendOnDemandHeaders(GetPreludeSource(in config, runsOnNativeStacks), deviceSource);
 
     /// <summary>
     /// Appends to <paramref name="preludeSource"/> the header of each <see cref="OnDemandHeaders"/> row whose mark
@@ -136,13 +136,22 @@ internal static class NativeModuleAssembler
     }
 
     /// <summary>
-    /// The prelude that precedes the device code in the dialect's native module, with the native stack runtime header
-    /// appended when the module runs its GPU threads on their own stacks
-    /// (<see cref="GeneratorConfig.RunsOnNativeStacks"/>).
+    /// Whether the native module of a build runs the GPU threads of a block on native stacks, as the prelude
+    /// (<see cref="GetPreludeSource(in GeneratorConfig, bool)"/>) and the line that the module carries for the build
+    /// task (<c>NativeStacksLine</c>) read it; the task adds the compile and link flags the stacks need from that line.
+    /// Today it is the project property (<see cref="GeneratorConfig.RunsOnNativeStacks"/>), which the lowering of the
+    /// kernels and device functions still reads by itself.
     /// </summary>
-    public static string GetPreludeSource(in GeneratorConfig config)
+    public static bool DecideRunsOnNativeStacks(in GeneratorConfig config) => config.RunsOnNativeStacks;
+
+    /// <summary>
+    /// The prelude that precedes the device code in the dialect's native module, with the native stack runtime header
+    /// appended when the module runs its GPU threads on their own stacks (<paramref name="runsOnNativeStacks"/>,
+    /// from <see cref="DecideRunsOnNativeStacks"/>).
+    /// </summary>
+    public static string GetPreludeSource(in GeneratorConfig config, bool runsOnNativeStacks)
     {
-        if (!config.RunsOnNativeStacks)
+        if (!runsOnNativeStacks)
         {
             return GetPreludeSource(config.CreateDialect());
         }
@@ -288,11 +297,15 @@ internal static class NativeModuleAssembler
         return body.ToString();
     }
 
-    /// <summary>The native module body assembled directly from per-kernel sources in module order.</summary>
-    public static string AssembleBody(HashSet<string> requiredIncludes, string preludeSource, string deviceSource,
-        IReadOnlyList<string> kernelSources)
+    /// <summary>
+    /// The native module body assembled directly from per-kernel sources in module order, after
+    /// <paramref name="firstLine"/> (empty, or one line with its line break).
+    /// </summary>
+    public static string AssembleBody(string firstLine, HashSet<string> requiredIncludes, string preludeSource,
+        string deviceSource, IReadOnlyList<string> kernelSources)
     {
         using var body = new SourceWriter();
+        body.Append(firstLine);
         AppendModulePreamble(in body, requiredIncludes, preludeSource, deviceSource);
         foreach (var kernelSource in kernelSources)
         {
@@ -311,12 +324,14 @@ internal static class NativeModuleAssembler
     }
 
     /// <summary>
-    /// One translation unit of a split CPU module: the shared header include followed by its kernels.
+    /// One translation unit of a split CPU module: <paramref name="firstLine"/> (empty, or one line with its line
+    /// break), then the shared header include followed by its kernels.
     /// </summary>
-    public static string AssembleUnit(string headerFileName, IReadOnlyList<string> kernelSources,
+    public static string AssembleUnit(string firstLine, string headerFileName, IReadOnlyList<string> kernelSources,
         ImmutableArray<int> kernelIndices)
     {
         using var unit = new SourceWriter();
+        unit.Append(firstLine);
         unit.AppendLine($"#include \"{headerFileName}\"");
         foreach (var index in kernelIndices)
         {

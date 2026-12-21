@@ -39,8 +39,11 @@ internal static class CppObjectCommandRecord
 
         using var sha256 = SHA256.Create();
         using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var digest = sha256.ComputeHash(stream);
+        return ToHex(sha256.ComputeHash(stream));
+    }
 
+    public static string ToHex(byte[] digest)
+    {
         const string HexDigits = "0123456789abcdef";
         var hex = new char[digest.Length * 2];
         for (var i = 0; i < digest.Length; i++)
