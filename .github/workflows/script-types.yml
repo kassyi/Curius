@@ -101,7 +101,9 @@ jobs:
           node scripts/human/check-rule-frontmatter.js --self-test
           node scripts/human/check-rule-frontmatter.js
 
+      # bash stops at the first failing command; pwsh (the Windows default) would report only the last one's exit code
       - name: Job queue self-test
+        shell: bash
         run: |
           node scripts/human/job-queue.js --self-test
           node scripts/human/provision-remote-worker.js --self-test

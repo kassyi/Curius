@@ -99,6 +99,13 @@ public class FermatPrpProofTests
             // A composite verdict raises |u_K * a^10| and u_E to L, the part of (N - 1) / 2 made of primes up to 2^28.
             expectedVerifySquarings += 2 * ((long)SmoothPartOfHalfOrder(e).GetBitLength() - 1);
         }
+        else if (e > 31)
+        {
+            // A probable-prime verdict above the host stage runs the whole test again without the proof; the runner
+            // uses the default block size, so that run squares to the same end point.
+            // mutant: PietrzakProofVerifier.cs IsFermatProbablePrime `squarings = result.Iterations;` -> `squarings = 0;`
+            expectedVerifySquarings += endIteration;
+        }
 
         Assert.True(verification.IsValid, verification.FailureReason);
         Assert.Null(verification.FailureReason);
@@ -108,6 +115,32 @@ public class FermatPrpProofTests
         Assert.Equal(Low64(Signed(residueK * BigInteger.Pow(@base, 10) % n, n)), verification.Residue64);
         Assert.Equal(Low64(Signed(Squarings(e, @base, e), n)), verification.CheckResidue64);
         Assert.Equal(expectedVerifySquarings, verification.Squarings);
+    }
+
+    // The direct check of a probable-prime verdict, called on its own: no forged proof for E >= 32 is known with a
+    // 32-bit base, so the composite answer of the recomputing run is reached here and not through VerifyProof.
+    [SkippableTheory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(2, 5u)]
+    [InlineData(2, 14u)]
+    [InlineData(41, 3u)]
+    [InlineData(61, 3u)]
+    [InlineData(63, 3u)]
+    [InlineData(87, 3u)]
+    public void IsFermatProbablePrime_ComputedWithoutTheProof_MatchesTheReference(int e, uint @base)
+    {
+        using var context = Enter(e);
+        var expected = PrpReference(e, @base).IsProbablePrime;
+
+        // mutant: PietrzakProofVerifier.cs IsFermatProbablePrime `return result.IsProbablePrime;` -> `return true;`
+        var isProbablePrime = PietrzakProofVerifier.IsFermatProbablePrime(
+            new FermatPrpProofHeader(e, @base, 1),
+            out var squarings);
+
+        Assert.Equal(expected, isProbablePrime);
+        var chainLength = 2L * e + 1;
+        var blockSize = Math.Clamp((long)Math.Sqrt(chainLength), 2, 1000);
+        Assert.Equal(e > 31 ? (chainLength + blockSize - 1) / blockSize * blockSize : 0, squarings);
     }
 
     [SkippableFact]

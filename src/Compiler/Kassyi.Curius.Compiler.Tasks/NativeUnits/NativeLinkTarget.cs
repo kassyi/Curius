@@ -4,4 +4,9 @@ namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 /// <param name="Arch">The target architecture.</param>
 /// <param name="UnitObjectPaths">The object files of the module units, in unit order.</param>
 /// <param name="OutputDllPath">The path of the linked library.</param>
-internal readonly record struct NativeLinkTarget(string Arch, string[] UnitObjectPaths, string OutputDllPath);
+/// <param name="RunsOnNativeStacks">Whether the module runs on per-GPU-thread native stacks (its units' mark).</param>
+internal readonly record struct NativeLinkTarget(
+    string Arch,
+    string[] UnitObjectPaths,
+    string OutputDllPath,
+    bool RunsOnNativeStacks);

@@ -28,7 +28,7 @@ public class NativeModuleSplitterTests
         ];
 
         var splitPlan = NativeModuleSplitter.Plan(ModuleStem, isCuda: false, partitionPlan);
-        var files = NativeModuleSplitter.Emit(splitPlan, includes, Prelude, DeviceSource, kernels);
+        var files = NativeModuleSplitter.Emit(splitPlan, "", includes, Prelude, DeviceSource, kernels);
 
         Assert.True(splitPlan.IsSplit);
         Assert.Equal(ModuleStem + ".g.hpp", splitPlan.HeaderFileName);
@@ -73,7 +73,7 @@ public class NativeModuleSplitterTests
         string[] kernels = ["void k0() {}", "void k1() {}"];
 
         var splitPlan = NativeModuleSplitter.Plan(ModuleStem, isCuda: false, partitionPlan);
-        var files = NativeModuleSplitter.Emit(splitPlan, includes, Prelude, DeviceSource, kernels);
+        var files = NativeModuleSplitter.Emit(splitPlan, "", includes, Prelude, DeviceSource, kernels);
 
         Assert.False(splitPlan.IsSplit);
         Assert.Null(splitPlan.HeaderFileName);
@@ -102,7 +102,7 @@ public class NativeModuleSplitterTests
         string[] kernels = ["__global__ void k0() {}", "__global__ void k1() {}", "__global__ void k2() {}"];
 
         var splitPlan = NativeModuleSplitter.Plan(ModuleStem, isCuda: true, partitionPlan);
-        var files = NativeModuleSplitter.Emit(splitPlan, includes, Prelude, DeviceSource, kernels);
+        var files = NativeModuleSplitter.Emit(splitPlan, "", includes, Prelude, DeviceSource, kernels);
 
         Assert.False(splitPlan.IsSplit);
         Assert.Null(splitPlan.HeaderFileName);
@@ -128,9 +128,9 @@ public class NativeModuleSplitterTests
         string[] kernels = ["void k0() {}"];
 
         var plan1 = NativeModuleSplitter.Plan(ModuleStem, isCuda: false, partitionPlan);
-        var files1 = NativeModuleSplitter.Emit(plan1, includes, Prelude, DeviceSource, kernels);
+        var files1 = NativeModuleSplitter.Emit(plan1, "", includes, Prelude, DeviceSource, kernels);
         var plan2 = NativeModuleSplitter.Plan(ModuleStem, isCuda: false, partitionPlan);
-        var files2 = NativeModuleSplitter.Emit(plan2, includes, Prelude, DeviceSource, kernels);
+        var files2 = NativeModuleSplitter.Emit(plan2, "", includes, Prelude, DeviceSource, kernels);
 
         Assert.Equal(4, files1.Units.Length);
         Assert.Equal(files1.Header, files2.Header);

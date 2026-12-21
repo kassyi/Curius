@@ -143,7 +143,7 @@ public class FermatPrpProofSmallOrderTests
         // E = 3, base 3, k = 1: u_K = 35 and the witnesses [37, 64] pass the final check of copies 0 and 1 and fail copy 2
         // (Python model; the forgery at index 18 of the order 5 family below, j = 1 and h^3 on both witnesses). The order
         // rule would not refuse it either: it fails before a verdict is reached.
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:Verify `copy < xs.Length` -> `copy < xs.Length - 1`
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/PietrzakProofVerifier.cs:VerifyHalvings `copy < xs.Length` -> `copy < xs.Length - 1`
         var proof = BuildProof(3, 3, 1, "11", "35", ["37", "64"]);
 
         var verification = FermatAlgorithm.VerifyProof(proof);
