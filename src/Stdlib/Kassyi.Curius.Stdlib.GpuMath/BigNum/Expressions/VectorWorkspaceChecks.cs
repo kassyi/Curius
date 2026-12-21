@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 /// <summary>A vector node that holds a scalar operand of its own, and so a workspace the walk cannot read from a leaf.</summary>
@@ -49,9 +51,14 @@ internal static class VectorWorkspaceChecks
                         break;
                     default:
                         // A node implemented outside GpuMath (a public expression interface) evaluates itself with the workspace it is
-                        // given and reads its operands through the checked entries; it is opaque here. Every node GpuMath defines is
-                        // handled above (the internal operator interfaces, the leaves, the reductions and the count), so a new node of
-                        // GpuMath must implement one of them or be listed.
+                        // given and reads its operands through the checked entries; it is opaque here. A node GpuMath defines carries
+                        // IGpuMathExpressionNode and is handled above, so one that arrives here is a node nobody listed.
+                        if (node is IGpuMathExpressionNode)
+                        {
+                            throw new UnreachableException(
+                                $"The GpuMath node {node.GetType().Name} is not handled by the workspace check.");
+                        }
+
                         break;
                 }
             }

@@ -17,7 +17,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 [GenerateGpuNumberOperators]
-public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuBigNumber<GpuBigUInt>
+public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpressionNode, IGpuBigNumber<GpuBigUInt>
 {
     /// <summary>
     /// Gets the <see cref="GpuWorkspace"/> associated with this GPU integer instance.

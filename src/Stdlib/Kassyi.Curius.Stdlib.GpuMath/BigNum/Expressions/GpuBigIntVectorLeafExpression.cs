@@ -1,6 +1,6 @@
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
-internal class GpuBigIntVectorLeafExpression(GpuBigIntArray array) : IGpuBigIntVectorExpression
+internal class GpuBigIntVectorLeafExpression(GpuBigIntArray array) : IGpuBigIntVectorExpression, IGpuMathExpressionNode
 {
     public int Length => array.Length;
 

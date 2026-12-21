@@ -1,7 +1,7 @@
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression vector)
-    : IGpuBigIntExpression, IDisposable
+    : IGpuBigIntExpression, IGpuMathExpressionNode, IDisposable
 {
     public int NumWords => 1;
 

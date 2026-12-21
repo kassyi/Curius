@@ -6,7 +6,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// magnitude into the destination and a 2-word header (<c>[0]</c>: bit 0 = negative, bit 1 = the magnitude does not
 /// fit in N words; <c>[1]</c>: the number of reduced elements), which is the only readback.
 /// </summary>
-internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IBitBoundedExpression, IDisposable
+internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IBitBoundedExpression, IGpuMathExpressionNode, IDisposable
 {
     private const int ChunkSize = 256;
 
