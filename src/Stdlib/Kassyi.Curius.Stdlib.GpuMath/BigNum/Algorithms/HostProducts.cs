@@ -7,7 +7,8 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// </summary>
 /// <remarks>
 /// A product needs scratch memory: <see cref="ScratchWords"/> words, owned by the caller so that the hot path allocates
-/// nothing. <c>r</c> must overlap neither operand nor the scratch.
+/// nothing. <c>r</c> must overlap neither operand nor the scratch, and the scratch must overlap neither operand: a
+/// route writes the scratch before it has read all of an operand.
 /// </remarks>
 internal static unsafe class HostProducts
 {
@@ -75,7 +76,8 @@ internal static unsafe class HostProducts
     /// <param name="scratch">At least <see cref="ScratchWords"/> words; its content is unspecified afterwards.</param>
     /// <param name="route">The route; <see cref="HostProductRoute.Auto"/> takes <see cref="Available"/>.</param>
     /// <exception cref="ArgumentException"><paramref name="r"/> overlaps <paramref name="a"/>, <paramref name="b"/> or
-    /// <paramref name="scratch"/>, or the scratch is too short.</exception>
+    /// <paramref name="scratch"/>, <paramref name="scratch"/> overlaps <paramref name="a"/> or <paramref name="b"/>,
+    /// or the scratch is too short.</exception>
     /// <exception cref="PlatformNotSupportedException">This machine does not have <paramref name="route"/>.</exception>
     public static void Multiply(
         Span<ulong> r,
@@ -87,6 +89,11 @@ internal static unsafe class HostProducts
         if (r.Overlaps(a) || r.Overlaps(b) || r.Overlaps(scratch))
         {
             throw new ArgumentException("The result of a product must not overlap a factor or the scratch.", nameof(r));
+        }
+
+        if (scratch.Overlaps(a) || scratch.Overlaps(b))
+        {
+            throw new ArgumentException("The scratch of a product must not overlap a factor.", nameof(scratch));
         }
 
         if (scratch.Length < ScratchWords(a.Length, b.Length))
@@ -103,7 +110,7 @@ internal static unsafe class HostProducts
     /// <summary>
     /// The pointer form of <see cref="Multiply(Span{ulong}, ReadOnlySpan{ulong}, ReadOnlySpan{ulong}, Span{ulong},
     /// HostProductRoute)"/> for the hot path: it checks nothing but the route. The caller guarantees the lengths, the
-    /// scratch and that the result overlaps nothing.
+    /// scratch, that the result overlaps nothing and that the scratch overlaps no factor.
     /// </summary>
     public static void Multiply(
         ulong* r,

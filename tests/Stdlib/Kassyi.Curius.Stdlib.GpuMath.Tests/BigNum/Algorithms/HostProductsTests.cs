@@ -192,7 +192,8 @@ public class HostProductsTests
         var wide = RepeatedLimb((1UL << 52) - (1UL << 26) + 1, 2100);
         var wideOther = RepeatedLimb((1UL << 52) - (1UL << 26) - 1, 2100);
         AssertProduct(route, wide, wideOther, wide.Length + wideOther.Length);
-        // All ones past 4096 limbs: even the plain column sum overflows 64 bits
+        // All ones at 4,062 limbs: the column sums stay below 2^64, so this case checks the long carry chains; the wide
+        // case above checks the limit
         AssertProduct(
             route, MakeOperand(Operand.AllOnes, 3300, random), MakeOperand(Operand.AllOnes, 3300, random), 6600);
     }
@@ -324,6 +325,29 @@ public class HostProductsTests
         HostProducts.Multiply(buffer.AsSpan(0, 8), buffer.AsSpan(8, 4), other, scratch, HostProductRoute.Scalar);
     }
 
+    // The IFMA route wrote word 1 of the limbs over a in the scratch before it read it, a wrong product without an error
+    // mutant: HostProducts.cs:Multiply `scratch.Overlaps(a) || scratch.Overlaps(b)` -> `false`
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Multiply_ScratchOverlapsAFactor_Throws()
+    {
+        var scratch = new ulong[HostProducts.ScratchWords(4, 4) + 8];
+        var other = new ulong[4];
+
+        Assert.Throws<ArgumentException>(() =>
+            HostProducts.Multiply(new ulong[8], scratch.AsSpan(0, 4), other, scratch, HostProductRoute.Scalar));
+        Assert.Throws<ArgumentException>(() =>
+            HostProducts.Multiply(
+                new ulong[8], other, scratch.AsSpan(scratch.Length - 4), scratch, HostProductRoute.Scalar));
+        // A factor right after the scratch is fine
+        HostProducts.Multiply(
+            new ulong[8],
+            scratch.AsSpan(scratch.Length - 8, 4),
+            other,
+            scratch.AsSpan(0, scratch.Length - 8),
+            HostProductRoute.Scalar);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Multiply_ScratchShorterThanCounted_Throws()
@@ -396,7 +420,6 @@ public class HostProductsTests
             .Any(attribute => attribute.Key == "HostProductsLibraryBuilt" && attribute.Value == "true");
 
     // A build that made nothing, or a loader that fails, must not leave the suite green with the C# routes only
-    // mutant: HostProductLibrary.cs:TryLoad `abi != ExpectedAbiVersion` -> `abi == ExpectedAbiVersion`
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Available_LibraryBuiltAndCpuHasIfma_IsIfma()
