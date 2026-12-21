@@ -368,7 +368,7 @@ public class HostProductsTests
         }
     }
 
-    private static bool LibraryWasBuilt() =>
+    internal static bool LibraryWasBuilt() =>
         typeof(HostProducts).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Any(attribute => attribute.Key == "HostProductsLibraryBuilt" && attribute.Value == "true");
 

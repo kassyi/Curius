@@ -44,7 +44,7 @@ public class HostDivstepLeafTests
     ];
 
     // Plain divsteps: (delta, f, g) and M with 2^k (f_k; g_k) = M (f; g)
-    private static (long Delta, BigInteger[] M) Reference(long delta, BigInteger f, BigInteger g, int steps)
+    internal static (long Delta, BigInteger[] M) Reference(long delta, BigInteger f, BigInteger g, int steps)
     {
         BigInteger m00 = 1, m01 = 0, m10 = 0, m11 = 1;
         for (var s = 0; s < steps; s++)

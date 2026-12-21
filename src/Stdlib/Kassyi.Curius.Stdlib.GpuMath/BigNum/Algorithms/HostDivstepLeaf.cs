@@ -4,7 +4,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 
 /// <summary>
 /// One leaf of the divstep gcd on host threads: <c>t</c> divsteps of Bernstein and Yang ("Fast constant-time gcd
-/// computation and modular inversion", TCHES 2019(4) 340-398) from <c>(delta, f mod 2^t, g mod 2^t)</c>, returning the
+/// computation and modular inversion", TCHES 2019(3) 340-398) from <c>(delta, f mod 2^t, g mod 2^t)</c>, returning the
 /// new <c>delta</c> and the transition matrix <c>M</c> with <c>(f_t; g_t) = 2^-t M (f; g)</c>.
 /// </summary>
 /// <remarks>
