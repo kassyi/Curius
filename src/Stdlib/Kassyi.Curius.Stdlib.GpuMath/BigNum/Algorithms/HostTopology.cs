@@ -1,0 +1,21 @@
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
+
+/// <summary>The logical processors of the machine with their cores and L3 cache domains, as plain data.</summary>
+/// <param name="Processors">The logical processors, in any order.</param>
+internal sealed record HostTopology(IReadOnlyList<HostProcessorInfo> Processors)
+{
+    /// <summary>
+    /// A machine of <paramref name="processorCount"/> logical processors that is all one cache domain, each processor a
+    /// core of its own: what a layout assumes when the topology cannot be read.
+    /// </summary>
+    public static HostTopology SingleDomain(int processorCount)
+    {
+        var processors = new HostProcessorInfo[Math.Max(processorCount, 0)];
+        for (var i = 0; i < processors.Length; i++)
+        {
+            processors[i] = new HostProcessorInfo(i, i, 0);
+        }
+
+        return new HostTopology(processors);
+    }
+}
