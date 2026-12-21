@@ -25,7 +25,8 @@ public class NativeStackTests
             .Any(static a => string.Equals(a.Key, "CuriusNativeBarrierModel", StringComparison.OrdinalIgnoreCase) &&
                              string.Equals(a.Value, "Stack", StringComparison.OrdinalIgnoreCase));
 
-    // Whether the native modules of this build are compiled with AddressSanitizer (CuriusNativeSanitizers names address)
+    // Whether the native modules of this build are compiled with AddressSanitizer (CuriusNativeSanitizers names
+    // address)
     internal static bool IsAddressSanitizedBuild() =>
         typeof(NativeStackTests).Assembly
             .GetCustomAttributes<AssemblyMetadataAttribute>()

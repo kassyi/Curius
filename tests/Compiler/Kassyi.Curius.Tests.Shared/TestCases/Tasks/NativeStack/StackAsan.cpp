@@ -59,13 +59,13 @@ static void ForgetFailure() {
     __curius_consume_last_error(nullptr);
 }
 
-// mode 0: every thread ends. mode 1: thread 0 throws std::bad_alloc after the first barrier, which the launcher does not
-// catch, so the block is dropped with the other threads waiting. mode 2: the same, and each waiting thread has a `using`
-// (a catch that disposes and rethrows). mode 3: thread 1 fails three frames deep after the first barrier and the failure
-// is caught at the root of its stack.
-// residue: what the launch left in the state of the sanitizer. createdNext: the stacks a second block of the same size
-// creates. kept: the stacks the thread keeps after the launch. disposed: the Dispose calls of the waiting threads.
-// firstKept: 1 when the failure that the launch reports is the first one.
+// mode 0: every thread ends. mode 1: thread 0 throws std::bad_alloc after the first barrier, which the launcher does
+// not catch, so the block is dropped with the other threads waiting. mode 2: the same, and each waiting thread has a
+// `using` (a catch that disposes and rethrows). mode 3: thread 1 fails three frames deep after the first barrier and
+// the failure is caught at the root of its stack. residue: what the launch left in the state of the sanitizer.
+// createdNext: the stacks a second block of the same size creates. kept: the stacks the thread keeps after the launch.
+// disposed: the Dispose calls of the waiting threads. firstKept: 1 when the failure that the launch reports is the
+// first one.
 extern "C" __declspec(dllexport) void ProbeAsanLaunch(int mode, uint32_t tpb, uint64_t* residue, uint64_t* createdNext,
                                                       uint64_t* kept, int* disposed, int* firstKept, int* escaped) {
     ForgetFailure();

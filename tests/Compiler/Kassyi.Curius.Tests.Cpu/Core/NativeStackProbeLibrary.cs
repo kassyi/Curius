@@ -143,8 +143,9 @@ internal sealed class NativeStackProbeLibrary : IDisposable
 
     /// <summary>
     /// Compiles the probe for the current x86-64 host OS (MSVC on Windows, GCC/Clang on Linux) and loads it;
-    /// skips the test when the OS or toolchain is unavailable. A probe built with <paramref name="sanitizers"/> needs the
-    /// runtime of the sanitizer in the process, as the sanitized test run has it.
+    /// skips the test when the OS or toolchain is unavailable. A probe built with
+    /// <paramref name="sanitizers"/> needs the runtime of the sanitizer in the process, as the sanitized test run
+    /// has it.
     /// </summary>
     public static NativeStackProbeLibrary BuildForHostX64(
         string testCase,
@@ -179,7 +180,12 @@ internal sealed class NativeStackProbeLibrary : IDisposable
 
             Assert.True(
                 toolchain.TryCompileCppToSharedLibrary(
-                    sourcePath, libraryPath, "x64", log, sanitizers: sanitizers, runsOnNativeStacks: runsOnNativeStacks),
+                    sourcePath,
+                    libraryPath,
+                    "x64",
+                    log,
+                    sanitizers: sanitizers,
+                    runsOnNativeStacks: runsOnNativeStacks),
                 string.Join(Environment.NewLine, engine.LoggedErrors));
 
             return new NativeStackProbeLibrary(directory, libraryPath, NativeLibrary.Load(libraryPath));

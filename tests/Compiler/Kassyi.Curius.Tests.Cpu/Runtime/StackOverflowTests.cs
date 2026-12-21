@@ -102,7 +102,8 @@ public class StackOverflowTests
         Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
         DiffPaths.EnsureNativeLibrary(s_dllPath);
 
-        // Where the guard ends the process there is no overflow to survive: the launch and the null references still run
+        // Where the guard ends the process there is no overflow to survive: the launch and the null references still
+        // run
         if (!GuardEndsTheProcess())
         {
             AssertHugeLocalOverflow();
@@ -135,15 +136,16 @@ public class StackOverflowTests
         Assert.Null(otherThreadFailure);
     }
 
-    // [WHY] Linux under AddressSanitizer installs no SIGSEGV handler for the guard region (the sanitizer owns the signal):
-    // a frame that reaches the guard is reported by the sanitizer as a stack overflow and ends the process
+    // [WHY] Linux under AddressSanitizer installs no SIGSEGV handler for the guard region (the sanitizer owns the
+    // signal): a frame that reaches the guard is reported by the sanitizer as a stack overflow and ends the process
     private static bool GuardEndsTheProcess() =>
         OperatingSystem.IsLinux() && NativeStackTests.IsAddressSanitizedBuild();
 
     private static void SkipWhereTheGuardEndsTheProcess() =>
         Skip.If(
             GuardEndsTheProcess(),
-            "AddressSanitizer on Linux ends the process when a stack reaches its guard region; the floor test covers recursion.");
+            "AddressSanitizer on Linux ends the process when a stack reaches its guard region; " +
+            "the floor test covers recursion.");
 
     // Each stack reserves four times the bytes under AddressSanitizer
     private static int ExpectedStackKiB() => NativeStackTests.IsAddressSanitizedBuild() ? 4096 : 1024;
@@ -166,11 +168,15 @@ public class StackOverflowTests
             StackModelKernels.LaunchHugeLocalOverflowKernel(output, gridDimX: blocks, blockDimX: threadsPerBlock));
 
         Assert.Contains("thread (1,0,0) of block (0,0,0)", exception.Message, StringComparison.Ordinal);
-        Assert.Contains($"overflowed its stack of {ExpectedStackKiB()} KiB", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            $"overflowed its stack of {ExpectedStackKiB()} KiB",
+            exception.Message,
+            StringComparison.Ordinal);
         if (NativeStackTests.IsAddressSanitizedBuild())
         {
             Assert.Contains(
-                $"overflowed its stack of {ExpectedStackKiB()} KiB (4 times the value of CuriusNativeStackBytes under AddressSanitizer) on the native CPU path",
+                $"overflowed its stack of {ExpectedStackKiB()} KiB " +
+                "(4 times the value of CuriusNativeStackBytes under AddressSanitizer) on the native CPU path",
                 exception.Message,
                 StringComparison.Ordinal);
         }

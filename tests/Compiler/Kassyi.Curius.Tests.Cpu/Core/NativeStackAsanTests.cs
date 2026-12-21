@@ -36,7 +36,8 @@ public sealed class NativeStackAsanTests(ITestOutputHelper output)
     {
         Skip.IfNot(
             NativeStackTests.IsAddressSanitizedBuild(),
-            "Needs the sanitized build with the runtime of AddressSanitizer in the process (just test-sanitized --stack-model).");
+            "Needs the sanitized build with the runtime of AddressSanitizer in the process " +
+            "(just test-sanitized --stack-model).");
         Skip.IfNot(OperatingSystem.IsWindows() || OperatingSystem.IsLinux(), "Native stacks run on Windows and Linux.");
     }
 
@@ -71,8 +72,8 @@ public sealed class NativeStackAsanTests(ITestOutputHelper output)
         NativeStackKernels.LaunchLoopBarrierLocalsKernel(scratch, loopOutput, blockDimX: Threads);
         ulong after = ReadResidue();
 
-        // mutant: __curius_stack_yield does not clear asan_fake after the switch back: a thread that waited at a barrier
-        // and ended still carries the old value at the release (Linux): the residue grows
+        // mutant: __curius_stack_yield does not clear asan_fake after the switch back: a thread that waited at a
+        // barrier and ended still carries the old value at the release (Linux): the residue grows
         Assert.Equal(10002, output[0]);
         Assert.Equal((Blocks * 10000) + 1, output[(Blocks * Threads) - 1]);
         Assert.Equal(before, after);
@@ -108,9 +109,9 @@ public sealed class NativeStackAsanTests(ITestOutputHelper output)
         var result = Launch(library, mode: 1);
         output.WriteLine(result.ToString());
 
-        // mutants: the pseudo switch is dropped: Linux counts the fake stacks (residue 7); the unpoison is dropped: both
-        // count the poison of the frame of 96 KiB that each waiting thread holds, which is too large for the fake stack
-        // and so lives on the real stack
+        // mutants: the pseudo switch is dropped: Linux counts the fake stacks (residue 7); the unpoison is dropped:
+        // both count the poison of the frame of 96 KiB that each waiting thread holds, which is too large for the fake
+        // stack and so lives on the real stack
         Assert.Equal(1, result.Escaped);
         Assert.Equal(1, result.FirstKept);
         Assert.Equal(0UL, result.Residue);
@@ -182,8 +183,8 @@ public sealed class NativeStackAsanTests(ITestOutputHelper output)
         Assert.Equal(1024UL * 1024UL, plainReserve);
     }
 
-    // Each suspended thread holds a fake stack, a mapping of its own, so a stack costs three VMAs of the budget under the
-    // sanitizer and two without it
+    // Each suspended thread holds a fake stack, a mapping of its own, so a stack costs three VMAs of the budget under
+    // the sanitizer and two without it
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public unsafe void StackAsan_ThreadLimit_CountsTheFakeStackOfEveryThread()

@@ -8,7 +8,8 @@
 // Test output is streamed to the console and to tmp/tool-owned/test-sanitized.log.
 //
 // Usage:
-//   node scripts/human/test-sanitized.js [--sanitizers <list>] [--stack-model] [--no-build] [--help] [<dotnet-test-args>...]
+//   node scripts/human/test-sanitized.js [--sanitizers <list>] [--stack-model] [--no-build] [--help]
+//                                        [<dotnet-test-args>...]
 //   just test-sanitized [<dotnet-test-args>...]
 'use strict';
 
