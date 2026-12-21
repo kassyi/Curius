@@ -14,6 +14,19 @@ public struct StackModelRefOutBuffers
 [SkipSnapshotConsistency("Verified by StackModelTests under both managed barrier models")]
 public static partial class StackModelKernels
 {
+    [GpuDeviceFunction]
+    public static int RecurseToDepth(int depth) => depth <= 0 ? 0 : 1 + RecurseToDepth(depth - 1);
+
+    // A thread that recurses without end after the barrier stops at the floor of its stack; the others finish
+    [GpuKernel]
+    public static void RecursionAfterBarrierKernel(int[] depths, int[] output)
+    {
+        int tid = ThreadIndex.X;
+        output[tid] = tid;
+        Gpu.SyncThreads();
+        output[tid] = RecurseToDepth(depths[tid]);
+    }
+
     [GpuKernel]
     public static void ReverseKernel(int[] input, int[] output, int n)
     {
@@ -241,7 +254,7 @@ public static partial class StackModelKernels
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int AllocateAndTouchHugeLocal(int stride, byte seed)
     {
-        Span<byte> huge = stackalloc byte[2 * 1024 * 1024];
+        Span<byte> huge = stackalloc byte[8 * 1024 * 1024];
         return TouchHugeLocalSpan(huge, stride, seed);
     }
 
