@@ -114,7 +114,7 @@ are outside this rule: like `UInt128`, they wrap.
 
 ## Workspaces
 
-All operands of one call (views and the result included) must belong to one `GpuWorkspace`. A call that mixes workspaces throws `ArgumentException` before it queues any work, in CPU fallback mode as well. See [GpuWorkspace](gpu_workspace/GpuWorkspace.md#one-workspace-per-call).
+All operands of one call (views, arrays, the operands of an expression, and the result or target included) must belong to one `GpuWorkspace`. A call that mixes workspaces throws `ArgumentException` before it queues any work, in CPU fallback mode as well. The handle-level provider APIs are outside the rule. See [GpuWorkspace](gpu_workspace/GpuWorkspace.md#one-workspace-per-call).
 
 ## See also
 
