@@ -83,8 +83,8 @@ public enum DiffCompiler
 /// <see cref="DifferentialHarnessException"/> when it is not. <see langword="null"/> when there is nothing to check.
 /// </param>
 /// <param name="Compiler">
-/// Returns the C++ compiler that built the path; <see cref="DiffCompiler.None"/> when the path has none or it is unknown.
-/// Read only when an entry for the case names compilers.
+/// Returns the C++ compiler that built the path; <see cref="DiffCompiler.None"/> when the path has none or it is
+/// unknown. Read only when an entry for the case names compilers.
 /// </param>
 public sealed record DiffPathRunner(
     DiffPath Path,
@@ -166,8 +166,8 @@ public static partial class DiffPaths
 
     /// <summary>
     /// Returns the C++ compiler that built <paramref name="dllPath"/>, as the library names it
-    /// (<c>__curius_native_compiler</c>); <see cref="DiffCompiler.None"/> when the library is missing, has no such export
-    /// or names a compiler the harness does not know.
+    /// (<c>__curius_native_compiler</c>); <see cref="DiffCompiler.None"/> when the library is missing, has no such
+    /// export or names a compiler the harness does not know.
     /// </summary>
     /// <param name="dllPath">The native kernel library.</param>
     public static unsafe DiffCompiler NativeCompilerOf(string dllPath)
@@ -177,18 +177,29 @@ public static partial class DiffPaths
             return DiffCompiler.None;
         }
 
-        // The launchers keep the library loaded, so the handle is not freed
-        if (!NativeLibrary.TryGetExport(handle, NativeCompilerExport, out nint export))
+        // TryLoad adds a reference to the library; free it once the name is copied out of the library's memory
+        try
         {
-            return DiffCompiler.None;
-        }
+            if (!NativeLibrary.TryGetExport(handle, NativeCompilerExport, out nint export))
+            {
+                return DiffCompiler.None;
+            }
 
-        var name = Marshal.PtrToStringUTF8(((delegate* unmanaged[Cdecl]<nint>)export)());
-        return ParseCompiler(name);
+            var name = Marshal.PtrToStringUTF8(((delegate* unmanaged[Cdecl]<nint>)export)());
+            return ParseCompiler(name);
+        }
+        finally
+        {
+            NativeLibrary.Free(handle);
+        }
     }
 
-    /// <summary>Returns the compiler that <paramref name="name"/> (the value of <c>__curius_native_compiler</c>) names.</summary>
-    /// <param name="name">The name; <see langword="null"/> or an unknown name gives <see cref="DiffCompiler.None"/>.</param>
+    /// <summary>
+    /// Returns the compiler that <paramref name="name"/> (the value of <c>__curius_native_compiler</c>) names.
+    /// </summary>
+    /// <param name="name">
+    /// The name; <see langword="null"/> or an unknown name gives <see cref="DiffCompiler.None"/>.
+    /// </param>
     public static DiffCompiler ParseCompiler(string? name) => name switch
     {
         "msvc" => DiffCompiler.Msvc,

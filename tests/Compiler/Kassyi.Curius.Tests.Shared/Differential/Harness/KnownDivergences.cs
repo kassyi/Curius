@@ -123,7 +123,8 @@ public static class KnownDivergences
         return hosts;
     }
 
-    // Only the native path is built by a host C++ compiler, so an entry that names compilers names the native path alone
+    // Only the native path is built by a host C++ compiler, so an entry that names compilers names the native path
+    // alone
     private static DiffCompiler ParseCompilers(YamlMapping entry, DiffPath paths)
     {
         if (!entry.TryGetValue("compilers", out _))

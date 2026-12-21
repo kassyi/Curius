@@ -124,7 +124,8 @@ public class DifferentialKnownDivergencesTests
         Assert.False(matching.HasFailures, matching.ToString());
         Assert.Empty(matching.StaleDivergences);
 
-        // The same entry on a native path that GCC built still excuses the divergence and is still checked for staleness
+        // The same entry on a native path that GCC built still excuses the divergence and is still checked for
+        // staleness
         // mutant: KnownDivergence.cs AppliesToCompiler `!= 0` -> `== 0`
         var excused = BuiltBy(FakeCase(DiffPath.Native, CorruptSums), DiffCompiler.Gcc).Evaluate([0], entries);
         Assert.False(excused.HasFailures, excused.ToString());
@@ -140,7 +141,8 @@ public class DifferentialKnownDivergencesTests
         // A native path that cannot name its compiler cannot tell whether an entry for some compilers applies: the run
         // stops instead of excusing the divergence or reporting the entry stale
         // mutant: DifferentialRunner.cs NativeCompilerOf returns `compiler` without the throw
-        KnownDivergence[] entries = [new(FakeCaseName, "sum", DiffPath.Native, Issue: 999, Compilers: DiffCompiler.Gcc)];
+        KnownDivergence[] entries =
+            [new(FakeCaseName, "sum", DiffPath.Native, Issue: 999, Compilers: DiffCompiler.Gcc)];
 
         var ex = Assert.Throws<DifferentialHarnessException>(() => FakeCase(DiffPath.Native).Evaluate([0], entries));
         Assert.Contains("the compiler of the native path is unknown", ex.Message);

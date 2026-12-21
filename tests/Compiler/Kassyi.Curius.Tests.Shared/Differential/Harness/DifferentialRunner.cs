@@ -278,7 +278,8 @@ public static partial class DifferentialRunner
             return compiler != DiffCompiler.None
                 ? compiler
                 : throw new DifferentialHarnessException(
-                    $"{testCase.Name}: a known divergence names compilers, but the compiler of the native path is unknown"
+                    $"{testCase.Name}: a known divergence names compilers, "
+                    + "but the compiler of the native path is unknown"
                 );
         }
 

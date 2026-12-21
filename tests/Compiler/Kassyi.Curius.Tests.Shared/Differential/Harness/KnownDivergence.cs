@@ -17,8 +17,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// <param name="Hosts">The hosts on which the column differs; an entry for other hosts is ignored, also by the stale check.</param>
 /// <param name="ShapePredicate">Optional predicate restricting the divergence to specific launch shapes.</param>
 /// <param name="Compilers">
-/// The C++ compilers of the native path on which the column differs; an entry for other compilers is ignored, also by the
-/// stale check. Only an entry whose <paramref name="Paths"/> is <see cref="DiffPath.Native"/> alone names compilers.
+/// The C++ compilers of the native path on which the column differs; an entry for other compilers is ignored, also by
+/// the stale check. Only an entry whose <paramref name="Paths"/> is <see cref="DiffPath.Native"/> alone names compilers.
 /// </param>
 public sealed record KnownDivergence(
     string Case,
@@ -39,7 +39,10 @@ public sealed record KnownDivergence(
     /// <summary>Gets whether the entry applies to the host this process runs on.</summary>
     public bool AppliesToThisHost => (Hosts & (OperatingSystem.IsWindows() ? DiffHost.Windows : DiffHost.Unix)) != 0;
 
-    /// <summary>Gets whether the entry names only some compilers, so that it applies only where one of them built the native path.</summary>
+    /// <summary>
+    /// Gets whether the entry names only some compilers, so that it applies only where one of them built the native
+    /// path.
+    /// </summary>
     public bool NamesCompilers => Compilers != DiffCompiler.Any;
 
     /// <summary>Returns whether the entry applies to a native path that <paramref name="compiler"/> built.</summary>
