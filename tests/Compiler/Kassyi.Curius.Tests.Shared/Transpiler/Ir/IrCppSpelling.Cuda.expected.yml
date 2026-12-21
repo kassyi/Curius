@@ -11954,6 +11954,12 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
+  "StructHeldArrayDifferentialKernels.AssignViewHeldInArrayKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StructHeldArrayDifferentialKernels.AssignViewHeldInSpanKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "StructHeldArrayDifferentialKernels.ClearNullableBagKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}
@@ -12650,6 +12656,80 @@
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+"Differential/ViewFieldWriteBackDifferentialKernels.cu.cs":
+  "ViewFieldWriteBackDifferentialKernels.ArrayElementClearKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.ArrayElementDefaultFieldKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.ArrayElementLeafClearKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.ArrayElementLeafSliceKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.ArrayElementSliceKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.AssignEmptyViewKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.ClearIntBagKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.ClearNullableBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.ClearNullableIntBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.ClearNullableSegmentBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.DefaultBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.DefaultViewFieldKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.KeepNullableBagKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.MemoryElementClearKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.NestedClearKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.NestedSliceKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.OptDefaultValueKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.OptNullKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.OptSliceKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.OutDefaultKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.ReassignViewFieldKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.SegmentDefaultKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.SpanElementClearKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.UntouchedKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.UntouchedLeafKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
 "Differential/WarpActiveMaskContinueMergeDifferentialKernels.cu.cs":
   "WarpActiveMaskContinueMergeDifferentialKernels.ContinueMergeKernel":
     "IrBinary/Helper": {matched: 1}
