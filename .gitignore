@@ -110,6 +110,7 @@ dist-ssr/
 /.claude/rules/semantics-charter.md
 /.claude/rules/spec-writing.md
 /.claude/rules/test-architecture.md
+/.claude/rules/tmp-policy.md
 /.claude/rules/transpiler-emission.md
 /.claude/skills/architecture-mapper/
 /.claude/skills/ci.en/
