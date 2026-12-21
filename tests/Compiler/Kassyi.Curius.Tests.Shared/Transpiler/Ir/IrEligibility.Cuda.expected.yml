@@ -6960,6 +6960,15 @@
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackCalleeNoArguments", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackCalleeNoArguments", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackEarlyReturnTwin", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormCaseNaN", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormEarlyReturn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormEarlyReturn", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormExpressionBody", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormExpressionBody", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormInParameter", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormInParameter", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormResult", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormResult", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrDecisionNullCallCases.cu.cs", method: "CallSites.ElementOf", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
 - {file: "TestCases/Ir/IrDecisionNullCallCases.cu.cs", method: "CallSites.ElementOf", unsupported: "Cuda:IrElementReference/None", count: 1}
 - {file: "TestCases/Ir/IrDecisionNullCallCases.cu.cs", method: "DefaultCallSites.ElementOf", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
