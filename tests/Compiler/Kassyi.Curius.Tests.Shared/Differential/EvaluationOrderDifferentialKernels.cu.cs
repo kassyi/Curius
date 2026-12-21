@@ -140,7 +140,7 @@ public static partial class EvaluationOrderDifferentialKernels
     [GpuKernel]
     public static void RefCompoundKernel(int[] o, int[] a) => o[0] = RefCompound(ref a[0], a);
 
-    // --- Where C# checks: the left operand first ---
+    // --- Where C# checks: the left operand first (NestedDivision throws one type from both sides) ---
 
     [GpuDeviceFunction]
     private static int NestedDivision(int x, int y) => (x / y) / (y / x);
