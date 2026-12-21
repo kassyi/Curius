@@ -42,6 +42,11 @@ export const DefaultCompilerReserveMb = 2048;
 export const HeadroomDrainMs = 10 * 60 * 1000;
 /** The quantile of the recorded ratios that the memory headroom counts the owed memory at (realizedRatio.quantile). */
 export const DefaultRealizedRatioQuantile = 0.9;
+/**
+ * The least ratio the memory headroom counts the owed memory at (realizedRatio.min): a record of jobs that took almost
+ * nothing of what they owed (test budgets left unused) says little about the next jobs, which may all compile at once.
+ */
+export const DefaultRealizedRatioMin = 0.5;
 /** A reading is measured for the ratio only when the running jobs owed at least this much then, in MB. */
 export const RatioMinOwedMb = 1024;
 /** How often the scheduler records the machine's free memory for the ratio of the memory headroom, in ms. */

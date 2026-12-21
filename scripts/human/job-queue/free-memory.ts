@@ -83,14 +83,15 @@ export function quantileOf(values: readonly number[], quantile: number): number 
 export const WarmupRatios = Math.round(FreeMemoryWarmupMs / FreeMemorySampleMs);
 
 /**
- * The share of what the jobs owe that the headroom counts: the `quantile` of the measured ratios, at most 1. Undefined
+ * The share of what the jobs owe that the headroom counts: the `quantile` of the measured ratios, at least `min` and at
+ * most 1. Undefined
  * while fewer than WarmupRatios were measured (the span of the record alone is no measure: one old reading would make it
  * long): then the whole sum counts, as without a record.
  */
-export function learnedRatio(samples: readonly FreeMemorySample[], quantile: number): number | undefined {
+export function learnedRatio(samples: readonly FreeMemorySample[], quantile: number, min: number): number | undefined {
   const ratios = realizedRatios(samples);
   const value = ratios.length >= WarmupRatios ? quantileOf(ratios, quantile) : undefined;
-  return value === undefined ? undefined : Math.min(1, Math.max(0, value));
+  return value === undefined ? undefined : Math.min(1, Math.max(min, value));
 }
 
 /** The readings of a free-memory.json, or [] when it is missing, of another version or damaged (logged). */
@@ -140,8 +141,8 @@ export class FreeMemoryRecord {
   private readonly log: (text: string) => void;
   private readonly samples: FreeMemorySample[];
   private unsaved = 0;
-  /** The ratio per quantile, worked out once per reading added (a grant pass asks for it several times). */
-  private readonly ratios = new Map<number, number | undefined>();
+  /** The ratio per quantile and least ratio, worked out once per reading added (a grant pass asks several times). */
+  private readonly ratios = new Map<string, number | undefined>();
 
   constructor(file: string, log: (text: string) => void, now = Date.now()) {
     this.file = file;
@@ -169,11 +170,12 @@ export class FreeMemoryRecord {
   }
 
   /** The ratio the headroom counts the owed memory at (learnedRatio). */
-  ratio(quantile: number): number | undefined {
-    if (!this.ratios.has(quantile)) {
-      this.ratios.set(quantile, learnedRatio(this.samples, quantile));
+  ratio(quantile: number, min: number): number | undefined {
+    const key = `${quantile}/${min}`;
+    if (!this.ratios.has(key)) {
+      this.ratios.set(key, learnedRatio(this.samples, quantile, min));
     }
-    return this.ratios.get(quantile);
+    return this.ratios.get(key);
   }
 
   /** The readings, oldest first. */

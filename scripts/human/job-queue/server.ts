@@ -8,6 +8,7 @@ import * as path from "node:path";
 import {
   DefaultCompilerReserveMb,
   DefaultCompilerUnknownMb,
+  DefaultRealizedRatioMin,
   DefaultRealizedRatioQuantile,
   FreeMemorySampleMs,
   ForecastNoticeMs,
@@ -431,7 +432,11 @@ export class JobServer {
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
       // The share of the owed memory comes from this machine's own record of free memory
-      ratio: () => this.freeMemory?.ratio(compilerMemory?.realizedRatio?.quantile ?? DefaultRealizedRatioQuantile),
+      ratio: () =>
+        this.freeMemory?.ratio(
+          compilerMemory?.realizedRatio?.quantile ?? DefaultRealizedRatioQuantile,
+          compilerMemory?.realizedRatio?.min ?? DefaultRealizedRatioMin,
+        ),
     };
   }
 

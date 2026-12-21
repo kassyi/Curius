@@ -70,6 +70,8 @@ export interface LegacyClientsConfig {
 export interface RealizedRatioConfig {
   /** The quantile of the recorded ratios that the owed memory is counted at (above 0, below 1). */
   quantile?: number;
+  /** The least ratio counted, whatever the record says (above 0, at most 1; 1 counts the whole sum). */
+  min?: number;
 }
 
 export interface CompilerMemoryConfig {
@@ -82,7 +84,7 @@ export interface CompilerMemoryConfig {
   /**
    * The share of what the running jobs still owe that the memory headroom counts: the `quantile` of the shares this
    * machine recorded them to take within 10 minutes (at most 1; the largest single one is always counted in full).
-   * Default quantile 0.9.
+   * Default quantile 0.9, least ratio 0.5.
    */
   realizedRatio?: RealizedRatioConfig;
   /**
@@ -155,7 +157,7 @@ const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
 const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio"]);
-const RealizedRatioKeys = new Set(["quantile"]);
+const RealizedRatioKeys = new Set(["quantile", "min"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -423,6 +425,12 @@ function validateRealizedRatio(raw: unknown, warn: (message: string) => void): R
       throw new Error("config compilerMemory.realizedRatio.quantile must be a number above 0 and below 1");
     }
     realizedRatio.quantile = raw.quantile;
+  }
+  if (raw.min !== undefined) {
+    if (typeof raw.min !== "number" || !(raw.min > 0 && raw.min <= 1)) {
+      throw new Error("config compilerMemory.realizedRatio.min must be a number above 0 and at most 1");
+    }
+    realizedRatio.min = raw.min;
   }
   return realizedRatio;
 }

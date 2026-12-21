@@ -187,7 +187,7 @@ export function checkRealizedRatios(assert: AssertModule): void {
   assert.strictEqual(quantileOf([], 0.5), undefined);
 }
 
-/** The ratio needs WarmupRatios measured ratios, not a long span; it is their quantile, at most 1. */
+/** The ratio needs WarmupRatios measured ratios, not a long span; it is their quantile, at least min, at most 1. */
 export function checkLearnedRatio(assert: AssertModule): void {
   const step = 30_000;
   const steps = (ms: number) => Math.round(ms / step);
@@ -195,18 +195,31 @@ export function checkLearnedRatio(assert: AssertModule): void {
     Array.from({ length: n }, (_, i): FreeMemorySample => [i * step, 20000, 4000]);
   // n readings measure n - (window / step) ratios: the warm-up needs WarmupRatios of them
   const needed = WarmupRatios + steps(FreeMemoryDropWindowMs);
-  assert.strictEqual(learnedRatio(flat(needed - 1), 0.9), undefined, "one ratio short of the warm-up");
-  assert.strictEqual(learnedRatio(flat(needed), 0.9), 0, "a flat record: nothing taken");
-  const oldAndShort: FreeMemorySample[] = [
-    [0, 20000, 4000],
-    ...flat(steps(FreeMemoryDropWindowMs) + 5).map(([at, ...rest]): FreeMemorySample => [at + 23 * 3_600_000, ...rest]),
-  ];
-  assert.strictEqual(learnedRatio(oldAndShort, 0.9), undefined, "a long span of few readings is no warm-up");
+  assert.strictEqual(learnedRatio(flat(needed - 1), 0.9, 0), undefined, "one ratio short of the warm-up");
+  assert.strictEqual(learnedRatio(flat(needed), 0.9, 0), 0, "a flat record: nothing taken");
+  assert.strictEqual(learnedRatio(flat(needed), 0.9, 0.5), 0.5, "nothing taken still counts the least ratio");
+  const late = (sample: FreeMemorySample): FreeMemorySample => [sample[0] + 23 * 3_600_000, sample[1], sample[2]];
+  const oldAndShort: FreeMemorySample[] = [[0, 20000, 4000], ...flat(steps(FreeMemoryDropWindowMs) + 5).map(late)];
+  assert.strictEqual(learnedRatio(oldAndShort, 0.9, 0), undefined, "a long span of few readings is no warm-up");
   // A dip every 20 minutes falls in half of the 10-minute windows, more than 10%
   const dipping = (mb: number) =>
     flat(needed + 1).map(([at, free, owed], i): FreeMemorySample => [at, i % 40 === 39 ? free - mb : free, owed]);
-  assert.strictEqual(learnedRatio(dipping(2000), 0.9), 0.5, "2000 of the 4000 owed");
-  assert.strictEqual(learnedRatio(dipping(6000), 0.9), 1, "more than was owed: at most 1");
+  assert.strictEqual(learnedRatio(dipping(2000), 0.9, 0), 0.5, "2000 of the 4000 owed");
+  assert.strictEqual(learnedRatio(dipping(2000), 0.9, 0.4), 0.5, "above the least ratio: as measured");
+  assert.strictEqual(learnedRatio(dipping(2000), 0.9, 0.6), 0.6, "below the least ratio: the least ratio");
+  assert.strictEqual(learnedRatio(dipping(6000), 0.9, 0), 1, "more than was owed: at most 1");
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-ratio-"));
+  try {
+    const record = new FreeMemoryRecord(path.join(directory, "free-memory.json"), () => {}, 0);
+    dipping(2000).forEach(([at, free, owed]) => record.add(at, free, owed));
+    assert.deepStrictEqual(
+      [record.ratio(0.9, 0.4), record.ratio(0.9, 0.6), record.ratio(0.9, 0.4)],
+      [0.5, 0.6, 0.5],
+      "the record keeps one ratio per quantile and least ratio",
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
 }
 
 /** The file: kept across a restart, older readings dropped, another version or a damaged file never read. */
@@ -255,15 +268,18 @@ export function checkFreeMemoryRecordFile(assert: AssertModule): void {
   }
 }
 
-/** compilerMemory.realizedRatio: quantile in (0, 1); unknown keys, the old extraGrant among them, are warned about. */
+/**
+ * compilerMemory.realizedRatio: quantile in (0, 1), min in (0, 1]; unknown keys, the old extraGrant among them, are
+ * warned about.
+ */
 export function checkRealizedRatioConfig(assert: AssertModule): void {
   const config = (compilerMemory: unknown, warn?: (message: string) => void) =>
     validateConfig({ version: 1, entry: "x", plugins: [], compilerMemory }, warn);
-  assert.deepStrictEqual(config({ realizedRatio: { quantile: 0.9 } }).compilerMemory, {
-    realizedRatio: { quantile: 0.9 },
+  assert.deepStrictEqual(config({ realizedRatio: { quantile: 0.9, min: 1 } }).compilerMemory, {
+    realizedRatio: { quantile: 0.9, min: 1 },
   });
   assert.deepStrictEqual(config({ realizedRatio: {} }).compilerMemory, { realizedRatio: {} });
-  for (const bad of [{ quantile: 0 }, { quantile: 1 }, { quantile: "x" }, 3]) {
+  for (const bad of [{ quantile: 0 }, { quantile: 1 }, { quantile: "x" }, { min: 0 }, { min: 1.01 }, { min: "x" }, 3]) {
     assert.throws(
       () => config({ realizedRatio: bad }),
       /compilerMemory\.realizedRatio/,

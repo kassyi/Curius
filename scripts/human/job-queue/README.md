@@ -384,7 +384,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     this pass + charge))`. With `r` 1 that is the rule above. `r` is no configured number: the server records the
     machine's free memory every 30 s, with what the running local jobs owed then (only readings that were measured; the
     last 24 hours, in `free-memory.json` of the state directory, of version 2, so a restart does not start over), and
-    `r` is the `compilerMemory.realizedRatio.quantile` (0.9), at most 1, of the shares in that record (`realizedRatios`:
+    `r` is the `compilerMemory.realizedRatio.quantile` (0.9) of the shares in that record, at most 1 and at least
+    `compilerMemory.realizedRatio.min` (0.5: a record of jobs that left their test budgets unused says little about
+    builds that may all compile at once; 1 turns the share off) (`realizedRatios`:
     per reading, how far the free memory fell within the next 10 minutes over what was owed then; a window with a gap
     over 90 s, the end of the record, or less than 1024 MB owed is not measured). A job granted within a window adds what
     it takes to the drop and nothing to what was owed, so a share comes out larger, never smaller; counting its charge
