@@ -7,6 +7,8 @@
 //   node scripts/agent/check-issue-refs.js --stdin              check the numbers in standard input
 //   node scripts/agent/check-issue-refs.js --hook               PreToolUse hook of Claude Code and Antigravity
 //   node scripts/agent/check-issue-refs.js --self-test          runs the hook on fixed payloads, GitHub lookup stubbed
+//   node scripts/agent/check-issue-refs.js --closing <pr>       before a merge: the issues the pull request and every
+//                                                               pull request its body names (a batch) will close
 //   --repo <owner/name>   repository to look the numbers up in (default: the origin remote)
 // Prints one line per number: number, kind (issue / PR), state, milestone and title. A "#n" inside an inline code span or
 // a fenced code block is not a reference (GitHub does not link it) and is not checked.
@@ -15,6 +17,9 @@
 // is passed back to the agent as additional context, and the command goes on to the normal permission check.
 // The hook also denies a `gh issue create` with the `bug` label that has no `found-by:` label (foundByProblem),
 // and a command that closes an issue or a pull request without a comment that says why (closeReasonProblem).
+// --closing fails when the merge would close an issue that the body does not name with a closing keyword (GitHub keeps
+// a link recorded at creation after the body drops the keyword), a tracking issue or an issue with sub-issues, or an
+// issue that is already closed.
 'use strict';
 
 const fs = require('fs');
@@ -24,7 +29,8 @@ const shellReader = require('./check-queued-command/shell-reader.js');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 
-const usage = 'Usage: check-issue-refs.js (--text <text> | --file <path>... | --stdin | --hook | --self-test) '
+const usage = 'Usage: check-issue-refs.js (--text <text> | --file <path>... | --stdin | --closing <pr> | --hook '
+    + '| --self-test) '
     + '[--repo <owner/name>]';
 
 // "#1234" not preceded by a word character, "&" (HTML entity) or "/" (owner/repo#1234, a URL fragment).
@@ -57,7 +63,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-    const options = { texts: [], files: [], stdin: false, hook: false, selfTest: false, repo: null };
+    const options = { texts: [], files: [], stdin: false, hook: false, selfTest: false, closing: null, repo: null };
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i];
         const value = () => {
@@ -71,6 +77,12 @@ function parseArgs(argv) {
             case '--stdin': options.stdin = true; break;
             case '--hook': options.hook = true; break;
             case '--self-test': options.selfTest = true; break;
+            case '--closing': {
+                const v = value();
+                if (!/^\d{1,6}$/.test(v)) fail(`--closing takes a pull request number, not ${v}.`);
+                options.closing = Number(v);
+                break;
+            }
             case '--repo': options.repo = value(); break;
             case '--help':
             case '-h': console.log(usage); process.exit(0); break;
@@ -78,7 +90,7 @@ function parseArgs(argv) {
         }
     }
     const hasInput = options.stdin || options.texts.length > 0 || options.files.length > 0;
-    if (!options.hook && !options.selfTest && !hasInput) fail(usage);
+    if (!options.hook && !options.selfTest && options.closing === null && !hasInput) fail(usage);
     return options;
 }
 
@@ -179,6 +191,179 @@ function check(text, repo, lookUpNumbers = lookUp) {
         lines.push(`#${n}\t${kind}\t${item.state}\t${milestone}\t${item.title}`);
         if (closing.has(n) && kind === 'PR') problems.push(`A closing keyword names #${n}, which is a pull request (${item.title}).`);
         else if (closing.has(n) && item.state !== 'OPEN') problems.push(`A closing keyword names #${n}, which is already closed (${item.title}).`);
+    }
+    return { lines, problems };
+}
+
+// One pull request with the issues GitHub will close when it merges (closingIssuesReferences) and its commits. GitHub
+// keeps a link while a closing keyword before the number is left in the body, and a commit message with a closing
+// keyword closes its issue when the commit reaches the default branch, whatever the body says.
+function lookUpClosing(repo, number) {
+    const [owner, name] = repo.split('/');
+    const query = 'query($owner: String!, $name: String!, $number: Int!) { '
+        + 'repository(owner: $owner, name: $name) { nameWithOwner '
+        + 'pullRequest(number: $number) { number title state body '
+        + 'commits(first: 250) { totalCount nodes { commit { oid message } } } '
+        + 'closingIssuesReferences(first: 50) { totalCount nodes { number title state '
+        + 'repository { nameWithOwner } milestone { title } labels(first: 100) { totalCount nodes { name } } '
+        + 'subIssuesSummary { total } } } } } }';
+    let output;
+    try {
+        output = execFileSync(
+            'gh',
+            [
+                'api', 'graphql',
+                '-f', `query=${query}`,
+                '-F', `owner=${owner}`,
+                '-F', `name=${name}`,
+                '-F', `number=${number}`,
+            ],
+            { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+        );
+    } catch (error) {
+        fail(`gh api graphql failed for pull request #${number}: ${String(error.stderr || error.message).trim()}`);
+    }
+    const repository = JSON.parse(output).data.repository;
+    const pr = repository.pullRequest;
+    if (!pr) fail(`#${number} is not a pull request in ${repo}.`);
+    return {
+        // The name GitHub gives now: the origin remote may still carry a name from before a rename.
+        repo: repository.nameWithOwner,
+        number: pr.number,
+        title: pr.title,
+        state: pr.state,
+        body: pr.body || '',
+        complete: pr.commits.totalCount <= pr.commits.nodes.length
+            && pr.closingIssuesReferences.totalCount <= pr.closingIssuesReferences.nodes.length,
+        commits: pr.commits.nodes.map(node => ({ oid: node.commit.oid, message: node.commit.message })),
+        closing: pr.closingIssuesReferences.nodes.map(issue => ({
+            repo: issue.repository.nameWithOwner,
+            number: issue.number,
+            title: issue.title,
+            state: issue.state,
+            milestone: issue.milestone ? issue.milestone.title : null,
+            labels: issue.labels.nodes.map(label => label.name),
+            labelsComplete: issue.labels.totalCount <= issue.labels.nodes.length,
+            subIssues: issue.subIssuesSummary ? issue.subIssuesSummary.total : 0,
+        })),
+    };
+}
+
+// "Fixes #12", "Fixes owner/name#12", "Fixes GH-12" or "Fixes https://github.com/owner/name/issues/12" (and the phrases
+// that do not close), as "owner/name#12" keys; a bare number belongs to the repository of the pull request. Markdown
+// emphasis around the keyword ("**Fixes:** #12") is read through: whether GitHub does is not verified, and missing a
+// close is the worse error.
+const keywordWords = String.raw`close[sd]?|fix(?:e[sd])?|resolve[sd]?`;
+const notClosingWords = [
+    String.raw`relate[sd]?\s+to`,
+    String.raw`related\s+to`,
+    String.raw`part\s+of`,
+    'refs?',
+    'references?',
+    'see',
+    String.raw`follow[- ]?up\s+(?:to|of)`,
+    String.raw`tracked\s+in`,
+].join('|');
+// The one reading of a reference: "#12", "owner/name#12", "GH-12" or an issue or pull request URL. Closing keywords,
+// relationship phrases and the batch members of a body all read references through it, so that a form one of them
+// misses cannot pass through another. An owner/name starts only where a name can start: tried from every position of
+// a long run of name characters, it would make one scan of a body quadratic in the length of the run.
+const repositoryName = String.raw`[\w.-]+\/[\w.-]+`;
+const referenceTarget = String.raw`(?:https?:\/\/(?:www\.)?github\.com\/(${repositoryName})\/(?:issues|pull)\/`
+    + String.raw`|(?<![\w.\/-])(${repositoryName})#|(?<![A-Za-z0-9])GH-|(?<![\w&\/])#)(\d{1,6})\b`;
+const referenceSeparator = String.raw`\s*(?:,|&|\band\b)\s*`;
+
+// Every reference in the text, as "owner/name#12" keys; a bare number belongs to repo.
+function referenceKeys(text, repo) {
+    return [...text.matchAll(new RegExp(referenceTarget, 'gi'))]
+        .map(match => `${(match[1] || match[2] || repo).toLowerCase()}#${match[3]}`);
+}
+
+// The references right after one of the phrases; with list, "Refs #5, #6" gives both.
+function keyedRefs(text, words, repo, list = false) {
+    const before = String.raw`(?<![A-Za-z0-9])(?:${words})(?![A-Za-z0-9])[*_]*:?[*_]*\s+`;
+    const targets = list ? `${referenceTarget}(?:${referenceSeparator}${referenceTarget})*` : referenceTarget;
+    const keys = new Set();
+    for (const match of text.matchAll(new RegExp(`${before}(${targets})`, 'gi'))) {
+        for (const key of referenceKeys(match[1], repo)) keys.add(key);
+    }
+    return keys;
+}
+
+// The table lines and the problems of the issues one pull request closes when it merges. Every closed issue must be
+// named by a closing keyword in the current body and by no "Relates to"; it must not be a tracking issue or the parent
+// of sub-issues, and must still be open unless the pull request is already merged. A commit message must not close an
+// issue the pull request does not close.
+function closingProblems(pr, remoteRepo) {
+    const repo = pr.repo || remoteRepo;
+    // GitHub reads a closing keyword inside inline code as well ("`fixes #12`" closes #12), so the body is read whole.
+    const closingInBody = keyedRefs(pr.body, keywordWords, repo);
+    const notClosingInBody = keyedRefs(withoutCode(pr.body), notClosingWords, repo, true);
+    const lines = [];
+    const problems = [];
+    const name = key => (key.startsWith(`${repo.toLowerCase()}#`) ? key.slice(key.indexOf('#')) : key);
+    const closedKeys = new Set();
+    if (pr.complete === false) problems.push(`#${pr.number} has more commits or closing links than one request reads.`);
+    for (const issue of pr.closing) {
+        const key = `${(issue.repo || repo).toLowerCase()}#${issue.number}`;
+        closedKeys.add(key);
+        lines.push(`#${pr.number} closes ${name(key)}\t${issue.state}\t${issue.milestone || '-'}\t${issue.title}`);
+        const where = `#${pr.number} (${pr.title}) closes ${name(key)} (${issue.title})`;
+        if (!closingInBody.has(key)) {
+            problems.push(`${where}, but its body names it with no closing keyword: a manual link (remove it in the `
+                + 'Development box or with the removeCloseIssueReferences mutation).');
+        }
+        if (notClosingInBody.has(key)) {
+            problems.push(`${where}, but its body also says it does not close it (Relates to, Part of, Refs). Edit the `
+                + 'body until no closing keyword (fixes, closed, ..., also in code) comes right before the number, '
+                + 'then run this check again: GitHub drops a link the body made, and a link that stays was added by '
+                + 'hand (remove it in the Development box).');
+        }
+        if (issue.subIssues > 0 || issue.labels.some(label => label.toLowerCase() === 'tracking')) {
+            problems.push(`${where}, which tracks ${issue.subIssues} sub-issues; `
+                + 'a merge must not close a tracking issue.');
+        } else if (issue.labelsComplete === false) {
+            problems.push(`${where}, which has more labels than one request reads; check it for the tracking label.`);
+        }
+        if (issue.state !== 'OPEN' && pr.state !== 'MERGED') {
+            problems.push(`${where}, which is already ${issue.state.toLowerCase()}.`);
+        }
+    }
+    for (const commit of pr.commits || []) {
+        for (const key of keyedRefs(commit.message, keywordWords, repo)) {
+            if (closedKeys.has(key)) continue;
+            problems.push(`Commit ${commit.oid.slice(0, 9)} of #${pr.number} closes ${name(key)} in its message, which `
+                + 'GitHub acts on when the commit reaches the default branch; reword the commit.');
+        }
+    }
+    return { lines, problems };
+}
+
+// Checks a pull request and every open pull request its body names (the pull requests a batch takes in, which GitHub
+// marks merged, and whose issues it closes, when the batch merges). A merged one closes nothing more, so a body that
+// only mentions it is not read as a batch. A number that does not exist fails: it may be a mistyped member of a batch.
+function checkClosing(repo, number, lookUpNumbers = lookUp, lookUpPr = lookUpClosing) {
+    const pr = lookUpPr(repo, number);
+    const prRepo = (pr.repo || repo).toLowerCase();
+    const named = [...new Set(referenceKeys(withoutCode(pr.body), prRepo)
+        .filter(key => key.startsWith(`${prRepo}#`))
+        .map(key => Number(key.slice(key.indexOf('#') + 1))))]
+        .filter(n => n !== number)
+        .sort((a, b) => a - b);
+    const found = named.length > 0 ? lookUpNumbers(repo, named) : new Map();
+    const lines = [];
+    const problems = named
+        .filter(n => !found.get(n))
+        .map(n => `The body of #${number} names #${n}, which does not exist.`);
+    const included = named.filter(n => {
+        const item = found.get(n);
+        return item && item.__typename === 'PullRequest' && item.state === 'OPEN';
+    });
+    for (const each of [pr, ...included.map(n => lookUpPr(repo, n))]) {
+        const result = closingProblems(each, repo);
+        if (result.lines.length === 0) lines.push(`#${each.number} closes nothing`);
+        lines.push(...result.lines);
+        problems.push(...result.problems);
     }
     return { lines, problems };
 }
@@ -924,6 +1109,169 @@ function selfTest() {
             assert.strictEqual(hook('gh api -X PATCH repos/o/n/milestones/1 -f state=closed'), null);
             assert.strictEqual(hook('gh pr list --state closed'), null);
         });
+        const issue = (number, extra = {}) => ({
+            number, title: `Issue ${number}`, state: 'OPEN', milestone: null, labels: [], subIssues: 0, ...extra,
+        });
+        const pr = (number, body, closing, state = 'OPEN') => ({ number, title: `PR ${number}`, state, body, closing });
+        const closingOf = (main, others = []) => checkClosing(
+            'owner/name',
+            main.number,
+            (repo, numbers) => new Map(numbers.map(n => [
+                n,
+                others.some(p => p.number === n)
+                    ? { __typename: 'PullRequest', state: others.find(p => p.number === n).state }
+                    : { __typename: 'Issue', state: 'OPEN' },
+            ])),
+            (repo, n) => [main, ...others].find(p => p.number === n)
+        ).problems;
+        test('closing: an issue the body fixes passes', () => {
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes #5', [issue(5)])), []);
+        });
+        test('closing: "Relates to" with "the PR that fixes #n" later in the body fails', () => {
+            const problems = closingOf(pr(10, 'Relates to #5\n\nThe PR that fixes #5 removes it.', [issue(5)]));
+            assert.strictEqual(problems.length, 1);
+            assert.match(problems[0], /does not close it/);
+            assert.match(problems[0], /run this check again: .*a link that stays was added by hand/);
+        });
+        test('closing: a link the body does not name with a closing keyword fails', () => {
+            assert.match(closingOf(pr(10, 'Relates to #5', [issue(5)])).join('\n'), /no closing keyword/);
+            assert.match(closingOf(pr(10, 'No numbers.', [issue(5)])).join('\n'), /no closing keyword/);
+        });
+        test('closing: a keyword inside inline code still counts, as GitHub reads it', () => {
+            assert.deepStrictEqual(closingOf(pr(10, '`Fixes #5`', [issue(5)])), []);
+            const contradiction = pr(10, 'Relates to #5, `the PR that fixes #5`', [issue(5)]);
+            assert.match(closingOf(contradiction).join('\n'), /does not close it/);
+        });
+        test('closing: an issue with sub-issues or the tracking label fails', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { subIssues: 3 })])).join('\n'), /tracking issue/);
+            const labelled = issue(5, { labels: ['tracking'] });
+            assert.match(closingOf(pr(10, 'Fixes #5', [labelled])).join('\n'), /tracking issue/);
+        });
+        test('closing: a closed issue fails before the merge, not after it', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { state: 'CLOSED' })])).join('\n'), /already closed/);
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes #5', [issue(5, { state: 'CLOSED' })], 'MERGED')), []);
+        });
+        test('closing: the pull requests a batch names are checked, the issues it names are not fetched', () => {
+            const batch = pr(10, 'Fixes #5\n\n| #20 | x |\n\nRelates to #6', [issue(5)]);
+            const taken = pr(20, 'Part of #7\n\nThe PR that fixes #7 follows.', [issue(7)]);
+            const problems = closingOf(batch, [taken]);
+            assert.strictEqual(problems.length, 1);
+            assert.match(problems[0], /^#20 \(PR 20\) closes #7/);
+        });
+        test('closing: an issue of another repository is matched with its own name', () => {
+            const external = issue(5, { repo: 'other/repo' });
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes other/repo#5', [external])), []);
+            assert.match(closingOf(pr(10, 'Fixes #5', [external])).join('\n'), /other\/repo#5 .*no closing keyword/);
+        });
+        test('closing: a commit message that closes an issue the pull request does not close fails', () => {
+            const withCommit = { ...pr(10, 'Fixes #5', [issue(5)]), commits: [
+                { oid: 'a'.repeat(40), message: 'fix: x\n\n- Cause: merging #3 closed #718.' },
+                { oid: 'b'.repeat(40), message: 'fix: y\n\nFixes #5' },
+            ] };
+            const problems = closingOf(withCommit);
+            assert.strictEqual(problems.length, 1);
+            assert.match(problems[0], /^Commit aaaaaaaaa of #10 closes #718/);
+        });
+        test('closing: a label list longer than one request reads fails unless the issue has sub-issues', () => {
+            const many = issue(5, { labelsComplete: false });
+            assert.match(closingOf(pr(10, 'Fixes #5', [many])).join('\n'), /more labels/);
+        });
+        test('closing: a number in the body that does not exist fails', () => {
+            const body = 'Fixes #5\n\n#11';
+            const missing = () => new Map([[11, null]]);
+            const problems = checkClosing('owner/name', 10, missing, () => pr(10, body, [issue(5)]));
+            assert.match(problems.problems.join('\n'), /names #11, which does not exist/);
+        });
+        test('closing: a merged pull request the body only mentions is not checked', () => {
+            const body = 'Fixes #5\n\nMerging #20 closed #7.';
+            const merged = pr(20, 'Relates to #7', [issue(7)], 'MERGED');
+            assert.deepStrictEqual(closingOf(pr(10, body, [issue(5)]), [merged]), []);
+        });
+        test('closing: an issue URL and GH-n after a keyword are read', () => {
+            const url = 'https://github.com/owner/name/issues/5';
+            for (const body of [`Fixes ${url}`, `Closes: ${url}`, 'Resolves GH-5', '**Fixes** #5', '__Fixes:__ #5']) {
+                assert.deepStrictEqual(closingOf(pr(10, body, [issue(5)])), [], body);
+            }
+            const both = closingOf(pr(10, `Fixes #5\n\nRelates to ${url}`, [issue(5)]));
+            assert.match(both.join('\n'), /does not close it/);
+            const external = issue(5, { repo: 'other/repo' });
+            const otherUrl = 'Fixes https://github.com/other/repo/issues/5';
+            assert.deepStrictEqual(closingOf(pr(10, otherUrl, [external])), []);
+            for (const message of [`Closes ${url.replace('/5', '/9')}`, 'Closes GH-9', '**Closes** #9']) {
+                const commits = [{ oid: 'c'.repeat(40), message }];
+                assert.match(closingOf({ ...pr(10, '', []), commits }).join('\n'), /closes #9 /, message);
+            }
+        });
+        test('closing: one sub-issue is enough, and an incomplete response fails', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5', [issue(5, { subIssues: 1 })])).join('\n'), /tracking issue/);
+            const truncated = { ...pr(10, 'Fixes #5', [issue(5)]), complete: false };
+            assert.match(closingOf(truncated).join('\n'), /more commits or closing links/);
+        });
+        test('closing: repository names match whatever their case', () => {
+            const mixed = issue(5, { repo: 'Other/Repo' });
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes other/REPO#5', [mixed])), []);
+            const renamed = { ...pr(10, '', [issue(5, { repo: 'Owner/Name' })]), repo: 'Owner/Name' };
+            assert.match(closingOf(renamed).join('\n'), /closes #5 .*no closing keyword/);
+        });
+        test('closing: "Refs" denies a close, but not inside code', () => {
+            assert.match(closingOf(pr(10, 'Fixes #5\n\nRefs #5', [issue(5)])).join('\n'), /does not close it/);
+            assert.deepStrictEqual(closingOf(pr(10, 'Fixes #5\n\n`Relates to #5`', [issue(5)])), []);
+        });
+        test('closing: a number inside code is not looked up, and the pull request is not its own member', () => {
+            const lookUpNumbers = (repo, numbers) => new Map(numbers.map(n => [
+                n, n === 11 ? null : { __typename: n === 10 ? 'PullRequest' : 'Issue', state: 'OPEN' },
+            ]));
+            const body = 'Fixes #5\n\n`#11` in #10';
+            const result = checkClosing('owner/name', 10, lookUpNumbers, () => pr(10, body, [issue(5)]));
+            assert.deepStrictEqual(result.problems, []);
+            assert.strictEqual(result.lines.length, 1);
+        });
+        test('closing: a batch member is found in every reference form, an external one is not looked up', () => {
+            const member = pr(20, 'Part of #7', [issue(7)]);
+            const forms = ['#20', 'owner/name#20', 'Owner/Name#20', 'https://github.com/owner/name/pull/20', 'GH-20'];
+            for (const form of forms) {
+                const problems = closingOf(pr(10, `Fixes #5\n\nTakes ${form}`, [issue(5)]), [member]);
+                assert.match(problems.join('\n'), /^#20 \(PR 20\) closes #7/, form);
+            }
+            const renamed = { ...pr(10, 'Fixes #5\n\nTakes #20', [issue(5)]), repo: 'Owner/Name' };
+            assert.match(closingOf(renamed, [member]).join('\n'), /^#20 \(PR 20\) closes #7/);
+            const asked = [];
+            const body = 'Fixes #5\n\nSee other/repo#30 and https://github.com/other/repo/pull/31';
+            checkClosing('owner/name', 10, (repo, numbers) => (asked.push(...numbers), new Map()),
+                () => pr(10, body, [issue(5)]));
+            assert.deepStrictEqual(asked, [5]);
+        });
+        test('closing: a number in the body that does not exist fails in every reference form', () => {
+            for (const form of ['#999', 'owner/name#999', 'GH-999', 'https://github.com/owner/name/issues/999']) {
+                const missing = () => new Map([[999, null]]);
+                const result = checkClosing('owner/name', 10, missing, () => pr(10, `Fixes #5\n\n${form}`, [issue(5)]));
+                assert.match(result.problems.join('\n'), /names #999, which does not exist/, form);
+            }
+        });
+        test('closing: a long run of name characters is read in linear time', () => {
+            // Quadratic scanning takes seconds here; the linear one takes a few milliseconds.
+            const body = `Fixes #5\n\n${'a'.repeat(100000)} ${'a.'.repeat(50000)}`;
+            const start = process.hrtime.bigint();
+            assert.deepStrictEqual(closingOf(pr(10, body, [issue(5)])), []);
+            const ms = Number(process.hrtime.bigint() - start) / 1e6;
+            assert.ok(ms < 1000, `${ms} ms`);
+        });
+        test('closing: the tracking label is matched whatever its case', () => {
+            const labelled = issue(5, { labels: ['Tracking'] });
+            assert.match(closingOf(pr(10, 'Fixes #5', [labelled])).join('\n'), /tracking issue/);
+        });
+        test('closing: a list after "Refs" denies every number in it, a closing keyword reads one', () => {
+            const contradiction = closingOf(pr(10, 'Fixes #6\n\nRefs #5, #6', [issue(6)]));
+            assert.match(contradiction.join('\n'), /closes #6 .*does not close it/);
+            for (const list of ['Relates to #5 and #6', 'See #5 & #6']) {
+                const problems = closingOf(pr(10, `Fixes #6\n\n${list}`, [issue(6)]));
+                assert.match(problems.join('\n'), /does not close it/, list);
+            }
+            assert.deepStrictEqual(closingOf(pr(10, 'Relates to #5, Fixes #6', [issue(6)])), []);
+            const listed = closingOf(pr(10, 'Fixes #5, #6', [issue(5), issue(6)]));
+            assert.strictEqual(listed.length, 1);
+            assert.match(listed[0], /closes #6 .*no closing keyword/);
+        });
         test('close: a text that quotes a close command is data', () => {
             assert.ok(!closeDenied('gh issue comment 1 --body "run gh pr close 1"'));
             assert.ok(!closeDenied("cat > x.md <<'EOF'\ngh pr close 1\nEOF"));
@@ -962,6 +1310,12 @@ function main() {
     const options = parseArgs(process.argv.slice(2));
     if (options.selfTest) return selfTest();
     if (options.hook) return runHook(options);
+    if (options.closing !== null) {
+        const result = checkClosing(options.repo || defaultRepo(repoRoot), options.closing);
+        console.log(result.lines.join('\n'));
+        if (result.problems.length > 0) fail(result.problems.join('\n'));
+        return;
+    }
     const texts = [...options.texts];
     for (const file of options.files) {
         try {
