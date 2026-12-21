@@ -36,9 +36,10 @@ public class IrBodyLoweringTests
     // The reason and detail of each method of the reason cases, derived from the order of IrBodyIneligibility and the
     // builder: a foreach with an element conversion, lambdas and a delegate argument are opaque (IrStatementBuilder,
     // IrExpressionBuilder), a [Conditional] call is removed (RemovedCalls), Gpu.NotNull is a macro
-    // (GpuMacroClassifier), SharedMemory<T> is a struct creation (IrCreationBuilder), Gpu.SyncThreads is a block barrier (IrSplitClassifier); a removed call
-    // evaluates nothing, so the shuffle in its argument is no split; Roslyn gives the target-typed default literal a
-    // conversion around an operand of the target type, so the conversion comes first
+    // (GpuMacroClassifier), SharedMemory<T> is a struct creation (IrCreationBuilder), Gpu.SyncThreads is a block
+    // barrier (IrSplitClassifier); a removed call evaluates nothing, so the shuffle in its argument is no split; Roslyn
+    // gives the target-typed default literal a conversion around an operand of the target type, so the conversion
+    // comes first
     [Theory]
     [InlineData("Eligible", "None", "")]
     [InlineData("OpaqueForeach", "OpaqueNode", "UnsupportedShape/ForEachStatement")]
