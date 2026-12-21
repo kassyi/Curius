@@ -96,7 +96,7 @@ public static unsafe partial class CheckedUnsupportedFormKernels
     }
 
     // A user-defined conversion of a nullable value that needs a narrowing conversion before its operator: the generator
-    // states CURI0003 (the analyzer does not report it)
+    // states CURI0003 (the analyzer reports it at the cast too)
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void NullableUserConversionKernel(long[] data, int[] output)

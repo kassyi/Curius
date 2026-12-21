@@ -1,6 +1,7 @@
 #nullable enable
 using System.Collections.Generic;
 using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.Shared.Syntax;
 
 namespace Kassyi.Curius.Tests.Shared.Runtime;
 
@@ -738,5 +739,82 @@ public static partial class CheckedArithmeticKernels
         long l = a[i];
         CheckedWide wide = checked((CheckedWide)l);
         o[i] = wide.Value;
+    }
+
+    [GpuKernel]
+    public static void ForEachNullableByteKernel(long[] a, long[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        int?[] elements = new int?[1];
+        elements[0] = (int)a[i];
+        long sum = 0;
+        checked
+        {
+            foreach (byte? element in elements)
+            {
+                sum += element.Value;
+            }
+        }
+
+        o[i] = sum;
+    }
+
+    [GpuKernel]
+    public static void ForEachTupleByteKernel(long[] a, long[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        (int, int)[] elements = new (int, int)[1];
+        elements[0] = ((int)a[i], 1);
+        long sum = 0;
+        checked
+        {
+            foreach ((byte, byte) element in elements)
+            {
+                sum += element.Item1 + element.Item2;
+            }
+        }
+
+        o[i] = sum;
+    }
+
+    // The target of a compound assignment to an element of a segment is evaluated once, and the narrowing is checked
+    [GpuKernel]
+    public static void SegmentCompoundAddKernel(ArraySegment<byte> segment, int[] c)
+    {
+        int k = 0;
+        checked
+        {
+            segment[k++] += (byte)c[0];
+        }
+
+        c[1] = k;
+    }
+
+    [GpuKernel]
+    public static void SegmentCompoundShiftKernel(ArraySegment<byte> segment, int[] c)
+    {
+        int k = 0;
+        checked
+        {
+            segment[k++] <<= c[0]++;
+        }
+
+        c[1] = k;
+    }
+
+    [GpuKernel]
+    public static void TruthOfCheckedSumKernel(int[] a, int[] b, int[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        // The sum is checked inside the call of operator true, which is also what the condition tests
+        TruthValue sum = new(checked(a[i] + b[i]));
+        if (sum)
+        {
+            o[i] = 1;
+        }
+        else
+        {
+            o[i] = checked(sum.Value - 1);
+        }
     }
 }
