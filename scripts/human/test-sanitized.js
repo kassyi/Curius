@@ -3,10 +3,13 @@
 // runs the Differential and Execution test categories, and demangles any sanitizer report via LogDemangler.
 // The sanitized build goes to bin/<os>-sanitized and obj/<os>-sanitized (CuriusOutputVariant in Directory.Build.props),
 // so a normal build or `dotnet test --no-build` afterwards still uses the uninstrumented native libraries.
+// With --stack-model the native modules run one stack per GPU thread (CuriusNativeBarrierModel=Stack), in
+// bin/<os>-sanitized-stack and obj/<os>-sanitized-stack.
 // Test output is streamed to the console and to tmp/tool-owned/test-sanitized.log.
 //
 // Usage:
-//   node scripts/human/test-sanitized.js [--sanitizers <list>] [--no-build] [--help] [<dotnet-test-args>...]
+//   node scripts/human/test-sanitized.js [--sanitizers <list>] [--stack-model] [--no-build] [--help]
+//                                        [<dotnet-test-args>...]
 //   just test-sanitized [<dotnet-test-args>...]
 'use strict';
 
@@ -17,10 +20,11 @@ const { spawn, spawnSync } = require('child_process');
 
 const repoRoot = path.resolve(__dirname, '..', '..');
 const testProject = path.join('tests', 'Compiler', 'Kassyi.Curius.Tests.Cpu', 'Kassyi.Curius.Tests.Cpu.csproj');
-const outputVariant = 'sanitized';
+// The variant of the build that runs the native modules on stacks (--stack-model)
+const stackOutputVariant = 'sanitized-stack';
+const stackBarrierModelArg = '-p:CuriusNativeBarrierModel=Stack';
 // Same names as CuriusHostOs in Directory.Build.props.
 const hostOs = { win32: 'win', linux: 'linux', darwin: 'osx' }[process.platform] || 'unix';
-const symbolsDir = path.join('tests', 'Compiler', 'Kassyi.Curius.Tests.Cpu', 'obj', `${hostOs}-${outputVariant}`);
 const generatorProject = path.join('src', 'Compiler', 'Kassyi.Curius.Compiler.Generators');
 const defaultFilter = '(Category=Differential|Category=Execution|Category=GpuExecution|Category=CpuExecution)&Category!=Stress&Category!=Benchmark';
 
@@ -40,6 +44,8 @@ function printHelp() {
             'Options:',
             '  --sanitizers <list>  Sanitizer list passed to CuriusNativeSanitizers',
             '                       (default: "address,undefined" on Unix, "address" on Windows).',
+            '  --stack-model        Run the native modules with one stack per GPU thread',
+            '                       (CuriusNativeBarrierModel=Stack), into bin/<os>-sanitized-stack.',
             '  --no-build           Skip the dotnet build step before running dotnet test.',
             '  --help, -h           Show this help message.',
             '',
@@ -71,6 +77,7 @@ function buildEnv() {
 function parseArgs(argv) {
     let sanitizers = process.env.CuriusNativeSanitizers || (process.platform === 'win32' ? 'address' : 'address,undefined');
     let noBuild = false;
+    let stackModel = false;
     const testArgs = [];
 
     for (let i = 0; i < argv.length; i++) {
@@ -86,6 +93,8 @@ function parseArgs(argv) {
             sanitizers = argv[++i];
         } else if (arg.startsWith('--sanitizers=')) {
             sanitizers = arg.slice('--sanitizers='.length);
+        } else if (arg === '--stack-model') {
+            stackModel = true;
         } else if (arg === '--no-build') {
             noBuild = true;
         } else {
@@ -93,7 +102,7 @@ function parseArgs(argv) {
         }
     }
 
-    return { sanitizers, noBuild, testArgs };
+    return { sanitizers, stackModel, noBuild, testArgs };
 }
 
 function hasCustomFilter(args) {
@@ -167,8 +176,11 @@ function runTeed(args, env, logPath) {
 }
 
 async function main() {
-    const { sanitizers, noBuild, testArgs } = parseArgs(process.argv.slice(2));
+    const { sanitizers, stackModel, noBuild, testArgs } = parseArgs(process.argv.slice(2));
     const env = buildEnv();
+    const outputVariant = stackModel ? stackOutputVariant : 'sanitized';
+    const modelArgs = stackModel ? [stackBarrierModelArg] : [];
+    const symbolsDir = path.join('tests', 'Compiler', 'Kassyi.Curius.Tests.Cpu', 'obj', `${hostOs}-${outputVariant}`);
 
     const tmpDir = path.join(repoRoot, 'tmp', 'tool-owned');
     fs.mkdirSync(tmpDir, { recursive: true });
@@ -182,6 +194,7 @@ async function main() {
             testProject,
             `-p:CuriusNativeSanitizers=${msbuildSanitizers}`,
             `-p:CuriusOutputVariant=${outputVariant}`,
+            ...modelArgs,
             '-nodeReuse:false'
         ];
 
@@ -223,7 +236,7 @@ async function main() {
         }
     }
 
-    const dotnetTestArgs = ['test', testProject, '--no-build', `-p:CuriusOutputVariant=${outputVariant}`];
+    const dotnetTestArgs = ['test', testProject, '--no-build', `-p:CuriusOutputVariant=${outputVariant}`, ...modelArgs];
     if (!hasCustomFilter(testArgs)) {
         dotnetTestArgs.push('--filter', defaultFilter);
     }
