@@ -264,14 +264,27 @@ const notClosingWords = [
     String.raw`follow[- ]?up\s+(?:to|of)`,
     String.raw`tracked\s+in`,
 ].join('|');
+// The one reading of a reference: "#12", "owner/name#12", "GH-12" or an issue or pull request URL. Closing keywords,
+// relationship phrases and the batch members of a body all read references through it, so that a form one of them
+// misses cannot pass through another.
 const repositoryName = String.raw`[\w.-]+\/[\w.-]+`;
-const issueTarget = String.raw`(?:https?:\/\/(?:www\.)?github\.com\/(${repositoryName})\/issues\/`
-    + String.raw`|(${repositoryName})?#|GH-)(\d{1,6})\b`;
-function keyedRefs(text, words, repo) {
+const referenceTarget = String.raw`(?:https?:\/\/(?:www\.)?github\.com\/(${repositoryName})\/(?:issues|pull)\/`
+    + String.raw`|(${repositoryName})#|(?<![A-Za-z0-9])GH-|(?<![\w&\/])#)(\d{1,6})\b`;
+const referenceSeparator = String.raw`\s*(?:,|&|\band\b)\s*`;
+
+// Every reference in the text, as "owner/name#12" keys; a bare number belongs to repo.
+function referenceKeys(text, repo) {
+    return [...text.matchAll(new RegExp(referenceTarget, 'gi'))]
+        .map(match => `${(match[1] || match[2] || repo).toLowerCase()}#${match[3]}`);
+}
+
+// The references right after one of the phrases; with list, "Refs #5, #6" gives both.
+function keyedRefs(text, words, repo, list = false) {
     const before = String.raw`(?<![A-Za-z0-9])(?:${words})(?![A-Za-z0-9])[*_]*:?[*_]*\s+`;
+    const targets = list ? `${referenceTarget}(?:${referenceSeparator}${referenceTarget})*` : referenceTarget;
     const keys = new Set();
-    for (const match of text.matchAll(new RegExp(before + issueTarget, 'gi'))) {
-        keys.add(`${(match[1] || match[2] || repo).toLowerCase()}#${match[3]}`);
+    for (const match of text.matchAll(new RegExp(`${before}(${targets})`, 'gi'))) {
+        for (const key of referenceKeys(match[1], repo)) keys.add(key);
     }
     return keys;
 }
@@ -284,7 +297,7 @@ function closingProblems(pr, remoteRepo) {
     const repo = pr.repo || remoteRepo;
     // GitHub reads a closing keyword inside inline code as well ("`fixes #12`" closes #12), so the body is read whole.
     const closingInBody = keyedRefs(pr.body, keywordWords, repo);
-    const notClosingInBody = keyedRefs(withoutCode(pr.body), notClosingWords, repo);
+    const notClosingInBody = keyedRefs(withoutCode(pr.body), notClosingWords, repo, true);
     const lines = [];
     const problems = [];
     const name = key => (key.startsWith(`${repo.toLowerCase()}#`) ? key.slice(key.indexOf('#')) : key);
@@ -304,7 +317,7 @@ function closingProblems(pr, remoteRepo) {
                 + 'body until no closing keyword (fixes, closed, ..., also in code) comes right before the number; '
                 + 'GitHub then drops the link.');
         }
-        if (issue.subIssues > 0 || issue.labels.includes('tracking')) {
+        if (issue.subIssues > 0 || issue.labels.some(label => label.toLowerCase() === 'tracking')) {
             problems.push(`${where}, which tracks ${issue.subIssues} sub-issues; `
                 + 'a merge must not close a tracking issue.');
         } else if (issue.labelsComplete === false) {
@@ -329,7 +342,12 @@ function closingProblems(pr, remoteRepo) {
 // only mentions it is not read as a batch. A number that does not exist fails: it may be a mistyped member of a batch.
 function checkClosing(repo, number, lookUpNumbers = lookUp, lookUpPr = lookUpClosing) {
     const pr = lookUpPr(repo, number);
-    const named = [...collect(withoutCode(pr.body), refPattern)].filter(n => n !== number).sort((a, b) => a - b);
+    const prRepo = (pr.repo || repo).toLowerCase();
+    const named = [...new Set(referenceKeys(withoutCode(pr.body), prRepo)
+        .filter(key => key.startsWith(`${prRepo}#`))
+        .map(key => Number(key.slice(key.indexOf('#') + 1))))]
+        .filter(n => n !== number)
+        .sort((a, b) => a - b);
     const found = named.length > 0 ? lookUpNumbers(repo, named) : new Map();
     const lines = [];
     const problems = named
@@ -1204,6 +1222,44 @@ function selfTest() {
             const result = checkClosing('owner/name', 10, lookUpNumbers, () => pr(10, body, [issue(5)]));
             assert.deepStrictEqual(result.problems, []);
             assert.strictEqual(result.lines.length, 1);
+        });
+        test('closing: a batch member is found in every reference form, an external one is not looked up', () => {
+            const member = pr(20, 'Part of #7', [issue(7)]);
+            const forms = ['#20', 'owner/name#20', 'Owner/Name#20', 'https://github.com/owner/name/pull/20', 'GH-20'];
+            for (const form of forms) {
+                const problems = closingOf(pr(10, `Fixes #5\n\nTakes ${form}`, [issue(5)]), [member]);
+                assert.match(problems.join('\n'), /^#20 \(PR 20\) closes #7/, form);
+            }
+            const renamed = { ...pr(10, 'Fixes #5\n\nTakes #20', [issue(5)]), repo: 'Owner/Name' };
+            assert.match(closingOf(renamed, [member]).join('\n'), /^#20 \(PR 20\) closes #7/);
+            const asked = [];
+            const body = 'Fixes #5\n\nSee other/repo#30 and https://github.com/other/repo/pull/31';
+            checkClosing('owner/name', 10, (repo, numbers) => (asked.push(...numbers), new Map()),
+                () => pr(10, body, [issue(5)]));
+            assert.deepStrictEqual(asked, [5]);
+        });
+        test('closing: a number in the body that does not exist fails in every reference form', () => {
+            for (const form of ['#999', 'owner/name#999', 'GH-999', 'https://github.com/owner/name/issues/999']) {
+                const missing = () => new Map([[999, null]]);
+                const result = checkClosing('owner/name', 10, missing, () => pr(10, `Fixes #5\n\n${form}`, [issue(5)]));
+                assert.match(result.problems.join('\n'), /names #999, which does not exist/, form);
+            }
+        });
+        test('closing: the tracking label is matched whatever its case', () => {
+            const labelled = issue(5, { labels: ['Tracking'] });
+            assert.match(closingOf(pr(10, 'Fixes #5', [labelled])).join('\n'), /tracking issue/);
+        });
+        test('closing: a list after "Refs" denies every number in it, a closing keyword reads one', () => {
+            const contradiction = closingOf(pr(10, 'Fixes #6\n\nRefs #5, #6', [issue(6)]));
+            assert.match(contradiction.join('\n'), /closes #6 .*does not close it/);
+            for (const list of ['Relates to #5 and #6', 'See #5 & #6']) {
+                const problems = closingOf(pr(10, `Fixes #6\n\n${list}`, [issue(6)]));
+                assert.match(problems.join('\n'), /does not close it/, list);
+            }
+            assert.deepStrictEqual(closingOf(pr(10, 'Relates to #5, Fixes #6', [issue(6)])), []);
+            const listed = closingOf(pr(10, 'Fixes #5, #6', [issue(5), issue(6)]));
+            assert.strictEqual(listed.length, 1);
+            assert.match(listed[0], /closes #6 .*no closing keyword/);
         });
         test('close: a text that quotes a close command is data', () => {
             assert.ok(!closeDenied('gh issue comment 1 --body "run gh pr close 1"'));
