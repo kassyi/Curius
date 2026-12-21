@@ -1312,4 +1312,148 @@ public sealed class RefArrayArgumentDifferentialTests
             error.Message);
         Assert.Same(original, a);
     }
+
+    // mutant: GetStructFieldPaths skips the in holder (drops `or RefKind.In`) -> the struct keeps its old array (o is 1)
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignRefArray_FieldOfAnInStruct_StructSeesTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new RefArrayHolder { Items = [1] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignFieldOfInStructKernel(
+                in holder, ref holder.Items, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: the field is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+        }
+    }
+
+    // mutant: GetStructFieldPaths skips the ref readonly holder (drops `or RefKind.RefReadOnlyParameter`)
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignRefArray_FieldOfARefReadOnlyStruct_StructSeesTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new RefArrayHolder { Items = [1] };
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignFieldOfRefReadOnlyStructKernel(
+                in holder, ref holder.Items, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: the field is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+        }
+    }
+
+    // mutant: ArrayFieldPaths skips a field that the launcher cannot name (the old IsAccessible) -> o is 1
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignRefArray_PrivateFieldOfARefStruct_StructSeesTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new PrivateItemsHolder([1]);
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => holder.RunAssign(other, o));
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: the field is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+        }
+    }
+
+    // mutant: the host path steps through one mirror instead of two (the inner step is named on the outer mirror)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignRefArray_PrivateFieldOfANestedStruct_StructSeesTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new NestedPrivateItemsHolder([1]);
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => holder.RunAssign(other, o));
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: the field is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+        }
+    }
+
+    // mutant: the CUDA launcher's __curius_in_aliased drops the comparison with the struct's field
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignRefArray_PrivateFieldOfAnInStruct_StructSeesTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new PrivateItemsHolder([1]);
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => holder.RunAssignOfIn(other, o));
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: the field is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+        }
+    }
+
+    // The direction of #2541 stays correct for a private field: the struct assigns it, the parameter shows it
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignPrivateField_ThroughTheStructBesideARefArray_ParameterSeesTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new PrivateItemsHolder([1]);
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => holder.RunAssignThroughStruct(other, o));
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: the field is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+        }
+    }
+
+    // Not an alias: another array beside an in struct stays apart from it, and the struct keeps its own array
+    // mutant: __curius_in_aliased is always true (same values; the snapshot shows the form chosen)
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignRefArray_UnrelatedArrayBesideAnInStruct_StructKeepsItsArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new RefArrayHolder { Items = [1] };
+            int[] own = [5];
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignFieldOfInStructKernel(
+                in holder, ref own, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, own), $"{path.Name}: own is not the other array");
+            Assert.Equal([1], holder.Items);
+            Assert.True(o[0] == 1, $"{path.Name}: expected 1, got {o[0]}");
+        }
+    }
+
+    // An out struct has no value before the kernel assigns it, so no field of it is an argument
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignRefArray_BesideAnOutStruct_ArrayIsAssignedAndStructIsDefault()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] own = [5];
+            int[] other = [9];
+            var o = new int[1];
+            RefArrayHolder holder = default;
+            path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignBesideOutStructKernel(
+                out holder, ref own, other, o, blockDimX: 1));
+            Assert.True(ReferenceEquals(other, own), $"{path.Name}: own is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+        }
+    }
 }

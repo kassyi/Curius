@@ -9945,11 +9945,29 @@
     "IrVariableReference/Local": {matched: 38}
     "IrVariableReference/Parameter": {matched: 19}
 "Differential/RefArrayArgumentDifferentialKernels.cu.cs":
+  "NestedPrivateItemsHolder.First":
+    "IrConstant/Literal": {matched: 1}
+  "PrivateItemsHolder.First":
+    "IrConstant/Literal": {matched: 1}
+  "PrivateItemsHolder.Set":
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefArrayArgumentDifferentialKernels.AssignBesideOutStructKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 3}
   "RefArrayArgumentDifferentialKernels.AssignBothKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
     "IrVariableReference/RefParameter": {matched: 3}
   "RefArrayArgumentDifferentialKernels.AssignDefaultKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RefArrayArgumentDifferentialKernels.AssignFieldOfInStructKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RefArrayArgumentDifferentialKernels.AssignFieldOfRefReadOnlyStructKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
   "RefArrayArgumentDifferentialKernels.AssignFieldPartialKernel":
     "IrConstant/Literal": {matched: 2}
@@ -9961,8 +9979,24 @@
   "RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel":
     "IrVariableReference/Parameter": {matched: 1, unobservable: 3}
     "IrVariableReference/RefParameter": {matched: 4}
+  "RefArrayArgumentDifferentialKernels.AssignNestedPrivateFieldKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
   "RefArrayArgumentDifferentialKernels.AssignNullKernel":
     "IrVariableReference/RefParameter": {matched: 1}
+  "RefArrayArgumentDifferentialKernels.AssignPrivateFieldKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "RefArrayArgumentDifferentialKernels.AssignPrivateFieldOfInStructKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RefArrayArgumentDifferentialKernels.AssignPrivateFieldThroughStructKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
   "RefArrayArgumentDifferentialKernels.AssignSelfKernel":
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}

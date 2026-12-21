@@ -141,7 +141,7 @@ internal static class ArrayReferenceWriteBack
         {
             writer.AppendIf(!first, " && ");
             writer.Append($"!{HostTypeNames.Unsafe}.AreSame(ref {outArray.Identifier}, " +
-                $"ref {parameters[alias.StructOrdinal].Identifier}.{alias.Path})");
+                $"ref {HostFieldVariable(parameters[alias.StructOrdinal], alias)})");
             first = false;
         }
 
@@ -363,7 +363,7 @@ internal static class ArrayReferenceWriteBack
             {
                 var holder = parameters[alias.StructOrdinal];
                 writer.Append(
-                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {holder.Identifier}.{alias.Path}) ? {fieldSlot(holder, alias.Path)} : ");
+                    $"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, ref {HostFieldVariable(holder, alias)}) ? {fieldSlot(holder, alias.Path)} : ");
             }
         }
 
@@ -384,6 +384,13 @@ internal static class ArrayReferenceWriteBack
 
         writer.Append(slot(shape));
     }
+
+    // The host variable of the field that <alias> names, below the struct parameter <holder>. An in or ref readonly
+    // struct is no variable that C# lets a ref take a field of, so the launcher reads it as a ref (Unsafe.AsRef)
+    internal static string HostFieldVariable(in KernelParameterShape holder, in StructFieldAlias alias) =>
+        alias.HostVariable(holder.RefKind == RefKind.Ref
+            ? holder.Identifier
+            : $"{HostTypeNames.Unsafe}.AsRef(in {holder.Identifier})");
 
     private static bool HasStructFieldAliases(in KernelHostModel kernel) =>
         kernel.Parameters

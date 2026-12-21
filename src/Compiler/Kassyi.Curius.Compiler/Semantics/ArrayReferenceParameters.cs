@@ -49,12 +49,13 @@ internal static class ArrayReferenceParameters
         !MaySeeAnotherAssignment(parameter) && !MayBeStructField(parameter);
 
     /// <summary>
-    /// The fields of the <c>ref</c> struct parameters of the kernel that the caller may pass for
-    /// <paramref name="parameter"/>, a <c>ref</c> or <c>out</c> <c>T[]</c> parameter (<c>Launch(ref s, ref s.Items)</c>,
-    /// <c>Launch(ref s, out s.Items)</c>): each
-    /// struct parameter's ordinal and the path of the field (<see cref="ArrayFieldPaths"/>).
+    /// The fields of the <c>ref</c>, <c>in</c> and <c>ref readonly</c> struct parameters of the kernel that the caller
+    /// may pass for <paramref name="parameter"/>, a <c>ref</c> or <c>out</c> <c>T[]</c> parameter
+    /// (<c>Launch(ref s, ref s.Items)</c>, <c>Launch(in s, ref s.Items)</c>, <c>Launch(ref s, out s.Items)</c>): each
+    /// struct parameter's ordinal and the field (<see cref="ArrayFieldPaths"/>). An <c>out</c> struct parameter has no
+    /// value before the kernel assigns it, so no field of it is an argument; a by-value one is a copy.
     /// </summary>
-    public static ImmutableArray<(int Ordinal, string Path)> GetStructFields(IParameterSymbol parameter)
+    public static ImmutableArray<(int Ordinal, ArrayFieldPath Field)> GetStructFieldPaths(IParameterSymbol parameter)
     {
         if (parameter is not
             {
@@ -65,10 +66,11 @@ internal static class ArrayReferenceParameters
             return [];
         }
 
-        var fields = ImmutableArray.CreateBuilder<(int Ordinal, string Path)>();
+        var fields = ImmutableArray.CreateBuilder<(int Ordinal, ArrayFieldPath Field)>();
         foreach (var other in method.Parameters)
         {
-            if (other.RefKind != RefKind.Ref || other.Ordinal == parameter.Ordinal)
+            if (other.RefKind is not (RefKind.Ref or RefKind.In or RefKind.RefReadOnlyParameter) ||
+                other.Ordinal == parameter.Ordinal)
             {
                 continue;
             }
@@ -81,7 +83,7 @@ internal static class ArrayReferenceParameters
                 !MaySeeAnotherAssignment(parameter);
             foreach (var path in ArrayFieldPaths.Find(other.Type, parameter.Type, method.ContainingAssembly))
             {
-                if (!readOnly || BodyWritesIntoAnySpelling(other, path))
+                if (!readOnly || BodyWritesIntoAnySpelling(other, path.Path))
                 {
                     fields.Add((other.Ordinal, path));
                 }
@@ -93,7 +95,7 @@ internal static class ArrayReferenceParameters
 
     // [WHY] C# lets a caller pass a field of a ref struct argument for a ref array parameter beside it, and an assignment
     // through either is then what the other reads; only a slot that is the field in the struct's own copy shows it
-    private static bool MayBeStructField(IParameterSymbol parameter) => GetStructFields(parameter).Length > 0;
+    private static bool MayBeStructField(IParameterSymbol parameter) => GetStructFieldPaths(parameter).Length > 0;
 
     private static bool IsKernelArrayReference(IParameterSymbol parameter) =>
         parameter is { RefKind: RefKind.Ref or RefKind.Out, ContainingSymbol: IMethodSymbol method } &&

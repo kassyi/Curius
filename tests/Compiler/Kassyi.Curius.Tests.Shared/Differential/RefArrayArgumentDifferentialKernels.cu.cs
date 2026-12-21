@@ -371,6 +371,83 @@ public static partial class RefArrayArgumentDifferentialKernels
         holder.Items = other;
         o[0] = a[0];
     }
+
+    /// <summary>
+    /// Assigns <paramref name="items"/>, which the caller passes as the field of <paramref name="holder"/> (an <c>in</c>
+    /// struct), and reads the field through the struct (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static void AssignFieldOfInStructKernel(in RefArrayHolder holder, ref int[] items, int[] other, int[] o)
+    {
+        items = other;
+        o[0] = holder.Items[0];
+    }
+
+    /// <summary>The same as <see cref="AssignFieldOfInStructKernel"/>, for a <c>ref readonly</c> struct.</summary>
+    [GpuKernel]
+    public static void AssignFieldOfRefReadOnlyStructKernel(ref readonly RefArrayHolder holder, ref int[] items,
+        int[] other, int[] o)
+    {
+        items = other;
+        o[0] = holder.Items[0];
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="items"/>, which the caller passes as the private field of <paramref name="holder"/>, and
+    /// reads the field through the struct's method (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static void AssignPrivateFieldKernel(ref PrivateItemsHolder holder, ref int[] items, int[] other, int[] o)
+    {
+        items = other;
+        o[0] = holder.First();
+    }
+
+    /// <summary>The same as <see cref="AssignPrivateFieldKernel"/>, for an <c>in</c> struct.</summary>
+    [GpuKernel]
+    public static void AssignPrivateFieldOfInStructKernel(in PrivateItemsHolder holder, ref int[] items, int[] other,
+        int[] o)
+    {
+        items = other;
+        o[0] = holder.First();
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="items"/>, which the caller passes as the private field of a private struct field of
+    /// <paramref name="holder"/> (two fields that the launcher cannot name), and reads it through the struct (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static void AssignNestedPrivateFieldKernel(ref NestedPrivateItemsHolder holder, ref int[] items,
+        int[] other, int[] o)
+    {
+        items = other;
+        o[0] = holder.First();
+    }
+
+    /// <summary>
+    /// Assigns the private field of <paramref name="holder"/> through its method, and reads <paramref name="items"/>,
+    /// which the caller passes as that field, in the same thread: the direction of the assignment is the reverse of
+    /// <see cref="AssignPrivateFieldKernel"/>.
+    /// </summary>
+    [GpuKernel]
+    public static void AssignPrivateFieldThroughStructKernel(ref PrivateItemsHolder holder, ref int[] items,
+        int[] other, int[] o)
+    {
+        holder.Set(other);
+        o[0] = items[0];
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="items"/> beside an <c>out</c> struct that no caller can pass a field of for it; the
+    /// struct keeps the array it was given (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static void AssignBesideOutStructKernel(out RefArrayHolder holder, ref int[] items, int[] other, int[] o)
+    {
+        holder = default;
+        items = other;
+        o[0] = items[0];
+    }
 }
 
 /// <summary>Holds an <c>Item</c> whose short name <see cref="SecondScope"/> shares.</summary>
@@ -397,4 +474,44 @@ public static class SecondScope
 public struct RefArrayHolder
 {
     public int[] Items;
+}
+
+/// <summary>A struct whose array is a private field, which a caller outside it cannot name.</summary>
+public partial struct PrivateItemsHolder
+{
+    private int[] _items;
+
+    /// <summary>Holds <paramref name="items"/>.</summary>
+    public PrivateItemsHolder(int[] items) => _items = items;
+
+    /// <summary>The array of the private field.</summary>
+    public readonly int[] Items => _items;
+
+    /// <summary>The first element of the array.</summary>
+    [GpuDeviceFunction]
+    public readonly int First() => _items[0];
+
+    /// <summary>Assigns the array.</summary>
+    [GpuDeviceFunction]
+    public void Set(int[] items) => _items = items;
+
+    /// <summary>The field as a variable, for a struct that holds this one.</summary>
+    [System.Diagnostics.CodeAnalysis.UnscopedRef]
+    public ref int[] ItemsVariable => ref _items;
+}
+
+/// <summary>A struct whose private field is a struct with a private array.</summary>
+public partial struct NestedPrivateItemsHolder
+{
+    private PrivateItemsHolder _inner;
+
+    /// <summary>Holds <paramref name="items"/> in the inner struct.</summary>
+    public NestedPrivateItemsHolder(int[] items) => _inner = new PrivateItemsHolder(items);
+
+    /// <summary>The array of the inner struct.</summary>
+    public readonly int[] Items => _inner.Items;
+
+    /// <summary>The first element of the array.</summary>
+    [GpuDeviceFunction]
+    public readonly int First() => _inner.Items[0];
 }
