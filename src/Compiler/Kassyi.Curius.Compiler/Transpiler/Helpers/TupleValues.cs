@@ -66,6 +66,7 @@ internal static class TupleValues
         {
             // C++ has no conversion between two System_ValueTuple specializations, also as the value of a Nullable:
             // (int, int)? to (long, long)? keeps an absent value and converts the elements of a present one
+            // checkedAt only names the site: a conversion that cannot throw (an implicit one) writes no check
             var checkedAt = OverflowContext.IsChecked(context.Query.SemanticModel, conversionOperand)
                 ? conversionOperand
                 : null;

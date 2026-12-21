@@ -95,6 +95,54 @@ internal static class CheckedConversionEmitter
         return true;
     }
 
+    /// <summary>
+    /// Whether the conversion of a value of <paramref name="sourceType"/> to <paramref name="targetType"/> tests its
+    /// value in a checked context (<see cref="TryAppend"/> writes a tested conversion, or an element of a tuple is
+    /// tested by <see cref="TupleConversions"/>), for a writer that has to decide before it writes (the variable of a
+    /// loop).
+    /// </summary>
+    public static bool CanThrow(ITypeSymbol? sourceType, ITypeSymbol? targetType)
+    {
+        if (sourceType == null || targetType == null)
+        {
+            return false;
+        }
+
+        var source = UnwrapNullable(sourceType);
+        var target = UnwrapNullable(targetType);
+        if (IsTuple(source, target, out var sourceElements, out var targetElements))
+        {
+            for (var i = 0; i < sourceElements.Length; i++)
+            {
+                if (CanThrow(sourceElements[i].Type, targetElements[i].Type))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return CheckedIntegerSemantics.GetConversion(source, target, operandRange: null) != null;
+    }
+
+    /// <summary>Whether both types are tuples of the same arity (a Nullable of one included).</summary>
+    public static bool IsTuple(ITypeSymbol sourceType, ITypeSymbol targetType,
+        out ImmutableArray<IFieldSymbol> sourceElements, out ImmutableArray<IFieldSymbol> targetElements)
+    {
+        sourceElements = targetElements = default;
+        if (UnwrapNullable(sourceType) is INamedTypeSymbol { IsTupleType: true } source &&
+            UnwrapNullable(targetType) is INamedTypeSymbol { IsTupleType: true } target &&
+            source.TupleElements.Length == target.TupleElements.Length)
+        {
+            sourceElements = source.TupleElements;
+            targetElements = target.TupleElements;
+            return true;
+        }
+
+        return false;
+    }
+
     private static ITypeSymbol UnwrapNullable(ITypeSymbol type) =>
         type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T, TypeArguments: [var s] }
             ? s

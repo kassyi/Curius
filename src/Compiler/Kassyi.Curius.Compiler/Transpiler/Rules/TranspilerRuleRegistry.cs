@@ -25,11 +25,13 @@ internal sealed class TranspilerRuleRegistry
     /// <remarks>
     /// A spilled part of a target is written as its temporary before anything else looks at it; the uninvoked span
     /// method check comes after the conversions, where the member access rule used to run it.
+    /// The call of an operator true wraps its condition first, and the checked arithmetic check then runs on the
+    /// expression inside the call.
     /// </remarks>
     public ImmutableArray<IExpressionInterceptor> ExpressionInterceptors { get; } =
         ImmutableArray.Create<IExpressionInterceptor>(
-            new CheckedArithmeticInterceptor(),
             new TruthOperatorInterceptor(),
+            new CheckedArithmeticInterceptor(),
             new SpilledExpressionInterceptor(),
             new ArrayNullCheckInterceptor(),
             new ImplicitConversionInterceptor(),

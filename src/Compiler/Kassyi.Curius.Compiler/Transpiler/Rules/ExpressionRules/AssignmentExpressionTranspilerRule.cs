@@ -327,9 +327,18 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         sequence.Return();
         ArrayNullCheckEmitter.AppendElementOfTemps(plan, segment, index, writer);
         writer.Append(" = ");
-        using (writer.Parentheses())
+        if (binaryOperator.NarrowSite != null)
         {
+            writer.Append(CuriusInternalNames.IntegerSemantics.NarrowChecked).Append('<');
             AppendTargetType(node.Left, current, ref context);
+            writer.Append('>').Append('(');
+        }
+        else
+        {
+            using (writer.Parentheses())
+            {
+                AppendTargetType(node.Left, current, ref context);
+            }
         }
 
         binaryOperator.AppendOperation(writer, current, value);
