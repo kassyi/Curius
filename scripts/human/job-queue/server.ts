@@ -861,9 +861,8 @@ export class JobServer {
       } catch (error) {
         this.log(`could not read the free memory: ${errorMessage(error)}`);
       }
-      // What the running jobs owed and what had been granted, with the free memory they are set against
-      const owed = this.scheduler.owedMb();
-      record.add(Date.now(), mb, owed, this.scheduler.chargedMb);
+      // What the running jobs owed, with the free memory it is set against
+      record.add(Date.now(), mb, this.scheduler.owedMb());
     };
     sample();
     setInterval(sample, FreeMemorySampleMs).unref();

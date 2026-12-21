@@ -268,11 +268,6 @@ export class Scheduler<J extends SchedulerJob> {
   headroom: MemoryHeadroom<J> | undefined;
   /** What each job granted on the memory headroom saw (the grant log line reads it); the entry goes with the job. */
   readonly headroomNotes = new WeakMap<SchedulerJob, HeadroomNote>();
-  /**
-   * The charges of the local jobs this scheduler granted, summed in MB since it started: the record of free memory keeps
-   * it beside each reading, so that a drop is set against what the jobs granted within its window could take.
-   */
-  chargedMb = 0;
   /** When each waiting job began to wait for the machine's free memory (grant); the entry goes when it does not. */
   private readonly headroomSince = new Map<J, number>();
 
@@ -1087,7 +1082,6 @@ export class Scheduler<J extends SchedulerJob> {
       // waits again (a downgrade) must not come back with the old wait
       this.headroomSince.delete(job);
       job.grantedAt = now;
-      this.chargedMb += this.chargeOf(job);
       this.start(job);
       granted.push(job);
     };

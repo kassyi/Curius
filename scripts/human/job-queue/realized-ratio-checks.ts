@@ -102,49 +102,42 @@ export function checkRatioLargestInFull(assert: AssertModule): void {
   }
 }
 
-/** The scheduler sums the charges it grants (the record keeps the sum beside each reading). */
-export function checkChargedSum(assert: AssertModule): void {
-  const { scheduler: s } = machine(40000, undefined);
-  assert.strictEqual(s.chargedMb, 0);
+/** The scheduler sums what the running jobs owe without reading the free memory (the record keeps it per reading). */
+export function checkOwedSum(assert: AssertModule): void {
+  const { state, scheduler: s } = machine(40000, undefined);
+  assert.strictEqual(s.owedMb(), 0);
   s.enqueue(charged(1, 8000), 0);
   s.enqueue(charged(2, 3000), 0);
   s.enqueue(charged(3, 0), 0);
-  assert.strictEqual(s.chargedMb, 11000);
-  assert.strictEqual(s.owedMb(), 11000, "what the running jobs owe, without reading the free memory");
+  state.availableMb = Number.NaN; // it does not read the free memory
+  assert.strictEqual(s.owedMb(), 11000, "what the running jobs owe");
 }
 
 /**
- * The ratios: per reading, the drop to the lowest point of the window over what was owed plus the charges granted until
- * that point; no window across a gap, a restart (the charged sum goes down), past the end, or of less than
- * RatioMinOwedMb that could be taken.
+ * The ratios: per reading, the drop to the lowest point of the window over what was owed at the reading; a job granted
+ * within the window adds to the drop and not to what was owed (the share comes out larger, never smaller); no window
+ * across a gap, past the end, or of less than RatioMinOwedMb owed.
  */
 export function checkRealizedRatios(assert: AssertModule): void {
   const minute = 60_000;
-  const at = (m: number, free: number, owed: number, charged: number): FreeMemorySample => [
-    m * minute,
-    free,
-    owed,
-    charged,
-  ];
+  const at = (m: number, free: number, owed: number): FreeMemorySample => [m * minute, free, owed];
   // Window 2 minutes, gap limit 1.5 minutes
   const samples = [
-    at(0, 20000, 4000, 0),
-    at(1, 18000, 4000, 0),
-    at(2, 17000, 4000, 2000), // 2000 granted between minutes 1 and 2
-    at(3, 19000, 1000, 2000),
-    at(4, 19500, 500, 2000),
-    at(6, 19000, 500, 0), // a gap, and a restarted scheduler
-    at(7, 18000, 500, 100),
+    at(0, 20000, 4000),
+    at(1, 18000, 4000),
+    at(2, 16500, 12000), // a job of 8000 granted just before minute 2 has taken 500 of it
+    at(3, 19000, 2000),
+    at(4, 19500, 1500),
+    at(6, 19000, 1500), // a gap
+    at(7, 18000, 1500),
   ];
   assert.deepStrictEqual(
     realizedRatios(samples, 2 * minute, 1.5 * minute),
-    [3000 / 6000, 1000 / 6000, 0],
-    "0: 3000 of 4000 + 2000; 1: 1000 of 6000; 2: no drop; 3 and 4 run into the gap; 5 and 6 past the end",
+    [3500 / 4000, 1500 / 4000, 0],
+    "0: 3500 of the 4000 owed (the new job's 500 in it); 1: 1500; 2: no drop; 3 and 4 run into the gap; 5 and 6 past the end",
   );
-  const restart = [at(0, 10000, 2000, 500), at(1, 9000, 2000, 0), at(2, 9000, 2000, 0), at(3, 9000, 2000, 0)];
-  assert.deepStrictEqual(realizedRatios(restart, 2 * minute, 1.5 * minute), [0], "0 crosses the restart");
-  const small = [at(0, 10000, 1023, 0), at(1, 9000, 1023, 0), at(2, 9000, 1023, 0)];
-  assert.deepStrictEqual(realizedRatios(small, 2 * minute, 1.5 * minute), [], "1023 MB that could be taken is too few");
+  const small = [at(0, 10000, 1023), at(1, 9000, 1023), at(2, 9000, 1023)];
+  assert.deepStrictEqual(realizedRatios(small, 2 * minute, 1.5 * minute), [], "1023 MB owed is too few");
   assert.strictEqual(quantileOf([5, 1, 4, 2, 3], 0.9), 4, "nearest rank below: floor(0.9 * 4) = 3, the fourth");
   assert.strictEqual(quantileOf([], 0.5), undefined);
 }
@@ -154,21 +147,19 @@ export function checkLearnedRatio(assert: AssertModule): void {
   const step = 30_000;
   const steps = (ms: number) => Math.round(ms / step);
   const flat = (n: number): FreeMemorySample[] =>
-    Array.from({ length: n }, (_, i): FreeMemorySample => [i * step, 20000, 4000, 0]);
+    Array.from({ length: n }, (_, i): FreeMemorySample => [i * step, 20000, 4000]);
   // n readings measure n - (window / step) ratios: the warm-up needs WarmupRatios of them
   const needed = WarmupRatios + steps(FreeMemoryDropWindowMs);
   assert.strictEqual(learnedRatio(flat(needed - 1), 0.9), undefined, "one ratio short of the warm-up");
   assert.strictEqual(learnedRatio(flat(needed), 0.9), 0, "a flat record: nothing taken");
   const oldAndShort: FreeMemorySample[] = [
-    [0, 20000, 4000, 0],
+    [0, 20000, 4000],
     ...flat(steps(FreeMemoryDropWindowMs) + 5).map(([at, ...rest]): FreeMemorySample => [at + 23 * 3_600_000, ...rest]),
   ];
   assert.strictEqual(learnedRatio(oldAndShort, 0.9), undefined, "a long span of few readings is no warm-up");
   // A dip every 20 minutes falls in half of the 10-minute windows, more than 10%
   const dipping = (mb: number) =>
-    flat(needed + 1).map(
-      ([at, free, owed, charged], i): FreeMemorySample => [at, i % 40 === 39 ? free - mb : free, owed, charged],
-    );
+    flat(needed + 1).map(([at, free, owed], i): FreeMemorySample => [at, i % 40 === 39 ? free - mb : free, owed]);
   assert.strictEqual(learnedRatio(dipping(2000), 0.9), 0.5, "2000 of the 4000 owed");
   assert.strictEqual(learnedRatio(dipping(6000), 0.9), 1, "more than was owed: at most 1");
 }
@@ -181,22 +172,22 @@ export function checkFreeMemoryRecordFile(assert: AssertModule): void {
     const lines: string[] = [];
     const now = 10 * FreeMemoryKeepMs;
     const record = new FreeMemoryRecord(file, (text) => lines.push(text), now);
-    record.add(now - FreeMemoryKeepMs - 5000, 1, 0, 0); // older than a day before the next reading: dropped by it
-    record.add(now - 1000, Number.NaN, 0, 0);
-    record.add(now - 1000, 500, Number.NaN, 0);
-    record.add(now - 1000, 500, 300, 200);
-    record.add(now - 2000, 400, 0, 0); // not after the last one
+    record.add(now - FreeMemoryKeepMs - 5000, 1, 0); // older than a day before the next reading: dropped by it
+    record.add(now - 1000, Number.NaN, 0);
+    record.add(now - 1000, 500, Number.NaN);
+    record.add(now - 1000, 500, 300);
+    record.add(now - 2000, 400, 0); // not after the last one
     record.save();
-    const kept = [[now - 1000, 500, 300, 200]];
+    const kept = [[now - 1000, 500, 300]];
     assert.deepStrictEqual(record.readings, kept);
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, kept);
     assert.strictEqual(lines.length, 0, `nothing to report: ${lines.join(" | ")}`);
     fs.writeFileSync(file, '{"samples":[[1,1],[2,1]]}');
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
     assert.strictEqual(lines.filter((line) => line.includes("version undefined")).length, 1, "an older record");
-    fs.writeFileSync(file, '{"version":2,"samples":[[2,1,0,0],[1,1,0,0]]}');
+    fs.writeFileSync(file, '{"version":2,"samples":[[2,1,0],[1,1,0]]}');
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
-    fs.writeFileSync(file, '{"version":2,"samples":[[1,1,0]]}');
+    fs.writeFileSync(file, '{"version":2,"samples":[[1,1,0,0]]}');
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
     fs.writeFileSync(file, "{not json");
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
@@ -243,7 +234,7 @@ export const RealizedRatioChecks: Record<string, (assert: AssertModule) => void 
   checkRatioNoneIsTheWholeSum,
   checkRatioCountsTheShare,
   checkRatioLargestInFull,
-  checkChargedSum,
+  checkOwedSum,
   checkRealizedRatios,
   checkLearnedRatio,
   checkFreeMemoryRecordFile,
