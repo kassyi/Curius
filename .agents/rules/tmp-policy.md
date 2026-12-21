@@ -20,6 +20,8 @@ only what may vanish there.
 - Decide by one question: "if this vanished, can it be made again at a reasonable cost?" If not, it is evidence.
 - `tmp/` inside a worktree belongs to that worktree and is deleted with it. Write evidence to the main checkout's
   `tmp/evidence/` by absolute path.
+- A fresh clone has no `tmp/evidence/`. When it is missing, do not create it as a plain folder, which cleanup would
+  delete with the rest of `tmp/`: ask the user to set up the junction.
 - Raw logs of a timing run are written to `tmp/agent-workspace/` while the run goes and moved to evidence after it ends:
   sync I/O must not disturb the measurement.
 
@@ -29,9 +31,11 @@ only what may vanish there.
 - Never write the real path of the evidence folder (where the junction points) into the repository, an issue, a pull
   request or a commit message.
 - Never treat `test-memory`, heap snapshots, breach reports or crash dumps as rebuildable. "Rebuildable" means a file
-  the next run reproduces byte for byte.
+  the next run reproduces byte for byte. When such a file is in a folder a script owns (§3), copy it to evidence;
+  never move it.
 - Before deleting a worktree or a folder under `tmp/agent-workspace/`, search `tmp/` for references to it and look for
-  evidence inside it. The `/cleanup` skill does both and refuses to delete inside `tmp/evidence/`.
+  evidence inside it. The `/cleanup` skill, which `just update-agents` installs, does both and never touches
+  `tmp/evidence/`.
 - `git worktree remove` deletes ignored files without a warning; check the worktree's `tmp/` first.
 
 ## 3. Other places under tmp/
