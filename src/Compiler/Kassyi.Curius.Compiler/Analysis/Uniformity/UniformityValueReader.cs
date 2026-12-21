@@ -24,9 +24,10 @@ internal sealed class UniformityValueReader(UniformityState state)
         {
             ILocalReferenceOperation { Local.IsRef: true } refLocal =>
                 (recorder.TryGetValue(refLocal.Local, out var refIndex) ? current[refIndex] : ThreadVariance.Uniform) |
+                ReadAliases(refLocal.Local, current) |
                 recorder.Memory.Read(refLocal, current),
             ILocalReferenceOperation local =>
-                recorder.TryGetValue(local.Local, out var index) ? current[index] : ThreadVariance.Uniform,
+                recorder.TryGetValue(local.Local, out var index) ? current[index] : ReadUnrecordedLocal(local.Local),
             IParameterReferenceOperation parameter => ReadParameter(parameter.Parameter, current),
             IFlowCaptureReferenceOperation capture =>
                 recorder.TryGetCapture(graph, capture.Id, out var captured) ? current[captured] : ThreadVariance.Uniform,
@@ -79,6 +80,27 @@ internal sealed class UniformityValueReader(UniformityState state)
 
         return variance;
     }
+
+    // A ref local is a name for the variables it is bound to: a read of it reads them all
+    private ThreadVariance ReadAliases(ILocalSymbol refLocal, ThreadVariance[] current)
+    {
+        var variance = ThreadVariance.Uniform;
+        foreach (var alias in state.Recorder.GetRefAliases(refLocal))
+        {
+            if (state.Recorder.TryGetValue(alias, out var index))
+            {
+                variance |= current[index];
+            }
+        }
+
+        return variance;
+    }
+
+    // C# definite assignment says a local that is read was written, so a local with no recorded write was written by a
+    // form that the table of UniformityWriteTargets does not list: it is thread-variant (fail closed), unless it is a
+    // constant
+    private static ThreadVariance ReadUnrecordedLocal(ILocalSymbol local) =>
+        local.HasConstantValue ? ThreadVariance.Uniform : ThreadVariance.Block;
 
     /// <summary>
     /// The variance of <paramref name="operation"/> with <paramref name="parameters"/> read as uniform (the parameters

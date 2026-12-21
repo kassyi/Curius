@@ -12177,6 +12177,122 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 13}
     "IrVariableReference/Parameter": {matched: 9}
+"Differential/UniformityWriteFormsDifferentialKernels.cu.cs":
+  "UniformityWriteFormsDifferentialKernels.ReadThroughRefLocalKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.SetOut":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "UniformityWriteFormsDifferentialKernels.ThroughCoalesceAssignmentKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "UniformityWriteFormsDifferentialKernels.ThroughConditionalCompoundKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughConditionalDeconstructionKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "UniformityWriteFormsDifferentialKernels.ThroughConditionalInBranchKernel":
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughConditionalKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughConditionalOutArgumentKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughConditionalParameterKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "UniformityWriteFormsDifferentialKernels.ThroughConditionalStructFieldKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughPatternDeclarationKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "UniformityWriteFormsDifferentialKernels.ThroughPatternInLambdaKernel":
+    "IrVariableReference/Parameter": {matched: 2}
+  "UniformityWriteFormsDifferentialKernels.ThroughPointerArgumentKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughRefConditionalKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughRefLocalCompoundKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughRefLocalInBranchKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughRefLocalKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.ThroughRefReturnKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.UniformConditionalKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "UniformityWriteFormsDifferentialKernels.UniformPatternDeclarationKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.UniformPatternInLambdaKernel":
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteFormsDifferentialKernels.UniformRefLocalKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
 "Differential/UnrollShadowDifferentialKernels.cu.cs":
   "UnrollShadowDifferentialKernels.UnrollShadowKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 2}
@@ -12227,6 +12343,15 @@
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+"Differential/WarpActiveMaskContinueMergeDifferentialKernels.cu.cs":
+  "WarpActiveMaskContinueMergeDifferentialKernels.ContinueMergeKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 4}
+    "IrConstant/Literal": {matched: 7}
+    "IrConstant/Value": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrVariableReference/Local": {matched: 9}
+    "IrVariableReference/Parameter": {matched: 3}
 "Differential/WarpActiveMaskDifferentialKernels.cu.cs":
   "WarpActiveMaskDifferentialKernels.AfterBranchKernel":
     "IrBinary/Plain": {matched: 1}
@@ -25876,6 +26001,73 @@
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
   "Kernels.GridKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Analysis/UniformityPatternCases.cs":
+  "Patterns.DeclarationUniformKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Patterns.DeclarationVariantKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Patterns.ListUniformKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Patterns.PositionalUniformKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Patterns.PositionalVariantKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Patterns.PropertyUniformKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Patterns.PropertyVariantKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Patterns.PropertyWithBodyUniformKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Patterns.SwitchExpressionUniformKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Patterns.SwitchExpressionVariantKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Patterns.SwitchStatementUniformKernel":
+    "IrVariableReference/Parameter": {matched: 1}
+  "Patterns.VarUniformKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Patterns.VarVariantKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/ActiveMaskMethodGroupSadPath.cs":
@@ -39604,6 +39796,97 @@
     "IrUnary/Plain": {matched: 4}
     "IrVariableReference/Local": {matched: 14}
     "IrVariableReference/Parameter": {matched: 15}
+"TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs":
+  "UniformityWriteKernels.PatternDeclarationKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.PatternInLambdaKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.ReadThroughRefLocalKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.ThroughConditionalInBranchKernel":
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.ThroughConditionalKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.ThroughRefConditionalKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.ThroughRefLocalKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.ThroughRefReturnKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.UniformConditionalKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "UniformityWriteKernels.UniformPatternDeclarationKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.UniformPatternInLambdaKernel":
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWriteKernels.UniformPatternOnLambdaParameterKernel":
+    "IrVariableReference/Parameter": {matched: 2}
+  "UniformityWriteKernels.UniformRefLocalKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+"TestCases/Transpiler/Emission/UniformityWritePointerKernels.cu.cs":
+  "UniformityWritePointerKernels.ReadThroughPointerKernel":
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWritePointerKernels.ThroughPointerArgumentKernel":
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWritePointerKernels.ThroughPointerHolderKernel":
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWritePointerKernels.ThroughPointerKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "UniformityWritePointerKernels.Twice":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs":
   "UnrollPragmaKernels.HintInLocalFunctionKernel":
     "IrConstant/Literal": {matched: 3}
