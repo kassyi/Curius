@@ -63,6 +63,10 @@
     ir:     spill(u = t) check(d[u = t]) split(SetAfterBarrier(ref d[u = t], 5))
     syntax: spill(u = t) split(SetAfterBarrier(ref d[u = t], 5))
 #991 a location C# checks before the split
+  IrReceiverOrderCases.cs Cases.IndexWritesReceiver: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill(d) spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split
   IrReceiverOrderCases.cs Cases.PureIndex: SetAfterBarrier(ref d[t], 5);
     ir:     check(d[t]) split(SetAfterBarrier(ref d[t], 5))
     syntax: split(SetAfterBarrier(ref d[t], 5))
@@ -183,6 +187,18 @@
     ir:     check(s[i]) split(SyncThenCount(counts))
     syntax: split(SyncThenCount(counts))
 #991 a location C# checks before the split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill(d) spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayTransitiveKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill(d) spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split
+  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayWithMaskKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+    syntax: spill(d) spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
+#991 a location C# checks before the split
   SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.PureIndexKernel: SetAfterBarrier(ref d[t], 5);
     ir:     check(d[t]) split(SetAfterBarrier(ref d[t], 5))
     syntax: split(SetAfterBarrier(ref d[t], 5))
@@ -238,22 +254,6 @@
   IrReceiverOrderCases.cs Cases.IndexCallReplacesArray: AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1);
     ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
     syntax: split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))
-#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
-  IrReceiverOrderCases.cs Cases.IndexWritesReceiver: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
-    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
-    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
-#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
-  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
-    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
-    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
-#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
-  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayTransitiveKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
-    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
-    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
-#991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
-  SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayWithMaskKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
-    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
-    syntax: spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
 #991 a location C# checks before the split + #991 the array of an element, which the index of the element writes
   SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexCallReplacesArrayKernel: AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1);
     ir:     spill(d) split(ReplaceArrayAndReturnZero(ref d, other)) spill(ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X) check(d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X]) split(AddAfterBarrier(ref d[ReplaceArrayAndReturnZero(ref d, other) + ThreadIndex.X], 1))

@@ -33,6 +33,18 @@ public class SplitOperandOrderTargetDifferentialTests
         ["IndexDeconstructionTargetWithMask"] = IndexResult(nameof(K.IndexDeconstructionTargetWithMaskKernel),
             static (r, c) => K.LaunchIndexDeconstructionTargetWithMaskKernel(r, gridDimX: c.GridX,
                 blockDimX: c.BlockX)),
+        ["OwnIndexWritesArrayTarget"] = LogAndResult(nameof(K.OwnIndexWritesArrayTargetKernel),
+            static (l, r, c) => K.LaunchOwnIndexWritesArrayTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["OwnIndexWritesArrayTargetWithMask"] = LogAndResult(nameof(K.OwnIndexWritesArrayTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchOwnIndexWritesArrayTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["OwnIndexSplitsTarget"] = LogAndResult(nameof(K.OwnIndexSplitsTargetKernel),
+            static (l, r, c) => K.LaunchOwnIndexSplitsTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["OwnIndexSplitsTargetWithMask"] = LogAndResult(nameof(K.OwnIndexSplitsTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchOwnIndexSplitsTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["InnerIndexWritesOuterTarget"] = LogAndResult(nameof(K.InnerIndexWritesOuterTargetKernel),
+            static (l, r, c) => K.LaunchInnerIndexWritesOuterTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["InnerIndexWritesOuterTargetWithMask"] = LogAndResult(nameof(K.InnerIndexWritesOuterTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchInnerIndexWritesOuterTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["LaterTargetSplit"] = LaterTargetResult(nameof(K.LaterTargetSplitKernel),
             static (a, b, r, c) => K.LaunchLaterTargetSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["LaterTargetSplitWithMask"] = LaterTargetResult(nameof(K.LaterTargetSplitWithMaskKernel),
@@ -102,7 +114,7 @@ public class SplitOperandOrderTargetDifferentialTests
             },
         };
 
-    // a[t] gets the 1 for each lane, b[0] the 2, and the result of a lane is its i + 1
+    // a[t] and b[t] get the 1 and the 2 of each lane, and the result of a lane is its i + 1
     private static DifferentialCase LaterTargetResult(string kernel,
         Action<int[], int[], int[], LaunchShape> launch) =>
         new(CaseName(kernel))
@@ -119,10 +131,9 @@ public class SplitOperandOrderTargetDifferentialTests
                 for (var t = 0; t < shape.Rows; t++)
                 {
                     b.Get<int>("a")[t] = 1;
+                    b.Get<int>("b")[t] = 2;
                     b.Get<int>("result")[t] = t + 1;
                 }
-
-                b.Get<int>("b")[0] = 2;
             },
         };
 }

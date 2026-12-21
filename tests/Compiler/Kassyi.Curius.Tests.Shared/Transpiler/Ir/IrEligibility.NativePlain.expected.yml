@@ -3279,9 +3279,15 @@
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.ArrayDeconstructionTargetWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.IndexDeconstructionTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.IndexDeconstructionTargetWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.InnerIndexWritesOuterTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.InnerIndexWritesOuterTargetWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.LaterTargetSplitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.LaterTargetSplitWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.LocalTargetsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexSplitsTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexSplitsTargetWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexWritesArrayTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexWritesArrayTargetWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", kind: "DeviceFunction", count: 1}
@@ -14022,6 +14028,11 @@
 - {file: "TestCases/Layout/CyclicStructs/WideCyclicStructs.cu.cs", method: "WideCyclicStructs.FourKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/WideCyclicStructs.cu.cs", method: "WideCyclicStructs.ThreeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Layout/ExplicitUnionOrder.cs", method: "UnionOrderKernels.ReadKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.ActiveMaskKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.CellOf", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.CellOf", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.CellOf", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.ShuffleValueKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/MacroExpansion.cu.cs", method: "MacroExpansionKernel.TestMacroKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyOp", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyOp", reason: "None", count: 1}
@@ -14179,6 +14190,15 @@
 - {file: "TestCases/StateMachines/BranchExitLabel.cs", method: "BranchExitLabel.BranchExitLabelKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/StateMachines/ChainedLabel.cs", method: "ChainedLabel.ChainedLabelKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/StateMachines/CrossLabelWrite.cs", method: "CrossLabelWrite.CrossLabelWriteKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.ArrayTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.EarlierTargetWritesIndexKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.LocalTargetsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.Reduce", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.RefCallTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.SlotOf", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.SlotOf", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.SlotOf", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/StateMachines/DeconstructionTargetLoweringCases.cs", method: "DeconstructionTargetLoweringCases.SpanTargetKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/StateMachines/DupDemo.cs", method: "DupDemo.DupDemoKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/StateMachines/DupSpanDemo.cs", method: "DupSpanDemo.DupSpanDemoKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/StateMachines/FixedScopeDemo.cs", method: "FixedScopeDemo.FixedThenBarrier", kind: "SuspendingDeviceFunction", count: 1}
