@@ -132,8 +132,8 @@ public class EvaluationOrderDifferentialTests
         launch: static (b, s) => K.LaunchRefCompoundKernel(
             b.Get<int>("o"), b.Get<int>("a"), gridDimX: s.GridX, blockDimX: s.BlockX));
 
-    // C#: (x / y) runs before (y / x); both throw the same type, so the case checks the type and the writes only.
-    // 0 and 0: the left division throws; 0 and 1: the left is 0, the right throws;
+    // C#: a zero divisor in either operand throws DivideByZeroException. Both operands throw the same type, so this
+    // case does not tell their order apart (NestedDivisionOrderKernel in EvaluationOrderFormsDifferentialTests does);
     // 2 and 2: 1 / 1 = 1; 1 and 2: (1 / 2) / (2 / 1) = 0 / 2 = 0
     internal static readonly DifferentialCase s_nestedDivision = Create(
         nameof(K.NestedDivisionKernel),
