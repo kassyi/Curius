@@ -6,8 +6,8 @@ using System.Runtime.InteropServices;
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
 /// <summary>
-/// Tests of <see cref="HostProducts"/>, the products of the host subtree of the divstep gcd, and of the choice among its
-/// routes.
+/// Tests of <see cref="HostProducts"/>, the products of the host subtree of the divstep gcd, and of the choice among
+/// its routes.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,8 +16,8 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 /// <item><description><b>P-mul</b>: the full product equals <see cref="BigInteger"/> for every size pair of 0 to 70
 /// words, the powers of two with their neighbours up to 1,025 words, and 513 x 1,024 and 1,025 x 1,025, with random,
 /// all-ones, single-top-word, zero and top-limb-only operands.</description></item>
-/// <item><description><b>P-mul-low</b>: a result of <c>rn</c> words is <c>a * b mod 2^(64 rn)</c>, for <c>rn</c> from one
-/// word to past the length of the product.</description></item>
+/// <item><description><b>P-mul-low</b>: a result of <c>rn</c> words is <c>a * b mod 2^(64 rn)</c>, for <c>rn</c> from
+/// one word to past the length of the product.</description></item>
 /// <item><description><b>P-scratch</b>: a product touches no word beyond <see cref="HostProducts.ScratchWords"/> of its
 /// scratch or beyond its result, and the count equals the native library's own.</description></item>
 /// <item><description><b>P-alias</b>: a result that overlaps a factor or the scratch is refused.</description></item>
@@ -119,8 +119,10 @@ public class HostProductsTests
     // mutant: native/HostProducts.cpp:MultiplyIfma `carry = v >> 52;` -> `carry = v >> 51;`
     // mutant: native/HostProducts.cpp:ToLimbs `i64 m = LimbCount(count);` -> `i64 m = LimbCount(count) - 1;`
     // mutant: HostProductsDoubleFma.cs:MultiplyBlocks `carry = v >> 52;` -> `carry = v >> 51;`
-    // mutant: HostProductsDoubleFma.cs:TwoPow104 `TwoPow104 = 20282409603651670423947251286016.0` -> `TwoPow104 = 4503599627370496.0`
-    // mutant: HostProductsDoubleFma.cs:ConversionBase `ConversionBase = 6755399441055744.0` -> `ConversionBase = 4503599627370496.0`
+    // mutant: HostProductsDoubleFma.cs:TwoPow104
+    //   `TwoPow104 = 20282409603651670423947251286016.0` -> `TwoPow104 = 4503599627370496.0`
+    // mutant: HostProductsDoubleFma.cs:ConversionBase
+    //   `ConversionBase = 6755399441055744.0` -> `ConversionBase = 4503599627370496.0`
     // mutant: HostProductsScalar.cs:Multiply `carryOut += sum < carry ? 1UL : 0UL;` -> `carryOut += 0;`
     [SkippableTheory]
     [MemberData(nameof(Routes))]
@@ -167,8 +169,10 @@ public class HostProductsTests
 
     // Past 2047 limbs of the shorter factor the sums of a column could overflow 64 bits, so the native routes hand over
     // to the baseline loop; two factors of 1,700 words are past it
-    // mutant: native/HostProducts.cpp:Constants `MaxLimbsOfTheShorterOperand = 2047` -> `MaxLimbsOfTheShorterOperand = 1000000`
-    // mutant: HostProductsDoubleFma.cs:MaxLimbsOfTheShorterOperand `MaxLimbsOfTheShorterOperand = 2047` -> `MaxLimbsOfTheShorterOperand = 1000000`
+    // mutant: native/HostProducts.cpp:Constants
+    //   `MaxLimbsOfTheShorterOperand = 2047` -> `MaxLimbsOfTheShorterOperand = 1000000`
+    // mutant: HostProductsDoubleFma.cs:MaxLimbsOfTheShorterOperand
+    //   `MaxLimbsOfTheShorterOperand = 2047` -> `MaxLimbsOfTheShorterOperand = 1000000`
     [SkippableTheory]
     [MemberData(nameof(Routes))]
     [Scenario(TestScenario.Boundary)]
@@ -178,15 +182,19 @@ public class HostProductsTests
         RequireRoute(route);
         var random = new Random(1700 + (int)route);
         // All ones: every column sum reaches its largest value
-        AssertProduct(route, MakeOperand(Operand.AllOnes, 1700, random), MakeOperand(Operand.AllOnes, 1700, random), 3400);
-        AssertProduct(route, MakeOperand(Operand.Random, 1650, random), MakeOperand(Operand.AllOnes, 1800, random), 3450);
-        // Limbs whose products all have a low half of 2^52 - 1 and a high half of about 2^52 - 2^27: a column of m limbs
-        // sums to about m (2^53 - 2^27), past 2^64 from m = 2049, which is why the shorter factor is limited to 2047
+        AssertProduct(
+            route, MakeOperand(Operand.AllOnes, 1700, random), MakeOperand(Operand.AllOnes, 1700, random), 3400);
+        AssertProduct(
+            route, MakeOperand(Operand.Random, 1650, random), MakeOperand(Operand.AllOnes, 1800, random), 3450);
+        // Limbs whose products all have a low half of 2^52 - 1 and a high half of about 2^52 - 2^27: a column of m
+        // limbs sums to about m (2^53 - 2^27), past 2^64 from m = 2049, which is why the shorter factor is limited to
+        // 2047
         var wide = RepeatedLimb((1UL << 52) - (1UL << 26) + 1, 2100);
         var wideOther = RepeatedLimb((1UL << 52) - (1UL << 26) - 1, 2100);
         AssertProduct(route, wide, wideOther, wide.Length + wideOther.Length);
         // All ones past 4096 limbs: even the plain column sum overflows 64 bits
-        AssertProduct(route, MakeOperand(Operand.AllOnes, 3300, random), MakeOperand(Operand.AllOnes, 3300, random), 6600);
+        AssertProduct(
+            route, MakeOperand(Operand.AllOnes, 3300, random), MakeOperand(Operand.AllOnes, 3300, random), 6600);
     }
 
     // The number whose 52-bit limbs all hold `limb`, as 64-bit words
@@ -213,7 +221,8 @@ public class HostProductsTests
         RequireRoute(route);
         var random = new Random(77 + (int)route);
         // The two ends of the apply product (an h-bit magnitude by a 2h-bit window, kept to 2h bits) and small sizes
-        (int An, int Bn)[] sizes = [(1, 1), (1, 7), (7, 1), (2, 3), (13, 31), (65, 128), (129, 256), (513, 1024), (64, 64)];
+        (int An, int Bn)[] sizes =
+            [(1, 1), (1, 7), (7, 1), (2, 3), (13, 31), (65, 128), (129, 256), (513, 1024), (64, 64)];
         foreach (var (an, bn) in sizes)
         {
             foreach (var kind in new[] { Operand.Random, Operand.AllOnes, Operand.TopLimb })
@@ -245,9 +254,15 @@ public class HostProductsTests
         // One word is where the probe's own formula overflowed; the others sit on the 32-column block edges
         foreach (var size in new[] { 1, 2, 3, 4, 7, 8, 9, 12, 13, 25, 26, 51, 52, 53, 64, 100, 256 })
         {
-            AssertProduct(route, MakeOperand(Operand.AllOnes, size, random), MakeOperand(Operand.AllOnes, size, random), 2 * size);
-            AssertProduct(route, MakeOperand(Operand.AllOnes, size, random), MakeOperand(Operand.AllOnes, 1, random), size + 1);
-            AssertProduct(route, MakeOperand(Operand.AllOnes, 1, random), MakeOperand(Operand.AllOnes, size, random), size + 1);
+            AssertProduct(
+                route,
+                MakeOperand(Operand.AllOnes, size, random),
+                MakeOperand(Operand.AllOnes, size, random),
+                2 * size);
+            AssertProduct(
+                route, MakeOperand(Operand.AllOnes, size, random), MakeOperand(Operand.AllOnes, 1, random), size + 1);
+            AssertProduct(
+                route, MakeOperand(Operand.AllOnes, 1, random), MakeOperand(Operand.AllOnes, size, random), size + 1);
         }
     }
 
@@ -269,7 +284,9 @@ public class HostProductsTests
     public void ScratchWords_EqualsTheCountOfTheNativeLibrary()
     {
         var library = HostProductLibrary.TryLoad(HostProductLibrary.DefaultPath);
-        Skip.IfNot(library.Load.Status == HostLibraryStatus.Loaded, "The native library is not here (P-library-present).");
+        Skip.IfNot(
+            library.Load.Status == HostLibraryStatus.Loaded,
+            "The native library is not here (P-library-present).");
         Assert.Equal(HostProductLibrary.ExpectedAbiVersion, library.Load.AbiVersion);
         for (var an = 0; an <= 130; an++)
         {
@@ -326,12 +343,18 @@ public class HostProductsTests
             if (!HostProducts.IsSupported(route))
             {
                 Assert.Throws<PlatformNotSupportedException>(() =>
-                    HostProducts.Multiply(new ulong[2], new ulong[1], new ulong[1], new ulong[HostProducts.ScratchWords(1, 1)], route));
+                    HostProducts.Multiply(
+                        new ulong[2], new ulong[1], new ulong[1], new ulong[HostProducts.ScratchWords(1, 1)], route));
             }
         }
 
         Assert.Throws<PlatformNotSupportedException>(() =>
-            HostProducts.Multiply(new ulong[2], new ulong[1], new ulong[1], new ulong[HostProducts.ScratchWords(1, 1)], (HostProductRoute)99));
+            HostProducts.Multiply(
+                new ulong[2],
+                new ulong[1],
+                new ulong[1],
+                new ulong[HostProducts.ScratchWords(1, 1)],
+                (HostProductRoute)99));
     }
 
     [SkippableFact]
@@ -429,8 +452,10 @@ public class HostProductsTests
     {
         var load = new HostLibraryLoad(HostLibraryStatus.BadSignature, 0);
 
-        Assert.Throws<InvalidOperationException>(() => HostProductRouteSelector.Select(new HostCpuRecord(true, true, true), load));
-        Assert.Throws<InvalidOperationException>(() => HostProductRouteSelector.Select(new HostCpuRecord(false, false, false), load));
+        Assert.Throws<InvalidOperationException>(
+            () => HostProductRouteSelector.Select(new HostCpuRecord(true, true, true), load));
+        Assert.Throws<InvalidOperationException>(
+            () => HostProductRouteSelector.Select(new HostCpuRecord(false, false, false), load));
     }
 
     [Fact]

@@ -3,7 +3,8 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 /// <summary>The scalar route of <see cref="HostProducts"/>: schoolbook multiplication on 64-bit words.</summary>
 internal static unsafe class HostProductsScalar
 {
-    /// <summary>Writes the low <paramref name="rn"/> words of <c>a * b</c> to <paramref name="r"/>, zero above the product.</summary>
+    /// <summary>Writes the low <paramref name="rn"/> words of <c>a * b</c> to <paramref name="r"/>, zero above the
+    /// product.</summary>
     public static void Multiply(ulong* r, int rn, ulong* a, int an, ulong* b, int bn)
     {
         new Span<ulong>(r, rn).Clear();

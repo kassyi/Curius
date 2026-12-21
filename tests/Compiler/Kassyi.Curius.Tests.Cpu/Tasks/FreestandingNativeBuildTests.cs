@@ -192,14 +192,16 @@ public class FreestandingNativeBuildTests
         Assert.True(toolchain.TryLinkSharedLibrary([Path.Combine(ctx.TempDir, "k.o")],
             Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", log));
 
-        var compile = Assert.Single(ctx.Runner.Invocations, i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
+        var compile = Assert.Single(
+            ctx.Runner.Invocations, i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
         foreach (var flag in new[] { "-ffreestanding", "-fno-stack-protector", "-fno-exceptions", "-fPIC", "-O2" })
         {
             Assert.Contains(flag, compile.Arguments, StringComparison.Ordinal);
         }
 
         Assert.DoesNotContain("-fopenmp", compile.Arguments, StringComparison.Ordinal);
-        var link = Assert.Single(ctx.Runner.Invocations, i => i.Arguments.Contains("-shared", StringComparison.Ordinal));
+        var link = Assert.Single(
+            ctx.Runner.Invocations, i => i.Arguments.Contains("-shared", StringComparison.Ordinal));
         Assert.StartsWith("-shared -ffreestanding -nostdlib -fPIC ", link.Arguments, StringComparison.Ordinal);
         Assert.DoesNotContain("-fopenmp", link.Arguments, StringComparison.Ordinal);
     }
@@ -216,7 +218,8 @@ public class FreestandingNativeBuildTests
 
         Assert.True(toolchain.TryCompileToObject(source, Path.Combine(ctx.TempDir, "k.o"), HostArchitecture, log));
 
-        var compile = Assert.Single(ctx.Runner.Invocations, i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
+        var compile = Assert.Single(
+            ctx.Runner.Invocations, i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
         Assert.Contains("-fopenmp", compile.Arguments, StringComparison.Ordinal);
         Assert.DoesNotContain("-ffreestanding", compile.Arguments, StringComparison.Ordinal);
     }
@@ -240,7 +243,9 @@ public class FreestandingNativeTaskTests
     private static CompileCppToNativeTask CreateTask(CompileTaskTestContext ctx, string? clangClPath = null)
     {
         Skip.IfNot(OperatingSystem.IsWindows(), "The task picks clang-cl on Windows only.");
-        Skip.If(RuntimeInformation.ProcessArchitecture == Architecture.Arm64, "The task builds x64 only with clang-cl.");
+        Skip.If(
+            RuntimeInformation.ProcessArchitecture == Architecture.Arm64,
+            "The task builds x64 only with clang-cl.");
         ctx.CreateDummySource("HostProducts.cpp", "// source");
         var task = ctx.CreateCppTaskWithDefaultToolchain(["HostProducts.cpp"]);
         task.CuriusNativeCompiler = "ClangCl";
@@ -277,14 +282,17 @@ public class FreestandingNativeTaskTests
     {
         using var ctx = new CompileTaskTestContext();
         Assert.True(CreateTask(ctx).Execute(), string.Join("\n", ctx.BuildEngine.LoggedErrors));
-        var compiles = ctx.Runner.Invocations.Count(i => i.Arguments.Contains("/clang:-ffreestanding", StringComparison.Ordinal));
+        var compiles = ctx.Runner.Invocations
+            .Count(i => i.Arguments.Contains("/clang:-ffreestanding", StringComparison.Ordinal));
 
         // The command record keys the object on the compiler identity, which must be read with no Visual Studio
         // environment too
         Assert.True(CreateTask(ctx).Execute(), string.Join("\n", ctx.BuildEngine.LoggedErrors));
 
         Assert.Equal(1, compiles);
-        Assert.Equal(compiles, ctx.Runner.Invocations.Count(i => i.Arguments.Contains("/clang:-ffreestanding", StringComparison.Ordinal)));
+        Assert.Equal(
+            compiles,
+            ctx.Runner.Invocations.Count(i => i.Arguments.Contains("/clang:-ffreestanding", StringComparison.Ordinal)));
     }
 
     [SkippableFact]
@@ -341,7 +349,9 @@ public class FreestandingNativeTaskTests
 
         Assert.False(task.Execute());
 
-        Assert.Contains(ctx.BuildEngine.LoggedErrors, e => e.Contains("CuriusNativeCompiler=ClangCl", StringComparison.Ordinal));
+        Assert.Contains(
+            ctx.BuildEngine.LoggedErrors,
+            e => e.Contains("CuriusNativeCompiler=ClangCl", StringComparison.Ordinal));
         Assert.Empty(ctx.Runner.Invocations);
     }
 

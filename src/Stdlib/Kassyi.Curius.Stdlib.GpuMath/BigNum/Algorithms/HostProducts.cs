@@ -45,8 +45,8 @@ internal static unsafe class HostProducts
     }
 
     /// <summary>
-    /// Returns the scratch words a product of <paramref name="an"/> and <paramref name="bn"/> words needs, for any result
-    /// length and any route.
+    /// Returns the scratch words a product of <paramref name="an"/> and <paramref name="bn"/> words needs, for any
+    /// result length and any route.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">A count is negative or above 2^24.</exception>
     public static int ScratchWords(int an, int bn)
@@ -101,9 +101,9 @@ internal static unsafe class HostProducts
     }
 
     /// <summary>
-    /// The pointer form of <see cref="Multiply(Span{ulong}, ReadOnlySpan{ulong}, ReadOnlySpan{ulong}, Span{ulong}, HostProductRoute)"/>
-    /// for the hot path: it checks nothing but the route. The caller guarantees the lengths, the scratch and that the
-    /// result overlaps nothing.
+    /// The pointer form of <see cref="Multiply(Span{ulong}, ReadOnlySpan{ulong}, ReadOnlySpan{ulong}, Span{ulong},
+    /// HostProductRoute)"/> for the hot path: it checks nothing but the route. The caller guarantees the lengths, the
+    /// scratch and that the result overlaps nothing.
     /// </summary>
     public static void Multiply(
         ulong* r,

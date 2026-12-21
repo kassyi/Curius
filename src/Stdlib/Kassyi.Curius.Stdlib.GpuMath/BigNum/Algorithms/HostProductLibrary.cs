@@ -35,8 +35,8 @@ internal sealed unsafe class HostProductLibrary
     public static string DefaultPath => Path.Combine(AppContext.BaseDirectory, FileName);
 
     /// <summary>
-    /// Looks for the library at <paramref name="path"/>, verifies its signature and loads it. Never throws for a missing,
-    /// unloadable or badly signed library: <see cref="Load"/> says which.
+    /// Looks for the library at <paramref name="path"/>, verifies its signature and loads it. Never throws for a
+    /// missing, unloadable or badly signed library: <see cref="Load"/> says which.
     /// </summary>
     public static HostProductLibrary TryLoad(string path)
     {
@@ -83,8 +83,8 @@ internal sealed unsafe class HostProductLibrary
     }
 
     /// <summary>
-    /// Writes the low <paramref name="rn"/> words of <c>a * b</c> to <paramref name="r"/>, zero above the product. Needs
-    /// the IFMA features of the CPU, which the caller checked.
+    /// Writes the low <paramref name="rn"/> words of <c>a * b</c> to <paramref name="r"/>, zero above the product.
+    /// Needs the IFMA features of the CPU, which the caller checked.
     /// </summary>
     public void Multiply(ulong* r, int rn, ulong* a, int an, ulong* b, int bn, ulong* scratch)
     {
@@ -96,11 +96,13 @@ internal sealed unsafe class HostProductLibrary
         _multiply(r, rn, a, an, b, bn, scratch);
     }
 
-    /// <summary>Returns the scratch words the library needs for an <paramref name="an"/> x <paramref name="bn"/> product.</summary>
+    /// <summary>Returns the scratch words the library needs for an <paramref name="an"/> x <paramref name="bn"/>
+    /// product.</summary>
     public int ScratchWords(int an, int bn) =>
         _scratchWords is null
             ? throw new InvalidOperationException("The native product library has the wrong ABI version.")
             : _scratchWords(an, bn);
 
-    private static HostProductLibrary Failed(HostLibraryStatus status) => new(new HostLibraryLoad(status, 0), null, null);
+    private static HostProductLibrary Failed(HostLibraryStatus status) =>
+        new(new HostLibraryLoad(status, 0), null, null);
 }

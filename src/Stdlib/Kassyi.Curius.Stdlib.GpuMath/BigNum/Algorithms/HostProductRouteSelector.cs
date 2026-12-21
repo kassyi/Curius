@@ -4,12 +4,12 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
 internal static class HostProductRouteSelector
 {
     /// <summary>
-    /// Returns the best route: <see cref="HostProductRoute.Ifma"/> when the library loaded with the expected ABI version
-    /// and the CPU has AVX-512 F, VL and IFMA; else <see cref="HostProductRoute.DoubleFma"/> with AVX-512 F; else
-    /// <see cref="HostProductRoute.Scalar"/>.
+    /// Returns the best route: <see cref="HostProductRoute.Ifma"/> when the library loaded with the expected ABI
+    /// version and the CPU has AVX-512 F, VL and IFMA; else <see cref="HostProductRoute.DoubleFma"/> with AVX-512 F;
+    /// else <see cref="HostProductRoute.Scalar"/>.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The signature of the library is bad: the installation is corrupt, and
-    /// no route is chosen, as for a kernel module.</exception>
+    /// <exception cref="InvalidOperationException">The signature of the library is bad: the installation is corrupt,
+    /// and no route is chosen, as for a kernel module.</exception>
     public static HostProductRoute Select(HostCpuRecord cpu, HostLibraryLoad load)
     {
         if (load.Status == HostLibraryStatus.BadSignature)
@@ -26,7 +26,8 @@ internal static class HostProductRouteSelector
         return cpu.Avx512F ? HostProductRoute.DoubleFma : HostProductRoute.Scalar;
     }
 
-    /// <summary>Returns whether <see cref="HostProductRoute.Ifma"/> can run: the library and every CPU feature it needs.</summary>
+    /// <summary>Returns whether <see cref="HostProductRoute.Ifma"/> can run: the library and every CPU feature it
+    /// needs.</summary>
     public static bool IsIfmaUsable(HostCpuRecord cpu, HostLibraryLoad load) =>
         load.Status == HostLibraryStatus.Loaded &&
         load.AbiVersion == HostProductLibrary.ExpectedAbiVersion &&

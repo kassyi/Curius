@@ -10,8 +10,8 @@ internal enum HostProductRoute
     Auto = 0,
 
     /// <summary>
-    /// The native library: AVX-512 IFMA on 52-bit limbs (<c>vpmadd52luq</c>, <c>vpmadd52huq</c>). Needs the library, its
-    /// signature and ABI version, AVX-512 F and VL, and the IFMA feature bit.
+    /// The native library: AVX-512 IFMA on 52-bit limbs (<c>vpmadd52luq</c>, <c>vpmadd52huq</c>). Needs the library,
+    /// its signature and ABI version, AVX-512 F and VL, and the IFMA feature bit.
     /// </summary>
     Ifma = 1,
 
