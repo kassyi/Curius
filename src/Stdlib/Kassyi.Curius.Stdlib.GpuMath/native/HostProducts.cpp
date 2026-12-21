@@ -1,5 +1,8 @@
-// Host products of the divstep gcd: the low words of a * b for little-endian 64-bit words, with the AVX-512 IFMA
-// instructions (vpmadd52luq / vpmadd52huq) on 52-bit limbs. A freestanding module: no C runtime, no system header, so
+// Host products of the divstep gcd, written by hand (the native task reads line 2 of every source it builds)
+// curius:native-stacks false
+//
+// The low words of a * b for little-endian 64-bit words, with the AVX-512 IFMA instructions (vpmadd52luq /
+// vpmadd52huq) on 52-bit limbs. A freestanding module: no C runtime, no system header, so
 // that it builds without a Visual Studio environment. It is built for the x86-64 baseline; only the kernel and the
 // helpers it calls carry the target attribute, so the module loads on every x86-64 CPU. The caller (HostProducts.cs)
 // checks the CPU before it calls curius_host_mul.
@@ -10,7 +13,7 @@
 //   B    mb words        the limbs of b
 //   pad  32 words        zeros after B
 //   col  cmaxp words     the low sums of every 32-column block, then the limbs of the product
-//   hiv  cmaxp words     the high sums
+//   high cmaxp words     the high sums
 // ma and mb are the 52-bit limb counts of a and b, cmax is the number of columns computed and cmaxp is cmax rounded up
 // to 32.
 #include <stdint.h>
@@ -22,8 +25,8 @@ typedef int i32;
 
 static const u64 Mask52 = (1ULL << 52) - 1;
 
-// The sums of one column hold at most min(ma, mb) terms below 2^52 each, from the low halves and from the high halves of
-// the column before, so 2 * min(ma, mb) * 2^52 must stay below 2^64. Above this size the baseline loop runs.
+// The sums of one column hold at most min(ma, mb) terms below 2^52 each, from the low halves and from the high halves
+// of the column before, so 2 * min(ma, mb) * 2^52 must stay below 2^64. Above this size the baseline loop runs.
 static const i64 MaxLimbsOfTheShorterOperand = 2047;
 
 #if defined(_WIN32)
@@ -108,8 +111,8 @@ static void MultiplyBaseline(u64* r, i32 rn, const u64* a, i32 an, const u64* b,
     }
 }
 
-// Column k of the product holds the low halves of a_i * b_(k - i) and the high halves of a_i * b_(k - 1 - i). A block of
-// 32 columns keeps its eight sums (four low, four high) in registers while it runs over the limbs of a.
+// Column k of the product holds the low halves of a_i * b_(k - i) and the high halves of a_i * b_(k - 1 - i). A block
+// of 32 columns keeps its eight sums (four low, four high) in registers while it runs over the limbs of a.
 __attribute__((target("avx512f,avx512ifma,avx512vl")))
 static void MultiplyIfma(u64* r, i32 rn, const u64* a, i32 an, const u64* b, i32 bn, u64* scratch) {
     i64 ma = LimbCount(an), mb = LimbCount(bn);
@@ -122,8 +125,6 @@ static void MultiplyIfma(u64* r, i32 rn, const u64* a, i32 an, const u64* b, i32
     u64* A = scratch;
     u64* B = A + ma + 32;
     u64* col = B + mb + 32;
-    u64* hiv = col + RoundUp32(ColumnCount(ma, mb));
-    (void)hiv;
     ToLimbs(A, a, an);
     ToLimbs(B, b, bn);
     for (i64 k = 1; k <= 32; k++) {
@@ -132,7 +133,7 @@ static void MultiplyIfma(u64* r, i32 rn, const u64* a, i32 an, const u64* b, i32
     for (i64 k = 0; k < 32; k++) {
         B[mb + k] = 0;
     }
-    // The block of a column range past cmax reads only what the block writes, so col and hiv need cmaxp words each
+    // The block of a column range past cmax reads only what the block writes, so col and high need cmaxp words each
     u64* high = col + cmaxp;
     for (i64 k = 0; k < cmaxp; k += 32) {
         __m512i l0 = _mm512_setzero_si512(), l1 = l0, l2 = l0, l3 = l0, h0 = l0, h1 = l0, h2 = l0, h3 = l0;

@@ -40,8 +40,8 @@
   </Target>
 
   <!--
-    Runs on every build, also when BuildHostProducts skipped itself as up to date: finds the library and whether it exists,
-    so that the two targets below can record it in the assembly and add it to the copy items.
+    Runs on every build, also when BuildHostProducts skipped itself as up to date: finds the library and whether it
+    exists, so that the two targets below can record it in the assembly and add it to the copy items.
   -->
   <Target Name="ResolveHostProducts"
           DependsOnTargets="BuildHostProducts"
@@ -54,9 +54,9 @@
   </Target>
 
   <!--
-    Records in the assembly whether the library exists, so that a test can tell a machine with no compiler from a build that
-    broke. Before GetAssemblyAttributes, which turns the AssemblyMetadata items into attributes and into the hash that
-    decides whether the assembly info file is written again.
+    Records in the assembly whether the library exists, so that a test can tell a machine with no compiler from a build
+    that broke. Before GetAssemblyAttributes, which turns the AssemblyMetadata items into attributes and into the hash
+    that decides whether the assembly info file is written again.
   -->
   <Target Name="RecordHostProducts"
           DependsOnTargets="ResolveHostProducts"
@@ -68,8 +68,8 @@
   </Target>
 
   <!--
-    Adds the library to the content that is copied to the output folder of this project and of every project that references
-    it. Before AssignTargetPaths, which gives each content item its target path from Link.
+    Adds the library to the content that is copied to the output folder of this project and of every project that
+    references it. Before AssignTargetPaths, which gives each content item its target path from Link.
   -->
   <Target Name="AddHostProductsToOutput"
           DependsOnTargets="ResolveHostProducts"
