@@ -40,17 +40,17 @@ export const DefaultCompilerReserveMb = 2048;
  * running jobs then drain and the job is granted alone (memory held outside the queue never comes back by itself).
  */
 export const HeadroomDrainMs = 10 * 60 * 1000;
-/** How many jobs the extra grant may have running at once (compilerMemory.extraGrant.count). */
-export const DefaultExtraGrantCount = 1;
-/** The quantile of the recorded drops of free memory that the extra grant keeps free (extraGrant.quantile). */
-export const DefaultExtraGrantQuantile = 0.95;
-/** How often the scheduler records the machine's free memory for the extra grant's margin, in ms. */
+/** The quantile of the recorded ratios that the memory headroom counts the owed memory at (realizedRatio.quantile). */
+export const DefaultRealizedRatioQuantile = 0.9;
+/** A reading is measured for the ratio only when the jobs could take at least this much in its window, in MB. */
+export const RatioMinOwedMb = 1024;
+/** How often the scheduler records the machine's free memory for the ratio of the memory headroom, in ms. */
 export const FreeMemorySampleMs = 30 * 1000;
 /** How long the record of free memory is kept, in ms. */
 export const FreeMemoryKeepMs = 24 * 60 * 60 * 1000;
-/** The span over which a drop of free memory is measured, in ms: about the length of one compile peak. */
+/** The span over which a drop of free memory is measured for the ratio, in ms: about the length of one compile peak. */
 export const FreeMemoryDropWindowMs = 10 * 60 * 1000;
-/** The record must span this much, in ms, before the extra grant takes a margin from it. */
+/** The record must hold as many measured ratios as this much of readings gives, in ms, before the ratio is taken. */
 export const FreeMemoryWarmupMs = 60 * 60 * 1000;
 /** A drop window with a longer gap between two samples (the scheduler was down) is not measured, in ms. */
 export const FreeMemoryMaxGapMs = 3 * FreeMemorySampleMs;

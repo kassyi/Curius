@@ -81,7 +81,7 @@ export function checkHeadroomSameGrant(assert: AssertModule): void {
   assert.deepStrictEqual(s.grant(), [b], "the second does not fit what the first left");
   assert.deepStrictEqual(
     s.headroomNotes.get(b),
-    { availableMb: 10000, outstandingMb: 2000, reserveMb: 1000, budgetMb: 7000, chargeMb: 4000 },
+    { availableMb: 10000, outstandingMb: 2000, reserveMb: 1000, ratio: 1, budgetMb: 7000, chargeMb: 4000 },
     "the grant keeps what it saw, for the log line",
   );
   assert.strictEqual(s.headroomNotes.get(a)?.budgetMb, 10000 - 0 - 1000, "the first job saw the whole reading");
@@ -876,7 +876,7 @@ export async function checkHeadroomLog(assert: AssertModule): Promise<void> {
       const lineA = lines.find((line) => line.startsWith(`grant ${formatJobId(Number(grantedA.id))} `)) ?? "";
       assert.match(
         lineA,
-        / headroom 2000 MB \(available 3000 MB, outstanding 0 MB, reserve 1000 MB\), charge 100 MB: /,
+        / headroom 2000 MB \(available 3000 MB, outstanding 0 MB at ratio 1\.00, reserve 1000 MB\), charge 100 MB: /,
       );
 
       b.send({ ...registration("node -e 1 # headroom b", 1, process.pid), memoryMb: 5000 });
@@ -895,7 +895,7 @@ export async function checkHeadroomLog(assert: AssertModule): Promise<void> {
       assert.strictEqual(held.length, 1, `held is logged once: ${JSON.stringify(held)}`);
       assert.match(
         held[0] as string,
-        /charge 5000 MB headroom 1900 MB \(available 3000 MB, outstanding 100 MB, reserve 1000 MB\)/,
+        /charge 5000 MB headroom 1900 MB \(available 3000 MB, outstanding 100 MB at ratio 1\.00, reserve 1000 MB\)/,
       );
 
       state.availableMb = 20000;
@@ -904,7 +904,7 @@ export async function checkHeadroomLog(assert: AssertModule): Promise<void> {
       const lineB = lines.find((line) => line.startsWith(`grant ${formatJobId(idB)} `)) ?? "";
       assert.match(
         lineB,
-        / headroom 18900 MB \(available 20000 MB, outstanding 100 MB, reserve 1000 MB\), charge 5000 MB: /,
+        / headroom 18900 MB \(available 20000 MB, outstanding 100 MB at ratio 1\.00, reserve 1000 MB\), charge 5000 MB: /,
       );
     } finally {
       server.stopping = true;

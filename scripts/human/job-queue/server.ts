@@ -8,8 +8,7 @@ import * as path from "node:path";
 import {
   DefaultCompilerReserveMb,
   DefaultCompilerUnknownMb,
-  DefaultExtraGrantCount,
-  DefaultExtraGrantQuantile,
+  DefaultRealizedRatioQuantile,
   FreeMemorySampleMs,
   ForecastNoticeMs,
   IdleExitMs,
@@ -116,7 +115,7 @@ export class JobServer {
   /** Per-remote run-time histories (history-remote-<name>.json + accuracy-remote-<name>.json), separate from local. */
   readonly remoteHistories = new Map<string, RunHistory>();
   private readonly stateDirectory: string;
-  /** The machine's free memory, recorded for the margin of the extra grant (none without a memory headroom). */
+  /** The machine's free memory, recorded for the realized ratio of the memory headroom (none without one). */
   private freeMemory: FreeMemoryRecord | undefined;
   readonly store: JobStore;
   private readonly legacyTestPattern: RegExp | null;
@@ -337,7 +336,8 @@ export class JobServer {
     const left =
       reading !== undefined
         ? ` headroom ${Math.round(reading.budgetMb)} MB (available ${Math.round(reading.availableMb)} MB, ` +
-          `outstanding ${Math.round(reading.outstandingMb)} MB, reserve ${Math.round(reading.reserveMb)} MB)`
+          `outstanding ${Math.round(reading.outstandingMb)} MB at ratio ${reading.ratio.toFixed(2)}, ` +
+          `reserve ${Math.round(reading.reserveMb)} MB)`
         : "";
     this.log(`held ${formatJobId(job.id)} for memory headroom: charge ${Math.round(charge)} MB${left}: ${job.command}`);
   }
@@ -430,9 +430,8 @@ export class JobServer {
         return test + Math.max(0, this.compileChargeMb(job) - growth - own);
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
-      // The margin of the extra grant comes from this machine's own record of free memory
-      extraMarginMb: () => this.freeMemory?.marginMb(compilerMemory?.extraGrant?.quantile ?? DefaultExtraGrantQuantile),
-      extraCount: compilerMemory?.extraGrant?.count ?? DefaultExtraGrantCount,
+      // The share of the owed memory comes from this machine's own record of free memory
+      ratio: () => this.freeMemory?.ratio(compilerMemory?.realizedRatio?.quantile ?? DefaultRealizedRatioQuantile),
     };
   }
 
@@ -472,9 +471,8 @@ export class JobServer {
       const headroom =
         note !== undefined && note.chargeMb > 0
           ? ` headroom ${Math.round(note.budgetMb)} MB (available ${Math.round(note.availableMb)} MB, ` +
-            `outstanding ${Math.round(note.outstandingMb)} MB, reserve ${Math.round(note.reserveMb)} MB), ` +
-            `charge ${Math.round(note.chargeMb)} MB` +
-            (note.extraMarginMb !== undefined ? `, extra margin ${Math.round(note.extraMarginMb)} MB` : "")
+            `outstanding ${Math.round(note.outstandingMb)} MB at ratio ${note.ratio.toFixed(2)}, ` +
+            `reserve ${Math.round(note.reserveMb)} MB), charge ${Math.round(note.chargeMb)} MB`
           : "";
       this.log(
         `grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}${server}${headroom}: ${job.command}`,
@@ -847,7 +845,7 @@ export class JobServer {
   }
 
   /**
-   * Records the machine's free memory now and every FreeMemorySampleMs, for the margin of the extra grant. A reading
+   * Records the machine's free memory now and every FreeMemorySampleMs, for the ratio of the memory headroom. A reading
    * that fails is left out of the record.
    */
   private recordFreeMemory(): void {
@@ -863,7 +861,9 @@ export class JobServer {
       } catch (error) {
         this.log(`could not read the free memory: ${errorMessage(error)}`);
       }
-      record.add(Date.now(), mb);
+      // What the running jobs owed and what had been granted, with the free memory they are set against
+      const owed = this.scheduler.owedMb();
+      record.add(Date.now(), mb, owed, this.scheduler.chargedMb);
     };
     sample();
     setInterval(sample, FreeMemorySampleMs).unref();

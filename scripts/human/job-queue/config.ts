@@ -67,10 +67,8 @@ export interface LegacyClientsConfig {
   testMemoryMb?: number;
 }
 
-export interface ExtraGrantConfig {
-  /** How many jobs granted on the extra grant may run at once (a whole number, 0 or more). */
-  count?: number;
-  /** The quantile of the recorded drops that must stay free (above 0, below 1). */
+export interface RealizedRatioConfig {
+  /** The quantile of the recorded ratios that the owed memory is counted at (above 0, below 1). */
   quantile?: number;
 }
 
@@ -82,11 +80,11 @@ export interface CompilerMemoryConfig {
    */
   reserveMb?: number;
   /**
-   * The extra grant: while the memory headroom holds a job, it may still be granted when the machine's free memory less
-   * its charge and the reserve covers the `quantile` of the drops of free memory this machine recorded over 10 minutes,
-   * and fewer than `count` jobs granted that way run. Defaults: count 1, quantile 0.95; count 0 turns it off.
+   * The share of what the running jobs still owe that the memory headroom counts: the `quantile` of the shares this
+   * machine recorded them to take within 10 minutes (at most 1; the largest single one is always counted in full).
+   * Default quantile 0.9.
    */
-  extraGrant?: ExtraGrantConfig;
+  realizedRatio?: RealizedRatioConfig;
   /**
    * False: a job is granted by the slots and the test memory pool alone, as before the memory headroom (a way back that
    * needs no code change). Default true.
@@ -156,8 +154,8 @@ const ResourceKeys = new Set(["slots", "lock", "probe", "holderWatch"]);
 const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
-const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "extraGrant"]);
-const ExtraGrantKeys = new Set(["count", "quantile"]);
+const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio"]);
+const RealizedRatioKeys = new Set(["quantile"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -408,31 +406,25 @@ function validateCompilerMemory(raw: unknown, warn: (message: string) => void): 
     }
     compilerMemory.grant = raw.grant;
   }
-  if (raw.extraGrant !== undefined) {
-    compilerMemory.extraGrant = validateExtraGrant(raw.extraGrant, warn);
+  if (raw.realizedRatio !== undefined) {
+    compilerMemory.realizedRatio = validateRealizedRatio(raw.realizedRatio, warn);
   }
   return compilerMemory;
 }
 
-function validateExtraGrant(raw: unknown, warn: (message: string) => void): ExtraGrantConfig {
+function validateRealizedRatio(raw: unknown, warn: (message: string) => void): RealizedRatioConfig {
   if (!isPlainObject(raw)) {
-    throw new Error("config compilerMemory.extraGrant must be an object");
+    throw new Error("config compilerMemory.realizedRatio must be an object");
   }
-  warnUnknownKeys(raw, ExtraGrantKeys, "compilerMemory.extraGrant", warn);
-  const extraGrant: ExtraGrantConfig = {};
-  if (raw.count !== undefined) {
-    if (typeof raw.count !== "number" || !Number.isInteger(raw.count) || raw.count < 0) {
-      throw new Error("config compilerMemory.extraGrant.count must be a whole number, 0 or more");
-    }
-    extraGrant.count = raw.count;
-  }
+  warnUnknownKeys(raw, RealizedRatioKeys, "compilerMemory.realizedRatio", warn);
+  const realizedRatio: RealizedRatioConfig = {};
   if (raw.quantile !== undefined) {
     if (typeof raw.quantile !== "number" || !(raw.quantile > 0 && raw.quantile < 1)) {
-      throw new Error("config compilerMemory.extraGrant.quantile must be a number above 0 and below 1");
+      throw new Error("config compilerMemory.realizedRatio.quantile must be a number above 0 and below 1");
     }
-    extraGrant.quantile = raw.quantile;
+    realizedRatio.quantile = raw.quantile;
   }
-  return extraGrant;
+  return realizedRatio;
 }
 
 /** Plugin ids that were renamed, each with the id that replaced it: a saved config must name the new one. */
