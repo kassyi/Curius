@@ -288,15 +288,25 @@ public partial class EmissionShapeTests
         return string.Empty;
     }
 
-    // The goto loop in the Gpu.ForUnroll body of a foreach over an iterator: the label of the inlined copy carries a region, and
-    // the counter is still reset before the label and incremented after it
+    // The goto loop in the Gpu.ForUnroll body of a foreach over an iterator: the foreach counts its elements (counter 0), the
+    // label of the inlined copy carries a region, and the counter of the goto loop (1) is still reset before the label and
+    // incremented after it; the read carries both keys
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMaskIterations_GotoLoopInForUnrollBodyInForEachBody_CountsAfterTheLabel()
     {
         var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "GotoLoopInForUnrollBodyInForEachBodyKernel");
 
-        AssertGotoLoopCounted(kernel);
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __curius_iteration_0 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __curius_iteration_1 = 0ull;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__curius_iteration_0;"));
+        Assert.Equal(1, CountOccurrences(kernel, "++__curius_iteration_1;"));
+        Assert.Contains(":\n++__curius_iteration_1;", kernel, StringComparison.Ordinal);
+        Assert.Contains("__curius_iteration_1=0ull;\n", kernel, StringComparison.Ordinal);
+        Assert.Contains(
+            "__match_any_sync(__match_any_sync(__activemask(),__curius_iteration_0),__curius_iteration_1)",
+            kernel,
+            StringComparison.Ordinal);
     }
 
     [Fact]
