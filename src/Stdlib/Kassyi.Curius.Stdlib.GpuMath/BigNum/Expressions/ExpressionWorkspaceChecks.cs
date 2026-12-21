@@ -24,7 +24,8 @@ internal static class ExpressionWorkspaceChecks
             pending.Push(root);
             while (pending.Count > 0)
             {
-                switch (pending.Pop())
+                var node = pending.Pop();
+                switch (node)
                 {
                     case UnsignedOperatorExpression op:
                         pending.Push(op.FirstOperand);
@@ -36,6 +37,12 @@ internal static class ExpressionWorkspaceChecks
                         break;
                     case GpuBigUInt leaf:
                         WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), leaf.Workspace, "expression");
+                        break;
+                    default:
+                        // A node implemented outside GpuMath (a public expression interface) evaluates itself with the workspace it is
+                        // given and reads its operands through the checked entries; it is opaque here. Every node GpuMath defines is
+                        // handled above (the internal operator interfaces, the leaves, the reductions and the count), so a new node of
+                        // GpuMath must implement one of them or be listed.
                         break;
                 }
             }
@@ -64,7 +71,8 @@ internal static class ExpressionWorkspaceChecks
             pending.Push(root);
             while (pending.Count > 0)
             {
-                switch (pending.Pop())
+                var node = pending.Pop();
+                switch (node)
                 {
                     case ISignedOperator op:
                         for (var i = 0; i < op.OperandCount; i++)
@@ -76,6 +84,18 @@ internal static class ExpressionWorkspaceChecks
                     case GpuBigIntLeafExpression leaf:
                         WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), leaf.Operand.Workspace,
                             "expression");
+                        break;
+                    case VectorReductionExpressionBase reduction:
+                        VectorWorkspaceChecks.ThrowIfOther(reduction.VectorOperand, workspace);
+                        break;
+                    case VectorCountExpression count:
+                        VectorWorkspaceChecks.ThrowIfOther(count.VectorOperand, workspace);
+                        break;
+                    default:
+                        // A node implemented outside GpuMath (a public expression interface) evaluates itself with the workspace it is
+                        // given and reads its operands through the checked entries; it is opaque here. Every node GpuMath defines is
+                        // handled above (the internal operator interfaces, the leaves, the reductions and the count), so a new node of
+                        // GpuMath must implement one of them or be listed.
                         break;
                 }
             }

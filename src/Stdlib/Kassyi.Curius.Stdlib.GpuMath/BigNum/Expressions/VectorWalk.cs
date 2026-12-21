@@ -27,7 +27,7 @@ internal static class VectorWalk
     public static VectorResult Evaluate(IVectorOperator root, GpuWorkspace workspace,
         scoped in VectorRequest request)
     {
-        VectorWorkspaceChecks.ThrowIfOther(root, workspace);
+        VectorWorkspaceChecks.ThrowIfOther(root, workspace, request.Target.Workspace);
         return PendingThrows.IsActive || !root.MayThrow
             ? EvaluateDirect(root, workspace, request, RecursionLevel.Walking(RecursionLimit))
             : EvaluateRecording(root, workspace, request, RecursionLevel.Walking(RecursionLimit));
@@ -47,7 +47,7 @@ internal static class VectorWalk
     internal static VectorResult EvaluateBounded(object root, GpuWorkspace workspace, scoped in VectorRequest request,
         int maxDepth)
     {
-        VectorWorkspaceChecks.ThrowIfOther(root, workspace);
+        VectorWorkspaceChecks.ThrowIfOther(root, workspace, request.Target.Workspace);
         return PendingThrows.IsActive || root is not IVectorOperator op || !op.MayThrow
             ? EvaluateDirect(root, workspace, request, RecursionLevel.Bounded(maxDepth))
             : EvaluateRecording(op, workspace, request, RecursionLevel.Bounded(maxDepth));
@@ -65,7 +65,7 @@ internal static class VectorWalk
     internal static VectorResult Evaluate(object root, GpuWorkspace workspace, scoped in VectorRequest request,
         int levels)
     {
-        VectorWorkspaceChecks.ThrowIfOther(root, workspace);
+        VectorWorkspaceChecks.ThrowIfOther(root, workspace, request.Target.Workspace);
         return PendingThrows.IsActive || root is not IVectorOperator op || !op.MayThrow
             ? EvaluateDirect(root, workspace, request, RecursionLevel.Walking(levels))
             : EvaluateRecording(op, workspace, request, RecursionLevel.Walking(levels));

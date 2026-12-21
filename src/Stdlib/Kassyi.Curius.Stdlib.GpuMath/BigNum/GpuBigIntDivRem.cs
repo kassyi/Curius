@@ -131,6 +131,12 @@ public static partial class GpuBigIntDivRem
         scoped GpuBigUIntView remainderBuffer
     )
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            quotientBuffer.Workspace, nameof(quotientBuffer),
+            remainderBuffer.Workspace, nameof(remainderBuffer)
+        );
         if (DeviceRanges.Overlaps(quotientBuffer, remainderBuffer))
         {
             throw new ArgumentException("The quotient and remainder buffers must not overlap.", nameof(remainderBuffer));

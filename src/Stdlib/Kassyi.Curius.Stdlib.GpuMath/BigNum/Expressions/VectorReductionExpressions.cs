@@ -36,6 +36,9 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
     /// <summary>The vector reduced.</summary>
     protected IGpuBigIntVectorExpression Vector => _vector;
 
+    /// <summary>The vector reduced, for the workspace walk of the tree that holds the reduction.</summary>
+    internal IGpuBigIntVectorExpression VectorOperand => _vector;
+
     /// <summary>
     /// The width of the accumulator: one word more than the elements, so that the magnitude of every element, and of
     /// any sum of fewer than 2^31 elements, fits in two's complement.

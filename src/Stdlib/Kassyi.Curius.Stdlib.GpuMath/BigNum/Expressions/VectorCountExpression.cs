@@ -5,6 +5,9 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
 {
     public int NumWords => 1;
 
+    /// <summary>The vector counted, for the workspace walk of the tree that holds the count.</summary>
+    internal IGpuBigIntVectorExpression VectorOperand => vector;
+
     // A length known on the host is written with a host copy, which also works under the CPU fallback and in a CUDA
     // graph for a chain that cannot throw; the vector is evaluated first only when it can, since System.Linq runs
     // every projection it counts. A device count (after Where) evaluates the vector and lets a kernel write the count,

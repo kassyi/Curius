@@ -14,11 +14,12 @@ internal static class VectorWorkspaceChecks
 {
     /// <summary>
     /// Throws when an array leaf or a scalar operand below <paramref name="root"/> belongs to another workspace than
-    /// <paramref name="workspace"/>.
+    /// <paramref name="workspace"/>, or when <paramref name="targetWorkspace"/> does.
     /// </summary>
     /// <exception cref="ArgumentException">An operand belongs to another workspace.</exception>
-    internal static void ThrowIfOther(object root, GpuWorkspace workspace)
+    internal static void ThrowIfOther(object root, GpuWorkspace workspace, GpuWorkspace? targetWorkspace = null)
     {
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), targetWorkspace, "targetResult");
         var pending = new PooledStack<object>();
         try
         {
@@ -45,6 +46,12 @@ internal static class VectorWorkspaceChecks
                             pending.Push(op.GetOperand(i));
                         }
 
+                        break;
+                    default:
+                        // A node implemented outside GpuMath (a public expression interface) evaluates itself with the workspace it is
+                        // given and reads its operands through the checked entries; it is opaque here. Every node GpuMath defines is
+                        // handled above (the internal operator interfaces, the leaves, the reductions and the count), so a new node of
+                        // GpuMath must implement one of them or be listed.
                         break;
                 }
             }
