@@ -98,11 +98,12 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (FrameUnholdableSplitContexts.FindRefReturnTargetSplit(
-                (AssignmentExpressionSyntax)context.Node, context.SemanticModel, models.BuildsCpuPaths) is { } report &&
+        var assignment = (AssignmentExpressionSyntax)context.Node;
+        if (StateMachineOnlyFormFinder.FindRefReturnTargetValue(
+                assignment, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
             !IsStackOnlyKernel(context, models))
         {
-            ReportFrameUnholdable(context, report);
+            ReportFrameUnholdable(context, finding);
         }
     }
 
@@ -116,11 +117,11 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (FrameUnholdableSplitContexts.FindHeldRefStructValue(invocation, context.SemanticModel,
-                models.BuildsCpuPaths) is { } report &&
+        if (StateMachineOnlyFormFinder.FindAfterRefStructValue(invocation, context.SemanticModel,
+                models.BuildsCpuPaths) is { } finding &&
             !IsStackOnlyKernel(context, models))
         {
-            ReportFrameUnholdable(context, report);
+            ReportFrameUnholdable(context, finding);
         }
     }
 
@@ -130,11 +131,11 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // that falls back calls it, which only the generator sees (HeldRefLocalReports). Asked only once a report is found,
     // as the eligibility walks the body
     private static bool IsStackOnlyKernel(SyntaxNodeAnalysisContext context, CpuBarrierModels models) =>
-        models is { BothOnStacks: true, BuildsCpuPaths: true } &&
+        CpuModelConfiguration.MayRunOnStacksOnEveryPath(models) &&
         context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } declaration &&
         context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
         method.HasAttribute(KnownAttributes.GpuKernel) &&
-        StackOnlyExecution.FindStateMachineReason(method, declaration, context.SemanticModel, models) is null &&
+        CpuModelChoice.RunsOnStacksOnEveryPath(method, declaration, context.SemanticModel, models) &&
         KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel);
 
     // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
@@ -150,10 +151,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
          StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&
          body.IrLoweredStatements.Contains(statement.Span));
 
-    private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context,
-        FrameUnholdableSplitContexts.Report report) =>
-        context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext, report.Node.GetLocation(),
-            report.CalleeName, report.Context, report.Placement);
+    private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context, StateMachineOnlyFinding finding) =>
+        context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext, finding.Location,
+            finding.Name, StateMachineOnlyForms.ContextOf(finding.Form), finding.Detail);
 
     private static void AnalyzeKernelMethod(SyntaxNodeAnalysisContext context)
     {
@@ -245,13 +245,10 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             // [WHY] The callee is called again on every resume, which would compute the reference again
             context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext,
                 byReferenceArgument.GetLocation(),
-                callee.Name, "with a by-reference argument that a call, a property or a ref conditional selects",
+                callee.Name, StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallWithByReferenceArgument),
                 SplitPointPlacement.SuspendingDeviceFunctionCallee);
         }
     }
-
-    private const string ReselectedReceiverCallContext =
-        "in an argument of a struct call whose receiver is selected by a call, a property or a ref conditional";
 
     // The CURI0062 context of the call where a call that suspends, and where a warp shuffle, cannot stand; null where it
     // may. A split that the CPU paths would hoist out of a creation with a collection initializer, before what C#
@@ -309,7 +306,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             if (!SpilledArguments.IsCopiedOrValueReceiver(outerOp) &&
                 SpilledArguments.IsReselectedLocation(access.Expression, model))
             {
-                return ReselectedReceiverCallContext;
+                return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInReselectedReceiverArgument);
             }
         }
 

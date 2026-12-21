@@ -8,6 +8,9 @@ import * as path from "node:path";
 import {
   DefaultCompilerReserveMb,
   DefaultCompilerUnknownMb,
+  DefaultExtraGrantCount,
+  DefaultExtraGrantQuantile,
+  FreeMemorySampleMs,
   ForecastNoticeMs,
   IdleExitMs,
   KeptOutcomes,
@@ -20,8 +23,10 @@ import {
 } from "./constants.ts";
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
+import { FreeMemoryRecord } from "./free-memory.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
-import { RunHistory, type CompileMemory } from "./history.ts";
+import { errorMessage, RunHistory, type CompileMemory } from "./history.ts";
+import { learnedCompile } from "./memory-tracker.ts";
 import {
   compilesField,
   idField,
@@ -111,6 +116,8 @@ export class JobServer {
   /** Per-remote run-time histories (history-remote-<name>.json + accuracy-remote-<name>.json), separate from local. */
   readonly remoteHistories = new Map<string, RunHistory>();
   private readonly stateDirectory: string;
+  /** The machine's free memory, recorded for the margin of the extra grant (none without a memory headroom). */
+  private freeMemory: FreeMemoryRecord | undefined;
   readonly store: JobStore;
   private readonly legacyTestPattern: RegExp | null;
   nextId: number;
@@ -143,7 +150,7 @@ export class JobServer {
   readonly environments = new Map<string, { id: number; keys: Record<string, string> }>();
   /** Measures what a second shared turn needs (server-probe.ts); stopped with the scheduler. */
   readonly probes = new ProbeRunner();
-  /** Watches the memory of the build servers (memory-watch.ts): observation only, started and stopped with the scheduler. */
+  /** Watches the build servers and test hosts (memory-watch.ts) for the headroom; runs as long as the scheduler. */
   readonly memory: MemoryWatch;
 
   constructor(options: ServeOptions) {
@@ -162,6 +169,9 @@ export class JobServer {
       warn: (text) => this.log(text),
     });
     this.config = loaded.config;
+    if (options.availableMb !== undefined && this.config.compilerMemory?.grant !== false) {
+      this.freeMemory = new FreeMemoryRecord(path.join(stateDirectory, "free-memory.json"), this.log);
+    }
     this.legacyTestPattern = this.config.legacyClients?.testPattern
       ? new RegExp(this.config.legacyClients.testPattern)
       : null;
@@ -413,9 +423,16 @@ export class JobServer {
         }
         // The growth of one physical server is credited to one job of its worktree, not to each of them
         const growth = this.memory.tracker.creditedGrowthMb(job.id) ?? 0;
-        return (job.memoryMb ?? 0) + Math.max(0, this.compileChargeMb(job) - growth);
+        // What its test hosts hold is gone from the free memory already
+        const test = Math.max(0, (job.memoryMb ?? 0) - this.memory.tracker.budgetTakenMb(job.id));
+        // And so is what its own compilers (a build without the server) hold now
+        const own = this.memory.tracker.compileTakenMb(job.id);
+        return test + Math.max(0, this.compileChargeMb(job) - growth - own);
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
+      // The margin of the extra grant comes from this machine's own record of free memory
+      extraMarginMb: () => this.freeMemory?.marginMb(compilerMemory?.extraGrant?.quantile ?? DefaultExtraGrantQuantile),
+      extraCount: compilerMemory?.extraGrant?.count ?? DefaultExtraGrantCount,
     };
   }
 
@@ -456,7 +473,8 @@ export class JobServer {
         note !== undefined && note.chargeMb > 0
           ? ` headroom ${Math.round(note.budgetMb)} MB (available ${Math.round(note.availableMb)} MB, ` +
             `outstanding ${Math.round(note.outstandingMb)} MB, reserve ${Math.round(note.reserveMb)} MB), ` +
-            `charge ${Math.round(note.chargeMb)} MB`
+            `charge ${Math.round(note.chargeMb)} MB` +
+            (note.extraMarginMb !== undefined ? `, extra margin ${Math.round(note.extraMarginMb)} MB` : "")
           : "";
       this.log(
         `grant ${formatJobId(job.id)} weight ${job.weight}${flags} pid ${job.pid} ${available}${server}${headroom}: ${job.command}`,
@@ -624,9 +642,7 @@ export class JobServer {
         actualMs,
       );
       const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-      // The growth of the worktree's compiler server is learned only from a run that had it to itself; a failed run
-      // often stops before the whole compile, so it may raise the learned value but not lower it
-      const compileMb = compile !== null && !compile.shared ? (compile.growthMb ?? undefined) : undefined;
+      const learned = learnedCompile(compile, outcome === "succeeded");
       targetHistory.record(
         job.command,
         actualMs,
@@ -634,8 +650,8 @@ export class JobServer {
         Date.now(),
         context,
         job.keys,
-        compileMb,
-        outcome === "succeeded",
+        learned?.mb,
+        learned?.mayLower,
       );
     }
     this.scheduler.detach(job);
@@ -830,11 +846,35 @@ export class JobServer {
     return { type: "move-result", id: job.id, position: this.scheduler.waiting.indexOf(job) + 1 };
   }
 
+  /**
+   * Records the machine's free memory now and every FreeMemorySampleMs, for the margin of the extra grant. A reading
+   * that fails is left out of the record.
+   */
+  private recordFreeMemory(): void {
+    const record = this.freeMemory;
+    const read = this.options.availableMb;
+    if (record === undefined || read === undefined) {
+      return;
+    }
+    const sample = (): void => {
+      let mb = Number.NaN;
+      try {
+        mb = read();
+      } catch (error) {
+        this.log(`could not read the free memory: ${errorMessage(error)}`);
+      }
+      record.add(Date.now(), mb);
+    };
+    sample();
+    setInterval(sample, FreeMemorySampleMs).unref();
+  }
+
   /** Starts the timers and listens; the state file is restored once the port is ours. */
   start(): void {
     const { options, scheduler } = this;
     setInterval(() => void this.observer.observe(), OrphanPollMs).unref();
     void this.memory.start();
+    this.recordFreeMemory();
     this.server.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code === "EADDRINUSE") {
         this.log(`port ${options.port} is in use; another scheduler runs`);

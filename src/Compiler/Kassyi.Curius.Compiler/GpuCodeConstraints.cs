@@ -323,7 +323,8 @@ internal static class GpuCodeConstraints
 
     /// <summary>
     /// Why device code cannot call the user-defined operator <paramref name="method"/> (CURI0060): the operator name and
-    /// the name of the type that declares it, or <see langword="null"/> when the operator has a device definition.
+    /// the name of the class that holds it (for a member of an extension block, the class around the block), or
+    /// <see langword="null"/> when the operator has a device definition.
     /// </summary>
     /// <remarks>
     /// [WHY] A closed list, as for calls (<c>CallTargetClassifier</c>): the transpiler writes an operator expression as
@@ -340,7 +341,7 @@ internal static class GpuCodeConstraints
             return null;
         }
 
-        return (method.Name, method.ContainingType?.Name ?? string.Empty);
+        return (method.Name, ExtensionBlocks.GetHostTypeName(method));
     }
 
     /// <summary>
@@ -649,7 +650,37 @@ internal static class GpuCodeConstraints
         return isEmptyArrayCreation || isEmptyArrayInitializer ? ZeroLengthArray : null;
     }
 
-    /// <summary>Whether the size of a stack array is a constant, which a C++ array declaration needs (CURI0003).</summary>
+    /// <summary>
+    /// Whether <paramref name="node"/>, an array creation of a lowered body, is the value that the state machine
+    /// assigns to the frame field of a constant-size local array (CURI0003, <see cref="StackArrayAcrossBarrier"/>): the
+    /// creation of an array of one dimension that is no longer the initializer of a declaration, which writes a stack
+    /// array.
+    /// </summary>
+    /// <remarks>
+    /// The one test of the transpiler, which reports the form where it writes the creation, and of
+    /// <see cref="StateMachineOnlyFormFinder.FindAfterLowering"/>, which finds it before. An array of more than one
+    /// dimension is <see cref="MultidimensionalArray"/> wherever it is, so it is not this form.
+    /// </remarks>
+    public static bool IsStackArrayAcrossBarrier(ArrayCreationExpressionSyntax node, SemanticModel semanticModel) =>
+        GetStackArrayShapeProblem(node, null, semanticModel) is not MultidimensionalArray &&
+        IsContextFieldValue(node);
+
+    // The state machine moves a local that lives across a barrier into its context struct, and its initializer becomes
+    // __curius_ctx->name = <initializer>, which is no longer a declaration that writes a stack array
+    private static bool IsContextFieldValue(ExpressionSyntax node) =>
+        node.Parent is AssignmentExpressionSyntax
+        {
+            RawKind: (int)SyntaxKind.SimpleAssignmentExpression,
+            Left: MemberAccessExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.PointerMemberAccessExpression,
+                Expression: IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.StateMachine.Context }
+            }
+        } assignment && assignment.Right == node;
+
+    /// <summary>
+    /// Whether the size of a stack array is a constant, which a C++ array declaration needs (CURI0003).
+    /// </summary>
     public static bool IsConstantArraySize(ExpressionSyntax size, SemanticModel semanticModel) =>
         semanticModel.GetSafeConstantValue(size).HasValue;
 

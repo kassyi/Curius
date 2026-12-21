@@ -74,7 +74,7 @@ dist-ssr/
 /.agents/skills/architecture-mapper/
 /.agents/skills/ci.en/
 /.agents/skills/ci.ja/
-/.agents/skills/clean-branches/
+/.agents/skills/cleanup/
 /.agents/skills/code-review-rules/
 /.agents/skills/code-review/
 /.agents/skills/commit.en/
@@ -110,11 +110,12 @@ dist-ssr/
 /.claude/rules/semantics-charter.md
 /.claude/rules/spec-writing.md
 /.claude/rules/test-architecture.md
+/.claude/rules/tmp-policy.md
 /.claude/rules/transpiler-emission.md
 /.claude/skills/architecture-mapper/
 /.claude/skills/ci.en/
 /.claude/skills/ci.ja/
-/.claude/skills/clean-branches/
+/.claude/skills/cleanup/
 /.claude/skills/code-review-rules/
 /.claude/skills/code-review/
 /.claude/skills/commit.en/

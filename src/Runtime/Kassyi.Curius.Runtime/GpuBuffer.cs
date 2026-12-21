@@ -67,14 +67,18 @@ public sealed class GpuBuffer<T> : IDisposable where T : unmanaged
     /// Returns the array argument that passes this buffer to a <c>Launch{Kernel}Ptr</c> launcher or a shadow struct
     /// field: the kernel sees an array of <see cref="Length"/> elements.
     /// </summary>
-    /// <remarks>An empty buffer becomes an empty array, not a null one, as an empty C# array does.</remarks>
+    /// <remarks>
+    /// An empty buffer becomes <see cref="CuriusArrayProxy.Empty"/>: an empty array, not a null one. Every empty buffer
+    /// is that one array, as every <see cref="Array.Empty{T}"/> is,
+    /// so a kernel that compares two of them finds them equal.
+    /// </remarks>
     /// <returns>The device pointer and the length of the buffer.</returns>
     /// <exception cref="ObjectDisposedException">The buffer has been disposed.</exception>
     public CuriusArrayProxy ToProxy()
     {
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         return Length == 0
-            ? new CuriusArrayProxy(CuriusArrayProxy.EmptyArrayData, 0)
+            ? CuriusArrayProxy.Empty
             : new CuriusArrayProxy(_devicePointer, Length);
     }
 

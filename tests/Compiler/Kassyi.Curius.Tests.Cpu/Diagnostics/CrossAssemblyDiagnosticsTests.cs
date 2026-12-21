@@ -188,17 +188,23 @@ public class CrossAssemblyDiagnosticsTests
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
     }
 
-    // Nit 5 (2nd review): a using of a struct whose record failed for the dialect is CURI0089, not CURI0003
+    // Nit 5 (2nd review): a using of a struct whose record failed for the dialect is CURI0089, not CURI0003, both for a
+    // using declaration and for a using statement
     [Theory]
-    [InlineData("Cpu", 1)]
-    [InlineData("Cuda", 0)]
+    [InlineData("Cpu", "LeaseConsumer.cs", 1)]
+    [InlineData("Cuda", "LeaseConsumer.cs", 0)]
+    [InlineData("Cpu", "LeaseStatementConsumer.cs", 1)]
+    [InlineData("Cuda", "LeaseStatementConsumer.cs", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task UsingOfStructThatFailedInTheDialect_FailedTypeUsage_ReportsCuri0089(string dialect, int expected)
+    public async Task UsingOfStructThatFailedInTheDialect_FailedTypeUsage_ReportsCuri0089(
+        string dialect,
+        string consumer,
+        int expected)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport,
             HandWrittenExportRecords.Read(Folder + "HandWrittenLease.cs"));
 
-        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "LeaseConsumer.cs"), library);
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + consumer), library);
 
         Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id).Count);
         Assert.All(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id),
@@ -512,6 +518,58 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine"));
+    }
+
+    // The finder of the forms that only the state machine cannot keep finds the use of a stack-only library function
+    // where the analyzer reports it, and also when both CPU barrier models are Stack, where nothing is reported: the
+    // form exists whatever the models, only the report depends on them. A CUDA kernel calls its CUDA text, so it has
+    // none
+    [Theory]
+    [InlineData("Cpu", null, 1)]
+    [InlineData("Cpu", "Stack", 1)]
+    [InlineData("Cuda", null, 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FindInSource_StackOnlyImportedFunction_FindsTheUseWhereTheAnalyzerReportsIt(
+        string dialect,
+        string? models,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
+        var compilation = DeviceLibraryBuilder.CreateConsumer(ConsumerOfTwiceOnly(), library);
+        var isCuda = dialect == "Cuda";
+        var tree = compilation.SyntaxTrees.Single(static tree =>
+            tree.FilePath.EndsWith("consumer.cs", StringComparison.Ordinal));
+        var model = compilation.GetSemanticModel(tree);
+        var context = new StateMachineOnlySourceContext(BuildsCpuPaths: !isCuda, IsCuda: isCuda,
+            NeedsManagedStateMachines: !isCuda);
+
+        var findings = tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>()
+            .SelectMany(method => StateMachineOnlyFormFinder.FindInSource(method, model, context))
+            .Where(static finding => finding.Form == StateMachineOnlyForm.StackOnlyImport)
+            .ToArray();
+
+        Assert.Equal(expected, findings.Length);
+        Assert.All(findings, static finding =>
+        {
+            var span = finding.Location.GetLineSpan().Span;
+            Assert.Equal((11, 43, 11, 48),
+                (span.Start.Line + 1, span.Start.Character + 1, span.End.Line + 1, span.End.Character + 1));
+            Assert.Equal("LibMath.Twice", finding.Name);
+            Assert.Equal("XasmLib", finding.Detail);
+        });
+
+        // With both models on the stacks the same consumer is reported by nothing
+        var options = models is null
+            ? null
+            : new Dictionary<string, string>
+            {
+                ["build_property.CuriusNativeBarrierModel"] = models,
+                ["build_property.CuriusManagedBarrierModel"] = models
+            };
+        var diagnostics = await RunAsync(dialect, compilation, options);
+        Assert.Equal(models is null ? expected : 0,
+            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "runs only on the stack models").Count);
     }
 
     // The consumer without the struct use (the hand-written library records only Twice)
@@ -1224,6 +1282,65 @@ public class CrossAssemblyDiagnosticsTests
             .Concat(run.Generator.Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Generator, d)))
             .ToImmutableArray();
         return (diagnostics, generated);
+    }
+
+    // #694: a device function of a library whose record says it reaches Gpu.SyncGrid, called from a kernel that is not
+    // cooperative (line 11, GridLib.Sync()); the block barrier of the other library function and the cooperative kernel
+    // are not reported
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryFunctionReachingSyncGrid_NonCooperativeKernel_ReportsCuri0030AtTheCall(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", null,
+            RoslynTestUtility.ReadTestCase(Folder + "GridBarrierLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "GridBarrierConsumer.cs"),
+            library);
+
+        Assert.Equal([(Analyzer, 11, 13, 11, 27)],
+            diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id));
+    }
+
+    // #694: a library without records is reported at the call (CURI0088); it is not guessed to reach a grid barrier
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryWithoutRecords_NonCooperativeKernel_ReportsNoCuri0030(string dialect)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport,
+            RoslynTestUtility.ReadTestCase(Folder + "GridBarrierLibrary.cs"));
+
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "GridBarrierConsumer.cs"),
+            library);
+
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id));
+        Assert.NotEmpty(diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
+    }
+
+    // #694: a record of the current format that says the function reaches a grid barrier is reported at the call; a
+    // record of another format is not read for the answer (CURI0089 says so), so the call is not guessed to reach one
+    [Theory]
+    [InlineData("Cpu", 7, 1)]
+    [InlineData("Cuda", 7, 1)]
+    [InlineData("Cpu", 3, 0)]
+    [InlineData("Cuda", 3, 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task LibraryRecordReachingSyncGrid_NonCooperativeKernel_ReportsCuri0030OnlyForACompatibleRecord(
+        string dialect,
+        int formatVersion,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenPrivateFrameRecord.cs", formatVersion: formatVersion)
+                .Replace("TRAITS", ", ManagedStateMachine = true, PrivateManagedFrame = true, ReachesGridBarrier = true",
+                    StringComparison.Ordinal));
+
+        var diagnostics = await RunAsync(dialect, ConsumerOfTwiceOnly(), library);
+
+        Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.SyncGridRequiresCooperativeKernel.Id).Count);
     }
 
     private static Task<ImmutableArray<ReportedDiagnostic>> RunAsync(string dialect, string consumer,

@@ -5,9 +5,10 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { sampledNames, validateHolder } from "../../memory-watch.ts";
 import type { AssertModule } from "../../plugin-api.ts";
 import { worktreeKey } from "../../system.ts";
-import holder, { dotnetBuildRoot } from "./memory-holder.ts";
+import holder, { dotnetBuildRoot, dotnetMayUseUnattributed } from "./memory-holder.ts";
 
 function touch(file: string, content = ""): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -21,7 +22,57 @@ const DefinesKey =
 const ImportsParent =
   "<Project><Import Project=\"$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))\" /></Project>";
 
+/**
+ * The scheduler reads the compiler servers, the test hosts and the compilers a build runs without the server: without
+ * the test hosts a test budget is counted twice, and without the compilers such a build's compile memory stays reserved
+ * to its end and is never learned.
+ */
+export function checkDotnetSampledNames(assert: AssertModule): void {
+  assert.strictEqual(validateHolder(holder), holder);
+  assert.deepStrictEqual(sampledNames([holder]), ["VBCSCompiler", "testhost", "csc"]);
+}
+
 /** The worktree a command builds for: the folder of the Directory.Build.targets above its projects, or undefined. */
+/**
+ * Whether a command may make the server on the SDK's default pipe do part of its work: only a command whose every build
+ * is of a project under a key-defining Directory.Build.targets, with no pipe property, keeps to its worktree's own.
+ */
+export function checkDotnetMayUseUnattributed(assert: AssertModule): void {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-default-pipe-"));
+  try {
+    const a = path.join(root, "wt-a");
+    const loose = path.join(root, "loose");
+    touch(path.join(a, "Directory.Build.targets"), DefinesKey);
+    touch(path.join(a, "src", "App", "App.csproj"));
+    touch(path.join(loose, "Loose.csproj"));
+    const app = `"${path.join(a, "src", "App", "App.csproj")}"`;
+    const outside = `"${path.join(loose, "Loose.csproj")}"`;
+    const may = (command: string, cwd = a): boolean => dotnetMayUseUnattributed(command, cwd);
+    assert.strictEqual(may(`dotnet build ${app}`), false, "a project of the worktree uses its own pipe");
+    assert.strictEqual(may(`dotnet build ${app} -p:UseSharedCompilation=false`), false, "and so without the server");
+    assert.strictEqual(
+      may(`DiffEngine_Disabled=true dotnet test ${app}`),
+      false,
+      "an environment variable in front is no build",
+    );
+    assert.strictEqual(may(`cd "${a}" && dotnet build`, loose), false, "a cd into the worktree first");
+    assert.strictEqual(may(`dotnet build ${outside}`), true, "a project with no key-defining file above it");
+    assert.strictEqual(may(`dotnet build ${app} && dotnet build ${outside}`), true, "one such project among others");
+    assert.strictEqual(may("dotnet build", loose), true, "the folder it runs in has none");
+    for (const property of ["-p:CuriusCompilerServerPerWorktree=false", "-p:SharedCompilationId=x"]) {
+      assert.strictEqual(may(`dotnet build ${app} ${property}`), true, property);
+    }
+    assert.strictEqual(may("just test"), true, "a recipe may build anything");
+    assert.strictEqual(may("node scripts/x.js"), true, "and so may a script");
+    assert.strictEqual(may(`dotnet build ${app} && node scripts/x.js`), true, "also after a build of the worktree");
+    assert.strictEqual(may("dotnet build $PROJECT"), true, "a command that cannot be read");
+    assert.strictEqual(may(`dotnet build ${app}`, ""), true, "nor without its directory");
+    assert.strictEqual(holder.mayUseUnattributed, dotnetMayUseUnattributed, "the holder answers with it");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+}
+
 export function checkDotnetBuildRoot(assert: AssertModule): void {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-build-root-"));
   const link = path.join(root, "link-a");

@@ -81,7 +81,7 @@ public class MSBuildNativeCompilerTests : IDisposable
         WriteProject("ClangCl", "x86-64-v3", skipCpuCompilation: false);
         var objDir = Path.Combine(_projectDir, "obj", "Debug", "net10.0");
         Directory.CreateDirectory(objDir);
-        File.WriteAllText(Path.Combine(objDir, "Kernel.cpp"), "// kernel");
+        File.WriteAllText(Path.Combine(objDir, "Kernel.cpp"), NativeUnitFixtures.ModuleHeader() + "// kernel");
         File.WriteAllLines(Path.Combine(objDir, "Kassyi.Curius.Kernels.artifacts"), ["Kernel.cpp"]);
         var missing = Path.Combine(_projectDir, "missing", "clang-cl.exe");
 

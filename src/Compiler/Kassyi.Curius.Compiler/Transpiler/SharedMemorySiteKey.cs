@@ -35,7 +35,7 @@ internal static class SharedMemorySiteKey
     /// source stays true here: <see cref="Compute"/> reports that as the broken invariant it is.
     /// </summary>
     public static bool IsInMemberBody(SemanticModel semanticModel, BaseObjectCreationExpressionSyntax creation) =>
-        !semanticModel.TryGetOriginalNode(creation, out var originalNode, out _) || FindBodyOwner(originalNode) is not null;
+        !semanticModel.TryGetOriginalNode(creation, out var originalNode, out _) || HasBodyOwner(originalNode);
 
     /// <summary>
     /// Reports a creation that is not in the body of a member (<see cref="OutsideBody"/>) and writes a placeholder for
@@ -89,6 +89,11 @@ internal static class SharedMemorySiteKey
 
         throw new InvalidOperationException("A shared memory creation was not found in its member.");
     }
+
+    /// <summary>
+    /// Whether a creation of the source is inside code that a key names; a field or property initializer is not.
+    /// </summary>
+    public static bool HasBodyOwner(SyntaxNode creation) => FindBodyOwner(creation) is not null;
 
     // The code that holds the creations a key counts: a method, an operator or a constructor, an accessor, and the
     // expression body of a property or an indexer

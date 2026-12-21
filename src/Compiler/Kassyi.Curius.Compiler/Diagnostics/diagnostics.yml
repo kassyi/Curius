@@ -913,6 +913,30 @@
   defaultSeverity: Warning
   isEnabledByDefault: true
 
+- name: StaticSharedMemoryAboveLimit
+  id: CURI0129
+  title: "A kernel has more than 48 KB of static shared memory"
+  messageFormat: "The kernel '{0}' declares {1} bytes of static shared memory ({2} declared in the kernel, {3} in the device functions it calls, {4} used by Curius), more than the {5} bytes that a block can have on every GPU, so ptxas rejects it unless the CUDA compiler removes declarations that the result does not need; a count above 48 KB must be dynamic: give the SharedMemory<T> a count that is not a constant, and pass the bytes as sharedMemBytes"
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
+- name: LaunchArgumentOutOfRange
+  id: CURI0130
+  title: "A constant launch argument makes the launch fail"
+  messageFormat: "The launch of '{0}' always fails: {1}"
+  category: CuriusTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
+
+- name: LaunchSharedMemoryAboveTarget
+  id: CURI0131
+  title: "A launch asks for more shared memory than a target GPU has"
+  messageFormat: "The launch of '{0}' requests {1} bytes of shared memory per block ({2} dynamic plus {3} static), more than the {4} bytes of the target GPU {5} (CuriusTargetArchitectures); that GPU rejects the launch if the CUDA compiler keeps every static byte"
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: SharedSpanWrittenByEveryThread
   id: CURI0132
   title: "Every thread of a block writes the same elements of a shared span"

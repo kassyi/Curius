@@ -80,6 +80,7 @@ internal static class DeviceExportAttributeNames
         public const string ManagedStackForm = "ManagedStackForm";
         public const string StackOnly = "StackOnly";
         public const string MayThrow = "MayThrow";
+        public const string StaticSharedMemorySites = "StaticSharedMemorySites";
     }
 
     /// <summary>The names of one dialect's <see cref="DeviceExportRecord.DialectText"/>.</summary>

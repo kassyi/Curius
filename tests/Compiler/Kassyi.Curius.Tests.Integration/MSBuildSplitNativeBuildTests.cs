@@ -246,7 +246,8 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
         File.GetLastWriteTimeUtc(unit1Obj).Should().Be(agedTime);
 
         // Build 3: edit only unit 1 -> only unit 1 recompiles.
-        File.WriteAllText(unit1Path, FormatUnitSource(1, "shared_mul(x) + 20"));
+        File.WriteAllText(unit1Path,
+            NativeUnitFixtures.ForFile("ModSplit.1.g.cpp", FormatUnitSource(1, "shared_mul(x) + 20")));
         await BuildSuccessAsync("-m:2");
         File.GetLastWriteTimeUtc(unit0Obj).Should().Be(agedTime);
         File.GetLastWriteTimeUtc(unit1Obj).Should().BeAfter(agedTime);
@@ -507,7 +508,7 @@ public sealed class MSBuildSplitNativeBuildTests : IDisposable
     private string WriteObjFile(string fileName, string content)
     {
         var path = Path.Combine(_objDir, fileName);
-        File.WriteAllText(path, content);
+        File.WriteAllText(path, NativeUnitFixtures.ForFile(fileName, content));
         return path;
     }
 

@@ -72,24 +72,24 @@ internal static class SplitPointPlacement
                     when kind == SplitPointKind.GridBarrier:
                     return null;
                 case AnonymousFunctionExpressionSyntax:
-                    return "in a lambda or anonymous method";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInLambda);
                 case LocalFunctionStatementSyntax:
-                    return "in a local function";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInLocalFunction);
                 case SwitchExpressionArmSyntax:
-                    return "in a switch expression arm";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInSwitchExpressionArm);
                 case WhenClauseSyntax:
-                    return "in a 'when' clause";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInWhenClause);
                 case ConditionalAccessExpressionSyntax access when child == access.WhenNotNull:
-                    return "after '?.'";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallAfterNullConditional);
                 case BinaryExpressionSyntax binary
                     when child == binary.Right && binary.IsKind(SyntaxKind.CoalesceExpression):
-                    return "as the right operand of '??'";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInCoalesceRightOperand);
                 case UsingStatementSyntax usingStatement when isScopeReported && child == usingStatement.Statement:
-                    return "in a using statement";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInUsingStatement);
                 case FixedStatementSyntax fixedStatement when isScopeReported && child == fixedStatement.Statement:
-                    return "in a fixed statement";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInFixedStatement);
                 case BlockSyntax block when isScopeReported && IsInUsingDeclarationScope(block, invocation):
-                    return "in the scope of a using declaration";
+                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInUsingDeclarationScope);
             }
         }
 

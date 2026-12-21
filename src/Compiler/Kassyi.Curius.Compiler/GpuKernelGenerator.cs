@@ -226,7 +226,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             .Combine(stackForms.Select(static (forms, _) => forms.Fallbacks))
             .Combine(configProvider)
             .Select(static (input, _) =>
-                input.Right.Models is { BothOnStacks: true, BuildsCpuPaths: true }
+                CpuModelConfiguration.MayRunOnStacksOnEveryPath(input.Right.Models)
                     ? (KernelStatuses: HeldRefLocalReports.CreateKernelStackStatuses(input.Left.Left),
                         ManagedFallbacks: input.Left.Right)
                     : default);
@@ -735,7 +735,9 @@ public class GpuKernelGenerator : IIncrementalGenerator
         // The device code of other assemblies comes first; the JIT path compiles the same text as the AOT artifact
         var commonDeviceSource = imports.Source +
                                  NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, config.IsCuda);
-        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, commonDeviceSource + " " + kernelMarks);
+        var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config);
+        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, runsOnNativeStacks,
+            commonDeviceSource + " " + kernelMarks);
 
         using var preludeWriter = new SourceWriter();
         preludeWriter.AppendGeneratedFileHeader(enableNullable: false);

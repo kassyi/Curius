@@ -55,6 +55,14 @@ internal readonly struct ArraySharingPlan
     /// <summary>Whether the CUDA launcher declares a <c>DeviceArrayRegions</c> for the launch.</summary>
     public bool UsesTable => Mode == ArraySharingMode.Table;
 
+    /// <summary>
+    /// Whether the CUDA launcher gives each empty argument a constant address of its own, by its position: the kernel
+    /// may compare two <c>T[]</c> arguments, or assign one to a <c>ref</c> / <c>out</c> array that the launcher then
+    /// finds by its address. With the table and no such parameter, the table gives the addresses (#2600).
+    /// </summary>
+    public bool SeparatesEmptyArguments =>
+        Mode == ArraySharingMode.Pairwise || ArrayReferenceWriteBack.HasSlots(_parameters);
+
     /// <summary>The plan of the CUDA launcher; <paramref name="isDevicePtr"/> is the <c>IntPtr</c> wrapper, which copies nothing.</summary>
     public static ArraySharingPlan ForCuda(in KernelHostModel kernel, bool isDevicePtr)
     {

@@ -4,6 +4,7 @@
 
 import * as assert from "node:assert";
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { createRequire, syncBuiltinESMExports } from "node:module";
@@ -17,6 +18,7 @@ import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
 import { FairnessChecks } from "./scheduler-fairness-checks.ts";
 import { HeadroomChecks } from "./scheduler-headroom-checks.ts";
+import { ExtraGrantChecks } from "./extra-grant-checks.ts";
 import { StartTurnChecks, StartTurnServerChecks } from "./scheduler-start-turn-checks.ts";
 import { RemoteChecks } from "./remote/checks.ts";
 import { ResourceChecks } from "./resource-checks.ts";
@@ -72,7 +74,7 @@ function checkShellHelpers(): void {
   checkFormerQueueVariables();
 }
 
-/** A state-directory or port override under the former project name is refused, not ignored. */
+/** A queue setting under the former project name is refused, not ignored. */
 function checkFormerQueueVariables(): void {
   assert.strictEqual(formerQueueVariableError({}), null);
   assert.strictEqual(formerQueueVariableError({ CURIUS_JOB_QUEUE_PORT: "47001" }), null);
@@ -81,6 +83,12 @@ function checkFormerQueueVariables(): void {
   assert.strictEqual(formerQueueVariableError({ [formerStateDir]: "" }), null, "an empty value counts as unset");
   assert.match(formerQueueVariableError({ [formerStateDir]: "/tmp/q" }) ?? "", /reads CURIUS_JOB_QUEUE_STATE_DIR/);
   assert.match(formerQueueVariableError({ [formerPort]: "47001" }) ?? "", /reads CURIUS_JOB_QUEUE_PORT/);
+  const settings = ["SLOTS", "MEMORY_MB", "POLICY", "MEMORY_WATCH", "MEMORY_HEADROOM", "REMOTE_WARM_SERVERS"];
+  for (const setting of settings) {
+    const former = `GSHARP_JOB_QUEUE_${setting}`; // curius-rename: keep
+    const refusal = `${former} is set, but Curius reads CURIUS_JOB_QUEUE_${setting}.`;
+    assert.ok(formerQueueVariableError({ [former]: "0" })?.startsWith(refusal), setting);
+  }
 }
 
 /** The hardware defaults that follow the machine and configured pool ratios. */
@@ -170,17 +178,51 @@ function checkStripQueueEnv(): void {
   assert.strictEqual(testEnv.UNRELATED_VAR, "keep", "unrelated env still preserved");
 }
 
+/**
+ * Points TEMP and TMP (and so os.tmpdir(), here and in the processes the checks start) at the resolved form of the temp
+ * folder. On Windows os.tmpdir() may give the 8.3 short form (C:\Users\RUNNER~1 on the GitHub runner), while the code
+ * under test resolves the paths it checks and prints, and the checks are written for the resolved form: from the short
+ * form, a printed path differs from the expected one, and the quarantine guards read a folder as a link. Returns a
+ * callback that puts the previous values back.
+ */
+function useResolvedTempFolder(): () => void {
+  const savedTemp = process.env.TEMP;
+  const savedTmp = process.env.TMP;
+  const resolved = fs.realpathSync.native(os.tmpdir());
+  if (resolved !== os.tmpdir()) {
+    process.env.TEMP = resolved;
+    process.env.TMP = resolved;
+  }
+  return () => {
+    restoreEnvValue("TEMP", savedTemp);
+    restoreEnvValue("TMP", savedTmp);
+  };
+}
+
+function restoreEnvValue(key: string, value: string | undefined): void {
+  if (value === undefined) {
+    delete process.env[key];
+  } else {
+    process.env[key] = value;
+  }
+}
+
 export async function selfTest(options?: { languageFuzz?: number }): Promise<void> {
   // A bad value fails here, before any check runs, instead of as a strange limit in the middle of the run
   setSelfTestWaitMs(parseSelfTestWaitMs(process.env[SelfTestWaitEnvVar]));
-  await runWithOverallTimeout(
-    () => selfTestChecks(options),
-    () => (activeFixture !== null ? activeFixture.part : currentCheck),
-    undefined,
-    async () => {
-      await activeFixture?.cleanup();
-    },
-  );
+  const restoreTempFolder = useResolvedTempFolder();
+  try {
+    await runWithOverallTimeout(
+      () => selfTestChecks(options),
+      () => (activeFixture !== null ? activeFixture.part : currentCheck),
+      undefined,
+      async () => {
+        await activeFixture?.cleanup();
+      },
+    );
+  } finally {
+    restoreTempFolder();
+  }
 }
 
 async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void> {
@@ -225,6 +267,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
         ...FairnessChecks,
         ...SchedulerChecks,
         ...HeadroomChecks,
+        ...ExtraGrantChecks,
         ...StartTurnChecks,
         ...RemoteChecks,
         ...ResourceChecks,

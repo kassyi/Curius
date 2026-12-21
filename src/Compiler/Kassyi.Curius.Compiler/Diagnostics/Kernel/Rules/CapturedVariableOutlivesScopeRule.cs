@@ -16,7 +16,7 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 /// A copy is not made for a variable that the CPU state machine keeps in its frame (it is live across a barrier or
 /// another split, or so is the local that keeps the delegate): the copy would need a capture initializer and a
 /// rewritten body that only the state machine path needs. That path reports the pair instead, unless both CPU paths run
-/// the method on stacks (<see cref="StackOnlyExecution.FindStateMachineReason"/>). What the rule cannot tell (the
+/// the method on stacks (<see cref="CpuModelChoice.FindStateMachineReason"/>). What the rule cannot tell (the
 /// barrier models of the build, or the liveness of a body that does not bind) counts as the state machine: the copy is
 /// never emitted for a method that may run as one.
 /// </para>
@@ -96,50 +96,20 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
         ref ValidationContext context)
     {
         if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(method) is not { } symbol ||
-            StackOnlyExecution.FindStateMachineReason(symbol, method, context.SemanticModel, models) is not { } reason)
+            CpuModelChoice.FindStateMachineReason(symbol, method, context.SemanticModel, models) is not { } reason)
         {
             return;
         }
 
-        var tracked = ImmutableArray.CreateBuilder<ISymbol>();
-        foreach (var copy in plans.Copies)
-        {
-            tracked.Add(copy.Variable);
-            if (copy.Holder != null)
-            {
-                tracked.Add(copy.Holder);
-            }
-        }
-
-        // Without liveness (the body does not bind), every variable may be in the frame
-        var live = new MethodFlowGraph(context.SemanticModel, method).TryGetLiveness(out var graph, out var liveness)
-            ? CrossBarrierLiveness.FindLiveAcrossSplit(graph, liveness, tracked)
-            : null;
         var kind = symbol.HasAttribute(KnownAttributes.GpuKernel) ? "kernel" : "device function";
-        var reported = new HashSet<(SyntaxNode, ISymbol)>();
-        var next = 0;
-        foreach (var copy in plans.Copies)
+        foreach (var finding in StateMachineOnlyFormFinder.FindCapturedCopies(method, plans, context.SemanticModel))
         {
-            // Unknown liveness counts as in the frame
-            var inFrame = live is null;
-            if (live is not null)
-            {
-                inFrame = live[next++];
-                if (copy.Holder != null)
-                {
-                    inFrame |= live[next++];
-                }
-            }
-
-            if (inFrame && reported.Add((copy.Node, copy.Variable)))
-            {
-                context.ReportDiagnostic(
-                    CuriusDiagnostics.CapturedVariableOutlivesScope,
-                    copy.Node,
-                    copy.Variable.Name,
-                    $"and the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine, " +
-                    $"which keeps '{copy.Variable.Name}' in its frame ({reason.Sentence})");
-            }
+            context.ReportDiagnostic(
+                CuriusDiagnostics.CapturedVariableOutlivesScope,
+                finding.Location,
+                finding.Name,
+                $"and the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine, " +
+                $"which keeps '{finding.Name}' in its frame ({reason.Sentence})");
         }
     }
 }

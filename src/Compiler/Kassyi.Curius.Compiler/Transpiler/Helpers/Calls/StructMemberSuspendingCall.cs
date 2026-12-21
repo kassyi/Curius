@@ -59,13 +59,18 @@ internal static class StructMemberSuspendingCall
             : null;
         return member switch
         {
-            IMethodSymbol { MethodKind: MethodKind.Constructor } => "in a constructor",
-            IMethodSymbol { MethodKind: MethodKind.PropertyGet or MethodKind.PropertySet } => "in a property accessor",
-            IMethodSymbol { MethodKind: MethodKind.Conversion } => "in a conversion operator",
-            IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator } => "in a user-defined operator",
+            IMethodSymbol { MethodKind: MethodKind.Constructor } =>
+                StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInStructConstructor),
+            IMethodSymbol { MethodKind: MethodKind.PropertyGet or MethodKind.PropertySet } =>
+                StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInStructPropertyAccessor),
+            IMethodSymbol { MethodKind: MethodKind.Conversion } =>
+                StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInStructConversionOperator),
+            IMethodSymbol { MethodKind: MethodKind.UserDefinedOperator } =>
+                StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInStructUserDefinedOperator),
             // A member initializer runs as part of the constructor
-            IFieldSymbol or IPropertySymbol => "in a constructor",
-            _ => "in a method of a struct"
+            IFieldSymbol or IPropertySymbol =>
+                StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInStructConstructor),
+            _ => StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInStructMethod)
         };
     }
 }

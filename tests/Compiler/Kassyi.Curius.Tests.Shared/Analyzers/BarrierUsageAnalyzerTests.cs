@@ -331,6 +331,33 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Contains("in a local function", messages[3], StringComparison.Ordinal);
     }
 
+    // The context of CURI0062 names the place: each call reports the text of its own place, written out here, so a
+    // place that answers with the text of another fails. The receiver context is read by
+    // ReselectedReceiverStructCallWithSuspendingArg_CpuAndCuda_ReportsCuri0062
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SuspendingCallContext_SwitchArmWhenClauseAndByReferenceArgument_NamesThePlaceInTheMessage()
+    {
+        var shuffles = (await GeneratorTestRunner
+                .TestAnalyzer("Analyzers/BarrierUsage/WarpShuffleInUnsplitContextKernels.cu.cs", s_analyzer)
+                .WithDialect("Cpu")
+                .GetDiagnosticsAsync())
+            .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
+            .OrderBy(static d => d.Location.SourceSpan.Start)
+            .Select(static d => d.GetMessage(CultureInfo.InvariantCulture))
+            .ToArray();
+        var byReference = Assert.Single(await GeneratorTestRunner
+                .TestAnalyzer("Analyzers/BarrierUsage/RefReturnArgumentKernels.cu.cs", s_analyzer)
+                .GetDiagnosticsAsync(),
+            static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id);
+
+        Assert.Equal(6, shuffles.Length);
+        Assert.Contains(" cannot be called in a switch expression arm", shuffles[2], StringComparison.Ordinal);
+        Assert.Contains(" cannot be called in a 'when' clause", shuffles[3], StringComparison.Ordinal);
+        Assert.Contains(" cannot be called with a by-reference argument that a call, a property or a ref conditional " +
+                        "selects", byReference.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public async Task WarpExchangeInScope_CudaDialect_ProducesNoDiagnostics()

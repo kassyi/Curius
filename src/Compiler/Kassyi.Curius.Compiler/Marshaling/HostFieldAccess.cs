@@ -20,10 +20,16 @@ internal static class HostFieldAccess
     /// <summary>
     /// Whether the launcher reads and writes <paramref name="member"/> only through the host mirror: the hidden field
     /// of a captured primary constructor parameter, the backing field of a property whose accessors use the
-    /// <c>field</c> keyword, or a field or fixed buffer that <see cref="CanName"/> rejects.
+    /// <c>field</c> keyword, an auto-property, or a field or fixed buffer that <see cref="CanName"/> rejects.
     /// </summary>
+    /// <remarks>
+    /// An auto-property goes through the mirror because generated code uses a member as a variable (<c>ref</c>,
+    /// <c>in</c>, assignment), which a property is not (CS0206, CS8156, and CS0200 for a get-only one). The mirror
+    /// reads and writes the backing field, whose value the trivial accessors give as well.
+    /// </remarks>
     internal static bool ReadsThroughMirror(StructAbiMember member, IAssemblySymbol launcherAssembly) =>
-        member.Kind is StructAbiMemberKind.CapturedParameter or StructAbiMemberKind.FieldBackedProperty ||
+        member.Kind is StructAbiMemberKind.CapturedParameter or StructAbiMemberKind.FieldBackedProperty
+            or StructAbiMemberKind.AutoProperty ||
         (member is { Kind: StructAbiMemberKind.Field or StructAbiMemberKind.FixedBuffer, Symbol: IFieldSymbol field } &&
          !CanName(field, launcherAssembly));
 

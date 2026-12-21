@@ -277,7 +277,7 @@ internal static class GpuOperatorMacroTranspiler
         // macros a barrier frame (#2105).
         var locationContext = context.Emitter.CurrentStructType != null
             ? StructMemberSuspendingCall.DescribeMember(macro.OperatorCall, context.Query.SemanticModel)
-            : "through an operator macro";
+            : StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallThroughOperatorMacro);
         context.Reporter.Fail(
             CuriusDiagnostics.SuspendingCallInUnsupportedContext,
             macro.OperatorCall,

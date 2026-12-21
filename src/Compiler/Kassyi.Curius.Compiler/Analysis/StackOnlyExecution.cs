@@ -3,8 +3,8 @@ using Kassyi.Curius.Compiler.Models;
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
-/// Shared decision for whether a kernel or suspending device function runs on stacks on both CPU paths under
-/// <see cref="CpuBarrierModels"/>, and the diagnostic reason text when it stays on the state machine.
+/// The diagnostic reason texts of a kernel or suspending device function that stays on the state machine under
+/// <see cref="CpuBarrierModels"/>. Whether it does is decided by <see cref="CpuModelChoice"/>.
 /// </summary>
 internal static class StackOnlyExecution
 {
@@ -15,42 +15,12 @@ internal static class StackOnlyExecution
     public static readonly StateMachineReason DefaultStateMachine =
         new(CpuPath.Native, "StateMachineModel", "");
 
-    /// <summary>
-    /// Why <paramref name="method"/> keeps (or may keep) a state machine on a CPU path under <paramref name="models"/>,
-    /// or <see langword="null"/> when it never runs as one.
-    /// </summary>
-    public static StateMachineReason? FindStateMachineReason(
-        IMethodSymbol method,
-        MethodDeclarationSyntax declaration,
-        SemanticModel model,
-        CpuBarrierModels models)
-    {
-        if (!models.BothOnStacks)
-        {
-            return DefaultStateMachine;
-        }
-
-        if (!models.BuildsCpuPaths)
-        {
-            return null;
-        }
-
-        if (IsKernel(method))
-        {
-            return StateMachineReason.ForNative(NativeStackEligibility.Classify(method, declaration, model)) ??
-                   ManagedStackEligibility.FindKernelReason(method, model.Compilation);
-        }
-
-        return StateMachineReason.ForNative(NativeStackEligibility.ClassifyDeviceFunction(declaration, model)) ??
-               ManagedStackEligibility.FindFunctionReason(method, model.Compilation);
-    }
-
     public static string FormatRefStructReason(
         IMethodSymbol method,
         StateMachineReason reason,
         CpuBarrierModels models)
     {
-        if (!models.BothOnStacks || reason == DefaultStateMachine)
+        if (!CpuModelConfiguration.EveryPathConfiguredForStacks(models) || reason == DefaultStateMachine)
         {
             return DefaultRefStructReason;
         }
@@ -64,7 +34,7 @@ internal static class StackOnlyExecution
         StateMachineReason reason,
         CpuBarrierModels models)
     {
-        if (!models.BothOnStacks || reason == DefaultStateMachine)
+        if (!CpuModelConfiguration.EveryPathConfiguredForStacks(models) || reason == DefaultStateMachine)
         {
             return DefaultLocalPointerReason;
         }
