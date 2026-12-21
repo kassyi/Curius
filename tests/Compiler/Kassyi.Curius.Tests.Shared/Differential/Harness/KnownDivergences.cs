@@ -70,13 +70,14 @@ public static class KnownDivergences
             foreach (var entryNode in entryNodes)
             {
                 var entry = ExpectMapping(entryNode, "an entry");
-                RejectUnknownKeys(entry, "the entry", "case", "paths", "columns", "hosts");
+                RejectUnknownKeys(entry, "the entry", "case", "paths", "columns", "hosts", "compilers");
                 string caseName = RequireScalar(entry, "case");
                 var paths = ParsePaths(entry);
                 var hosts = ParseHosts(entry);
+                var compilers = ParseCompilers(entry, paths);
                 foreach (string column in RequireScalarList(entry, "columns"))
                 {
-                    entries.Add(new KnownDivergence(caseName, column, paths, issue, hosts));
+                    entries.Add(new KnownDivergence(caseName, column, paths, issue, hosts, Compilers: compilers));
                 }
             }
         }
@@ -120,6 +121,35 @@ public static class KnownDivergences
         }
 
         return hosts;
+    }
+
+    // Only the native path is built by a host C++ compiler, so an entry that names compilers names the native path alone
+    private static DiffCompiler ParseCompilers(YamlMapping entry, DiffPath paths)
+    {
+        if (!entry.TryGetValue("compilers", out _))
+        {
+            return DiffCompiler.Any;
+        }
+
+        if (paths != DiffPath.Native)
+        {
+            throw Error(entry, "An entry that names compilers must name the Native path alone.");
+        }
+
+        DiffCompiler compilers = 0;
+        foreach (string name in RequireScalarList(entry, "compilers"))
+        {
+            compilers |= name switch
+            {
+                "Msvc" => DiffCompiler.Msvc,
+                "Gcc" => DiffCompiler.Gcc,
+                "Clang" => DiffCompiler.Clang,
+                "ClangCl" => DiffCompiler.ClangCl,
+                _ => throw Error(entry, $"Unknown compiler '{name}'; expected Msvc, Gcc, Clang or ClangCl."),
+            };
+        }
+
+        return compilers;
     }
 
     private static IEnumerable<YamlNode> ExpectSequence(YamlNode node, string what) =>

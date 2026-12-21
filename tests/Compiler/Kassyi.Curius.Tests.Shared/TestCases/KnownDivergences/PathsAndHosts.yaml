@@ -8,3 +8,7 @@
       paths: [Native]
       columns: [b]
       hosts: [Windows]
+    - case: Kernels.ThirdKernel
+      paths: [Native]
+      columns: [c]
+      compilers: [Msvc, Gcc]

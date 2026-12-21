@@ -202,7 +202,7 @@ public static partial class DifferentialRunner
             return report;
         }
 
-        var entries = known.Where(k => k.Case == testCase.Name && k.AppliesToThisHost).ToList();
+        var entries = SelectEntries(testCase, paths, known);
         var run = new CaseRun(testCase, paths, entries, report, recordRun);
         int subprocessCount = 0;
 
@@ -230,6 +230,59 @@ public static partial class DifferentialRunner
         }
 
         return report;
+    }
+
+    // An entry that names compilers applies only when one of them built the native path of this process. A native path
+    // whose compiler is unknown cannot tell, so such an entry is an error there, not a silent excuse or a stale report
+    private static List<KnownDivergence> SelectEntries(
+        DifferentialCase testCase,
+        IReadOnlyList<DiffPathRunner> paths,
+        IReadOnlyList<KnownDivergence> known
+    )
+    {
+        var entries = new List<KnownDivergence>();
+        DiffCompiler? compiler = null;
+        foreach (var entry in known)
+        {
+            if (entry.Case != testCase.Name || !entry.AppliesToThisHost)
+            {
+                continue;
+            }
+
+            if (entry.NamesCompilers)
+            {
+                compiler ??= NativeCompilerOf(testCase, paths);
+                if (!entry.AppliesToCompiler(compiler.Value))
+                {
+                    continue;
+                }
+            }
+
+            entries.Add(entry);
+        }
+
+        return entries;
+    }
+
+    // None when the process runs no native path: an entry that names compilers names the native path alone
+    private static DiffCompiler NativeCompilerOf(DifferentialCase testCase, IReadOnlyList<DiffPathRunner> paths)
+    {
+        foreach (var path in paths)
+        {
+            if (path.Path != DiffPath.Native)
+            {
+                continue;
+            }
+
+            var compiler = path.Compiler?.Invoke() ?? DiffCompiler.None;
+            return compiler != DiffCompiler.None
+                ? compiler
+                : throw new DifferentialHarnessException(
+                    $"{testCase.Name}: a known divergence names compilers, but the compiler of the native path is unknown"
+                );
+        }
+
+        return DiffCompiler.None;
     }
 
     private static void ValidateCase(
