@@ -241,7 +241,7 @@ public static partial class StackModelKernels
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static int AllocateAndTouchHugeLocal(int stride, byte seed)
     {
-        Span<byte> huge = stackalloc byte[2 * 1024 * 1024];
+        Span<byte> huge = stackalloc byte[8 * 1024 * 1024];
         return TouchHugeLocalSpan(huge, stride, seed);
     }
 
