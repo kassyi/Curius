@@ -9,7 +9,8 @@ namespace Kassyi.Curius.Compiler.Backends.Managed.Support;
 internal static class IrManagedSupport
 {
     // A new family of nodes adds its group here
-    private static readonly ManagedSupportGroup[] s_groups = [];
+    private static readonly ManagedSupportGroup[] s_groups =
+        [IrManagedSupportStatements.TryOf, IrManagedSupportLeaves.TryOf];
 
     /// <summary>
     /// Whether the managed writer spells <paramref name="node"/> itself, not what is below it. <paramref name="parent"/>
