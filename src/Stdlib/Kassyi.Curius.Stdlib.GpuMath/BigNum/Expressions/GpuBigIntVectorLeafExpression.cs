@@ -3,6 +3,9 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 internal class GpuBigIntVectorLeafExpression(GpuBigIntArray array) : IGpuBigIntVectorExpression
 {
     public int Length => array.Length;
+
+    /// <summary>Gets the workspace of the array.</summary>
+    internal GpuWorkspace Workspace => array.Values.Workspace;
     public int WordsPerElement => array.WordsPerElement;
 
     // The signs, kept when a target overwrites the input's own signs (#864); allocated only then

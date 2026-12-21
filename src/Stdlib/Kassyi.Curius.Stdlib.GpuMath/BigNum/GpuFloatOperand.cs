@@ -11,6 +11,12 @@ public readonly record struct GpuFloatOperand(
     int Exponent,
     bool IsNegative = false)
 {
+    // The workspace of the number the operand was made from, or null for an operand built from a raw memory handle. It
+    // is kept as an identity only (the operand does not own it); a vector expression compares it with its own workspace.
+    internal object? Owner { get; init; }
+
+    internal GpuWorkspace? Workspace => Owner as GpuWorkspace;
+
     /// <summary>
     /// Creates a <see cref="GpuFloatOperand"/> from any <see cref="IGpuBigNumber{TSelf}"/> value.
     /// </summary>
@@ -20,5 +26,8 @@ public readonly record struct GpuFloatOperand(
     /// <returns>A <see cref="GpuFloatOperand"/> representing the number.</returns>
     public static GpuFloatOperand From<T>(T number, bool negate = false)
         where T : struct, IGpuBigNumber<T>
-        => new(number.Magnitude.Handle, number.Exponent, negate ? !number.IsNegative : number.IsNegative);
+        => new(number.Magnitude.Handle, number.Exponent, negate ? !number.IsNegative : number.IsNegative)
+        {
+            Owner = number.Workspace
+        };
 }
