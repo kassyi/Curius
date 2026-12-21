@@ -79,6 +79,123 @@ public sealed class LaunchEpochTests
         }
     }
 
+    // [WHY] A thread that fails inside a Dispose replaces the record that it made itself (the code carries
+    // __CURIUS_REPLACEABLE). The host takes the record by clearing its completion bit with a CAS before it copies the
+    // payload, so the replacement (a CAS from the complete word) either happens before the host's CAS, and the host
+    // sees an incomplete record and leaves it, or fails. Without that, the host copies a half-written payload, clears
+    // the record, and the device then completes a record with no epoch
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public unsafe void TryConsumeSlot_RecordReplacedByItsThread_NeverTakesATornPayloadOrLeavesAnEpochlessRecord()
+    {
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        GpuKernelLoader.EnsureInitialized();
+        const int Rounds = 200_000;
+        const uint Epoch = 0x1234u;
+        const uint Replaceable = 0x20000u;
+        const uint Code = (uint)CuriusErrorCode.IndexOutOfRange;
+        var record = LaunchErrorRecords.RecordForTest(Epoch);
+        Assert.True(record != null, "the per-launch records were not allocated");
+        var address = (nint)record;
+        var failure = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        try
+        {
+            int turn = 0;
+            bool stop = false;
+            var device = Task.Run(() =>
+            {
+                var recordOfDevice = (CuriusDeviceErrorSlot*)address;
+                ref var claim = ref *(ulong*)recordOfDevice;
+                for (var round = 1; round <= Rounds; round++)
+                {
+                    if (!WaitForTurn(ref turn, round * 2 - 1, ref stop, null))
+                    {
+                        return;
+                    }
+
+                    // The replacement of the thread's own record: a CAS from the complete word, the payload, the
+                    // completion store
+                    var held = Code | Replaceable | CuriusErrorMapper.CompletionBit | ((ulong)Epoch << 32);
+                    if (Interlocked.CompareExchange(ref claim, Code | Replaceable | ((ulong)Epoch << 32), held) == held)
+                    {
+                        recordOfDevice->SiteId = 2u;
+                        Thread.SpinWait(round % 7);
+                        recordOfDevice->ThreadLinear = 2u;
+                        Thread.SpinWait(round % 5);
+                        recordOfDevice->BlockX = 2u;
+                        Interlocked.Exchange(ref recordOfDevice->Code, Code | CuriusErrorMapper.CompletionBit);
+                    }
+
+                    Volatile.Write(ref turn, round * 2);
+                }
+            });
+
+            ref var word = ref *(ulong*)record;
+            for (var round = 1; round <= Rounds; round++)
+            {
+                // The first error of the thread: complete and replaceable, its payload all 1
+                record->SiteId = 1u;
+                record->ThreadLinear = 1u;
+                record->BlockX = 1u;
+                Volatile.Write(ref word, Code | Replaceable | CuriusErrorMapper.CompletionBit | ((ulong)Epoch << 32));
+                Volatile.Write(ref turn, round * 2 - 1);
+                Thread.SpinWait(round % 3);
+                var consumed = DeviceErrorSlot.TryConsumeSlot(out var slot);
+                if (!WaitForTurn(ref turn, round * 2, ref stop, device))
+                {
+                    failure.Enqueue($"round {round}: the device thread did not answer");
+                    break;
+                }
+
+                if (consumed && (slot.SiteId != slot.ThreadLinear || slot.SiteId != slot.BlockX))
+                {
+                    failure.Enqueue($"round {round}: torn payload {slot.SiteId}/{slot.ThreadLinear}/{slot.BlockX}");
+                }
+
+                var after = Volatile.Read(ref word);
+                if ((uint)(after >> 32) == 0u && after != 0ul)
+                {
+                    failure.Enqueue($"round {round}: a record with no epoch is left (0x{after:X})");
+                }
+
+                // A completed replacement is not consumed by this round: take it so the next round starts clean
+                DeviceErrorSlot.TryConsumeSlot(out _);
+                Volatile.Write(ref word, 0ul);
+            }
+
+            Volatile.Write(ref stop, true);
+            Assert.True(device.Wait(WaitTimeout), "the device thread did not finish");
+            Assert.Empty(failure.Take(5));
+        }
+        finally
+        {
+            Volatile.Write(ref *(ulong*)record, 0ul);
+            record->SiteId = 0u;
+            record->ThreadLinear = 0u;
+            record->BlockX = 0u;
+        }
+    }
+
+    // Waits until turn reaches target. False when the other thread stopped, finished or did not answer in time, so that a
+    // thread that failed does not leave the other one waiting for ever
+    private static bool WaitForTurn(ref int turn, int target, ref bool stop, Task? other)
+    {
+        var start = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (Volatile.Read(ref turn) != target)
+        {
+            if (Volatile.Read(ref stop) || (other?.IsCompleted ?? false) ||
+                System.Diagnostics.Stopwatch.GetElapsedTime(start) > WaitTimeout)
+            {
+                Volatile.Write(ref stop, true);
+                return false;
+            }
+
+            Thread.SpinWait(1);
+        }
+
+        return true;
+    }
+
     // [WHY] Between the end of a kernel and the read of its launcher's record (after the copy-back) another thread may
     // synchronize something unrelated; a synchronization that took any record would throw the launch's error there and
     // let the launcher return partial results with no exception
