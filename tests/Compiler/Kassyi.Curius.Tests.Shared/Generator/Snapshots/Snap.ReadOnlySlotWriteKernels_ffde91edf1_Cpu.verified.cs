@@ -3739,7 +3739,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_id_1_r=__curius_id_0_o;
-unsigned int* __curius_id_2_p = __curius_id_1_r;
+unsigned int* __curius_id_2_p = __curius_pinned_data(__curius_id_1_r);
 {
 __curius_id_2_p[0]=6u;
 }
