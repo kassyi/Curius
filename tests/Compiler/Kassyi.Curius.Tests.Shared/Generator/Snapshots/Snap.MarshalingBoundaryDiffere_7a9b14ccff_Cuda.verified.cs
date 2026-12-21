@@ -1280,7 +1280,7 @@ __curius_kernel_params[3] = &__curius_d_3;
 // Marshal array: arr
 int __curius_size_4 = checked((arr?.Length ?? 0) * sizeof(global::System.Boolean));
 global::System.IntPtr* __curius_proxy_4 = stackalloc global::System.IntPtr[2];
-__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 ((int*)(__curius_proxy_4 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__curius_proxy_4 + 1))[1] = 0;
 if (__curius_size_4 > 0)
@@ -1320,7 +1320,7 @@ __curius_kernel_params[5] = &__curius_d_5;
 // Marshal array: probe
 int __curius_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __curius_proxy_6 = stackalloc global::System.IntPtr[2];
-__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 7;
 ((int*)(__curius_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_6 + 1))[1] = 0;
 if (__curius_size_6 > 0)
@@ -1347,6 +1347,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_6[0] = __curius_d_6;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, arr)) __curius_proxy_6[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 __curius_kernel_params[6] = __curius_proxy_6;
 // Marshal auto result array
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::System.Boolean));
@@ -1810,7 +1811,7 @@ __curius_kernel_params[3] = &__curius_d_3;
 // Marshal array: arr
 int __curius_size_4 = checked((arr?.Length ?? 0) * sizeof(global::System.Char));
 global::System.IntPtr* __curius_proxy_4 = stackalloc global::System.IntPtr[2];
-__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 ((int*)(__curius_proxy_4 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__curius_proxy_4 + 1))[1] = 0;
 if (__curius_size_4 > 0)
@@ -1850,7 +1851,7 @@ __curius_kernel_params[5] = &__curius_d_5;
 // Marshal array: probe
 int __curius_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __curius_proxy_6 = stackalloc global::System.IntPtr[2];
-__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 7;
 ((int*)(__curius_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_6 + 1))[1] = 0;
 if (__curius_size_6 > 0)
@@ -1877,6 +1878,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_6[0] = __curius_d_6;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, arr)) __curius_proxy_6[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 __curius_kernel_params[6] = __curius_proxy_6;
 // Marshal auto result array
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::System.Char));
@@ -2256,7 +2258,7 @@ __curius_aliases.CopyToDevice(new global::System.ReadOnlySpan<global::System.Int
 // Marshal array: arr
 int __curius_size_0 = checked((arr?.Length ?? 0) * sizeof(global::System.Nullable<global::System.Int32>));
 global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
-__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
 ((int*)(__curius_proxy_0 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__curius_proxy_0 + 1))[1] = 0;
 if (__curius_size_0 > 0)
@@ -2296,7 +2298,7 @@ __curius_kernel_params[1] = &__curius_d_1;
 // Marshal array: probe
 int __curius_size_2 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
-__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
 ((int*)(__curius_proxy_2 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_2 + 1))[1] = 0;
 if (__curius_size_2 > 0)
@@ -2323,6 +2325,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_2[0] = __curius_d_2;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, arr)) __curius_proxy_2[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 1;
 __curius_kernel_params[2] = __curius_proxy_2;
 // Marshal auto result array
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::System.Nullable<global::System.Int32>));
@@ -3207,7 +3210,7 @@ __curius_kernel_params[1] = &__curius_d_1;
 // Marshal array: gArr
 int __curius_size_2 = checked((gArr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffExplicitGapped));
 global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
-__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(gArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(gArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
 ((int*)(__curius_proxy_2 + 1))[0] = (gArr?.Length ?? 0);
 ((int*)(__curius_proxy_2 + 1))[1] = 0;
 if (__curius_size_2 > 0)
@@ -3231,7 +3234,7 @@ __curius_kernel_params[2] = __curius_proxy_2;
 // Marshal array: uArr
 int __curius_size_3 = checked((uArr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffFloatUintUnion));
 global::System.IntPtr* __curius_proxy_3 = stackalloc global::System.IntPtr[2];
-__curius_proxy_3[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(uArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_3[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(uArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 4;
 ((int*)(__curius_proxy_3 + 1))[0] = (uArr?.Length ?? 0);
 ((int*)(__curius_proxy_3 + 1))[1] = 0;
 if (__curius_size_3 > 0)
@@ -3258,11 +3261,12 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_3[0] = __curius_d_3;
 }
+else if (uArr is not null && global::System.Object.ReferenceEquals(uArr, gArr)) __curius_proxy_3[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
 __curius_kernel_params[3] = __curius_proxy_3;
 // Marshal array: probe
 int __curius_size_4 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __curius_proxy_4 = stackalloc global::System.IntPtr[2];
-__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 ((int*)(__curius_proxy_4 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_4 + 1))[1] = 0;
 if (__curius_size_4 > 0)
@@ -3293,6 +3297,8 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_4[0] = __curius_d_4;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, gArr)) __curius_proxy_4[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, uArr)) __curius_proxy_4[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 4;
 __curius_kernel_params[4] = __curius_proxy_4;
 // Marshal auto result array
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffFloatUintUnion));
@@ -4043,7 +4049,7 @@ __curius_kernel_params[3] = &__curius_d_3;
 // Marshal array element by element: arr
 int __curius_size_4 = checked((arr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed));
 global::System.IntPtr* __curius_proxy_4 = stackalloc global::System.IntPtr[2];
-__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(arr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 ((int*)(__curius_proxy_4 + 1))[0] = (arr?.Length ?? 0);
 ((int*)(__curius_proxy_4 + 1))[1] = 0;
 if (__curius_size_4 > 0)
@@ -4090,7 +4096,7 @@ __curius_kernel_params[5] = &__curius_d_5;
 // Marshal array: probe
 int __curius_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Int64));
 global::System.IntPtr* __curius_proxy_6 = stackalloc global::System.IntPtr[2];
-__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 7;
 ((int*)(__curius_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_6 + 1))[1] = 0;
 if (__curius_size_6 > 0)
@@ -4117,6 +4123,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_6[0] = __curius_d_6;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, arr)) __curius_proxy_6[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 __curius_kernel_params[6] = __curius_proxy_6;
 // Marshal auto result array
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffAutoMixed));
@@ -4734,7 +4741,7 @@ __curius_kernel_params[1] = &__curius_d_1;
 // Marshal array element by element: vecArr
 int __curius_size_2 = checked((vecArr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffInlineVec2Padded3));
 global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
-__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(vecArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(vecArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
 ((int*)(__curius_proxy_2 + 1))[0] = (vecArr?.Length ?? 0);
 ((int*)(__curius_proxy_2 + 1))[1] = 0;
 if (__curius_size_2 > 0)
@@ -4781,7 +4788,7 @@ __curius_kernel_params[3] = &__curius_d_3;
 // Marshal array: fixedArr
 int __curius_size_4 = checked((fixedArr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.FixedBufferPacket));
 global::System.IntPtr* __curius_proxy_4 = stackalloc global::System.IntPtr[2];
-__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(fixedArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(fixedArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 ((int*)(__curius_proxy_4 + 1))[0] = (fixedArr?.Length ?? 0);
 ((int*)(__curius_proxy_4 + 1))[1] = 0;
 if (__curius_size_4 > 0)
@@ -4808,11 +4815,12 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_4[0] = __curius_d_4;
 }
+else if (fixedArr is not null && global::System.Object.ReferenceEquals(fixedArr, vecArr)) __curius_proxy_4[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
 __curius_kernel_params[4] = __curius_proxy_4;
 // Marshal array: probe
 int __curius_size_5 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __curius_proxy_5 = stackalloc global::System.IntPtr[2];
-__curius_proxy_5[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_5[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 6;
 ((int*)(__curius_proxy_5 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_5 + 1))[1] = 0;
 if (__curius_size_5 > 0)
@@ -4843,6 +4851,8 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_5[0] = __curius_d_5;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, vecArr)) __curius_proxy_5[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, fixedArr)) __curius_proxy_5[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 __curius_kernel_params[5] = __curius_proxy_5;
 // Marshal auto result array
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffInlineVec2Padded3));
@@ -5760,7 +5770,7 @@ __curius_kernel_params[1] = &__curius_d_1;
 // Marshal array element by element: tortArr
 int __curius_size_2 = checked((tortArr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffVecAlignTorture));
 global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
-__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(tortArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(tortArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
 ((int*)(__curius_proxy_2 + 1))[0] = (tortArr?.Length ?? 0);
 ((int*)(__curius_proxy_2 + 1))[1] = 0;
 if (__curius_size_2 > 0)
@@ -5791,7 +5801,7 @@ __curius_kernel_params[2] = __curius_proxy_2;
 // Marshal array: extPackedArr
 int __curius_size_3 = checked((extPackedArr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.DeviceLibrary.PackedPair));
 global::System.IntPtr* __curius_proxy_3 = stackalloc global::System.IntPtr[2];
-__curius_proxy_3[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(extPackedArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_3[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(extPackedArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 4;
 ((int*)(__curius_proxy_3 + 1))[0] = (extPackedArr?.Length ?? 0);
 ((int*)(__curius_proxy_3 + 1))[1] = 0;
 if (__curius_size_3 > 0)
@@ -5818,11 +5828,12 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_3[0] = __curius_d_3;
 }
+else if (extPackedArr is not null && global::System.Object.ReferenceEquals(extPackedArr, tortArr)) __curius_proxy_3[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
 __curius_kernel_params[3] = __curius_proxy_3;
 // Marshal array: extSwapArr
 int __curius_size_4 = checked((extSwapArr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.DeviceLibrary.SwapPair));
 global::System.IntPtr* __curius_proxy_4 = stackalloc global::System.IntPtr[2];
-__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(extSwapArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_4[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(extSwapArr) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 ((int*)(__curius_proxy_4 + 1))[0] = (extSwapArr?.Length ?? 0);
 ((int*)(__curius_proxy_4 + 1))[1] = 0;
 if (__curius_size_4 > 0)
@@ -5853,6 +5864,8 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_4[0] = __curius_d_4;
 }
+else if (extSwapArr is not null && global::System.Object.ReferenceEquals(extSwapArr, tortArr)) __curius_proxy_4[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
+else if (extSwapArr is not null && global::System.Object.ReferenceEquals(extSwapArr, extPackedArr)) __curius_proxy_4[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 4;
 __curius_kernel_params[4] = __curius_proxy_4;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.DiffExternalNestedHolder __curius_native_5 = default;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.Marshal_DiffExternalNestedHolder(ref extHolder, ref __curius_native_5, null, hStream);
@@ -5873,7 +5886,7 @@ __curius_kernel_params[5] = &__curius_d_5;
 // Marshal array: probe
 int __curius_size_6 = checked((probe?.Length ?? 0) * sizeof(global::System.Single));
 global::System.IntPtr* __curius_proxy_6 = stackalloc global::System.IntPtr[2];
-__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_6[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 7;
 ((int*)(__curius_proxy_6 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_6 + 1))[1] = 0;
 if (__curius_size_6 > 0)
@@ -5908,6 +5921,9 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_6[0] = __curius_d_6;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, tortArr)) __curius_proxy_6[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 3;
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, extPackedArr)) __curius_proxy_6[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 4;
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, extSwapArr)) __curius_proxy_6[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 5;
 __curius_kernel_params[6] = __curius_proxy_6;
 // Marshal auto result array
 int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKernels.AotContexts.OuterPacket));
@@ -6466,7 +6482,7 @@ __curius_kernel_params[7] = &constFactor;
 // Marshal array: roTable
 int __curius_size_8 = checked((roTable?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __curius_proxy_8 = stackalloc global::System.IntPtr[2];
-__curius_proxy_8[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(roTable) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_8[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(roTable) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 9;
 ((int*)(__curius_proxy_8 + 1))[0] = (roTable?.Length ?? 0);
 ((int*)(__curius_proxy_8 + 1))[1] = 0;
 if (__curius_size_8 > 0)
@@ -6490,7 +6506,7 @@ __curius_kernel_params[8] = __curius_proxy_8;
 // Marshal array: probe
 int __curius_size_9 = checked((probe?.Length ?? 0) * sizeof(global::System.Int32));
 global::System.IntPtr* __curius_proxy_9 = stackalloc global::System.IntPtr[2];
-__curius_proxy_9[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+__curius_proxy_9[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(probe) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 10;
 ((int*)(__curius_proxy_9 + 1))[0] = (probe?.Length ?? 0);
 ((int*)(__curius_proxy_9 + 1))[1] = 0;
 if (__curius_size_9 > 0)
@@ -6517,6 +6533,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 __curius_proxy_9[0] = __curius_d_9;
 }
+else if (probe is not null && global::System.Object.ReferenceEquals(probe, roTable)) __curius_proxy_9[0] = (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData + global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayDataStride * 9;
 __curius_kernel_params[9] = __curius_proxy_9;
 __curius_kernel_params[10] = &__curius_epoch;
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(

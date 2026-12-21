@@ -293,6 +293,14 @@ inline long long __curius_array_index_u64(unsigned long long index) {
 // A stack array (T name[N]) viewed as a span, for a receiver or a template argument that deduces CuriusArray<T>
 template <typename T, int N>
 inline CuriusArray<T> __curius_stackalloc_span(T (&storage)[N]) { return CuriusArray<T>(storage, N); }
+// The pointer of fixed (T* p = e) over an array or a span: null when e has no elements, as C# defines it. The
+// conversion to T* keeps the address of an empty array, by which == tells two arrays apart. A stack array is a pointer
+template <typename T>
+inline T* __curius_pinned_data(const CuriusArray<T>& array) {
+    return array.length == 0 ? nullptr : array.data;
+}
+template <typename T>
+inline T* __curius_pinned_data(T* storage) { return storage; }
 // The array operand of a System.Array method (Array.Fill, Clear, Reverse): ArgumentNullException for a null array,
 // before any other check of the call, as .NET throws it
 template <typename T>

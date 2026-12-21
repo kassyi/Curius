@@ -55,3 +55,7 @@ T:System.Collections.Generic.List`1;List<T> grows by reallocation. Use Immutable
 
 # 6. StringBuilder prohibition (generated code goes through SourceWriter)
 T:System.Text.StringBuilder;Emit code with SourceWriter, and build a name with + or an interpolated string.
+
+# 7. The model of a CPU path is decided in one place
+P:Kassyi.Curius.Compiler.Models.CpuBarrierModels.Native;Which model a method runs on is decided by CpuModelChoice (Decide, FindStateMachineReason, RunsOnStacksOnEveryPath) and the project switches are read only by CpuModelConfiguration; ask one of them instead of reading the switch.
+P:Kassyi.Curius.Compiler.Models.CpuBarrierModels.Managed;Which model a method runs on is decided by CpuModelChoice (Decide, FindStateMachineReason, RunsOnStacksOnEveryPath) and the project switches are read only by CpuModelConfiguration; ask one of them instead of reading the switch.

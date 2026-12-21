@@ -73,8 +73,9 @@ internal static class NativeStructEmitter
     /// Whether the launcher reads and writes <paramref name="s"/> through a host mirror: a struct that it converts
     /// member by member and that holds the hidden field of a captured primary constructor parameter (<c>&lt;a&gt;P</c>),
     /// which generated C# cannot name (#495), the backing field of a property whose accessors use the <c>field</c>
-    /// keyword, which generated C# must not reach through the accessors: the transfer copies the stored value, or a
-    /// field or fixed buffer that code generated into <paramref name="launcherAssembly"/> cannot name (a private field,
+    /// keyword, which generated C# must not reach through the accessors: the transfer copies the stored value, an
+    /// auto-property, which generated C# uses as a variable (<c>ref</c>, <c>in</c>, assignment; CS0206, CS8156, CS0200)
+    /// and a property is not, or a field or fixed buffer that code generated into <paramref name="launcherAssembly"/> cannot name (a private field,
     /// an internal field of another assembly; #808).
     /// </summary>
     /// <remarks>

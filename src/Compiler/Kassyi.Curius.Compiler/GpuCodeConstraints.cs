@@ -245,7 +245,8 @@ internal static class GpuCodeConstraints
 
     /// <summary>
     /// Why device code cannot call the user-defined operator <paramref name="method"/> (CURI0060): the operator name and
-    /// the name of the type that declares it, or <see langword="null"/> when the operator has a device definition.
+    /// the name of the class that holds it (for a member of an extension block, the class around the block), or
+    /// <see langword="null"/> when the operator has a device definition.
     /// </summary>
     /// <remarks>
     /// [WHY] A closed list, as for calls (<c>CallTargetClassifier</c>): the transpiler writes an operator expression as
@@ -262,7 +263,7 @@ internal static class GpuCodeConstraints
             return null;
         }
 
-        return (method.Name, method.ContainingType?.Name ?? string.Empty);
+        return (method.Name, ExtensionBlocks.GetHostTypeName(method));
     }
 
     /// <summary>
@@ -571,7 +572,9 @@ internal static class GpuCodeConstraints
         return isEmptyArrayCreation || isEmptyArrayInitializer ? ZeroLengthArray : null;
     }
 
-    /// <summary>Whether the size of a stack array is a constant, which a C++ array declaration needs (CURI0003).</summary>
+    /// <summary>
+    /// Whether the size of a stack array is a constant, which a C++ array declaration needs (CURI0003).
+    /// </summary>
     public static bool IsConstantArraySize(ExpressionSyntax size, SemanticModel semanticModel) =>
         semanticModel.GetSafeConstantValue(size).HasValue;
 

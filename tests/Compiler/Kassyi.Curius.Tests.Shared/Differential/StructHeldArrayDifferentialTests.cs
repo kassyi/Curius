@@ -62,7 +62,7 @@ public sealed class StructHeldArrayDifferentialTests
         }
     }
 
-    // The managed path runs the kernel's C#, which a ref struct parameter cannot reach from the GPU threads
+    // The paths whose launcher finds the assigned array by its address; the managed path runs the kernel's C# instead
     private static DiffPathRunner[] NativePaths()
     {
         var paths = DiffPaths.Available.Where(static p => p.Path != DiffPath.Managed).ToArray();
@@ -74,7 +74,7 @@ public sealed class StructHeldArrayDifferentialTests
     [Scenario(TestScenario.HappyPath)]
     public void AssignHeldSlice_SpanOfAHeldArray_CallerGetsTheSlice()
     {
-        foreach (var path in NativePaths())
+        foreach (var path in Paths())
         {
             path.Preflight?.Invoke();
             var pair = new HeldArrayPair { Items = [4, 5, 6, 7], Other = [8] };

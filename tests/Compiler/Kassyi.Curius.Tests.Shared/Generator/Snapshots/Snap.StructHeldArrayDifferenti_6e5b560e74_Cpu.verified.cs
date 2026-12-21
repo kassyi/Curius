@@ -2832,7 +2832,16 @@ private unsafe delegate void __curius_delegate_AssignHeldSliceKernel(uint gridDi
 public static unsafe void LaunchAssignHeldSliceKernel(ref global::System.Span<global::System.Int32> a, global::Kassyi.Curius.Tests.Shared.Differential.HeldArrayPair pair, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StructHeldArrayDifferentialKernels.AssignHeldSliceKernel", 101376, "sm_86");
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructHeldArrayDifferentialKernels.AssignHeldSliceKernel", "its parameter 'a' is a ref struct that the GPU threads cannot share");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldArrayPair __curius_csharp_arg_1 = pair;
+fixed (global::System.Span<global::System.Int32>* __curius_csharp_pin_0 = &a)
+{
+global::System.Span<global::System.Int32>* __curius_csharp_arg_0 = __curius_csharp_pin_0;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AssignHeldSliceKernel(ref *__curius_csharp_arg_0, __curius_csharp_arg_1));
+}
+return;
+}
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
 try

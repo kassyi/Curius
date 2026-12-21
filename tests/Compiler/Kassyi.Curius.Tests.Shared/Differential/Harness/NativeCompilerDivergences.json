@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "case": "ArrayArgumentNullEmptyDifferentialKernels.ImmutableKernel.Empty.Element",
+    "path": "Native",
+    "issue": 718,
+    "reason": "every seed reads element 0 of the same empty ImmutableArray<int> (seeds change only the grid); the native path reads past the empty array unchecked, so MSVC and clang-cl builds can read different adjacent memory",
+    "undefinedBehavior": true
+  }
+]

@@ -3,7 +3,9 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using Kassyi.Curius.Cpu;
 using Kassyi.Curius.Naming;
+using Kassyi.Curius.Tests.Cpu.Core;
 
 namespace Kassyi.Curius.Tests.Cpu.Generator;
 
@@ -32,6 +34,25 @@ public sealed class SplitBuildDemanglerE2ETests
         Assert.DoesNotContain(
             manifestLines,
             static line => line.EndsWith(".g.hpp", StringComparison.OrdinalIgnoreCase));
+    }
+
+    // The build task reads the line from every unit and refuses units that disagree; the header has none
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Units_SplitCpuBuild_CarryOneNativeStacksLineOnLine2AndTheHeaderNone()
+    {
+        var (objDir, _, manifestLines) = ReadSplitBuild();
+
+        foreach (var unitFileName in manifestLines)
+        {
+            var lines = File.ReadLines(Path.Combine(objDir, unitFileName)).Take(2).ToArray();
+            Assert.StartsWith(CuriusNameEncoding.SymbolHeaderPrefix, lines[0], StringComparison.Ordinal);
+            Assert.True(NativeStacksLine.TryParse(lines[1].AsSpan(), out var runsOnNativeStacks), lines[1]);
+            Assert.Equal(NativeStackTests.IsStackBuild(), runsOnNativeStacks);
+        }
+
+        var header = File.ReadAllText(Path.Combine(objDir, $"{ModuleStem}.g.hpp"));
+        Assert.DoesNotContain(NativeStacksLine.Marker, header, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -40,6 +40,15 @@ internal static class SuspensionAnalysis
         static (_, _) => false
     );
 
+    // Gpu.SyncGrid() as the build may rely on it: a device function of another assembly counts only when its compatible
+    // record says it reaches one, so that a diagnostic never rests on a guess (an incompatible record is reported
+    // by CURI0089, a missing one by CURI0088)
+    private static readonly BarrierQuery s_gridCertain = new(
+        alsoKernels: false,
+        static intrinsic => intrinsic.Kind == SyncIntrinsicKind.GridBarrier,
+        static (traits, isCompatible) => isCompatible && traits.ReachesGridBarrier
+    );
+
     // Warp.Shuffle*Sync and Gpu.Match*Sync. The export record says only whether the function suspends
     private static readonly BarrierQuery s_warpShuffle = new(
         alsoKernels: true,
@@ -146,6 +155,18 @@ internal static class SuspensionAnalysis
     /// </remarks>
     public static bool ReachesGridBarrier(IMethodSymbol method, Compilation compilation) =>
         Reaches(method, s_grid, compilation);
+
+    /// <summary>
+    /// Whether <paramref name="method"/> is a device function that certainly reaches a grid barrier
+    /// (<c>Gpu.SyncGrid()</c>), directly or through other device functions: a device function of another assembly counts
+    /// only when its compatible export record says so.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] A kernel that is not cooperative must not reach a grid barrier (CURI0030); the call that reaches it is
+    /// reported, so the answer must not rest on a guess.
+    /// </remarks>
+    public static bool ReachesGridBarrierCertainly(IMethodSymbol method, Compilation compilation) =>
+        Reaches(method, s_gridCertain, compilation);
 
     /// <summary>
     /// Whether <paramref name="method"/> is a device function that reaches a grid barrier (<c>Gpu.SyncGrid()</c>),
