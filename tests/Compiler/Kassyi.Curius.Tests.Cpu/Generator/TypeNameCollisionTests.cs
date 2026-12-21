@@ -81,6 +81,19 @@ public class TypeNameCollisionTests
         return image.ToArray();
     }
 
+    // The text that the generator writes in place of the kernel source where two types reach one C++ name
+    private const string SharedNameError = "#error \"\"<no original span>: CURI0090: ";
+
+    // A library that declares the types and no device function, so it has no device export record
+    private const string TypesOnlyLibrarySource = """
+        namespace N
+        {
+            public struct T { public int V; }
+            public struct O { public int A; public struct I { public int V; } }
+            public struct G<U> { public U V; }
+        }
+        """;
+
     // The library as its own build makes it: the generator runs on it, so it exports device code (its records)
     private static MetadataReference BuildExportingLibrary(string assemblyName, string alias) =>
         DeviceLibraryBuilder.Build(assemblyName, null, LibrarySource).WithAliases([alias]);
@@ -260,6 +273,112 @@ public class TypeNameCollisionTests
         {
             context.Unload();
         }
+    }
+
+    // The library kinds that export no device code: a plain library and a Curius library without device functions
+    public static TheoryData<string, string> RecordlessLibraries => new()
+    {
+        { "Cpu", "Plain" },
+        { "Cuda", "Plain" },
+        { "Cpu", "NoDeviceFunctions" },
+        { "Cuda", "NoDeviceFunctions" },
+    };
+
+    private static MetadataReference BuildRecordlessLibrary(string kind, string alias) => kind == "Plain"
+        ? MetadataReference.CreateFromImage(BuildLibrary("AliasedLib")).WithAliases([alias])
+        : DeviceLibraryBuilder.Build("AliasedLib", null, TypesOnlyLibrarySource).WithAliases([alias]);
+
+    // The repro of the issue: the reference has no record, and still its N.T must not share a name with the source N.T
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [MemberData(nameof(RecordlessLibraries))]
+    public void Generate_SourceTypeAndAliasedTypeOfALibraryWithoutRecords_NumbersTheSourceType(string dialect, string kind)
+    {
+        var library = BuildRecordlessLibrary(kind, "X");
+
+        var (input, output) = Generate(dialect, KernelSource, library);
+
+        var text = GeneratedText(output, input);
+        Assert.Empty(KernelDiagnostics.FindStatedFailures(new KernelDiagnosticsRun(input, output, [], [])));
+        Assert.DoesNotContain(SharedNameError, text, StringComparison.Ordinal);
+        Assert.True(CountOf(text, "__curius_ty_N__T_o1") > 0);
+        Assert.True(CountOf(text, "__curius_ty_N__T") > CountOf(text, "__curius_ty_N__T_o1"));
+        Assert.True(CountOf(text, "__curius_ty_N__O_o1__I") > 0);
+        Assert.True(CountOf(text, "__curius_ty_N__O__I") > 0);
+        Assert.True(CountOf(text, "__CURIUS_STRUCT___curius_ty_N__T_o1") > 0);
+    }
+
+    // Two aliased references without records and no source type of the name: nothing to number, so it is reported
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Analyze_TwoReferencedTypesOfLibrariesWithoutRecords_ReportsCuri0090AndWritesNoSecondDefinition(
+        string dialect)
+    {
+        var x = BuildRecordlessLibrary("Plain", "X");
+        var y = MetadataReference.CreateFromImage(BuildLibrary("AliasedLibY")).WithAliases(["Y"]);
+        const string Source = """
+            extern alias X;
+            extern alias Y;
+            using Kassyi.Curius.Core;
+            namespace CollisionRun
+            {
+                public static partial class PlainPairKernels
+                {
+                    [GpuKernel]
+                    public static void PlainPairKernel(int[] o)
+                    {
+                        var a = new X::N.T { V = 1 };
+                        var b = new Y::N.T { V = 2 };
+                        o[ThreadIndex.X] = a.V + b.V;
+                    }
+                }
+            }
+            """;
+        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(x, y);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
+
+        Assert.True(run.Analyzer.Concat(run.Generator).Any(static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id),
+            string.Join(";", run.Analyzer.Concat(run.Generator).Select(static d => d.Id)));
+        Assert.Contains(SharedNameError, GeneratedText(run.Output, input), StringComparison.Ordinal);
+    }
+
+    // A namespace path that equals the path of a nested type of a reference: N.O.I of the source and N.O+I of X
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Analyze_NamespacePathEqualToANestedTypePath_ReportsCuri0090AndWritesNoSecondDefinition(
+        string dialect)
+    {
+        var library = BuildRecordlessLibrary("Plain", "X");
+        const string Source = """
+            extern alias X;
+            using Kassyi.Curius.Core;
+            namespace N.O { public struct I { public long V; } }
+            namespace CollisionRun
+            {
+                public static partial class NestedPathKernels
+                {
+                    [GpuKernel]
+                    public static void NestedPathKernel(long[] o)
+                    {
+                        var a = new N.O.I { V = 1L << 40 };
+                        var b = new X::N.O.I { V = 7 };
+                        o[ThreadIndex.X] = a.V + b.V;
+                    }
+                }
+            }
+            """;
+        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(library);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
+
+        Assert.True(run.Analyzer.Concat(run.Generator).Any(static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id),
+            string.Join(";", run.Analyzer.Concat(run.Generator).Select(static d => d.Id)));
+        Assert.Contains(SharedNameError, GeneratedText(run.Output, input), StringComparison.Ordinal);
     }
 
     // Without an extern alias the source type hides the one of the reference, as in C#: nothing shares its name

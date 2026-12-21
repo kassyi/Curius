@@ -436,8 +436,8 @@ internal static class GlobalCppNames
         !reference.Properties.Aliases.Contains(MetadataReferenceProperties.GlobalAlias);
 
     // The number of distinct types that the references of the compilation declare with the full metadata name of
-    // type, 0 when none does. Only an extern-aliased assembly that exports device code counts: any other has no C++
-    // names that the output could share (a test assembly that compiles the same sources again, a plain library).
+    // type, 0 when none does. Only an extern-aliased assembly counts: the source type hides any other (as in C#), while
+    // an aliased one stays reachable next to it, with or without device export records (a plain library has none).
     private static int CountReferencedDeclarations(INamedTypeSymbol type, Compilation compilation)
     {
         var name = type.ContainingNamespace.IsGlobalNamespace
@@ -448,7 +448,6 @@ internal static class GlobalCppNames
         {
             if (!IsAliasedOnly(reference) ||
                 compilation.GetAssemblyOrModuleSymbol(reference) is not IAssemblySymbol assembly ||
-                !DeviceExportTable.ForAssembly(assembly).HasRecords ||
                 assembly.GetTypeByMetadataName(name) is not { } candidate)
             {
                 continue;

@@ -30,6 +30,7 @@ internal static class StructTranspiler
                 return;
             }
 
+            ReportSharedName(structSym, ref context);
             var hasPack = StructLayoutReader.TryGetPack(structSym, out var packValue);
             if (hasPack)
             {
@@ -182,6 +183,23 @@ internal static class StructTranspiler
         }
 
         return new StructSourcePart(type, structWriter.ToString(), ToIncludes(own), failure.Failed, internalError);
+    }
+
+    // [WHY] The include guard keeps the first definition of a name, so a second type that reached the same C++ name (two
+    // aliased references, a namespace path equal to a nested type path) would be read through the layout of the first
+    // without a message. GlobalCppNames numbers the cases it can; this is the check for every other one.
+    private static void ReportSharedName(INamedTypeSymbol type, ref TranspileContext context)
+    {
+        var cppName = GlobalCppNames.GetTypeName(type);
+        if (TypeNameClaims.FindOtherClaimant(context.Query.SemanticModel.Compilation, cppName, type) is not { } other)
+        {
+            return;
+        }
+
+        context.Reporter.Fail(CuriusDiagnostics.DeviceExportNameCollision,
+            type.Locations.AsStackEnumerable().FirstOrDefault(static l => l.IsInSource) ?? Location.None,
+            type.ToDisplayString(), type.ContainingAssembly.Name, other.ContainingAssembly.Name, cppName);
+        context.Emitter.Writer.AppendLine("#error \"two types share one C++ name\"");
     }
 
     /// <summary>
