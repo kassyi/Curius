@@ -279,14 +279,8 @@ public class IrCppOperatorWriterTests
     [Scenario(TestScenario.SadPath)]
     public void Write_KernelInParameter_IsNotSupported()
     {
-        var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.Curius.Core;\n" +
-            "public static class KernelInput\n" +
-            "{\n" +
-            "    [GpuKernel]\n" +
-            "    public static void Entry(in int r, int[] o) { int t = r; }\n" +
-            "}\n");
-        var method = IrTestCases.FindMethod(compilation, "KernelInput", "Entry");
+        var compilation = IrTestCases.Compile(IrCppStackRouteTests.StackPopulationCases);
+        var method = IrTestCases.FindMethod(compilation, "IrCppCases.KernelInput", "Entry");
         var built = IrBuilder.TryBuild(method, compilation, CancellationToken.None) ??
                     throw new InvalidOperationException("No IR for the kernel.");
         var reference = IrNodeChildren.DescendantsAndSelf(built.Body)
@@ -304,14 +298,8 @@ public class IrCppOperatorWriterTests
     [Scenario(TestScenario.Boundary)]
     public void Write_KernelInParameterOnTheStackRoute_IsSpelled()
     {
-        var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.Curius.Core;\n" +
-            "public static class KernelInput\n" +
-            "{\n" +
-            "    [GpuKernel]\n" +
-            "    public static void Entry(in int r, int[] o) { int t = r; }\n" +
-            "}\n");
-        var method = IrTestCases.FindMethod(compilation, "KernelInput", "Entry");
+        var compilation = IrTestCases.Compile(IrCppStackRouteTests.StackPopulationCases);
+        var method = IrTestCases.FindMethod(compilation, "IrCppCases.KernelInput", "Entry");
         var built = IrBuilder.TryBuild(method, compilation, CancellationToken.None) ??
                     throw new InvalidOperationException("No IR for the kernel.");
         var reference = IrNodeChildren.DescendantsAndSelf(built.Body)

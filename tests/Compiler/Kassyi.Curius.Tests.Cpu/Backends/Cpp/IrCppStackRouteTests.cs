@@ -23,6 +23,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
 {
     private const string NewInputFile = "IrCppStackKernels.cs";
 
+    internal const string StackPopulationCases = "Ir/IrCppStackPopulationCases.cs";
+
     private static readonly CppBodyProfile s_stack = CppBodyProfile.For(new StackCppDialect());
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
     private static readonly CppBodyProfile s_cuda = CppBodyProfile.For(new CuriusCudaDialect());
@@ -340,13 +342,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     [Scenario(TestScenario.Boundary)]
     public void IsInIrPopulation_SuspendingKernelPlannedAsFunction_IsNotInTheStackPopulation()
     {
-        var compilation = RoslynTestUtility.CreateCompilation(
-            "using Kassyi.Curius.Core;\n" +
-            "public static class StackPopulation\n" +
-            "{\n" +
-            "    [GpuKernel, GpuDeviceFunction] public static void Both(int n) { Gpu.SyncThreads(); }\n" +
-            "}\n");
-        var method = IrTestCases.FindMethod(compilation, "StackPopulation", "Both");
+        var compilation = IrTestCases.Compile(StackPopulationCases);
+        var method = IrTestCases.FindMethod(compilation, "IrCppCases.StackPopulation", "Both");
         var plan = PlanWithIr(compilation, method, isKernel: false);
 
         Assert.Equal(MethodEmissionKind.SuspendingDeviceFunction, plan.Kind);
