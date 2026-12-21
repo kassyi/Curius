@@ -9949,6 +9949,8 @@
     "IrVariableReference/Local": {matched: 38}
     "IrVariableReference/Parameter": {matched: 19}
 "Differential/RefArrayArgumentDifferentialKernels.cu.cs":
+  "CapturedItemsHolder.First":
+    "IrConstant/Literal": {matched: 1}
   "NestedPrivateItemsHolder.First":
     "IrConstant/Literal": {matched: 1}
   "PrivateItemsHolder.First":
@@ -9963,6 +9965,10 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3}
     "IrVariableReference/RefParameter": {matched: 3}
+  "RefArrayArgumentDifferentialKernels.AssignCapturedParameterKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
   "RefArrayArgumentDifferentialKernels.AssignDefaultKernel":
     "IrVariableReference/RefParameter": {matched: 1}
   "RefArrayArgumentDifferentialKernels.AssignFieldOfInStructKernel":

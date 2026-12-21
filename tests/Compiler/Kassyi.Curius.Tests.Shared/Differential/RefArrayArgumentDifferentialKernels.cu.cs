@@ -438,8 +438,21 @@ public static partial class RefArrayArgumentDifferentialKernels
     }
 
     /// <summary>
-    /// Assigns <paramref name="items"/> beside an <c>out</c> struct that no caller can pass a field of for it; the
-    /// struct keeps the array it was given (one thread).
+    /// Assigns <paramref name="items"/>, which the caller passes as the captured primary constructor parameter of
+    /// <paramref name="holder"/> (a hidden field that only the host mirror names), and reads it through the struct's
+    /// method (one thread).
+    /// </summary>
+    [GpuKernel]
+    public static void AssignCapturedParameterKernel(ref CapturedItemsHolder holder, ref int[] items, int[] other,
+        int[] o)
+    {
+        items = other;
+        o[0] = holder.First();
+    }
+
+    /// <summary>
+    /// Assigns <paramref name="items"/> beside an <c>out</c> struct that the caller passes a separate array for; the
+    /// struct is <see langword="default"/> afterwards (one thread).
     /// </summary>
     [GpuKernel]
     public static void AssignBesideOutStructKernel(out RefArrayHolder holder, ref int[] items, int[] other, int[] o)
@@ -477,6 +490,17 @@ public struct RefArrayHolder
 }
 
 /// <summary>A struct whose array is a private field, which a caller outside it cannot name.</summary>
+/// <summary>Holds an array in a captured primary constructor parameter, whose hidden field no code can name.</summary>
+public partial struct CapturedItemsHolder(int[] items)
+{
+    /// <summary>The array of the captured parameter.</summary>
+    public readonly int[] Items => items;
+
+    /// <summary>The first element of the array.</summary>
+    [GpuDeviceFunction]
+    public readonly int First() => items[0];
+}
+
 public partial struct PrivateItemsHolder
 {
     private int[] _items;

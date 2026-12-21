@@ -1438,7 +1438,8 @@ public sealed class RefArrayArgumentDifferentialTests
         }
     }
 
-    // An out struct has no value before the kernel assigns it, so no field of it is an argument
+    // A separate array beside an out struct: the struct is cleared and the array gets what the kernel assigned. A field
+    // of the out struct passed as the array is not matched yet (the launcher clears the struct before the launch)
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void AssignRefArray_BesideAnOutStruct_ArrayIsAssignedAndStructIsDefault()
@@ -1453,6 +1454,24 @@ public sealed class RefArrayArgumentDifferentialTests
             path.Run(() => RefArrayArgumentDifferentialKernels.LaunchAssignBesideOutStructKernel(
                 out holder, ref own, other, o, blockDimX: 1));
             Assert.True(ReferenceEquals(other, own), $"{path.Name}: own is not the other array");
+            Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
+            Assert.True(holder.Items is null, $"{path.Name}: the out struct is not default");
+        }
+    }
+
+    // mutant: ArrayFieldPaths skips a captured primary constructor parameter (Kind Field only) -> o is 1
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignRefArray_CapturedParameterOfARefStruct_StructSeesTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var holder = new CapturedItemsHolder([1]);
+            int[] other = [9];
+            var o = new int[1];
+            path.Run(() => holder.RunAssign(other, o));
+            Assert.True(ReferenceEquals(other, holder.Items), $"{path.Name}: the parameter is not the other array");
             Assert.True(o[0] == 9, $"{path.Name}: expected 9, got {o[0]}");
         }
     }

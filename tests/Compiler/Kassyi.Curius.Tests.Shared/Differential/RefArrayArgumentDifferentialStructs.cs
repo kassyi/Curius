@@ -23,6 +23,14 @@ public partial struct PrivateItemsHolder
             blockDimX: 1);
 }
 
+public partial struct CapturedItemsHolder
+{
+    /// <summary>Launches <see cref="RefArrayArgumentDifferentialKernels.AssignCapturedParameterKernel"/> with the parameter.</summary>
+    public void RunAssign(int[] other, int[] o) =>
+        RefArrayArgumentDifferentialKernels.LaunchAssignCapturedParameterKernel(ref this, ref items, other, o,
+            blockDimX: 1);
+}
+
 public partial struct NestedPrivateItemsHolder
 {
     /// <summary>Launches <see cref="RefArrayArgumentDifferentialKernels.AssignNestedPrivateFieldKernel"/> with the field.</summary>

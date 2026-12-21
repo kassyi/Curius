@@ -131,7 +131,7 @@ internal readonly record struct KernelParameterShape
     public string? HeldArraysMethodName { get; init; }
 
     /// <summary>
-    /// The fields of the <c>ref</c> struct parameters that the caller may pass for this <c>ref</c> <c>T[]</c>
+    /// The fields of the <c>ref</c>, <c>in</c> and <c>ref readonly</c> struct parameters that the caller may pass for this <c>ref</c> <c>T[]</c>
     /// parameter (<c>ArrayReferenceParameters.GetStructFieldPaths</c>), whose slot is then the field; empty otherwise.
     /// </summary>
     public EquatableArray<StructFieldAlias> StructFieldAliases { get; init; }
