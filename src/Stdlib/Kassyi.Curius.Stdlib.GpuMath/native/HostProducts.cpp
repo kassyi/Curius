@@ -17,6 +17,10 @@
 // ma and mb are the 52-bit limb counts of a and b, cmax is the number of columns computed and cmaxp is cmax rounded up
 // to 32.
 #include <stdint.h>
+// immintrin.h pulls in mm_malloc.h, whose _mm_malloc calls malloc: GCC does not declare malloc under -ffreestanding.
+// The module never uses _mm_malloc, so the header is marked as already read (GCC's guard, then clang's).
+#define _MM_MALLOC_H_INCLUDED
+#define __MM_MALLOC_H
 #include <immintrin.h>
 
 typedef unsigned long long u64;
