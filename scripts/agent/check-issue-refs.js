@@ -266,10 +266,11 @@ const notClosingWords = [
 ].join('|');
 // The one reading of a reference: "#12", "owner/name#12", "GH-12" or an issue or pull request URL. Closing keywords,
 // relationship phrases and the batch members of a body all read references through it, so that a form one of them
-// misses cannot pass through another.
+// misses cannot pass through another. An owner/name starts only where a name can start: tried from every position of
+// a long run of name characters, it would make one scan of a body quadratic in the length of the run.
 const repositoryName = String.raw`[\w.-]+\/[\w.-]+`;
 const referenceTarget = String.raw`(?:https?:\/\/(?:www\.)?github\.com\/(${repositoryName})\/(?:issues|pull)\/`
-    + String.raw`|(${repositoryName})#|(?<![A-Za-z0-9])GH-|(?<![\w&\/])#)(\d{1,6})\b`;
+    + String.raw`|(?<![\w.\/-])(${repositoryName})#|(?<![A-Za-z0-9])GH-|(?<![\w&\/])#)(\d{1,6})\b`;
 const referenceSeparator = String.raw`\s*(?:,|&|\band\b)\s*`;
 
 // Every reference in the text, as "owner/name#12" keys; a bare number belongs to repo.
@@ -314,8 +315,9 @@ function closingProblems(pr, remoteRepo) {
         }
         if (notClosingInBody.has(key)) {
             problems.push(`${where}, but its body also says it does not close it (Relates to, Part of, Refs). Edit the `
-                + 'body until no closing keyword (fixes, closed, ..., also in code) comes right before the number; '
-                + 'GitHub then drops the link.');
+                + 'body until no closing keyword (fixes, closed, ..., also in code) comes right before the number, '
+                + 'then run this check again: GitHub drops a link the body made, and a link that stays was added by '
+                + 'hand (remove it in the Development box).');
         }
         if (issue.subIssues > 0 || issue.labels.some(label => label.toLowerCase() === 'tracking')) {
             problems.push(`${where}, which tracks ${issue.subIssues} sub-issues; `
@@ -1129,6 +1131,7 @@ function selfTest() {
             const problems = closingOf(pr(10, 'Relates to #5\n\nThe PR that fixes #5 removes it.', [issue(5)]));
             assert.strictEqual(problems.length, 1);
             assert.match(problems[0], /does not close it/);
+            assert.match(problems[0], /run this check again: .*a link that stays was added by hand/);
         });
         test('closing: a link the body does not name with a closing keyword fails', () => {
             assert.match(closingOf(pr(10, 'Relates to #5', [issue(5)])).join('\n'), /no closing keyword/);
@@ -1244,6 +1247,14 @@ function selfTest() {
                 const result = checkClosing('owner/name', 10, missing, () => pr(10, `Fixes #5\n\n${form}`, [issue(5)]));
                 assert.match(result.problems.join('\n'), /names #999, which does not exist/, form);
             }
+        });
+        test('closing: a long run of name characters is read in linear time', () => {
+            // Quadratic scanning takes seconds here; the linear one takes a few milliseconds.
+            const body = `Fixes #5\n\n${'a'.repeat(100000)} ${'a.'.repeat(50000)}`;
+            const start = process.hrtime.bigint();
+            assert.deepStrictEqual(closingOf(pr(10, body, [issue(5)])), []);
+            const ms = Number(process.hrtime.bigint() - start) / 1e6;
+            assert.ok(ms < 1000, `${ms} ms`);
         });
         test('closing: the tracking label is matched whatever its case', () => {
             const labelled = issue(5, { labels: ['Tracking'] });
