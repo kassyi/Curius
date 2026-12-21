@@ -17,12 +17,29 @@
 #endif
 #endif
 
-#if defined(__SANITIZE_ADDRESS__)
-#error "CuriusNativeBarrierModel=Stack does not support AddressSanitizer yet"
-#elif defined(__has_feature)
-#if __has_feature(address_sanitizer)
-#error "CuriusNativeBarrierModel=Stack does not support AddressSanitizer yet"
+// Under AddressSanitizer every stack reserves four times as many bytes (the default and a value of
+// CuriusNativeStackBytes alike): the redzones of the frames and the fake stack calls make the frames of the same code
+// larger. The limits on the stacks a thread keeps scale with it
+#if defined(__CURIUS_STACK_ASAN)
+#define __CURIUS_STACK_ASAN_SCALE 4u
+#include <cassert>
+#include <sanitizer/asan_interface.h>
+#include <sanitizer/common_interface_defs.h>
+#else
+#define __CURIUS_STACK_ASAN_SCALE 1u
 #endif
+#define __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES (static_cast<size_t>(__CURIUS_STACK_RESERVE_BYTES) * __CURIUS_STACK_ASAN_SCALE)
+// [WHY] The stack range that the sanitizer is told about is read from the thread information block, which is known for x64
+#if defined(__CURIUS_STACK_ASAN) && defined(_WIN32) && !defined(_M_X64)
+#error "CuriusNativeBarrierModel=Stack with AddressSanitizer on Windows is supported for x64 only"
+#endif
+
+// An instrumented local of the frame that leaves a stack for good would stay poisoned: the code that runs after the last
+// switch of a GPU thread is not instrumented
+#if defined(__CURIUS_STACK_ASAN) && !defined(_WIN32)
+#define __CURIUS_STACK_NO_ASAN __attribute__((no_sanitize("address")))
+#else
+#define __CURIUS_STACK_NO_ASAN
 #endif
 
 #ifdef _OPENMP
@@ -92,6 +109,13 @@ struct __curius_stack_thread {
     size_t committed = 0;
     void* sp = nullptr;                              // Linux: the stack pointer saved while the thread does not run
     uintptr_t floor = 0;                             // __curius_stack_floor while this thread runs; 0 = ask the OS
+    // AddressSanitizer only (the members exist in every build, so that translation units built with and without it agree
+    // on the layout). Linux: the fake stack of the frames of this thread while it does not run, which the thread takes
+    // back when it runs and the launcher destroys when it drops the thread. Windows x64: the range the stack has used,
+    // which the launcher clears of poison when it drops a thread that has not ended
+    void* asan_fake = nullptr;
+    uintptr_t asan_stack_base = 0;
+    uintptr_t asan_stack_limit = 0;
 };
 
 // A GPU thread of a kernel that reaches a warp collective: the members that the warp functions of WarpAndHints.hpp read
@@ -141,9 +165,9 @@ extern "C" __declspec(dllexport) CURIUS_EXPORT_INLINE uint64_t __curius_stack_ge
 // The stacks that one OS thread keeps between launches, per module: at most this many, and at most this much reserve.
 // A block of up to 256 GPU threads (the common size) finds all its stacks again in the next launch
 inline constexpr size_t __curius_stack_keep_count = 256;
-inline constexpr size_t __curius_stack_keep_bytes = 256u * 1024u * 1024u;
+inline constexpr size_t __curius_stack_keep_bytes = 256u * 1024u * 1024u * __CURIUS_STACK_ASAN_SCALE;
 // Windows x64: a fiber whose stack has committed more than this is not kept, as its pages stay committed while it lives
-inline constexpr size_t __curius_stack_keep_commit_bytes = 64u * 1024u;
+inline constexpr size_t __curius_stack_keep_commit_bytes = 64u * 1024u * __CURIUS_STACK_ASAN_SCALE;
 
 struct __curius_stack_free_entry {
     void* stack = nullptr;
@@ -173,6 +197,11 @@ struct __curius_stack_pool {
     bool converted = false;      // Windows: this pool made the OpenMP thread a fiber
     __curius_stack_fp_state fp{};
     const __curius_stack_pool* previous_owner = nullptr;
+    // AddressSanitizer on Linux: the fake stack of the launcher while a GPU thread runs, and the bounds of the launcher's
+    // stack as the last switch to a GPU thread reported them (the stack that thread leaves for)
+    void* asan_save = nullptr;
+    const void* asan_bottom = nullptr;
+    size_t asan_size = 0;
     explicit __curius_stack_pool(__curius_stack_fp_state initialFp = __curius_stack_capture_fp()) noexcept
         : fp(initialFp), previous_owner(__curius_stack_owner) {
         __curius_stack_owner = this;
@@ -226,6 +255,15 @@ extern "C" __declspec(dllexport) CURIUS_EXPORT_INLINE uint64_t __curius_stack_ge
 // The stacks all threads keep, read by the tests
 extern "C" __declspec(dllexport) CURIUS_EXPORT_INLINE uint64_t __curius_stack_get_kept_total() noexcept {
     return __curius_stack_kept_total.load(std::memory_order_relaxed);
+}
+
+// What the stacks of GPU threads that were dropped left in AddressSanitizer's state (a fake stack that was not destroyed,
+// poison in the range of a stack), counted when a stack is released or destroyed; 0 in a build without it. The tests read
+// the difference over a launch
+inline std::atomic<uint64_t> __curius_stack_asan_residue{0};
+
+extern "C" __declspec(dllexport) CURIUS_EXPORT_INLINE uint64_t __curius_stack_get_asan_residue_count() noexcept {
+    return __curius_stack_asan_residue.load(std::memory_order_relaxed);
 }
 
 // One block, apart from the type of its GPU threads
@@ -293,6 +331,9 @@ __noinline__ inline void __curius_stack_run_current() noexcept {
 inline void __curius_stack_run_guarded(__curius_stack_thread* self) noexcept {
     // The fiber is on its own stack here, which GetCurrentThreadStackLimits reports
     self->floor = __curius_os_stack_floor();
+#if defined(__CURIUS_STACK_ASAN) && defined(_M_X64)
+    self->asan_stack_base = static_cast<uintptr_t>(__readgsqword(0x08));
+#endif
     __curius_stack_floor = self->floor;
     __try {
         __curius_stack_run_current();
@@ -310,6 +351,9 @@ inline void __stdcall __curius_stack_fiber_main(void*) {
 #if defined(_M_X64)
         // NT_TIB StackBase (gs:0x08) and StackLimit (gs:0x10) of this fiber: the bytes its stack has committed so far
         __curius_stack_current->committed = static_cast<size_t>(__readgsqword(0x08) - __readgsqword(0x10));
+#endif
+#if defined(__CURIUS_STACK_ASAN) && defined(_M_X64)
+        __curius_stack_current->asan_stack_limit = static_cast<uintptr_t>(__readgsqword(0x10));
 #endif
         SwitchToFiber(__curius_stack_current->block->pool.scheduler);
     }
@@ -471,9 +515,19 @@ inline void __curius_forward_sigsegv(int sig, siginfo_t* info, void* uctx) noexc
 }
 #endif
 
-extern "C" inline void __curius_stack_entry(void*) {
+// [WHY] No instrumentation: a local of this frame would be poisoned for good, as the frame never returns
+extern "C" __CURIUS_STACK_NO_ASAN inline void __curius_stack_entry(void*) {
+#if defined(__CURIUS_STACK_ASAN)
+    // The first code on the stack: completes the switch that the launcher started
+    __curius_stack_pool& launcher = __curius_stack_current->block->pool;
+    __sanitizer_finish_switch_fiber(nullptr, &launcher.asan_bottom, &launcher.asan_size);
+#endif
     __curius_stack_run_current();
     __curius_stack_thread* self = __curius_stack_current;
+#if defined(__CURIUS_STACK_ASAN)
+    // The last switch of this thread: nullptr destroys its fake stack
+    __sanitizer_start_switch_fiber(nullptr, launcher.asan_bottom, launcher.asan_size);
+#endif
     __curius_stack_switch(&self->sp, self->block->pool.scheduler);
     std::abort(); // an ended thread is never resumed
 }
@@ -653,6 +707,81 @@ inline __curius_stack_free_entry __curius_stack_pool::acquire(size_t reserveByte
 #endif
 }
 
+#if defined(__CURIUS_STACK_ASAN)
+// The range of memory that the GPU thread's frames may have poisoned: Linux, the whole mapping; Windows x64, what the
+// stack has used (nothing for a thread that never ran)
+inline void __curius_stack_asan_range_of(const __curius_stack_thread& thread, void** low, size_t* bytes) noexcept {
+#if defined(_WIN32)
+    if (thread.asan_stack_base > thread.asan_stack_limit && thread.asan_stack_limit != 0) {
+        *low = reinterpret_cast<void*>(thread.asan_stack_limit);
+        *bytes = static_cast<size_t>(thread.asan_stack_base - thread.asan_stack_limit);
+        return;
+    }
+    *low = nullptr;
+    *bytes = 0;
+#else
+    char* base = nullptr;
+    __curius_stack_range_of(&thread, &base, nullptr, nullptr);
+    *low = base;
+    *bytes = thread.reserve;
+#endif
+}
+
+// Clears the poison in the range of the stack, reading the shadow memory first: writing it would commit it for the whole
+// range. Returns whether there was any
+inline bool __curius_stack_asan_unpoison(const __curius_stack_thread& thread) noexcept {
+    void* low = nullptr;
+    size_t bytes = 0;
+    __curius_stack_asan_range_of(thread, &low, &bytes);
+    if (bytes == 0 || __asan_region_is_poisoned(low, bytes) == nullptr) {
+        return false;
+    }
+    __asan_unpoison_memory_region(low, bytes);
+    return true;
+}
+
+// A GPU thread that started and has not ended is dropped as it stands: it is never resumed, and no code of the kernel
+// runs on its stack (the destructors of its locals and the Dispose of a using included, as for a state machine that is
+// dropped). The fake stack and the poison of its frames are cleared, as the stack is about to be reused or unmapped
+// [WHY] Linux: the frames of a suspended thread live in a fake stack that only the thread itself can free by its last
+// switch. The launcher does that switch on its own stack as a pseudo switch, in the order of the real ones: the switch to
+// the thread's stack is started and finished with its fake stack, then the switch back to the launcher's own stack is
+// started with nullptr, which destroys it, and finished
+__noinline__ inline void __curius_stack_asan_abandon(__curius_stack_pool& pool, __curius_stack_thread& thread) noexcept {
+#if !defined(_WIN32)
+    // A thread suspends only after it yielded, and the first switch back to the launcher reported its bounds
+    assert(pool.asan_bottom != nullptr && pool.asan_size != 0);
+    if (pool.asan_bottom != nullptr && pool.asan_size != 0) {
+        void* save = nullptr;
+        __sanitizer_start_switch_fiber(&save, pool.asan_bottom, pool.asan_size);
+        __sanitizer_finish_switch_fiber(thread.asan_fake, nullptr, nullptr);
+        __sanitizer_start_switch_fiber(nullptr, pool.asan_bottom, pool.asan_size);
+        __sanitizer_finish_switch_fiber(save, nullptr, nullptr);
+        thread.asan_fake = nullptr;
+    }
+#else
+    (void)pool;
+#endif
+    __curius_stack_asan_unpoison(thread);
+}
+
+// At the release or destruction of the stack of a GPU thread: counts what AddressSanitizer still holds for it, and clears
+// the poison so that the next user of the memory does not meet it
+inline void __curius_stack_asan_check(__curius_stack_thread& thread) noexcept {
+    uint64_t found = 0;
+    if (thread.asan_fake != nullptr) {
+        ++found;
+        thread.asan_fake = nullptr;
+    }
+    if (__curius_stack_asan_unpoison(thread)) {
+        ++found;
+    }
+    if (found != 0) {
+        __curius_stack_asan_residue.fetch_add(found, std::memory_order_relaxed);
+    }
+}
+#endif
+
 template <typename TThread>
 template <typename TBody>
 inline __curius_stack_block_of<TThread>::__curius_stack_block_of(__curius_stack_pool& stacks, uint32_t threadCount,
@@ -664,7 +793,7 @@ inline __curius_stack_block_of<TThread>::__curius_stack_block_of(__curius_stack_
         for (uint32_t i = 0; i < threadCount; i++) {
             TThread& thread = threads[i];
             thread.block = this;
-            thread.reserve = __CURIUS_STACK_RESERVE_BYTES;
+            thread.reserve = __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES;
             __curius_stack_free_entry entry = pool.acquire(thread.reserve);
             thread.stack = entry.stack;
             thread.committed = entry.committed;
@@ -708,12 +837,25 @@ inline __curius_stack_block_of<TThread>::~__curius_stack_block_of() noexcept {
             continue;
         }
 #if defined(_WIN32)
-        if (!thread.overflowed && (!thread.started || thread.__curius_state == -1)) {
+        const bool kept = !thread.overflowed && (!thread.started || thread.__curius_state == -1);
+#if defined(__CURIUS_STACK_ASAN)
+        if (!kept) {
+            __curius_stack_asan_abandon(pool, thread);
+        }
+        __curius_stack_asan_check(thread);
+#endif
+        if (kept) {
             pool.release({thread.stack, thread.reserve, thread.committed});
         } else {
             pool.destroy(thread.stack, thread.reserve);
         }
 #else
+#if defined(__CURIUS_STACK_ASAN)
+        if (thread.started && thread.__curius_state != -1) {
+            __curius_stack_asan_abandon(pool, thread);
+        }
+        __curius_stack_asan_check(thread);
+#endif
         char* low = nullptr;
         __curius_stack_range_of(&thread, &low, nullptr, nullptr);
         pool.release({low, thread.reserve, 0});
@@ -745,7 +887,17 @@ inline void __curius_stack_resume(__curius_stack_thread& thread) {
 #if defined(_WIN32)
     SwitchToFiber(thread.stack);
 #elif defined(__linux__) && defined(__x86_64__)
+#if defined(__CURIUS_STACK_ASAN)
+    {
+        char* low = nullptr;
+        __curius_stack_range_of(&thread, &low, nullptr, nullptr);
+        __sanitizer_start_switch_fiber(&block->pool.asan_save, low, thread.reserve);
+    }
+#endif
     __curius_stack_switch(&block->pool.scheduler, thread.sp);
+#if defined(__CURIUS_STACK_ASAN)
+    __sanitizer_finish_switch_fiber(block->pool.asan_save, nullptr, nullptr);
+#endif
 #endif
 #if defined(__linux__) && defined(__x86_64__) && !defined(__CURIUS_STACK_ASAN)
     std::atomic_signal_fence(std::memory_order_acq_rel);
@@ -764,12 +916,17 @@ inline void __curius_stack_resume(__curius_stack_thread& thread) {
         std::snprintf(
             text,
             sizeof(text),
-            "Curius: thread (%u,%u,%u) of block (%u,%u,%u) of %s overflowed its stack of %llu KiB on the native CPU "
+            "Curius: thread (%u,%u,%u) of block (%u,%u,%u) of %s overflowed its stack of %llu KiB%s on the native CPU "
             "path; raise CuriusNativeStackBytes (the GPU allows 512 KiB of local memory per thread)",
             threadIdx.x, threadIdx.y, threadIdx.z,
             blockIdx.x, blockIdx.y, blockIdx.z,
             kernelName,
-            static_cast<unsigned long long>(thread.reserve / 1024u));
+            static_cast<unsigned long long>(thread.reserve / 1024u),
+#if defined(__CURIUS_STACK_ASAN)
+            " (4 times the value of CuriusNativeStackBytes under AddressSanitizer)");
+#else
+            "");
+#endif
         __curius_record_failure(CuriusErrorCode::InsufficientExecutionStack, text, 0u);
     }
     if (block->pending) {
@@ -782,9 +939,21 @@ inline void __curius_stack_resume(__curius_stack_thread& thread) {
 // The calling GPU thread leaves its stack for the launcher, which resumes it in a later round
 __noinline__ inline void __curius_stack_yield(__curius_stack_thread* self) {
 #if defined(_WIN32)
+#if defined(__CURIUS_STACK_ASAN) && defined(_M_X64)
+    self->asan_stack_limit = static_cast<uintptr_t>(__readgsqword(0x10));
+#endif
     SwitchToFiber(self->block->pool.scheduler);
 #elif defined(__linux__) && defined(__x86_64__)
+#if defined(__CURIUS_STACK_ASAN)
+    __curius_stack_pool& launcher = self->block->pool;
+    __sanitizer_start_switch_fiber(&self->asan_fake, launcher.asan_bottom, launcher.asan_size);
+#endif
     __curius_stack_switch(&self->sp, self->block->pool.scheduler);
+#if defined(__CURIUS_STACK_ASAN)
+    __sanitizer_finish_switch_fiber(self->asan_fake, &launcher.asan_bottom, &launcher.asan_size);
+    // The fake stack is the thread's again: a stale value would hide a missed destruction from the check at the release
+    self->asan_fake = nullptr;
+#endif
 #endif
 }
 
@@ -1157,14 +1326,14 @@ inline void __curius_stack_trim_kept() noexcept {
     size_t usable = 0;
     for (size_t i = 0; i < kept->size(); ++i) {
         __curius_stack_free_entry entry = (*kept)[i];
-        if (entry.reserve == __CURIUS_STACK_RESERVE_BYTES && entry.committed <= __curius_stack_keep_commit_bytes) {
+        if (entry.reserve == __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES && entry.committed <= __curius_stack_keep_commit_bytes) {
             (*kept)[usable++] = entry;
         } else {
             __curius_stack_pool::destroy(entry.stack, entry.reserve);
         }
     }
     kept->erase(kept->begin() + static_cast<std::ptrdiff_t>(usable), kept->end());
-    size_t perThread = __curius_stack_keep_bytes / __CURIUS_STACK_RESERVE_BYTES;
+    size_t perThread = __curius_stack_keep_bytes / __CURIUS_STACK_EFFECTIVE_RESERVE_BYTES;
     if (perThread > __curius_stack_keep_count) {
         perThread = __curius_stack_keep_count;
     }
@@ -1218,7 +1387,8 @@ inline __curius_stack_pool::~__curius_stack_pool() noexcept {
     __curius_stack_owner = previous_owner;
 }
 
-// Caps OpenMP concurrency per launch so active stacks stay within Linux's VMA budget (2 VMAs per stack)
+// Caps OpenMP concurrency per launch so active stacks stay within Linux's VMA budget (2 VMAs per stack, 3 under
+// AddressSanitizer: the fake stack that each suspended thread holds is a mapping of its own, made while the launch runs)
 inline int __curius_stack_thread_limit(
     uint64_t threadsPerBlock,
     int64_t totalBlocks = 0,
@@ -1235,7 +1405,11 @@ inline int __curius_stack_thread_limit(
     }
 #if defined(__linux__) && defined(__x86_64__)
     size_t budget = vmaBudgetOverride > 0 ? vmaBudgetOverride : __curius_linux_available_vmas();
+#if defined(__CURIUS_STACK_ASAN)
+    size_t stackBudget = budget / 3;
+#else
     size_t stackBudget = budget / 2;
+#endif
     uint64_t tpb = threadsPerBlock > 0 ? threadsPerBlock : 1;
     uint64_t allowed = static_cast<uint64_t>(stackBudget) / tpb;
     if (allowed < 1) {
