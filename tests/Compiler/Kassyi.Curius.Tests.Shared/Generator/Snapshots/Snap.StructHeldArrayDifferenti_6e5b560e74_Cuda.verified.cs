@@ -2916,12 +2916,12 @@ finally
 handle.Free();
 }
 }
-global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Pairs, native.Pairs.Data);
 }
 else
 {
 native.Pairs.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Pairs, native.Pairs.Data);
 native.Pairs.Length = view.Length;
 }
 }

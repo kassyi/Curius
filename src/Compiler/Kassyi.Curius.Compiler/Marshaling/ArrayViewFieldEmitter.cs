@@ -231,17 +231,19 @@ internal static class ArrayViewFieldEmitter
                         WritePinnedSpanCopy(writer, view, $"{native}.Data", toDevice: true);
                     }
                 }
-
-                if (resolves)
-                {
-                    WriteRecordView(writer, view, host, native, CudaArrays);
-                }
             }
 
             writer.AppendLine("else");
             using (writer.Scope())
             {
                 writer.AppendLine($"{native}.Data = {HostTypeNames.ArrayProxy}.EmptyArrayData;");
+            }
+
+            // [WHY] An empty view has an address too (EmptyArrayData): without its record, a kernel that clears the
+            // struct leaves a native value equal to the fallback, and the host would keep the old view
+            if (resolves)
+            {
+                WriteRecordView(writer, view, host, native, StructMarshalingEmitter.CudaArraysParameter);
             }
 
             writer.AppendLine($"{native}.Length = {View}.Length;");

@@ -400,6 +400,42 @@ public sealed class ViewFieldWriteBackDifferentialTests
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
+    // A kernel that clears the struct gives the caller a default view, whatever the view's form: an empty view over an
+    // array has an address on the device as well, which the launcher must record to see the clear
+    // mutant: CUDA records the view only when it is not empty -> emptyArray, emptyAtOffset and managerEmpty keep the view
+    [SkippableTheory]
+    [MemberData(nameof(ViewKinds))]
+    [Scenario(TestScenario.Boundary)]
+    public void SetStructToDefault_AnyViewForm_CallerHoldsDefaultView(string kind)
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] backing = [1, 2, 3];
+            var bag = new ViewWriteIntBag { Items = MakeView(kind, backing) };
+            path.Run(() => ViewFieldWriteBackDifferentialKernels.LaunchClearIntBagKernel(ref bag, blockDimX: 1));
+            Assert.True(bag.Items.Equals(default(Memory<int>)), $"{path.Name}: the view is {Describe(bag.Items)}");
+        }
+    }
+
+    // A default view has no address to compare with: any address the kernel left in it is an assignment, here of an
+    // empty view that is not default (the device cannot give the caller the array behind it)
+    // mutant: the assignment check drops (IsNull(view) && native.Data != 0) -> CUDA keeps default without a report
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ReassignMemoryField_DefaultGetsAnEmptyView_ThrowsInvalidOperation()
+    {
+        foreach (var path in DevicePaths())
+        {
+            path.Preflight?.Invoke();
+            var bag = new ViewWriteIntBag();
+            int[] other = [7];
+            var error = Record.Exception(() => path.Run(() =>
+                ViewFieldWriteBackDifferentialKernels.LaunchAssignEmptyViewKernel(ref bag, other, blockDimX: 1)));
+            Assert.IsType<InvalidOperationException>(error);
+        }
+    }
+
     // A kernel that never assigns the view must not be reported, whatever the view's form: no address to compare for
     // default, an address for an empty one, a MemoryManager behind the view
     [SkippableTheory]

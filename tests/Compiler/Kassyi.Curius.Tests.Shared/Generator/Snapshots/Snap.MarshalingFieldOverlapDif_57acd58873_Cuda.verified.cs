@@ -767,12 +767,12 @@ fixed (global::System.Int32* pView = view)
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Data.Data, (global::System.IntPtr)pView, (global::System.IntPtr)size, hStream));
 }
 }
-global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Data, native.Data.Data);
 }
 else
 {
 native.Data.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Data, native.Data.Data);
 native.Data.Length = view.Length;
 }
 }
@@ -898,12 +898,12 @@ fixed (global::System.Int32* pView = view)
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Data.Data, (global::System.IntPtr)pView, (global::System.IntPtr)size, hStream));
 }
 }
-global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, global::System.MemoryExtensions.AsMemory(host.Data), native.Data.Data);
 }
 else
 {
 native.Data.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, global::System.MemoryExtensions.AsMemory(host.Data), native.Data.Data);
 native.Data.Length = view.Length;
 }
 }
@@ -1438,12 +1438,12 @@ fixed (global::System.Int16* pView = view)
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Data.Data, (global::System.IntPtr)pView, (global::System.IntPtr)size, hStream));
 }
 }
-global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Data, native.Data.Data);
 }
 else
 {
 native.Data.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Data, native.Data.Data);
 native.Data.Length = view.Length;
 }
 }
@@ -1720,12 +1720,12 @@ finally
 handle.Free();
 }
 }
-global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Items, native.Items.Data);
 }
 else
 {
 native.Items.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Items, native.Items.Data);
 native.Items.Length = view.Length;
 }
 }
@@ -2101,12 +2101,12 @@ fixed (global::System.Int64* pView = view)
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Data.Data, (global::System.IntPtr)pView, (global::System.IntPtr)size, hStream));
 }
 }
-global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Data, native.Data.Data);
 }
 else
 {
 native.Data.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
 }
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, host.Data, native.Data.Data);
 native.Data.Length = view.Length;
 }
 }

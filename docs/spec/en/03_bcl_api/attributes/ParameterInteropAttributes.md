@@ -98,7 +98,7 @@ A field of a read-only view type (`ReadOnlyMemory<T>`, `ImmutableArray<T>`) that
 The launcher records and resolves the launch's arrays only when such an assignment can reach the caller:
 
 - a `ref` / `out` struct (or `Nullable` of one) that holds a `T[]` or a `Memory<T>` / `ArraySegment<T>`;
-- an array, span or memory of such structs, of structs that hold a `Memory<T>` / `ArraySegment<T>`, or of structs that hold a `Memory<T>` / `ArraySegment<T>` of structs that hold a `T[]` (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
+- an array, span or memory of such structs, or of structs that hold a `Memory<T>` / `ArraySegment<T>`, whatever its elements hold (not a `ReadOnlySpan<T>`, `ReadOnlyMemory<T>` or `ImmutableArray<T>`, whose elements the kernel cannot write);
 - a struct that holds such an array;
 - a `ref` / `out` array parameter of the element type a struct argument holds.
 

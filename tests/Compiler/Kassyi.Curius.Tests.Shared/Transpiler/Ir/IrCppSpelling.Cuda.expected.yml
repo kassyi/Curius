@@ -12319,6 +12319,12 @@
   "ViewFieldWriteBackDifferentialKernels.ArrayElementSliceKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "ViewFieldWriteBackDifferentialKernels.AssignEmptyViewKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ViewFieldWriteBackDifferentialKernels.ClearIntBagKernel":
+    "IrVariableReference/RefParameter": {matched: 1}
   "ViewFieldWriteBackDifferentialKernels.ClearNullableBagKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 2}

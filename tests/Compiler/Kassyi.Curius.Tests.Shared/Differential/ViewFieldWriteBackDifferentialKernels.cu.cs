@@ -214,6 +214,20 @@ public static partial class ViewFieldWriteBackDifferentialKernels
         outer.Inner.Items = outer.Inner.Items.Slice(1);
     }
 
+    /// <summary>Sets a struct that holds only a view to <see langword="default"/>.</summary>
+    [GpuKernel]
+    public static void ClearIntBagKernel(ref ViewWriteIntBag bag)
+    {
+        bag = default;
+    }
+
+    /// <summary>Assigns an empty slice of <paramref name="other"/>, which is not <see langword="default"/>.</summary>
+    [GpuKernel]
+    public static void AssignEmptyViewKernel(ref ViewWriteIntBag bag, Memory<int> other)
+    {
+        bag.Items = other.Slice(0, 0);
+    }
+
     /// <summary>Reads the length of the view and assigns nothing.</summary>
     [GpuKernel]
     public static void UntouchedKernel(ref ViewWriteIntBag bag, int[] sink)

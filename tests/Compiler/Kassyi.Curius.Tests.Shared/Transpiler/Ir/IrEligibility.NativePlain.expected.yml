@@ -3706,6 +3706,8 @@
 - {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ArrayElementLeafClearKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ArrayElementLeafSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ArrayElementSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.AssignEmptyViewKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ClearIntBagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ClearNullableBagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ClearNullableIntBagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs", method: "ViewFieldWriteBackDifferentialKernels.ClearNullableSegmentBagKernel", kind: "Kernel", count: 1}
