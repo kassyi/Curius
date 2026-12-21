@@ -1,0 +1,318 @@
+#nullable enable
+using System.Reflection;
+using System.Runtime.Loader;
+using Kassyi.Curius.Naming;
+using Kassyi.Curius.Tests.Shared.Helpers;
+
+namespace Kassyi.Curius.Tests.Shared.Generator;
+
+/// <summary>
+/// A struct of the source and a struct of an extern-aliased reference with the same full name in one kernel: the source
+/// type is numbered (<c>_o{n}</c>, after the types of the references), so that the two never share a C++ name or an
+/// include guard, and the values of one are not read through the layout of the other.
+/// </summary>
+[Category(TestCategory.Compiler)]
+[TestTarget(ExecutionTarget.CpuExecution)]
+public class TypeNameCollisionTests
+{
+    private const string LibrarySource = """
+        using Kassyi.Curius.Core;
+
+        namespace N
+        {
+            public struct T { public int V; }
+            public struct O { public int A; public struct I { public int V; } }
+            public struct G<U> { public U V; }
+
+            public static class LibraryFunctions
+            {
+                [GpuDeviceFunction]
+                public static int Use(T t, O.I i, G<int> g) => t.V + i.V + g.V;
+            }
+        }
+        """;
+
+    // The source declares the same full names with wider fields, so a read through the wrong layout gives another value
+    private const string KernelSource = """
+        extern alias X;
+        using Kassyi.Curius.Core;
+        namespace N
+        {
+            public struct T { public long V; }
+            public struct O { public long A; public struct I { public long V; } }
+            public struct G<U> { public U V; public long W; }
+        }
+
+        namespace CollisionRun
+        {
+            public static partial class CollisionKernels
+            {
+                [GpuKernel]
+                public static void CollisionKernel(long[] o)
+                {
+                    int t = ThreadIndex.X;
+                    var a = new N.T { V = 1L << 40 };
+                    var b = new X::N.T { V = 7 };
+                    var c = new N.O.I { V = 1L << 41 };
+                    var d = new X::N.O.I { V = 9 };
+                    var e = new N.G<int> { V = 3, W = 1L << 42 };
+                    var f = new X::N.G<int> { V = 4 };
+                    o[t] = a.V + b.V + c.V + d.V + e.V + e.W + f.V;
+                }
+            }
+
+            public static class Runner
+            {
+                public static void Go(long[] o) => CollisionKernels.LaunchCollisionKernel(o, blockDimX: 1);
+            }
+        }
+        """;
+
+    private static byte[] BuildLibrary(string assemblyName)
+    {
+#pragma warning disable RS0030 // The single place that parses the source of the in-memory reference library
+        var library = CSharpCompilation.Create(assemblyName,
+            [CSharpSyntaxTree.ParseText(LibrarySource)],
+            RoslynTestUtility.BaseReferences,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+#pragma warning restore RS0030
+        using var image = new MemoryStream();
+        Assert.True(library.Emit(image).Success);
+        return image.ToArray();
+    }
+
+    // The library as its own build makes it: the generator runs on it, so it exports device code (its records)
+    private static MetadataReference BuildExportingLibrary(string assemblyName, string alias) =>
+        DeviceLibraryBuilder.Build(assemblyName, null, LibrarySource).WithAliases([alias]);
+
+    private static string GeneratedText(Compilation output, Compilation input)
+    {
+        var inputTrees = input.SyntaxTrees.ToHashSet();
+        return string.Concat(output.SyntaxTrees.Where(tree => !inputTrees.Contains(tree)).Select(static tree => tree.ToString()));
+    }
+
+    private static int CountOf(string text, string token)
+    {
+        var count = 0;
+        for (var at = text.IndexOf(token, StringComparison.Ordinal); at >= 0;
+             at = text.IndexOf(token, at + token.Length, StringComparison.Ordinal))
+        {
+            count++;
+        }
+
+        return count;
+    }
+
+    private static (Compilation Input, Compilation Output) Generate(string dialect, string source,
+        params MetadataReference[] references)
+    {
+        var input = RoslynTestUtility.CreateCompilation(source).AddReferences(references);
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(input, dialect);
+        return (input, output);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public void Generate_SourceTypeAndAliasedTypeWithOneFullName_NumbersTheSourceType(string dialect)
+    {
+        var library = BuildExportingLibrary("AliasedLib", "X");
+
+        var (input, output) = Generate(dialect, KernelSource, library);
+
+        var text = GeneratedText(output, input);
+        Assert.Empty(KernelDiagnostics.FindStatedFailures(new KernelDiagnosticsRun(input, output, [], [])));
+        // The source type is numbered and the referenced one keeps its name: both are written, each with its own guard
+        Assert.True(CountOf(text, "__curius_ty_N__T_o1") > 0);
+        Assert.True(CountOf(text, "__curius_ty_N__T") > CountOf(text, "__curius_ty_N__T_o1"));
+        Assert.True(CountOf(text, "__curius_ty_N__O_o1__I") > 0);
+        Assert.True(CountOf(text, "__curius_ty_N__O__I") > 0);
+        Assert.True(CountOf(text, "__CURIUS_STRUCT___curius_ty_N__T_o1") > 0);
+        Assert.True(CountOf(text, "__CURIUS_STRUCT___curius_ty_N__T") > CountOf(text, "__CURIUS_STRUCT___curius_ty_N__T_o1"));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Generate_NoReferenceDeclaresTheFullName_AddsNoOrdinal()
+    {
+        var library = BuildExportingLibrary("AliasedLib", "X");
+        const string Source = """
+            extern alias X;
+            using Kassyi.Curius.Core;
+            namespace M { public struct T { public long V; } }
+            namespace CollisionRun
+            {
+                public static partial class PlainKernels
+                {
+                    [GpuKernel]
+                    public static void PlainKernel(long[] o)
+                    {
+                        var a = new M.T { V = 1L << 40 };
+                        var b = new X::N.T { V = 7 };
+                        o[ThreadIndex.X] = a.V + b.V;
+                    }
+                }
+            }
+            """;
+
+        var (input, output) = Generate("Cuda", Source, library);
+
+        Assert.DoesNotContain("__curius_ty_M__T_o", GeneratedText(output, input), StringComparison.Ordinal);
+    }
+
+    // A source type that two references share its full name with comes after both, whatever the order of the references
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generate_TwoReferencesDeclareTheFullName_NumbersAfterBothInAnyOrder()
+    {
+        var x = BuildExportingLibrary("AliasedLibX", "X");
+        var y = BuildExportingLibrary("AliasedLibY", "Y");
+        const string Source = """
+            extern alias X;
+            extern alias Y;
+            using Kassyi.Curius.Core;
+            namespace N { public struct T { public long V; } }
+            namespace CollisionRun
+            {
+                public static partial class OrderKernels
+                {
+                    [GpuKernel]
+                    public static void OrderKernel(long[] o)
+                    {
+                        var a = new N.T { V = 1L << 40 };
+                        var b = new X::N.T { V = 7 };
+                        o[ThreadIndex.X] = a.V + b.V;
+                    }
+                }
+            }
+            """;
+
+        var (inputXy, outputXy) = Generate("Cuda", Source, x, y);
+        var (inputYx, outputYx) = Generate("Cuda", Source, y, x);
+
+        var xy = GeneratedText(outputXy, inputXy);
+        Assert.Contains("__curius_ty_N__T_o2", xy, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_ty_N__T_o1", xy, StringComparison.Ordinal);
+        Assert.Equal(xy, GeneratedText(outputYx, inputYx));
+    }
+
+    // Two referenced types with one full name that one kernel uses have no source side to number
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Analyze_TwoReferencedTypesWithOneFullName_ReportsCuri0090(string dialect)
+    {
+        var x = BuildExportingLibrary("AliasedLibX", "X");
+        var y = BuildExportingLibrary("AliasedLibY", "Y");
+        const string Source = """
+            extern alias X;
+            extern alias Y;
+            using Kassyi.Curius.Core;
+            namespace CollisionRun
+            {
+                public static partial class PairKernels
+                {
+                    [GpuKernel]
+                    public static void PairKernel(int[] o)
+                    {
+                        var a = new X::N.T { V = 1 };
+                        var b = new Y::N.T { V = 2 };
+                        o[ThreadIndex.X] = a.V + b.V;
+                    }
+                }
+            }
+            """;
+
+        var run = await KernelDiagnostics.RunCompilationAsync(
+            RoslynTestUtility.CreateCompilation(Source).AddReferences(x, y), dialect);
+
+        Assert.Contains(run.Analyzer.Concat(run.Generator),
+            static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Generate_SourceTypeAndAliasedType_ManagedRunReadsBothLayouts()
+    {
+        var libraryBytes = BuildLibrary("AliasedLib");
+        var input = RoslynTestUtility.CreateCompilation(KernelSource)
+            .AddReferences(MetadataReference.CreateFromImage(libraryBytes).WithAliases(["X"]));
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(input, "Cpu");
+        using var image = new MemoryStream();
+        var emitted = output.Emit(image);
+        Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error)));
+
+        var context = new AssemblyLoadContext("CollisionRun", isCollectible: true);
+        context.Resolving += (_, name) =>
+            name.Name == "AliasedLib" ? context.LoadFromStream(new MemoryStream(libraryBytes)) : null;
+        try
+        {
+            image.Position = 0;
+            var assembly = context.LoadFromStream(image);
+            var result = new long[1];
+            ManagedKernelRun.Run(() => InvokeLaunch(assembly, result));
+
+            Assert.Equal((1L << 40) + 7 + (1L << 41) + 9 + 3 + (1L << 42) + 4, result[0]);
+        }
+        finally
+        {
+            context.Unload();
+        }
+    }
+
+    // Without an extern alias the source type hides the one of the reference, as in C#: nothing shares its name
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Generate_ReferenceWithoutAlias_AddsNoOrdinal()
+    {
+        var library = DeviceLibraryBuilder.Build("PlainLib", null, LibrarySource);
+        const string Source = """
+            using Kassyi.Curius.Core;
+            namespace N { public struct T { public long V; } }
+            namespace CollisionRun
+            {
+                public static partial class UnaliasedKernels
+                {
+                    [GpuKernel]
+                    public static void UnaliasedKernel(long[] o)
+                    {
+                        var a = new N.T { V = 5 };
+                        o[ThreadIndex.X] = a.V;
+                    }
+                }
+            }
+            """;
+
+        var (input, output) = Generate("Cuda", Source, library);
+
+        var text = GeneratedText(output, input);
+        Assert.True(CountOf(text, "__curius_ty_N__T") > 0);
+        Assert.Equal(0, CountOf(text, "__curius_ty_N__T_o"));
+    }
+
+    // Reflection is the only way to call an assembly that the test compiled at run time
+    private static void InvokeLaunch(Assembly assembly, long[] o)
+    {
+#pragma warning disable RS0030 // The runner lives in an assembly compiled by this test
+        var go = assembly.GetType("CollisionRun.Runner")?.GetMethod("Go");
+        Assert.NotNull(go);
+        go.Invoke(null, [o]);
+#pragma warning restore RS0030
+    }
+
+    // The ordinal of a type is the one the grammar already has: the name decodes to the path with the ordinal
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TryDecodePath_OrdinalOnATypeSegment_RoundTrips()
+    {
+        var path = new GlobalNamePath([new GlobalNameSegment("N"), new GlobalNameSegment("T", overloadOrdinal: 1)]);
+
+        var encoded = CuriusNameEncoding.Encode(path);
+
+        Assert.Equal("N__T_o1", encoded);
+        Assert.True(CuriusNameEncoding.TryDecodePath(encoded, out var decoded));
+        Assert.Equal(path, decoded);
+    }
+}

@@ -35,7 +35,8 @@ internal static class DeviceImportAssembler
             {
                 DeviceExportTable.ForAssembly(assembly).Records
                     .AsStackEnumerable()
-                    .Where(compilation, static (imported, c) => imported.IsCompatible && !IsDeclaredIn(imported.Record, c))
+                    .Where((compilation, aliased: GlobalCppNames.IsAliasedOnly(reference)),
+                        static (imported, s) => imported.IsCompatible && (s.aliased || !IsDeclaredIn(imported.Record, s.compilation)))
                     .AddTo(records);
             }
         }
@@ -62,7 +63,8 @@ internal static class DeviceImportAssembler
     }
 
     // [WHY] A record of a path that the compilation declares itself would be emitted under the same C++ name as the
-    // compilation's own text (CURI0090 when the other assembly's one is used); the compilation's own declaration wins
+    // compilation's own text (CURI0090 when the other assembly's one is used); the compilation's own declaration wins.
+    // An extern-aliased assembly is the exception: the compilation's type is numbered (GlobalCppNames), so both stay
     private static bool IsDeclaredIn(DeviceExportRecord record, Compilation compilation) =>
         DeviceExportTable.IsDeclaredIn(record, compilation);
 
