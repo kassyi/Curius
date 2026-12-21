@@ -3082,12 +3082,38 @@
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.Pair", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.Pair", reason: "None", count: 1}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.ReceiverGetterKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "CapturedItemsHolder.First", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "CapturedItemsHolder.First", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "NativePlain:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", reason: "UnsupportedForm", detail: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", unsupported: "NativePlain:IrVariableReference/This", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignBesideOutStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignBothKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignCapturedParameterKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignDefaultKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignFieldOfInStructKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignFieldOfRefReadOnlyStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignFieldPartialKernel", kind: "Kernel", count: 2}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignHeldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignMixedKindsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignNestedPrivateFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignNullKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignPrivateFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignPrivateFieldOfInStructKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignPrivateFieldThroughStructKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignSelfKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignThenFailKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "RefArrayArgumentDifferentialKernels.AssignThenStopKernel", kind: "Kernel", count: 1}
