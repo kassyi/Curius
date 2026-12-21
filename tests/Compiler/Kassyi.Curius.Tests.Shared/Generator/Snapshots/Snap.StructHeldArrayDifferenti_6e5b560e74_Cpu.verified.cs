@@ -1995,7 +1995,7 @@ for (int i = 0; i < view.Length; i++)
 Unmarshal_HeldArrayPair(ref view[i], ref shadow[i], launchArrays, hStream);
 }
 }
-if (native.Pairs.Length != view.Length || native.Pairs.Data != viewBefore)
+if (native.Pairs.Length != view.Length || native.Pairs.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Pairs.Data != global::System.IntPtr.Zero))
 {
 if (native.Pairs.Data == global::System.IntPtr.Zero && native.Pairs.Length == 0)
 {
@@ -2003,7 +2003,7 @@ host.Pairs = default;
 }
 else
 {
-throw global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewReassigned("HeldViewHolder.Pairs");
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "HeldViewHolder.Pairs");
 }
 }
 }

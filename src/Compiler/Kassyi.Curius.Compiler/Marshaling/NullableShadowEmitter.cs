@@ -162,7 +162,7 @@ internal static class NullableShadowEmitter
             writer.AppendLine($"if ({Native}.HasValue == 0)");
             using (writer.Scope())
             {
-                WriteClearedValueArrays(writer, plan, resolves);
+                WriteClearedValueArrays(writer, plan, dialect, resolves);
                 writer.AppendLine($"{Host} = null;");
                 writer.AppendLine("return;");
             }
@@ -179,8 +179,24 @@ internal static class NullableShadowEmitter
     // [WHY] The kernel may write the elements of an array the value holds and then set the Nullable to null: the arrays
     // are still the caller's, so their elements come back before the value goes. The launch's arrays find the data each
     // array had at the launch (HeldArrayResolution.DataBefore), as the cleared native value may no longer name it
-    private static void WriteClearedValueArrays(SourceWriter writer, NullableShadowPlan plan, bool resolves)
+    private static void WriteClearedValueArrays(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect,
+        bool resolves)
     {
+        // A Nullable of a view: the elements the kernel wrote through the view come back from the address recorded
+        // before the launch, as the cleared native value no longer names it
+        if (resolves && plan.ValueForm == NullableValueForm.ArrayView)
+        {
+            writer.AppendLine($"if ({Host}.HasValue)");
+            using (writer.Scope())
+            {
+                writer.AppendLine($"{plan.ValueTypeName} {Cleared} = {Host}.GetValueOrDefault();");
+                ArrayViewFieldEmitter.WriteUnmarshal(writer, GetArrayValue(plan), Cleared, $"{Native}.Value", dialect,
+                    resolves);
+            }
+
+            return;
+        }
+
         if (!resolves || plan.ValueForm != NullableValueForm.Shadow ||
             plan.ValueUnmarshalArraysMethodName is not { } valueArrays)
         {
@@ -251,8 +267,10 @@ internal static class NullableShadowEmitter
                 writer.AppendLine($"{Value} = {Native}.Value;");
                 break;
             case NullableValueForm.ArrayView:
+                // [WHY] The kernel may assign the view the Nullable holds: default goes back to the host, any other
+                // view is reported (ArrayViewFieldEmitter.WriteUnmarshal)
                 ArrayViewFieldEmitter.WriteUnmarshal(writer, GetArrayValue(plan), Value, $"{Native}.Value", dialect,
-                    resolves);
+                    resolves, field: resolves ? plan.DisplayName : null);
                 break;
             default:
                 writer.AppendLine($"fixed (byte* pField = {Native}.Value)");

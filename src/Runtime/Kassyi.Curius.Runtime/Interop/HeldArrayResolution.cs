@@ -74,14 +74,24 @@ public static class HeldArrayResolution
             : fallback;
 
     /// <summary>
-    /// Creates the exception of a kernel that assigned to a view field a view other than <see langword="default"/>: the
-    /// device cannot create memory for the caller, so no host memory can be given to the field.
+    /// Records that the kernel assigned to a view field a view other than <see langword="default"/>: the device cannot
+    /// create memory for the caller, so no host memory can be given to the field. The launcher reports it after the
+    /// launch's own error and after every other argument went back (<see cref="ILaunchArrayRegions.ThrowIfUnresolved"/>).
     /// </summary>
+    /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
     /// <param name="field">The field as the user wrote it, for the report.</param>
-    /// <returns>The exception to throw.</returns>
-    public static InvalidOperationException ViewReassigned(string field) =>
-        new($"Curius: the kernel assigned to the view field '{field}' a view other than default; the device cannot " +
-            "create memory for the caller, so only default can be given back.");
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="regions"/> is <see langword="null"/>: without the launch's arrays the report cannot wait.
+    /// </exception>
+    public static void MarkViewReassigned(ILaunchArrayRegions? regions, string field)
+    {
+        if (regions is null)
+        {
+            throw ArrayReferenceMatch.ViewFieldReassigned(null, field);
+        }
+
+        regions.MarkViewReassigned(field);
+    }
 
     // The array or memory manager behind the view, with the view's start and length in it
     private static bool TryGetOwner<T>(Memory<T> view, [NotNullWhen(true)] out object? owner, out int start, out int length)

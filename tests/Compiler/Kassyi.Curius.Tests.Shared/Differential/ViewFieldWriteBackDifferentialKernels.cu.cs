@@ -32,6 +32,25 @@ public struct ViewWriteSegmentBag
     public ArraySegment<int> Items;
 }
 
+/// <summary>A struct that holds only a <c>Memory</c> of converted elements.</summary>
+public struct ViewWriteLeafBag
+{
+    public Memory<ViewWriteLeaf> Items;
+}
+
+/// <summary>A struct that holds only a nullable <c>Memory</c>.</summary>
+public struct ViewWriteOptBag
+{
+    public Memory<int>? Items;
+}
+
+/// <summary>A struct that holds a struct that holds only a <c>Memory</c> of converted elements (depth 2).</summary>
+public struct ViewWriteOuter
+{
+    public int Tag;
+    public ViewWriteLeafBag Inner;
+}
+
 /// <summary>
 /// Kernels that write through a view field of a <c>ref</c> struct argument and then clear or assign the struct or the
 /// field. Every kernel runs on one thread.
@@ -90,5 +109,122 @@ public static partial class ViewFieldWriteBackDifferentialKernels
     public static void ReassignViewFieldKernel(ref ViewWriteBag bag, ViewWriteBag other)
     {
         bag.Items = other.Items;
+    }
+
+    /// <summary>Assigns <see langword="default"/> to the view of a nullable view field (it keeps its value).</summary>
+    [GpuKernel]
+    public static void OptDefaultValueKernel(ref ViewWriteOptBag bag)
+    {
+        bag.Items = default(Memory<int>);
+    }
+
+    /// <summary>Assigns a slice of the view to a nullable view field.</summary>
+    [GpuKernel]
+    public static void OptSliceKernel(ref ViewWriteOptBag bag)
+    {
+        bag.Items = bag.Items.GetValueOrDefault().Slice(1);
+    }
+
+    /// <summary>Assigns <see langword="null"/> to a nullable view field.</summary>
+    [GpuKernel]
+    public static void OptNullKernel(ref ViewWriteOptBag bag)
+    {
+        bag.Items = null;
+    }
+
+    /// <summary>Writes through the view of element 0 of an array, then sets the element to <see langword="default"/>.</summary>
+    [GpuKernel]
+    public static void ArrayElementClearKernel(ViewWriteIntBag[] bags)
+    {
+        bags[0].Items.Span[0] = 5;
+        bags[0] = default;
+    }
+
+    /// <summary>The same with converted elements.</summary>
+    [GpuKernel]
+    public static void ArrayElementLeafClearKernel(ViewWriteLeafBag[] bags)
+    {
+        bags[0].Items.Span[0].Tag = 5;
+        bags[0] = default;
+    }
+
+    /// <summary>The same through a span of the elements.</summary>
+    [GpuKernel]
+    public static void SpanElementClearKernel(Span<ViewWriteIntBag> bags)
+    {
+        bags[0].Items.Span[0] = 5;
+        bags[0] = default;
+    }
+
+    /// <summary>The same through a memory of the elements.</summary>
+    [GpuKernel]
+    public static void MemoryElementClearKernel(Memory<ViewWriteIntBag> bags)
+    {
+        bags.Span[0].Items.Span[0] = 5;
+        bags.Span[0] = default;
+    }
+
+    /// <summary>Assigns <see langword="default"/> to the view field of element 0 of an array.</summary>
+    [GpuKernel]
+    public static void ArrayElementDefaultFieldKernel(ViewWriteIntBag[] bags)
+    {
+        bags[0].Items = default;
+    }
+
+    /// <summary>Assigns a slice of the view to the view field of element 0 of an array.</summary>
+    [GpuKernel]
+    public static void ArrayElementSliceKernel(ViewWriteIntBag[] bags)
+    {
+        bags[0].Items = bags[0].Items.Slice(1);
+    }
+
+    /// <summary>The same with converted elements.</summary>
+    [GpuKernel]
+    public static void ArrayElementLeafSliceKernel(ViewWriteLeafBag[] bags)
+    {
+        bags[0].Items = bags[0].Items.Slice(1);
+    }
+
+    /// <summary>Assigns <see langword="default"/> to an <c>ArraySegment</c> field.</summary>
+    [GpuKernel]
+    public static void SegmentDefaultKernel(ref ViewWriteSegmentBag bag)
+    {
+        bag.Items = default;
+    }
+
+    /// <summary>Sets an <c>out</c> struct to <see langword="default"/>.</summary>
+    [GpuKernel]
+    public static void OutDefaultKernel(out ViewWriteIntBag bag)
+    {
+        bag = default;
+    }
+
+    /// <summary>Writes through the view two levels down, then sets the outer struct to <see langword="default"/>.</summary>
+    [GpuKernel]
+    public static void NestedClearKernel(ref ViewWriteOuter outer)
+    {
+        outer.Inner.Items.Span[0].Tag = 5;
+        outer = default;
+    }
+
+    /// <summary>Assigns a slice of the view two levels down.</summary>
+    [GpuKernel]
+    public static void NestedSliceKernel(ref ViewWriteOuter outer)
+    {
+        outer.Inner.Items = outer.Inner.Items.Slice(1);
+    }
+
+    /// <summary>Reads the length of the view and assigns nothing.</summary>
+    [GpuKernel]
+    public static void UntouchedKernel(ref ViewWriteIntBag bag, int[] sink)
+    {
+        sink[0] = bag.Items.Length;
+    }
+
+    /// <summary>Reads the length of the view of converted elements and assigns nothing.</summary>
+    [GpuKernel]
+    public static void UntouchedLeafKernel(ref ViewWriteLeafBag bag, int[] sink)
+    {
+        sink[0] = bag.Items.Length;
     }
 }

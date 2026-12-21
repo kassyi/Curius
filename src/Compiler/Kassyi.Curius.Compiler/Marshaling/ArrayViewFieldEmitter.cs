@@ -97,14 +97,19 @@ internal static class ArrayViewFieldEmitter
 
     private const string ViewBefore = "viewBefore";
 
-    // if (<native>.Length != view.Length || <native>.Data != viewBefore)
-    // { if (<native>.Data == IntPtr.Zero && <native>.Length == 0) <host> = default; else throw ViewReassigned("<field>"); }
+    // if (<native>.Length != view.Length || <native>.Data != viewBefore || (ArrayPinning.IsNull(view) && <native>.Data != IntPtr.Zero))
+    // { if (<native>.Data == IntPtr.Zero && <native>.Length == 0) <host> = default;
+    //   else HeldArrayResolution.MarkViewReassigned(launchArrays, "<field>"); }
     // [WHY] The kernel assigned the view field. C# gives the caller what it assigned; the device can only clear the view
     // (default), as it cannot create memory for the caller. Any other view would have to be found among the launch's
-    // memory by address, which a slice has no identity for, so it is reported (fail closed)
+    // memory by address, which a slice has no identity for, so it is reported after the launch, as an array that is
+    // none of the launch's is (ILaunchArrayRegions.ThrowIfUnresolved), once every other argument went back. A host view
+    // over no memory has no address to compare with, so any address the kernel left in it is an assignment
     private static void WriteAssignmentCheck(SourceWriter writer, string host, string native, string field)
     {
-        writer.AppendLine($"if ({native}.Length != {View}.Length || {native}.Data != {ViewBefore})");
+        writer.AppendLine(
+            $"if ({native}.Length != {View}.Length || {native}.Data != {ViewBefore} || " +
+            $"({ArrayPinning}.IsNull({View}) && {native}.Data != {HostTypeNames.IntPtr}.Zero))");
         using (writer.Scope())
         {
             writer.AppendLine($"if ({native}.Data == {HostTypeNames.IntPtr}.Zero && {native}.Length == 0)");
@@ -117,7 +122,8 @@ internal static class ArrayViewFieldEmitter
             using (writer.Scope())
             {
                 writer.AppendLine(
-                    $"throw {HostTypeNames.HeldArrayResolution}.ViewReassigned({SymbolDisplay.FormatLiteral(field, quote: true)});");
+                    $"{HostTypeNames.HeldArrayResolution}.MarkViewReassigned({StructMarshalingEmitter.LaunchArraysParameter}, " +
+                    $"{SymbolDisplay.FormatLiteral(field, quote: true)});");
             }
         }
     }

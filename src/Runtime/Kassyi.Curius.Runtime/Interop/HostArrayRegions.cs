@@ -34,6 +34,7 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     // The arrays claimed without an entry, created only when such a claim happens
     private HashSet<object>? _unrecordedClaims;
     private string? _unresolvedField;
+    private string? _reassignedViewField;
     // The views recorded before the launch, created only when a view is recorded
     private LaunchViewRecords? _views;
     private readonly HostArrayCopies? _copies;
@@ -268,11 +269,19 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     public void MarkUnresolved(string field) => _unresolvedField ??= field;
 
     /// <inheritdoc />
+    public void MarkViewReassigned(string field) => _reassignedViewField ??= field;
+
+    /// <inheritdoc />
     public void ThrowIfUnresolved(string kernel)
     {
         if (_unresolvedField is { } field)
         {
             throw ArrayReferenceMatch.FieldNotAnArgument(kernel, field);
+        }
+
+        if (_reassignedViewField is { } viewField)
+        {
+            throw ArrayReferenceMatch.ViewFieldReassigned(kernel, viewField);
         }
     }
 

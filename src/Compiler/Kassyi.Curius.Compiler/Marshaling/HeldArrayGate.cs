@@ -36,7 +36,7 @@ internal static class HeldArrayGate
             var isReference = parameter.RefKind is RefKind.Ref or RefKind.Out;
             if ((isReference && walk.HoldsArray(type, null, ofHolders: false, includeWritableViews: true)) ||
                 IsArrayOfHolders(type, walk) ||
-                walk.HoldsArray(type, null, ofHolders: true) ||
+                walk.HoldsArray(type, null, ofHolders: true, includeWritableViews: true) ||
                 (isReference && type.TryGetArrayLikeElementType(out var element) &&
                  AnotherHolds(kernel, parameter, element, walk)))
             {
@@ -56,13 +56,15 @@ internal static class HeldArrayGate
         arrayParameter.ContainingSymbol is IMethodSymbol kernel &&
         AnotherHolds(kernel, arrayParameter, element, new Walk());
 
-    // An array-like type whose elements are structs that hold a T[] at any depth of struct fields, and that the kernel
-    // can write (not ReadOnlySpan, ReadOnlyMemory or ImmutableArray)
-    // or hold, through a writable view (Memory<T>, ArraySegment<T>), an array-like field whose elements hold a T[]
+    // An array-like type whose elements are structs that hold a T[] or a writable view (Memory<T>, ArraySegment<T>) at
+    // any depth of struct fields, or an array-like field whose elements do, and that the kernel can write (not
+    // ReadOnlySpan, ReadOnlyMemory or ImmutableArray). The caller shares the elements, so the kernel may clear or assign
+    // one (h[0] = default) after it wrote through its view. Only the element's form decides, not the other parameters
     private static bool IsArrayOfHolders(ITypeSymbol type, Walk walk) =>
         !InParameterAliasing.IsReadOnlyContainer(type) &&
         type.TryGetArrayLikeElementType(out var element) &&
-        (walk.HoldsArray(element, null, ofHolders: false) || walk.HoldsArray(element, null, ofHolders: true));
+        (walk.HoldsArray(element, null, ofHolders: false, includeWritableViews: true) ||
+         walk.HoldsArray(element, null, ofHolders: true, includeWritableViews: true));
 
     // Whether a parameter other than the array parameter holds a T[] of its element type, in a struct field at any depth
     // or in the elements of an array-like parameter or field
@@ -143,7 +145,7 @@ internal static class HeldArrayGate
                 {
                     if (ofHolders
                             ? !InParameterAliasing.IsReadOnlyContainer(memberType) &&
-                              Holds(memberElement, null, ofHolders: false, includeWritableViews: false, depth + 1)
+                              Holds(memberElement, null, ofHolders: false, includeWritableViews, depth + 1)
                             : memberType is IArrayTypeSymbol &&
                               (element is null || SymbolEqualityComparer.Default.Equals(memberElement, element)))
                     {

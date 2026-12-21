@@ -80,7 +80,14 @@ public interface ILaunchArrayRegions
     /// <param name="field">The field as the user wrote it (<c>Holder.Items</c>).</param>
     void MarkUnresolved(string field);
 
-    /// <summary>Throws when a field could not be resolved (<see cref="MarkUnresolved"/>).</summary>
+    /// <summary>
+    /// Records that the kernel assigned to a view field a view other than <see langword="default"/>, which the launcher
+    /// reports after the launch's own error (<see cref="ThrowIfUnresolved"/>). The first one is kept.
+    /// </summary>
+    /// <param name="field">The field as the user wrote it.</param>
+    void MarkViewReassigned(string field);
+
+    /// <summary>Throws when a field could not be resolved (<see cref="MarkUnresolved"/>, <see cref="MarkViewReassigned"/>).</summary>
     /// <param name="kernel">The kernel as the user wrote it.</param>
     /// <exception cref="InvalidOperationException">A field could not be resolved.</exception>
     void ThrowIfUnresolved(string kernel);
