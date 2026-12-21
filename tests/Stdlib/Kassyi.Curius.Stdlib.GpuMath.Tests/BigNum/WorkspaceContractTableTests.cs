@@ -1,3 +1,6 @@
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
+
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 // Properties checked here (property-test-design §1): every public GpuMath entry point that takes several big numbers
@@ -22,7 +25,18 @@ public class WorkspaceContractTableTests
 
     // One entry point: the widths of its operands in call order, and the call (the home workspace is the one the
     // first operand lives on, for entries that take a workspace parameter)
+    // The memory of a workspace is device memory on the GPU and host memory under the CPU fallback, so the providers
+    // that read it are valid in one mode only: CSharpCpuBigIntProvider (Provider.Cpu.*) reads host memory and runs only
+    // under the CPU fallback; the kernel handlers (Provider.KernelBasic.*, Provider.KernelAdvanced.*) launch kernels on
+    // device memory, so their same-workspace control runs only on the GPU. Their reject rows run in both modes (the
+    // check sits before any read).
     private sealed record Entry(string Name, int[] Words, Action<GpuWorkspace, GpuBigUInt[]> Call);
+
+    private static bool CpuProvider(Entry entry) => entry.Name.StartsWith("Provider.Cpu.", StringComparison.Ordinal);
+
+    private static bool KernelHandler(Entry entry) =>
+        entry.Name.StartsWith("Provider.KernelBasic.", StringComparison.Ordinal)
+        || entry.Name.StartsWith("Provider.KernelAdvanced.", StringComparison.Ordinal);
 
     private static readonly Entry[] s_entries =
     [
@@ -82,7 +96,59 @@ public class WorkspaceContractTableTests
         new("RadixConverter.ConvertAndWrite", [Words],
             (home, o) => GpuRadixConverter.ConvertAndWrite(home, o[0], 10, new StringWriter())),
 
+        // GpuBigIntMatrix2x2 (the matrix lives on the home workspace; Multiply is in WorkspaceContractVectorTests)
+        new("Matrix.Apply", [Words, Words, Words, Words], (home, o) =>
+        {
+            using var matrix = new GpuBigIntMatrix2x2(home, Words, false);
+            matrix.Apply(o[0], o[1], o[2], o[3]);
+        }),
+
+        // The public providers: the workspace parameter and the operands. CuriusKernelProvider forwards to the two
+        // handlers (or to the CPU provider under the fallback), so each class is reached directly
+        new("Provider.Kernel.Add", [Words, Words, Words + 1],
+            (home, o) => new CuriusKernelProvider().Add(home, o[0], o[1], o[2])),
+        new("Provider.Kernel.CompareTo", [Words, Words],
+            (home, o) => new CuriusKernelProvider().CompareTo(home, o[0], o[1])),
+        new("Provider.Kernel.Mul", [Words, Words, 2 * Words],
+            (home, o) => new CuriusKernelProvider().Mul(home, o[0], o[1], o[2])),
+        new("Provider.Kernel.Gcd", [Words, Words, Words],
+            (home, o) => new CuriusKernelProvider().Gcd(home, o[0], o[1], o[2])),
+        new("Provider.KernelBasic.BitwiseAnd", [Words, Words, Words],
+            (home, o) => new KernelBasicMathHandler().BitwiseAnd(home, o[0], o[1], o[2])),
+        new("Provider.KernelBasic.ReadLeadingBits", [Words],
+            (home, o) => new KernelBasicMathHandler().ReadLeadingBits(home, o[0], out int _, out ulong _)),
+        new("Provider.KernelBasic.IsZero", [Words], (home, o) => new KernelBasicMathHandler().IsZero(home, o[0])),
+        new("Provider.KernelAdvanced.ModInverse", [Words, Words, Words],
+            (home, o) => new KernelAdvancedMathHandler().ModInverse(home, o[0], o[1], o[2])),
+        new("Provider.KernelAdvanced.SqrtFloorCorrection", [Words, Words, Words, Words, Words],
+            (home, o) => new KernelAdvancedMathHandler().SqrtFloorCorrection(home, o[0], o[1], o[2], o[3], o[4])),
+        new("Provider.KernelAdvanced.ModPowNttMegaKernel", [Words, Words, Words, Words, Words],
+            (home, o) => new KernelAdvancedMathHandler().ExecuteModPowNttMegaKernel(
+                home, o[0], o[1], o[2], o[3], o[4], 0, 0, 1u, 0u)),
+        new("Provider.Cpu.Add", [Words, Words, Words + 1],
+            (home, o) => CSharpCpuBigIntProvider.Instance.Add(home, o[0], o[1], o[2])),
+        new("Provider.Cpu.Mul", [Words, Words, 2 * Words],
+            (home, o) => CSharpCpuBigIntProvider.Instance.Mul(home, o[0], o[1], o[2])),
+        new("Provider.Cpu.Gcd", [Words, Words, Words],
+            (home, o) => CSharpCpuBigIntProvider.Instance.Gcd(home, o[0], o[1], o[2])),
+        new("Provider.Cpu.SqrtFloorCorrection", [Words, Words, Words, Words, Words],
+            (home, o) => CSharpCpuBigIntProvider.Instance.SqrtFloorCorrection(home, o[0], o[1], o[2], o[3], o[4])),
+
+        new("Algorithms.HypergeometricTerms.Merge", [Words, Words, Words, Words, Words, Words],
+            (home, o) => HypergeometricTerms.Merge(
+                home,
+                new HypergeometricTerms(new GpuBigInt(o[0], false), o[1], new GpuBigInt(o[2], false)),
+                new HypergeometricTerms(new GpuBigInt(o[3], false), o[4], new GpuBigInt(o[5], false))).Dispose()),
+
         // The expression layer: the target and every leaf belong to the evaluating workspace
+        new("Expr.CompileToGraph", [Words, Words, Words + 1],
+            (home, o) => (new GpuBigInt(o[0], false) + new GpuBigInt(o[1], false)).CompileToGraph(home, o[2]).Dispose()),
+        new("Expr.EvaluateWithCudaGraph", [Words, Words, Words + 1],
+            (home, o) => (new GpuBigInt(o[0], false) + new GpuBigInt(o[1], false)).EvaluateWithCudaGraph(home, o[2])
+                .Dispose()),
+        new("Expr.EvaluateWithCudaGraphAsync", [Words, Words, Words + 1],
+            (home, o) => (new GpuBigInt(o[0], false) + new GpuBigInt(o[1], false))
+                .EvaluateWithCudaGraphAsync(home, o[2]).AsTask().GetAwaiter().GetResult().Dispose()),
         new("Expr.ValueSetter", [Words, Words, Words], (_, o) => o[0].Value = o[1] + o[2]),
         new("Expr.UnsignedEvaluate", [Words, Words],
             (home, o) => (o[0] + o[1]).Node.Evaluate(home).Dispose()),
@@ -94,35 +160,42 @@ public class WorkspaceContractTableTests
             (home, o) => (new GpuBigInt(o[0], false) + new GpuBigInt(o[1], false)).Evaluate(o[2]).Dispose())
     ];
 
-    public static TheoryData<string, int> Rows
-    {
-        get
-        {
-            var data = new TheoryData<string, int>();
-            foreach (var entry in s_entries)
-            {
-                for (var position = 0; position < entry.Words.Length; position++)
-                {
-                    data.Add(entry.Name, position);
-                }
-            }
+    // The reject rows of the GPU run and of the CPU fallback run
+    public static TheoryData<string, int> Rows => RowsWhere(entry => !CpuProvider(entry));
 
-            return data;
+    public static TheoryData<string, int> CpuRows => RowsWhere(_ => true);
+
+    // The same-workspace controls of the GPU run and of the CPU fallback run
+    public static TheoryData<string> Names => NamesWhere(entry => !CpuProvider(entry));
+
+    public static TheoryData<string> CpuNames => NamesWhere(entry => !KernelHandler(entry));
+
+    private static TheoryData<string, int> RowsWhere(Func<Entry, bool> include)
+    {
+        var data = new TheoryData<string, int>();
+        foreach (var entry in s_entries)
+        {
+            for (var position = 0; include(entry) && position < entry.Words.Length; position++)
+            {
+                data.Add(entry.Name, position);
+            }
         }
+
+        return data;
     }
 
-    public static TheoryData<string> Names
+    private static TheoryData<string> NamesWhere(Func<Entry, bool> include)
     {
-        get
+        var data = new TheoryData<string>();
+        foreach (var entry in s_entries)
         {
-            var data = new TheoryData<string>();
-            foreach (var entry in s_entries)
+            if (include(entry))
             {
                 data.Add(entry.Name);
             }
-
-            return data;
         }
+
+        return data;
     }
 
     [SkippableTheory]
@@ -140,7 +213,7 @@ public class WorkspaceContractTableTests
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [TestTarget(ExecutionTarget.CpuExecution)]
-    [MemberData(nameof(Rows))]
+    [MemberData(nameof(CpuRows))]
     public void EntryPointUnderCpuFallback_OperandOnAnotherWorkspace_ThrowsArgumentException(string name, int position)
     {
         using var fallback = CpuFallbackScope.Enter();
@@ -163,7 +236,7 @@ public class WorkspaceContractTableTests
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [TestTarget(ExecutionTarget.CpuExecution)]
-    [MemberData(nameof(Names))]
+    [MemberData(nameof(CpuNames))]
     public void EntryPointUnderCpuFallback_AllOperandsOnOneWorkspace_IsNotRejectedForItsWorkspaces(string name)
     {
         using var fallback = CpuFallbackScope.Enter();
