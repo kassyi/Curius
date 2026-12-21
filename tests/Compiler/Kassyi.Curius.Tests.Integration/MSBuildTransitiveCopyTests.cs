@@ -68,7 +68,8 @@ public class MSBuildTransitiveCopyTests : IDisposable
         var producerObjDir = Path.Combine(producerDir, "obj", "Debug", "net10.0");
         Directory.CreateDirectory(producerObjDir);
         File.WriteAllText(Path.Combine(producerObjDir, "Dummy.cu"), "// Dummy CUDA");
-        File.WriteAllText(Path.Combine(producerObjDir, "Dummy.cpp"), "// Dummy CPP");
+        File.WriteAllText(Path.Combine(producerObjDir, "Dummy.cpp"),
+            NativeUnitFixtures.ModuleHeader() + "// Dummy CPP");
         // The targets compile only the sources that the generator lists in this manifest
         File.WriteAllLines(Path.Combine(producerObjDir, "Kassyi.Curius.Kernels.artifacts"), ["Dummy.cu", "Dummy.cpp"]);
 
@@ -176,8 +177,10 @@ public class MSBuildTransitiveCopyTests : IDisposable
         var producerObjDir = Path.Combine(producerDir, "obj", "Debug", "net10.0");
         Directory.CreateDirectory(producerObjDir);
         File.WriteAllText(Path.Combine(producerObjDir, "SplitMod.g.hpp"), "// header");
-        File.WriteAllText(Path.Combine(producerObjDir, "SplitMod.g.cpp"), "// unit 0");
-        File.WriteAllText(Path.Combine(producerObjDir, "SplitMod.1.g.cpp"), "// unit 1");
+        File.WriteAllText(Path.Combine(producerObjDir, "SplitMod.g.cpp"),
+            NativeUnitFixtures.ModuleHeader() + "// unit 0");
+        File.WriteAllText(Path.Combine(producerObjDir, "SplitMod.1.g.cpp"),
+            NativeUnitFixtures.ModuleHeader() + "// unit 1");
         File.WriteAllLines(
             Path.Combine(producerObjDir, "Kassyi.Curius.Kernels.artifacts"),
             ["SplitMod.g.cpp", "SplitMod.1.g.cpp"]);
