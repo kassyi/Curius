@@ -202,7 +202,8 @@ public class FreestandingNativeBuildTests
         Assert.DoesNotContain("-fopenmp", compile.Arguments, StringComparison.Ordinal);
         var link = Assert.Single(
             ctx.Runner.Invocations, i => i.Arguments.Contains("-shared", StringComparison.Ordinal));
-        Assert.StartsWith("-shared -ffreestanding -nostdlib -fPIC ", link.Arguments, StringComparison.Ordinal);
+        Assert.StartsWith(
+            "-shared -ffreestanding -nostdlib -fPIC -Wl,--no-undefined ", link.Arguments, StringComparison.Ordinal);
         Assert.DoesNotContain("-fopenmp", link.Arguments, StringComparison.Ordinal);
     }
 

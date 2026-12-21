@@ -210,8 +210,10 @@ public sealed class GccClangToolchain : INativeToolchain
         var joinedObjs = NativeToolchainHelper.JoinQuotedPaths(objPaths);
         // Keep the shared library mapped after dlopen/NativeLibrary.Free so an installed SIGSEGV handler is never unmapped.
         var nodeleteFlag = runsOnNativeStacks ? " -Wl,-z,nodelete" : "";
+        // [WHY] --no-undefined: -shared accepts an undefined symbol, which only dlopen would report, and the caller
+        // then falls back to its managed route without a word. A freestanding module must define everything it calls.
         var args = _freestanding
-            ? $"-shared -ffreestanding -nostdlib -fPIC {joinedObjs} -o \"{outputPath}\""
+            ? $"-shared -ffreestanding -nostdlib -fPIC -Wl,--no-undefined {joinedObjs} -o \"{outputPath}\""
             : $"-shared -fopenmp{nodeleteFlag}{BuildSanitizerFlags(sanitizers)} {joinedObjs} -o \"{outputPath}\"";
 
         log.LogMessage(
