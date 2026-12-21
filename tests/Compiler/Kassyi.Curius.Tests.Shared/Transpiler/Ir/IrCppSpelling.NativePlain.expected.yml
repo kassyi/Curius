@@ -18504,6 +18504,16 @@
     "IrConversion/Cast": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.ForEachNullableByteKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrConversion/Cast": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CheckedArithmeticKernels.ForEachTupleByteKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "CheckedArithmeticKernels.IncrementByteKernel":
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.IncrementIntKernel":
@@ -18612,6 +18622,14 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "CheckedArithmeticKernels.SegmentCompoundAddKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CheckedArithmeticKernels.SegmentCompoundShiftKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "CheckedArithmeticKernels.SubtractIntKernel":
     "IrConversion/Cast": {unobservable: 1}
     "IrSequence/Plain": {unobservable: 1}
@@ -18627,6 +18645,12 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 3}
+  "CheckedArithmeticKernels.TruthOfCheckedSumKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
   "CheckedArithmeticKernels.TupleDeconstructToByteKernel":
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.TupleLiteralToByteKernel":
@@ -31240,7 +31264,7 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "ComputedPropertyGetterFailureKernels.ReadTwiceKernel":
-    "IrConstant/Literal": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Diagnostics/ConditionalAccessUnsupported.cu.cs":
   "ConditionalAccessUnsupported.IncrementorKernel":

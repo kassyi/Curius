@@ -1849,10 +1849,10 @@ return static_cast<signed char>(a < 0 ? -a : a);
 // --- C# checked arithmetic (both dialects; CheckedIntegerSemantics.cs decides where the transpiler calls them) ---
 
 // Integer arithmetic and conversions in a checked context (a checked expression or block, or a project built with
-// CheckForOverflowUnderflow, C# spec §12.8.20) throw OverflowException when the result does not fit its type. C++
+// CheckForOverflowUnderflow, C# spec section 12.8.20) throw OverflowException when the result does not fit its type. C++
 // leaves signed overflow undefined and wraps unsigned; these functions test it. Every build tests, the release CUDA build
 // included: the user wrote the marker that asks for the check, and unchecked(...) is the way to give it up (semantics
-// charter §3). The failing thread stops (the native step ends; a CUDA thread records the error and exits on sm_70 and
+// charter section 3). The failing thread stops (the native step ends; a CUDA thread records the error and exits on sm_70 and
 // later). The place is the site of the kernel's error site table (unsigned int) or, in a device function, a message that
 // names it, as for IntegerDivision.hpp.
 // [WHY] On CUDA the failure is written inline (__curius_inline_trap, as for a null array read): a call of the noinline
@@ -2020,7 +2020,7 @@ return -a;
 }
 
 // x / y and x % y of a signed type in a checked context: MinValue / -1 and MinValue % -1 throw OverflowException (C#
-// spec §12.10.3; the unchecked forms of IntegerDivision.hpp give the GPU result instead). The divisor test comes first:
+// spec section 12.10.3; the unchecked forms of IntegerDivision.hpp give the GPU result instead). The divisor test comes first:
 // a divisor of 0 is DivideByZeroException, as C# throws it, and the two cases cannot hold together. The div_checked and
 // rem_checked forms test both and take both places (the divisor check, then the overflow); the div_overflow and
 // rem_overflow forms are for a divisor that cannot be 0 (a constant or a range that excludes it) and take the place of
@@ -2070,7 +2070,7 @@ __CURIUS_OVERFLOW_CHECK(b == -1 && a == (-9223372036854775807LL - 1), overflowSi
 return a % b;
 }
 
-// An integer converted to a type that does not hold its value (C# spec §10.3.2): the value converted and converted back
+// An integer converted to a type that does not hold its value (C# spec section 10.3.2): the value converted and converted back
 // differs, or the value and the result are on different sides of 0 (an int -1 converted to uint comes back as -1)
 template <typename X>
 struct __curius_int_signed { static constexpr bool value = ((X)~(X)0) < ((X)1); };

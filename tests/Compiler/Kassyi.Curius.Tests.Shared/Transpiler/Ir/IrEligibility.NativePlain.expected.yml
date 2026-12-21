@@ -5913,6 +5913,8 @@
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.FloatToIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.FloatToLongKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.ForEachByteKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.ForEachNullableByteKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.ForEachTupleByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.IncrementByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.IncrementIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.IntToNUIntKernel", kind: "Kernel", count: 1}
@@ -5941,9 +5943,12 @@
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.PostfixIncrementUIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.RemainderIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.RemainderLongKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SegmentCompoundAddKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SegmentCompoundShiftKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractUIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractULongKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TruthOfCheckedSumKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleDeconstructToByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleLiteralToByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleNullableToByteKernel", kind: "Kernel", count: 1}
