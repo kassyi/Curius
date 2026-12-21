@@ -49,12 +49,14 @@ public class CheckedUnsupportedFormDiagnosticsTests
     }
 
     // The unchecked forms, the nullable forms that cannot overflow (bitwise, a shift of an int, a comparison, a float,
-    // bool?) and the pointer arithmetic outside a checked context are not reported: nothing in the lines of those kernels
+    // bool?) and the pointer arithmetic outside a checked context are not reported: nothing in the lines of those
+    // kernels
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.HappyPath)]
-    public async Task NullableAndPointerArithmetic_OutsideACheckedContextOrWithoutOverflow_ReportsNothing(string dialect)
+    public async Task NullableAndPointerArithmetic_OutsideACheckedContextOrWithoutOverflow_ReportsNothing(
+        string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
@@ -74,7 +76,8 @@ public class CheckedUnsupportedFormDiagnosticsTests
         Assert.Contains(
             output.SyntaxTrees,
             static tree => tree.ToString().Contains(
-                "CURI0003: The syntax '" + GpuCodeConstraints.CheckedNullableArithmetic + "' is not supported in Curius GPU kernels",
+                "CURI0003: The syntax '" + GpuCodeConstraints.CheckedNullableArithmetic +
+                "' is not supported in Curius GPU kernels",
                 StringComparison.Ordinal));
     }
 
@@ -82,13 +85,15 @@ public class CheckedUnsupportedFormDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task NullableUserConversion_WithANarrowingConversion_InACheckedContext_ReportsCuri0003AtTheCast(string dialect)
+    public async Task NullableUserConversion_WithANarrowingConversion_InACheckedContext_ReportsCuri0003AtTheCast(
+        string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(TestCase, dialect);
 
         Assert.Equal(
             [(Analyzer, UserConversionLine, 48, UserConversionLine, 78)],
-            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.CheckedNullableUserConversion));
+            diagnostics.Ranges(
+                CuriusDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.CheckedNullableUserConversion));
     }
 
     [Theory]
@@ -102,7 +107,8 @@ public class CheckedUnsupportedFormDiagnosticsTests
         Assert.Contains(
             output.SyntaxTrees,
             static tree => tree.ToString().Contains(
-                "CURI0003: The syntax '" + GpuCodeConstraints.CheckedNullableUserConversion + "' is not supported in Curius GPU kernels",
+                "CURI0003: The syntax '" + GpuCodeConstraints.CheckedNullableUserConversion +
+                "' is not supported in Curius GPU kernels",
                 StringComparison.Ordinal));
     }
 }
