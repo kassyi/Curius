@@ -5,8 +5,10 @@ namespace Kassyi.Curius.Compiler.Tasks.NativeUnits;
 /// <param name="Arch">The target architecture.</param>
 /// <param name="Artifacts">The files the compilation produces.</param>
 /// <param name="RecordContent">The command record content that marks the object file as current.</param>
+/// <param name="RunsOnNativeStacks">Whether the module of the unit runs on per-GPU-thread native stacks.</param>
 internal readonly record struct NativeUnitCompileWork(
     string SourcePath,
     string Arch,
     NativeUnitArtifacts Artifacts,
-    string RecordContent);
+    string RecordContent,
+    bool RunsOnNativeStacks);

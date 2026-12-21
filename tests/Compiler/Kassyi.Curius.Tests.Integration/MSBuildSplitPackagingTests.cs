@@ -304,7 +304,7 @@ public sealed class MSBuildSplitPackagingTests : IDisposable
     private string WriteObjFile(string fileName, string content)
     {
         var path = Path.Combine(_objDir, fileName);
-        File.WriteAllText(path, content);
+        File.WriteAllText(path, NativeUnitFixtures.ForFile(fileName, content));
         return path;
     }
 
