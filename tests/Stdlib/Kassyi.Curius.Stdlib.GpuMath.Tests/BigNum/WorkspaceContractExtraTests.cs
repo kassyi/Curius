@@ -129,6 +129,40 @@ public class WorkspaceContractExtraTests
         Assert.Equal(sentinel, after);
     }
 
+    // The reduction and the count hold a vector of their own, which the walk of the signed tree hands to the vector pre-walk;
+    // a tree that stops at the reduction node would queue the work of the other operand first and fail later
+    [SkippableTheory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Sum")]
+    [InlineData("Max")]
+    [InlineData("Min")]
+    [InlineData("Count")]
+    public void SignedTree_ReductionOfAVectorOnAnotherWorkspace_ThrowsFromThePreWalkAndWritesNothing(string reduction)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var home = new GpuWorkspace(4096);
+        using var other = new GpuWorkspace(4096);
+        using var vector = new GpuBigIntArray(other, 3, Words);
+        using var homeNumber = GpuBigUInt.FromBigInteger(home, 5, Words);
+        using var destination = GpuBigUInt.FromBigInteger(home, 12345, Words + 2);
+        var leaf = new GpuBigInt(homeNumber, false);
+        var source = vector.AsVectorizedEnumerable();
+
+        using var tree = leaf + reduction switch
+        {
+            "Sum" => source.Sum(),
+            "Max" => source.Max(),
+            "Min" => source.Min(),
+            _ => source.Count()
+        };
+        var failure = Assert.Throws<ArgumentException>(() => tree.Evaluate(destination));
+
+        Assert.Equal("array", failure.ParamName);
+        Assert.Contains("GpuWorkspace", failure.Message);
+        Assert.Equal(new BigInteger(12345), destination.ToBigInteger());
+    }
+
     public static TheoryData<string> PreWalkRows =>
     [
         "Int.SelectAdd.Scalar",
