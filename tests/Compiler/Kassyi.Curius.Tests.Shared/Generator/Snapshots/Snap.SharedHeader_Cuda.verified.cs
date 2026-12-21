@@ -605,22 +605,24 @@ __builtin_unreachable();
 unsigned int active = __activemask();
 unsigned int lane;
 asm volatile(""mov.u32 %0, %%laneid;"" : ""=r""(lane));
-unsigned int recorder = __ffs(active) - 1u;
-// The lane that made the replaceable record of this launch records instead of the leader, so that the failure
-// of a Dispose of any lane that is converged with the leader replaces it. [WHY] The record holds the
-// coordinates of the lane that made it, and only that lane may replace it (__curius_record_error). The record
-// is looked for where __curius_record_error would have put it: in the shared record when the record of the
-// launch holds the error of another launch
+const unsigned int leader = __ffs(active) - 1u;
+// The lane that made the replaceable record of this launch records as well as the leader, so that the failure
+// of a Dispose of any lane that is converged with the leader replaces it: the record holds the coordinates of
+// the lane that made it, and only that lane may replace it (__curius_record_error). The leader's own attempt
+// is dropped there when the record is not its own. The record is looked for where __curius_record_error would
+// have put it: in the shared record when the record of the launch holds the error of another launch.
+// [WHY] No vote among the lanes (__ballot_sync): in a module with a recursive device function (the call ABI)
+// it made ptxas save the return address of __curius_trap_site on the stack (8 bytes of spill, as the __syncwarp
+// below does without __CURIUS_TRAP_EXITS)
 CuriusDeviceErrorSlot* owned = record;
 unsigned long long word = *reinterpret_cast<volatile unsigned long long*>(&owned->code);
 if (static_cast<unsigned int>(word >> 32) != epoch && __curius_error_slot != nullptr) {
 owned = __curius_error_slot;
 word = *reinterpret_cast<volatile unsigned long long*>(&owned->code);
 }
-const unsigned int owners = __ballot_sync(active, static_cast<unsigned int>(word >> 32) == epoch
-&& __curius_is_replaceable_record(word) && __curius_record_has_own_coordinates(owned));
-if (owners != 0u) { recorder = __ffs(owners) - 1u; }
-if (lane == recorder) {
+const bool is_owner = static_cast<unsigned int>(word >> 32) == epoch && __curius_is_replaceable_record(word)
+&& __curius_record_has_own_coordinates(owned);
+if (lane == leader || is_owner) {
 const unsigned int c = (static_cast<unsigned int>(code) & 0xFFFFu) | flags;
 CuriusDeviceErrorSlot* held = __curius_record_error(record, epoch, c, site_id, true);
 __curius_signal_abort(epoch);
