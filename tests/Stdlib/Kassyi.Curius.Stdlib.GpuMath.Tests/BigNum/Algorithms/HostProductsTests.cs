@@ -325,7 +325,7 @@ public class HostProductsTests
         HostProducts.Multiply(buffer.AsSpan(0, 8), buffer.AsSpan(8, 4), other, scratch, HostProductRoute.Scalar);
     }
 
-    // The IFMA route wrote word 1 of the limbs over a in the scratch before it read it, a wrong product without an error
+    // The IFMA route wrote word 1 of the limbs over a in the scratch before it read it: a wrong product, no error
     // mutant: HostProducts.cs:Multiply `scratch.Overlaps(a) || scratch.Overlaps(b)` -> `false`
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -430,10 +430,15 @@ public class HostProductsTests
             .Any(attribute => attribute.Key == "HostProductsLibraryBuilt");
         Assert.True(hasKey, "The build did not record whether it made the native library.");
 
-        if (LibraryWasBuilt() && cpu is { Avx512F: true, Avx512Vl: true, Avx512Ifma: true })
+        // The library is built for the x86-64 baseline, so a built library must load on every x64 CPU, IFMA or not
+        if (LibraryWasBuilt())
         {
             Assert.Equal(HostLibraryStatus.Loaded, HostProducts.LibraryLoad.Status);
             Assert.Equal(HostProductLibrary.ExpectedAbiVersion, HostProducts.LibraryLoad.AbiVersion);
+        }
+
+        if (LibraryWasBuilt() && cpu is { Avx512F: true, Avx512Vl: true, Avx512Ifma: true })
+        {
             Assert.Equal(HostProductRoute.Ifma, HostProducts.Available);
             Assert.True(HostProducts.IsSupported(HostProductRoute.Ifma));
         }
