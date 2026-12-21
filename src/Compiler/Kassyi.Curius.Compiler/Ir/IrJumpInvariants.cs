@@ -1,4 +1,5 @@
 using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Splitting;
 using Kassyi.Curius.Compiler.Ir.Statements;
 
 namespace Kassyi.Curius.Compiler.Ir;
@@ -103,7 +104,7 @@ internal sealed class IrJumpInvariants
 
         var inScope = jump.Kind == IrJumpKind.GoTo
             ? owner is IrLabeledStatement labeled && _blocksOfLabels.TryGetValue(labeled, out var block) &&
-              Holds(ancestors, block)
+              IrLoweredInvariants.IsInScope(ancestors, block)
             : NearestLoop(ancestors) == owner;
         if (!inScope)
         {
@@ -111,19 +112,6 @@ internal sealed class IrJumpInvariants
                 ? $"I32: the label {jump.Target.Name} is not in a block that holds the goto"
                 : "I32: a break or continue does not go to a label of the nearest enclosing loop");
         }
-    }
-
-    private static bool Holds(ImmutableStack<IrNode> ancestors, IrNode node)
-    {
-        foreach (var ancestor in ancestors)
-        {
-            if (ancestor == node)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static IrLoop? NearestLoop(ImmutableStack<IrNode> ancestors)
