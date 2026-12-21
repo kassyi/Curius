@@ -96,6 +96,49 @@ public class WorkspaceContractVectorTests
             using var expression = left.AsVectorizedEnumerable().ZipAdd(right.AsVectorizedEnumerable());
             _ = expression.Evaluate(home);
         }),
+        // The target of the caller on another workspace, for the roots that do not build a VectorScalarOperands
+        new("Int.SelectSqrt.Target", (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.SelectSqrt())),
+        new("Int.SelectDivideByUInt32.Target",
+            (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.SelectDivideByUInt32(3))),
+        new("Int.Take.Target", (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.Take(2))),
+        new("Int.Skip.Target", (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.Skip(1))),
+        new("Int.Where.Target", (home, other, mixed) => IntRootTarget(home, other, mixed,
+            a => a.Where(a.IsEqualTo(new GpuBigInt(GpuBigUInt.FromBigInteger(home, 5, Words), false))))),
+        new("Int.SelectSqrt.EvaluateOnCallStack.Target", (home, other, mixed) =>
+        {
+            using var array = IntArray(home);
+            using var expression = array.AsVectorizedEnumerable().SelectSqrt();
+            using var target = new GpuBigUIntArray(mixed ? other : home, Length, expression.WordsPerElement);
+            _ = expression.EvaluateOnCallStack(home, targetResult: target);
+        }),
+        new("Float.SelectSqrt.EvaluateTo.Destination",
+            (home, other, mixed) => FloatRootTo(home, other, mixed, a => a.SelectSqrt())),
+        new("Float.SelectRsqrt.EvaluateTo.Destination",
+            (home, other, mixed) => FloatRootTo(home, other, mixed, a => a.SelectRsqrt())),
+        new("Float.SelectReciprocal.EvaluateTo.Destination",
+            (home, other, mixed) => FloatRootTo(home, other, mixed, a => a.SelectReciprocal())),
+        new("Float.SelectExp.EvaluateTo.Destination",
+            (home, other, mixed) => FloatRootTo(home, other, mixed, a => a.SelectExp())),
+        new("Float.SelectLog.EvaluateTo.Destination",
+            (home, other, mixed) => FloatRootTo(home, other, mixed, a => a.SelectLog())),
+        new("Float.SelectDivideByUInt32.EvaluateTo.Destination",
+            (home, other, mixed) => FloatRootTo(home, other, mixed, a => a.SelectDivideByUInt32(3))),
+        new("Float.Take.EvaluateTo.Destination",
+            (home, other, mixed) => FloatRootTo(home, other, mixed, a => a.Take(2))),
+        new("Float.SelectSqrt.Evaluate.Target", (home, other, mixed) =>
+        {
+            using var array = FloatArray(home);
+            using var expression = array.AsVectorizedEnumerable().SelectSqrt();
+            using var target = new GpuBigFloatArray(mixed ? other : home, Length, expression.WordsPerElement);
+            _ = expression.Evaluate(home, targetResult: target);
+        }),
+        new("Float.SelectSqrt.EvaluateOnCallStack.Target", (home, other, mixed) =>
+        {
+            using var array = FloatArray(home);
+            using var expression = array.AsVectorizedEnumerable().SelectSqrt();
+            using var target = new GpuBigFloatArray(mixed ? other : home, Length, expression.WordsPerElement);
+            _ = expression.EvaluateOnCallStack(home, targetResult: target);
+        }),
         new("Matrix.Multiply", (home, other, mixed) =>
         {
             using var v = new GpuBigIntMatrix2x2(home, Words, false);
@@ -192,6 +235,24 @@ public class WorkspaceContractVectorTests
         }
 
         throw new ArgumentException("No such row: " + name, nameof(name));
+    }
+
+    private static void IntRootTarget(GpuWorkspace home, GpuWorkspace other, bool mixed,
+        Func<IGpuBigIntVectorExpression, IGpuBigIntVectorExpression> build)
+    {
+        using var array = IntArray(home);
+        using var expression = build(array.AsVectorizedEnumerable());
+        using var target = new GpuBigUIntArray(mixed ? other : home, Length, expression.WordsPerElement);
+        _ = expression.Evaluate(home, targetResult: target);
+    }
+
+    private static void FloatRootTo(GpuWorkspace home, GpuWorkspace other, bool mixed,
+        Func<IGpuBigFloatVectorExpression, IGpuBigFloatVectorExpression> build)
+    {
+        using var array = FloatArray(home);
+        using var expression = build(array.AsVectorizedEnumerable());
+        using var destination = new GpuBigFloatArray(mixed ? other : home, Length, expression.WordsPerElement);
+        expression.EvaluateTo(home, destination);
     }
 
     private static GpuBigIntArray IntArray(GpuWorkspace workspace)
