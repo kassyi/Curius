@@ -57,6 +57,37 @@ public class CaptureWaitGuardTests
         Assert.Equal(CUresult.CudaSuccess, end);
     }
 
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CudaEventTimerSynchronizeAsync_WhenStopRecordedInACapture_ThrowsNotSupportedWithTheTimerAdvice()
+    {
+        // mutant: CudaEventTimer.cs:SynchronizeAsync `if (_endRecordedWhileCapturing)` removed (the wait then reaches
+        // CudaStreamCompletion.WaitAsync, which throws InvalidOperationException while the stream captures, and after
+        // the capture ends it waits for an end event that has no timestamp)
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var stream = new CudaStream();
+        using var timer = new CudaEventTimer();
+        timer.Start(stream.Handle);
+
+        var (thrown, status, end) = InCapture(stream.Handle, () =>
+        {
+            timer.Stop(stream.Handle);
+            _ = timer.SynchronizeAsync();
+        });
+
+        var refused = Assert.IsType<NotSupportedException>(thrown);
+        Assert.Contains("CudaEventTimer.SynchronizeAsync", refused.Message);
+        Assert.Contains("Call Stop again outside a capture", refused.Message);
+        Assert.DoesNotContain("End the capture first", refused.Message);
+        Assert.Equal(CUstreamCaptureStatus.Active, status);
+        Assert.Equal(CUresult.CudaSuccess, end);
+
+        // The capture is over, but the end event was recorded in it: the wait is still refused
+        var later = Assert.IsType<NotSupportedException>(Record.Exception(() => timer.SynchronizeAsync()));
+        Assert.Contains("CudaEventTimer.SynchronizeAsync", later.Message);
+    }
+
     // [WHY] The timer borrows the stream of Stop. Synchronize must not query it: a destroyed handle gives
     // CudaErrorInvalidHandle or an access violation inside the driver, so the check runs in a child process.
     [SkippableFact]
