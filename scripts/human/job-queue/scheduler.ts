@@ -176,7 +176,7 @@ export interface HeadroomReading {
   largestMb: number;
   /** outstandingMb plus the charges of the jobs of this grant. */
   sumMb: number;
-  /** What is left for the next charge: availableMb - reserveMb - max(largestMb, ratio * sumMb) (for the log line). */
+  /** The largest charge that fits (budgetOf), negative when none does: for the log line. */
   budgetMb: number;
 }
 
@@ -207,12 +207,21 @@ function leavesFor(reading: HeadroomReading, chargeMb: number, firstChargeMb: nu
   return chargeFits(after, firstChargeMb);
 }
 
+/**
+ * The largest charge that chargeFits accepts on the reading, negative when the largest single outstanding alone does not
+ * fit. With ratio 1 that is `available - reserve - sum`, the old budget.
+ */
+export function budgetOf(reading: HeadroomReading): number {
+  const room = reading.availableMb - reading.reserveMb;
+  const byShare = room / reading.ratio - reading.sumMb;
+  return Math.min(reading.largestMb > room ? room - reading.largestMb : room, byShare);
+}
+
 /** Adds a granted charge to the reading and refreshes its budgetMb. */
 export function addCharge(reading: HeadroomReading, chargeMb: number): void {
   reading.sumMb += chargeMb;
   reading.largestMb = Math.max(reading.largestMb, chargeMb);
-  reading.budgetMb =
-    reading.availableMb - reading.reserveMb - Math.max(reading.largestMb, reading.ratio * reading.sumMb);
+  reading.budgetMb = budgetOf(reading);
 }
 
 /**
@@ -554,8 +563,9 @@ export class Scheduler<J extends SchedulerJob> {
     const learned = headroom.ratio?.();
     const ratio = learned !== undefined && learned > 0 && learned <= 1 ? learned : 1;
     const reserveMb = headroom.reserveMb;
-    const budgetMb = availableMb - reserveMb - Math.max(largestMb, ratio * outstandingMb);
-    return { availableMb, outstandingMb, reserveMb, ratio, largestMb, sumMb: outstandingMb, budgetMb };
+    const reading = { availableMb, outstandingMb, reserveMb, ratio, largestMb, sumMb: outstandingMb, budgetMb: 0 };
+    reading.budgetMb = budgetOf(reading);
+    return reading;
   }
 
   /** What each running local job still owes, in MB (none without a headroom; a value that is not finite counts as 0). */

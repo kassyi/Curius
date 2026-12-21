@@ -375,7 +375,8 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     scheduler it starts, as for `--no-memory-watch`); the self-test's schedulers, in process and started, have none,
     as the memory of the machine is no business of their checks, and the headroom checks give their own. The
     grant line of a job with a charge says what it saw: `headroom <budget> MB (available, outstanding at ratio, reserve),
-    charge`, where the budget is `available - reserve - max(largest outstanding, r * sum of outstanding)`.
+    charge`, where the budget is the largest charge that fits the rule below (`budgetOf`: `min(available - reserve,
+    (available - reserve) / r - sum of outstanding)`, negative when the largest outstanding alone does not fit).
 -   **Realized ratio** (`chargeFits` in `scheduler.ts`, `free-memory.ts`): the running jobs rarely take all they owe
     at once (on one machine's record, what they took within 10 minutes was a median 0.46 of their outstanding), so the
     headroom counts the sum of the outstanding at a share `r` of it, and the largest single one and the new job's charge

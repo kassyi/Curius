@@ -1,7 +1,7 @@
 // Checks of the realized ratio of the memory headroom: the sum of what the running jobs still owe is counted at the
-// share this machine's record says they take (at most 1), the largest single one and a new job's charge in full; with no
-// ratio the rule is the old one. Also the record of free memory (ratios, quantile, warm-up, gaps, restarts, the file)
-// and the configuration. Run by the self-test.
+// share this machine's record says they take (at most 1), the largest single one and a new job's charge in full; with
+// no ratio the rule is the old one; the logged budget is the largest charge that fits. Also the record of free memory
+// (ratios, quantile, warm-up, gaps, restarts, the file) and the configuration. Run by the self-test.
 
 import type * as Assert from "node:assert";
 import * as fs from "node:fs";
@@ -17,7 +17,14 @@ import {
   WarmupRatios,
   type FreeMemorySample,
 } from "./free-memory.ts";
-import { Scheduler, type MemoryHeadroom, type SchedulerJob } from "./scheduler.ts";
+import {
+  budgetOf,
+  chargeFits,
+  Scheduler,
+  type HeadroomReading,
+  type MemoryHeadroom,
+  type SchedulerJob,
+} from "./scheduler.ts";
 import { job } from "./scheduler-checks.ts";
 
 type AssertModule = typeof Assert;
@@ -78,11 +85,48 @@ export function checkRatioCountsTheShare(assert: AssertModule): void {
     outstandingMb: 8000,
     reserveMb: 1000,
     ratio: 0.5,
-    budgetMb: 19000 - 8000, // the largest, 8000, is more than half of 8000
+    budgetMb: 19000, // 19000 / 0.5 - 8000 is more: the charge alone limits it
     chargeMb: 12000,
   });
   e.charge = 2000;
   assert.deepStrictEqual(s.grant(0), [e], "half of 38000 is 19000: it fits");
+}
+
+/**
+ * The logged budget is the largest charge that fits: a charge fits exactly when it is at most the budget, and with
+ * ratio 1 the budget is the old `available - reserve - sum`.
+ */
+export function checkBudgetIsTheLargestFit(assert: AssertModule): void {
+  for (const ratio of [1, 0.9, 0.75, 0.5, 0.25]) {
+    for (const [availableMb, sumMb, largestMb] of [
+      [20000, 8000, 8000],
+      [20000, 30000, 6000],
+      [20000, 30000, 25000],
+      [5000, 0, 0],
+      [3000, 4000, 4000],
+    ] as [number, number, number][]) {
+      const reading: HeadroomReading = {
+        availableMb,
+        outstandingMb: sumMb,
+        reserveMb: 1000,
+        ratio,
+        largestMb,
+        sumMb,
+        budgetMb: 0,
+      };
+      const budget = budgetOf(reading);
+      if (ratio === 1) {
+        assert.strictEqual(budget, availableMb - 1000 - sumMb, "ratio 1: the old budget");
+      }
+      for (let chargeMb = 100; chargeMb <= 60000; chargeMb += 100) {
+        if (Math.abs(chargeMb - budget) < 1) {
+          continue; // rounding of room / ratio
+        }
+        const where = `ratio ${ratio}, ${availableMb} free, ${sumMb} owed, largest ${largestMb}, charge ${chargeMb}`;
+        assert.strictEqual(chargeFits(reading, chargeMb), chargeMb <= budget, `${where}: budget ${budget}`);
+      }
+    }
+  }
 }
 
 /** The largest single owed memory and the new job's charge count in full, whatever the ratio. */
@@ -134,7 +178,8 @@ export function checkRealizedRatios(assert: AssertModule): void {
   assert.deepStrictEqual(
     realizedRatios(samples, 2 * minute, 1.5 * minute),
     [3500 / 4000, 1500 / 4000, 0],
-    "0: 3500 of the 4000 owed (the new job's 500 in it); 1: 1500; 2: no drop; 3 and 4 run into the gap; 5 and 6 past the end",
+    "0: 3500 of the 4000 owed (the new job's 500 in it); 1: 1500; 2: no drop; " +
+      "3 and 4 run into the gap; 5 and 6 past the end",
   );
   const small = [at(0, 10000, 1023), at(1, 9000, 1023), at(2, 9000, 1023)];
   assert.deepStrictEqual(realizedRatios(small, 2 * minute, 1.5 * minute), [], "1023 MB owed is too few");
@@ -233,6 +278,7 @@ export function checkRealizedRatioConfig(assert: AssertModule): void {
 export const RealizedRatioChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   checkRatioNoneIsTheWholeSum,
   checkRatioCountsTheShare,
+  checkBudgetIsTheLargestFit,
   checkRatioLargestInFull,
   checkOwedSum,
   checkRealizedRatios,
