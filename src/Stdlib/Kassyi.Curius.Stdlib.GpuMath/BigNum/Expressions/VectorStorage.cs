@@ -27,6 +27,9 @@ internal readonly struct VectorStorage
     /// <summary>Gets the words of a flag vector or of an integer target.</summary>
     public GpuBigUIntArrayView Words => _first.View;
 
+    /// <summary>Gets the workspace of the target, or <see langword="null"/> for the default storage.</summary>
+    public GpuWorkspace? Workspace => _first.Workspace;
+
     /// <summary>Stores an integer array.</summary>
     public static VectorStorage Of(GpuBigIntArrayView array) =>
         new(StoredView.Of(array.Values), StoredView.Of(array.Signs));
