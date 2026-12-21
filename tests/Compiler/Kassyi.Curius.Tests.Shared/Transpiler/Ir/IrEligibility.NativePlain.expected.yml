@@ -13947,6 +13947,53 @@
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.ShuffleKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.SpillKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "StackLengthOracleKernels.StackLengthKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.Alias", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.Array", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.ArrayCompound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.FieldCompound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.FieldThroughRefLocal", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.IncrementSplitInIndex", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.IndexVariableWritten", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.NestedField", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.NonRefIndexerSetter", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.OtherRefLocalRebound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.PlainSpanTarget", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.ReadOnlySpanInArgument", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefLocalNotRebound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefLocalRebound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefLocalReboundCompound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefLocalToElementFirst", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanLocalRebound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanLocalVariableWritten", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefStructField", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.Slice", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SliceCompound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SpanElementField", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SpanElementReceiver", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SpanElementRefArgument", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SpanFromStackalloc", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SpanLocal", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SpanLocalCompound", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SplitInIndexAndValue", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.StructLocalField", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.Suspend", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SuspendingValue", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeRef", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeRef", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeRef", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.ValueReadsElementFirst", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", unsupported: "NativePlain:IrFieldReference/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", unsupported: "NativePlain:IrVariableReference/This", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.AddressOfMethod", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.AddressOfMethod", reason: "OpaqueNode", detail: "UnsupportedShape/AddressOfExpression", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.BoxEnum", kind: "DeviceFunction", count: 1}
