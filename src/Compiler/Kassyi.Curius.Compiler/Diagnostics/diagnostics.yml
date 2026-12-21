@@ -945,3 +945,11 @@
   defaultSeverity: Error
   isEnabledByDefault: true
   description: "Excessive method chaining on StackLinq types can lead to compiler resource exhaustion during C++ transpilation."
+
+- name: InterceptedCallInGpuCode
+  id: CURI0132
+  title: "A call in GPU code is replaced by an interceptor"
+  messageFormat: "The call of '{0}' is replaced by the interceptor '{1}', which C# runs instead of '{0}'. Curius translates the method that the call names, so the GPU and the CPU paths would run another method than C#. Call the method that the interceptor runs, or move the call out of GPU code."
+  category: CuriusTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
