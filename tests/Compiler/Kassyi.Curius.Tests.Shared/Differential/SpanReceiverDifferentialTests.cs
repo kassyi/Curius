@@ -30,6 +30,9 @@ public class SpanReceiverDifferentialTests
         ["RefConditional"] = Case(nameof(K.RefConditionalReceiverKernel),
             static (l, r, c) => K.LaunchRefConditionalReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             true),
+        ["RefConditionalWrittenSelector"] = Case(nameof(K.RefConditionalWrittenSelectorReceiverKernel),
+            static (l, r, c) => K.LaunchRefConditionalWrittenSelectorReceiverKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX), true),
 
         // The value taken before the argument: the result is written
         ["ConditionalValue"] = Case(nameof(K.ConditionalValueReceiverKernel),

@@ -51,6 +51,17 @@ public static partial class SpanReceiverDifferentialKernels
         (t > 100 ? ref other : ref s).Slice((s = log.AsSpan(t, 1)).Length - 1, 1)[0] = 5;
     }
 
+    // The argument writes what chooses the variable: C# chooses first, so the call reads the variable the choice named
+    [GpuKernel]
+    public static void RefConditionalWrittenSelectorReceiverKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int c = 0;
+        Span<int> s = result.AsSpan(t, 1);
+        Span<int> other = result.AsSpan(t, 1);
+        (c == 0 ? ref s : ref other).Slice(((c = 1) + (s = log.AsSpan(t, 1)).Length) - 2, 1)[0] = 5;
+    }
+
     // A conditional expression is a value: the call takes it before the argument reassigns the variable it came from
     [GpuKernel]
     public static void ConditionalValueReceiverKernel(int[] log, int[] result)
