@@ -103,6 +103,41 @@ public class WorkspaceContractVectorTests
             using var array = IntArray(mixed ? other : home);
             using var result = array.AsVectorizedEnumerable().Count().Evaluate(home);
         }),
+        new("Float.CountOnWorkspace.Array", (home, other, mixed) =>
+        {
+            using var array = FloatArray(mixed ? other : home);
+            Assert.Equal(Length, array.AsVectorizedEnumerable().Count(home));
+        }),
+        new("Float.Count.ZipAdd.Array", (home, other, mixed) =>
+        {
+            using var left = FloatArray(home);
+            using var right = FloatArray(mixed ? other : home);
+            Assert.Equal(Length, left.AsVectorizedEnumerable().ZipAdd(right.AsVectorizedEnumerable()).Count());
+        }),
+        // A vector with no elements launches nothing for its reductions
+        new("Int.Sum.Empty", (home, other, mixed) =>
+        {
+            using var array = IntArray(mixed ? other : home);
+            using var result = array.AsVectorizedEnumerable().Take(0).Sum().Evaluate(home);
+        }),
+        new("Int.Sum.Empty.Target", (home, other, mixed) =>
+        {
+            using var array = IntArray(home);
+            var sum = array.AsVectorizedEnumerable().Take(0).Sum().Node;
+            using var target = new GpuBigUInt(mixed ? other : home, sum.NumWords);
+            _ = sum.Evaluate(home, target);
+        }),
+        new("Int.Any.Empty", (home, other, mixed) =>
+        {
+            using var array = IntArray(mixed ? other : home);
+            using var scalar = new GpuBigInt(GpuBigUInt.FromBigInteger(home, 5, Words), false);
+            Assert.False(array.AsVectorizedEnumerable().Take(0).IsEqualTo(scalar).Any().Evaluate(home));
+        }),
+        new("Float.Sum.Empty", (home, other, mixed) =>
+        {
+            using var array = FloatArray(mixed ? other : home);
+            using var result = array.AsVectorizedEnumerable().Take(0).Sum(home);
+        }),
         // The target of the caller on another workspace, for the roots that do not build a VectorScalarOperands
         new("Int.SelectSqrt.Target", (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.SelectSqrt())),
         new("Int.SelectDivideByUInt32.Target",

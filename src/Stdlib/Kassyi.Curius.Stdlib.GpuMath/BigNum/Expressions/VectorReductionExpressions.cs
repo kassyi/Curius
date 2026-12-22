@@ -107,6 +107,12 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
         CaptureChecks.ThrowIfCapturing(workspace, "The result header of a vector Sum, Max or Min",
             "Evaluate them directly; Count of a chain without a division or a square root can be captured.");
 
+        if (_passes.Count == 0)
+        {
+            // A static empty vector is not evaluated, so nothing else checks its workspaces
+            VectorWorkspaceChecks.ThrowIfOther(_vector, workspace, targetResult?.Workspace);
+        }
+
         if (_passes.Count == 0 && EmptyIsError)
         {
             throw new InvalidOperationException("Sequence contains no elements");

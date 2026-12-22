@@ -226,6 +226,7 @@ public static class GpuBigFloatVectorLinqExtensions
         /// <see cref="Count(IGpuBigFloatVectorExpression, GpuWorkspace)"/> does, with the workspace of its arrays.
         /// </summary>
         /// <returns>The element count.</returns>
+        /// <exception cref="ArgumentException">The arrays of the expression belong to several workspaces.</exception>
         /// <exception cref="DivideByZeroException">A counted element is divided by zero.</exception>
         /// <exception cref="InvalidOperationException">
         /// An operation is undefined for a counted element, or the expression must be evaluated and contains no
@@ -238,12 +239,19 @@ public static class GpuBigFloatVectorLinqExtensions
         public int Count()
         {
             ArgumentNullException.ThrowIfNull(source);
+            var arrayWorkspace = ArrayWorkspace(source);
             if (source.TryGetLength(out var length) && !VectorEffects.MayThrow(source))
             {
+                // A length known on the host evaluates no node, so nothing else checks their workspaces
+                if (arrayWorkspace is not null)
+                {
+                    VectorWorkspaceChecks.ThrowIfOther(source, arrayWorkspace);
+                }
+
                 return length;
             }
 
-            var workspace = ArrayWorkspace(source) ?? throw new InvalidOperationException(
+            var workspace = arrayWorkspace ?? throw new InvalidOperationException(
                 "Counting the expression evaluates it, and it contains no GpuBigFloatArray to take a workspace from. " +
                 "Use Count(workspace).");
             return source.Count(workspace);
@@ -257,6 +265,8 @@ public static class GpuBigFloatVectorLinqExtensions
         /// </summary>
         /// <param name="workspace">The GPU workspace used for evaluation.</param>
         /// <returns>The element count.</returns>
+        /// <exception cref="ArgumentException">An operand belongs to another workspace than
+        /// <paramref name="workspace"/>.</exception>
         /// <exception cref="DivideByZeroException">A counted element is divided by zero.</exception>
         /// <exception cref="InvalidOperationException">An operation is undefined for a counted element.</exception>
         /// <exception cref="NotSupportedException">
@@ -272,6 +282,8 @@ public static class GpuBigFloatVectorLinqExtensions
                 return DeviceCounted.Evaluate(source, workspace).Elements(workspace);
             }
 
+            // A length known on the host may evaluate no node, so nothing else checks their workspaces
+            VectorWorkspaceChecks.ThrowIfOther(source, workspace);
             DeviceCounted.EvaluateIfMayThrow(source, workspace);
             return length;
         }
