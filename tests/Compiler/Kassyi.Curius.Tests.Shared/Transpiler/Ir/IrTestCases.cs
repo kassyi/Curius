@@ -11,6 +11,8 @@ internal static class IrTestCases
     public const string BuilderCases = "Ir/IrBuilderCases.cs";
     public const string OrderCases = "Transpiler/EvaluationOrderCases.cs";
     public const string WhileCases = "Ir/IrWhileCases.cs";
+    public const string LoopCases = "Ir/IrLoopCases.cs";
+    public const string JumpCases = "Ir/IrJumpCases.cs";
     public const string NamedArgumentCases = "DefaultAndNamedArguments.cu.cs";
 
     private static readonly ConcurrentDictionary<string, Compilation> s_compilations = new(StringComparer.Ordinal);

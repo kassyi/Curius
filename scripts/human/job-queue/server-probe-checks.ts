@@ -253,6 +253,8 @@ export async function checkGpuSlotsRange(assert: AssertModule): Promise<void> {
 export async function checkGpuSlotsUsageErrors(assert: AssertModule): Promise<void> {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-self-test-slots-"));
   try {
+    // One port for the four runs: three exit before they listen, the last listens until its timeout stops it
+    const port = await firstTestPort();
     const configure = (seats: number): string => {
       const file = path.join(directory, `seats-${seats}.json`);
       fs.writeFileSync(file, JSON.stringify(configWith(seats)));
@@ -263,7 +265,7 @@ export async function checkGpuSlotsUsageErrors(assert: AssertModule): Promise<vo
         node,
         [EntryScript, "serve", "--gpu-slots", slots, "--config", configure(seats), "--state-dir", directory].concat([
           "--port",
-          String(firstTestPort()),
+          String(port),
         ]),
         { timeout, windowsHide: true, encoding: "utf8" },
       ).status;

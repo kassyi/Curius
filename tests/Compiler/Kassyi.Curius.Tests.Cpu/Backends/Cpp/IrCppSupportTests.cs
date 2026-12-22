@@ -115,6 +115,24 @@ public class IrCppSupportTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
+    public void Of_LoopJumpAndLabelNodes_AreUnspelled()
+    {
+        IrNode[] nodes =
+        [
+            .. Nodes<IrDoWhile>(IrTestCases.Build(IrTestCases.WhileCases, "IrWhileCases.Loops", "DoWhile")),
+            .. Nodes<IrFor>(IrTestCases.Build(IrTestCases.LoopCases, "IrLoopCases.Loops", "For")),
+            .. Nodes<IrForEach>(IrTestCases.Build(IrTestCases.LoopCases, "IrLoopCases.Loops", "ForEachArray")),
+            .. Nodes<IrJump>(IrTestCases.Build(IrTestCases.JumpCases, "IrJumpCases.Jumps", "BreakInWhile")),
+            .. Nodes<IrLabeledStatement>(IrTestCases.Build(IrTestCases.JumpCases, "IrJumpCases.Jumps",
+                "LabeledStatement"))
+        ];
+
+        Assert.Equal(5, nodes.Length);
+        Assert.All(nodes, static node => AssertUnsupported(node, IrSupportShapes.None));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
     public void Of_UnspellableTypes_AreNamed()
     {
         var compilation = IrTestCases.Compile(ReasonCases);

@@ -48,7 +48,7 @@ internal static class IrBuilder
             parameters.Add(context.Variables.GetParameter(parameter));
         }
 
-        var builtBody = IrStatementBuilder.BuildBlock(body, context);
+        var builtBody = IrStatementBuilder.BuildBody(body, context);
         return new IrMethod(method, parameters.MoveToImmutable(), context.This, builtBody, context.DeclarationSource);
     }
 
