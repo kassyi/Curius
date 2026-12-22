@@ -1,4 +1,7 @@
 #nullable enable
+using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
+using System.Reflection.PortableExecutable;
 using Kassyi.Curius.Compiler.Models;
 using Kassyi.Curius.Compiler.Transpiler;
 using static Kassyi.Curius.Tests.Shared.Helpers.DiagnosticOrigin;
@@ -988,6 +991,42 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Equal(declares, ImportedStructMembers.HasImportedTruthOperators(consumer));
     }
 
+    // C# compiles against a library with a method name outside the string heap, which the metadata reader throws on.
+    // The damaged method comes before the operators, so that the reader does not reach them
+    // mutant: TryFindTruthOperator returns true after BadImageFormatException
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Scenario(TestScenario.SadPath)]
+    public void HasImportedTruthOperators_DamagedMethodName_FindsTheDeclaredOperator(bool declares)
+    {
+        const string Damaged = "public static class Damaged { public static int Zed(int x) => x; }";
+        var operators = declares
+            ? " public struct Truthy { public static bool operator true(Truthy t) => true;" +
+              " public static bool operator false(Truthy t) => false; }"
+            : "";
+        var image = EmitWithoutCurius(Damaged + operators);
+        DamageMethodName(image, "Zed");
+        var consumer = CSharpCompilation.Create("Consumer", references: [MetadataReference.CreateFromImage(image)]);
+
+        Assert.Equal(declares, ImportedStructMembers.HasImportedTruthOperators(consumer));
+    }
+
+    // Points the Name column of the method's MethodDef row (after RVA, ImplFlags and Flags: 8 bytes) past the end of
+    // the string heap, whose indexes take two bytes in a small image
+    private static void DamageMethodName(byte[] image, string methodName)
+    {
+        using var pe = new PEReader(ImmutableArray.Create(image));
+        var reader = pe.GetMetadataReader();
+        Assert.InRange(reader.GetHeapSize(HeapIndex.String), 1, 0xFFEF);
+        var method = reader.MethodDefinitions.Single(handle =>
+            reader.StringComparer.Equals(reader.GetMethodDefinition(handle).Name, methodName));
+        var name = pe.PEHeaders.MetadataStartOffset + reader.GetTableMetadataOffset(TableIndex.MethodDef) +
+                   (MetadataTokens.GetRowNumber(method) - 1) * reader.GetTableRowSize(TableIndex.MethodDef) + 8;
+        image[name] = 0xF0;
+        image[name + 1] = 0xFF;
+    }
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
@@ -1019,17 +1058,22 @@ public class CrossAssemblyDiagnosticsTests
     // The library compiled as a plain C# library: no generator, and (as asserted) no reference to Kassyi.Curius.Core
     private static MetadataReference BuildWithoutCurius(string source)
     {
-        var compilation = RoslynTestUtility.CreateCompilationAt("XasmLib_0.cs", source).WithAssemblyName("XasmLib");
-        using var image = new System.IO.MemoryStream();
-        var result = compilation.Emit(image);
-        Assert.True(result.Success, string.Join(System.Environment.NewLine, result.Diagnostics));
-        var reference = MetadataReference.CreateFromImage(image.ToArray());
+        var reference = MetadataReference.CreateFromImage(EmitWithoutCurius(source));
         var consumer = DeviceLibraryBuilder.CreateConsumer("", reference);
         var assembly = (IAssemblySymbol)(consumer.GetAssemblyOrModuleSymbol(reference) ??
                                          throw new InvalidOperationException("XasmLib"));
         Assert.DoesNotContain(assembly.Modules.SelectMany(static module => module.ReferencedAssemblies),
             static identity => identity.Name == "Kassyi.Curius.Core");
         return reference;
+    }
+
+    private static byte[] EmitWithoutCurius(string source)
+    {
+        var compilation = RoslynTestUtility.CreateCompilationAt("XasmLib_0.cs", source).WithAssemblyName("XasmLib");
+        using var image = new System.IO.MemoryStream();
+        var result = compilation.Emit(image);
+        Assert.True(result.Success, string.Join(System.Environment.NewLine, result.Diagnostics));
+        return image.ToArray();
     }
 
     // An operator macro conversion of a ref struct of another assembly is the first-field member that the consumer writes
