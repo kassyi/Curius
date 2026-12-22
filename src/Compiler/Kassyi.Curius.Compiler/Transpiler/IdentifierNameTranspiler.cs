@@ -84,23 +84,15 @@ internal static class IdentifierNameTranspiler
         (owner.ContainingNamespace.IsCoreNamespace() || owner.IsSystemMathType()) &&
         MemberAccessExpressionTranspilerRule.TryTranspileIntrinsic(symbol, ref context);
 
-    // A ref or out parameter (but a kernel's ref array that the kernel never assigns, a value), a ref local, an in /
-    // ref readonly parameter of a device function, or an in parameter of a kernel that another argument may write the
-    // memory of (InParameterAliasing) is a C++ pointer; so is a reference that a lowering pass made, which has no symbol
+    // A parameter the signature declares as a pointer (ParameterPointers, the rule the IR writer is given too) and a
+    // ref local are C++ pointers; so is a reference that a lowering pass made, which has no symbol
     private static bool IsDereferencedReference(IdentifierNameSyntax node, ISymbol? symbol,
         ref TranspileContext context) =>
         RefLocals.IsCompilerMade(node) ||
         symbol switch
         {
-            IParameterSymbol { RefKind: RefKind.Ref or RefKind.Out } parameter =>
-                !context.Emitter.IsArrayPassedByValue(parameter),
+            IParameterSymbol parameter => ParameterPointers.IsPointer(parameter, ref context),
             ILocalSymbol { IsRef: true } => true,
-            IParameterSymbol
-            {
-                RefKind: RefKind.In or RefKind.RefReadOnlyParameter,
-                ContainingSymbol: IMethodSymbol method
-            } inParameter => !method.HasAttribute(KnownAttributes.GpuKernel) ||
-                context.Emitter.IsParameterPassedByAddress(inParameter),
             _ => false
         };
 
@@ -207,15 +199,28 @@ internal static class IdentifierNameTranspiler
         }
     }
 
+    /// <summary>
+    /// Whether a member of the receiver read without <c>this.</c> is written after the receiver under
+    /// <paramref name="self"/>: in a lowered struct constructor or an instance device function with an explicit
+    /// receiver, whose struct type is <paramref name="type"/>. A member function finds its members by itself.
+    /// </summary>
+    internal static bool QualifiesSelfMembers(StructSelfReference self, [NotNullWhen(true)] out INamedTypeSymbol? type)
+    {
+        if (self is { Form: SelfForm.ConstructorSelf or SelfForm.ReceiverParameter, Type: { } selfType })
+        {
+            type = selfType;
+            return true;
+        }
+
+        type = null;
+        return false;
+    }
+
     // In a lowered struct constructor or explicit-receiver instance device function, unqualified instance members belong
     // to <self>
     private static bool IsSelfMember(IdentifierNameSyntax node, ISymbol? symbol,
         ref TranspileContext context) =>
-        context.Emitter.StructSelf is
-        {
-            Form: SelfForm.ConstructorSelf or SelfForm.ReceiverParameter,
-            Type: { } selfType
-        } &&
+        QualifiesSelfMembers(context.Emitter.StructSelf, out var selfType) &&
         symbol is IFieldSymbol { IsStatic: false, IsConst: false } or IPropertySymbol { IsStatic: false } &&
         symbol.ContainingType != null &&
         symbol.ContainingType.OriginalDefinition.IsEqualTo(selfType.OriginalDefinition) &&

@@ -17,6 +17,7 @@ internal static class IrCppSupportLeaves
         IrSupport? row = node switch
         {
             IrConstant constant => OfConstant(constant, profile),
+            IrVariableReference { Variable.Kind: IrVariableKind.This } self => OfThis(self, parent),
             IrVariableReference reference => OfReference(reference, profile),
             // The legacy route spells a default by its position (a braced list or a typed value); the IR has no plan
             // of that position yet
@@ -69,17 +70,12 @@ internal static class IrCppSupportLeaves
     private static IrSupport OfReference(IrVariableReference reference, CppBodyProfile profile)
     {
         var variable = reference.Variable;
-        if (variable.Kind == IrVariableKind.This)
-        {
-            return IrSupport.Unspelled("This");
-        }
-
         if (reference.IsDeclaration)
         {
             return IrSupport.Unspelled("Declaration");
         }
 
-        if (variable.RefKind != RefKind.None && OfByReference(variable) is { } byReference)
+        if (variable.RefKind != RefKind.None && OfByReference(variable, profile) is { } byReference)
         {
             return byReference;
         }
@@ -95,25 +91,49 @@ internal static class IrCppSupportLeaves
             IrVariableKind.Parameter =>
                 IrSupport.Spelled(variable.RefKind == RefKind.None ? "Parameter" : "RefParameter"),
             IrVariableKind.Temporary => IrSupport.Spelled("Temporary"),
-            _ => throw new InvalidOperationException("A variable is a local, a parameter, this or a temporary.")
+            _ => throw new InvalidOperationException("A variable read here is a local, a parameter or a temporary.")
         };
     }
 
+    // The receiver of the method. An explicit this of a struct is written by the environment in the form of the method;
+    // an implicit one only as the receiver of a field, whose writer decides whether it is written at all. The this of a
+    // class has no meaning in device code
+    private static IrSupport OfThis(IrVariableReference self, IrNode? parent)
+    {
+        if (!self.Variable.Type.IsValueType)
+        {
+            return IrSupport.Unspelled("ClassThis");
+        }
+
+        if (!self.Source.Synthesized)
+        {
+            return IrSupport.Spelled("This");
+        }
+
+        return parent is IrFieldReference field && field.Receiver == self
+            ? IrSupport.Spelled("ImplicitThis")
+            : IrSupport.Unspelled("ImplicitThisNotField");
+    }
+
     // The answer for a variable passed or held by reference when it is one the writer does not spell; null when it is
-    // a parameter the writer dereferences. An in parameter of a kernel is a pointer only where another argument may
-    // write its memory, which the writer has no plan of
-    private static IrSupport? OfByReference(IrVariable variable) => variable switch
+    // a parameter the writer reads by the table of pointers of its context (IrCppParameterPointers)
+    private static IrSupport? OfByReference(IrVariable variable, CppBodyProfile profile) => variable switch
     {
         { Kind: IrVariableKind.Local } => IrSupport.Unspelled("RefLocal"),
         // A temporary of a sequence that refers to a location (auto&&) is read by its name
         { Kind: IrVariableKind.Temporary } => null,
-        // Only a parameter known to belong to a device function is a pointer on both routes
+        // An in parameter of a kernel is a pointer only where another argument may write its memory, in the form being
+        // written: only the routes whose glue gives the writer the pointers of a kernel's parameters spell it
         { Kind: IrVariableKind.Parameter, RefKind: RefKind.In or RefKind.RefReadOnlyParameter }
             when variable.Symbol is not { ContainingSymbol: { } owner } ||
-                 owner.HasAttribute(KnownAttributes.GpuKernel) =>
+                 (owner.HasAttribute(KnownAttributes.GpuKernel) && !PlansKernelParameters(profile)) =>
             IrSupport.Unspelled("KernelInParameter"),
         { Kind: IrVariableKind.Parameter } => null,
         // OfReference answers for this before it asks
         _ => throw new InvalidOperationException("A variable held by reference is a local, a parameter or a temporary.")
     };
+
+    // The routes that write a kernel from the IR, whose glue (IrCppMethodBodies) gives the writer the pointers of the
+    // kernel's parameters for the form it writes
+    private static bool PlansKernelParameters(CppBodyProfile profile) => profile.Route == IrBodyRoute.NativeStack;
 }
