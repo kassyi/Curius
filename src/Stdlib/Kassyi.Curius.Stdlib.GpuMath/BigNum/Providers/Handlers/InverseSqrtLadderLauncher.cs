@@ -556,7 +556,7 @@ internal static class InverseSqrtLadderLauncher
         var device = new GpuBigUInt(workspace, words.Length);
         try
         {
-            // No stream synchronization: see CreateBitRunConstant
+            // No stream synchronization: the copy of pageable memory has taken the words when it returns
             workspace.Provider.CopyHostToDevice(device.DevicePointer, words, words.Length, workspace.Stream);
         }
         catch

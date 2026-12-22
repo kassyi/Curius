@@ -140,10 +140,9 @@ internal sealed class IrJumpInvariants
             IrLocalDeclaration declaration => [declaration.Variable],
             _ => ImmutableArray<IrVariable>.Empty
         };
-        foreach (var variable in declared)
-        {
-            _declared.Add(variable);
-        }
+        declared
+            .AsStackEnumerable()
+            .AddTo(_declared);
 
         if (node is IrForEach forEach)
         {

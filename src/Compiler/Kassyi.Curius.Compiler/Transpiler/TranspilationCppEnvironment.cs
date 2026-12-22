@@ -71,9 +71,5 @@ internal sealed class TranspilationCppEnvironment(RoslynToCudaVisitor visitor, C
     /// <inheritdoc/>
     public void AppendThis() => ThisExpressionTranspilerRule.AppendSelf(ref visitor.Context);
 
-    /// <inheritdoc/>
-    public bool QualifiesImplicitThis =>
-        IdentifierNameTranspiler.QualifiesSelfMembers(visitor.Context.Emitter.StructSelf, out _);
-
     private void CountFailure() => _failures++;
 }
