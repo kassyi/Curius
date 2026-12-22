@@ -245,20 +245,22 @@ public class CyclicStructLayoutTests
             [("CS0523", 11, 25, 11, 30)]);
 
     // Valid C#: N<int> holds arrays of N<int[]>, N<int[]> arrays of N<int[][]>, ...: the searches through array
-    // elements stop at the second construction of N, and the array gets what any array of such a struct gets
+    // elements stop at the second construction of N, and the array gets what any array of such a struct gets. C++ needs a
+    // definition for each construction, so the member that names the next one is reported (CURI0126), and the build shows
+    // no C# error that would hide the report
     [Theory(Timeout = 120_000)]
-    [Scenario(TestScenario.Boundary)]
+    [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public async Task Run_GenericStructThatGrowsThroughArrays_WarnsOnlyForTheArray(string dialect)
+    public async Task Run_GenericStructThatGrowsThroughArrays_ReportsTheMemberAndTheArray(string dialect)
     {
         var (errors, reported) = await RunAsync(CyclicStructs + "ArrayGrowthGeneric.cu.cs", dialect);
 
         Assert.Empty(errors);
         Assert.Equal(
             dialect == "Cuda"
-                ? [(Analyzer, "CURI0080", 16, 51, 16, 59), (Analyzer, "CURI0081", 16, 51, 16, 59)]
-                : [(Analyzer, "CURI0080", 16, 51, 16, 59)],
+                ? [(Analyzer, "CURI0126", 11, 25, 11, 29), (Analyzer, "CURI0080", 16, 51, 16, 59), (Analyzer, "CURI0081", 16, 51, 16, 59)]
+                : [(Analyzer, "CURI0126", 11, 25, 11, 29), (Analyzer, "CURI0080", 16, 51, 16, 59)],
             reported.Select(static d => (d.Origin, d.Id, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn)));
     }
 

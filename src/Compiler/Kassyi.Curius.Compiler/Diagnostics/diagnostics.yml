@@ -394,7 +394,7 @@
 - name: InternalCompilerError
   id: CURI0048
   title: "Source Generator Internal Error"
-  messageFormat: "Internal compiler error in Curius Transpiler: {0}"
+  messageFormat: "Internal compiler error in Curius Transpiler while compiling '{0}': {1}"
   category: CuriusCompiler
   defaultSeverity: Error
   isEnabledByDefault: true
@@ -891,8 +891,8 @@
 
 - name: GenericInstantiationDoesNotTerminate
   id: CURI0126
-  title: "A generic struct creates a larger construction of itself without end"
-  messageFormat: "'{0}' creates a larger construction of '{1}' each time it runs; Curius emits each construction of a generic type as a C++ type of its own and cannot emit an unbounded set of them"
+  title: "A generic struct needs larger constructions of itself without end"
+  messageFormat: "'{0}' needs a larger construction of '{1}' for each of its constructions; Curius emits each construction of a generic type as a C++ type of its own and cannot emit an unbounded set of them"
   category: CuriusTranspiler
   defaultSeverity: Error
   isEnabledByDefault: true
@@ -933,6 +933,14 @@
   id: CURI0131
   title: "A launch asks for more shared memory than a target GPU has"
   messageFormat: "The launch of '{0}' requests {1} bytes of shared memory per block ({2} dynamic plus {3} static), more than the {4} bytes of the target GPU {5} (CuriusTargetArchitectures); that GPU rejects the launch if the CUDA compiler keeps every static byte"
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
+- name: SharedSpanWrittenByEveryThread
+  id: CURI0132
+  title: "Every thread of a block writes the same elements of a shared span"
+  messageFormat: "'{0}' writes the same elements of '{1}' from every thread of the block that reaches it, which is a data race. Run it on one thread (Gpu.SingleThread runs it once per launch, a condition on ThreadIndex once per block), or give each thread its own slice."
   category: CuriusTranspiler
   defaultSeverity: Warning
   isEnabledByDefault: true
