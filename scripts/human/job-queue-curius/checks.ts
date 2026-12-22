@@ -15,7 +15,7 @@ import type { TargetDialectModule } from "../job-queue/lib/types.ts";
 import { type AssertModule } from "../job-queue/plugin-api.ts";
 import { PluginHost, type BaseClientContext } from "../job-queue/plugin-host.ts";
 import { quietly } from "../job-queue/self-test-client.ts";
-import { removeDirectory } from "../job-queue/self-test-support.ts";
+import { firstTestPort, removeDirectory } from "../job-queue/self-test-support.ts";
 import { shortCommand } from "../job-queue/view.ts";
 import { selectsCategory } from "../job-queue/plugins/dotnet/plugin.ts";
 import { cpuOnlyTestProjects, parseBudgets, testMemoryMb } from "./budgets.ts";
@@ -665,12 +665,12 @@ function checkShareRules(assert: AssertModule, host: PluginHost): void {
 }
 
 /** The command line of `run --gpu-exclusive` and `--exclusive-reason`: refused before anything is queued (exit 2). */
-function checkExclusiveReasonCli(assert: AssertModule): void {
+async function checkExclusiveReasonCli(assert: AssertModule): Promise<void> {
   const repoRoot = path.resolve(import.meta.dirname, "..", "..", "..");
   // A regression of the refusal would start a scheduler and run the command: it gets a state directory of its own, a
   // port nothing listens on, a command that fails at once (no such project), a time limit, and a `stop` afterwards
+  const port = String(await firstTestPort());
   const stateDir = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-reason-"));
-  const port = String(20000 + Math.floor(Math.random() * 10000));
   const env: NodeJS.ProcessEnv = { ...unmarkedEnvironment(), [StateDirectoryVariable]: stateDir };
   delete env[JobVariable];
   // The refusal needs the plugins loaded and the categories form classified as shared, whatever the parent sets
@@ -1589,16 +1589,10 @@ export async function checks(assert: AssertModule): Promise<void> {
   checkGpuCheckHook(assert, host);
   checkOutsideLanguageRefusal(assert);
   checkShareRules(assert, host);
-  checkExclusiveReasonCli(assert);
+  await checkExclusiveReasonCli(assert);
   checkMutateShare(assert, host, loaded.configRoot);
   const curiusOptions = loaded.config.plugins?.find((p) => p.name === "./scripts/human/job-queue-curius")?.options;
-  checkSharedRecipeFilters(
-    assert,
-    host,
-    loaded.configRoot,
-    curiusOptions?.sharedRecipes,
-    curiusOptions?.exclusiveEnv,
-  );
+  checkSharedRecipeFilters(assert, host, loaded.configRoot, curiusOptions?.sharedRecipes, curiusOptions?.exclusiveEnv);
   await quietly(() => checkQueuedRunMemoryMb(assert, host, FixedBudgetsYaml));
   checkShortCommandWithPlugins(assert, host);
   checkOffloadClassification(assert, host, loaded.configRoot);
