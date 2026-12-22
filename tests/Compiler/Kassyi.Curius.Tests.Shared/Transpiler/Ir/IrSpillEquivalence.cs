@@ -160,7 +160,7 @@ internal sealed class IrSpillEquivalence
         foreach (var statementPlan in plan.Statements)
         {
             var key = StatementOf(method.Root, statementPlan.Statement.Source.Span).Span;
-            if (statementPlan.Statement is IrWhile)
+            if (statementPlan.Statement is IrLoop)
             {
                 loopConditions.Add(key);
                 continue;
