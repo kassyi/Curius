@@ -3,6 +3,7 @@
 // learned, auto runs the fixed number too. Kept in grant-mode.json of the state directory and not in the state file of
 // the jobs, which an idle scheduler leaves behind and a later one may not read.
 import * as fs from "node:fs";
+import * as path from "node:path";
 import { DefaultFixedJobs } from "./constants.ts";
 import { errorMessage, replaceFile } from "./history.ts";
 
@@ -55,6 +56,8 @@ export function readGrantMode(file: string, log: (text: string) => void): GrantM
 export function saveGrantMode(file: string, { mode, fixedJobs }: GrantMode, log: (text: string) => void): boolean {
   const temporary = `${file}.${process.pid}.tmp`;
   try {
+    // A mode can come before the first save of the jobs has made the state directory
+    fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(temporary, JSON.stringify({ mode, fixedJobs }));
     replaceFile(temporary, file);
     return true;

@@ -451,9 +451,13 @@ export function checkGrantModeFile(assert: AssertModule): void {
       assert.strictEqual(lines.length, 1, `${text} is reported`);
     }
     lines.length = 0;
-    const nowhere = path.join(directory, "missing", "grant-mode.json");
+    const early = path.join(directory, "not-yet-there", "grant-mode.json");
+    assert.strictEqual(saveGrantMode(early, { mode: "fixed", fixedJobs: 3 }, log), true, "it makes the directory");
+    assert.deepStrictEqual(readGrantMode(early, log), { mode: "fixed", fixedJobs: 3 });
+    assert.strictEqual(lines.length, 0, lines.join(" | "));
+    const nowhere = path.join(file, "grant-mode.json"); // below a file, not a directory
     assert.strictEqual(saveGrantMode(nowhere, { mode: "auto", fixedJobs: 5 }, log), false);
-    assert.strictEqual(lines.length, 1, "a failed save is logged and reported");
+    assert.match(lines[0] ?? "", /^could not write /, "a failed save is logged and reported");
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
