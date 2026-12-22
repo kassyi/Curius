@@ -14,11 +14,20 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
 
 ## 1. Starting a chat
 
-- A SessionStart hook (`scripts/agent/chat-registry.js --hook`, `.claude/settings.json`) adds a pending row with the chat's
-  session ID and tells the chat what to do. The pending row has no call name yet.
+- A SessionStart hook (`scripts/agent/chat-registry.js --hook`, `.claude/settings.json`) gives the chat its
+  session ID and tells it what to do. It writes no row. `set` adds the row, so a chat closed before it registers leaves
+  none.
 - In the first reply, summarize the topic in one or two lines and ask the user to confirm the topic name.
 - After the user agrees, get your own reference from `ListAgents` (the first line says `This session is <name> [<ref>]`),
   then run `node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call "<call name>" --topic "<topic>"`.
+- A chat that takes over the work of another chat adds `--replace <ref of that chat>` to `set`, whatever call name it uses.
+  The old row moves to the archive. Leave out `--call` and `--topic` to keep the old call name and topic.
+  A priority that the old chat has in the job queue goes to the new one, and the waiting jobs of the old chat get the last
+  priority. A new chat that has a priority keeps it. When the queue cannot do it, `set` still registers the chat and prints
+  the reason with the command to try again.
+- `set` changes nothing and exits 1 when another chat has the call name. Use `--replace` for a takeover, or another name.
+- A chat that hands its work over writes its own ref and this `--replace` command into the handoff.
+  When it is resumed later, it does not register again.
 
 ## 2. Calling a chat
 
@@ -33,4 +42,14 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
 ## 3. Keeping it current
 
 - A chat that changes its topic runs `set` again with the same session ID.
-- A row for a chat that has ended stays until someone removes it; `ListAgents` has no row with its ref, so nothing is sent to it.
+- A row for a chat that has ended stays until `archive` moves it; `ListAgents` has no row with its ref, so nothing is sent to it.
+- To move the rows of ended chats to `tmp/status/chat-registry-archive.md`, call `ListAgents` and pass the ref of every live
+  chat that has a row, your own included: `node scripts/agent/chat-registry.js archive <ref> <ref> ...`.
+  - Every other registered row moves. No row is deleted, and `resolve` does not read the archive.
+  - Run it right after `ListAgents`, and read the `archived:` lines: a chat that registered in between moves as well. Such
+    a chat runs `set` again.
+  - It changes nothing and exits 1 when a ref has no row, or when the row of the calling chat would move. Leave out live
+    chats that never registered, and check the refs of the rest again.
+  - A `pending registration` row (written by older versions of the hook) stays, because its chat may have just started. When
+    you know that the chat has ended (the user says so), add `--ended <session ID>[,<session ID>...]`. A missing
+    transcript proves nothing: a new chat has none until its first prompt.

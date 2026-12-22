@@ -60,6 +60,8 @@ internal readonly ref struct TranspilationSession
             context.Emitter.TwoFormsPlan = plan.TwoFormsPlan;
         }
 
+        context.Emitter.FailureNode = plan.FailureNode;
+
         return new TranspilationSession(visitor, methodSymbol, null);
     }
 

@@ -282,7 +282,8 @@ public class GpuBigIntContextTests
         // guards keep X: the destroy comes after the scope of Dispose, and DestroyContext leaves a scope that holds
         // the context. Each alone is enough, so the test turns red only when both are gone.
         // mutant: GpuWorkspace.cs:DisposeCore `DestroyIsolatedContext(exceptions)` moved into the open scope, together
-        // with `CudaContextScope.LeaveBeforeDestroy(context)` removed from src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:DestroyContext
+        // with src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:DestroyContext
+        // `CudaContextScope.LeaveBeforeDestroy(context)` removed
         CudaCapability.EnsureGpuAvailable();
         RunOnOwnThread(() =>
         {
@@ -315,7 +316,8 @@ public class GpuBigIntContextTests
         // with error 709, the context is destroyed), and closing it must not replace the context below the current one.
         // Runs in a child process: without the fix the thread keeps a destroyed context as its default, which can end
         // the process.
-        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:LeaveBeforeDestroy call removed from DestroyContext
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:DestroyContext
+        // `CudaContextScope.LeaveBeforeDestroy(context)` removed
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(IsolatedContext_DisposedInsideItsActivation_KeepsStackAndDefaultContext);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -369,8 +371,8 @@ public class GpuBigIntContextTests
         // the thread, or a shared workspace made in the outer activation fails and the outer scope later makes the
         // destroyed context current. Runs in a child process: without the fix the thread keeps a destroyed context as
         // its default, which can end the process.
-        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:Dispose the `t_activeContext == IntPtr.Zero && ...` return
-        // removed
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:Dispose the return at
+        // `t_activeContext == IntPtr.Zero && _prevActiveContext == _targetContext` removed
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(IsolatedContext_DisposedInsideTwoNestedActivations_KeepsStackAndDefaultContext);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -424,8 +426,8 @@ public class GpuBigIntContextTests
     {
         // outer(A), a native call makes X current, inner(A) saves X, DestroyContext(A) makes the shared context
         // current, and closing inner must put X back: the destroyed A is the only context it may skip.
-        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:Dispose
-        // `cuCtxSetCurrent(_prevContext); } return;` without the call
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:Dispose the call in
+        // `cuCtxSetCurrent(_prevContext); } return;` removed
         CudaCapability.EnsureGpuAvailable();
         _ = GpuKernelLoader.GlobalContext;
         RunOnOwnThread(() =>
@@ -463,7 +465,8 @@ public class GpuBigIntContextTests
     {
         // No scope holds the zero handle, although the default context of a thread outside every scope is zero too.
         // The driver refuses to destroy it, and the stack of the thread stays as it was.
-        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:LeaveBeforeDestroy `context == IntPtr.Zero || ` removed
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:LeaveBeforeDestroy
+        // `context == IntPtr.Zero || ` removed
         CudaCapability.EnsureGpuAvailable();
         _ = GpuKernelLoader.GlobalContext;
         RunOnOwnThread(() =>

@@ -82,10 +82,10 @@ internal static class OutParameterSplit
     }
 
     // The writes, splits and jumps of each state of the lowered callee, in the order they run
-    private static Dictionary<int, List<(Kind Kind, int Target)>> ReadStates(MethodDeclarationSyntax declaration,
-        IMethodSymbol callee, IParameterSymbol parameter, SemanticModel model)
+    private static Dictionary<int, ImmutableArray<(Kind Kind, int Target)>.Builder> ReadStates(
+        MethodDeclarationSyntax declaration, IMethodSymbol callee, IParameterSymbol parameter, SemanticModel model)
     {
-        var states = new Dictionary<int, List<(Kind Kind, int Target)>>();
+        var states = new Dictionary<int, ImmutableArray<(Kind Kind, int Target)>.Builder>();
         var lowered = AstLoweringPipeline.Lower(declaration, model, callee, isDeviceFunction: true);
         if (lowered.LoweredBody.Statements.LastOrDefault() is not SwitchStatementSyntax body)
         {
@@ -96,7 +96,7 @@ internal static class OutParameterSplit
         {
             if (section.Labels is [CaseSwitchLabelSyntax { Value: LiteralExpressionSyntax { Token.Value: int state } }])
             {
-                var events = new List<(Kind, int)>();
+                var events = ImmutableArray.CreateBuilder<(Kind Kind, int Target)>();
                 new Walker(parameter, model, events).Visit(section);
                 states[state] = events;
             }
@@ -106,7 +106,8 @@ internal static class OutParameterSplit
     }
 
     // The states that split from their start: a state assignment later in the state, or a goto case to such a state
-    private static HashSet<int> FindStatesThatSplit(Dictionary<int, List<(Kind Kind, int Target)>> states)
+    private static HashSet<int> FindStatesThatSplit(
+        Dictionary<int, ImmutableArray<(Kind Kind, int Target)>.Builder> states)
     {
         var splits = new HashSet<int>();
         var changed = true;
@@ -126,7 +127,8 @@ internal static class OutParameterSplit
         return splits;
     }
 
-    private static bool SplitsAfter(List<(Kind Kind, int Target)> events, int index, HashSet<int> splits)
+    private static bool SplitsAfter(ImmutableArray<(Kind Kind, int Target)>.Builder events, int index,
+        HashSet<int> splits)
     {
         for (var i = index + 1; i < events.Count; i++)
         {
@@ -146,7 +148,8 @@ internal static class OutParameterSplit
         Jump
     }
 
-    private sealed class Walker(IParameterSymbol parameter, SemanticModel model, List<(Kind, int)> events)
+    private sealed class Walker(IParameterSymbol parameter, SemanticModel model,
+        ImmutableArray<(Kind Kind, int Target)>.Builder events)
         : CSharpSyntaxWalker
     {
         // The statements after a jump or a return never run
