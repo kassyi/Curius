@@ -113,13 +113,24 @@ Because code in that interval may read data a failing block never wrote (such as
 
 A failure inside a `using` disposes the resource as control leaves the `using`, matching C# `finally` semantics. On the CPU paths, an exception thrown by that `Dispose` replaces the first exception.
 
-On the CUDA build, the resource is disposed only for checks written directly inside the `using` scope. That includes statements, lambdas, and local functions declared inside it, such as an unmatched `switch` expression or a failed `StackLinq` terminal.
+On the CUDA build, the resource is disposed only for checks written directly inside the `using` scope. That includes statements, lambdas, and local functions declared inside it, such as an unmatched `switch` expression or a failed `StackLinq` terminal. The checks in the list below are an exception.
 
 Other checks do not dispose the resource on CUDA yet. This covers a check in a local function or lambda declared before the `using` and called inside it, and a check inside a called device function. These compile and fail as usual, but the resource is not disposed.
 
+The following checks stop the thread at once on CUDA. They do not dispose the resource, even when they are written directly inside the `using`:
+
+- a null array read, and `Gpu.NotNull` of a null array
+- a `foreach` over a default `ArraySegment`
+- a `StackLinq` query on a null array
+- an integer `/` or `%` by zero
+- an overflow in a `checked` operation or conversion
+- `Math.Abs` of the minimum integer value
+- a call of a null delegate
+- in a checked build, an index out of range and `Math.Sign` of NaN
+
 On CUDA the failure is recorded before the guards are disposed. A `Dispose` that waits at a barrier counting a fixed number of arrivals (`Gpu.MBarrierWait`) therefore does not hang when the arrival it waits for belongs to a thread that failed, itself included. A wait that has not completed ends once the failure is recorded: the rest of that `Dispose` does not run, the outer guards are not disposed, and the launch throws the recorded failure. A wait that completes runs the rest of the `Dispose`.
 
-If `Dispose` fails while the guards unwind, its failure replaces the first one on the same thread, as on the CPU paths, but on CUDA the outer guards are not run. On CUDA a `throw`, an unmatched `switch` expression and most other failing checks replace it. These checks in a `Dispose` do not, and the launch throws the first failure: a null array read, `Gpu.NotNull` of a null array, a `foreach` over a default `ArraySegment`, a `StackLinq` query on a null array, an integer `/` or `%` by zero, `Math.Abs` of the minimum integer value, a call of a null delegate, and, in a checked build, an index out of range and `Math.Sign` of NaN. The replacement also depends on timing: when the host has already taken the first failure from the device before the `Dispose` fails, the failure of the `Dispose` is lost and the launch throws the first one.
+If `Dispose` fails while the guards unwind, its failure replaces the first one on the same thread, as on the CPU paths, but on CUDA the outer guards are not run. On CUDA a `throw`, an unmatched `switch` expression and most other failing checks replace it. The checks in the list above do not, and the launch throws the first failure. The replacement also depends on timing: when the host has already taken the first failure from the device before the `Dispose` fails, the failure of the `Dispose` is lost and the launch throws the first one.
 
 A launch captured into a CUDA graph, of a kernel that waits at no such barrier, records the failure after the guards are disposed, as on the CPU paths. Every failing check in a `Dispose` replaces the first failure there, so the same kernel can throw a different exception in a graph launch.
 
