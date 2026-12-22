@@ -127,6 +127,8 @@ export class JobServer {
   private freeMemory: FreeMemoryRecord | undefined;
   /** Where the mode of the grants is kept (job-queue.js mode), beside the state file of the jobs. */
   private readonly grantModePath: string;
+  /** The mode is the one in that file, or none was ever set: the next scheduler will have it. */
+  grantModeKept = true;
   readonly store: JobStore;
   private readonly legacyTestPattern: RegExp | null;
   nextId: number;
@@ -481,7 +483,8 @@ export class JobServer {
     this.scheduler.fixedMode = mode.mode === "fixed";
     this.scheduler.fixedJobs = mode.fixedJobs;
     this.log(`mode ${mode.mode}, fixed number ${mode.fixedJobs}`);
-    return saveGrantMode(this.grantModePath, mode, this.log);
+    this.grantModeKept = saveGrantMode(this.grantModePath, mode, this.log);
+    return this.grantModeKept;
   }
 
   /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */

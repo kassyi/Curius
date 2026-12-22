@@ -518,6 +518,16 @@ export async function checkGrantModeCommand(assert: AssertModule): Promise<void>
     await ask({ type: "mode", mode: "auto" });
     const status = await ask({ type: "status" });
     assert.deepStrictEqual(status?.grantMode, { mode: "auto", fixedJobs: 2, learning }, "auto keeps the number");
+    // The save fails while its temporary file is a directory with a file in it; asking again says so until one works
+    const temporary = path.join(directory, `grant-mode.json.${process.pid}.tmp`);
+    fs.mkdirSync(temporary);
+    fs.writeFileSync(path.join(temporary, "held"), "");
+    const kept = async (message: ClientMessage) => (await ask(message))?.kept;
+    assert.strictEqual(await kept({ type: "mode", mode: "auto" }), false);
+    assert.strictEqual(await kept({ type: "mode" }), false, "a question does not forget the failed save");
+    fs.rmSync(temporary, { recursive: true });
+    assert.strictEqual(await kept({ type: "mode", mode: "auto" }), true, "the same mode again saves it");
+    assert.strictEqual(await kept({ type: "mode" }), true);
   } finally {
     clients.forEach((connected) => connected.close());
     await first.close();

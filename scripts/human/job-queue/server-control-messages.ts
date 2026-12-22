@@ -227,7 +227,7 @@ function changeMode(server: JobServer, message: Incoming): ServerMessage {
     };
   }
   if (mode === undefined && fixedJobs === undefined) {
-    return { type: "mode-result", grantMode: before, changed: false, kept: true };
+    return { type: "mode-result", grantMode: before, changed: false, kept: server.grantModeKept };
   }
   if (!isGrantModeName(mode) || (fixedJobs !== undefined && (mode !== "fixed" || !isFixedJobs(fixedJobs)))) {
     return { type: "error", code: "bad-mode", message: "mode needs auto, or fixed with a positive whole number" };
