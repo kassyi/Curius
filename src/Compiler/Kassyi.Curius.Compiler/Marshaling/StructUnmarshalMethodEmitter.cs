@@ -194,8 +194,13 @@ internal static class StructUnmarshalMethodEmitter
         ITranspilerDialect dialect, bool resolves)
     {
         var name = member.Name.ToCSharpIdentifier();
+        // [WHY] A readonly field changes when the kernel assigns the whole struct (bag = default), and the launcher cannot
+        // assign it by name (CS0191)
+        var assigned = member.Symbol is IFieldSymbol { IsReadOnly: true }
+            ? $"{HostTypeNames.Unsafe}.AsRef(in host.{name})"
+            : null;
         WriteUnmarshalArrayLikeMember(writer, names, $"host.{name}", $"native.{name}", member.Type, dialect,
-            FieldLabel(member), resolves);
+            FieldLabel(member), resolves, assigned);
     }
 
     /// <summary>The field as the user wrote it, which a report of an array the kernel assigned to it names (<c>Holder.Items</c>).</summary>
@@ -222,12 +227,13 @@ internal static class StructUnmarshalMethodEmitter
     // assigned array is resolved against the launch's arrays (WriteAssignedArray); without, the elements go back from
     // the field's address after the launch and only a null array is assigned (WriteMainArrayMember).
     internal static void WriteUnmarshalArrayLikeMember(SourceWriter writer, AotShadowNames names, string host,
-        string native, ITypeSymbol arrayLikeType, ITranspilerDialect dialect, string? field, bool resolves)
+        string native, ITypeSymbol arrayLikeType, ITranspilerDialect dialect, string? field, bool resolves,
+        string? assigned = null)
     {
         if (arrayLikeType is not IArrayTypeSymbol { ElementType: var elementType })
         {
             ArrayViewFieldEmitter.WriteUnmarshal(writer, ArrayFieldView.Create(arrayLikeType, dialect, names), host,
-                native, dialect, resolves);
+                native, dialect, resolves, field, assigned);
             return;
         }
 

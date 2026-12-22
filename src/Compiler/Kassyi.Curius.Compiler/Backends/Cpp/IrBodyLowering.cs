@@ -36,6 +36,12 @@ internal static class IrBodyLowering
         using (IrBodyProbe.Measure(IrBodyStage.Support))
         {
             unsupported = IrCppSupport.Check(sequenced, profile);
+            // [WHY] checked(x) and unchecked(x) are written as (x) by the syntax route; the method stays on it
+            if (CheckedExpressionFinder.Contains(sequenced, front.Compilation))
+            {
+                unsupported = unsupported.Add(new IrSupportKey(profile.Route, nameof(CheckedExpressionSyntax),
+                    "CheckedExpression"));
+            }
         }
 
         return unsupported.IsEmpty

@@ -545,6 +545,69 @@ public class EvaluationOrderAnalysisTests
         Assert.True(effects.Writes.Memory);
     }
 
+    // x += G() reads x before the call of G, whose sibling writes x: the read of x is moved into a temporary
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CompoundAssignment_SiblingLocalFunctionWritesTarget_SpillsTarget()
+    {
+        var operands = GetOperandEffects("SiblingLocalFunctionWritesTarget");
+
+        // mutant: restoring "if (callee.MethodKind == MethodKind.LocalFunction) return None" in ClassifyCall
+        Assert.Equal(1, EvaluationOrder.LastSpilledOperand(operands));
+        Assert.True(operands[1].Writes.AllLocals);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void CompoundAssignment_LambdaCallsLocalFunctionWritingTarget_SpillsTarget()
+    {
+        var operands = GetOperandEffects("LambdaCallsLocalFunctionWritingTarget");
+
+        // mutant: restoring the local function shortcut of ClassifyCall
+        Assert.Equal(1, EvaluationOrder.LastSpilledOperand(operands));
+        Assert.True(operands[1].Writes.AllLocals);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LastSpilledOperand_SiblingLocalFunctionThatOnlyReads_IsNone() =>
+        Assert.Equal(-1, EvaluationOrder.LastSpilledOperand(GetOperandEffects("SiblingLocalFunctionReadsTarget")));
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void DelegateCall_AfterDeconstructionReplacesLambda_HasUnknownEffects()
+    {
+        var effects = GetOperandEffects("DelegateReplacedByDeconstruction")[1];
+
+        // mutant: TryGetLambda returning the lambda without the VariableWrites.IsWritten check
+        Assert.True(effects.Writes.AllLocals);
+        Assert.True(effects.Writes.Memory);
+        Assert.Equal(1, EvaluationOrder.LastSpilledOperand(GetOperandEffects("DelegateReplacedByDeconstruction")));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void DelegateCall_AfterRefAliasWrite_HasUnknownEffects()
+    {
+        var effects = GetOperandEffects("DelegateReplacedThroughRefAlias")[1];
+
+        // mutant: TryGetLambda returning the lambda without the VariableWrites.IsWritten check
+        Assert.True(effects.Writes.AllLocals);
+        Assert.True(effects.Writes.Memory);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void DelegateCall_NeverWritten_TakesLambdaBody()
+    {
+        var effects = GetOperandEffects("DelegateNeverWritten")[1];
+
+        // mutant: TryGetLambda returning null always
+        Assert.False(effects.Writes.AllLocals);
+        Assert.False(effects.Writes.Memory);
+        Assert.Equal(-1, EvaluationOrder.LastSpilledOperand(GetOperandEffects("DelegateNeverWritten")));
+    }
+
     // The operands of the result expression in the C# order: the arguments of a call (the location of a ref argument),
     // or the two sides of a binary operator
     private static ExpressionEffects[] GetOperandEffects(string method) => GetOperandEffects(method, s_compilation);

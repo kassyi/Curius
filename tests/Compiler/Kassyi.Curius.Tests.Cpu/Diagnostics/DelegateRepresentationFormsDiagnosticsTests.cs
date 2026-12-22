@@ -262,4 +262,67 @@ public class DelegateRepresentationFormsDiagnosticsTests
 
         Assert.Equal([("CURI0003", 14, 33)], onTheLine);
     }
+
+    private const string DeconstructionTestCase = "Diagnostics/DelegateRepresentationDeconstruction.cu.cs";
+
+    private static async Task<IReadOnlyList<
+        (DiagnosticOrigin Origin, int StartLine, int StartColumn, int EndLine, int EndColumn)>>
+        DeconstructionRangesAsync(string dialect, string message)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(DeconstructionTestCase, dialect);
+        var ranges = diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, message);
+        return [.. ranges.OrderBy(static r => r.StartLine)];
+    }
+
+    // Line 30 replaces a delegate local by a deconstruction, line 41 by a nested one, line 50 swaps two (each leaf is
+    // reported), lines 59 and 61 give the leaf a value that the analysis does not see (a call, a tuple variable), and
+    // line 80 gives a variable that holds a static method a lambda and line 115 a value that the analysis does not
+    // see; the leaf is reported, not the whole assignment
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task DelegateLocal_ReplacedByADeconstruction_ReportsCuri0003AtTheLeaf(string dialect)
+    {
+        var ranges = await DeconstructionRangesAsync(dialect, "delegate variable that takes more than one");
+
+        Assert.Equal(
+            [
+                (Analyzer, 30, 10, 30, 11),
+                (Analyzer, 41, 11, 41, 12),
+                (Analyzer, 50, 10, 50, 11),
+                (Analyzer, 50, 13, 50, 14),
+                (Analyzer, 59, 10, 59, 11),
+                (Analyzer, 61, 10, 61, 11),
+                (Analyzer, 80, 10, 80, 11),
+                (Analyzer, 115, 10, 115, 11)
+            ],
+            ranges);
+    }
+
+    // Lines 70 and 71 give static methods to a variable that holds one (a function pointer, one type); lines 90 to 97
+    // hold a discard, a declaration, a declaration with a type, non-delegate leaves and a field leaf (another rule
+    // reports an escape); line 104 is a local without an initial value, reported at its declaration; the reported
+    // cases from line 108 on are not checked here
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task Deconstruction_OfStaticMethodsDiscardsDeclarationsAndFields_ReportsNothing(string dialect)
+    {
+        var ranges = await DeconstructionRangesAsync(dialect, "delegate variable that takes more than one");
+
+        Assert.DoesNotContain(ranges, static r => r.StartLine is 70 or 71 or (>= 90 and < 108));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Deconstruction_OfALocalWithoutInitialValue_IsReportedAtItsDeclaration(string dialect)
+    {
+        var ranges = await DeconstructionRangesAsync(dialect, "delegate variable without an initial value");
+
+        Assert.Equal([(Analyzer, 104, 24, 104, 37)], ranges);
+    }
 }

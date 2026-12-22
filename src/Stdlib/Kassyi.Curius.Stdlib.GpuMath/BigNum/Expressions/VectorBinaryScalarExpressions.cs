@@ -3,8 +3,11 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 internal abstract class VectorBinaryScalarExpressionBase(
     [TakesOwnership] IGpuBigIntVectorExpression vector,
     [TakesOwnership] IGpuBigIntExpression scalar,
-    long bitsPerElement) : IGpuBigIntVectorExpression, IIntVectorOperator
+    long bitsPerElement) : IGpuBigIntVectorExpression, IIntVectorOperator, IScalarWorkspaceOperand
 {
+    public void ThrowIfScalarOnOtherWorkspace(GpuWorkspace workspace) =>
+        ExpressionWorkspaceChecks.ThrowIfOther(scalar, workspace, null);
+
     private readonly VectorShape _shape = VectorShape.Of(vector);
 
     // Whether evaluating an input can throw: the vector, or a scalar that is not a value
