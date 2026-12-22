@@ -34,8 +34,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// Not on the list, because the user's C# already gives the GPU result: the respellings of <c>ManagedNameQualifier</c>,
 /// the site key of a <c>SharedMemory&lt;T&gt;</c> (its caller-info constructor computes the same key), the body macros
 /// (<c>Gpu.ForUnroll</c>, <c>Gpu.GridStrideLoop</c>, <c>Gpu.SingleThread</c>, which Kassyi.Curius.Core runs), intrinsics
-/// whose stub forwards through the <c>managed:</c> key of the native API YAML, and barriers and warp exchanges, which
-/// make a function suspend and give it a state machine. A new managed-only rewrite of the rewriter must be added here;
+/// whose stub forwards through the <c>managed:</c> key of the native API YAML, barriers and warp exchanges, which
+/// make a function suspend and give it a state machine, and the copy of a readonly receiver that a state machine writes
+/// out because its context field is an ordinary variable. A new managed-only rewrite of the rewriter must be added here;
 /// <c>ManagedRewriteConsistencyTests</c> fails otherwise.
 /// </para>
 /// </remarks>
