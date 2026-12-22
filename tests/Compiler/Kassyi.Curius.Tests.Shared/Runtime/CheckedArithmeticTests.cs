@@ -764,6 +764,23 @@ public class CheckedArithmeticTests : TranspilerTestBase
         }
     }
 
+    // C# converts the element before it drops it, so a discarded element that does not fit throws as well
+    // mutant: the discarded element written without its conversion
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TupleDeconstruct_DiscardedElement_ThrowsWhenItDoesNotFit(bool forceManaged)
+    {
+        var launch = (int[] x, int[] y, byte[] z, uint n) => CheckedArithmeticKernels.LaunchTupleDeconstructDiscardToByteKernel(x, y, z, blockDimX: n);
+        Func<int, int, byte> oracle = (x, y) => { byte p; checked { (p, _) = ((byte, byte))(x, y); } return p; };
+        CheckAgainst(forceManaged, launch, [1, 255, 0], [2, 0, 255], oracle);
+        foreach (var (a, b) in new[] { (1, 300), (0, -1), (300, 1) })
+        {
+            OverflowsAgainst(forceManaged, launch, [1, a], [2, b], oracle);
+        }
+    }
+
     // --- a user-defined conversion checks the numeric conversion before its operator (#2265) ---
 
     // mutant: the numeric conversion before the user-defined operator is written as an implicit narrowing: 5e9 gives 705032704

@@ -758,6 +758,20 @@ public static partial class CheckedArithmeticKernels
         }
     }
 
+    [GpuKernel]
+    public static void TupleDeconstructDiscardToByteKernel(int[] a, int[] b, byte[] o)
+    {
+        int i = (int)ThreadIndex.X;
+        (int, int) source = (a[i], b[i]);
+        byte x;
+        checked
+        {
+            (x, _) = ((byte, byte))source;
+        }
+
+        o[i] = x;
+    }
+
     // --- a user-defined conversion has an explicit numeric conversion before it (long to int) ---
 
     [GpuKernel]

@@ -442,6 +442,13 @@ internal static class GpuCodeConstraints
         "user-defined conversion of a nullable value with a narrowing conversion in a checked context (use an unchecked context)";
 
     /// <summary>
+    /// The CURI0003 text for a <c>foreach</c> in a checked context whose variable converts a <c>Nullable&lt;T&gt;</c>
+    /// element to a type without <see langword="null"/>: the test for an element without a value is not written yet.
+    /// </summary>
+    public const string CheckedNullableForEach =
+        "foreach variable that converts a nullable element to a non-nullable type in a checked context (declare the variable nullable)";
+
+    /// <summary>
     /// The CURI0003 text for pointer arithmetic in a checked context: its overflow check is not written yet.
     /// </summary>
     public const string CheckedPointerArithmetic =

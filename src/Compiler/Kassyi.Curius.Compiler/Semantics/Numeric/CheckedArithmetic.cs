@@ -44,14 +44,11 @@ internal static class CheckedArithmetic
         Pointer
     }
 
-    private static Form Classify(bool isLifted, params ITypeSymbol?[] types)
+    private static Form Classify(bool isLifted, ITypeSymbol? type, ITypeSymbol? left = null, ITypeSymbol? right = null)
     {
-        foreach (var type in types)
+        if (type is IPointerTypeSymbol || left is IPointerTypeSymbol || right is IPointerTypeSymbol)
         {
-            if (type is IPointerTypeSymbol)
-            {
-                return Form.Pointer;
-            }
+            return Form.Pointer;
         }
 
         if (!isLifted)
@@ -60,7 +57,7 @@ internal static class CheckedArithmetic
         }
 
         // A lifted operator on a floating-point type or bool has no overflow
-        return types[0]?.UnwrapNullable() is { } underlying && IsIntegral(underlying) ? Form.Nullable : Form.None;
+        return type?.UnwrapNullable() is { } underlying && IsIntegral(underlying) ? Form.Nullable : Form.None;
     }
 
     private static bool IsIntegral(ITypeSymbol type) =>

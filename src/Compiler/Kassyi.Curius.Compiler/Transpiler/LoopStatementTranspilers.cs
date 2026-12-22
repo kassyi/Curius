@@ -217,6 +217,14 @@ internal static class LoopStatementTranspilers
                 UserDefinedConversionHelper.WriteOperand writeElement = (ref TranspileContext c) =>
                     c.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
                 if (sourceType is not null && targetType is not null &&
+                    CheckedConversionEmitter.ReadsNullableValue(sourceType, targetType))
+                {
+                    // C# throws InvalidOperationException for an element without a value, which nothing here tests
+                    context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node.Type,
+                        GpuCodeConstraints.CheckedNullableForEach);
+                    context.Visitor.AppendUnsupportedPlaceholder(node.Type);
+                }
+                else if (sourceType is not null && targetType is not null &&
                     CheckedConversionEmitter.IsTuple(sourceType, targetType, out _, out _))
                 {
                     TupleConversions.Append(sourceType, targetType, writeElement, ref context, node.Expression);

@@ -73,10 +73,11 @@ public class CheckedUnsupportedFormDiagnosticsTests
     {
         var (_, output, _) = GeneratorTestRunner.RunGenerator(RoslynTestUtility.ReadTestCase(TestCase), dialect);
 
+        // The place is that of checked(a + b): the other nullable forms of the file state the same text
         Assert.Contains(
             output.SyntaxTrees,
             static tree => tree.ToString().Contains(
-                "CURI0003: The syntax '" + GpuCodeConstraints.CheckedNullableArithmetic +
+                "(16,27): CURI0003: The syntax '" + GpuCodeConstraints.CheckedNullableArithmetic +
                 "' is not supported in Curius GPU kernels",
                 StringComparison.Ordinal));
     }
@@ -110,5 +111,37 @@ public class CheckedUnsupportedFormDiagnosticsTests
                 "CURI0003: The syntax '" + GpuCodeConstraints.CheckedNullableUserConversion +
                 "' is not supported in Curius GPU kernels",
                 StringComparison.Ordinal));
+    }
+
+    // The sum is an operand that the comparison evaluates into a temporary before the call that follows it
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public void CheckedPointerAdd_OperandOfASequencedComparison_Generator_StatesTheFailure(string dialect)
+    {
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(
+            RoslynTestUtility.ReadTestCase("Diagnostics/CheckedPointerOperand.cu.cs"), dialect);
+
+        Assert.Contains(
+            output.SyntaxTrees,
+            static tree => tree.ToString().Contains(
+                "(17,24): CURI0003: The syntax '" + GpuCodeConstraints.CheckedPointerArithmetic + "'",
+                StringComparison.Ordinal));
+    }
+
+    // foreach (byte element in elements) over an int?[], and the same with an element of a tuple; byte? is accepted
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ForEach_NullableElementToNonNullableVariable_InACheckedContext_ReportsCuri0003AtTheType(
+        string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/CheckedForEachNullable.cu.cs", dialect);
+
+        Assert.Equal(
+            [(Analyzer, 16, 22, 16, 26), (Analyzer, 30, 22, 30, 33)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, GpuCodeConstraints.CheckedNullableForEach));
     }
 }

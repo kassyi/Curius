@@ -411,7 +411,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
                  : ((PostfixUnaryExpressionSyntax)node).Operand)
         {
             if (UserDefinedConversionHelper.HasImplicitConversion(node, ref context) ||
-                SpilledExpressionInterceptor.TryGetSpilled(node, in context, out _))
+                SpilledExpressionInterceptor.TryGetSpilled(node, in context, out _) ||
+                CheckedArithmetic.GetUnsupportedReason(context.Query.SemanticModel.GetSafeOperation(node)) != null)
             {
                 return true;
             }

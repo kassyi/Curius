@@ -126,6 +126,32 @@ internal static class CheckedConversionEmitter
         return CheckedIntegerSemantics.GetConversion(source, target, operandRange: null) != null;
     }
 
+    /// <summary>
+    /// Whether the conversion of <paramref name="sourceType"/> to <paramref name="targetType"/> reads the value of a
+    /// <c>Nullable</c> (of an element, for a tuple), which C# throws for when there is none and the emitted read does not
+    /// test.
+    /// </summary>
+    public static bool ReadsNullableValue(ITypeSymbol sourceType, ITypeSymbol targetType)
+    {
+        if (IsNullable(sourceType) && !IsNullable(targetType))
+        {
+            return true;
+        }
+
+        if (IsTuple(sourceType, targetType, out var sourceElements, out var targetElements))
+        {
+            for (var i = 0; i < sourceElements.Length; i++)
+            {
+                if (ReadsNullableValue(sourceElements[i].Type, targetElements[i].Type))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Whether both types are tuples of the same arity (a Nullable of one included).</summary>
     public static bool IsTuple(ITypeSymbol sourceType, ITypeSymbol targetType,
         out ImmutableArray<IFieldSymbol> sourceElements, out ImmutableArray<IFieldSymbol> targetElements)
