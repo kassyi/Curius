@@ -3,6 +3,7 @@
 import type { Socket } from "node:net";
 import { isMarker } from "./command-marker.ts";
 import { BaseProtocolVersion, ProtocolVersion, type RemoteMode } from "./constants.ts";
+import type { ExclusiveRun, ExclusiveStatus } from "./exclusive.ts";
 import { MaxEnvKeys } from "./environment-hash.ts";
 import type { CommandKeys, PathPlace } from "./estimate-key.ts";
 import type { GrantModeName, GrantModeStatus } from "./grant-mode.ts";
@@ -70,6 +71,10 @@ export interface JobRequest {
   gpuTurn: boolean;
   /** A GPU holder: the id of the --gpu run whose turn started it (absent from older clients). */
   turn?: number | null;
+  /** The id of the queued job whose command queues this one (absent outside a queued job, and from older clients). */
+  parent?: number;
+  /** run --exclusive: the job runs with nothing beside it (an older scheduler ignores it; see the "queued" message). */
+  exclusive?: ExclusiveRun;
   /** Memory budget the job takes from the test memory pool, in MB (absent from older clients). */
   memoryMb?: number;
   /**
@@ -111,15 +116,18 @@ export type ClientMessage =
   /** Grants nothing new until resume; the running jobs finish. */
   | { type: "pause" }
   | { type: "resume" }
+  /** Lets other jobs run beside a running exclusive job again; refused without `force`. `by`: the chat that asks. */
+  | { type: "release-exclusive"; id: number; force?: true; by?: string }
   /** Switches how many jobs that take memory run at once (grant-mode.ts); without `mode` it only asks. */
   | { type: "mode"; mode?: GrantModeName | "tuned"; fixedJobs?: number }
   /** Sets the minutes a day that the free memory may be below the reserve (job-tuner.ts); without them it only asks. */
   | { type: "tune"; budgetMinutes?: number }
   /**
    * Gives a chat a priority (priority.ts; the last one takes its entry away) or, with `clear`, takes away every
-   * entry; without either it only asks. `by`: the chat that asks for it.
+   * entry; without either it only asks. With `from` the chat takes over the entry of that one, without a level: it
+   * keeps an entry of its own, and that of `from` goes away. `by`: the chat that asks for it.
    */
-  | { type: "priority"; session?: string; level?: number; name?: string; clear?: true; by?: string }
+  | { type: "priority"; session?: string; level?: number; name?: string; clear?: true; from?: string; by?: string }
   /**
    * A granted shared GPU turn gives up its share (the client's check that it may share no longer holds): the same
    * job, under the same id, waits again as an exclusive turn. Answered with "queued", or an error when the job is not
@@ -197,6 +205,10 @@ export interface JobView {
   shareReason?: string;
   /** For a GPU holder: the id of the --gpu run whose turn started it (absent when it has none). */
   turn?: number;
+  /** The queued job whose command queued this one (absent when none did). */
+  parent?: number;
+  /** An exclusive job (run --exclusive): why it runs alone, and who asked. */
+  exclusive?: ExclusiveRun;
   /** The remote worker name when running on a remote worker (absent for local runs). */
   remote?: string;
   /** Remote offload preference (for state persistence across scheduler restarts). */
@@ -218,6 +230,10 @@ export interface Outlook {
   waitFor?: WaitFor;
   /** The turn resource a job that waits for a turn ("gpu", "gpu-memory") waits for. */
   waitResource?: string;
+  /** The first job that ran beside this exclusive one; saved, so that its client is told after a restart too. */
+  company?: number;
+  /** The exclusive job that a job held back by one ("exclusive") waits for. */
+  exclusiveId?: number;
 }
 
 export type StatusJob = JobView & Outlook;
@@ -262,6 +278,8 @@ export interface StatusReply {
   paused?: boolean;
   /** When it was paused, ms since the epoch; present while paused. */
   pausedAt?: number;
+  /** The exclusive job that runs or that the running jobs are drained for (absent without one). */
+  exclusive?: ExclusiveStatus;
   /** How many jobs that take memory run at once (absent without a memory headroom and from older schedulers). */
   grantMode?: GrantModeStatus;
   /** The number of jobs worked out for this machine (absent as grantMode is). */
@@ -286,7 +304,12 @@ export interface Placement {
 }
 
 export type ServerMessage =
-  | ({ type: "queued"; id: number; paused?: boolean } & Outlook)
+  /**
+   * exclusive: only for a job queued as exclusive, by a scheduler that knows them: the jobs that still run (left) and
+   * those held back (waiting). A client that asked for it and gets none leaves the queue: an older scheduler would run
+   * other jobs beside it.
+   */
+  | ({ type: "queued"; id: number; paused?: boolean; exclusive?: { left: number; waiting: number } } & Outlook)
   /** The queue was paused while the job waits (sent once to each waiting client). */
   | { type: "paused"; at: number }
   | ({ type: "waiting"; id: number; used: number; capacity: number } & Outlook)
@@ -306,10 +329,19 @@ export type ServerMessage =
       downgrade?: true;
       /** Set when the job was granted on a configured remote CPU worker instead of a local CPU slot. */
       remote?: string;
+      /** The job runs alone; a client that asked for it and reads no such field talks to an older scheduler. */
+      exclusive?: true;
     }
-  | { type: "adopted"; id: number; protocol?: number }
+  /** exclusive: as in "granted". */
+  | { type: "adopted"; id: number; protocol?: number; exclusive?: true }
   | { type: "cancelled"; id: number; reason?: string }
   | ({ type: "updated"; id: number } & Placement)
+  /** The running exclusive job was released (release-exclusive): other jobs may run beside it from now on. */
+  | { type: "released"; id: number; by?: string }
+  /** Another job runs beside the running exclusive job, which the scheduler could not prevent. */
+  | { type: "not-alone"; id: number; other: number }
+  /** The answer of release-exclusive. */
+  | { type: "release-result"; id: number }
   | { type: "error"; code?: string; message: string }
   | StatusReply
   | { type: "cancel-result"; cancelled: number[] }
@@ -345,6 +377,7 @@ export function wireVersion(message: ClientMessage): number {
     case "start":
     case "pause":
     case "resume":
+    case "release-exclusive":
     case "mode":
     case "tune":
     case "priority":
@@ -354,7 +387,11 @@ export function wireVersion(message: ClientMessage): number {
     case "report":
       return ProtocolVersion;
     case "request":
-      return message.after !== null || message.pin !== null || message.before !== null || message.gpuTurn
+      return message.after !== null ||
+        message.pin !== null ||
+        message.before !== null ||
+        message.gpuTurn ||
+        message.exclusive !== undefined
         ? ProtocolVersion
         : BaseProtocolVersion;
     default:

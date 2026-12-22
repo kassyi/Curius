@@ -23,8 +23,9 @@ internal sealed class ManagedBlockState
 
     internal bool BlocksRunInPhases;
 
-    // The block that owns the one array of blocks that do not run in phases, or -1
-    internal int DynamicOwner;
+    // The block that owns the one set of shared memory regions and the one dynamic array of blocks that do not run in
+    // phases, or -1 before the first block reaches a declaration
+    internal long BlockOwner;
 
     internal uint SharedMemBytes;
 

@@ -398,6 +398,8 @@ export interface Screenshot {
   paused?: boolean;
   /** The number of tune is in use. */
   tuned?: boolean;
+  /** An exclusive job (run --exclusive) waits for the running jobs in this sample. */
+  exclusive?: boolean;
   /** Shows a remote CPU worker (`UBUNTU j0818` header and `j0818@ubuntuR` job row). */
   remote?: boolean;
 }
@@ -414,6 +416,7 @@ export const Screenshots: Screenshot[] = [
   { file: "help-remote.svg", columns: 120, rows: 34, state: { help: 1, panelHidden: true }, remote: true },
   { file: "chats-hidden.svg", columns: 120, rows: 17, state: { panelHidden: true } },
   { file: "paused.svg", columns: 120, rows: 17, state: { flash: { kind: "pause", until: Now + 1000 } }, paused: true },
+  { file: "exclusive.svg", columns: 120, rows: 17, state: {}, exclusive: true },
   { file: "tuned.svg", columns: 120, rows: 17, state: {}, tuned: true },
   // just resumed: the play mark, and nothing of the pause in the header
   { file: "resumed.svg", columns: 120, rows: 17, state: { flash: { kind: "resume", until: Now + 1000 } } },
@@ -468,6 +471,40 @@ function tuneScreenshots(): { file: string; lines: string[] }[] {
   ];
 }
 
+/** The sample with an exclusive job at the head of the waiting ones, which waits for the running ones. */
+function drainingReply(reply: StatusReply): StatusReply {
+  const run = { reason: "gcd benchmark", by: "GpuMath" };
+  const ends = reply.running.map((item) => item.endAt ?? Now);
+  const startAt = Math.max(...ends);
+  const endAt = startAt + 12 * Minute;
+  const alone = job(826, {
+    exclusive: run,
+    weight: reply.capacity,
+    command: "bench/gcd.exe --digits 100000000",
+    waitFor: "drain",
+    ahead: 0,
+    position: 1,
+    startAt,
+    endAt,
+  });
+  const held = reply.waiting.map((item, index) => ({
+    ...item,
+    waitFor: "exclusive" as const,
+    exclusiveId: 826,
+    ahead: index + 1,
+    position: index + 2,
+    startAt: endAt,
+    endAt: endAt + ((item.endAt ?? 0) - (item.startAt ?? 0)),
+  }));
+  // A turn and the command it started are one job for people
+  const left = reply.running.filter((item) => !item.gpuTurn).length;
+  return {
+    ...reply,
+    waiting: [alone, ...held],
+    exclusive: { ...run, id: 826, state: "draining", since: Now, left, waiting: held.length, endAt },
+  };
+}
+
 /** The time zone of the clock times on the screens, so that they do not follow the machine that draws them. */
 const TimeZone = "Asia/Tokyo";
 
@@ -477,13 +514,16 @@ export function writeScreenshots(dir: string, plugins?: ShortNameProvider): stri
   process.env.TZ = TimeZone;
   try {
     fs.mkdirSync(dir, { recursive: true });
-    const views = Screenshots.map(({ file, columns, rows, state, paused, remote, tuned }) => {
+    const views = Screenshots.map(({ file, columns, rows, state, paused, exclusive, remote, tuned }) => {
       let reply = screenshotReply();
       if (paused) {
         reply = { ...reply, paused: true, pausedAt: Now - 4 * Minute };
       }
       if (tuned) {
         reply = { ...reply, grantMode: { mode: "fixed", fixedJobs: 4, tuned: true } };
+      }
+      if (exclusive) {
+        reply = drainingReply(reply);
       }
       if (remote) {
         reply = {

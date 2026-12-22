@@ -1,8 +1,9 @@
 // The handlers of the messages that act on the queue rather than on the client's own job: status, cancel, move,
-// set-weight, start, pause, resume, mode, priority, await (wait) and stop.
+// set-weight, start, pause, resume, release-exclusive, mode, priority, await (wait) and stop.
 
 import type * as net from "node:net";
 import { idField, numberField, send, type Incoming, type ServerMessage } from "./protocol.ts";
+import { describeRefusal, isExclusiveText } from "./exclusive.ts";
 import { formatJobId, pickSuffixMatch } from "./job-id.ts";
 import type { Connection, MessageHandler } from "./server-connection.ts";
 import { describeRemote } from "./remote/spec.ts";
@@ -27,6 +28,7 @@ function status(connection: Connection, message: Incoming): void {
   const remotes = scheduler.remoteStates().map((state) => describeRemote(state, scheduler.running));
   const grantMode = server.grantModeStatus();
   const tuneStatus = server.tuneStatus();
+  const exclusive = server.exclusiveStatus(forecast);
   const requestedId = idField(message, "id");
   const quarantine =
     requestedId !== null && server.find(requestedId) === undefined ? server.quarantines.get(requestedId) : undefined;
@@ -42,6 +44,7 @@ function status(connection: Connection, message: Incoming): void {
     memoryUsed: scheduler.memoryUsed,
     paused: scheduler.paused,
     ...(scheduler.paused ? { pausedAt: scheduler.pausedAt } : {}),
+    ...(exclusive !== undefined ? { exclusive } : {}),
     ...(grantMode !== undefined ? { grantMode } : {}),
     ...(tuneStatus !== undefined ? { tune: tuneStatus } : {}),
     priorities: scheduler.priorities.status(),
@@ -85,6 +88,17 @@ function cancel(connection: Connection, message: Incoming): void {
   void connection.server.cancel(targets).then((cancelled) => connection.reply({ type: "cancel-result", cancelled }));
 }
 
+/**
+ * The refusal of an act that would let other jobs run beside an exclusive job, or stop the scheduler under it; null
+ * when none holds the queue. A cancel still works: it names the job it ends.
+ */
+function refusedByExclusive(server: JobServer, verb: string): ServerMessage | null {
+  const held = server.exclusiveStatus(server.scheduler.forecast());
+  return held === undefined
+    ? null
+    : { type: "error", code: "exclusive", message: describeRefusal(held, formatJobId(held.id), verb) };
+}
+
 /** move: a manual place for a waiting job; tells its client, so that it brings the place when it re-registers. */
 function placeJob(server: JobServer, message: Incoming): ServerMessage {
   const scheduler = server.scheduler;
@@ -100,8 +114,14 @@ function placeJob(server: JobServer, message: Incoming): ServerMessage {
   } else {
     const targetId = idField(message, "before") ?? 0;
     const target = scheduler.waiting.find((other) => other.id === targetId);
+    const exclusive = [job, target].find((other) => other?.exclusive !== undefined);
     const refusal =
-      target === undefined ? `no waiting job ${formatJobId(targetId)}` : scheduler.placeBefore(job, target);
+      target === undefined
+        ? `no waiting job ${formatJobId(targetId)}`
+        : exclusive !== undefined
+          ? `${formatJobId(exclusive.id)} is exclusive: it goes before every other job ` +
+            "(--first orders the exclusive ones)"
+          : scheduler.placeBefore(job, target);
     if (refusal !== null) {
       return { type: "error", code: "not-placed", message: refusal };
     }
@@ -131,6 +151,13 @@ function reweigh(server: JobServer, message: Incoming): ServerMessage {
       message: `${formatJobId(id)} waits for the GPU and takes no slots (its command registers its own)`,
     };
   }
+  if (job.exclusive !== undefined) {
+    return {
+      type: "error",
+      code: "exclusive",
+      message: `${formatJobId(id)} is exclusive and takes every slot`,
+    };
+  }
   job.weight = server.scheduler.clampWeight(numberField(message, "weight", 1));
   server.log(`weight ${formatJobId(job.id)}: ${job.weight}`);
   return server.placed(job);
@@ -151,6 +178,17 @@ function startNow(server: JobServer, message: Incoming): ServerMessage {
   const job = server.find(id);
   if (job === undefined || job.phase !== "waiting") {
     return { type: "error", code: "not-waiting", message: `no waiting job ${formatJobId(id)}` };
+  }
+  const refused = refusedByExclusive(server, "start");
+  if (refused !== null) {
+    return refused;
+  }
+  if (job.exclusive !== undefined) {
+    return {
+      type: "error",
+      code: "exclusive",
+      message: `start refused: ${formatJobId(id)} is exclusive and starts once no other job runs`,
+    };
   }
   if (job.detached) {
     return {
@@ -192,6 +230,10 @@ function start(connection: Connection, message: Incoming): void {
  */
 function setPaused(server: JobServer, paused: boolean): ServerMessage {
   const scheduler = server.scheduler;
+  const refused = refusedByExclusive(server, paused ? "pause" : "resume");
+  if (refused !== null) {
+    return refused;
+  }
   const changed = scheduler.paused !== paused;
   if (changed) {
     scheduler.setPaused(paused);
@@ -227,6 +269,44 @@ const NoHeadroom: ServerMessage = {
   code: "no-headroom",
   message: "this scheduler does not count the machine's memory (--no-memory-headroom): its slots alone decide",
 };
+
+/**
+ * release-exclusive: the running exclusive job goes on, but no longer alone; its client is told, since what it measures
+ * from here on is not what it asked for. One that still waits is cancelled instead: it could not run as asked.
+ */
+function release(server: JobServer, message: Incoming): ServerMessage {
+  const id = idField(message, "id") ?? 0;
+  const held = server.exclusiveStatus(server.scheduler.forecast());
+  const refuse = (text: string): ServerMessage => ({ type: "error", code: "not-released", message: text });
+  const job = server.find(id);
+  if (held?.id !== id || held.state !== "running" || job === undefined) {
+    return refuse(
+      job?.exclusive !== undefined && job.phase === "waiting"
+        ? `${formatJobId(id)} does not run yet; "job-queue.js cancel ${formatJobId(id)}" takes it out of the queue`
+        : `${formatJobId(id)} is not a running exclusive job`,
+    );
+  }
+  if (message.force !== true) {
+    return refuse(`${describeRefusal(held, formatJobId(id), "release")}`);
+  }
+  const next = server.scheduler.exclusiveWaiting().map((other) => formatJobId(other.id));
+  if (next.length > 0) {
+    // The next one would hold the queue at once: nothing would start, and the timing would be spoiled for nothing
+    return refuse(
+      `release refused: ${next.join(", ")} would hold the queue next, so no other job would start; ` +
+        `cancel ${next.length > 1 ? "them" : "it"} first`,
+    );
+  }
+  const by = isExclusiveText(message.by) ? message.by : undefined;
+  server.scheduler.releaseExclusive(job);
+  server.log(`release ${formatJobId(id)}${by !== undefined ? ` by ${by}` : ""}: other jobs may run beside it`);
+  server.tell(job, { type: "released", id, ...(by !== undefined ? { by } : {}) });
+  return { type: "release-result", id };
+}
+
+function releaseExclusive(connection: Connection, message: Incoming): void {
+  connection.reply(release(connection.server, message));
+}
 
 /**
  * mode: how many jobs that take memory run at once (grant-mode.ts). `fixed` without a number keeps the last one. The
@@ -289,7 +369,7 @@ function mode(connection: Connection, message: Incoming): void {
 
 /** priority: which chats go first (priority.ts). The settle that follows every message grants by the new order. */
 function changePriority(server: JobServer, message: Incoming): ServerMessage {
-  const { session, level, name, clear, by } = message;
+  const { session, level, name, clear, from, by } = message;
   const { priorities } = server.scheduler;
   const result = (changed: boolean, kept: boolean): ServerMessage => ({
     type: "priority-result",
@@ -297,9 +377,25 @@ function changePriority(server: JobServer, message: Incoming): ServerMessage {
     changed,
     kept,
   });
-  const refuse = (text: string): ServerMessage => ({ type: "error", code: "bad-priority", message: text });
+  // A hand-over has a code of its own: a scheduler that does not know `from` answers it with bad-priority
+  const code = from !== undefined ? "bad-hand-over" : "bad-priority";
+  const refuse = (text: string): ServerMessage => ({ type: "error", code, message: text });
   if (by !== undefined && !isPriorityText(by)) {
     return refuse("priority needs the name of the chat that asks on one short line");
+  }
+  if (from !== undefined) {
+    if (level !== undefined || clear !== undefined) {
+      return refuse("priority with from takes no level and no clear");
+    }
+    if (!isPriorityText(from) || !isPriorityText(session) || !(name === undefined || isPriorityText(name))) {
+      return refuse("priority with from needs two chats, each named on one short line");
+    }
+    if (from === session) {
+      return refuse("a chat cannot take over its own priority");
+    }
+    const changed = priorities.entries.has(from);
+    const to = { session, ...(name !== undefined ? { name } : {}), ...(by !== undefined ? { by } : {}) };
+    return result(changed, server.handOverPriority(from, { ...to, at: Date.now() }));
   }
   if (clear === true && session === undefined && level === undefined) {
     const changed = priorities.entries.size > 0;
@@ -335,6 +431,11 @@ function awaitEnd(connection: Connection, message: Incoming): void {
 function stop(connection: Connection): void {
   const { server, socket } = connection;
   const scheduler = server.scheduler;
+  const refused = refusedByExclusive(server, "stop");
+  if (refused !== null) {
+    connection.reply(refused);
+    return;
+  }
   server.log("stop requested");
   // The samples since the last event are in no file yet. Not in the startup grace: a file without the jobs that still
   // have to come back would take the grace from the next scheduler
@@ -385,6 +486,7 @@ export const ControlMessages: Readonly<Record<string, MessageHandler>> = {
   start,
   pause,
   resume,
+  "release-exclusive": releaseExclusive,
   mode,
   tune,
   priority,

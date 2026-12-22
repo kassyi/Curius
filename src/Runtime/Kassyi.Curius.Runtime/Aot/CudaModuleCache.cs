@@ -183,7 +183,7 @@ internal static class CudaModuleCache
             try
             {
                 using var scope = new GpuKernelLoader.CudaContextScope(key.Context);
-                CudaDriverApi.cuModuleUnload(lazyModule.Value);
+                RelaxedDriverCalls.ModuleUnload(lazyModule.Value);
             }
             // smell-scan: ignore swallowed-exception -- the failure is reported through Logger.Warning; shutdown
             // unloads every other module instead of stopping at the first failure

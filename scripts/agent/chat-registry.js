@@ -8,6 +8,9 @@
 // Usage:
 //   node scripts/agent/chat-registry.js --hook                       SessionStart hook: tells the chat to register; writes nothing
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call <call> --topic <topic> [--state <s>]
+//   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <t>]
+//                                        takes over from another chat: its row moves to the archive, and its priority
+//                                        in the job queue goes to the new chat
 //   node scripts/agent/chat-registry.js resolve <call>               prints the ref; exit 1 when unknown, 2 when ambiguous
 //   node scripts/agent/chat-registry.js archive <live ref>... [--ended <session>[,<session>...]]
 //                                                                    moves the rows of ended chats to chat-registry-archive.md
@@ -20,8 +23,9 @@ const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
-const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> '
-    + '--topic <topic> [--state <s>] | resolve <call> '
+const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> --topic <topic> '
+    + '[--state <s>] | set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <topic>] '
+    + '[--state <s>] | resolve <call> '
     + '| archive <live ref>... [--ended <session>[,<session>...]] | show [--json] | --help | --self-test)';
 
 const header = [
@@ -129,6 +133,11 @@ function escapeCell(value) {
     return String(value).replace(/[\r\n]+/g, ' ').replace(/&/g, '&amp;').replace(/\|/g, '&#124;');
 }
 
+// The text of a cell as the next read returns it. Names are compared in this form.
+function storedCell(value) {
+    return unescapeCell(escapeCell(value).trim());
+}
+
 function unescapeCell(value) {
     return value.replace(/&(amp|#124);/g, (_, entity) => (entity === 'amp' ? '&' : '|'));
 }
@@ -203,6 +212,12 @@ function hasRef(row) {
     return Boolean(row.ref) && row.ref !== '-';
 }
 
+// A write would lose the rows that could not be read. They stand in the registry or in the older registry.md beside it.
+function refuseUnreadable(file, model) {
+    if (model.dropped === 0) return;
+    throw new Error(`rows or columns cannot be read; repair them first in ${file} or in the older registry.md beside it`);
+}
+
 // A row without a ref waits for its registration, unless its state already says that the chat has ended. No list of refs
 // can show that the chat of a waiting row has ended.
 function isWaiting(row) {
@@ -214,7 +229,7 @@ function isWaiting(row) {
 function archiveRows(file, live, ended, ownSession) {
     return withLock(file, () => {
         const model = load(file);
-        if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
+        refuseUnreadable(file, model);
         const missingRefs = [...live].filter((ref) => !model.rows.some((r) => hasRef(r) && r.ref === ref));
         if (missingRefs.length > 0) {
             throw new Error(`no row has the live ref ${missingRefs.join(', ')}; nothing was changed`);
@@ -239,6 +254,59 @@ function archiveRows(file, live, ended, ownSession) {
     });
 }
 
+function sameCall(a, b) {
+    return a.toLowerCase() === b.toLowerCase();
+}
+
+// Records a chat; "fields" and "replace" hold stored cells. With "replace", the chat takes over from the chat with that ref: the old row moves to the archive
+// whatever its call name is, and gives the call name and the topic that "fields" leaves out. Two rows never get one call
+// name here, because "resolve" could not choose between them.
+function registerRow(file, session, fields, replace) {
+    return withLock(file, () => {
+        const model = load(file);
+        // An unreadable row would be lost by this write, and it may hold the same call name.
+        refuseUnreadable(file, model);
+        const replaced = replace === undefined ? []
+            : model.rows.filter((r) => hasRef(r) && r.ref === replace && r.session !== session);
+        if (replace !== undefined && replaced.length === 0) {
+            throw new Error(`no other chat has the ref ${replace}; nothing was changed. If its row is in the archive `
+                + 'already, leave out --replace and pass --call and --topic.');
+        }
+        const old = replaced[replaced.length - 1];
+        const call = fields.call || old.call;
+        const others = model.rows.filter((r) => !replaced.includes(r) && r.session !== session && hasRef(r)
+            && sameCall(r.call, call));
+        if (others.length > 0) {
+            throw new Error([`the call name "${call}" is taken; nothing was changed:`,
+                ...others.map((r) => `  [${r.ref}] ${r.topic} (${r.state})`),
+                'If this chat takes over from it, add --replace <its ref>. If this chat handed its work over to it, do not',
+                'register again. Otherwise choose another call name.'].join('\n'));
+        }
+        if (replaced.length > 0) appendToArchive(archivePath(file), replaced);
+        const kept = { ...model, rows: model.rows.filter((r) => !replaced.includes(r)) };
+        save(file, upsert(kept, session, { ...fields, call, topic: fields.topic || old.topic }));
+        return { call, replaced };
+    });
+}
+
+// The job queue gives a priority to a session (job-queue.js priority), so a chat that takes over would start without
+// one. Returns the line to show. The chat is registered already, so no failure here is an error of "set".
+function handOverPriority(replaced, session) {
+    const old = [...new Set(replaced.map((r) => r.session))].filter((id) => id && id !== '-');
+    if (old.length !== 1) return `priority: not handed over, because the ref belongs to ${old.length} sessions`;
+    // CHAT_REGISTRY_JOB_QUEUE names another script for tests. A scratch registry never reaches the real queue by itself.
+    const script = process.env.CHAT_REGISTRY_JOB_QUEUE
+        || (process.env.CHAT_REGISTRY_FILE ? '' : path.join(__dirname, '..', 'human', 'job-queue.js'));
+    if (!script) return 'priority: not handed over, because CHAT_REGISTRY_FILE names a scratch registry';
+    const args = ['priority', '--session', session, '--from', old[0]];
+    const run = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 15000, windowsHide: true });
+    if (!run.error && run.status === 0) return `priority: ${run.stdout.split(/\r?\n/)[0]}`;
+    const reason = run.error ? run.error.message
+        : `${run.stdout}${run.stderr}`.trim() || `job-queue.js ended with ${run.signal || `exit code ${run.status}`}`;
+    return `priority: the hand-over failed: ${reason}\n`
+        + `  The chat is registered. To try again: node scripts/human/job-queue.js ${args.join(' ')}`;
+}
+
 function pendingRow(session) {
     return { call: '(not set)', ref: '-', session, topic: '-', state: 'pending registration' };
 }
@@ -256,6 +324,8 @@ function registerContext(session) {
         'In your first reply, summarize this chat\'s topic in one or two lines and ask the user to confirm the topic name.',
         'After the user agrees, get your own ref from ListAgents (the first line says "This session is ... [ref]"), then run:',
         `node scripts/agent/chat-registry.js set --session ${session} --ref <ref> --call "<call name>" --topic "<topic>"`,
+        'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, '
+            + 'and its call name and topic are kept when you leave out --call and --topic.',
         'When asked to call another chat, resolve the call name to a ref (chat-registry.js resolve "<call name>"), find the row with that ref in ListAgents, and send with SendMessage to "<name shown there> [ref]". No row means the chat has ended.',
     ].join('\n');
 }
@@ -290,20 +360,32 @@ function runHook() {
     return 0;
 }
 
+const setOptions = ['session', 'ref', 'call', 'topic', 'state', 'replace', 'name'];
+
 function runSet(opts) {
+    // A misspelled option must stop the command: a takeover without its --replace would leave the old row.
+    const unknown = [...Object.keys(opts).filter((k) => k !== '_' && !setOptions.includes(k)).map((k) => `--${k}`), ...opts._.slice(1)];
+    if (unknown.length > 0) { console.error(`unknown argument ${unknown.join(' ')}\n${usage}`); return 1; }
     // --name of older instructions is accepted and ignored: the session name is read from ListAgents when sending.
-    for (const k of ['session', 'ref', 'call', 'topic']) {
+    for (const k of Object.keys(opts)) if (typeof opts[k] === 'string') opts[k] = storedCell(opts[k]);
+    const replaces = opts.replace !== undefined;
+    for (const k of ['session', 'ref', ...(replaces ? ['replace'] : ['call', 'topic'])]) {
         if (typeof opts[k] !== 'string' || !opts[k]) { console.error(`missing --${k}\n${usage}`); return 1; }
     }
-    const file = registryPath();
-    withLock(file, () => {
-        const model = upsert(load(file), opts.session, {
-            ref: opts.ref, call: opts.call, topic: opts.topic,
-            state: typeof opts.state === 'string' ? opts.state : 'active, confirmed',
-        });
-        save(file, model);
-    });
-    console.log(`registered: ${opts.call} -> [${opts.ref}]`);
+    // Only a takeover may leave these out. An option without its value is a mistake, not a request to inherit.
+    for (const k of ['call', 'topic']) {
+        if (opts[k] !== undefined && (typeof opts[k] !== 'string' || !opts[k])) {
+            console.error(`--${k} needs a value\n${usage}`);
+            return 1;
+        }
+    }
+    const { call, replaced } = registerRow(registryPath(), opts.session, {
+        ref: opts.ref, call: opts.call, topic: opts.topic,
+        state: typeof opts.state === 'string' ? opts.state : 'active, confirmed',
+    }, opts.replace);
+    console.log(`registered: ${call} -> [${opts.ref}]`);
+    for (const r of replaced) console.log(`archived: ${r.call} [${r.ref}] ${r.session}`);
+    if (replaced.length > 0) console.log(handOverPriority(replaced, opts.session));
     return 0;
 }
 
@@ -311,7 +393,7 @@ function runResolve(call) {
     if (typeof call !== 'string' || !call) { console.error(usage); return 1; }
     // Rows still waiting for their call name or ref are not callable.
     const hits = load(registryPath()).rows.filter((r) => r.ref !== '-' && r.call !== '(not set)'
-        && r.call.toLowerCase() === String(call || '').toLowerCase());
+        && sameCall(r.call, storedCell(call)));
     if (hits.length === 0) { console.error(`no chat is registered as "${call}"`); return 1; }
     if (hits.length > 1) {
         console.error(`"${call}" is ambiguous:`);
@@ -452,6 +534,113 @@ function archiveSelfTest(dir) {
     return failed;
 }
 
+// Returns the names of the failed checks of "set", on files in dir.
+function setSelfTest(dir) {
+    const failed = [];
+    const check = (name, passed) => { if (!passed) failed.push(name); };
+    const file = path.join(dir, 'set-case.md');
+    const archive = path.join(dir, 'set-case-archive.md');
+    const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
+    const rowsOf = (f) => (fs.existsSync(f) ? parse(read(f)).rows : []);
+    const list = (f) => rowsOf(f).map((r) => `${r.session}=${r.call}/${r.ref}`).join();
+    // A stand-in for job-queue.js: it records its arguments and ends as its first line says. Never the real queue.
+    const queue = path.join(dir, 'queue.js');
+    const calls = path.join(dir, 'queue-calls.txt');
+    const queueEnds = (output, status) => {
+        fs.rmSync(calls, { force: true });
+        fs.writeFileSync(queue, `require('fs').appendFileSync(${JSON.stringify(calls)}, process.argv.slice(2).join(' ') + ';');\n`
+            + `console.log(${JSON.stringify(output)}); process.exitCode = ${status};\n`);
+    };
+    let env = {};
+    const run = (...args) => spawnSync(process.execPath, [__filename, ...args], {
+        encoding: 'utf8', env: { ...process.env, CHAT_REGISTRY_FILE: file, CHAT_REGISTRY_JOB_QUEUE: '', ...env },
+    });
+    const set = (...args) => run('set', ...args);
+    const start = () => {
+        fs.rmSync(archive, { force: true });
+        const row = (call, ref, session) => ({ call, ref, session, topic: `topic ${call}`, state: 'active' });
+        save(file, { before: [], rows: [row('Alpha', 'r1', 's1'), row('Beta', 'r2', 's2'), pendingRow('p1')], after: [] });
+    };
+    const refuses = (name, ...args) => {
+        const before = [read(file), read(archive)];
+        const result = set(...args);
+        check(name, result.status === 1 && read(file) === before[0] && read(archive) === before[1]);
+        return result.stderr;
+    };
+    const chat = ['--session', 'n1', '--ref', 'r9'];
+
+    start();
+    check('a taken call name shows the ref of its row',
+        refuses('a taken call name in another case', ...chat, '--call', 'ALPHA', '--topic', 't').includes('[r1]'));
+    refuses('an unknown ref to replace', ...chat, '--call', 'New', '--topic', 't', '--replace', 'gone');
+    refuses('a pending row to replace', ...chat, '--replace', '-');
+    refuses('--replace without a ref', ...chat, '--call', 'New', '--topic', 't', '--replace');
+    refuses('--call without a name', ...chat, '--replace', 'r1', '--call');
+    refuses('a chat that replaces itself', '--session', 's1', '--ref', 'r1', '--replace', 'r1');
+    refuses('a takeover with the name of a third chat', ...chat, '--replace', 'r1', '--call', 'beta');
+    refuses('no call name without --replace', ...chat, '--topic', 't');
+    refuses('a taken call name with spaces around it', ...chat, '--call', ' Alpha\n', '--topic', 't');
+    refuses('a call name of spaces', ...chat, '--call', '  ', '--topic', 't');
+    refuses('--replace=<ref>', ...chat, '--call', 'New', '--topic', 't', '--replace=r1');
+    refuses('a misspelled option', ...chat, '--call', 'New', '--topic', 't', '--replce', 'r1');
+    refuses('an extra argument', ...chat, '--call', 'New', '--topic', 't', 'r1');
+    check('resolve ignores spaces around the name', run('resolve', ' alpha ').stdout === 'r1\n');
+    fs.appendFileSync(file, '| Delta | r4 | broken |\n');
+    refuses('an unreadable row', ...chat, '--call', 'Delta', '--topic', 't');
+    refuses('an unreadable row in a takeover', ...chat, '--replace', 'r1');
+
+    // The registry cannot be written after the archive was: the old row stays in both, and the next run adds no copy.
+    start();
+    const blocker = `${file}.${process.pid}.tmp`;
+    fs.mkdirSync(blocker);
+    let threw = false;
+    try { registerRow(file, 'n1', { ref: 'r9' }, 'r1'); } catch (_) { threw = true; }
+    check('a failed registry write loses no row', threw && list(archive) === 's1=Alpha/r1'
+        && list(file) === 's1=Alpha/r1,s2=Beta/r2,p1=(not set)/-');
+    fs.rmSync(blocker, { recursive: true });
+
+    check('a takeover keeps the call name and the topic', set(...chat, '--replace', 'r1').status === 0
+        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Alpha/r9' && rowsOf(file)[2].topic === 'topic Alpha'
+        && list(archive) === 's1=Alpha/r1');
+    start();
+    check('a takeover under another name archives the old row too',
+        set(...chat, '--replace', 'r1', '--call', 'Gamma', '--topic', 't').status === 0
+        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Gamma/r9' && list(archive) === 's1=Alpha/r1');
+    start();
+    // The priority follows a takeover, and what the queue answers never changes the registration.
+    env = { CHAT_REGISTRY_JOB_QUEUE: queue };
+    const taken = 's2=Beta/r2,p1=(not set)/-,n1=Alpha/r9';
+    for (const [name, output, status, shown] of [
+        ['a takeover hands the priority over', 'moved\nlist', 0, /^priority: moved$/m],
+        ['a queue that refuses does not stop a takeover', 'no scheduler', 1, /^priority: the hand-over failed: no scheduler$/m],
+        ['a refusal shows the command to try again', 'no', 1, /job-queue\.js priority --session n1 --from s1$/m],
+        ['a queue that says nothing gives a reason', '', 1, /^priority: the hand-over failed: .* exit code 1$/m],
+    ]) {
+        start();
+        queueEnds(output, status);
+        const result = set(...chat, '--replace', 'r1');
+        check(name, result.status === 0 && shown.test(result.stdout) && list(file) === taken
+            && read(calls) === 'priority --session n1 --from s1;' && result.stdout.includes('list') === false);
+    }
+    start();
+    fs.rmSync(calls);
+    save(file, { ...load(file), rows: load(file).rows.map((r) => (r.session === 's2' ? { ...r, ref: 'r1' } : r)) });
+    const shared = set(...chat, '--replace', 'r1');
+    check('a ref of two sessions hands nothing over', shared.status === 0 && shared.stdout.includes('belongs to 2 sessions')
+        && list(file) === 'p1=(not set)/-,n1=Beta/r9' && read(calls) === null);
+    start();
+    const fresh = set(...chat, '--call', 'New', '--topic', 't');
+    check('a new chat asks the queue for nothing', fresh.status === 0 && read(calls) === null
+        && !fresh.stdout.includes('priority'));
+    env = {};
+    start();
+    check('a scratch registry does not reach the real queue', set(...chat, '--replace', 'r1').stdout.includes('scratch registry'));
+    start();
+    check('a chat may set its own row again', set('--session', 's1', '--ref', 'r7', '--call', 'alpha', '--topic', 'new').status === 0
+        && list(file) === 's1=alpha/r7,s2=Beta/r2,p1=(not set)/-' && read(archive) === null);
+    return failed;
+}
+
 function selfTest() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-registry-'));
     const file = path.join(dir, 'chat-registry.md');
@@ -498,7 +687,7 @@ function selfTest() {
     ok = ok && JSON.stringify(shown()) === JSON.stringify(kept);
     save(file, { before: header.slice(0, 4), rows: [], after: [] });
     ok = ok && shown().length === 0;
-    const failed = archiveSelfTest(dir);
+    const failed = [...archiveSelfTest(dir), ...setSelfTest(dir)];
     for (const name of failed) console.error(`failed: ${name}`);
     ok = ok && failed.length === 0;
     fs.rmSync(dir, { recursive: true, force: true });

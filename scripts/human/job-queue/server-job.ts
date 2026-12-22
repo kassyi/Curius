@@ -57,6 +57,8 @@ export interface ServerJob extends SchedulerJob, JobFacts {
   /** The command's exit code from "done"; null when the client did not send one (protocol 2, or no "done"). */
   exitCode: number | null;
   cancelPending: boolean;
+  /** The first job that ran beside this exclusive one (Scheduler.companyOf): its client is told, also when it is back. */
+  company?: number;
   /** Quarantine summary attached when remote artifacts were pulled or `--results-directory` redirected. */
   quarantine?: QuarantineSummary;
 }
@@ -90,6 +92,9 @@ export function describeJob(job: ServerJob): JobView {
     ...(job.share === "shared" ? { share: "shared" as const } : {}),
     ...(job.gpuTurn === true && job.shareReason !== undefined ? { shareReason: job.shareReason } : {}),
     ...(job.turn !== null ? { turn: job.turn } : {}),
+    ...(job.parent !== undefined ? { parent: job.parent } : {}),
+    ...(job.exclusive !== undefined ? { exclusive: job.exclusive } : {}),
+    ...(job.company !== undefined ? { company: job.company } : {}),
     ...(job.remote !== undefined ? { remote: job.remote } : {}),
     ...(job.offload !== undefined ? { offload: job.offload } : {}),
   };
