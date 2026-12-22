@@ -43,8 +43,8 @@ internal static class IrReadOnlyReceivers
     /// <remarks>
     /// A <see langword="foreach"/> or <see langword="using"/> local has <see cref="RefKind.None"/> and is not read-only
     /// here: C# forbids assigning it or passing it as <see langword="ref"/>, but a method called on it receives the
-    /// variable itself, not a copy. A field of one is a value in C#, so a method called on it receives a copy. A <c>foreach (ref readonly ...)</c> variable is a
-    /// <see cref="RefKind.RefReadOnly"/> local and is included.
+    /// variable itself, not a copy. A field of one is a value in C#, so a method called on it receives a copy. A
+    /// <c>foreach (ref readonly ...)</c> variable is a <see cref="RefKind.RefReadOnly"/> local and is included.
     /// </remarks>
     /// <param name="location">The location read.</param>
     /// <param name="enclosing">
