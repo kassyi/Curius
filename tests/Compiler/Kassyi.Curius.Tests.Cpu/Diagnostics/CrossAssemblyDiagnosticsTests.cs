@@ -484,16 +484,19 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // A stack-only library function reports CURI0089 at a call that runs a state machine (the C++ dialect) unless both
-    // CPU barrier models are Stack; a CUDA kernel calls its CUDA text
+    // CPU paths run on stacks: a path with no model set moves there for the call, the native one only where the build
+    // has native stacks (it has none here). A CUDA kernel calls its CUDA text
     [Theory]
     [InlineData("Cpu", null, null, 1)]
     [InlineData("Cuda", null, null, 0)]
-    [InlineData("Cpu", "Stack", null, 1)]
+    [InlineData("Cpu", "Stack", null, 0)]
+    [InlineData("Cpu", "Stack", "StateMachine", 1)]
     [InlineData("Cpu", null, "Stack", 1)]
+    [InlineData("Cpu", "StateMachine", "Stack", 1)]
     [InlineData("Cpu", "Stack", "Stack", 0)]
     [InlineData("Cuda", "Stack", "Stack", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsCuri0089UnlessBothAreStack(
+    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsCuri0089UnlessBothPathsRunOnStacks(
         string dialect,
         string? nativeModel,
         string? managedModel,
