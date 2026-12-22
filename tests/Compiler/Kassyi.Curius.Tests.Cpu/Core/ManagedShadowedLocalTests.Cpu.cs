@@ -66,6 +66,8 @@ public partial class ManagedShadowedLocalTests
     [InlineData("SyncGridInForUnroll")]
     [InlineData("ForUnrollBarrierTupleName")]
     [InlineData("ForUnrollTupleName")]
+    [InlineData("ForUnrollBarrierTupleInDeconstruction")]
+    [InlineData("ForUnrollTupleInDeconstruction")]
     [InlineData("SyncGridTupleName")]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.HappyPath)]

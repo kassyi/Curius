@@ -204,7 +204,9 @@
 - {file: "Core/ManagedQualificationKernels.cu.cs", method: "QualifyMath.Twice", reason: "None", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollBarrierTopLevelKernel", kind: "Kernel", count: 1}
+- {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollBarrierTupleInDeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollBarrierTupleNameKernel", kind: "Kernel", count: 1}
+- {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollTupleInDeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollTupleNameKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.GridStrideLoopBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridDeconstructionKernel", kind: "Kernel", count: 1}

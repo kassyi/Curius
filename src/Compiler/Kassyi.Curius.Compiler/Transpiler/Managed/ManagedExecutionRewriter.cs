@@ -583,13 +583,44 @@ internal sealed partial class ManagedExecutionRewriter(
         return outer.Parent switch
         {
             AssignmentExpressionSyntax assignment => assignment.Left != outer &&
-                                                     assignment.Left is not (TupleExpressionSyntax
-                                                         or DeclarationExpressionSyntax),
+                                                     GetDeconstructionTarget(node) is not (TupleExpressionSyntax
+                                                         or ParenthesizedVariableDesignationSyntax),
             ForEachVariableStatementSyntax loop => loop.Variable != outer,
             BinaryExpressionSyntax binary => !binary.IsKind(SyntaxKind.EqualsExpression) &&
                                              !binary.IsKind(SyntaxKind.NotEqualsExpression),
             _ => true
         };
+    }
+
+    // What an assignment puts a value of its right side into, by position: t for (v, 2) in var (a, t) = (1, (v, 2)),
+    // which keeps the tuple and its names, and (b, c) for (v, 2) in var (a, (b, c)) = (1, (v, 2)), which takes it apart
+    private static SyntaxNode? GetDeconstructionTarget(ExpressionSyntax value)
+    {
+        SyntaxNode outer = value;
+        while (outer.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            outer = parenthesized;
+        }
+
+        SyntaxNode? target = null;
+        if (outer.Parent is AssignmentExpressionSyntax assignment && assignment.Right == outer)
+        {
+            target = assignment.Left;
+        }
+        else if (outer.Parent is ArgumentSyntax { Parent: TupleExpressionSyntax tuple } argument)
+        {
+            var index = tuple.Arguments.IndexOf(argument);
+            target = GetDeconstructionTarget(tuple) switch
+            {
+                TupleExpressionSyntax targets when index < targets.Arguments.Count =>
+                    targets.Arguments[index].Expression,
+                ParenthesizedVariableDesignationSyntax targets when index < targets.Variables.Count =>
+                    targets.Variables[index],
+                _ => null
+            };
+        }
+
+        return target is DeclarationExpressionSyntax declaration ? declaration.Designation : target;
     }
 
     // The copy leaves out the conditional compilation directives and keeps the others (ManagedCopiedTrivia)

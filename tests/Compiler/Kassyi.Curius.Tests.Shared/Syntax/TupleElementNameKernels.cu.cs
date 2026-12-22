@@ -56,8 +56,8 @@ public partial struct TupleNamePoint
         return Twice(t.Item1._y * 10 + t._x);
     }
 
-    // The names of the target win, both fields of one name have none, and a deconstruction, a comparison and a tuple
-    // assignment read no name
+    // The names of the target win, both fields of one name have none, and a comparison and a deconstruction of every
+    // element read no name
     [GpuDeviceFunction]
     public int ReadOther(int x)
     {

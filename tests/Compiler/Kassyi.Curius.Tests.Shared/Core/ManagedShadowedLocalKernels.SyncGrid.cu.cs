@@ -354,6 +354,40 @@ public static partial class ManagedShadowedLocalKernels
         result[0] = v;
     }
 
+    // A deconstruction that puts such a tuple into one variable keeps the name: in the variables of a var, next to a
+    // declared type, and one level deeper
+    [GpuKernel(Cooperative = true)]
+    public static void ForUnrollBarrierTupleInDeconstructionKernel(int[] result)
+    {
+        int v = 5;
+        Gpu.ForUnroll(0, 2, i =>
+        {
+            Gpu.SyncThreads();
+            int v = i + 7;
+            var (a, t) = (1, (v, 2));
+            (int b, var u) = (2, (v, 3));
+            var ((c, w), x) = ((3, (v, 4)), (v, 5));
+            result[1 + i] = (a + b + c) * 10000 + t.v * 1000 + u.v * 100 + w.v * 10 + x.v;
+        });
+        result[0] = v;
+    }
+
+    // The same deconstructions without a barrier
+    [GpuKernel]
+    public static void ForUnrollTupleInDeconstructionKernel(int[] result)
+    {
+        int v = 5;
+        Gpu.ForUnroll(0, 2, i =>
+        {
+            int v = i + 7;
+            var (a, t) = (1, (v, 2));
+            (int b, var u) = (2, (v, 3));
+            var ((c, w), x) = ((3, (v, 4)), (v, 5));
+            result[1 + i] = (a + b + c) * 10000 + t.v * 1000 + u.v * 100 + w.v * 10 + x.v;
+        });
+        result[0] = v;
+    }
+
     // The same tuple at the top level of a Gpu.SyncGrid lambda and in a nested block
     [GpuKernel(Cooperative = true)]
     public static void SyncGridTupleNameKernel(int[] result, int k)

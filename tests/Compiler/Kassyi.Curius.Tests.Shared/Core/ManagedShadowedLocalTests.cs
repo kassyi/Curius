@@ -100,6 +100,12 @@ internal sealed record ShadowCase(Func<int[]> Launch, int[] Expected)
             static r => ManagedShadowedLocalKernels.LaunchForUnrollBarrierTupleNameKernel(r, blockDimX: 1), 5, 7, 8, 0),
         ["ForUnrollTupleName"] = Barrier(
             static r => ManagedShadowedLocalKernels.LaunchForUnrollTupleNameKernel(r, blockDimX: 1), 5, 7, 8, 0),
+        ["ForUnrollBarrierTupleInDeconstruction"] = Barrier(
+            static r => ManagedShadowedLocalKernels.LaunchForUnrollBarrierTupleInDeconstructionKernel(r, blockDimX: 1),
+            5, 67777, 68888, 0),
+        ["ForUnrollTupleInDeconstruction"] = Barrier(
+            static r => ManagedShadowedLocalKernels.LaunchForUnrollTupleInDeconstructionKernel(r, blockDimX: 1),
+            5, 67777, 68888, 0),
         ["SyncGridTupleName"] = Barrier(
             static r => ManagedShadowedLocalKernels.LaunchSyncGridTupleNameKernel(r, 2, blockDimX: 1), 5, 7, 8, 6),
     };
@@ -184,6 +190,8 @@ public partial class ManagedShadowedLocalTests : TranspilerTestBase
     [InlineData("SyncGridInForUnroll")]
     [InlineData("ForUnrollBarrierTupleName")]
     [InlineData("ForUnrollTupleName")]
+    [InlineData("ForUnrollBarrierTupleInDeconstruction")]
+    [InlineData("ForUnrollTupleInDeconstruction")]
     [InlineData("SyncGridTupleName")]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.HappyPath)]
