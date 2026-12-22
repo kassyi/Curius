@@ -247,6 +247,62 @@ public static partial class SharedSpanWriteSafe
         data.AsSpan(start, 4).Fill(1);
     }
 
+    // The threads copy different numbers of elements
+    [GpuKernel]
+    public static void CopyOwnLengthKernel(int[] source, int[] target)
+    {
+        source.AsSpan(0, ThreadIndex.X).CopyTo(target);
+        source.AsSpan().Slice(ThreadIndex.X).CopyTo(target);
+        source.AsSpan(0, ThreadIndex.X).TryCopyTo(target);
+    }
+
+    [GpuKernel]
+    public static void CopyOwnLengthThroughLocalKernel(int[] source, int[] target)
+    {
+        var own = source.AsSpan(0, ThreadIndex.X);
+        own.CopyTo(target);
+    }
+
+    // Which of the two slices the variable holds depends on the thread
+    [GpuKernel]
+    public static void AssignedPerThreadKernel(int[] data)
+    {
+        Span<int> span;
+        if (ThreadIndex.X == 0)
+        {
+            span = data.AsSpan(0, 4);
+        }
+        else
+        {
+            span = data.AsSpan(4, 4);
+        }
+
+        span.Clear();
+    }
+
+    [GpuKernel]
+    public static void SlicedInThreadDependentLoopKernel(int[] data)
+    {
+        var rest = data.AsSpan();
+        for (var i = 0; i < ThreadIndex.X; i++)
+        {
+            rest = rest.Slice(1);
+        }
+
+        rest.Fill(0);
+    }
+
+    [GpuKernel]
+    public static void ParameterReassignedPerThreadKernel(int[] first, Span<int> span)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            span = span.Slice(4);
+        }
+
+        span.Clear();
+    }
+
     private static int[] Pick(int[] source) => source;
 
     private static void Replace(out int[] array) => array = new int[4];

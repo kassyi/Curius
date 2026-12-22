@@ -9,11 +9,11 @@ internal static class GeneratedLaunchers
     /// <summary>
     /// Whether <paramref name="method"/> is the auto-allocating launcher of a kernel: <c>Launch{Name}</c>, returning an
     /// array of the return type of a <c>[GpuKernel]</c> named <c>{Name}</c> in the same type, and taking the parameters
-    /// of that kernel first (the launch options follow them).
+    /// of that kernel first (the launch options follow them), or carrying the mark of the generator.
     /// </summary>
     /// <remarks>
-    /// A kernel in another assembly whose declaration is not visible (a private method) is not found, so its launcher is
-    /// not recognized: an analyzer that uses this decision stays silent rather than guess.
+    /// The mark alone decides for a launcher whose kernel is not visible: a private kernel of another assembly is not in the
+    /// symbols of its metadata.
     /// </remarks>
     public static bool IsLauncher(IMethodSymbol method)
     {
@@ -24,6 +24,11 @@ internal static class GeneratedLaunchers
             method.ContainingType is not { } owner)
         {
             return false;
+        }
+
+        if (HasGeneratorMark(method))
+        {
+            return true;
         }
 
         foreach (var member in owner.GetMembers())
@@ -40,6 +45,17 @@ internal static class GeneratedLaunchers
 
         return false;
     }
+
+    /// <summary>
+    /// Whether <paramref name="method"/> carries the <c>[GeneratedCode]</c> attribute that the generator writes on every
+    /// launcher.
+    /// </summary>
+    public static bool HasGeneratorMark(IMethodSymbol method) =>
+        method.GetAttributes()
+            .AsStackEnumerable()
+            .Any(static attribute => attribute.AttributeClass is { Name: "GeneratedCodeAttribute" } &&
+                                     attribute.ConstructorArguments.Length > 0 &&
+                                     attribute.ConstructorArguments[0].Value is SourceWriter.GeneratorName);
 
     // Compares the part of the launcher name after the prefix with the kernel name without cutting the string
     private static bool IsNameAfterPrefix(string launcherName, string kernelName) =>

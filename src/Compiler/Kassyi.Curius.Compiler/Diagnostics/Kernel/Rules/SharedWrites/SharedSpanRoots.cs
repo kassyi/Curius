@@ -12,8 +12,10 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.SharedWrites;
 /// <remarks>
 /// A form that is not listed here (a call, a property, <c>stackalloc</c>, an element) holds no shared root: the rule that
 /// uses this reports nothing for it. A variable that is given several values holds a root only when all of them hold
-/// the same one; a value that is the variable itself (<c>s = s.Slice(1)</c>) agrees with whatever the others hold. A
-/// span that C# can no longer tell apart from a thread's own memory is never taken for shared.
+/// the same one; a value that is the variable itself (<c>s = s.Slice(1)</c>) agrees with whatever the others hold. Which
+/// of the values it holds can depend on the thread (<c>if (ThreadIndex.X == 0) s = a; else s = b;</c>), so its use is one
+/// of the expressions that choose the elements. A span that C# can no longer tell apart from a thread's own memory is
+/// never taken for shared.
 /// </remarks>
 /// <param name="model">The semantic model of the kernel.</param>
 /// <param name="kernel">The kernel whose parameters are the roots.</param>
@@ -21,6 +23,12 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.SharedWrites;
 internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel, AliasSources sources)
 {
     private const int MaxDepth = 64;
+
+    // [WHY] A variable is resolved again at each use, so a chain of conditionals that name the previous variable in both
+    // branches doubles the work at every step; past this many expressions the operand counts as not known
+    private const int MaxResolved = 1024;
+
+    private int _resolved;
 
     // None: not a shared root (or not known); Cycle: the variable that is being resolved, which agrees with any root;
     // Root: the shared variable at the base
@@ -49,6 +57,7 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
     /// </summary>
     public bool TryGetRoot(ExpressionSyntax expression, out AliasKey root, out ImmutableArray<ExpressionSyntax> ranges)
     {
+        _resolved = 0;
         var chosen = ImmutableArray.CreateBuilder<ExpressionSyntax>();
         var resolved = Resolve(expression, 0, chosen, new HashSet<AliasKey>());
         root = resolved.Root;
@@ -71,7 +80,7 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
     private Resolved Resolve(ExpressionSyntax expression, int depth, ImmutableArray<ExpressionSyntax>.Builder ranges,
         HashSet<AliasKey> visiting)
     {
-        if (depth > MaxDepth)
+        if (depth > MaxDepth || ++_resolved > MaxResolved)
         {
             return Resolved.None;
         }
@@ -88,7 +97,7 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
                 return Resolve(reference.Expression, depth + 1, ranges, visiting);
             case IdentifierNameSyntax or MemberAccessExpressionSyntax:
                 return AliasKey.Of(expression, model) is { } key
-                    ? ResolveKey(key, depth, ranges, visiting)
+                    ? ResolveKey(key, expression, depth, ranges, visiting)
                     : Resolved.None;
             case InvocationExpressionSyntax invocation:
                 return ResolveCall(invocation, depth, ranges, visiting);
@@ -131,9 +140,10 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
         return joined;
     }
 
-    // A variable is the root itself when it is a shared parameter; otherwise it holds what all its sources hold
-    private Resolved ResolveKey(AliasKey key, int depth, ImmutableArray<ExpressionSyntax>.Builder ranges,
-        HashSet<AliasKey> visiting)
+    // A variable is the root itself when it is a shared parameter; otherwise it holds what all its sources hold. use is
+    // the expression that reads it, or null for a variable that is read by the copy of the struct around it
+    private Resolved ResolveKey(AliasKey key, ExpressionSyntax? use, int depth,
+        ImmutableArray<ExpressionSyntax>.Builder ranges, HashSet<AliasKey> visiting)
     {
         if (!visiting.Add(key))
         {
@@ -156,12 +166,23 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
                 return isShared ? resolved : Resolved.None;
             }
 
+            // One of several values: the one that a thread holds here is part of what it writes
+            if (given.Length > 1 || isShared)
+            {
+                if (use is null)
+                {
+                    return Resolved.None;
+                }
+
+                ranges.Add(use);
+            }
+
             foreach (var source in given)
             {
                 var value = source.Expression is { } expression
                     ? Resolve(expression, depth + 1, ranges, visiting)
                     : source.Key is { } copied
-                        ? ResolveKey(copied, depth + 1, ranges, visiting)
+                        ? ResolveKey(copied, null, depth + 1, ranges, visiting)
                         : Resolved.None;
                 resolved = resolved.Join(value);
             }

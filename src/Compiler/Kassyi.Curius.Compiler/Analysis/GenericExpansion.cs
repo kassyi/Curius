@@ -15,7 +15,9 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// (<c>Wrap&lt;P&gt;</c>), not when the argument is <c>P</c> itself. A type argument passed for a type parameter
 /// that the callee creates with <c>new Q()</c>, or reaches a member of an interface through (<c>default(Q).Value</c>),
 /// itself or through the type parameters it passes it on to, runs a member of that type as well, which adds the edges
-/// of a call of it in the caller.
+/// of a call of it in the caller. Of the ordinary methods of the type, only the ones that implement a reached member
+/// count: another one (a method that only host code runs) would close a cycle that the device never goes through, and
+/// the walks would stop before a barrier behind it.
 /// </para>
 /// <para>
 /// The instantiations are infinite only when an expansive edge lies on a cycle: when both of its ends are in one
@@ -39,9 +41,9 @@ internal static class GenericExpansion
         new();
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol,
-        ImmutableArray<(ITypeParameterSymbol Parameter, TypeParameterUse Use)>> s_used = new();
+        ImmutableArray<(ITypeParameterSymbol Parameter, TypeParameterUse Use, IMethodSymbol? Member)>> s_used = new();
 
-    private static readonly PerCompilationSymbolCache<ITypeParameterSymbol, TypeParameterUse> s_use = new();
+    private static readonly PerCompilationSymbolCache<ITypeParameterSymbol, TypeArgumentUse> s_use = new();
 
     private static readonly ConditionalWeakTable<Compilation, Components> s_components = new();
 
@@ -137,12 +139,24 @@ internal static class GenericExpansion
         Reached = 2,
     }
 
+    // The uses of one type parameter, and the definitions of the ordinary interface methods that it is reached for
+    private readonly record struct TypeArgumentUse(TypeParameterUse Kinds, ImmutableArray<IMethodSymbol> Members);
+
+    // A call that adds edges: Call as written (or the constructor of a type argument), the callee that the walk takes it
+    // as a call of, and with ThroughArgument the interface methods that the callee calls on the type argument
+    private readonly record struct CallSite(
+        IMethodSymbol Call,
+        IMethodSymbol Callee,
+        bool ThroughArgument,
+        ImmutableArray<IMethodSymbol> ReachedMembers);
+
     /// <summary>
     /// One edge of the graph: the type parameter <paramref name="From"/> occurs in the argument for
     /// <paramref name="To"/> in a call that the walk takes as a call of <paramref name="Callee"/>.
     /// <paramref name="Target"/> is the definition that has <paramref name="To"/>: the callee, or with
     /// <paramref name="ThroughArgument"/> the constructor of a type argument, which the callee runs through
-    /// <c>new Q()</c> or whose type it reaches an interface member of.
+    /// <c>new Q()</c> or whose type it reaches an interface member of. <paramref name="ReachedMembers"/> are the
+    /// definitions of the ordinary interface methods that the callee calls on that type.
     /// </summary>
     internal readonly record struct TypeParameterEdge(
         ITypeParameterSymbol From,
@@ -151,7 +165,7 @@ internal static class GenericExpansion
         IMethodSymbol Callee,
         IMethodSymbol Target,
         bool ThroughArgument,
-        bool ReachesMembers);
+        ImmutableArray<IMethodSymbol> ReachedMembers);
 
     /// <summary>
     /// The edges of the calls written in the bodies of <paramref name="definition"/>, with the parameterless constructor
@@ -161,10 +175,11 @@ internal static class GenericExpansion
         s_edges.For(compilation).GetOrAdd(GetCanonicalDefinition(definition), d =>
         {
             var edges = ImmutableArray.CreateBuilder<TypeParameterEdge>();
-            var pending = new Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument, bool ReachesMembers)>();
+            var pending = new Stack<CallSite>();
             DirectCallees.GetWrittenCallees(d, compilation)
                 .AsStackEnumerable()
-                .Do(pending, static (call, stack) => stack.Push((call, GetCanonicalDefinition(call), false, false)));
+                .Do(pending, static (call, stack) => stack.Push(
+                    new CallSite(call, GetCanonicalDefinition(call), false, ImmutableArray<IMethodSymbol>.Empty)));
             while (pending.Count > 0)
             {
                 AddCallEdges(pending.Pop(), compilation, edges, pending);
@@ -175,11 +190,10 @@ internal static class GenericExpansion
 
     // The edges of one call, taken as a call of callee; a constructor that the call runs through new Q() is pushed as
     // part of the same call (its type arguments are parts of this call's, so the pushing ends)
-    private static void AddCallEdges((IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument, bool ReachesMembers) site,
-        Compilation compilation, ImmutableArray<TypeParameterEdge>.Builder edges,
-        Stack<(IMethodSymbol Call, IMethodSymbol Callee, bool ThroughArgument, bool ReachesMembers)> pending)
+    private static void AddCallEdges(CallSite site, Compilation compilation,
+        ImmutableArray<TypeParameterEdge>.Builder edges, Stack<CallSite> pending)
     {
-        var (call, callee, throughArgument, reachesMembers) = site;
+        var (call, callee, throughArgument, reachedMembers) = site;
         var arguments = GetTypeArguments(call);
         var target = GetCanonicalDefinition(call);
         var parameters = GetTypeParameters(target);
@@ -193,28 +207,29 @@ internal static class GenericExpansion
                 var isExpansive = !(arguments[i] is ITypeParameterSymbol argumentParameter &&
                                     GetCanonicalTypeParameter(argumentParameter).IsEqualTo(from));
                 edges.Add(new TypeParameterEdge(from, parameters[i], isExpansive, callee, target, throughArgument,
-                    reachesMembers));
+                    reachedMembers));
             }
 
             if (arguments[i] is INamedTypeSymbol { TypeKind: TypeKind.Struct } argument &&
-                GetUse(parameters[i], compilation) is not TypeParameterUse.None and var use &&
+                GetUse(parameters[i], compilation) is { Kinds: not TypeParameterUse.None } use &&
                 OperationCalls.FindParameterlessConstructor(argument) is { } constructor &&
-                ((use & TypeParameterUse.Reached) != 0 || !constructor.IsImplicitlyDeclared))
+                ((use.Kinds & TypeParameterUse.Reached) != 0 || !constructor.IsImplicitlyDeclared))
             {
                 // A member of the argument runs: its type arguments flow as in a call of any member of it
-                pending.Push((constructor, callee, true, (use & TypeParameterUse.Reached) != 0));
+                pending.Push(new CallSite(constructor, callee, true, use.Members));
             }
         }
     }
 
     // How the bodies that can use parameter run code of its type argument: new Q(), or a member of an interface
     // reached through Q; directly or by passing Q on unchanged to a type parameter that does
-    private static TypeParameterUse GetUse(ITypeParameterSymbol parameter, Compilation compilation) =>
+    private static TypeArgumentUse GetUse(ITypeParameterSymbol parameter, Compilation compilation) =>
         s_use.For(compilation).GetOrAdd(GetCanonicalTypeParameter(parameter), p => FindUse(p, compilation));
 
-    private static TypeParameterUse FindUse(ITypeParameterSymbol parameter, Compilation compilation)
+    private static TypeArgumentUse FindUse(ITypeParameterSymbol parameter, Compilation compilation)
     {
-        var use = TypeParameterUse.None;
+        var kinds = TypeParameterUse.None;
+        var members = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         var seen = new HashSet<ITypeParameterSymbol>(SymbolEqualityComparer.Default) { parameter };
         var pending = new Stack<ITypeParameterSymbol>();
         pending.Push(parameter);
@@ -223,15 +238,25 @@ internal static class GenericExpansion
             var current = pending.Pop();
             foreach (var method in GetScope(current, compilation))
             {
-                use |= GetUsedTypeParameters(method, compilation)
-                    .AsStackEnumerable()
-                    .Where(current, static (used, own) => used.Parameter.IsEqualTo(own))
-                    .Aggregate(TypeParameterUse.None, static (all, used) => all | used.Use);
+                foreach (var (used, use, member) in GetUsedTypeParameters(method, compilation))
+                {
+                    if (!used.IsEqualTo(current))
+                    {
+                        continue;
+                    }
+
+                    kinds |= use;
+                    if (member is not null)
+                    {
+                        members.Add(member);
+                    }
+                }
+
                 AddPassedOn(current, method, compilation, seen, pending);
             }
         }
 
-        return use;
+        return new TypeArgumentUse(kinds, members.ToImmutableArray());
     }
 
     // The type parameters that method passes current on to unchanged (C<current>), not seen before
@@ -254,12 +279,14 @@ internal static class GenericExpansion
         }
     }
 
-    // The type parameters that method's bodies create with new Q() or reach a member of an interface through
-    private static ImmutableArray<(ITypeParameterSymbol Parameter, TypeParameterUse Use)> GetUsedTypeParameters(
-        IMethodSymbol method, Compilation compilation) =>
+    // The type parameters that method's bodies create with new Q() or reach a member of an interface through, with the
+    // definition of the member when it is an ordinary method
+    private static ImmutableArray<(ITypeParameterSymbol Parameter, TypeParameterUse Use, IMethodSymbol? Member)>
+        GetUsedTypeParameters(IMethodSymbol method, Compilation compilation) =>
         s_used.For(compilation).GetOrAdd(GetCanonicalDefinition(method), m =>
         {
-            var used = ImmutableArray.CreateBuilder<(ITypeParameterSymbol Parameter, TypeParameterUse Use)>();
+            var used = ImmutableArray
+                .CreateBuilder<(ITypeParameterSymbol Parameter, TypeParameterUse Use, IMethodSymbol? Member)>();
             if (!DeviceFunctionBodies.TryGet(m, compilation, out var bodies))
             {
                 return used.ToImmutable();
@@ -270,7 +297,7 @@ internal static class GenericExpansion
                 if (compilation.ContainsSyntaxTree(body.SyntaxTree) &&
                     compilation.GetCachedSemanticModel(body.SyntaxTree).GetOperation(body) is { } operation)
                 {
-                    AddUses(operation, used);
+                    AddUses(operation, compilation, used);
                 }
             }
 
@@ -279,20 +306,39 @@ internal static class GenericExpansion
 
     // new Q(), a member of an interface reached through Q, and the Dispose of a using of a Q, in operation and the
     // operations inside it
-    private static void AddUses(IOperation operation,
-        ImmutableArray<(ITypeParameterSymbol Parameter, TypeParameterUse Use)>.Builder used)
+    private static void AddUses(IOperation operation, Compilation compilation,
+        ImmutableArray<(ITypeParameterSymbol Parameter, TypeParameterUse Use, IMethodSymbol? Member)>.Builder used)
     {
         foreach (var node in operation.DescendantsAndSelf())
         {
             if (node is ITypeParameterObjectCreationOperation { Type: ITypeParameterSymbol created })
             {
-                used.Add((GetCanonicalTypeParameter(created), TypeParameterUse.Created));
+                used.Add((GetCanonicalTypeParameter(created), TypeParameterUse.Created, null));
             }
-            else if ((DirectCallees.GetConstrainedReceiver(node) ?? GetDisposed(node)) is { } reached)
+            else if (DirectCallees.GetConstrainedReceiver(node) is { } receiver)
             {
-                used.Add((GetCanonicalTypeParameter(reached), TypeParameterUse.Reached));
+                // An accessor, an operator or a conversion is written with the definition of its struct: no node of its own
+                used.Add((GetCanonicalTypeParameter(receiver), TypeParameterUse.Reached,
+                    (node as IInvocationOperation)?.TargetMethod.OriginalDefinition));
+            }
+            else if (GetDisposed(node) is { } disposed)
+            {
+                used.Add((GetCanonicalTypeParameter(disposed), TypeParameterUse.Reached, GetDispose(compilation)));
             }
         }
+    }
+
+    private static IMethodSymbol? GetDispose(Compilation compilation)
+    {
+        foreach (var member in compilation.GetSpecialType(SpecialType.System_IDisposable).GetMembers())
+        {
+            if (member is IMethodSymbol dispose)
+            {
+                return dispose;
+            }
+        }
+
+        return null;
     }
 
     // The type parameter whose Dispose a using of a value of it runs
@@ -363,12 +409,12 @@ internal static class GenericExpansion
     }
 
     // The nodes that edge leads to. A call of an unmarked method names its struct as well, whose definition writes the
-    // other bodies; a callee that reaches its type argument through an interface (the Dispose of a using of a T) may run
-    // any unmarked method of it
+    // other bodies; a callee that reaches its type argument through an interface (the Dispose of a using of a T) runs
+    // the methods of it that implement what the callee calls
     private static ImmutableArray<Node> GetTargets(TypeParameterEdge edge, Compilation compilation)
     {
         var target = GetNode(edge.Target, edge.To);
-        if (target.Method is null && !edge.ReachesMembers)
+        if (target.Method is null && edge.ReachedMembers.IsEmpty)
         {
             return ImmutableArray.Create(target);
         }
@@ -376,18 +422,58 @@ internal static class GenericExpansion
         var targets = ImmutableArray.CreateBuilder<Node>();
         targets.Add(target);
         targets.Add(new Node(null, target.Parameter));
-        if (edge.ReachesMembers)
+        var type = edge.Target.ContainingType.OriginalDefinition;
+        foreach (var reached in edge.ReachedMembers)
         {
-            foreach (var member in edge.Target.ContainingType.OriginalDefinition.GetMembers())
+            AddImplementations(type, reached, edge.To, targets);
+        }
+
+        return targets.ToImmutable();
+    }
+
+    // The nodes of the unmarked methods of type that implement member, for each construction of its interface that type
+    // implements. When type implements it with no method of its own (the body of the interface member runs, which can call
+    // any other member), every unmarked method counts
+    private static void AddImplementations(INamedTypeSymbol type, IMethodSymbol member, ITypeParameterSymbol parameter,
+        ImmutableArray<Node>.Builder targets)
+    {
+        var isImplemented = false;
+        foreach (var implemented in type.AllInterfaces)
+        {
+            if (!SymbolEqualityComparer.Default.Equals(implemented.OriginalDefinition, member.ContainingType))
             {
-                if (member is IMethodSymbol method && IsUnmarkedStructMethod(method))
+                continue;
+            }
+
+            foreach (var candidate in implemented.GetMembers(member.Name))
+            {
+                if (SymbolEqualityComparer.Default.Equals(candidate.OriginalDefinition, member) &&
+                    type.FindImplementationForInterfaceMember(candidate) is IMethodSymbol
+                    {
+                        ContainingType.TypeKind: TypeKind.Struct
+                    } implementation)
                 {
-                    targets.Add(GetNode(method, edge.To));
+                    isImplemented = true;
+                    if (IsUnmarkedStructMethod(implementation))
+                    {
+                        targets.Add(GetNode(implementation, parameter));
+                    }
                 }
             }
         }
 
-        return targets.ToImmutable();
+        if (isImplemented)
+        {
+            return;
+        }
+
+        foreach (var own in type.GetMembers())
+        {
+            if (own is IMethodSymbol method && IsUnmarkedStructMethod(method))
+            {
+                targets.Add(GetNode(method, parameter));
+            }
+        }
     }
 
     // The methods whose bodies can use parameter: its method, or every method of its type and of the types in it

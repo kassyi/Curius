@@ -342,7 +342,60 @@ public class TranspilerReachableFailureTests
         var diagnostics = await KernelDiagnostics.RunAsync(SuspendingDecimalSource, dialect);
 
         AssertNoInternalError(diagnostics);
-        Assert.Contains(diagnostics, static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id);
+        Assert.Equal(
+            [
+                FindPosition(SuspendingDecimalSource, "decimal m"),
+                FindPosition(SuspendingDecimalSource, "1.5m")
+            ],
+            diagnostics
+                .Where(static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id)
+                .Select(static d => (d.StartLine, d.StartColumn)));
+    }
+
+    // The field of a struct of another assembly has no source: the kernel that uses the struct is reported, once
+    // mutant: a failure without a source location is dropped (nothing reported)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FunctionPointerTypeArgument_InStructFieldOfLibrary_ReportsCURI0003AtTheKernel(string dialect)
+    {
+        const string Consumer = """
+            using Kassyi.Curius.Core;
+
+            public static partial class LibraryHolderKernels
+            {
+                [GpuKernel]
+                public static void HolderKernel(int[] d)
+                {
+                    var h = new HolderLib.Holder();
+                    d[0] = h.Z;
+                }
+            }
+            """;
+        var library = DeviceLibraryBuilder.Build("HolderLib", null, """
+            namespace HolderLib;
+
+            public struct Box<T>
+            {
+                public int V;
+            }
+
+            public unsafe struct Holder
+            {
+                public Box<delegate*<int, int>[]> F;
+                public int Z;
+            }
+            """);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(
+            DeviceLibraryBuilder.CreateConsumer(Consumer, library), dialect);
+
+        var reported = Assert.Single(
+            run.Analyzer.Select(static d => ReportedDiagnostic.From(DiagnosticOrigin.Analyzer, d)),
+            static d => d.Id == CuriusDiagnostics.UnsupportedSyntax.Id);
+        Assert.Contains("a function pointer type as a type argument", reported.Message, StringComparison.Ordinal);
+        Assert.Equal(FindPosition(Consumer, "HolderKernel(int"), (reported.StartLine, reported.StartColumn));
     }
 
     [Theory]

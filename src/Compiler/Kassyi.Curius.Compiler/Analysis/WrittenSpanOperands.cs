@@ -44,6 +44,12 @@ internal static class WrittenSpanOperands
             }
         }
 
+        // CopyTo writes as many elements as its source holds
+        if (kind is SpanMemberKind.CopyTo or SpanMemberKind.TryCopyTo && operands.Length > 0)
+        {
+            AddLengthBounds(operands[0], model, bounds);
+        }
+
         var writtenBounds = bounds.ToImmutable();
         var written = ImmutableArray.CreateBuilder<WrittenSpanOperand>();
         foreach (var index in indexes)
@@ -57,6 +63,47 @@ internal static class WrittenSpanOperands
         }
 
         return written.ToImmutable();
+    }
+
+    // The expressions that the length of span depends on: the length that a slice gives, or its start and the length of
+    // what it slices; the span itself where the code does not show its length. The start of a slice with a length of its
+    // own is not one: such slices of different elements are equally long
+    private static void AddLengthBounds(ExpressionSyntax span, SemanticModel model,
+        ImmutableArray<ExpressionSyntax>.Builder bounds)
+    {
+        while (true)
+        {
+            switch (span)
+            {
+                case ParenthesizedExpressionSyntax parenthesized:
+                    span = parenthesized.Expression;
+                    continue;
+                case InvocationExpressionSyntax invocation when
+                    model.GetSymbol(invocation) is IMethodSymbol method && SpanWriteClassifier.IsPureViewMethod(method):
+                    var operands = OperandsOf(invocation, method);
+                    if (operands.Length is 0 or > 3)
+                    {
+                        bounds.Add(span);
+                        return;
+                    }
+
+                    if (operands.Length > 1)
+                    {
+                        bounds.Add(operands[operands.Length - 1]);
+                    }
+
+                    if (operands.Length == 3)
+                    {
+                        return;
+                    }
+
+                    span = operands[0];
+                    continue;
+                default:
+                    bounds.Add(span);
+                    return;
+            }
+        }
     }
 
     private static ImmutableArray<ExpressionSyntax> OperandsOf(InvocationExpressionSyntax invocation,

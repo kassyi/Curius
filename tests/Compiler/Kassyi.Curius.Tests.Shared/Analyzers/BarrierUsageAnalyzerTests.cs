@@ -426,6 +426,24 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id && d.StartLine is >= 134 and <= 142);
     }
 
+    // mutant: FindUnsupportedContext returns the scope before it looks for the function around it (CURI0062 as well)
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.Boundary)]
+    public async Task GridBarrierInLambda_ScopeInside_ReportsCURI0037Only(string dialect)
+    {
+        var all = await RunAsync(GridBarrierInScopeKernels, dialect);
+
+        Assert.Equal(
+            [184, 190, 199],
+            all.Where(static d => d.Id == CuriusDiagnostics.DivergentBarrierProhibited.Id && d.StartLine >= 178)
+                .Select(static d => d.StartLine)
+                .Order());
+        Assert.DoesNotContain(all, static d =>
+            d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id && d.StartLine >= 178);
+    }
+
     // The same kernels with both CPU paths on stacks: a cooperative kernel still runs as a state machine on the
     // native path until its cooperative launch runs on stacks, so the build fails the same way
     // mutant: asking only whether both models are Stack, not whether the kernel is stack-only, reports 0

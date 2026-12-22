@@ -45,6 +45,11 @@ public class SharedSpanWriteTests : TranspilerTestBase
             (160, 8, 160, 33, "Reverse", "data"),
             (166, 8, 166, 59, "Copy", "target"),
             (172, 8, 172, 76, "Copy", "target"),
+            (178, 8, 178, 32, "Fill", "data"),
+            (184, 8, 184, 33, "Sort", "data"),
+            (191, 8, 191, 58, "CopyTo", "target"),
+            (197, 8, 197, 47, "CopyTo", "target"),
+            (213, 8, 213, 20, "Clear", "data"),
         ];
         Assert.Equal(expected, reported);
     }
@@ -58,6 +63,37 @@ public class SharedSpanWriteTests : TranspilerTestBase
         var reported = await GetReportedAsync("Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", dialect);
 
         Assert.Empty(reported);
+    }
+
+    // Each variable names the one before it in both branches: following every branch doubles the work 28 times
+    // mutant: SharedSpanRoots.Resolve does not count the resolved expressions (the run does not end)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task SharedSpanWrite_LongChainOfConditionalAliases_EndsWithoutAReport()
+    {
+        var chain = string.Join(
+            Environment.NewLine,
+            Enumerable.Range(1, 28).Select(static i => $"var s{i} = flag ? s{i - 1} : s{i - 1};"));
+        var source = $$"""
+            using System;
+            using Kassyi.Curius.Core;
+
+            public static partial class AliasChainKernels
+            {
+                [GpuKernel]
+                public static void ChainKernel(int[] data, bool flag)
+                {
+                    var s0 = data.AsSpan();
+                    {{chain}}
+                    s28.Clear();
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(source, "Cuda");
+
+        Assert.DoesNotContain(diagnostics, static d =>
+            d.Id == CuriusDiagnostics.SharedSpanWrittenByEveryThread.Id || d.Id == "AD0001");
     }
 
     [Fact]
@@ -76,7 +112,8 @@ public class SharedSpanWriteTests : TranspilerTestBase
         Assert.Equal(DiagnosticSeverity.Warning, first.Severity);
         Assert.Equal(
             "'Sort' writes the same elements of 'data' from every thread of the block that reaches it, which is a " +
-            "data race. Run it on one thread with Gpu.SingleThread (once per launch), or give each thread its own slice.",
+            "data race. Run it on one thread (Gpu.SingleThread runs it once per launch, a condition on ThreadIndex once per " +
+            "block), or give each thread its own slice.",
             first.GetMessage());
     }
 

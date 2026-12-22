@@ -54,6 +54,11 @@ internal static class SplitPointPlacement
     {
         var isWarpShuffle = kind == SplitPointKind.WarpShuffle;
         var isScopeReported = kind != SplitPointKind.SuspendingCall;
+        if (kind == SplitPointKind.GridBarrier && IsInFunctionOfItsOwn(invocation, semanticModel))
+        {
+            return null;
+        }
+
         SyntaxNode child = invocation;
         for (var ancestor = invocation.Parent;
              ancestor is not (null or MemberDeclarationSyntax);
@@ -68,9 +73,6 @@ internal static class SplitPointPlacement
                 case AnonymousFunctionExpressionSyntax when isWarpShuffle &&
                     GpuMacroClassifier.ClassifyBody(ancestor, semanticModel).Kind == GpuMacroKind.GridStrideLoop:
                     break;
-                case AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax
-                    when kind == SplitPointKind.GridBarrier:
-                    return null;
                 case AnonymousFunctionExpressionSyntax:
                     return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInLambda);
                 case LocalFunctionStatementSyntax:
@@ -94,6 +96,23 @@ internal static class SplitPointPlacement
         }
 
         return null;
+    }
+
+    // Whether a local function, or a lambda that is not the inlined body of a macro, holds node
+    private static bool IsInFunctionOfItsOwn(SyntaxNode node, SemanticModel semanticModel)
+    {
+        for (var ancestor = node.Parent;
+             ancestor is not (null or MemberDeclarationSyntax);
+             ancestor = ancestor.Parent)
+        {
+            if (ancestor is LocalFunctionStatementSyntax ||
+                (ancestor is AnonymousFunctionExpressionSyntax && !IsInlinedMacroBody(ancestor, semanticModel)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

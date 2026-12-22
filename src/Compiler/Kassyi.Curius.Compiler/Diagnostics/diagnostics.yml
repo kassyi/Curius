@@ -940,7 +940,7 @@
 - name: SharedSpanWrittenByEveryThread
   id: CURI0132
   title: "Every thread of a block writes the same elements of a shared span"
-  messageFormat: "'{0}' writes the same elements of '{1}' from every thread of the block that reaches it, which is a data race. Run it on one thread with Gpu.SingleThread (once per launch), or give each thread its own slice."
+  messageFormat: "'{0}' writes the same elements of '{1}' from every thread of the block that reaches it, which is a data race. Run it on one thread (Gpu.SingleThread runs it once per launch, a condition on ThreadIndex once per block), or give each thread its own slice."
   category: CuriusTranspiler
   defaultSeverity: Warning
   isEnabledByDefault: true

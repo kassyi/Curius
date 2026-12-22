@@ -171,4 +171,32 @@ public static unsafe partial class GridBarrierInScopeKernels
     {
         UsingInDeviceFunction(data);
     }
+
+    // The scope is in the lambda or local function with the barrier: CURI0037 alone, as for the scope around it
+    [GpuKernel(Cooperative = true)]
+    [SkipSnapshotConsistency("Sad Path")]
+    public static void ScopesInLambdaKernel(int[] data)
+    {
+        Action statement = () =>
+        {
+            using (Scope scope = new Scope { Tag = 1 })
+            {
+                Gpu.SyncGrid();
+            }
+        };
+        Action declaration = () =>
+        {
+            using Scope scope = new Scope { Tag = 1 };
+            Gpu.SyncGrid();
+        };
+        statement();
+        declaration();
+        Local();
+
+        void Local()
+        {
+            using Scope scope = new Scope { Tag = 1 };
+            Gpu.SyncGrid();
+        }
+    }
 }

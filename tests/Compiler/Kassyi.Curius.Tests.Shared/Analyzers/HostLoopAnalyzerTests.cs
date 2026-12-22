@@ -1,6 +1,7 @@
 namespace Kassyi.Curius.Tests.Shared.Analyzers;
 
 using Kassyi.Curius.Compiler.Diagnostics;
+using Microsoft.CodeAnalysis.Diagnostics;
 using System.Threading.Tasks;
 using Xunit;
 using Kassyi.Curius.Tests.Shared.Helpers;
@@ -91,6 +92,48 @@ public class HostLoopAnalyzerTests : TranspilerTestBase
         // These positions run once, as the lambda and the local function in the loop are not run by it
         await GeneratorTestRunner.TestAnalyzer(testCasePath, s_analyzer)
                                .ReportsNoDiagnosticsAsync();
+    }
+
+    // The metadata of the library does not show its private kernel; the public launcher carries the mark of the generator
+    // mutant: IsLauncher does not ask for the mark (nothing reported)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task HostLoopAnalyzer_LauncherOfPrivateKernelInLibrary_ReportsTheCall()
+    {
+        var library = DeviceLibraryBuilder.Build("LauncherLib", null, """
+            using Kassyi.Curius.Core;
+
+            namespace LauncherLib;
+
+            public static partial class Kernels
+            {
+                [GpuKernel]
+                private static int MeasureKernel(int[] data) => data[0];
+            }
+            """);
+        var consumer = DeviceLibraryBuilder.CreateConsumer("""
+            public static class Host
+            {
+                public static void Run(int[] data)
+                {
+                    for (var i = 0; i < 4; i++)
+                    {
+                        _ = LauncherLib.Kernels.LaunchMeasureKernel(data);
+                    }
+                }
+            }
+            """, library);
+        var owner = consumer.GetTypeByMetadataName("LauncherLib.Kernels");
+        Assert.NotNull(owner);
+        Assert.Empty(owner.GetMembers("MeasureKernel"));
+        Assert.Contains(owner.GetMembers("LaunchMeasureKernel"), static m => m.DeclaredAccessibility == Accessibility.Public);
+        Assert.Empty(consumer.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+
+        var diagnostics = await consumer.WithAnalyzers([s_analyzer]).GetAnalyzerDiagnosticsAsync();
+
+        var reported = Assert.Single(diagnostics);
+        Assert.Equal("CURI0015", reported.Id);
+        Assert.Equal(6, reported.Location.GetLineSpan().StartLinePosition.Line);
     }
 
     private static async Task<(int, int, int, int, string)[]> GetReportedAsync(string testCasePath)

@@ -172,6 +172,47 @@ public static partial class SharedSpanWriteForms
     {
         Array.Copy(destinationArray: target, length: 8, sourceArray: source);
     }
+
+    [GpuKernel]
+    public static void ArrayFillExplicitTypeArgumentKernel(int[] data)
+    {
+        Array.Fill<int>(data, 7);
+    }
+
+    [GpuKernel]
+    public static void SortExplicitTypeArgumentKernel(int[] data)
+    {
+        data.AsSpan().Sort<int>();
+    }
+
+    // The slices of the threads start at different elements and are equally long, so all of them write the same target
+    [GpuKernel]
+    public static void CopyFromOwnSliceKernel(int[] source, int[] target)
+    {
+        source.AsSpan(ThreadIndex.X * 4, 4).CopyTo(target);
+    }
+
+    [GpuKernel]
+    public static void CopyTailKernel(int[] source, int[] target)
+    {
+        source.AsSpan().Slice(1).CopyTo(target);
+    }
+
+    [GpuKernel]
+    public static void BlockWideAssignmentKernel(int[] data)
+    {
+        Span<int> span;
+        if (BlockIndex.X == 0)
+        {
+            span = data.AsSpan(0, 4);
+        }
+        else
+        {
+            span = data.AsSpan(4, 4);
+        }
+
+        span.Clear();
+    }
 }
 
 public struct SharedSpanArgs

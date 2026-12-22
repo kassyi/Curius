@@ -120,6 +120,8 @@ internal static class TranspilerFailureCheck
         bool isDeviceIteratorCandidate,
         bool isRecursiveIterator)
     {
+        private bool _isFunctionPointerReportedAtMethod;
+
         public void Add(TranspileFailure failure)
         {
             // [WHY] DeviceIteratorChecks already reports CURI0070 on the declaration of a recursive device iterator.
@@ -153,12 +155,27 @@ internal static class TranspilerFailureCheck
             // type argument at the type: a local, a parameter and the return type of this method. The transpiler fails
             // wherever it writes the type, also in the initializer of the local and in the body; those failures are the
             // same report. Any other use (a cast, a member of a struct, a type argument of a call) has no rule and stays
-            // a failure here; one in the signature carries no node, and the return and parameter types state it.
+            // a failure here. One without a source location is in the signature, whose types state it, or in a field of a
+            // struct of another assembly, which has no source: the method that uses the struct is reported, once.
             if (failure.Descriptor.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
-                failure.MessageArgs is [GpuCodeConstraints.FunctionPointerTypeArgument] &&
-                IsReportedAtDeclaredType(failure.Location))
+                failure.MessageArgs is [GpuCodeConstraints.FunctionPointerTypeArgument])
             {
-                return;
+                if (!failure.Location.IsInSource)
+                {
+                    if (!_isFunctionPointerReportedAtMethod && !HasFunctionPointerInSignature())
+                    {
+                        _isFunctionPointerReportedAtMethod = true;
+                        diagnostics.Add(Diagnostic.Create(failure.Descriptor, declaration.Identifier.GetLocation(),
+                            failure.MessageArgs));
+                    }
+
+                    return;
+                }
+
+                if (IsReportedAtDeclaredType(failure.Location))
+                {
+                    return;
+                }
             }
 
             // A rule reports these in the method it walks; one in code the rule does not walk (the getter of a
@@ -181,13 +198,21 @@ internal static class TranspilerFailureCheck
             diagnostics.Add(Diagnostic.Create(failure.Descriptor, failure.Location, failure.MessageArgs));
         }
 
+        // Whether the return type or a parameter type holds the function pointer: KernelSignatureRule or
+        // UnsupportedConstructRule reports it there
+        private bool HasFunctionPointerInSignature()
+        {
+            var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+            return GpuCodeConstraints.HasFunctionPointerTypeArgument(model.GetTypeSymbol(declaration.ReturnType)) ||
+                   declaration.ParameterList.Parameters
+                       .AsStackEnumerable()
+                       .Any(model, static (parameter, m) => parameter.Type is { } type &&
+                           GpuCodeConstraints.HasFunctionPointerTypeArgument(m.GetTypeSymbol(type))
+                       );
+        }
+
         private bool IsReportedAtDeclaredType(Location location)
         {
-            if (!location.IsInSource)
-            {
-                return true;
-            }
-
             if (!IsInDeclaration(location))
             {
                 return false;

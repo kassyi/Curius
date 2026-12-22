@@ -137,10 +137,11 @@ internal sealed class SharedSpanWriteRule : ISyntaxValidationRule<MethodDeclarat
         return found.ToImmutable();
     }
 
+    // The name without type arguments: Array.Fill<int>(data, 7) is the call that Array.Fill(data, 7) is
     private static string? NameOf(InvocationExpressionSyntax invocation) => invocation.Expression switch
     {
-        IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
-        MemberAccessExpressionSyntax { Name: IdentifierNameSyntax identifier } => identifier.Identifier.ValueText,
+        SimpleNameSyntax name => name.Identifier.ValueText,
+        MemberAccessExpressionSyntax { Name: { } name } => name.Identifier.ValueText,
         _ => null
     };
 
