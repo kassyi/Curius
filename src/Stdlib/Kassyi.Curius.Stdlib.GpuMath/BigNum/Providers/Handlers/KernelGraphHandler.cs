@@ -32,8 +32,8 @@ public sealed class KernelGraphHandler : IGpuGraphProvider
     public IntPtr InstantiateGraph(IntPtr graph)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        CudaException.ThrowIfError(CudaDriverApi.cuGraphInstantiate(out var graphExec, graph, IntPtr.Zero, IntPtr.Zero,
-            0));
+        CudaException.ThrowIfError(
+            RelaxedDriverCalls.GraphInstantiate(out var graphExec, graph, IntPtr.Zero, IntPtr.Zero, 0));
         return graphExec;
     }
 
@@ -50,7 +50,7 @@ public sealed class KernelGraphHandler : IGpuGraphProvider
         using var scope = new GpuKernelLoader.CudaContextScope();
         if (graphExec != IntPtr.Zero)
         {
-            CudaDriverApi.cuGraphExecDestroy(graphExec);
+            RelaxedDriverCalls.GraphExecDestroy(graphExec);
         }
 
         if (graph != IntPtr.Zero)

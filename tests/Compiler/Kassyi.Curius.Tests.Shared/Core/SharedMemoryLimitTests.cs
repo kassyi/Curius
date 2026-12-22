@@ -121,6 +121,25 @@ public partial class SharedMemoryLimitTests : TranspilerTestBase
         Assert.Equal(expected, output);
     }
 
+    // The blocks of one launch reach two declarations in different orders (even blocks first then second, odd blocks
+    // the other way): on the managed path they use one set of regions in turn, and each declaration must get its own
+    // region
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StaticDeclaration_BlocksReachDeclarationsInDifferentOrder_KeepTheirOwnValues(bool forceManaged)
+    {
+        const int Threads = 8;
+        const int Blocks = 6;
+        var output = new int[Blocks * Threads];
+
+        Run(forceManaged, () => StaticSharedMemoryOrderKernels.LaunchDeclarationOrderKernel(output, gridDimX: Blocks,
+            blockDimX: Threads));
+
+        Assert.Equal(Enumerable.Range(0, Blocks * Threads).Select(static g => 101 * (g / Threads + 1)), output);
+    }
+
     // The device function's region is placed before the kernel's, as the kernel reaches them: 56 bytes run, 55 throw on
     // the CPU paths (the reverse order would need only 52). A path that declared the kernel's region at the start of the
     // kernel would pass with 55
