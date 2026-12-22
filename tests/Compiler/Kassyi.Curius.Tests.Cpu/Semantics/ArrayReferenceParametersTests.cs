@@ -92,7 +92,7 @@ public class ArrayReferenceParametersTests
 
         Assert.True(ArrayReferenceParameters.IsPassedByValue(data));
         Assert.False(ArrayReferenceParameters.IsWritten(data));
-        Assert.Empty(ArrayReferenceParameters.GetStructFields(data));
+        Assert.Empty(ArrayReferenceParameters.GetStructFieldPaths(data));
     }
 
     [Theory]
@@ -130,7 +130,7 @@ public class ArrayReferenceParametersTests
 
         Assert.True(ArrayReferenceParameters.IsWritten(data));
         Assert.False(ArrayReferenceParameters.IsPassedByValue(data));
-        Assert.Contains((0, path), ArrayReferenceParameters.GetStructFields(data));
+        Assert.Contains((0, path), ArrayReferenceParameters.GetStructFieldPaths(data).Select(static f => (f.Ordinal, f.Field.Path)));
     }
 
     private static IParameterSymbol Parameter(string kernel, string name)

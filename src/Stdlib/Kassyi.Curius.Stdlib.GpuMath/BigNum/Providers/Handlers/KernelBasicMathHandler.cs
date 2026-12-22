@@ -59,6 +59,11 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public void Add(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ScalarResultWidth.ThrowIfNarrower(leftOperand, resultBuffer);
         GpuBigIntScalarKernels.LaunchScalarAddKernelPtr(
             leftOperand.ToProxy(), rightOperand, resultBuffer.ToProxy(), leftOperand.NumWords,
@@ -72,6 +77,11 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public void Sub(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ScalarResultWidth.ThrowIfNarrower(leftOperand, resultBuffer);
         if (GridWideAddSubtract.Applies(leftOperand.NumWords))
         {
@@ -93,6 +103,11 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public uint DivideByUInt32(GpuWorkspace workspace, GpuBigUInt dividend, uint divisor,
         GpuBigUInt quotientBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            dividend.Workspace, nameof(dividend),
+            quotientBuffer.Workspace, nameof(quotientBuffer)
+        );
         if (divisor == 0)
         {
             throw new DivideByZeroException();
@@ -111,6 +126,12 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public void BitwiseOr(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
 
         GpuBigIntKernels.LaunchBitwiseOrKernelPtr(
@@ -123,6 +144,12 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public void BitwiseXor(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
 
         GpuBigIntKernels.LaunchBitwiseXorKernelPtr(
@@ -134,6 +161,11 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     /// <inheritdoc/>
     public void BitwiseNot(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
 
         GpuBigIntKernels.LaunchBitwiseNotKernelPtr(
@@ -145,6 +177,10 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     /// <inheritdoc/>
     public bool IsZero(GpuWorkspace workspace, GpuBigUInt leftOperand)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand)
+        );
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
         var res = EvaluateKernelResult<uint>(workspace, 1, resultPtr =>
         {
@@ -159,6 +195,10 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     /// <inheritdoc/>
     public bool IsOne(GpuWorkspace workspace, GpuBigUInt leftOperand)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand)
+        );
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
         var res = EvaluateKernelResult<uint>(workspace, 1, resultPtr =>
         {
@@ -173,6 +213,11 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     /// <inheritdoc/>
     public int CompareTo(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand)
+        );
         var numWords = Math.Max(leftOperand.NumWords, rightOperand.NumWords);
         var dims = KernelGraphHandler.CalculateGridDim(numWords);
 
@@ -218,8 +263,14 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
 
 
     /// <inheritdoc/>
-    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
-        (int)GetWideBitLength(workspace, leftOperand);
+    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand)
+        );
+        return (int)GetWideBitLength(workspace, leftOperand);
+    }
 
     /// <summary>
     /// The bit length of <paramref name="leftOperand"/> computed on the device, as an unsigned value in a
@@ -290,6 +341,10 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     /// <inheritdoc/>
     public void ReadLeadingBits(GpuWorkspace workspace, GpuBigUInt value, out int bitLength, out ulong leadingBits)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            value.Workspace, nameof(value)
+        );
         var dims = KernelGraphHandler.CalculateGridDim(value.NumWords);
 
         // Result words: [0] and [1] the 64-bit bit length (GetBitLengthKernel), [2] and [3] the leading 64 bits.
@@ -312,6 +367,12 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public void Add(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         // DeviceAddSubParallel requires single block execution for warp-scan carry propagation
         var blockSize = (uint)Math.Min(Math.Max(leftOperand.NumWords, 32), 1024);
         // Round up to nearest warp
@@ -328,6 +389,12 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public void Sub(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         // DeviceAddSubParallel requires single block execution for warp-scan carry propagation
         var blockSize = (uint)Math.Min(Math.Max(leftOperand.NumWords, 32), 1024);
         // Round up to nearest warp
@@ -344,6 +411,12 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
     public void BitwiseAnd(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var dims = KernelGraphHandler.CalculateGridDim(leftOperand.NumWords);
 
         GpuBigIntKernels.LaunchBitwiseAndKernelPtr(
@@ -354,14 +427,28 @@ public sealed class KernelBasicMathHandler : IGpuBasicMathProvider
 
     /// <inheritdoc/>
     public void ShiftLeft(GpuWorkspace workspace, GpuBigUInt leftOperand, int shiftBits,
-        GpuBigUInt resultBuffer) =>
+        GpuBigUInt resultBuffer)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         Shift(workspace, leftOperand, shiftBits, resultBuffer, LaunchShiftLeft, LaunchShiftLeftInPlace);
+    }
 
 
     /// <inheritdoc/>
     public void ShiftRight(GpuWorkspace workspace, GpuBigUInt leftOperand, int shiftBits,
-        GpuBigUInt resultBuffer) =>
+        GpuBigUInt resultBuffer)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         Shift(workspace, leftOperand, shiftBits, resultBuffer, LaunchShiftRight, LaunchShiftRightInPlace);
+    }
 
     // The largest operand that a shift in place runs in one block (ShiftLeftInPlaceKernel / ShiftRightInPlaceKernel).
     // Measured on an RTX 3070 Ti: the single block takes 6 us up to 8192 words and 13 us at 32768, a copy of the

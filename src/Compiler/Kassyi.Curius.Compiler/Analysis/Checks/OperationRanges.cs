@@ -92,7 +92,7 @@ internal static class OperationRanges
     /// not an integer.
     /// </summary>
     public static IntegerRange? OfType(ITypeSymbol? type) =>
-        IntegerRange.OfType(UnderlyingOrSelf(type)?.SpecialType ?? SpecialType.None);
+        IntegerRange.OfType(IntegerSemantics.UnderlyingOrSelf(type)?.SpecialType ?? SpecialType.None);
 
     /// <summary>
     /// The values of <c>ThreadIndex</c>, <c>BlockIndex</c>, <c>BlockDimension</c> and <c>GridDimension</c> of Curius: a
@@ -109,7 +109,4 @@ internal static class OperationRanges
     // a.Length of an array (System.Array) or of Span<T> / ReadOnlySpan<T>
     private static bool IsLength(IOperation operand) =>
         operand is IPropertyReferenceOperation { Property: var p } && IsLength(p);
-
-    private static ITypeSymbol? UnderlyingOrSelf(ITypeSymbol? type) =>
-        type is INamedTypeSymbol { TypeKind: TypeKind.Enum, EnumUnderlyingType: { } underlying } ? underlying : type;
 }

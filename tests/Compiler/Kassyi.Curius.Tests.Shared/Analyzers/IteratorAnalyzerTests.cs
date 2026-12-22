@@ -110,11 +110,11 @@ public class IteratorAnalyzerTests : TranspilerTestBase
     {
         var actual = await RunAnalyzersAsync("Analyzers/IteratorBody_SadPath.cs");
 
+        // An unchecked block around a yield (lines 37 to 43) is accepted: it sets the overflow context and nothing else
         Assert.Equal(
             [
                 (CuriusDiagnostics.IteratorBodyConstructNotSupported.Id, 23, 13, 23, 30),
                 (CuriusDiagnostics.IteratorBodyConstructNotSupported.Id, 31, 9, 31, 26),
-                (CuriusDiagnostics.UnsupportedSyntax.Id, 39, 9, 42, 10),
                 (CuriusDiagnostics.IteratorBodyConstructNotSupported.Id, 51, 13, 51, 30),
                 (CuriusDiagnostics.IteratorBodyConstructNotSupported.Id, 61, 13, 61, 16),
                 (CuriusDiagnostics.IteratorBodyConstructNotSupported.Id, 72, 13, 72, 16)

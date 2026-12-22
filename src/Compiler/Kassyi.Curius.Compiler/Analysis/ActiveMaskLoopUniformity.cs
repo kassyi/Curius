@@ -10,6 +10,14 @@ internal static class ActiveMaskLoopUniformity
         UniformityAnalysis? uniformity,
         SemanticModel semanticModel)
     {
+        // [WHY] The iterator that a foreach reads has a body of its own, so how many elements it yields is not decided by the
+        // expression of the foreach (CountToLane() has no argument and yields as many elements as the thread index says)
+        if (loop.StructuredLoop is CommonForEachStatementSyntax iteratorForEach &&
+            IteratorTypeResolver.TryResolveIteratorSource(iteratorForEach.Expression, semanticModel, out _, out _))
+        {
+            return false;
+        }
+
         if (uniformity == null)
         {
             return false;

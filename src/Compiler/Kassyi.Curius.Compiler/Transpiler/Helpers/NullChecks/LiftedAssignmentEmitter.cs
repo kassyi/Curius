@@ -151,7 +151,9 @@ internal static class LiftedAssignmentEmitter
         var facts = new IntegerBinaryFacts(kind, operatorType, operatorType, IsBuiltIn: true,
             HasConstantValue: false, Left: null, Right: null);
         var helper = isLogic ? null : IntegerSemantics.GetBinaryHelper(in facts);
-        var site = DivisorCheckEmitter.PlanSite(helper, node, ref context);
+        // A lifted operation in a checked context is reported before (CheckedArithmeticInterceptor): the helper tests a
+        // divisor only
+        var site = DivisorCheckEmitter.PlanSites(helper, node, ref context).First;
         var narrowing = operatorType.SpecialType == targetValueType.SpecialType ? null : targetValueType;
         return new CompoundPlan(new LiftedOperation(node, facts, helper, site), value, targetType, narrowing, isLogic);
     }

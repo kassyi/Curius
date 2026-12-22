@@ -59,6 +59,7 @@
       "holderWatch": ["scripts/human/job-queue/plugins/nvidia-gpu/holder-watch.js"]
     }
   },
+  "priorities": { "shares": [6, 3, 1] },
   "legacyClients": {
     "testPattern": "\\bdotnet(\\.exe)?\"?\\s+(test|vstest)\\b|\\bjust\\b[^;&|\\n]*?\\s(test[\\w-]*|coverage-diff|mutate)(\\s|$)",
     "testMemoryMb": 2880

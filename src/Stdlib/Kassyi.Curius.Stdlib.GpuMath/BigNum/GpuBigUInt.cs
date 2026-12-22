@@ -17,7 +17,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 /// </remarks>
 [StructLayout(LayoutKind.Sequential)]
 [GenerateGpuNumberOperators]
-public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuBigNumber<GpuBigUInt>
+public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpressionNode, IGpuBigNumber<GpuBigUInt>
 {
     /// <summary>
     /// Gets the <see cref="GpuWorkspace"/> associated with this GPU integer instance.
@@ -261,9 +261,11 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuBigNumber
     /// An offset is negative or greater than the word count of its buffer, or <paramref name="numWords"/> is negative
     /// or reaches past the end of the source or of this buffer.
     /// </exception>
+    /// <exception cref="ArgumentException"><paramref name="source"/> and this instance do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public void CopyFrom(scoped GpuBigUIntView source, int destOffsetWords = 0, int srcOffsetWords = 0,
         int? numWords = null)
     {
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", source.Workspace, nameof(source));
         ThrowIfOffsetOutOfRange(destOffsetWords, NumWords, nameof(destOffsetWords));
         ThrowIfOffsetOutOfRange(srcOffsetWords, source.NumWords, nameof(srcOffsetWords));
         var wordsAvailable = Math.Min(NumWords - destOffsetWords, source.NumWords - srcOffsetWords);
@@ -330,15 +332,24 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuBigNumber
     /// Zero if this instance equals <paramref name="other"/>,
     /// Greater than zero if this instance is greater than <paramref name="other"/>.
     /// </returns>
-    public int CompareTo(GpuBigUInt other) => Workspace.Provider.CompareTo(Workspace, this, other);
+    /// <exception cref="ArgumentException"><paramref name="other"/> and this instance do not belong to one <see cref="GpuWorkspace"/>.</exception>
+    public int CompareTo(GpuBigUInt other)
+    {
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", other.Workspace, nameof(other));
+        return Workspace.Provider.CompareTo(Workspace, this, other);
+    }
 
     /// <summary>
     /// Compares this instance to a view and returns an integer indicating their relative magnitude.
     /// </summary>
     /// <param name="other">The view to compare with this instance, for example an element of a <see cref="GpuBigUIntArray"/>.</param>
     /// <returns>Less than zero, zero or greater than zero as this value is less than, equal to or greater than <paramref name="other"/>.</returns>
-    public int CompareTo(scoped GpuBigUIntView other) =>
-        Workspace.Provider.CompareTo(Workspace, this, other.AsBorrowedBigUInt());
+    /// <exception cref="ArgumentException"><paramref name="other"/> and this instance do not belong to one <see cref="GpuWorkspace"/>.</exception>
+    public int CompareTo(scoped GpuBigUIntView other)
+    {
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", other.Workspace, nameof(other));
+        return Workspace.Provider.CompareTo(Workspace, this, other.AsBorrowedBigUInt());
+    }
 
     /// <summary>
     /// Determines whether the specified object is equal to the current instance.
@@ -663,8 +674,11 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuBigNumber
     /// </summary>
     /// <param name="modulus">The modulus operand; a <see cref="GpuBigUInt"/> converts implicitly.</param>
     /// <returns>A new <see cref="GpuBigUInt"/> containing the modular inverse ($x \equiv \text{this}^{-1} \pmod{\text{modulus}}$).</returns>
+    /// <exception cref="ArgumentException"><paramref name="modulus"/> and this instance do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public GpuBigUInt ModInverse(scoped GpuBigUIntView modulus)
     {
+        // Before the result is allocated: the call below would throw and leave the allocation to the pool
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", modulus.Workspace, nameof(modulus));
         var result = new GpuBigUInt(Workspace, NumWords);
         GpuBigIntMath.ModInverse(this, modulus, result);
         return result;
