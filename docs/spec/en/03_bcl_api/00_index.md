@@ -24,7 +24,7 @@ Specialized C# attributes that govern compilation, entry point semantics, and JI
 - **[GpuDeviceFunctionAttribute](attributes/GpuDeviceFunctionAttribute.md)**: Marks a helper method intended for execution solely on the GPU (`__device__`).
 - **[CudaImportAttribute](attributes/CudaImportAttribute.md)**: Imports an external CUDA kernel or device function defined in a separate CUDA module.
 - **[GpuConstexprAttribute](attributes/ConstantAttribute.md)**: Marks a kernel parameter as an Ahead-Of-Time (AOT) compile-time constant.
-- **[GpuReadOnlyAttribute](attributes/GpuReadOnlyAttribute.md)**: Marks a kernel parameter, field, or property as read-only for the whole launch.
+- **[GpuReadOnlyAttribute](attributes/GpuReadOnlyAttribute.md)**: Marks a kernel parameter, field, or property whose array the kernel promises not to write during the launch.
 - **[ParameterInteropAttributes](attributes/ParameterInteropAttributes.md)**: Optimizes PCIe memory transfers for array parameters (`InAttribute`, `OutAttribute`).
 - **[GpuResourceAttribute](attributes/GpuResourceAttribute.md)**: Marks a class or struct as a GPU resource managed via `IGpuResourceScope`.
 - **[TakesOwnershipAttribute](attributes/TakesOwnershipAttribute.md)**: Enforces ownership transfer of disposable GPU resources.

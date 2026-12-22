@@ -3,7 +3,7 @@ title: "GpuReadOnlyAttribute Class (Curius)"
 site: "Curius Documentation"
 published: "2026-09-23T00:00:00.000Z"
 language: "en"
-description: "Marks a kernel parameter, field, or property as read-only for the whole launch; a write to such an array is error CURI0118, and the generated C++ adds no const."
+description: "Marks a kernel parameter, field, or property whose array the kernel promises not to write during the launch; a write that Curius can trace is error CURI0118, and the generated C++ adds no const."
 ---
 
 ## GpuReadOnlyAttribute Class
@@ -13,7 +13,7 @@ description: "Marks a kernel parameter, field, or property as read-only for the 
 **Namespace:** `Kassyi.Curius.Core`  
 **Assembly:** `Kassyi.Curius.Core.dll`
 
-Marks a kernel parameter, field, or property as read-only for the whole launch. On an array it is a promise about the array the host passed. The generated C++ declares the slot as it declares any other, without `const`.
+Marks a kernel parameter, field, or property whose array the kernel promises not to write during the launch. The promise is about the array the host passed, not about the parameter or member, which can still be assigned. The generated C++ declares the slot as it declares any other, without `const`.
 
 ```csharp
 [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Field | AttributeTargets.Property)]
@@ -68,12 +68,12 @@ The promise is about the array, not about the slot that holds it, so assigning t
 
 While both attributes optimize constant values, their underlying mechanics differ:
 
-- **`[GpuReadOnly]` is like an `in` parameter or `readonly` field for an array:** The parameter physically exists in memory and is passed as an argument, and Curius reports a write to the array it holds.
+- **`[GpuReadOnly]` protects an array, not the parameter that holds it:** The parameter physically exists in memory, is passed as an argument, and, unlike an `in` parameter, can still be assigned. Curius reports a write that it can trace to the array.
 - **[[GpuConstexpr]](ConstantAttribute.md) marks a compile-time constant:** It marks a kernel parameter whose value is meant to be fixed at compile time. Its candidate values are not used yet: the parameter is still passed as an ordinary runtime argument. A later release compiles one `constexpr` specialization per candidate value.
 
 #### [GpuReadOnly]
 
-Emits no `const`. The variable remains in the C++ method signature. It protects state: a write to a `[GpuReadOnly]` array is rejected as CURI0118.
+Emits no `const`. The variable remains in the C++ method signature. It protects the array: a write that Curius can trace to a `[GpuReadOnly]` array is error [CURI0118](../diagnostics/CURI0118.md#limits).
 
 **C# Source:**
 
