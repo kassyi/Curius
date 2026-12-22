@@ -3284,6 +3284,8 @@
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.LaterTargetSplitKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.LaterTargetSplitWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.LocalTargetsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OuterIndexWritesInnerArrayTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OuterIndexWritesInnerArrayTargetWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexSplitsTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexSplitsTargetWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexWritesArrayTargetKernel", kind: "Kernel", count: 1}

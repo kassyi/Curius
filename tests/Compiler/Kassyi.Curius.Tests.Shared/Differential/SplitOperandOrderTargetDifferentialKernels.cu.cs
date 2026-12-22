@@ -172,6 +172,34 @@ public static partial class SplitOperandOrderTargetDifferentialKernels
         log[t] = matrix[1][1];
     }
 
+    // The outer index of the target reassigns the array that the inner access reads: result[t][1] gets the 5, and
+    // log[t][1] keeps its 0
+    // mutant: SpilledArguments.PartsAfter without the parts that follow the inner access stores the 5 into the log
+    [GpuKernel]
+    public static void OuterIndexWritesInnerArrayTargetKernel(AliasInline4[] log, AliasInline4[] result)
+    {
+        int t = ThreadIndex.X;
+        AliasInline4[] arr = result;
+        int x;
+        (arr[t][(arr = log)[t][0] + 1], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t][1] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void OuterIndexWritesInnerArrayTargetWithMaskKernel(AliasInline4[] log, AliasInline4[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        AliasInline4[] arr = result;
+        int x;
+        (arr[t][(arr = log)[t][0] + 1], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t][1] += x - 1;
+    }
+
     // Targets that are locals: nothing to evaluate before the value, so the order cannot show
     [GpuKernel]
     public static void LocalTargetsKernel(int[] result)

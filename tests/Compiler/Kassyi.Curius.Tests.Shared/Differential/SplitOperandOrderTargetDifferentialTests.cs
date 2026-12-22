@@ -45,6 +45,14 @@ public class SplitOperandOrderTargetDifferentialTests
             static (l, r, c) => K.LaunchInnerIndexWritesOuterTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["InnerIndexWritesOuterTargetWithMask"] = LogAndResult(nameof(K.InnerIndexWritesOuterTargetWithMaskKernel),
             static (l, r, c) => K.LaunchInnerIndexWritesOuterTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["OuterIndexWritesInnerArrayTarget"] = LogAndResult(nameof(K.OuterIndexWritesInnerArrayTargetKernel),
+            static (l, r, c) => LaunchOnInlineArrays(l, r, (log, result) =>
+                K.LaunchOuterIndexWritesInnerArrayTargetKernel(log, result, gridDimX: c.GridX,
+                    blockDimX: c.BlockX))),
+        ["OuterIndexWritesInnerArrayTargetWithMask"] = LogAndResult(nameof(K.OuterIndexWritesInnerArrayTargetWithMaskKernel),
+            static (l, r, c) => LaunchOnInlineArrays(l, r, (log, result) =>
+                K.LaunchOuterIndexWritesInnerArrayTargetWithMaskKernel(log, result, gridDimX: c.GridX,
+                    blockDimX: c.BlockX))),
         ["LaterTargetSplit"] = LaterTargetResult(nameof(K.LaterTargetSplitKernel),
             static (a, b, r, c) => K.LaunchLaterTargetSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["LaterTargetSplitWithMask"] = LaterTargetResult(nameof(K.LaterTargetSplitWithMaskKernel),
@@ -75,6 +83,19 @@ public class SplitOperandOrderTargetDifferentialTests
         DifferentialRunner.Run(s_cases[name]);
 
     private static string CaseName(string kernel) => $"{nameof(SplitOperandOrderTargetDifferentialKernels)}.{kernel}";
+
+    // Launches on arrays of inline arrays and reads the element 1 of each, the one the kernel stores into
+    private static void LaunchOnInlineArrays(int[] log, int[] result, Action<AliasInline4[], AliasInline4[]> launch)
+    {
+        var logRows = new AliasInline4[log.Length];
+        var resultRows = new AliasInline4[result.Length];
+        launch(logRows, resultRows);
+        for (var t = 0; t < log.Length; t++)
+        {
+            log[t] = logRows[t][1];
+            result[t] = resultRows[t][1];
+        }
+    }
 
     // result[t] gets the 5, the log keeps its 0
     private static DifferentialCase LogAndResult(string kernel, Action<int[], int[], LaunchShape> launch) =>
