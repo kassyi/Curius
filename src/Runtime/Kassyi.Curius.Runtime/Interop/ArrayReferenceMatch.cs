@@ -95,6 +95,18 @@ public static class ArrayReferenceMatch
             "the launch's arrays; the device cannot create an array for the caller.");
 
     /// <summary>
+    /// Creates the exception of a kernel that assigned to a view field (<c>Memory&lt;T&gt;</c>,
+    /// <c>ArraySegment&lt;T&gt;</c>) of a struct argument a view other than <see langword="default"/>.
+    /// </summary>
+    /// <param name="kernel">The kernel as the user wrote it, or <see langword="null"/> when the caller has none.</param>
+    /// <param name="field">The field as the user wrote it.</param>
+    /// <returns>The exception to throw.</returns>
+    public static InvalidOperationException ViewFieldReassigned(string? kernel, string field) =>
+        new($"Curius: {(kernel is null ? "the kernel" : $"kernel '{kernel}'")} assigned to the view field '{field}' of " +
+            "a struct argument a view other than default; the device cannot create memory for the caller, so only " +
+            "default can be given back.");
+
+    /// <summary>
     /// Creates the exception of an <c>Unmarshal_</c> call without the launch's arrays whose array field holds, after the
     /// launch, an array of another length than before: the array the kernel assigned cannot be found without them.
     /// </summary>

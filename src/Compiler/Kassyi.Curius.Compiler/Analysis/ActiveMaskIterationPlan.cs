@@ -164,6 +164,44 @@ internal sealed class ActiveMaskIterationPlan
     public bool TryGetLoopCounter(StatementSyntax loop, out int counterIndex) =>
         TryGetPlanned(_loopCounters, loop, out counterIndex);
 
+    /// <summary>
+    /// Gets the counter that counts the elements of the foreach over a device iterator whose body <paramref name="declaration"/>
+    /// starts: the declaration of the loop variable at the start of each copy of the body that the inlining of the iterator
+    /// makes (<see cref="LoweringAnnotations.IteratorElementAnnotationKind"/>).
+    /// </summary>
+    public bool TryGetElementCounter(StatementSyntax declaration, out int counterIndex)
+    {
+        if (_treeOrdinal >= 0 && _loopCounters.Count > 0)
+        {
+            foreach (var annotation in declaration.GetAnnotations(LoweringAnnotations.IteratorElementAnnotationKind))
+            {
+                if (!LoweringAnnotations.TryParseOriginalSpanData(
+                        annotation.Data,
+                        out var start,
+                        out var length,
+                        out var treeOrdinal,
+                        out _) ||
+                    treeOrdinal != _treeOrdinal)
+                {
+                    continue;
+                }
+
+                var span = new TextSpan(start, length);
+                foreach (var pair in _loopCounters)
+                {
+                    if (pair.Key is ForEachStatementSyntax && pair.Key.Span == span)
+                    {
+                        counterIndex = pair.Value;
+                        return true;
+                    }
+                }
+            }
+        }
+
+        counterIndex = 0;
+        return false;
+    }
+
     /// <summary>Gets the counter indices incremented immediately after <paramref name="label"/>.</summary>
     public bool TryGetLabelCounters(LabeledStatementSyntax label, out ImmutableArray<int> counters)
     {

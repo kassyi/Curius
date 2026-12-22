@@ -420,7 +420,7 @@ export class JobServer {
   private compileMemoryOf(job: ServerJob): CompileMemory {
     const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
     const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return this.history.compileMemory(job.command, context, unknownMb, job.keys);
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys, job.compiles);
   }
 
   /**
@@ -541,10 +541,11 @@ export class JobServer {
     }
     const memory = this.compileMemoryOf(job);
     const growth = this.memory.tracker.growthMb(job.id);
-    // A guess (the largest learned, the configured default) is shown for the jobs that take a test budget alone
+    // A guess (the largest learned, the configured default) is shown for the jobs that compile or take a test budget
+    const told = job.compiles === true || (job.memoryMb ?? 0) > 0;
     const learned = memory.from !== "default" && memory.from !== "largest";
     return {
-      ...(learned || (job.memoryMb ?? 0) > 0 ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
+      ...(learned || told ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
       ...(growth !== null ? { compileGrowthMb: Math.round(growth) } : {}),
     };
   }
@@ -749,6 +750,7 @@ export class JobServer {
         job.keys,
         learned?.mb,
         learned?.mayLower,
+        job.compiles,
       );
     }
     this.scheduler.detach(job);

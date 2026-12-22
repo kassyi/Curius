@@ -30,6 +30,48 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     // The result of each local function call whose body is spliced where it is called
     private readonly Dictionary<SyntaxNode, int> _results = new();
 
+    // The value of every flow capture definition: a capture refers to what each of them refers to (a write through it
+    // changes those)
+    private readonly Dictionary<(ControlFlowGraph Graph, CaptureId Id), ImmutableArray<IOperation>.Builder>
+        _captureDefinitions = new();
+
+    // The locations each ref local is bound to, by every statement that binds it (ref int r = ref k; r = ref j;)
+    private readonly Dictionary<ILocalSymbol, ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Builder>
+        _refBindings = new(SymbolEqualityComparer.Default);
+
+    // The locations whose address the method takes, until Complete says which variables they are
+    private readonly ImmutableArray<(IOperation Location, ControlFlowGraph Graph)>.Builder _exposedLocations =
+        ImmutableArray.CreateBuilder<(IOperation Location, ControlFlowGraph Graph)>();
+
+    // Every write target, resolved once the whole graph is recorded
+    private readonly ImmutableArray<PendingWrite>.Builder _pendingWrites = ImmutableArray.CreateBuilder<PendingWrite>();
+
+    // The calls that may write through an address they were given (UniformityWrites.PassesAddress): they write every
+    // address-exposed variable, whose set Complete knows
+    private readonly ImmutableArray<UniformityNode>.Builder _addressWrites =
+        ImmutableArray.CreateBuilder<UniformityNode>();
+
+    private readonly HashSet<IOperation> _addressCalls = new();
+
+    // The resolved target of a write, by the target and whether the write binds a ref local (the same target resolves
+    // differently for ref r = ref x and r = x)
+    private readonly Dictionary<(IOperation Target, bool IsRebind), WriteTarget> _resolved = new();
+
+    private readonly Dictionary<ILocalSymbol, ImmutableArray<ISymbol>> _aliases = new(SymbolEqualityComparer.Default);
+
+    private bool _completed;
+
+    /// <summary>A write to <paramref name="Target"/>, recorded at <paramref name="Node"/>, whose symbols are not known yet.</summary>
+    private readonly record struct PendingWrite(UniformityNode Node, IOperation Target, ControlFlowGraph Graph,
+        bool IsRebind);
+
+    /// <summary>
+    /// The locals and parameters whose address the method takes (<c>&amp;x</c>, <c>ref</c> / <c>out</c> / <c>in</c>
+    /// arguments, a <c>ref</c> binding): a write that the analysis cannot resolve may reach any of them. Known after
+    /// <see cref="Complete"/>.
+    /// </summary>
+    public ImmutableArray<ISymbol> AddressExposed { get; private set; } = ImmutableArray<ISymbol>.Empty;
+
     /// <summary>The number of values: locals, parameters, flow captures and local function results.</summary>
     public int Count => _symbols.Count + _captures.Count + _results.Count;
 
@@ -100,6 +142,156 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     /// <summary>The value index that <see cref="CaptureRootOf"/> kept for <paramref name="reference"/>.</summary>
     public bool TryGetCaptureRoot(IFlowCaptureReferenceOperation reference, out int index) =>
         _captureRoots.TryGetValue(reference, out index);
+
+    /// <summary>The value of every definition of the flow capture <paramref name="id"/>.</summary>
+    public ImmutableArray<IOperation> GetCaptureDefinitions(ControlFlowGraph graph, CaptureId id) =>
+        _captureDefinitions.TryGetValue((graph, id), out var definitions)
+            ? definitions.ToImmutable()
+            : ImmutableArray<IOperation>.Empty;
+
+    /// <summary>Records that the flow capture <paramref name="id"/> holds <paramref name="value"/> on one path.</summary>
+    public void AddCaptureDefinition(ControlFlowGraph graph, CaptureId id, IOperation value)
+    {
+        if (!_captureDefinitions.TryGetValue((graph, id), out var definitions))
+        {
+            definitions = ImmutableArray.CreateBuilder<IOperation>();
+            _captureDefinitions.Add((graph, id), definitions);
+        }
+
+        definitions.Add(value);
+    }
+
+    /// <summary>The locations the ref local <paramref name="refLocal"/> is bound to, and the graphs they are in.</summary>
+    public ImmutableArray<(IOperation Value, ControlFlowGraph Graph)> GetRefBindings(ILocalSymbol refLocal) =>
+        _refBindings.TryGetValue(refLocal, out var bindings)
+            ? bindings.ToImmutable()
+            : ImmutableArray<(IOperation Value, ControlFlowGraph Graph)>.Empty;
+
+    /// <summary>Records <c>ref int r = ref value</c> (or <c>r = ref value</c>), which binds <paramref name="refLocal"/>.</summary>
+    public void AddRefBinding(ILocalSymbol refLocal, IOperation value, ControlFlowGraph graph)
+    {
+        if (!_refBindings.TryGetValue(refLocal, out var bindings))
+        {
+            bindings = ImmutableArray.CreateBuilder<(IOperation Value, ControlFlowGraph Graph)>();
+            _refBindings.Add(refLocal, bindings);
+        }
+
+        bindings.Add((value, graph));
+    }
+
+    /// <summary>The variables that the ref local <paramref name="refLocal"/> refers to (see <see cref="UniformityWriteTargets"/>).</summary>
+    public ImmutableArray<ISymbol> GetRefAliases(ILocalSymbol refLocal)
+    {
+        if (!_completed)
+        {
+            return ImmutableArray<ISymbol>.Empty;
+        }
+
+        if (!_aliases.TryGetValue(refLocal, out var aliases))
+        {
+            aliases = UniformityWriteTargets.GetAliases(refLocal, this);
+            _aliases.Add(refLocal, aliases);
+        }
+
+        return aliases;
+    }
+
+    /// <summary>Records that the method takes the address of <paramref name="location"/>.</summary>
+    public void AddAddressExposed(IOperation location, ControlFlowGraph graph) =>
+        _exposedLocations.Add((location, graph));
+
+    /// <summary>Records a write to <paramref name="target"/>, which <see cref="Complete"/> resolves.</summary>
+    public void AddPendingWrite(UniformityNode node, IOperation target, ControlFlowGraph graph, bool isRebind) =>
+        _pendingWrites.Add(new PendingWrite(node, target, graph, isRebind));
+
+    /// <summary>
+    /// Records that <paramref name="call"/>, evaluated at <paramref name="node"/>, may write through an address it was
+    /// given: it writes every variable whose address the method takes, which <see cref="Complete"/> marks.
+    /// </summary>
+    public void AddAddressWrite(UniformityNode node, IOperation call)
+    {
+        _addressWrites.Add(node);
+        _addressCalls.Add(call);
+    }
+
+    /// <summary>Whether <paramref name="call"/> was recorded by <see cref="AddAddressWrite"/>.</summary>
+    public bool WritesThroughAddress(IOperation call) => _addressCalls.Contains(call);
+
+    /// <summary>
+    /// What a write to <paramref name="target"/> changes: the answer of <see cref="Complete"/>, or, for a target that was
+    /// not recorded at a node, a new one by the same table.
+    /// </summary>
+    public WriteTarget GetWriteTarget(IOperation target, ControlFlowGraph graph, bool isRebind)
+    {
+        if (_resolved.TryGetValue((target, isRebind), out var resolved))
+        {
+            return resolved;
+        }
+
+        resolved = UniformityWriteTargets.Resolve(target, graph, this, isRebind);
+        if (_completed)
+        {
+            _resolved[(target, isRebind)] = resolved;
+        }
+
+        return resolved;
+    }
+
+    /// <summary>
+    /// Resolves every write recorded so far, once the whole graph is recorded: a flow capture or a ref local can be
+    /// recorded after a write that names it, so the symbols a write changes are known only now. It gives each its value
+    /// index and marks it written at the node of the write.
+    /// </summary>
+    public void Complete()
+    {
+        if (_completed)
+        {
+            return;
+        }
+
+        _completed = true;
+        var exposed = ImmutableArray.CreateBuilder<ISymbol>();
+        foreach (var (location, graph) in _exposedLocations)
+        {
+            foreach (var symbol in UniformityWriteTargets.GetRoots(location, graph, this))
+            {
+                if (!exposed.AsStackEnumerable().Any(symbol, static (e, s) => e.IsEqualTo(s)))
+                {
+                    exposed.Add(symbol);
+                }
+            }
+        }
+
+        AddressExposed = exposed.ToImmutable();
+        foreach (var write in _pendingWrites)
+        {
+            var resolved = UniformityWriteTargets.Resolve(write.Target, write.Graph, this, write.IsRebind);
+            _resolved[(write.Target, write.IsRebind)] = resolved;
+            foreach (var symbol in resolved.Symbols)
+            {
+                UniformityWrites.AddWritten(write.Node, ValueOf(symbol));
+            }
+
+            if (resolved.Unresolved)
+            {
+                foreach (var symbol in AddressExposed)
+                {
+                    UniformityWrites.AddWritten(write.Node, ValueOf(symbol));
+                }
+            }
+        }
+
+        _pendingWrites.Clear();
+        foreach (var node in _addressWrites)
+        {
+            foreach (var symbol in AddressExposed)
+            {
+                UniformityWrites.AddWritten(node, ValueOf(symbol));
+            }
+        }
+
+        _addressWrites.Clear();
+    }
 
     /// <summary>Records a captured property or indexer reference for <paramref name="id"/> in <paramref name="graph"/>.</summary>
     public void RecordCapturedProperty(ControlFlowGraph graph, CaptureId id, IPropertyReferenceOperation property) =>

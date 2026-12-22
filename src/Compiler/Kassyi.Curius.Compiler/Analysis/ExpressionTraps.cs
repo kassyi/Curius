@@ -258,21 +258,22 @@ internal static class ExpressionTraps
             IsTrapFreeProperty(property) && !ReadsArrayThatMayBeNull(reference) &&
             !MayRaiseOnNullReceiver(reference.Instance),
         IBinaryOperation binary =>
-            binary is { OperatorMethod: null, IsChecked: false } &&
+            binary is { OperatorMethod: null } && !IntegerOperationFacts.IsChecked(binary) &&
             !MayFailDivision(binary.OperatorKind, binary.Type, binary.LeftOperand, binary.RightOperand),
         ICompoundAssignmentOperation compound =>
             compound is
             {
-                OperatorMethod: null, IsChecked: false, InConversion.IsUserDefined: false,
-                OutConversion.IsUserDefined: false
+                OperatorMethod: null, InConversion.IsUserDefined: false, OutConversion.IsUserDefined: false
             } &&
+            !IntegerOperationFacts.IsChecked(compound) &&
             !MayFailCompoundDivision(compound),
         IIncrementOrDecrementOperation step => step is { OperatorMethod: null, IsChecked: false },
         IUnaryOperation unary => unary is { OperatorMethod: null, IsChecked: false },
         // An implicit numeric conversion never overflows, so it is checked only in name
         IConversionOperation conversion =>
             conversion.OperatorMethod is null &&
-            (!conversion.IsChecked || conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
+            (!IntegerOperationFacts.IsChecked(conversion) ||
+             conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
             !UnwrapsNullable(conversion),
         // A call is a check unless its callee, which may be a function with a body, cannot throw
         IInvocationOperation invocation => !MayRaiseOnNullReceiver(invocation.Instance) &&
@@ -292,7 +293,8 @@ internal static class ExpressionTraps
             container.IsSharedMemoryType(),
         IConversionOperation conversion =>
             conversion.OperatorMethod is null &&
-            (!conversion.IsChecked || conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
+            (!IntegerOperationFacts.IsChecked(conversion) ||
+             conversion.Conversion is { IsImplicit: true, IsNumeric: true }) &&
             UnwrapsNullable(conversion),
         _ => IsPointerAccess(operation)
     };
