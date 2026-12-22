@@ -475,7 +475,7 @@ internal sealed partial class ManagedExecutionRewriter
         var leading = ImmutableArray.CreateBuilder<SyntaxTrivia>();
         foreach (var trivia in node.GetLeadingTrivia())
         {
-            if (!IsConditionalCompilationTrivia(trivia))
+            if (!ManagedCopiedTrivia.IsLeftOut(trivia))
             {
                 leading.Add(trivia);
             }
@@ -484,7 +484,7 @@ internal sealed partial class ManagedExecutionRewriter
         var trailing = ImmutableArray.CreateBuilder<SyntaxTrivia>();
         foreach (var trivia in node.GetTrailingTrivia())
         {
-            if (!IsConditionalCompilationTrivia(trivia))
+            if (!ManagedCopiedTrivia.IsLeftOut(trivia))
             {
                 trailing.Add(trivia);
             }

@@ -479,6 +479,8 @@ A device function that can call itself (`RecursionCycles.IsRecursive`: a cycle o
 
 The stacks outlive the launch. When a launch ends, each OS thread keeps the stacks it used, up to 256 stacks and 256 MiB of reserved address space, and its next launch reuses them: the OS creates and deletes stacks one at a time for the whole process, so creating them for every launch stops the launch from scaling with threads. On Windows x64 a fiber whose stack has committed more than 64 KiB is not kept. On Linux the stacks that all threads keep take at most a quarter of `vm.max_map_count`. On Windows, and on Linux with Clang or `-fno-gnu-unique`, each native module has its own kept stacks and its own quarter; with the default GCC the kept stacks and their total are shared by all native modules, so the cap is per thread across modules, and a module with another stack size discards the stacks of the others. A thread frees its stacks when it ends.
 
+AddressSanitizer is supported under `Stack` (MSVC `/fsanitize=address`, GCC and Clang `-fsanitize=address`, alone or with `undefined`; `just test-sanitized --stack-model` runs the tests that way). Every stack then reserves four times the bytes, `CuriusNativeStackBytes` included, because the redzones and fake stacks enlarge the frames; the limits on the stacks a thread keeps grow with it. MSVC `/fsanitize-address-use-after-return` is not supported. On Linux a stack overflow that is not a recursion (a frame larger than the stack) reaches the guard region, which AddressSanitizer reports and then ends the process; the floor check of a recursive device function still fails the thread, as without the sanitizer.
+
 ### 1.5.6 Native CPU Compiler on Windows (`CuriusNativeCompiler`, `CuriusNativeInstructionSet`)
 
 ```xml
