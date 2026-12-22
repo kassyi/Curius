@@ -49,10 +49,11 @@ internal static class ArrayViewFieldEmitter
     /// recorded before the launch (<c>HeldArrayResolution.ViewDataBefore</c>): the kernel may have cleared the struct that
     /// holds the view, which clears its address. With a <paramref name="field"/> (the view field of a struct that the
     /// kernel may assign), a view the kernel assigned is taken back as well: <c>default</c> is written to the host
-    /// field, any other view throws, as the device cannot create memory for the caller.
+    /// field, any other view throws, as the device cannot create memory for the caller. <paramref name="assigned"/> is the
+    /// host field as an assignable expression when <paramref name="host"/> is not one (a <c>readonly</c> field).
     /// </remarks>
     public static void WriteUnmarshal(SourceWriter writer, ArrayFieldView view, string host, string native,
-        ITranspilerDialect dialect, bool resolves, string? field = null)
+        ITranspilerDialect dialect, bool resolves, string? field = null, string? assigned = null)
     {
         var checksAssignment = resolves && field is not null;
         if (view.IsReadOnly || (!dialect.IsCuda && !view.IsConverted && !checksAssignment))
@@ -90,7 +91,7 @@ internal static class ArrayViewFieldEmitter
 
             if (checksAssignment && field is not null)
             {
-                WriteAssignmentCheck(writer, host, native, field);
+                WriteAssignmentCheck(writer, assigned ?? host, native, field);
             }
         }
     }
