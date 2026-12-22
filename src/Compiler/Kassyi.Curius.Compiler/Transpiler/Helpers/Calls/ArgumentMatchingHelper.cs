@@ -88,20 +88,20 @@ internal static class ArgumentMatchingHelper
 
     /// <summary>
     /// The first argument that <paramref name="call"/> (a call or an object creation) writes for the <c>params</c>
-    /// parameter of <paramref name="callee"/> in its expanded form (<c>F(1, 2, 3)</c> for <c>F(params int[] values)</c>),
-    /// or <see langword="null"/> when the call passes the collection itself, or no argument for it.
+    /// parameter of <paramref name="callee"/> in its expanded form (<c>F(1, 2, 3)</c> for
+    /// <c>F(params int[] values)</c>), or <see langword="null"/> when the call passes the collection
+    /// itself, or no argument for it.
     /// </summary>
     /// <remarks>
     /// C# decides the form, not the count: <c>F(array)</c> has as many arguments as parameters and is the normal form,
-    /// and <c>F(1)</c> has as many and is expanded. The expanded arguments are at the position of the parameter and
-    /// after it.
+    /// and <c>F(1)</c> has as many and is expanded. An argument written with the name of the parameter can be
+    /// anywhere in the call, also where the call omits an optional parameter: <c>F(values: 1, a: 2)</c>.
     /// </remarks>
     public static ArgumentSyntax? FindExpandedParamsArgument(SeparatedSyntaxList<ArgumentSyntax> arguments,
         IMethodSymbol callee, SyntaxNode call, SemanticModel semanticModel)
     {
         var parameters = callee.Parameters;
         if (parameters.Length == 0 || !parameters[parameters.Length - 1].IsParams ||
-            arguments.Count < parameters.Length ||
             !semanticModel.TryGetOriginalNode(call, out var site, out var siteModel))
         {
             return null;
@@ -117,7 +117,7 @@ internal static class ArgumentMatchingHelper
         {
             if (argument.ArgumentKind is ArgumentKind.ParamArray or ArgumentKind.ParamCollection)
             {
-                return arguments[parameters.Length - 1];
+                return FindArgument(arguments, parameters[parameters.Length - 1]);
             }
         }
 

@@ -73,8 +73,36 @@ public class TranspilerReachableFailureTests
             }
         }
 
+        public struct ParamsDefaultCtor
+        {
+            public int S;
+
+            public ParamsDefaultCtor(int a, int b = 0, params int[] r)
+            {
+                S = a + b + r.Length;
+            }
+        }
+
         public static partial class ConstructorParamsKernels
         {
+            [GpuKernel]
+            public static void NamedAfterOmittedKernel(int[] d)
+            {
+                d[0] = new ParamsDefaultCtor(1, r: 23).S;
+            }
+
+            [GpuKernel]
+            public static void NamedFirstKernel(int[] d)
+            {
+                d[0] = new ParamsCtor(r: 24, a: 1).S;
+            }
+
+            [GpuKernel]
+            public static void NamedArrayFirstKernel(int[] d, int[] values)
+            {
+                d[0] = new ParamsCtor(r: values, a: 1).S;
+            }
+
             [GpuKernel]
             public static void SpanKernel(int[] d)
             {
@@ -123,6 +151,12 @@ public class TranspilerReachableFailureTests
             public static void ExpandedKernel(int[] d)
             {
                 d[ThreadIndex.X] = Suspending(1, 2, 3);
+            }
+
+            [GpuKernel]
+            public static void NamedFirstKernel(int[] d)
+            {
+                d[ThreadIndex.X] = Suspending(r: 2, a: 1);
             }
         }
         """;
@@ -299,7 +333,9 @@ public class TranspilerReachableFailureTests
             {
                 FindPosition(ConstructorParamsSource, "20, 3).S"),
                 FindPosition(ConstructorParamsSource, "21).S"),
-                FindPosition(ConstructorParamsSource, "22, 3).S")
+                FindPosition(ConstructorParamsSource, "22, 3).S"),
+                FindPosition(ConstructorParamsSource, "r: 23).S"),
+                FindPosition(ConstructorParamsSource, "r: 24, a: 1).S")
             }.Order().ToArray(),
             reported.Select(static d => (d.StartLine, d.StartColumn)).Order().ToArray());
         Assert.All(reported, static d => Assert.Contains("'r'", d.Message, StringComparison.Ordinal));
