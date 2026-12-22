@@ -69,6 +69,11 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             .ToArray();
         Assert.Empty(unlisted);
 
+        // A generation that threw after the IR route wrote the body would have only its message compared
+        Assert.Empty(eligible
+            .Where(static result => result.Comparison?.Ir.ThrewAfterIr == true)
+            .Select(static result => result.Method.File + " " + result.Method.Method));
+
         IrExpectedFiles.AssertMatches(DifferencesFile, RenderDifferences([.. differing.Select(static result =>
             (NullSpellingKind, result.Method.File + " " + result.Method.Method,
                 LinesDiffering(result.Comparison?.Legacy.Source ?? "", result.Comparison?.Ir.Source ?? "")))
@@ -487,7 +492,9 @@ public class IrCudaRouteTests(ITestOutputHelper output)
 
         var uses = plan.UsesIr(s_cuda);
         return (plan.Kind, new ScanResult(where, uses,
-            uses ? IrCppRouteComparer.Compare(compilation, symbol, new CuriusCudaDialect()) : null,
+            uses
+                ? IrCppRouteComparer.Compare(compilation, symbol, new CuriusCudaDialect(), allowThrowAfterIr: true)
+                : null,
             uses && HoldsNullConstant(symbol, compilation)));
     }
 
