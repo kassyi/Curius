@@ -44,8 +44,9 @@ public class StackBodySweepTests
 
     // Adds the C# errors inside the stack forms of the trees to errors and returns the number of those forms.
     // [WHY] A compilation keeps the symbols it binds, and a tree keeps its syntax nodes. Checking every tree in the one
-    // output compilation therefore grows the heap by about 800 MB until the last check. Copies of a few trees in a
-    // compilation of their own are free again when this method returns; the output itself is never bound.
+    // output compilation therefore grows the live heap by about 580 MB until the last check, and checking in groups by
+    // about 340 MB. Copies of a few trees in a compilation of their own are free again when this method returns; the
+    // output itself is never bound.
     private static int CheckStackForms(Compilation output, SyntaxTree[] trees, List<string> errors)
     {
         var compilation = output;
