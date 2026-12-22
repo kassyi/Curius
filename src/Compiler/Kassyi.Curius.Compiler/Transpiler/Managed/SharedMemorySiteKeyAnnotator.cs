@@ -49,6 +49,12 @@ internal static class SharedMemorySiteKeyAnnotator
         SemanticModel semanticModel,
         bool findOnly = false)
     {
+        // A creation in an initializer has no key; the transpiler reports it (SharedMemorySiteKey.OutsideBody)
+        if (!SharedMemorySiteKey.IsInMemberBody(semanticModel, original))
+        {
+            return rewritten;
+        }
+
         var key = SharedMemorySiteKey.Compute(semanticModel, original);
         var keyArgument = SyntaxFactory.Argument(SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression,
             SyntaxFactory.Literal(SharedMemorySiteKey.ToCSharpLiteral(key), key)));

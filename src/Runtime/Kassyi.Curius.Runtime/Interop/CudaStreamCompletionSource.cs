@@ -369,7 +369,7 @@ internal sealed class CudaStreamCompletionSource : IValueTaskSource, IDisposable
 
             // Also observes work enqueued after the completion signal. That is harmless because only fault codes
             // are acted upon; success is always left to the host callback, which owns the reuse handshake.
-            status = CudaDriverApi.cuStreamQuery(stream);
+            status = RelaxedDriverCalls.StreamQuery(stream);
         }
         catch (CudaException ex)
         {

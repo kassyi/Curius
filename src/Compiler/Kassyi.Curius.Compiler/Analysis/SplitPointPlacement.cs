@@ -41,16 +41,24 @@ internal static class SplitPointPlacement
     /// CPU state machine does not split, or <see langword="null"/> when it may split there.
     /// </summary>
     /// <remarks>
-    /// <paramref name="isWarpShuffle"/>: a <c>Gpu.GridStrideLoop</c> body is allowed for a warp shuffle, which the CPU
-    /// lowering turns into a loop (#1091). A <c>using</c> or <c>fixed</c> statement and the scope of a <c>using</c>
-    /// declaration are reported for a warp shuffle only: the CPU lowering does not flatten them, so the shuffle would
-    /// not split there (#1172); a call that suspends there is CURI0003 / CURI0043 (<c>BarrierDivergenceChecks</c>).
+    /// <paramref name="kind"/>: a <c>Gpu.GridStrideLoop</c> body is allowed for a warp shuffle, which the CPU lowering
+    /// turns into a loop (#1091). A <c>using</c> or <c>fixed</c> statement and the scope of a <c>using</c> declaration
+    /// are reported for a warp shuffle and a grid barrier: the CPU lowering does not flatten them, so the call would
+    /// not split there (#1172); a call that suspends there is CURI0003 / CURI0043 (<c>BarrierDivergenceChecks</c>). A
+    /// grid barrier in a lambda or a local function is CURI0037 in every dialect, so it is not reported here again.
     /// </remarks>
     public static string? FindUnsupportedContext(
         InvocationExpressionSyntax invocation,
         SemanticModel semanticModel,
-        bool isWarpShuffle)
+        SplitPointKind kind)
     {
+        var isWarpShuffle = kind == SplitPointKind.WarpShuffle;
+        var isScopeReported = kind != SplitPointKind.SuspendingCall;
+        if (kind == SplitPointKind.GridBarrier && IsInFunctionOfItsOwn(invocation, semanticModel))
+        {
+            return null;
+        }
+
         SyntaxNode child = invocation;
         for (var ancestor = invocation.Parent;
              ancestor is not (null or MemberDeclarationSyntax);
@@ -78,16 +86,33 @@ internal static class SplitPointPlacement
                 case BinaryExpressionSyntax binary
                     when child == binary.Right && binary.IsKind(SyntaxKind.CoalesceExpression):
                     return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInCoalesceRightOperand);
-                case UsingStatementSyntax usingStatement when isWarpShuffle && child == usingStatement.Statement:
+                case UsingStatementSyntax usingStatement when isScopeReported && child == usingStatement.Statement:
                     return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInUsingStatement);
-                case FixedStatementSyntax fixedStatement when isWarpShuffle && child == fixedStatement.Statement:
+                case FixedStatementSyntax fixedStatement when isScopeReported && child == fixedStatement.Statement:
                     return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInFixedStatement);
-                case BlockSyntax block when isWarpShuffle && IsInUsingDeclarationScope(block, invocation):
+                case BlockSyntax block when isScopeReported && IsInUsingDeclarationScope(block, invocation):
                     return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInUsingDeclarationScope);
             }
         }
 
         return null;
+    }
+
+    // Whether a local function, or a lambda that is not the inlined body of a macro, holds node
+    private static bool IsInFunctionOfItsOwn(SyntaxNode node, SemanticModel semanticModel)
+    {
+        for (var ancestor = node.Parent;
+             ancestor is not (null or MemberDeclarationSyntax);
+             ancestor = ancestor.Parent)
+        {
+            if (ancestor is LocalFunctionStatementSyntax ||
+                (ancestor is AnonymousFunctionExpressionSyntax && !IsInlinedMacroBody(ancestor, semanticModel)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

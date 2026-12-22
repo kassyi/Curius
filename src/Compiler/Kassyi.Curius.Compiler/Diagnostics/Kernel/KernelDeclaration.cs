@@ -68,8 +68,14 @@ internal static class KernelDeclaration
         AreContainingTypesPartial(kernel, cancellationToken) &&
         !kernel.Parameters
             .AsStackEnumerable()
-            .Any(static parameter => FindManagedReference(parameter.Type) is not null) &&
+            .Any(static parameter => FindManagedReference(parameter.Type) is not null ||
+                                     HoldsEndlessStruct(parameter.Type)) &&
         HasLaunchableReturnType(kernel);
+
+    // [WHY] A launcher names every construction of a struct that a parameter holds, in a shadow struct of its own. Those of
+    // a struct whose constructions never end (CURI0126) cannot be declared, so C# stops the build at the undeclared name
+    // (CS0426) before it shows the analyzer's report
+    private static bool HoldsEndlessStruct(ITypeSymbol type) => Layout.StructTypeExpansion.HoldsEndless(type);
 
     /// <summary>
     /// The reference type that makes a kernel parameter of <paramref name="type"/> have no device representation: the

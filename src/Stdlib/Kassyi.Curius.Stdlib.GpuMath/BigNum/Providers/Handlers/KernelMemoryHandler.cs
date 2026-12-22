@@ -44,7 +44,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
     public IntPtr AllocateMemory(int numWords)
     {
         var dPtr = IntPtr.Zero;
-        return InvokeCuda(() => CudaDriverApi.cuMemAlloc_v2(out dPtr, numWords * 4), () => dPtr);
+        return InvokeCuda(() => RelaxedDriverCalls.MemAlloc(out dPtr, numWords * 4), () => dPtr);
     }
 
     /// <inheritdoc/>
@@ -59,8 +59,8 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         // (NVIDIA, "Using the NVIDIA CUDA Stream-Ordered Memory Allocator, Part 1"). Allocations from cuMemAlloc_v2 may
         // be released either way.
         InvokeCuda(stream == IntPtr.Zero
-            ? () => CudaDriverApi.cuMemFree_v2(devicePointer)
-            : () => CudaDriverApi.cuMemFreeAsync(devicePointer, stream));
+            ? () => RelaxedDriverCalls.MemFree(devicePointer)
+            : () => RelaxedDriverCalls.MemFreeAsync(devicePointer, stream));
     }
 
     /// <inheritdoc/>
@@ -71,10 +71,22 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        // The context is made current first: the query of the stream needs one, like the copy
+        using var scope = new GpuKernelLoader.CudaContextScope();
+
+        // A graph node keeps the address of the host memory and not its words, so every launch would read whatever
+        // the memory (often a pooled array) holds by then
+        if (StreamCaptureGuard.IsCapturing(stream))
+        {
+            throw new NotSupportedException(
+                "The operation copies host memory to the device, which a CUDA graph capture cannot record: the graph "
+                + "would read that memory again at every launch. Call it outside the capture.");
+        }
+
         fixed (uint* pHost = hostData)
         {
-            var hostPtr = (IntPtr)pHost;
-            InvokeCuda(() => CudaDriverApi.cuMemcpyHtoDAsync_v2(devicePointer, hostPtr, Math.Min(hostData.Length, numWords) * 4, stream));
+            CudaException.ThrowIfError(CudaDriverApi.cuMemcpyHtoDAsync_v2(
+                devicePointer, (IntPtr)pHost, Math.Min(hostData.Length, numWords) * 4, stream));
         }
     }
 
@@ -94,7 +106,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
 
             // A pageable destination already makes the copy synchronous, but a page-locked one does not. Waiting
             // explicitly keeps the synchronous contract for both, and before 'fixed' unpins the array.
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
             GpuKernelLoader.ThrowIfDeviceError();
         }
     }
@@ -133,7 +145,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         // before reading it; that wait covers this stream and does not involve any other stream.
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2(ptr, source, 4, stream));
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
         return *pWord;
     }
@@ -176,7 +188,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
-        InvokeCuda(() => CudaDriverApi.cuStreamSynchronize(stream));
+        InvokeCuda(() => RelaxedDriverCalls.StreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
     }
 

@@ -130,6 +130,9 @@ The CUDA stream handle (`CUstream`) for the transfer. Defaults to `0` (`IntPtr.Z
 `CudaException`<br>
 Thrown when `cuMemcpyHtoDAsync_v2` or `cuStreamSynchronize` fails.
 
+`NotSupportedException`<br>
+Thrown when `stream` is capturing a CUDA graph, which would keep the address of `hostData` and not its words.
+
 ## CopyDeviceToHost(UInt32[], IntPtr, Int32, IntPtr)
 
 Pins `hostData`, copies `numWords` 32-bit words from device memory via `cuMemcpyDtoHAsync_v2`, and synchronizes `stream` before unpinning to prevent DMA race conditions.

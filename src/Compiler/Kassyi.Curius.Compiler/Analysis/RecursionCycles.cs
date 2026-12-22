@@ -28,6 +28,9 @@ internal static class RecursionCycles
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, ImmutableArray<IMethodSymbol>> s_callees = new();
 
+    // The first ShownFunctions functions found are written as they come; the rest are only counted
+    private const int ShownFunctions = 4;
+
     /// <summary>
     /// Whether <paramref name="method"/> (a device function, a member of a struct that is emitted, a constructor, an
     /// accessor or an operator) can reach itself through the calls of its body, directly or through other methods.
@@ -56,40 +59,43 @@ internal static class RecursionCycles
     public static string? Describe(IMethodSymbol kernel, Compilation compilation)
     {
         var start = SuspensionAnalysis.ToCanonicalDefinitionPart(kernel.GetConstructedReducedFrom() ?? kernel);
-        var found = new List<IMethodSymbol>();
+        var found = 0;
+        using var writer = new SourceWriter();
         foreach (var (method, recursive) in GetGraph(compilation).Reach(start))
         {
             if (recursive && !method.IsEqualTo(start))
             {
-                found.Add(method);
+                AppendFound(writer, method, ref found);
             }
 
-            AddRecursiveLocalFunctions(method, compilation, found);
+            AppendRecursiveLocalFunctions(method, compilation, writer, ref found);
         }
 
-        if (found.Count == 0)
+        if (found == 0)
         {
             return null;
         }
 
-        const int Shown = 4;
-        using var writer = new SourceWriter();
-        for (var i = 0; i < found.Count && i < Shown; i++)
+        writer.AppendIf(found > ShownFunctions, $"; and {found - ShownFunctions} more");
+        return writer.ToString();
+    }
+
+    private static void AppendFound(SourceWriter writer, IMethodSymbol function, ref int found)
+    {
+        if (found < ShownFunctions)
         {
-            var function = found[i];
-            writer.AppendIf(i > 0, "; ");
+            writer.AppendIf(found > 0, "; ");
             var name = function.MethodKind == MethodKind.Constructor ? function.ContainingType.Name : function.Name;
             var place = function.Locations.IsDefaultOrEmpty ? Location.None : function.Locations[0];
             writer.Append($"{name} at {SourcePlace.Format(place)}");
         }
 
-        writer.AppendIf(found.Count > Shown, $"; and {found.Count - Shown} more");
-        return writer.ToString();
+        found++;
     }
 
     // The local functions of the body of method that call themselves
-    private static void AddRecursiveLocalFunctions(IMethodSymbol method, Compilation compilation,
-        List<IMethodSymbol> found)
+    private static void AppendRecursiveLocalFunctions(IMethodSymbol method, Compilation compilation,
+        SourceWriter writer, ref int found)
     {
         if (!SuspensionAnalysis.TryGetReachableBodies(method, alsoKernels: true, compilation, out var bodies))
         {
@@ -110,7 +116,7 @@ internal static class RecursionCycles
                     SuspensionAnalysis.IsRecursiveLocalFunction(function, model) &&
                     model.GetDeclaredSymbol<IMethodSymbol>(function) is { } symbol)
                 {
-                    found.Add(symbol);
+                    AppendFound(writer, symbol, ref found);
                 }
             }
         }

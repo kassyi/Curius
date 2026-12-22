@@ -422,6 +422,45 @@ public static partial class ManagedRaceDetectionKernels
         output[t] = sh[0];
     }
 
+    // Thread 0 of each block writes the first element of shared memory and the barrier orders the read. The blocks of
+    // a kernel that is not cooperative use one region of the declaration in turn, and the second block's write to the
+    // same address is not an access that races with the first block's
+    [GpuKernel]
+    public static void SharedBlocksSameElementKernel(int[] output)
+    {
+        var sh = new SharedMemory<int>(8);
+        int t = ThreadIndex.X;
+        if (t == 0)
+        {
+            sh[0] = BlockIndex.X + 1;
+        }
+
+        Gpu.SyncThreads();
+        output[BlockIndex.X * BlockDimension.X + t] = sh[0];
+    }
+
+    // Only the second block races: every thread of it writes the first element, in the region that the first block used
+    [GpuKernel]
+    public static void SharedRaceInSecondBlockKernel(int[] output)
+    {
+        var sh = new SharedMemory<int>(8);
+        int t = ThreadIndex.X;
+        if (BlockIndex.X == 0)
+        {
+            if (t == 0)
+            {
+                sh[0] = 1;
+            }
+        }
+        else
+        {
+            sh[0] = t;
+        }
+
+        Gpu.SyncThreads();
+        output[BlockIndex.X * BlockDimension.X + t] = sh[0];
+    }
+
     // The write is in a device function
     [GpuKernel]
     public static void DeviceFunctionWriteKernel(int[] a)

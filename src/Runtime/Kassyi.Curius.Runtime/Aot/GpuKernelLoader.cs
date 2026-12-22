@@ -118,20 +118,35 @@ public static unsafe class GpuKernelLoader
                 ThrowIfGlobalContextReset();
             }
 
-            t_activeContext = _targetContext;
-
             CudaDriverApi.cuCtxGetCurrent(out _prevContext);
             if (_prevContext != _targetContext)
             {
                 CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(_targetContext));
             }
+
+            // After the last call that can throw: a scope that fails to open must leave the default of the thread as it was
+            t_activeContext = _targetContext;
         }
 
         /// <inheritdoc/>
         public void Dispose()
         {
-            if (_isFallback)
+            // A fallback scope and default(CudaContextScope) opened no context; a real scope never targets the zero handle
+            if (_isFallback || _targetContext == IntPtr.Zero)
             {
+                return;
+            }
+
+            // DestroyContext destroyed the context of this scope and of the scope around it: the default of the thread
+            // is none, and the context that this scope saved is the destroyed one. The default of the thread stays as
+            // it is, but a context that was current before this scope (set by a native call) is made current again.
+            if (t_activeContext == IntPtr.Zero && _prevActiveContext == _targetContext)
+            {
+                if (_prevContext != _targetContext)
+                {
+                    CudaDriverApi.cuCtxSetCurrent(_prevContext);
+                }
+
                 return;
             }
 
@@ -141,6 +156,27 @@ public static unsafe class GpuKernelLoader
             {
                 CudaDriverApi.cuCtxSetCurrent(_prevContext);
             }
+        }
+
+        /// <summary>
+        /// Prepares the destruction of <paramref name="context"/> while a scope on this thread may still hold it open.
+        /// </summary>
+        /// <remarks>
+        /// An open scope has replaced the top of the context stack with its context, and <c>cuCtxDestroy</c> of the
+        /// current context pops it, so the scope would later replace the context below it with the one it saved.
+        /// Making the shared context current first leaves the context to destroy off the stack, and the scope closes
+        /// without a change. Nothing happens when no scope of this thread holds <paramref name="context"/>, and for
+        /// the zero handle, which no scope holds.
+        /// </remarks>
+        internal static void LeaveBeforeDestroy(IntPtr context)
+        {
+            if (context == IntPtr.Zero || t_activeContext != context)
+            {
+                return;
+            }
+
+            t_activeContext = IntPtr.Zero;
+            CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(s_globalContext));
         }
     }
 
@@ -291,17 +327,122 @@ public static unsafe class GpuKernelLoader
     /// </remarks>
     internal static void ThrowIfGlobalContextReset()
     {
-        var result = CudaDriverApi.cuCtxGetId(s_globalContext, out var id);
-        if (result == CUresult.CudaSuccess && id == s_globalContextId)
+        if (IsGlobalContextReset(out var result))
         {
-            return;
+            throw GlobalContextResetException(result);
         }
+    }
 
-        throw new InvalidOperationException(
+    // One driver call; result is the answer of the context ID check
+    private static bool IsGlobalContextReset(out CUresult result)
+    {
+        result = CudaDriverApi.cuCtxGetId(s_globalContext, out var id);
+        return result != CUresult.CudaSuccess || id != s_globalContextId;
+    }
+
+    private static InvalidOperationException GlobalContextResetException(CUresult result) =>
+        new(
             "The primary CUDA context of device 0, which Curius uses as its global context, was reset by another " +
             "component of the process (cudaDeviceReset or cuDevicePrimaryCtxReset; context ID check returned " +
-            $"{result}). The device memory, modules and page-locked memory of Curius went with it, so Curius cannot be used " +
-            "in this process any more. Do not reset the device while Curius is in use.");
+            $"{result}). The device memory, modules and page-locked memory of Curius went with it, so Curius cannot " +
+            "be used in this process any more. Do not reset the device while Curius is in use.");
+
+    /// <summary>
+    /// Makes <paramref name="context"/> current for the release of the objects that live in it, without throwing for
+    /// the states in which that is impossible. For the code that releases device objects on a finalizer or thread-pool
+    /// thread or after a failed constructor, where an exception ends the process or hides the original error.
+    /// </summary>
+    /// <param name="context">The context to enter; zero for the default context of the thread.</param>
+    /// <param name="scope">
+    /// The open scope when the result is <see cref="TeardownEntry.Entered"/>, which the caller disposes; otherwise
+    /// <see langword="default"/>, whose <c>Dispose</c> does nothing.
+    /// </param>
+    /// <param name="failure">
+    /// The exception that <c>new CudaContextScope(context)</c> would throw, for every result except
+    /// <see cref="TeardownEntry.Entered"/> and <see cref="TeardownEntry.CpuFallback"/>; otherwise <see langword="null"/>.
+    /// The global context reset is reported also when <paramref name="context"/> is another context.
+    /// </param>
+    /// <returns>Why the context was entered or not.</returns>
+    internal static TeardownEntry TryEnterForTeardown(IntPtr context, out CudaContextScope scope,
+        out Exception? failure)
+    {
+        scope = default;
+        failure = null;
+        var use = CudaDriverStatus.DecideGpuUse(ForceCpuFallback, s_getDriverState);
+        if (use == GpuUse.Cpu)
+        {
+            return TeardownEntry.CpuFallback;
+        }
+
+        if (use == GpuUse.Unsupported)
+        {
+            failure = UnsupportedDriver();
+            return TeardownEntry.UnsupportedDriver;
+        }
+
+        // For every target: a context created for an isolated workspace survives the reset, but what its teardown reads
+        // from the global context (the page-locked error slot) does not
+        if (IsGlobalContextReset(out var result))
+        {
+            failure = GlobalContextResetException(result);
+            return TeardownEntry.GlobalContextReset;
+        }
+
+        try
+        {
+            scope = new CudaContextScope(context);
+            return TeardownEntry.Entered;
+        }
+        catch (Exception ex)
+        {
+            // The reset may have come after the check above
+            if (IsGlobalContextReset(out var resetAfterCheck))
+            {
+                failure = GlobalContextResetException(resetAfterCheck);
+                return TeardownEntry.GlobalContextReset;
+            }
+
+            failure = ex;
+            return TeardownEntry.Failed;
+        }
+    }
+
+    /// <summary>
+    /// Makes <see cref="GetDriverState"/> report <paramref name="state"/> in the whole process until the returned scope
+    /// is disposed, so that a test can run the code for a driver that Curius does not support on a machine that has a
+    /// supported one. The device and the global context stay as they are.
+    /// </summary>
+    /// <param name="state">The state to report.</param>
+    /// <param name="reason">The text of <see cref="DriverUnavailableReason"/>, and the message of the exception for <see cref="CudaDriverState.Unsupported"/>.</param>
+    /// <returns>The scope, which restores the real state when disposed.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The process is not a child that <c>IsolatedTestProcess</c> started: the state is process-wide, and a test that
+    /// shares its process with others must not change it.
+    /// </exception>
+    internal static IDisposable SimulateDriverStateForTests(CudaDriverState state, string reason)
+    {
+        if (Environment.GetEnvironmentVariable(IsolatedTestChildVariable) is null)
+        {
+            throw new InvalidOperationException(
+                "SimulateDriverStateForTests changes the driver state of the whole process. Call it only in a child " +
+                "process that IsolatedTestProcess started.");
+        }
+
+        // Initializes the real state first, so that the restore has something to return to. The child runs its test
+        // on one thread: nothing reads the state while it is replaced.
+        GetDriverState();
+        var simulation = new DriverStateSimulation(s_driverState, s_driverUnavailableReason);
+        (s_driverState, s_driverUnavailableReason) = (state, reason);
+        return simulation;
+    }
+
+    // The name that IsolatedTestProcess (ChildVariable, in the shared test helpers) gives the child it starts; the
+    // runtime cannot reference the test project, so the literal is kept in both places
+    private const string IsolatedTestChildVariable = "CURIUS_TEST_ISOLATED_METHOD";
+
+    private sealed class DriverStateSimulation(CudaDriverState state, string? reason) : IDisposable
+    {
+        public void Dispose() => (s_driverState, s_driverUnavailableReason) = (state, reason);
     }
 
     /// <summary>
@@ -388,7 +529,7 @@ public static unsafe class GpuKernelLoader
     public static void SynchronizeDevice()
     {
         using var scope = new CudaContextScope();
-        CudaException.ThrowIfError(CudaDriverApi.cuCtxSynchronize());
+        CudaException.ThrowIfError(RelaxedDriverCalls.CtxSynchronize());
         ThrowIfDeviceError();
     }
 
@@ -409,6 +550,11 @@ public static unsafe class GpuKernelLoader
     /// Destroying a context with <c>cuCtxDestroy</c> directly bypasses this protection while a wait is pending.
     /// </para>
     /// <para>
+    /// If <paramref name="context"/> is the active context of the calling thread (an open <c>CudaContextScope</c> of
+    /// the thread holds it), the shared context becomes current on the thread before the destroy, also when the
+    /// context was already current before the scope opened.
+    /// </para>
+    /// <para>
     /// Awaiters of the faulted waits observe an <see cref="ObjectDisposedException"/>. The GPU work they were waiting for
     /// is not canceled; it is drained or torn down together with the context.
     /// </para>
@@ -419,6 +565,7 @@ public static unsafe class GpuKernelLoader
         CudaStreamCompletionSource.AbandonContext(context);
         CudaModuleCache.ForgetContext(context);
         RecursiveLaunchNote.ForgetContext(context);
+        CudaContextScope.LeaveBeforeDestroy(context);
         CudaException.ThrowIfError(CudaDriverApi.cuCtxDestroy_v2(context));
     }
 
