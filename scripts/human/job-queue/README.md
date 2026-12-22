@@ -382,8 +382,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     headroom counts the sum of the outstanding at a share `r` of it, and the largest single one and the new job's charge
     in full: a job fits when `available - reserve >= max(largest outstanding, charge, r * (sum of outstanding + charges of
     this pass + charge))`. With `r` 1 that is the rule above. `r` is no configured number: the server records the
-    machine's free memory every 30 s, with what the running local jobs owed then (only readings that were measured; the
-    last 24 hours, in `free-memory.json` of the state directory, of version 2, so a restart does not start over), and
+    machine's free memory every 30 s, with what the running local jobs owed then and what the local jobs that ended
+    had held (`Scheduler.releasedMb`: the most each held while it ran, its charge less what it owed, counted when its
+    command ends; only readings that were measured; the last 24 hours, in `free-memory.json` of the state directory, of
+    version 3, so a restart does not start over), and
     `r` is the `compilerMemory.realizedRatio.quantile` (0.9) of the shares in that record, at most 1 and at least
     `compilerMemory.realizedRatio.min` (0.5: a record of jobs that left their test budgets unused says little about
     builds that may all compile at once; 1 turns the share off) (`realizedRatios`:
@@ -391,7 +393,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     over 90 s, the end of the record, or less than 1024 MB owed is not measured). A job granted within a window adds what
     it takes to the drop and nothing to what was owed, so a share comes out larger, never smaller; counting its charge
     in what was owed would set a job granted at the end of the window against the drop in full and make the share too
-    small. With fewer measured shares than an hour of readings gives (120; a long span of few readings is not enough)
+    small. A job that ends within a window gives back what it held, which would hide what the others took, so each
+    later reading counts what was given back since the window began as still taken (a compiler server keeps its memory
+    after the build, so this errs towards a larger share); a window in which that count falls (another scheduler) is
+    not measured. With fewer measured shares than an hour of readings gives (120; a long span of few readings is not enough)
     `r` is 1. The turns and backfilling use it too; the `status` forecast does not look at the headroom.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls
     the processes until the command has exited.

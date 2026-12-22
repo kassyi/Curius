@@ -158,13 +158,58 @@ export function checkOwedSum(assert: AssertModule): void {
 }
 
 /**
+ * What ended jobs held: the most each held while it ran (its charge less what it owed, as owedMb saw it), counted when it
+ * ends; a job that only moves, a waiting job and a job never seen running add nothing.
+ */
+export function checkReleasedAtEnd(assert: AssertModule): void {
+  const owedNow = new Map<number, number>();
+  const headroom: MemoryHeadroom<Charged> = {
+    availableMb: () => 40000,
+    chargeMb: (other) => other.charge ?? 0,
+    outstandingMb: (other) => owedNow.get(other.id) ?? other.charge ?? 0,
+    reserveMb: 1000,
+  };
+  const s = new Scheduler<Charged>(8, 0, "fifo", Infinity, undefined, undefined, headroom);
+  const [a, b, c] = [charged(1, 8000), charged(2, 3000), charged(3, 2000)];
+  [a, b, c].forEach((other) => s.enqueue(other, 0));
+  owedNow.set(1, 2000); // a holds 6000
+  s.owedMb();
+  owedNow.set(1, 8000); // its test host has exited: it holds nothing now, but held 6000
+  s.ended(a);
+  s.detach(a);
+  assert.strictEqual(s.releasedMb, 6000, "the most a held");
+  owedNow.set(1, 2000);
+  s.ended(a);
+  assert.strictEqual(s.releasedMb, 6000, "a job counted once");
+  owedNow.set(2, 1000); // b holds 2000, seen only at its end
+  s.ended(b);
+  s.detach(b);
+  assert.strictEqual(s.releasedMb, 8000, "what b held at its end");
+  c.remote = "elsewhere";
+  owedNow.set(3, 0);
+  s.ended(c);
+  assert.strictEqual(s.releasedMb, 8000, "a remote job holds nothing here");
+  const waiting = charged(4, 50000);
+  s.add(waiting);
+  owedNow.set(4, 0);
+  s.ended(waiting);
+  assert.strictEqual(s.releasedMb, 8000, "a waiting job holds nothing");
+}
+
+/**
  * The ratios: per reading, the drop to the lowest point of the window over what was owed at the reading; a job granted
- * within the window adds to the drop and not to what was owed (the share comes out larger, never smaller); no window
- * across a gap, past the end, or of less than RatioMinOwedMb owed.
+ * within the window adds to the drop and not to what was owed (the share comes out larger, never smaller); what ended
+ * jobs gave back counts as still taken; no window across a gap, a fall of the released count, past the end, or of less
+ * than RatioMinOwedMb owed.
  */
 export function checkRealizedRatios(assert: AssertModule): void {
   const minute = 60_000;
-  const at = (m: number, free: number, owed: number): FreeMemorySample => [m * minute, free, owed];
+  const at = (m: number, free: number, owed: number, released = 0): FreeMemorySample => [
+    m * minute,
+    free,
+    owed,
+    released,
+  ];
   // Window 2 minutes, gap limit 1.5 minutes
   const samples = [
     at(0, 20000, 4000),
@@ -181,6 +226,19 @@ export function checkRealizedRatios(assert: AssertModule): void {
     "0: 3500 of the 4000 owed (the new job's 500 in it); 1: 1500; 2: no drop; " +
       "3 and 4 run into the gap; 5 and 6 past the end",
   );
+  // A job that held 3000 ends at minute 1 and gives it back: the 2500 the other took stays hidden without it
+  const ending = [at(0, 20000, 4000, 100), at(1, 20500, 1500, 3100), at(2, 20500, 1500, 3100)];
+  assert.deepStrictEqual(
+    realizedRatios(ending, 2 * minute, 1.5 * minute),
+    [2500 / 4000],
+    "20500 - 3000 given back is 2500 below 20000",
+  );
+  const restarted = [at(0, 20000, 4000, 5000), at(1, 18000, 4000, 0), at(2, 18000, 4000, 0)];
+  assert.deepStrictEqual(
+    realizedRatios(restarted, 2 * minute, 1.5 * minute),
+    [],
+    "0: the released count falls (another scheduler); 1: past the end",
+  );
   const small = [at(0, 10000, 1023), at(1, 9000, 1023), at(2, 9000, 1023)];
   assert.deepStrictEqual(realizedRatios(small, 2 * minute, 1.5 * minute), [], "1023 MB owed is too few");
   assert.strictEqual(quantileOf([5, 1, 4, 2, 3], 0.9), 4, "nearest rank below: floor(0.9 * 4) = 3, the fourth");
@@ -192,18 +250,20 @@ export function checkLearnedRatio(assert: AssertModule): void {
   const step = 30_000;
   const steps = (ms: number) => Math.round(ms / step);
   const flat = (n: number): FreeMemorySample[] =>
-    Array.from({ length: n }, (_, i): FreeMemorySample => [i * step, 20000, 4000]);
+    Array.from({ length: n }, (_, i): FreeMemorySample => [i * step, 20000, 4000, 0]);
   // n readings measure n - (window / step) ratios: the warm-up needs WarmupRatios of them
   const needed = WarmupRatios + steps(FreeMemoryDropWindowMs);
   assert.strictEqual(learnedRatio(flat(needed - 1), 0.9, 0), undefined, "one ratio short of the warm-up");
   assert.strictEqual(learnedRatio(flat(needed), 0.9, 0), 0, "a flat record: nothing taken");
   assert.strictEqual(learnedRatio(flat(needed), 0.9, 0.5), 0.5, "nothing taken still counts the least ratio");
-  const late = (sample: FreeMemorySample): FreeMemorySample => [sample[0] + 23 * 3_600_000, sample[1], sample[2]];
-  const oldAndShort: FreeMemorySample[] = [[0, 20000, 4000], ...flat(steps(FreeMemoryDropWindowMs) + 5).map(late)];
+  const late = ([at, ...rest]: FreeMemorySample): FreeMemorySample => [at + 23 * 3_600_000, ...rest];
+  const oldAndShort: FreeMemorySample[] = [[0, 20000, 4000, 0], ...flat(steps(FreeMemoryDropWindowMs) + 5).map(late)];
   assert.strictEqual(learnedRatio(oldAndShort, 0.9, 0), undefined, "a long span of few readings is no warm-up");
   // A dip every 20 minutes falls in half of the 10-minute windows, more than 10%
   const dipping = (mb: number) =>
-    flat(needed + 1).map(([at, free, owed], i): FreeMemorySample => [at, i % 40 === 39 ? free - mb : free, owed]);
+    flat(needed + 1).map(
+      ([at, free, owed, released], i): FreeMemorySample => [at, i % 40 === 39 ? free - mb : free, owed, released],
+    );
   assert.strictEqual(learnedRatio(dipping(2000), 0.9, 0), 0.5, "2000 of the 4000 owed");
   assert.strictEqual(learnedRatio(dipping(2000), 0.9, 0.4), 0.5, "above the least ratio: as measured");
   assert.strictEqual(learnedRatio(dipping(2000), 0.9, 0.6), 0.6, "below the least ratio: the least ratio");
@@ -211,7 +271,7 @@ export function checkLearnedRatio(assert: AssertModule): void {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-ratio-"));
   try {
     const record = new FreeMemoryRecord(path.join(directory, "free-memory.json"), () => {}, 0);
-    dipping(2000).forEach(([at, free, owed]) => record.add(at, free, owed));
+    dipping(2000).forEach(([at, free, owed, released]) => record.add(at, free, owed, released));
     assert.deepStrictEqual(
       [record.ratio(0.9, 0.4), record.ratio(0.9, 0.6), record.ratio(0.9, 0.4)],
       [0.5, 0.6, 0.5],
@@ -230,22 +290,26 @@ export function checkFreeMemoryRecordFile(assert: AssertModule): void {
     const lines: string[] = [];
     const now = 10 * FreeMemoryKeepMs;
     const record = new FreeMemoryRecord(file, (text) => lines.push(text), now);
-    record.add(now - FreeMemoryKeepMs - 5000, 1, 0); // older than a day before the next reading: dropped by it
-    record.add(now - 1000, Number.NaN, 0);
-    record.add(now - 1000, 500, Number.NaN);
-    record.add(now - 1000, 500, 300);
-    record.add(now - 2000, 400, 0); // not after the last one
+    record.add(now - FreeMemoryKeepMs - 5000, 1, 0, 0); // older than a day before the next reading: dropped by it
+    record.add(now - 1000, Number.NaN, 0, 0);
+    record.add(now - 1000, 500, Number.NaN, 0);
+    record.add(now - 1000, 500, 300, Number.NaN);
+    record.add(now - 1000, 500, 300, 700);
+    record.add(now - 2000, 400, 0, 700); // not after the last one
     record.save();
-    const kept = [[now - 1000, 500, 300]];
+    const kept = [[now - 1000, 500, 300, 700]];
     assert.deepStrictEqual(record.readings, kept);
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, kept);
     assert.strictEqual(lines.length, 0, `nothing to report: ${lines.join(" | ")}`);
     fs.writeFileSync(file, '{"samples":[[1,1],[2,1]]}');
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
     assert.strictEqual(lines.filter((line) => line.includes("version undefined")).length, 1, "an older record");
-    fs.writeFileSync(file, '{"version":2,"samples":[[2,1,0],[1,1,0]]}');
+    fs.writeFileSync(file, '{"version":2,"samples":[[1,1,0]]}');
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
-    fs.writeFileSync(file, '{"version":2,"samples":[[1,1,0,0]]}');
+    assert.strictEqual(lines.filter((line) => line.includes("version 2")).length, 1, "a record without releases");
+    fs.writeFileSync(file, '{"version":3,"samples":[[2,1,0,0],[1,1,0,0]]}');
+    assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
+    fs.writeFileSync(file, '{"version":3,"samples":[[1,1,0]]}');
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
     fs.writeFileSync(file, "{not json");
     assert.deepStrictEqual(new FreeMemoryRecord(file, (text) => lines.push(text), now).readings, []);
@@ -297,6 +361,7 @@ export const RealizedRatioChecks: Record<string, (assert: AssertModule) => void 
   checkBudgetIsTheLargestFit,
   checkRatioLargestInFull,
   checkOwedSum,
+  checkReleasedAtEnd,
   checkRealizedRatios,
   checkLearnedRatio,
   checkFreeMemoryRecordFile,

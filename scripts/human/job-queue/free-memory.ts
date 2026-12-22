@@ -1,7 +1,8 @@
 // The record of the machine's free memory that the memory headroom learns its ratio from (MemoryHeadroom.ratio): one
 // measured reading every FreeMemorySampleMs, the last FreeMemoryKeepMs of them, kept in free-memory.json of the state
 // directory so that a restarted scheduler does not start over. Each reading keeps, beside the free memory, what the
-// running local jobs still owed then, so that a drop of free memory can be set against it. Only readings that were
+// running local jobs still owed then, so that a drop of free memory can be set against it, and how much the local jobs
+// that ended had held, so that memory they gave back does not hide what the others took. Only readings that were
 // measured are kept: a reading that failed (not a finite number) is left out, never stored as a value.
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -16,20 +17,24 @@ import {
 import { errorMessage, replaceFile } from "./history.ts";
 
 /**
- * One measured reading: when (ms since the epoch), the free memory then (MB), and what the running local jobs still owed
- * then (the sum of their outstanding, MB).
+ * One measured reading: when (ms since the epoch), the free memory then (MB), what the running local jobs still owed
+ * then (the sum of their outstanding, MB), and what the local jobs that ended since the scheduler started had held
+ * (Scheduler.releasedMb, MB; it only grows while one scheduler runs).
  */
-export type FreeMemorySample = readonly [at: number, freeMb: number, owedMb: number];
+export type FreeMemorySample = readonly [at: number, freeMb: number, owedMb: number, releasedMb: number];
 
 /** The version of free-memory.json: a file of another version starts the record empty. */
-const RecordVersion = 2;
+const RecordVersion = 3;
 
 /** Writes the file every this many new readings (and so loses at most that many at a crash). */
 const SaveEvery = 10;
 
 /**
  * The share the jobs took, per reading: how far the free memory fell below it within the next `windowMs`, over what the
- * running jobs owed at the reading. A job granted within the window adds what it takes to the drop and nothing to what
+ * running jobs owed at the reading. A job that ends within the window gives back what it held, which would hide what the
+ * others took: each later reading counts the memory given back since the window began as still taken (Scheduler counts
+ * the most a job held, and a compiler server keeps its memory after the build, so this errs towards a larger share).
+ * A window in which that count falls (another scheduler started) is not measured. A job granted within the window adds what it takes to the drop and nothing to what
  * was owed, so the share comes out larger, never smaller (counting its charge too would set a job granted at the end of
  * the window, which has taken nothing yet, against the drop in full, and the share would come out too small). A reading
  * is measured only when the record reaches `windowMs` past it without a gap longer than `maxGapMs` (the scheduler was
@@ -43,21 +48,23 @@ export function realizedRatios(
 ): number[] {
   const ratios: number[] = [];
   for (let i = 0; i < samples.length; i++) {
-    const [start, free, owed] = samples[i] as FreeMemorySample;
+    const [start, free, owed, released] = samples[i] as FreeMemorySample;
     let lowest = free;
     let previous = start;
+    let previousReleased = released;
     let reached = false;
     for (let j = i + 1; j < samples.length; j++) {
-      const [at, other] = samples[j] as FreeMemorySample;
-      if (at - previous > maxGapMs) {
+      const [at, other, , otherReleased] = samples[j] as FreeMemorySample;
+      if (at - previous > maxGapMs || otherReleased < previousReleased) {
         break;
       }
       previous = at;
+      previousReleased = otherReleased;
       if (at > start + windowMs) {
         reached = true;
         break;
       }
-      lowest = Math.min(lowest, other);
+      lowest = Math.min(lowest, other - (otherReleased - released));
       if (at === start + windowMs) {
         reached = true;
         break;
@@ -120,13 +127,13 @@ function readSamples(file: string, log: (text: string) => void): FreeMemorySampl
     for (const entry of list) {
       if (
         !Array.isArray(entry) ||
-        entry.length !== 3 ||
+        entry.length !== 4 ||
         !entry.every((value) => typeof value === "number" && Number.isFinite(value)) ||
         (samples.length > 0 && entry[0] <= (samples[samples.length - 1] as FreeMemorySample)[0])
       ) {
-        throw new Error("a sample is not [time, free MB, owed MB] in time order");
+        throw new Error("a sample is not [time, free MB, owed MB, released MB] in time order");
       }
-      samples.push([entry[0], entry[1], entry[2]]);
+      samples.push([entry[0], entry[1], entry[2], entry[3]]);
     }
     return samples;
   } catch (error) {
@@ -154,12 +161,12 @@ export class FreeMemoryRecord {
    * Adds a reading taken at `at`; a reading with a value that is not a finite number, or not after the last one, is
    * left out.
    */
-  add(at: number, freeMb: number, owedMb: number): void {
+  add(at: number, freeMb: number, owedMb: number, releasedMb: number): void {
     const last = this.samples[this.samples.length - 1];
-    if (![at, freeMb, owedMb].every(Number.isFinite) || (last !== undefined && at <= last[0])) {
+    if (![at, freeMb, owedMb, releasedMb].every(Number.isFinite) || (last !== undefined && at <= last[0])) {
       return;
     }
-    this.samples.push([at, freeMb, owedMb]);
+    this.samples.push([at, freeMb, owedMb, releasedMb]);
     this.ratios.clear();
     while ((this.samples[0] as FreeMemorySample)[0] <= at - FreeMemoryKeepMs) {
       this.samples.shift();

@@ -568,18 +568,46 @@ export class Scheduler<J extends SchedulerJob> {
     return reading;
   }
 
-  /** What each running local job still owes, in MB (none without a headroom; a value that is not finite counts as 0). */
+  /**
+   * What each running local job still owes, in MB (none without a headroom; a value that is not finite counts as 0).
+   * Also keeps the most each one has held (its charge less what it owes) for releasedMb.
+   */
   private owedByJob(): number[] {
-    const headroom = this.headroom;
-    if (headroom === undefined) {
+    if (this.headroom === undefined) {
       return [];
     }
-    return this.running
-      .filter((job) => this.takesLocalMemory(job))
-      .map((job) => {
-        const owed = headroom.outstandingMb(job);
-        return Number.isFinite(owed) ? Math.max(0, owed) : 0;
-      });
+    return this.running.filter((job) => this.takesLocalMemory(job)).map((job) => this.owedBy(job));
+  }
+
+  /** What a running local job still owes, in MB, keeping the most it has held in heldPeaks. */
+  private owedBy(job: J): number {
+    const outstanding = this.headroom?.outstandingMb(job) ?? 0;
+    const owed = Number.isFinite(outstanding) ? Math.max(0, outstanding) : 0;
+    const held = Math.max(0, this.chargeOf(job) - owed);
+    this.heldPeaks.set(job, Math.max(this.heldPeaks.get(job) ?? 0, held));
+    return owed;
+  }
+
+  /** The most each running local job has held, as owedBy saw it. */
+  private readonly heldPeaks = new WeakMap<J, number>();
+
+  /**
+   * The memory the local jobs that ended had held, in MB, summed since this scheduler started: the most each held while
+   * it ran (FreeMemoryRecord sets it against the free memory they gave back).
+   */
+  releasedMb = 0;
+
+  /**
+   * Counts what a running local job held into releasedMb: call it when its command has ended, before detach (not for a
+   * job that only moves, such as a downgrade or a new remote).
+   */
+  ended(job: J): void {
+    if (this.headroom === undefined || !this.running.includes(job) || !this.takesLocalMemory(job)) {
+      return;
+    }
+    this.owedBy(job);
+    this.releasedMb += this.heldPeaks.get(job) ?? 0;
+    this.heldPeaks.delete(job);
   }
 
   /** The sum of what the running local jobs still owe, in MB, without reading the free memory. */
@@ -851,7 +879,9 @@ export class Scheduler<J extends SchedulerJob> {
       }
       return "memory";
     }
-    if (!this.fitsHeadroom(job, this.headroomReading()) || this.drainHolds(job, now)) {
+    // One reading for the check and backfilling, so the two never see different free memory
+    const reading = this.headroomReading();
+    if (!this.fitsHeadroom(job, reading) || this.drainHolds(job, now)) {
       for (const state of this.remotes.values()) {
         if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
           return undefined;
@@ -862,7 +892,7 @@ export class Scheduler<J extends SchedulerJob> {
     // The first job that takes local slots and fits is granted by the next settle: it waits for nothing
     const first = this.firstGrantable(now);
     // Nor does a later job that backfilling grants now (not under fifo, as in grant)
-    if (first === job || (this.policy !== "fifo" && this.backfill(now).includes(job))) {
+    if (first === job || (this.policy !== "fifo" && this.backfill(now, reading).includes(job))) {
       return undefined;
     }
     return "in-line";

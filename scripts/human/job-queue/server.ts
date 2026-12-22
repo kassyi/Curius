@@ -657,6 +657,7 @@ export class JobServer {
         learned?.mayLower,
       );
     }
+    this.scheduler.ended(job);
     this.scheduler.detach(job);
     if (job.quarantine !== undefined) {
       this.recordQuarantine(job.id, job.quarantine);
@@ -682,6 +683,7 @@ export class JobServer {
    */
   freeSlots(job: ServerJob, why: string): void {
     this.log(`${formatJobId(job.id)}: ${why}; lost unless its client reports`);
+    this.scheduler.ended(job);
     this.scheduler.detach(job);
     job.phase = "ended";
     job.provisional = "lost";
@@ -866,8 +868,8 @@ export class JobServer {
       } catch (error) {
         this.log(`could not read the free memory: ${errorMessage(error)}`);
       }
-      // What the running jobs owed, with the free memory it is set against
-      record.add(Date.now(), mb, this.scheduler.owedMb());
+      // What the running jobs owed and the ended ones held, with the free memory they are set against
+      record.add(Date.now(), mb, this.scheduler.owedMb(), this.scheduler.releasedMb);
     };
     sample();
     setInterval(sample, FreeMemorySampleMs).unref();
