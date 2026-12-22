@@ -74,7 +74,7 @@ public static class KnownDivergences
                 string caseName = RequireScalar(entry, "case");
                 var paths = ParsePaths(entry);
                 var hosts = ParseHosts(entry);
-                var compilers = ParseCompilers(entry, paths);
+                var compilers = ParseCompilers(entry, paths, hosts);
                 foreach (string column in RequireScalarList(entry, "columns"))
                 {
                     entries.Add(new KnownDivergence(caseName, column, paths, issue, hosts, Compilers: compilers));
@@ -124,8 +124,8 @@ public static class KnownDivergences
     }
 
     // Only the native path is built by a host C++ compiler, so an entry that names compilers names the native path
-    // alone
-    private static DiffCompiler ParseCompilers(YamlMapping entry, DiffPath paths)
+    // alone. A compiler that builds on none of the hosts would make the entry apply nowhere, unseen by the stale check
+    private static DiffCompiler ParseCompilers(YamlMapping entry, DiffPath paths, DiffHost hosts)
     {
         if (!entry.TryGetValue("compilers", out _))
         {
@@ -148,6 +148,24 @@ public static class KnownDivergences
                 "ClangCl" => DiffCompiler.ClangCl,
                 _ => throw Error(entry, $"Unknown compiler '{name}'; expected Msvc, Gcc, Clang or ClangCl."),
             };
+        }
+
+        return (compilers & ~CompilersOn(hosts)) == 0
+            ? compilers
+            : throw Error(entry, "An entry names a compiler that does not build the native path on its hosts.");
+    }
+
+    private static DiffCompiler CompilersOn(DiffHost hosts)
+    {
+        var compilers = DiffCompiler.None;
+        if ((hosts & DiffHost.Windows) != 0)
+        {
+            compilers |= DiffCompiler.Msvc | DiffCompiler.ClangCl;
+        }
+
+        if ((hosts & DiffHost.Unix) != 0)
+        {
+            compilers |= DiffCompiler.Gcc | DiffCompiler.Clang;
         }
 
         return compilers;

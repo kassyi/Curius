@@ -14,7 +14,8 @@
 #     columns: the column names (DiffBuffer.ColumnNameOf), or $exception for an exception mismatch
 #     hosts:   optional, Windows or Unix; default: both
 #     compilers: optional, Msvc, Gcc, Clang or ClangCl; default: all. Only with paths: [Native], the one path a host C++
-#                compiler builds. An entry for other compilers is ignored, also by the stale check
+#                compiler builds, and only compilers of its hosts (Msvc and ClangCl on Windows, Gcc and Clang on
+#                Unix). An entry for other compilers is ignored, also by the stale check
 #
 # KnownDivergencesTests checks that every case and column exists, and, where the gh CLI can reach GitHub, that every
 # issue is open and has this title.

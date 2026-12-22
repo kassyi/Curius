@@ -152,6 +152,41 @@ public class DifferentialKnownDivergencesTests
         Assert.Single(FakeCase(DiffPath.Native).Evaluate([0], anyCompiler).StaleDivergences);
     }
 
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void KnownDivergence_CompilersWithoutANativePath_IsIgnored()
+    {
+        // The CUDA process runs no native path, so nothing names a compiler there and the entry does not apply
+        // mutant: DifferentialRunner.cs NativeCompilerOf throws after the loop instead of returning None
+        KnownDivergence[] entries =
+            [new(FakeCaseName, "sum", DiffPath.Native, Issue: 999, Compilers: DiffCompiler.Gcc)];
+
+        var report = FakeCase(DiffPath.Managed).Evaluate([0], entries);
+
+        Assert.False(report.HasFailures, report.ToString());
+        Assert.Empty(report.StaleDivergences);
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(DiffCompiler.Clang, false)]
+    [InlineData(DiffCompiler.Gcc | DiffCompiler.Clang, true)]
+    [InlineData(DiffCompiler.Any, true)]
+    public void KnownDivergence_OverlapsOnCompilers_OnlyWhenOneIsShared(DiffCompiler other, bool expected)
+    {
+        // Two issues may own one column on different compilers; an entry for every compiler overlaps each of them
+        // mutant: KnownDivergence.cs Overlaps without the Compilers condition
+        var entry = new KnownDivergence(FakeCaseName, "sum", DiffPath.Native, 999, Compilers: DiffCompiler.Gcc);
+        var second = entry with { Issue = 998, Compilers = other };
+
+        Assert.Equal(expected, entry.Overlaps(second));
+        Assert.Equal(expected, second.Overlaps(entry));
+    }
+
     [Theory]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
