@@ -12974,6 +12974,9 @@
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
 "Differential/RefAssignmentDifferentialKernels.cu.cs":
+  "RefAssignmentCounter.Add":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "RefAssignmentDifferentialKernels.Bump":
     "IrConstant/Literal": {matched: 1}
     "IrFieldReference/Field": {matched: 2}

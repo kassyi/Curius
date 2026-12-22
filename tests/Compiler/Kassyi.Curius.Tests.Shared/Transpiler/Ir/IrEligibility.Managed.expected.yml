@@ -1075,6 +1075,10 @@
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "Managed:IrConstant/Null", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentCounter.Add", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentCounter.Add", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentCounter.Add", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentCounter.Add", unsupported: "Managed:IrVariableReference/This", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Bump", unsupported: "Managed:IrFieldReference/-", count: 2}

@@ -4,6 +4,40 @@ using Kassyi.Curius.Core;
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
+/// A struct whose getter, indexer and method write it. It is in the file of its kernels because a snapshot compiles one
+/// file, and an indexer of a struct of another assembly is not supported.
+/// </summary>
+public partial struct RefAssignmentCounter
+{
+    public int X;
+
+    public int Counted
+    {
+        get
+        {
+            X += 1;
+            return X;
+        }
+    }
+
+    public int this[int step]
+    {
+        get
+        {
+            X += step;
+            return X;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public int Add(int step)
+    {
+        X += step;
+        return X;
+    }
+}
+
+/// <summary>
 /// Kernels that use a ref assignment <c>(r = ref p)</c> as an expression: in C# it is the variable <c>p</c> that
 /// <c>r</c> now binds, in every position a variable can stand in. Each device function returns
 /// <c>read * 100 + variable</c> for the thread index <c>t</c>, with <c>p</c> at <c>t</c> and the variable that
@@ -12,21 +46,21 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 public static partial class RefAssignmentDifferentialKernels
 {
     [GpuDeviceFunction]
-    private static int Bump(this ref ValueReceiverCounter counter)
+    private static int Bump(this ref RefAssignmentCounter counter)
     {
         counter.X += 5;
         return counter.X;
     }
 
     [GpuDeviceFunction]
-    private static int Read(in ValueReceiverCounter counter) => counter.X;
+    private static int Read(in RefAssignmentCounter counter) => counter.X;
 
     // A getter that writes its receiver writes p
     [GpuDeviceFunction]
     public static int Getter(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         int a = (r = ref p).Counted;
         return a * 100 + p.X;
@@ -39,8 +73,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int Indexer(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         int a = (r = ref p)[3];
         return a * 100 + p.X;
@@ -53,8 +87,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int Method(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         int a = (r = ref p).Add(7);
         return a * 100 + p.X;
@@ -67,8 +101,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int RefExtension(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         int a = (r = ref p).Bump();
         return a * 100 + p.X;
@@ -81,8 +115,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int RefArgument(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         int a = Bump(ref (r = ref p));
         return a * 100 + p.X;
@@ -95,8 +129,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int InArgument(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         int a = Read(in (r = ref p));
         return a * 100 + p.X;
@@ -109,8 +143,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int RefLocal(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         ref var s = ref (r = ref p);
         int a = s.Counted;
@@ -124,10 +158,10 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int Target(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
-        (r = ref p) = new ValueReceiverCounter { X = t + 2 };
+        (r = ref p) = new RefAssignmentCounter { X = t + 2 };
         int a = r.X;
         return a * 100 + p.X;
     }
@@ -139,8 +173,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int Field(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
         int a = (r = ref p).X += 4;
         return a * 100 + p.X;
@@ -153,10 +187,10 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int Value(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref var r = ref q;
-        ValueReceiverCounter v = (r = ref p);
+        RefAssignmentCounter v = (r = ref p);
         int a = v.Counted;
         return a * 100 + p.X;
     }
@@ -168,8 +202,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int ReadonlyGetter(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref readonly var r = ref q;
         int a = (r = ref p).Counted;
         return a * 100 + p.X;
@@ -182,8 +216,8 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuDeviceFunction]
     public static int ReadonlyMethod(int t)
     {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 1000 };
         ref readonly var r = ref q;
         int a = (r = ref p).Add(7);
         return a * 100 + p.X;
