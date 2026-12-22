@@ -18,6 +18,23 @@ public struct StackStoragePoint
     public int Y;
 }
 
+/// <summary>A struct whose members take a stack array of their own, outside the frame of the kernel that calls them.</summary>
+public partial struct StackStorageMembers
+{
+    public int V;
+
+    public readonly int Scaled => V * StackStorageAcrossSplitDifferentialKernels.LengthOf(stackalloc int[3]);
+
+    [GpuDeviceFunction]
+    public readonly int Sum(int x)
+    {
+        Span<int> pair = stackalloc int[2];
+        pair[0] = V;
+        pair[1] = x;
+        return pair[0] * 10 + pair[1] + StackStorageAcrossSplitDifferentialKernels.LengthOf(stackalloc int[4]);
+    }
+}
+
 /// <summary>
 /// Kernels whose array local lives across a split point (a block barrier, a warp shuffle, a call that suspends): the
 /// elements of the array stay valid until the last state that reads them, for every thread of the block.
@@ -63,6 +80,21 @@ public static partial class StackStorageAcrossSplitDifferentialKernels
         b[2] = t * 10;
         Gpu.SyncThreads();
         o[t] = a[3] + b[2] + a.Length * 1000 + b.Length * 10000;
+    }
+
+    [GpuDeviceFunction]
+    public static int LengthOf(Span<int> span) => span.Length;
+
+    /// <summary>The kernel keeps an array in the frame and calls struct members that take stack arrays of their own.</summary>
+    [GpuKernel]
+    public static void StructMemberStorageKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int[] kept = [t, 7];
+        Gpu.SyncThreads();
+        StackStorageMembers s = default;
+        s.V = kept[0];
+        o[t] = s.Sum(kept[1]) * 1000 + s.Scaled;
     }
 
     /// <summary>The device function holds its own array across a barrier.</summary>

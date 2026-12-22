@@ -135,8 +135,10 @@ public static class MethodTranspiler
 
         context.Emitter.CurrentKernelForm = KernelFormKind.ByValue;
 
-        // The struct members and Dispose bodies written below have no table of dynamic shared memory regions
+        // The struct members and Dispose bodies written below have no table of dynamic shared memory regions and run
+        // outside the frame of the state machine: the statement prelude declares the storage of their stack arrays
         context.Emitter.DynamicSharedMemorySlotScope = null;
+        context.Emitter.FrameStackStorages = null;
 
         if (plan.Kind == MethodEmissionKind.Kernel && !context.Emitter.Dialect.IsCuda)
         {

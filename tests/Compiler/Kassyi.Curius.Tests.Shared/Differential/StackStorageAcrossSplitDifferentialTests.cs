@@ -58,6 +58,16 @@ public sealed class StackStorageAcrossSplitDifferentialTests
     [InlineData(1)]
     [InlineData(4)]
     [InlineData(40)]
+    [Scenario(TestScenario.Boundary)]
+    public void StructMember_StackArraysOfItsOwn_AreNotTakenFromTheFrameOfTheKernel(int blockDimX) =>
+        RunEveryPath(
+            static (o, n) => K.LaunchStructMemberStorageKernel(o, gridDimX: 1, blockDimX: n),
+            static t => (t * 10 + 11) * 1000 + t * 3, blockDimX);
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(40)]
     [Scenario(TestScenario.HappyPath)]
     public void CollectionExpressionLocal_WrittenAroundBarriers_KeepsTheWrites(int blockDimX) =>
         RunEveryPath(
