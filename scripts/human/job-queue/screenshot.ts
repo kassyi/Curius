@@ -437,9 +437,9 @@ const SampleTune: TuneStatus = {
   slowdown: { share: 0.091, error: 0.033, runs: 204 },
   choices: [
     { minutes: 1, jobs: 2, predictedMinutes: 0.4 },
-    { minutes: 7, jobs: 3, predictedMinutes: 1.7 },
-    { minutes: 15, jobs: 4, predictedMinutes: 5.6 },
-    { minutes: 30, jobs: 5, predictedMinutes: 14.3 },
+    { minutes: 7, jobs: 3, predictedMinutes: 2.0 },
+    { minutes: 15, jobs: 4, predictedMinutes: 6.6 },
+    { minutes: 30, jobs: 5, predictedMinutes: 17.1 },
   ],
   lastDay: { belowMinutes: 0.5, hours: 24 },
   measuring: true,
