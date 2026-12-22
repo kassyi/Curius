@@ -87,7 +87,8 @@ public static class AstLoweringPipeline
         IBlockLoweringPass? beforeRegions = null, IrSpillForm form = IrSpillForm.Frame)
     {
         var structuredBody = PrepareBody(body, returnsValue, bodyModel);
-        var passes = CreateStructuredPasses(new ConditionalEvaluationRewriter(names, bodyModel),
+        var passes = CreateStructuredPasses(
+            new ConditionalEvaluationRewriter(names, bodyModel) { Form = form },
             new WarpInstructionRewriter(bodyModel, names) { Form = form }, reconvergence, irPass, beforeRegions);
         foreach (var pass in passes)
         {
@@ -279,8 +280,9 @@ public static class AstLoweringPipeline
     {
         var bodyModel = ResolveBodyModel(body, semanticModel);
         var prepared = PrepareBody(body, returnsValue, bodyModel);
-        var conditionalsLowered = new ConditionalEvaluationRewriter(semanticModel: bodyModel).Rewrite(prepared);
-        return new WarpInstructionRewriter(bodyModel).Rewrite(conditionalsLowered);
+        var names = new LoweringTempNames();
+        var conditionalsLowered = new ConditionalEvaluationRewriter(names, bodyModel).Rewrite(prepared);
+        return new WarpInstructionRewriter(bodyModel, names).Rewrite(conditionalsLowered);
     }
 
     /// <summary>

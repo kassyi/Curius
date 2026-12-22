@@ -13,29 +13,22 @@ internal static class LocationPartSpiller
         int Index,
         SemanticModel? Model,
         Func<ExpressionSyntax, ExpressionSyntax> Spill,
-        bool LaterOnly,
-        Func<ExpressionSyntax, ExpressionSyntax>? Visit);
+        bool LaterOnly);
 
     /// <summary>
     /// Evaluates the parts of <paramref name="location"/> (the argument at <paramref name="index"/> of
     /// <paramref name="arguments"/>, or the target of an assignment) into temporaries via <paramref name="spill"/> when
     /// <see cref="SpilledArguments"/> requires it, returning the location with those parts replaced.
     /// </summary>
-    /// <remarks>
-    /// <paramref name="visit"/> hoists the splits of a part when the location is given as written: it is called on each
-    /// part in turn, right before the part is spilled, so that a split in an index runs after the array is read.
-    /// Without it, the splits of the location are already hoisted.
-    /// </remarks>
     public static ExpressionSyntax SpillLocation(
         ExpressionSyntax location,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
         int index,
         SemanticModel? model,
         Func<ExpressionSyntax, ExpressionSyntax> spill,
-        bool laterOnly = false,
-        Func<ExpressionSyntax, ExpressionSyntax>? visit = null) =>
+        bool laterOnly = false) =>
         SpillLocation(location, ImmutableArray<ExpressionSyntax>.Empty,
-            new Rule(arguments, index, model, spill, laterOnly, visit));
+            new Rule(arguments, index, model, spill, laterOnly));
 
     // laterParts are the parts of the whole location that C# evaluates after this one
     private static ExpressionSyntax SpillLocation(ExpressionSyntax location,
@@ -75,22 +68,14 @@ internal static class LocationPartSpiller
                     .WithArgumentList(elementAccess.ArgumentList.WithArguments(
                         SyntaxFactory.SeparatedList(spilledIndices, indices.GetSeparators())));
             default:
-                return rule.Visit?.Invoke(location) ?? location;
+                return location;
         }
     }
 
     // An array, a pointer or an index: a value, evaluated once unless it can stay in place
     private static ExpressionSyntax SpillPart(ExpressionSyntax part, ImmutableArray<ExpressionSyntax> laterParts,
-        Rule rule)
-    {
-        if (SpilledArguments.CanPartStayInPlace(part, laterParts, rule.Arguments, rule.Index, rule.Model,
-                rule.LaterOnly))
-        {
-            return part;
-        }
-
-        var visited = rule.Visit?.Invoke(part) ?? part;
-        // A part that is itself a hoisted call is already its temporary
-        return visited is IdentifierNameSyntax && part is not IdentifierNameSyntax ? visited : rule.Spill(visited);
-    }
+        Rule rule) =>
+        SpilledArguments.CanPartStayInPlace(part, laterParts, rule.Arguments, rule.Index, rule.Model, rule.LaterOnly)
+            ? part
+            : rule.Spill(part);
 }

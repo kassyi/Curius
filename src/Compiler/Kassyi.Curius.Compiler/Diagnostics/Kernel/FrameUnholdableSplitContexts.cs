@@ -28,19 +28,26 @@ internal static class FrameUnholdableSplitContexts
 
     private readonly record struct SplitCall(IInvocationOperation Call, string Placement);
 
+    // What C# evaluates after one target of an assignment: the later targets of a deconstruction and the value
+    private readonly record struct TargetPlace(
+        IAssignmentOperation Assignment,
+        ImmutableArray<ExpressionSyntax> Following,
+        SemanticModel Model);
+
     /// <summary>
-    /// The report for an assignment whose target is a variable that a call, a property or an indexer selects by
-    /// reference (or a field of one) and whose value holds a split, or <see langword="null"/>.
+    /// The report for an assignment with a target that is a variable that a call, a property or an indexer selects by
+    /// reference (or a field of one) and with a split that C# runs after that selection, or <see langword="null"/>.
     /// </summary>
     /// <remarks>
-    /// [WHY] C# selects the target before it evaluates the value (§12.21.2): <c>GetSlot(i) = Left() &amp;&amp;
-    /// Right()</c> calls <c>GetSlot</c> first. The frame cannot keep the reference across the split, so the CPU state
-    /// machine would call it after <c>Right</c>.
+    /// [WHY] C# selects the target before it evaluates the value (§12.21.2), and the targets of a deconstruction from
+    /// left to right: <c>GetSlot(i) = Left() &amp;&amp; Right()</c> and <c>(GetSlot(i), a[Right()]) = v</c> call
+    /// <c>GetSlot</c> first. The frame cannot keep the reference across the split, so the CPU state machine would call
+    /// it after <c>Right</c>.
     /// </remarks>
     public static Report? FindRefReturnTargetSplit(AssignmentExpressionSyntax assignment, SemanticModel model,
         bool buildsCpuPaths)
     {
-        if (!HasInvocation(assignment.Right) ||
+        if (!HasInvocation(assignment) ||
             model.GetSafeOperation(assignment) is not IAssignmentOperation operation)
         {
             return null;
@@ -51,58 +58,137 @@ internal static class FrameUnholdableSplitContexts
             : null;
     }
 
-    /// <summary>
-    /// Whether a split of <paramref name="assignment"/> runs only on one branch of an operator (<c>?:</c>, <c>&amp;&amp;</c>,
-    /// <c>||</c>, <c>??</c>, <c>?.</c>, a switch expression), in a target or in the value.
-    /// </summary>
-    public static bool HoldsConditionalSplit(AssignmentExpressionSyntax assignment, SemanticModel model,
+    // The first split that runs after a target is selected by reference: in what the target evaluates after the
+    // selection, in a later target or in the value
+    private static SplitCall? FindTargetSplit(IAssignmentOperation assignment, SemanticModel model,
         bool buildsCpuPaths)
     {
-        foreach (var node in assignment.DescendantNodes())
+        var leaves = ImmutableArray.CreateBuilder<IOperation>();
+        CollectTargets(assignment.Target, leaves);
+        var isSelected = false;
+        for (var i = 0; i < leaves.Count; i++)
         {
-            if (node is InvocationExpressionSyntax invocation &&
-                IsConditionallyEvaluated(invocation, assignment) &&
-                model.GetSymbolInfo(invocation).Symbol is IMethodSymbol callee &&
-                Splits(callee, model.Compilation, buildsCpuPaths))
+            if (isSelected)
             {
-                return true;
+                if (FindFirstSplit(leaves[i], model, buildsCpuPaths) is { } later)
+                {
+                    return later;
+                }
+
+                continue;
+            }
+
+            var place = new TargetPlace(assignment, GetFollowing(assignment, leaves, i, model), model);
+            isSelected = SelectsVariableByReference(leaves[i], place) || IsUnknownTarget(leaves[i], model);
+            if (isSelected && FindSplitAfterSelection(leaves[i], place, buildsCpuPaths) is { } own)
+            {
+                return own;
             }
         }
 
-        return false;
+        return isSelected ? FindFirstSplit(assignment.Value, model, buildsCpuPaths) : null;
     }
 
-    // Whether an operator between node and root may skip node. The first operand always runs
-    private static bool IsConditionallyEvaluated(SyntaxNode node, SyntaxNode root)
+    // The targets of a deconstruction in the order C# evaluates them, or the one target of another assignment
+    private static void CollectTargets(IOperation target, ImmutableArray<IOperation>.Builder leaves)
     {
-        for (var child = node; child != root && child.Parent is { } parent; child = parent)
+        switch (target)
         {
-            var first = parent switch
+            case ITupleOperation tuple:
+                foreach (var element in tuple.Elements)
+                {
+                    CollectTargets(element, leaves);
+                }
+
+                break;
+            case IParenthesizedOperation { Operand: ITupleOperation nested }:
+                CollectTargets(nested, leaves);
+                break;
+            default:
+                leaves.Add(target);
+                break;
+        }
+    }
+
+    private static ImmutableArray<ExpressionSyntax> GetFollowing(IAssignmentOperation assignment,
+        ImmutableArray<IOperation>.Builder leaves, int index, SemanticModel model)
+    {
+        var following = ImmutableArray.CreateBuilder<ExpressionSyntax>(leaves.Count - index);
+        for (var i = index + 1; i < leaves.Count; i++)
+        {
+            if (leaves[i].Syntax is ExpressionSyntax later)
             {
-                ConditionalExpressionSyntax conditional => conditional.Condition,
-                BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.LogicalAndExpression,
-                    SyntaxKind.LogicalOrExpression, SyntaxKind.CoalesceExpression) => binary.Left,
-                ConditionalAccessExpressionSyntax access => access.Expression,
-                SwitchExpressionSyntax switchExpression => switchExpression.GoverningExpression,
-                AssignmentExpressionSyntax coalesce when coalesce != root &&
-                    coalesce.IsKind(SyntaxKind.CoalesceAssignmentExpression) => coalesce.Left,
-                _ => child
-            };
-            if (first != child)
-            {
-                return true;
+                following.Add(later);
             }
         }
 
-        return false;
+        if (assignment.Value.Syntax is ExpressionSyntax value)
+        {
+            AddValue(following, value, model);
+        }
+
+        return following.ToImmutable();
     }
 
-    // The first split of the value of an assignment whose target is selected by reference
-    private static SplitCall? FindTargetSplit(IAssignmentOperation assignment, SemanticModel model,
-        bool buildsCpuPaths) =>
-        SelectsVariableByReference(assignment.Target, assignment, model)
-            ? FindFirstSplit(assignment.Value, model, buildsCpuPaths)
-            : null;
+    // [WHY] A tuple literal evaluates its elements from left to right and raises nothing itself (ExpressionTraps has no
+    // ITupleOperation, so the whole literal would count as an operation that may throw): its elements are the operands.
+    // A literal that a user-defined conversion turns into another type stays whole
+    private static void AddValue(ImmutableArray<ExpressionSyntax>.Builder following, ExpressionSyntax value,
+        SemanticModel model)
+    {
+        if (value.UnwrapParentheses() is TupleExpressionSyntax tuple &&
+            model.GetOperation(tuple) is ITupleOperation &&
+            !model.GetConversion(tuple).IsUserDefined)
+        {
+            foreach (var argument in tuple.Arguments)
+            {
+                AddValue(following, argument.Expression, model);
+            }
+
+            return;
+        }
+
+        following.Add(value);
+    }
+
+    // A target of a deconstruction or of ??= that the lowering has no form for (DeconstructionTargets)
+    private static bool IsUnknownTarget(IOperation leaf, SemanticModel model) =>
+        leaf.Parent is ITupleOperation or ICoalesceAssignmentOperation && leaf.Syntax is ExpressionSyntax target &&
+        DeconstructionTargets.Classify(target, model) == DeconstructionTargetKind.Unknown;
+
+    // [WHY] The index of an element of the selected variable, and the arguments of an indexer of it, run after the
+    // variable is selected: GetSlot(i)[Shuffle(x)] calls GetSlot first
+    private static SplitCall? FindSplitAfterSelection(IOperation target, in TargetPlace place, bool buildsCpuPaths)
+    {
+        switch (target)
+        {
+            case IParenthesizedOperation parenthesized:
+                return FindSplitAfterSelection(parenthesized.Operand, place, buildsCpuPaths);
+            case IFieldReferenceOperation { Instance: { } instance }:
+                return FindSplitAfterSelection(instance, place, buildsCpuPaths);
+            case IInlineArrayAccessOperation element when SelectsVariableByReference(element.Instance, place):
+                return FindSplitAfterSelection(element.Instance, place, buildsCpuPaths) ??
+                       FindFirstSplit(element.Argument, place.Model, buildsCpuPaths);
+            case IPropertyReferenceOperation { Instance: { } instance } property
+                when SelectsVariableByReference(instance, place):
+                if (FindSplitAfterSelection(instance, place, buildsCpuPaths) is { } inner)
+                {
+                    return inner;
+                }
+
+                foreach (var argument in property.Arguments)
+                {
+                    if (FindFirstSplit(argument, place.Model, buildsCpuPaths) is { } split)
+                    {
+                        return split;
+                    }
+                }
+
+                return null;
+            default:
+                return null;
+        }
+    }
 
     /// <summary>
     /// The report for <paramref name="invocation"/> when it is a split that another operand of its expression
@@ -139,7 +225,7 @@ internal static class FrameUnholdableSplitContexts
             var held = FindHeldValue(parent, child);
             if (held != null && IsFirstSplitAfter(parent, held, child, model, buildsCpuPaths, call))
             {
-                if (IsReportedAtAssignmentTarget(parent, child, call, model, buildsCpuPaths))
+                if (IsReportedAtAssignmentTarget(parent, call, model, buildsCpuPaths))
                 {
                     return null;
                 }
@@ -153,14 +239,14 @@ internal static class FrameUnholdableSplitContexts
         return null;
     }
 
-    // [WHY] One split gets one report: where it is the first split of the value of an enclosing assignment whose target
-    // is selected by reference, FindRefReturnTargetSplit reports it at the target, which C# selects before the span
-    private static bool IsReportedAtAssignmentTarget(IOperation? parent, IOperation child, IInvocationOperation call,
+    // [WHY] One split gets one report: where it is the first split after a target of an enclosing assignment is
+    // selected by reference, FindRefReturnTargetSplit reports it at the target, which C# selects before the span
+    private static bool IsReportedAtAssignmentTarget(IOperation? parent, IInvocationOperation call,
         SemanticModel model, bool buildsCpuPaths)
     {
-        for (; parent != null && !EndsEvaluation(parent); child = parent, parent = parent.Parent)
+        for (; parent != null && !EndsEvaluation(parent); parent = parent.Parent)
         {
-            if (parent is IAssignmentOperation assignment && child == assignment.Value &&
+            if (parent is IAssignmentOperation assignment &&
                 FindTargetSplit(assignment, model, buildsCpuPaths)?.Call == call)
             {
                 return true;
@@ -242,30 +328,23 @@ internal static class FrameUnholdableSplitContexts
         operation.Syntax is StatementSyntax or MemberDeclarationSyntax;
 
     // A call, a property or an indexer that returns by reference, a ref conditional, and a field, an inline array
-    // element, a setter or a tuple element of such a variable. An element of a span that is a variable is the span's
-    // own, kept in a local. The assignment holds the value that the target waits for: a ref conditional that the split
-    // cannot reorder is left alone
-    private static bool SelectsVariableByReference(IOperation? target, IAssignmentOperation assignment,
-        SemanticModel model) =>
+    // element or a setter of such a variable. An element of a span that is a variable is the span's own, kept in a
+    // local. The place holds what the target waits for: a ref conditional that the split cannot reorder is left alone
+    private static bool SelectsVariableByReference(IOperation? target, in TargetPlace place) =>
         target switch
         {
-            IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand, assignment, model),
-            ITupleOperation tuple => tuple.Elements
-                .AsStackEnumerable()
-                .Any((Assignment: assignment, Model: model), static (element, s) =>
-                    SelectsVariableByReference(element, s.Assignment, s.Model)),
+            IParenthesizedOperation parenthesized => SelectsVariableByReference(parenthesized.Operand, place),
             IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
             IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
                 property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable(),
             // A setter that a variable selected by reference receives: C# selects the variable before the value. A ref
             // struct value is made before the value as well and the frame cannot keep it
             IPropertyReferenceOperation { Instance: { } instance } =>
-                IsRefStructValue(instance) || SelectsVariableByReference(instance, assignment, model),
+                IsRefStructValue(instance) || SelectsVariableByReference(instance, place),
             IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
-                SelectsVariableByReference(instance, assignment, model),
-            IInlineArrayAccessOperation inlineArray =>
-                SelectsVariableByReference(inlineArray.Instance, assignment, model),
-            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, assignment, model),
+                SelectsVariableByReference(instance, place),
+            IInlineArrayAccessOperation inlineArray => SelectsVariableByReference(inlineArray.Instance, place),
+            IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, place),
             _ => false
         };
 
@@ -273,15 +352,15 @@ internal static class FrameUnholdableSplitContexts
     // value: it is made of the operations of IsPlainSelection alone, and reads no memory (another thread may write it
     // across the split) and no variable that the value writes. A variable or an element that a branch names is the same
     // place before and after the split, whatever its value. What else the order decides is left to ValueWritesMemory
-    private static bool StaysInPlace(IConditionalOperation conditional, IAssignmentOperation operation,
-        SemanticModel model)
+    private static bool StaysInPlace(IConditionalOperation conditional, in TargetPlace place)
     {
+        var (operation, following, model) = place;
         // [WHY] Parentheses and x! have no operation, so the syntax of the value may stand deeper than the
         // assignment: the assignment is taken from its own operation, not from the parent of the value.
         // The value of ??= runs only when the target is null, so the target must be read before it
         if (conditional.Syntax is not ConditionalExpressionSyntax syntax ||
             operation.Syntax is not AssignmentExpressionSyntax assignment ||
-            operation.Value.Syntax is not ExpressionSyntax value ||
+            operation.Value.Syntax is not ExpressionSyntax ||
             assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression) ||
             !IsPlainSelection(conditional))
         {
@@ -297,7 +376,12 @@ internal static class FrameUnholdableSplitContexts
             return false;
         }
 
-        var effects = ExpressionEffects.Of(value, model);
+        var effects = default(ExpressionEffects);
+        foreach (var later in following)
+        {
+            effects = effects.Union(ExpressionEffects.Of(later, model));
+        }
+
         var writes = effects.Writes;
         // [WHY] Set for every split, whatever the value itself writes: the other threads run before it ends
         writes.Memory = true;
@@ -308,7 +392,8 @@ internal static class FrameUnholdableSplitContexts
 
         // A check that C# makes before the value (a divisor of the condition, the bounds of an element that a branch
         // names) would come after what the value writes, and a compound assignment would read its target after it
-        if ((selection.MayThrow || isCompound) && ValueWritesMemory(value, model))
+        if ((selection.MayThrow || isCompound) &&
+            following.AsStackEnumerable().Any(model, static (later, m) => ValueWritesMemory(later, m)))
         {
             return false;
         }
@@ -318,8 +403,24 @@ internal static class FrameUnholdableSplitContexts
         // would refuse (c ? ref a[i] : ref b[i]) += Warp.ShuffleSync(mask, a[i], 0). Only the place that is named
         // differs, or the exception when one array is null and the index of the other is out of range
         return !(selection.MayThrow && effects.MayThrow) ||
-               (ExpressionTraps.MayTrapOnElementsOnly(assignment.Left, model) &&
-                ExpressionTraps.MayTrapOnElementsOnly(value, model));
+               (SelectedTarget(conditional).Syntax is ExpressionSyntax target &&
+                ExpressionTraps.MayTrapOnElementsOnly(target, model) &&
+                following.AsStackEnumerable()
+                    .All(model, static (later, m) => !ExpressionEffects.Of(later, m).MayThrow ||
+                                                   ExpressionTraps.MayTrapOnElementsOnly(later, m)));
+    }
+
+    // The target that the conditional selects: the target of the assignment, or the element of a deconstruction that
+    // holds it. [WHY] The other targets of a deconstruction are evaluated before it or are among the following operands
+    private static IOperation SelectedTarget(IConditionalOperation conditional)
+    {
+        IOperation target = conditional;
+        while (target.Parent is { } parent && parent is not (IAssignmentOperation or ITupleOperation))
+        {
+            target = parent;
+        }
+
+        return target;
     }
 
     // Adds the members and elements that the target names of the selected variable, (c ? ref u : ref v)[k].F: their
@@ -433,6 +534,13 @@ internal static class FrameUnholdableSplitContexts
                 case BinaryExpressionSyntax binary when
                     model.GetOperation(binary) is IBinaryOperation { OperatorMethod: null }:
                     return ValueWritesMemory(binary.Left, model) || ValueWritesMemory(binary.Right, model);
+                // An element of an array is read or named without a write of its own
+                case ElementAccessExpressionSyntax element when
+                    model.GetOperation(element) is IArrayElementReferenceOperation:
+                    return ValueWritesMemory(element.Expression, model) ||
+                           element.ArgumentList.Arguments
+                               .AsStackEnumerable()
+                               .Any(model, static (argument, m) => ValueWritesMemory(argument.Expression, m));
                 case InvocationExpressionSyntax invocation when
                     model.GetSymbolInfo(invocation).Symbol is IMethodSymbol callee &&
                     SyncIntrinsicClassifier.Classify(callee).Kind == SyncIntrinsicKind.WarpShuffle:

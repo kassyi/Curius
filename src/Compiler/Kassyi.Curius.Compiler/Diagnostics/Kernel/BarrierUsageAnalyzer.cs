@@ -136,21 +136,21 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
         method.HasAttribute(KnownAttributes.GpuKernel) &&
         CpuModelChoice.RunsOnStacksOnEveryPath(method, declaration, context.SemanticModel, models) &&
-        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, models.BuildsCpuPaths);
+        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel);
 
     // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
     // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
     // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
-    // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
-    // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
-    // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
-    // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
+    // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes.
+    // SplitAssignmentBinder binds the targets of a deconstruction, of ??= and of an assignment that the pass of the IR
+    // leaves before any split is moved, so such an assignment keeps the order too, unless another operand of its
+    // statement that it interferes with runs first
     private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol kernel, MethodDeclarationSyntax declaration,
-        SemanticModel model, bool buildsCpuPaths) =>
+        SemanticModel model) =>
         !SuspensionAnalysis.ReachesActiveMaskOnStack(kernel, model.Compilation) ||
         (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
-         !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
+         SplitAssignmentBinder.IsEvaluatedFirst(assignment, model)) ||
         (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
          StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&
@@ -230,6 +230,12 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             return;
         }
 
+        if (IsLiftedRefConditionalBranch(context, invocation))
+        {
+            (unsupportedContext, shuffleContext) =
+                FindUnsupportedContexts(invocation, context.SemanticModel, allowsRefConditionalBranch: true);
+        }
+
         if (TryReportWarpShuffleContext(context, invocation, callee, shuffleContext) ||
             !SuspensionAnalysis.IsSuspendingFunction(callee, context.SemanticModel.Compilation))
         {
@@ -256,19 +262,35 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // may. A split that the CPU paths would hoist out of a creation with a collection initializer, before what C#
     // evaluates first, is such a place for both until #2105
     internal static (string? Suspending, string? Shuffle) FindUnsupportedContexts(InvocationExpressionSyntax invocation,
-        SemanticModel model)
+        SemanticModel model, bool allowsRefConditionalBranch = false)
     {
         var initializerContext = CollectionInitializerSplitContext.IsReordered(invocation, model)
             ? CollectionInitializerSplitContext.Context
             : null;
         var reselectedReceiverContext = FindReselectedReceiverCallContext(invocation, model);
         return (
-            SplitPointPlacement.FindUnsupportedContext(invocation, model, isWarpShuffle: false)
+            SplitPointPlacement.FindUnsupportedContext(invocation, model, isWarpShuffle: false,
+                    allowsRefConditionalBranch)
                 ?? initializerContext
                 ?? reselectedReceiverContext,
-            SplitPointPlacement.FindUnsupportedContext(invocation, model, isWarpShuffle: true)
+            SplitPointPlacement.FindUnsupportedContext(invocation, model, isWarpShuffle: true,
+                    allowsRefConditionalBranch)
                 ?? initializerContext
                 ?? reselectedReceiverContext);
+    }
+
+    // [WHY] A kernel that both CPU paths write as it is on stacks keeps a split in a branch of a ref conditional where
+    // it stands, as CUDA does; only the structured passes (the state machine, a stack kernel that reaches
+    // Warp.ActiveMask()) write a branch to a temporary, which cannot be a reference. Only this context is lifted: the
+    // others around the conditional are looked for again. Asked only for a call that splits, as the eligibility walks
+    // the body. The form is found as the model choice finds it (StateMachineOnlyFormFinder)
+    private static bool IsLiftedRefConditionalBranch(SyntaxNodeAnalysisContext context,
+        InvocationExpressionSyntax invocation)
+    {
+        var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
+        return StateMachineOnlyFormFinder.FindRefConditionalBranchSplit(invocation, context.SemanticModel,
+                   models.BuildsCpuPaths) != null &&
+               IsStackOnlyKernel(context, models);
     }
 
     // A struct instance [GpuDeviceFunction] call whose receiver is passed by reference and selected by a call, a

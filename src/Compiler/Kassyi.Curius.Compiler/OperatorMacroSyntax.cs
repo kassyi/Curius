@@ -75,6 +75,11 @@ internal static class OperatorMacroSyntax
         };
     }
 
+    // A && or || that calls a user-defined & or | and tests its left operand with operator false or true
+    internal static bool IsUserDefinedShortCircuit(BinaryExpressionSyntax binary, SemanticModel semanticModel) =>
+        binary.IsKind(SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression) &&
+        GetOperator(binary, semanticModel) is { Method: not null, IsLifted: false, Test: not null };
+
     // The operator false or true that the lowering marker __curius_truth_test (carrying the original span of the
     // && or ||) stands for
     internal static IMethodSymbol? GetTruthTest(SyntaxNode marker, SemanticModel semanticModel)

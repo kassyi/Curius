@@ -1,6 +1,6 @@
 namespace Kassyi.Curius.Compiler.Lowering;
 
-/// <summary>What the lowering does with one target of a deconstruction to keep the order C# evaluates it in.</summary>
+/// <summary>What the lowering does with one target of an assignment to keep the order C# evaluates it in.</summary>
 internal enum DeconstructionTargetKind
 {
     /// <summary>
@@ -25,18 +25,24 @@ internal enum DeconstructionTargetKind
     Nested,
 
     /// <summary>
-    /// A form the classifier does not list, or a setter whose receiver a call selects. The rewriter leaves the
-    /// assignment as it was, so it is not bound; the analyzer reports the setter of a call's result (CURI0062) where a
-    /// split follows, but not yet the setter of a span element (#3044).
+    /// A property or an indexer without ref return whose receiver is a variable of the kind <see cref="Reference"/>
+    /// (<c>Slot(ref s).Prop</c>, <c>span[i].Prop</c>): the receiver is bound to a reference before the value, and the
+    /// setter is called on it after the value.
+    /// </summary>
+    SetterOfReference,
+
+    /// <summary>
+    /// A form the classifier does not list. The binder leaves the assignment as it was, and the analyzer reports it
+    /// where a split follows (CURI0062).
     /// </summary>
     Unknown
 }
 
 /// <summary>
-/// The closed classification of the targets of a deconstruction <c>(t0, t1, ...) = value</c>. C# evaluates the parts of
-/// every target from left to right before the value and stores after it (the C# specification, deconstruction
-/// assignment), where a lowering that hoists a split point out of the value would evaluate them after it.
-/// <see cref="WarpInstructionRewriter"/> binds each leaf by its kind.
+/// The closed classification of the targets of a deconstruction <c>(t0, t1, ...) = value</c>, and of the one target of
+/// <c>??=</c> and of a simple assignment. C# evaluates the parts of every target from left to right before the value
+/// and stores after it (the C# specification, deconstruction assignment), where a lowering that hoists a split point
+/// out of the value would evaluate them after it. <see cref="SplitAssignmentBinder"/> binds each leaf by its kind.
 /// </summary>
 internal static class DeconstructionTargets
 {
@@ -88,24 +94,44 @@ internal static class DeconstructionTargets
     }
 
     /// <summary>
-    /// Whether <see cref="WarpInstructionRewriter"/> binds the targets of <paramref name="assignment"/> before its
-    /// value: a deconstruction whose leaves all have a kind that the rewriter handles. A stack body that reaches
+    /// The targets of <paramref name="assignment"/> in the order C# evaluates them: the leaves of a deconstruction,
+    /// none for <c>var (x, y)</c>, and the left side of any other assignment.
+    /// </summary>
+    public static ImmutableArray<ExpressionSyntax> Leaves(AssignmentExpressionSyntax assignment) =>
+        assignment.Left switch
+        {
+            TupleExpressionSyntax targets => Leaves(targets),
+            DeclarationExpressionSyntax => ImmutableArray<ExpressionSyntax>.Empty,
+            var target => [target]
+        };
+
+    /// <summary>
+    /// Whether <see cref="SplitAssignmentBinder"/> binds the targets of <paramref name="assignment"/> before its value:
+    /// a deconstruction, a <c>??=</c>, or a simple assignment whose value the split pass of the IR leaves to the syntax
+    /// passes (<see cref="IsLeftBySplitPass"/>), whose targets all have a kind it handles. A stack body that reaches
     /// <c>Warp.ActiveMask()</c> keeps the C# order for such an assignment, so the analyzer accepts a reference target
-    /// there (CURI0062), unless a split runs only on one branch of the value: <see cref="ConditionalEvaluationRewriter"/>
-    /// moves it in front of the statement before the targets are bound.
+    /// there (CURI0062).
     /// </summary>
     public static bool BindsBeforeValue(AssignmentExpressionSyntax assignment, SemanticModel model)
     {
-        if (!assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
-            assignment.Left is not TupleExpressionSyntax targets)
+        var isBound = assignment.Kind() switch
+        {
+            // ??= of a computed property is CURI0003 on every path: the transpiler has no form for it
+            SyntaxKind.CoalesceAssignmentExpression => !IsComputedProperty(assignment.Left, model),
+            SyntaxKind.SimpleAssignmentExpression =>
+                assignment.Left is TupleExpressionSyntax or DeclarationExpressionSyntax ||
+                IsLeftBySplitPass(assignment.Right, model),
+            _ => false
+        };
+        if (!isBound)
         {
             return false;
         }
 
-        foreach (var leaf in Leaves(targets))
+        foreach (var leaf in Leaves(assignment))
         {
             if (Classify(leaf, model) is not (DeconstructionTargetKind.InPlace or DeconstructionTargetKind.ValueParts
-                or DeconstructionTargetKind.Reference))
+                or DeconstructionTargetKind.Reference or DeconstructionTargetKind.SetterOfReference))
             {
                 return false;
             }
@@ -113,6 +139,37 @@ internal static class DeconstructionTargets
 
         return true;
     }
+
+    /// <summary>
+    /// Whether <paramref name="tuple"/> is the targets of a deconstruction, or a tuple of targets in it.
+    /// </summary>
+    public static bool IsTarget(TupleExpressionSyntax tuple)
+    {
+        SyntaxNode node = tuple;
+        while (node.Parent is ParenthesizedExpressionSyntax or ArgumentSyntax { Parent: TupleExpressionSyntax }
+               or TupleExpressionSyntax)
+        {
+            node = node.Parent;
+        }
+
+        return node.Parent is AssignmentExpressionSyntax assignment && assignment.Left == node;
+    }
+
+    // A tuple literal and a user-defined && or || have no IR expression, so a statement whose value holds one reaches
+    // the syntax passes with its splits
+    private static bool IsLeftBySplitPass(ExpressionSyntax value, SemanticModel model) =>
+        value.DescendantNodesAndSelf()
+            .AsStackEnumerable()
+            .Any(model, static (node, m) => node is TupleExpressionSyntax ||
+                                            (node is BinaryExpressionSyntax binary &&
+                                             OperatorMacroSyntax.IsUserDefinedShortCircuit(binary, m)));
+
+    private static bool IsComputedProperty(ExpressionSyntax target, SemanticModel model) =>
+        model.GetSymbol(target.UnwrapParenthesesAndNullForgiving()) is IPropertySymbol
+        {
+            ReturnsByRef: false
+        } property &&
+        StructAbiMembers.HasAccessorFunctions(property);
 
     private static void CollectLeaves(TupleExpressionSyntax tuple, ImmutableArray<ExpressionSyntax>.Builder leaves)
     {
@@ -164,7 +221,7 @@ internal static class DeconstructionTargets
     }
 
     // A property or an indexer without ref return: C# evaluates its receiver and indices first and calls the setter
-    // when it stores. A receiver that a call or a ref property selects has no form to bind here
+    // when it stores
     private static DeconstructionTargetKind ClassifyAccessor(ExpressionSyntax target, SemanticModel model)
     {
         var receiver = target switch
@@ -174,9 +231,14 @@ internal static class DeconstructionTargets
                 element.Expression,
             _ => null
         };
-        if (receiver is null || SpilledArguments.SelectsByReference(receiver, model))
+        if (receiver is null)
         {
             return DeconstructionTargetKind.Unknown;
+        }
+
+        if (SpilledArguments.SelectsByReference(receiver, model))
+        {
+            return DeconstructionTargetKind.SetterOfReference;
         }
 
         return HasLocationParts(target) ? DeconstructionTargetKind.ValueParts : DeconstructionTargetKind.InPlace;

@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Ir.Splitting;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
@@ -21,14 +23,26 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// omitted.
 /// </param>
 /// <param name="semanticModel">
-/// A semantic model of the body, used to recognize user-defined <c>&amp;&amp;</c> / <c>||</c> operators and to keep the
-/// C# evaluation order of an assignment target before a user-defined conditional.
+/// A semantic model of the body, used to recognize user-defined <c>&amp;&amp;</c> / <c>||</c> operators and to bind
+/// what C# evaluates before a split of an assignment (<see cref="SplitAssignmentBinder"/>). Without it, nothing is
+/// bound.
 /// </param>
 public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, SemanticModel? semanticModel = null)
     : CSharpSyntaxRewriter, IBlockLoweringPass
 {
     private readonly LoweringTempNames _names = names ?? new LoweringTempNames();
     private readonly SemanticModel? _semanticModel = semanticModel;
+    private SplitAssignmentBinder? _binder;
+
+    /// <summary>
+    /// Where the temporaries of the method live. A reference that an assignment target selects is bound to a local only
+    /// on the stack models: the frame of a state machine cannot hold it across a split.
+    /// </summary>
+    internal IrSpillForm Form { get; init; } = IrSpillForm.Frame;
+
+    // Made on the first use, when Form is set
+    private SplitAssignmentBinder? Binder =>
+        _semanticModel == null ? null : _binder ??= new SplitAssignmentBinder(_names, _semanticModel, Form);
 
     /// <summary>Rewrites the conditional operators in the block that need it.</summary>
     public BlockSyntax Rewrite(BlockSyntax block) =>
@@ -46,12 +60,14 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
 
     public override SyntaxNode? Visit(SyntaxNode? node)
     {
-        // An embedded statement without braces ('if (c) x = a && S();') has no list for the temporary
+        // An embedded statement without braces ('if (c) x = a && S();', 'if (c) (a[i], x) = S();') has no list for the
+        // temporaries
         if (node is StatementSyntax statement and not BlockSyntax &&
-            statement.Parent is not (BlockSyntax or SwitchSectionSyntax or LabeledStatementSyntax) &&
-            FindConditional(statement) != null)
+            statement.Parent is not (BlockSyntax or SwitchSectionSyntax or LabeledStatementSyntax))
         {
-            return VisitBlock(SyntaxFactory.Block(statement));
+            var rewritten = ImmutableArray.CreateBuilder<StatementSyntax>();
+            RewriteStatement(statement, rewritten);
+            return rewritten.Count == 1 ? rewritten[0] : SyntaxFactory.Block(rewritten);
         }
 
         return base.Visit(node);
@@ -68,146 +84,67 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
 
     private SyntaxList<StatementSyntax> RewriteStatements(SyntaxList<StatementSyntax> statements)
     {
-        var newStatements = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count);
-        var pending = new Stack<StatementSyntax>();
-
-        for (var i = statements.Count - 1; i >= 0; i--)
+        var rewritten = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count);
+        foreach (var statement in statements)
         {
-            pending.Push(statements[i]);
+            RewriteStatement(statement, rewritten);
         }
 
-        // A rewritten statement goes back on the stack: its operands may hold further conditional operators
+        return SyntaxFactory.List(rewritten);
+    }
+
+    private void RewriteStatement(StatementSyntax original, ImmutableArray<StatementSyntax>.Builder rewritten)
+    {
+        var pending = new Stack<StatementSyntax>();
+        pending.Push(original);
+
+        // A rewritten statement goes back on the stack: its operands may hold further conditional operators. One whose
+        // targets and elements are bound gives no further temporaries, so it is not bound twice
         while (pending.Count > 0)
         {
             var statement = pending.Pop();
             // [WHY] A statement the split pass of the IR wrote out has no conditional left that holds a split
             if (statement.HasAnnotations(LoweringAnnotations.IrLoweredAnnotationKind))
             {
-                newStatements.Add(statement);
+                rewritten.Add(statement);
                 continue;
             }
 
-            if (FindConditional(statement) is not { } conditional)
+            var conditional = FindConditional(statement);
+            if (Binder is { } binder && binder.TryBind(statement, conditional, out var bound))
             {
-                newStatements.Add(Visit(statement) as StatementSyntax
-                                  ?? throw new InvalidOperationException(
-                                      "Conditional evaluation lowering removed a statement."));
+                PushAll(pending, bound);
                 continue;
             }
 
-            if (conditional is BinaryExpressionSyntax logical && IsUserDefined(logical))
+            if (conditional == null)
             {
-                var (targetPrefix, spilledLeft) = SpillAssignmentTarget(statement, logical);
-                var (prefix, temp) = LowerUserDefined(logical);
-                var replacement = temp.WithTriviaFrom(logical);
-                var rewrittenStatement = spilledLeft != null &&
-                                         statement is ExpressionStatementSyntax
-                                         {
-                                             Expression: AssignmentExpressionSyntax assignment
-                                         } expressionStatement
-                    ? expressionStatement.WithExpression(
-                        assignment
-                            .WithLeft(spilledLeft.WithTriviaFrom(assignment.Left))
-                            .WithRight(assignment.Right.ReplaceNode(logical, replacement)))
-                    : statement.ReplaceNode(logical, replacement);
-                pending.Push(rewrittenStatement);
-                for (var i = prefix.Length - 1; i >= 0; i--)
-                {
-                    pending.Push(prefix[i]);
-                }
-
-                for (var i = targetPrefix.Length - 1; i >= 0; i--)
-                {
-                    pending.Push(targetPrefix[i]);
-                }
-
+                // Not Visit, which would take a statement without a parent for an embedded one
+                rewritten.Add(base.Visit(statement) as StatementSyntax
+                              ?? throw new InvalidOperationException(
+                                  "Conditional evaluation lowering removed a statement."));
                 continue;
             }
 
-            var (builtinPrefix, builtinTemp) = Lower(conditional);
-            pending.Push(statement.ReplaceNode(conditional, builtinTemp.WithTriviaFrom(conditional)));
-            for (var i = builtinPrefix.Length - 1; i >= 0; i--)
-            {
-                pending.Push(builtinPrefix[i]);
-            }
+            var (prefix, temp) = conditional is BinaryExpressionSyntax logical && IsUserDefined(logical)
+                ? LowerUserDefined(logical)
+                : Lower(conditional);
+            pending.Push(statement.ReplaceNode(conditional, temp.WithTriviaFrom(conditional)));
+            PushAll(pending, prefix);
         }
-
-        return SyntaxFactory.List(newStatements);
     }
 
-    // A && or || that calls a user-defined & or | and tests its left operand with operator false or true
+    // Pushes the statements so that the first one is popped first
+    private static void PushAll(Stack<StatementSyntax> pending, ImmutableArray<StatementSyntax> statements)
+    {
+        for (var i = statements.Length - 1; i >= 0; i--)
+        {
+            pending.Push(statements[i]);
+        }
+    }
+
     private bool IsUserDefined(BinaryExpressionSyntax binary) =>
-        _semanticModel != null &&
-        OperatorMacroSyntax.GetOperator(binary, _semanticModel) is
-        {
-            Method: not null,
-            IsLifted: false,
-            Test: not null
-        };
-
-    // Spills the parts of a simple assignment's target (indices, array or pointer receiver, pointer of *p / p->F)
-    // before a user-defined && or || in its right operand, so C# evaluates the target parts before the left operand
-    // while keeping any element check on the final store
-    private (ImmutableArray<StatementSyntax> Prefix, ExpressionSyntax? SpilledLeft) SpillAssignmentTarget(
-        StatementSyntax statement,
-        BinaryExpressionSyntax conditional)
-    {
-        if (statement is not ExpressionStatementSyntax
-            {
-                Expression: AssignmentExpressionSyntax
-                {
-                    RawKind: (int)SyntaxKind.SimpleAssignmentExpression
-                } assignment
-            } ||
-            !IsDescendant(conditional, assignment.Right))
-        {
-            return (ImmutableArray<StatementSyntax>.Empty, null);
-        }
-
-        var arguments = SyntaxFactory.SeparatedList(
-            [
-                SyntaxFactory.Argument(assignment.Left.WithoutTrivia())
-                    .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword)),
-                SyntaxFactory.Argument(assignment.Right.WithoutTrivia())
-            ]
-        );
-        var prefix = ImmutableArray.CreateBuilder<StatementSyntax>();
-        var compilation = _semanticModel?.Compilation;
-        var spilledLeft = LocationPartSpiller.SpillLocation(
-            assignment.Left,
-            arguments,
-            0,
-            _semanticModel,
-            expression =>
-            {
-                var tempName = _names.NextArgument();
-                prefix.Add(LoweringSyntax.DeclareTemporary(
-                    tempName,
-                    expression.WithoutTrivia().WithSpilledTypeSpanFrom(expression, compilation),
-                    expression,
-                    compilation,
-                    new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
-                return SyntaxFactory.IdentifierName(tempName)
-                    .WithSpilledTypeSpanFrom(expression, compilation)
-                    .WithTriviaFrom(expression);
-            });
-        return prefix.Count == 0
-            ? (ImmutableArray<StatementSyntax>.Empty, null)
-            : (prefix.ToImmutable(), spilledLeft);
-    }
-
-    private static bool IsDescendant(SyntaxNode node, SyntaxNode ancestor)
-    {
-        for (var current = node; current != null; current = current.Parent)
-        {
-            if (ReferenceEquals(current, ancestor))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
+        _semanticModel != null && OperatorMacroSyntax.IsUserDefinedShortCircuit(binary, _semanticModel);
 
     // var <left> = default; <left> = <x>; var <result> = default;
     // if (__curius_truth_test(<left>)) { <result> = <left>; } else { <result> = <left> & <y>; }
@@ -292,44 +229,25 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
     /// The first conditional operator, in evaluation order, of the statement's own expressions whose conditionally
     /// evaluated operand holds a warp primitive or a call that may suspend.
     /// </summary>
-    /// <remarks>
-    /// Nested statements, lambdas and loop headers are left out: nested statements have their own list, and a loop
-    /// header is lowered after <see cref="LoopRewriter"/> has turned it into a statement of the flat list.
-    /// </remarks>
     private static ExpressionSyntax? FindConditional(StatementSyntax statement)
     {
-        if (statement is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or ForEachStatementSyntax
-            or LabeledStatementSyntax)
-        {
-            return null;
-        }
-
-        foreach (var node in statement.DescendantNodes(child =>
-                     child == statement ||
-                     child is not (StatementSyntax or LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)))
+        foreach (var node in LoweringSyntax.OwnExpressionNodes(statement))
         {
             switch (node)
             {
                 case BinaryExpressionSyntax binary when
                     binary.IsKind(SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression) &&
-                    ContainsWarpPrimitive(binary.Right):
+                    BarrierHelper.ContainsWarpPrimitive(binary.Right):
                     return binary;
                 case ConditionalExpressionSyntax ternary when
-                    ContainsWarpPrimitive(ternary.WhenTrue) || ContainsWarpPrimitive(ternary.WhenFalse):
+                    BarrierHelper.ContainsWarpPrimitive(ternary.WhenTrue) ||
+                    BarrierHelper.ContainsWarpPrimitive(ternary.WhenFalse):
                     return ternary;
             }
         }
 
         return null;
     }
-
-    private static bool ContainsWarpPrimitive(SyntaxNode node) =>
-        node.DescendantNodesAndSelf()
-            .AsStackEnumerable()
-            .Any(static descendant =>
-                descendant is InvocationExpressionSyntax invocation &&
-                (BarrierHelper.IsWarpShuffle(invocation) || BarrierHelper.IsSuspendingCall(invocation))
-            );
 
     // <target> = <value>;
     private static ExpressionStatementSyntax Assign(IdentifierNameSyntax target, ExpressionSyntax value) =>

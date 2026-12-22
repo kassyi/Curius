@@ -1,10 +1,27 @@
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
-/// The statements that the lowering passes build in many places: jumps, labels and <c>var</c> locals.
+/// The statements that the lowering passes build in many places: jumps, labels and <c>var</c> locals; and the walk over
+/// the expressions of a statement that they hoist split points out of.
 /// </summary>
 internal static class LoweringSyntax
 {
+    /// <summary>
+    /// The nodes of the expressions that <paramref name="statement"/> itself evaluates, a node before its children and
+    /// the others in source order.
+    /// </summary>
+    /// <remarks>
+    /// Nested statements, lambdas and loop headers are left out: nested statements have their own list, and a loop
+    /// header is lowered after <see cref="LoopRewriter"/> has turned it into a statement of the flat list.
+    /// </remarks>
+    public static IEnumerable<SyntaxNode> OwnExpressionNodes(StatementSyntax statement) =>
+        statement is WhileStatementSyntax or DoStatementSyntax or ForStatementSyntax or CommonForEachStatementSyntax
+            or LabeledStatementSyntax
+            ? []
+            : statement.DescendantNodes(child =>
+                child == statement ||
+                child is not (StatementSyntax or LambdaExpressionSyntax or AnonymousMethodExpressionSyntax));
+
     // goto <label>;
     public static GotoStatementSyntax Goto(string label) =>
         SyntaxFactory.GotoStatement(SyntaxKind.GotoStatement, SyntaxFactory.IdentifierName(label));
