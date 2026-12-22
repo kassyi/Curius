@@ -17,14 +17,19 @@ public unsafe struct BarrierWaitingResource : IDisposable
     }
 }
 
-/// <summary>A resource whose <c>Dispose</c> waits at an mbarrier for an arrival that its own thread makes in the body.</summary>
+/// <summary>
+/// A resource whose <c>Dispose</c> waits at an mbarrier for an arrival that its own thread makes in the body, and counts
+/// the threads that run on after the wait.
+/// </summary>
 public unsafe struct OwnArrivalWaitingResource : IDisposable
 {
     public ulong* Barrier;
+    public int[] Passed;
 
     public void Dispose()
     {
         Gpu.MBarrierWait(ref *Barrier, 0);
+        Interlocked.Add(ref Passed[0], 1);
     }
 }
 
@@ -141,7 +146,7 @@ public static partial class UsingUnwindBarrierKernels
     // its Dispose. A thread whose key is FailKey fails before its arrival, so the barrier never completes: the wait of
     // the failing thread is for its own missing arrival, and the others wait for it as well
     [GpuKernel]
-    public static unsafe void DisposeWaitsForOwnArrivalKernel(int[] keys, int[] result)
+    public static unsafe void DisposeWaitsForOwnArrivalKernel(int[] keys, int[] result, int[] passed)
     {
         int tid = ThreadIndex.X;
         var barrier = new SharedMemory<ulong>(1);
@@ -153,7 +158,7 @@ public static partial class UsingUnwindBarrierKernels
         Gpu.SyncThreads();
         fixed (ulong* p = &barrier[0])
         {
-            using (var r = new OwnArrivalWaitingResource { Barrier = p })
+            using (var r = new OwnArrivalWaitingResource { Barrier = p, Passed = passed })
             {
                 int value = keys[tid] switch { 0 => tid + 1, 1 => -tid - 1 };
                 Gpu.MBarrierArrive(ref *p);
@@ -167,7 +172,7 @@ public static partial class UsingUnwindBarrierKernels
     // which is in the Dispose: a wait for a wait across two kinds of barrier. The threads of block 1 wait at the grid
     // barrier for block 0. Thread 0 never reaches the grid barrier, so no run without a failure completes
     [GpuKernel(Cooperative = true)]
-    public static unsafe void DisposeWaitsForMatesAtGridBarrierKernel(int[] keys, int[] result)
+    public static unsafe void DisposeWaitsForMatesAtGridBarrierKernel(int[] keys, int[] result, int[] passed)
     {
         int tid = ThreadIndex.X;
         int index = BlockIndex.X * BlockDimension.X + tid;
@@ -182,7 +187,7 @@ public static partial class UsingUnwindBarrierKernels
         {
             fixed (ulong* p = &barrier[0])
             {
-                using (var r = new OwnArrivalWaitingResource { Barrier = p })
+                using (var r = new OwnArrivalWaitingResource { Barrier = p, Passed = passed })
                 {
                     result[0] = keys[0] switch { 0 => 1, 1 => 2 };
                 }

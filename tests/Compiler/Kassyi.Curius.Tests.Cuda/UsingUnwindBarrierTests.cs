@@ -24,7 +24,8 @@ public sealed class UsingUnwindBarrierTests
     // [WHY] With spin 0 thread 0 fails only after every other thread arrived, so its wait completes at its first poll and
     // the cleanup after the wait (log[1]) runs. With a slow arrival the wait normally reaches its check of the abort word
     // (every 1024 polls) and leaves the thread inside the Dispose, but no delay guarantees that the arrival comes later,
-    // so either outcome is accepted there; DisposeWaitsForOwnArrival has an arrival that never comes
+    // so either outcome is accepted there; DisposeWaitsForOwnArrival has an arrival that never comes, so no thread may run
+    // on after its wait
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(0)]
@@ -60,14 +61,16 @@ public sealed class UsingUnwindBarrierTests
         var keys = new int[BlockSize];
         keys[5] = UsingUnwindBarrierKernels.FailKey;
         var result = Filled(BlockSize);
+        var passed = new int[1];
 
         var launch = Task.Run(() => Record.Exception(() =>
-            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(keys, result, blockDimX: BlockSize)));
+            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(keys, result, passed, blockDimX: BlockSize)));
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
         var ex = Assert.IsType<SwitchExpressionException>(thrown);
         Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
         AssertArrivedThreadsWrote(result, 5);
+        Assert.Equal(0, passed[0]);
     }
 
     // [WHY] The same without a failure: the kernel itself does not hang
@@ -78,12 +81,14 @@ public sealed class UsingUnwindBarrierTests
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         var keys = new int[BlockSize];
         var result = Filled(BlockSize);
+        var passed = new int[1];
 
         var launch = Task.Run(() =>
-            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(keys, result, blockDimX: BlockSize));
+            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(keys, result, passed, blockDimX: BlockSize));
         await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
         Assert.Equal(Enumerable.Range(1, BlockSize), result);
+        Assert.Equal(BlockSize, passed[0]);
     }
 
     // [WHY] Two threads of different warps owe their arrivals: the second record is dropped, one error is thrown, and
@@ -98,14 +103,16 @@ public sealed class UsingUnwindBarrierTests
         keys[3] = UsingUnwindBarrierKernels.FailKey;
         keys[40] = UsingUnwindBarrierKernels.FailKey;
         var result = Filled(Threads);
+        var passed = new int[1];
 
         var launch = Task.Run(() => Record.Exception(() =>
-            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(keys, result, blockDimX: Threads)));
+            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(keys, result, passed, blockDimX: Threads)));
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
         var ex = Assert.IsType<SwitchExpressionException>(thrown);
         Assert.Contains((string)ex.Data["Curius.ThreadIndex"], new[] { "(3,0,0)", "(40,0,0)" });
         AssertArrivedThreadsWrote(result, 3, 40);
+        Assert.Equal(0, passed[0]);
     }
 
     // [WHY] The Dispose of thread 0 waits at an mbarrier for threads that wait at the grid barrier, whose block barrier
@@ -117,15 +124,17 @@ public sealed class UsingUnwindBarrierTests
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         int[] keys = [UsingUnwindBarrierKernels.FailKey];
         var result = Filled(2 * BlockSize);
+        var passed = new int[1];
 
         var launch = Task.Run(() => Record.Exception(() =>
-            UsingUnwindBarrierKernels.LaunchDisposeWaitsForMatesAtGridBarrierKernel(keys, result, gridDimX: 2,
+            UsingUnwindBarrierKernels.LaunchDisposeWaitsForMatesAtGridBarrierKernel(keys, result, passed, gridDimX: 2,
                 blockDimX: BlockSize)));
         var thrown = await launch.WaitAsync(TimeSpan.FromSeconds(30));
 
         var ex = Assert.IsType<SwitchExpressionException>(thrown);
         Assert.Equal("(0,0,0)", ex.Data["Curius.ThreadIndex"]);
         Assert.All(result, static value => Assert.Equal(Untouched, value));
+        Assert.Equal(0, passed[0]);
     }
 
     // [WHY] The record of thread 0 is replaceable only by thread 0 itself: a thread of another warp that fails
@@ -259,24 +268,29 @@ public sealed class UsingUnwindBarrierTests
             var failing = new int[BlockSize];
             failing[5] = UsingUnwindBarrierKernels.FailKey;
             var result = new int[BlockSize];
+            var passed = new int[1];
             using var scope = new GpuKernelLoader.CudaContextScope();
             using var stream = new CudaStream();
             using var dKeys = new GpuBuffer<int>(BlockSize);
             using var dResult = new GpuBuffer<int>(BlockSize);
+            using var dPassed = new GpuBuffer<int>(1);
             dKeys.CopyToDevice(failing);
             using (var graph = CapturedGraph.Capture(stream, hStream =>
                 UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernelPtr(dKeys.ToProxy(),
-                    dResult.ToProxy(), blockDimX: BlockSize, hStream: hStream)))
+                    dResult.ToProxy(), dPassed.ToProxy(), blockDimX: BlockSize, hStream: hStream)))
             {
                 for (int replay = 0; replay < 2; replay++)
                 {
                     dResult.CopyToDevice(Filled(BlockSize));
+                    dPassed.CopyToDevice(new int[1]);
                     graph.Launch(stream);
                     var ex = Assert.Throws<SwitchExpressionException>(stream.Synchronize);
                     Assert.Null(ex.InnerException);
                     Assert.Equal("(5,0,0)", ex.Data["Curius.ThreadIndex"]);
                     dResult.CopyToHost(result);
                     AssertArrivedThreadsWrote(result, 5);
+                    dPassed.CopyToHost(passed);
+                    Assert.Equal(0, passed[0]);
                 }
 
                 dKeys.CopyToDevice(new int[BlockSize]);
@@ -288,7 +302,7 @@ public sealed class UsingUnwindBarrierTests
             }
 
             var direct = Filled(BlockSize);
-            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(new int[BlockSize], direct,
+            UsingUnwindBarrierKernels.LaunchDisposeWaitsForOwnArrivalKernel(new int[BlockSize], direct, passed,
                 blockDimX: BlockSize);
             Assert.Equal(Enumerable.Range(1, BlockSize), direct);
         }).WaitAsync(TimeSpan.FromSeconds(60));
