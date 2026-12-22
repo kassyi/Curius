@@ -14,6 +14,8 @@ interface HistoryEntry {
   keys?: CommandKeys;
   /** The learned compile memory in MB (learnCompileMb); absent until a run with a measured compiler server ended. */
   compileMb?: number;
+  /** Whether the command compiles, as its last job said; absent when no plugin knew, and from an older history. */
+  compiles?: boolean;
 }
 
 /** Where the compile memory of a command came from: its own entry, a fallback level, the largest learned, or the config. */
@@ -80,6 +82,7 @@ export class RunHistory {
               lastUsed,
               ...(keys !== undefined ? { keys } : {}),
               ...(compileMb !== undefined ? { compileMb } : {}),
+              ...(isObject(entry) && typeof entry.compiles === "boolean" ? { compiles: entry.compiles } : {}),
             };
           }
         }
@@ -127,14 +130,28 @@ export class RunHistory {
 
   /**
    * The compile memory of a command in MB: its own learned value, else the median of the similar commands' (the
-   * fallback levels), else the largest value learned for any command, else `unknownMb`.
+   * fallback levels), else the largest value learned for any command, else `unknownMb`. The kind of a command does not
+   * tell a build from a run with --no-build, whose value is near 0, as its shape does: for a command that `compiles`,
+   * that level looks only at the commands known to compile.
    */
-  compileMemory(command: string, context: KeyContext, unknownMb: number, keys?: CommandKeys): CompileMemory {
+  compileMemory(
+    command: string,
+    context: KeyContext,
+    unknownMb: number,
+    keys?: CommandKeys,
+    compiles?: boolean,
+  ): CompileMemory {
     const own = this.commands[RunHistory.key(command)]?.compileMb;
     if (own !== undefined) {
       return { mb: own, from: "exact" };
     }
-    const similar = this._fallback.lookupValue(command, context, (entry) => entry.compileMb, keys);
+    const similar = this._fallback.lookupValue(
+      command,
+      context,
+      (entry, level) =>
+        level === "kind" && compiles === true && entry.compiles !== true ? undefined : entry.compileMb,
+      keys,
+    );
     if (similar !== null) {
       return { mb: similar.value, from: similar.from };
     }
@@ -148,6 +165,7 @@ export class RunHistory {
    * `context`: the directory and worktree the command ran in, in which its keys are made (none: paths as written).
    * `compileSampleMb`: how far the compiler server of its worktree grew while it ran (absent: nothing was measured).
    * `compileMayLower`: false for a run that did not succeed, whose sample may raise the learned value but not lower it.
+   * `compiles`: whether the command compiles, as its job said (undefined: not known, which leaves what is recorded).
    */
   record(
     command: string,
@@ -158,6 +176,7 @@ export class RunHistory {
     keys?: CommandKeys,
     compileSampleMb?: number,
     compileMayLower = true,
+    compiles?: boolean,
   ): void {
     this.nextId = Math.max(this.nextId, nextId);
     const key = RunHistory.key(command);
@@ -168,6 +187,7 @@ export class RunHistory {
     if (compileSampleMb !== undefined && Number.isFinite(compileSampleMb) && compileSampleMb >= 0) {
       entry.compileMb = learnCompileMb(entry.compileMb, Math.min(compileSampleMb, LargestCompileMb), compileMayLower);
     }
+    entry.compiles = compiles ?? entry.compiles;
     this.commands[key] = entry;
     this._fallback.invalidate();
     const commandNames = Object.keys(this.commands);

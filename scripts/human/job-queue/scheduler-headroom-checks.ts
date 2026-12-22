@@ -679,6 +679,9 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
     assert.strictEqual(headroom.chargeMb(made(learnedCommand)), 100 + 700, "the command's own value is counted");
     assert.strictEqual(headroom.chargeMb(made("node scripts/other.js")), 100 + 700, "so is that of a similar command");
     assert.strictEqual(headroom.chargeMb(made(learnedCommand, { compiles: false })), 100, "a plugin that says no wins");
+    // A command of the same kind that ran without compiling says nothing about one that compiles
+    server.history.record("node scripts/tiny.js", 1000, undefined, 1, context, undefined, 0, true, false);
+    assert.strictEqual(headroom.chargeMb(made("node scripts/other.js", { compiles: true })), 100 + 700);
 
     // What a running job still owes: the learned value less how far its server has grown
     const running = made(learnedCommand, { compiles: true });

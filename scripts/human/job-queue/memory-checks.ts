@@ -14,7 +14,7 @@ import { PassThrough } from "node:stream";
 import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
 import { HeldHandleTrustMs, MemoryHeadroomVariable, MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
-import type { KeyContext } from "./estimate-key.ts";
+import type { CommandKeys, KeyContext } from "./estimate-key.ts";
 import { learnCompileMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
 import {
@@ -126,6 +126,38 @@ export function checkCompileMemoryFallback(assert: AssertModule): void {
     // A command that is like none (and one that ran with no sample) takes the largest value learned
     assert.deepStrictEqual(memory("ruby other.rb"), { mb: 4000, from: "largest" });
     assert.deepStrictEqual(memory("python make-art.py"), { mb: 4000, from: "largest" });
+  });
+}
+
+/** A command that compiles does not take the value of one of its kind that compiles nothing, or may compile nothing. */
+export function checkCompileMemoryOfKind(assert: AssertModule): void {
+  withDirectory((directory) => {
+    const file = path.join(directory, "history.json");
+    let history = new RunHistory(file, () => {});
+    const keys = (shape: string): CommandKeys => ({ normalized: shape, shape, kind: "test" });
+    const record = (name: string, sampleMb: number, compiles?: boolean): void =>
+      history.record(name, 1000, undefined, 1, Windows, keys(name), sampleMb, true, compiles);
+    const memory = (compiles?: boolean) => history.compileMemory("new", Windows, 3800, keys("new"), compiles);
+    record("tests-only", 0.4, false);
+    record("unknown", 0.4);
+    assert.deepStrictEqual(memory(), { mb: 0.4, from: "kind" }, "a job nobody knows about looks at every command");
+    assert.deepStrictEqual(memory(true), { mb: 0.4, from: "largest" }, "none of its kind is known to compile");
+    record("build-a", 6000, true);
+    record("build-b", 5000, true);
+    assert.deepStrictEqual(memory(true), { mb: 5500, from: "kind" }, "the median of those that compile");
+    history = new RunHistory(file, () => {});
+    assert.deepStrictEqual(memory(true), { mb: 5500, from: "kind" }, "the answer is kept on disk");
+    assert.strictEqual(history.commands["unknown"]?.compiles, undefined);
+    // A later run whose job did not know leaves the answer; one that knew replaces it
+    record("build-a", 6000);
+    assert.strictEqual(history.commands["build-a"]?.compiles, true);
+    record("build-a", 6000, false);
+    assert.deepStrictEqual(memory(true), { mb: 5000, from: "kind" });
+    // The shape tells --no-build itself: a similar command counts there whatever was recorded about it
+    assert.deepStrictEqual(history.compileMemory("new", Windows, 3800, keys("unknown"), true), {
+      mb: 0.4,
+      from: "normalized",
+    });
   });
 }
 
@@ -1609,7 +1641,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
   const run = async (samples: MemorySample[], exitCode = 0, text = command) => {
     const c = await connectRaw(port);
     clients.push(c);
-    c.send({ ...registration(text, 1, process.pid), cwd: directory });
+    c.send({ ...registration(text, 1, process.pid), cwd: directory, compiles: true });
     const granted = await c.until("granted");
     assert.ok(granted !== null);
     const record = server.find(Number(granted.id)) as NonNullable<ReturnType<JobServer["find"]>>;
@@ -1632,6 +1664,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
     assert.strictEqual(first.view.compileMb, undefined, "nothing learned, no test budget: no guess");
     const key = RunHistory.key(command);
     assert.strictEqual(server.history.commands[key]?.compileMb, 300, "the run's growth is learned at its end");
+    assert.strictEqual(server.history.commands[key]?.compiles, true, "and that the command compiles");
     const second = await run([reading([proc(9001, 5000, 300)]), reading([proc(9001, 5000, 300)])]);
     assert.strictEqual(second.view.compileMb, 300, "the next run shows what was learned");
     assert.strictEqual(second.view.compileFrom, "exact");
@@ -1845,6 +1878,7 @@ export function checkMemoryHeadroomSwitch(assert: AssertModule): void {
 export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   checkCompileMemoryLearning,
   checkCompileMemoryFallback,
+  checkCompileMemoryOfKind,
   checkHistoryWithoutCompileMemory,
   checkOwnerWalk,
   checkMemoryTracker,

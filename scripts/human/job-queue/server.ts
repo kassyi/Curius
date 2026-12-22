@@ -404,7 +404,7 @@ export class JobServer {
   private compileMemoryOf(job: ServerJob): CompileMemory {
     const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
     const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return this.history.compileMemory(job.command, context, unknownMb, job.keys);
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys, job.compiles);
   }
 
   /**
@@ -702,6 +702,7 @@ export class JobServer {
         job.keys,
         learned?.mb,
         learned?.mayLower,
+        job.compiles,
       );
     }
     this.scheduler.detach(job);
