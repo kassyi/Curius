@@ -630,7 +630,7 @@ public static partial class ExpressionEmissionDifferentialKernels
         // Col 9: the returns of a local function inside a loop and a switch
         long Search(int k)
         {
-            for (var i = 0; i < 4; i++)
+            for (int i = 0; i < 4; i++)
             {
                 switch (k & 3)
                 {
