@@ -17,6 +17,11 @@ internal static class SharedMemoryDeclarationWriter
     public static void Write(SharedMemoryName name, BaseObjectCreationExpressionSyntax creation,
         ITypeSymbol elementType, bool splitDeclaration, ref TranspileContext context)
     {
+        if (SharedMemorySiteKey.TryFailOutsideBody(creation, ref context))
+        {
+            return;
+        }
+
         if (!context.Emitter.Dialect.IsCuda)
         {
             WriteCpu(name, creation, elementType, splitDeclaration, ref context);

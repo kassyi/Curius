@@ -88,6 +88,36 @@ public class RecursionCyclesTests
         Assert.Null(RecursionCycles.Describe(Method("StaticAbstractStopKernel"), s_compilation));
     }
 
+    // More recursive functions than the message shows: the first four are named, the rest are only counted
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Describe_MoreRecursiveFunctionsThanShown_NamesFourAndCountsTheRest()
+    {
+        const int Count = 6;
+        var source = new StringBuilder();
+        source.AppendLine("using Kassyi.Curius.Core;").AppendLine("namespace P;").AppendLine("public static class C {");
+        for (var i = 0; i < Count; i++)
+        {
+            source.AppendLine($"[GpuDeviceFunction] public static int F{i}(int x) => x == 0 ? 0 : F{i}(x - 1);");
+        }
+
+        var calls = string.Join(" + ", Enumerable.Range(0, Count).Select(static i => $"F{i}(a[0])"));
+        source.Append($"[GpuKernel] public static void K(int[] a) {{ a[0] = {calls}; }} }}");
+        var compilation = RoslynTestUtility.CreateCompilation(source.ToString());
+        var kernel = compilation.GetSymbolsWithName("K", SymbolFilter.Member).OfType<IMethodSymbol>().Single();
+
+        var description = Assert.IsType<string>(RecursionCycles.Describe(kernel, compilation));
+
+        var parts = description.Split("; ");
+        Assert.Equal(5, parts.Length);
+        for (var i = 0; i < 4; i++)
+        {
+            Assert.StartsWith($"F{i} at ", parts[i], StringComparison.Ordinal);
+        }
+
+        Assert.Equal("and 2 more", parts[4]);
+    }
+
     // A cycle and a chain of thousands of functions: the search is iterative (a recursive one would use up the stack) and
     // the components are found once, not once per function
     [Theory]

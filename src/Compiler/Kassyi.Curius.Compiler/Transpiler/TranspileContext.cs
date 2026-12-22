@@ -18,5 +18,7 @@ public struct TranspileContext(
     public Reporter Reporter = new(reportFailure, semanticModel);
 
     public RoslynToCudaVisitor Visitor { get; } = visitor;
-    internal TranspilerRuleRegistry RuleRegistry => TranspilerRuleRegistry.Default;
+
+    /// <summary>The rules that transpile each node; the default ones, except in a test of the visitor itself.</summary>
+    internal TranspilerRuleRegistry RuleRegistry = TranspilerRuleRegistry.Default;
 }

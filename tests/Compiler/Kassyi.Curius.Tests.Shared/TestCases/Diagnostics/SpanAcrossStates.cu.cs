@@ -197,4 +197,27 @@ public static partial class SpanAcrossStatesKernels
         OutBeforeBarrierInOneBranch(a, a, flag, out Span<int> s);
         o[tid] = s[tid];
     }
+
+    // Written in the state that the first barrier starts, then read in the loop head that the state jumps to
+    // (goto case) without a write there; the only barrier of the loop is on the iteration that leaves it, where the
+    // span is dead
+    [GpuKernel]
+    public static void WrittenBeforeTheJumpIntoALoop(int[] a, int[] o)
+    {
+        int tid = ThreadIndex.X;
+        Gpu.SyncThreads();
+        Span<int> s = a;
+        int acc = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            acc += s[tid];
+            if (i == 2)
+            {
+                Gpu.SyncThreads();
+                break;
+            }
+        }
+
+        o[tid] = acc;
+    }
 }

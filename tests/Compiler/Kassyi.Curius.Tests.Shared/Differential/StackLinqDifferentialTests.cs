@@ -329,6 +329,44 @@ public class StackLinqDifferentialTests
             }
         });
 
+    // The threshold of each thread is its own index, assigned by a conditional: the sum is not shared by the block. The
+    // reference sums, for every thread t, the elements greater than t
+    internal static readonly DifferentialCase s_parallelSumThroughConditional = DiffCases.Create(
+        StackLinqDifferentialKernels.LaunchParallelSumThroughConditionalKernel,
+        inputs: static (rng, shape) =>
+        {
+            var xs = DiffValues.Int32(rng, shape.Rows);
+            for (int i = 0; i < xs.Length; i++)
+            {
+                xs[i] &= 0xFF;
+            }
+
+            return new DiffBuffers()
+                .In("xs", xs, OutputPolicy.Exact)
+                .Out<int>("r", shape.Rows, OutputPolicy.Exact);
+        },
+        shape: LaunchShapes.Grid1D(gridX: 1, blockX: 32, rows: 32),
+        inputName: "xs",
+        outputName: "r",
+        reference: static (b, s) =>
+        {
+            var xs = b.Get<int>("xs");
+            var r = b.Get<int>("r");
+            for (int t = 0; t < s.Rows; t++)
+            {
+                int sum = 0;
+                for (int i = 0; i < xs.Length; i++)
+                {
+                    if (xs[i] > t)
+                    {
+                        sum += xs[i];
+                    }
+                }
+
+                r[t] = sum;
+            }
+        });
+
     [SkippableFact]
     public void StackLinq_Int32Matrix_MatchesTheOracleOnEveryPath() => DifferentialRunner.Run(s_int32Matrix);
 
@@ -417,6 +455,10 @@ public class StackLinqDifferentialTests
     [SkippableFact]
     public void StackLinq_ParallelSum_MatchesTheReferenceOnEveryPath() =>
         DifferentialRunner.Run(s_parallelSum);
+
+    [SkippableFact]
+    public void StackLinq_ParallelSumThroughConditional_SumsPerThread() =>
+        DifferentialRunner.Run(s_parallelSumThroughConditional);
 
 
 
