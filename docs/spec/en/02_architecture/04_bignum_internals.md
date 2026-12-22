@@ -479,6 +479,8 @@ else                                              // capturing, invalidated, or 
 | The operation copies host memory to the device | `ThrowIfCannotUpload` throws: the graph would read the host address again at every launch |
 | A scalar known on the host (the length of `Count`) | Written with a memset, whose value is part of the node |
 | A member enqueues work without `CaptureGate.Run` | Refused: a stream is handed out only to an open record |
+| A member learns its workspace only from its first element (`Sum` over a sequence) | `RunOnFirstWorkspace` opens the record with the first operation inside it |
+| A buffer comes from the pool | Its clear is a node too, so every launch starts from zeros |
 | Buffers freed in a recorded operation | Parked until the workspace is disposed: the graph writes them at every launch |
 | Buffers of a dropped record | Cleared on the stream of the record and returned to the pool; a buffer allocated before the record stays parked |
 
