@@ -176,7 +176,7 @@ public class IrLoopTests
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
-    [InlineData("ForEachArray", 1)]
+    [InlineData("ForEachInts", 1)]
     [InlineData("ForEachStrings", 1)]
     [InlineData("ForEachJagged", 2)]
     public void Build_ForEach_ArrayElementIdentity(string name, int loops)
@@ -245,8 +245,11 @@ public class IrLoopTests
         Assert.Equal(2, plans.Statements.Length);
     }
 
+    // mutant: IrSpillPlanner.cs HeaderOf without the parts of @for.Before
     [Theory]
     [Scenario(TestScenario.HappyPath)]
+    [InlineData("ForShuffleInInitializer")]
+    [InlineData("ForShuffleAfterBareDeclarator")]
     [InlineData("ForShuffleInCondition")]
     [InlineData("DoShuffleInCondition")]
     [InlineData("ForEachShuffleInCollection")]
@@ -277,6 +280,7 @@ public class IrLoopTests
     [InlineData(IrTestCases.WhileCases, "IrWhileCases.Loops", "DoWhile")]
     [InlineData(IrTestCases.LoopCases, IrTestCases.LoopsType, "ForEachArray")]
     [InlineData(IrTestCases.JumpCases, IrTestCases.JumpsType, "LabeledStatement")]
+    [InlineData(IrTestCases.JumpCases, IrTestCases.JumpsType, "LabelWithoutGoto")]
     [InlineData(IrTestCases.JumpCases, IrTestCases.JumpsType, "BreakInWhile")]
     public void SplitLowering_NewLoop_FailsUnsupportedStatement(string testCase, string type, string name)
     {
