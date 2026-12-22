@@ -1571,6 +1571,54 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Equal(expectedCount, curi0062.Length);
     }
 
+    // The structured passes bind the target of a deconstruction before a split in its value, so it is accepted; a split
+    // on one branch of an operator is moved in front of the statement before the target is bound, so it stays reported
+    // mutant: exempting every deconstruction whose targets are bound reports none of the conditional values
+    [Theory]
+    [InlineData("Suspender(a)", 0)]
+    [InlineData("(a[0] > 0 ? 1 : 2) + Suspender(a)", 0)]
+    [InlineData("Suspender(a) > 0 ? 1 : 2", 0)]
+    [InlineData("a[0] > 0 ? Suspender(a) : 0", 1)]
+    [InlineData("a[0] > 0 ? 0 : Suspender(a)", 1)]
+    [InlineData("(a[0] > 0 && Suspender(a) > 0) ? 1 : 2", 1)]
+    [InlineData("(a[0] > 0 || Suspender(a) > 0) ? 1 : 2", 1)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_DeconstructionInAStackKernelWithTheMask_IsReportedForAConditionalSplit(
+        string value, int expectedCount)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace FrameUnholdableDeconstruction;
+
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                private static int Suspender(int[] cells)
+                {
+                    Gpu.SyncThreads();
+                    return cells[0];
+                }
+
+                [GpuDeviceFunction]
+                private static ref int Slot(int[] cells, int i) => ref cells[i];
+
+                [GpuKernel]
+                public static void Pick(int[] a, int[] b)
+                {
+                    if (Warp.ActiveMask() == 0u) { return; }
+                    int x;
+                    (Slot(b, ThreadIndex.X), x) = ({{value}}, 1);
+                    b[ThreadIndex.X] += x;
+                }
+            }
+            """;
+
+        var curi0062 = await GetCuri0062OnBothStacksAsync(source);
+
+        Assert.Equal(expectedCount, curi0062.Length);
+    }
+
     // A target selected by reference and a span that the value makes before the same split are reported once, at the
     // target, which C# selects first
     // mutant: reporting the held span without asking for the assignment reports the split twice

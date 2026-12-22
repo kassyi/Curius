@@ -1,0 +1,218 @@
+using Kassyi.Curius.Core;
+
+namespace Kassyi.Curius.Tests.Shared.Differential;
+
+/// <summary>
+/// Kernels whose deconstruction has a split point (a warp shuffle) in the value or in a later target: C# evaluates the
+/// parts of every target (the array and the index of an element) from left to right before the value, and stores
+/// after it, so a value that reassigns the array or the index does not move the element. Every shuffle reads the
+/// calling lane, so the C# of each lane alone defines the result. Each kernel has a twin that reads
+/// <c>Warp.ActiveMask()</c> first, which puts it on the structured passes of the stack models.
+/// </summary>
+public static partial class SplitOperandOrderTargetDifferentialKernels
+{
+    public const uint Full = 0xFFFFFFFFu;
+
+    // The value reassigns the array of the target: result[t] gets the 5 and the log keeps its 0
+    [GpuKernel]
+    public static void ArrayDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int[] arr = result;
+        int x;
+        (arr[t], x) = ((arr = log)[t] + Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void ArrayDeconstructionTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int[] arr = result;
+        int x;
+        (arr[t], x) = ((arr = log)[t] + Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    // The value reassigns the index of the target: result[t] gets the 5, result[t + 32] keeps its 0
+    [GpuKernel]
+    public static void IndexDeconstructionTargetKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        int x;
+        (result[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, 0), 1);
+        result[t] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void IndexDeconstructionTargetWithMaskKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        int x;
+        (result[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, 0), 1);
+        result[t] += x - 1;
+    }
+
+    // The split is in the index of a later target, which also writes the index of the first one: a[t] gets the 1
+    // (the old i), b[t] gets the 2 (every lane reads its own lane), and i ends as t + 1
+    [GpuKernel]
+    public static void LaterTargetSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (a[i], b[Warp.ShuffleSync(Full, i++, t)]) = (1, 2);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void LaterTargetSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (a[i], b[Warp.ShuffleSync(Full, i++, t)]) = (1, 2);
+        result[t] = i;
+    }
+
+    // The index of the target reassigns the array of the same target: C# reads the array before the index
+    [GpuKernel]
+    public static void OwnIndexWritesArrayTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int[] arr = result;
+        int x;
+        (arr[(arr = log)[t] + t], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void OwnIndexWritesArrayTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int[] arr = result;
+        int x;
+        (arr[(arr = log)[t] + t], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    // The same with the split in that index: the array is read before the split, not only before the value
+    [GpuKernel]
+    public static void OwnIndexSplitsTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int[] arr = result;
+        int x;
+        (arr[Warp.ShuffleSync(Full, (arr = log)[t], t) + t], x) = (5, 1);
+        log[t] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void OwnIndexSplitsTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int[] arr = result;
+        int x;
+        (arr[Warp.ShuffleSync(Full, (arr = log)[t], t) + t], x) = (5, 1);
+        log[t] += x - 1;
+    }
+
+    // The inner index of the target writes the outer one: matrix[0][1] gets the 5, matrix[1][1] keeps its 0
+    [GpuKernel]
+    public static void InnerIndexWritesOuterTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        AliasOuter2 matrix = default;
+        int i = 0;
+        int x;
+        (matrix[i][(i = 1) * 0 + 1], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        result[t] = matrix[0][1] + x - 1;
+        log[t] = matrix[1][1];
+    }
+
+    [GpuKernel]
+    public static void InnerIndexWritesOuterTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        AliasOuter2 matrix = default;
+        int i = 0;
+        int x;
+        (matrix[i][(i = 1) * 0 + 1], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        result[t] = matrix[0][1] + x - 1;
+        log[t] = matrix[1][1];
+    }
+
+    // The outer index of the target reassigns the array that the inner access reads: result[t][1] gets the 5, and
+    // log[t][1] keeps its 0
+    // mutant: SpilledArguments.PartsAfter without the parts that follow the inner access stores the 5 into the log
+    [GpuKernel]
+    public static void OuterIndexWritesInnerArrayTargetKernel(AliasInline4[] log, AliasInline4[] result)
+    {
+        int t = ThreadIndex.X;
+        AliasInline4[] arr = result;
+        int x;
+        (arr[t][(arr = log)[t][0] + 1], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t][1] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void OuterIndexWritesInnerArrayTargetWithMaskKernel(AliasInline4[] log, AliasInline4[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        AliasInline4[] arr = result;
+        int x;
+        (arr[t][(arr = log)[t][0] + 1], x) = (Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t][1] += x - 1;
+    }
+
+    // Targets that are locals: nothing to evaluate before the value, so the order cannot show
+    [GpuKernel]
+    public static void LocalTargetsKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        int y;
+        (x, y) = (Warp.ShuffleSync(Full, t, t), 2);
+        result[t] = x * 10 + y;
+    }
+}

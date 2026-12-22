@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Ir.Splitting;
 using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Lowering;
@@ -20,6 +21,12 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
 {
     private readonly SemanticModel? _semanticModel = semanticModel;
     private readonly LoweringTempNames _names = names ?? new LoweringTempNames();
+
+    /// <summary>
+    /// Where the temporaries of the method live. A reference that a deconstruction target selects is bound to a local
+    /// only on the stack models: the frame of a state machine cannot hold it across a split.
+    /// </summary>
+    internal IrSpillForm Form { get; init; } = IrSpillForm.Frame;
 
     /// <summary>Rewrites expressions containing warp primitives by hoisting them into prior statements.</summary>
     public BlockSyntax Rewrite(BlockSyntax block) => (BlockSyntax)Visit(block);
@@ -195,6 +202,68 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             return SyntaxFactory.IdentifierName(tempName)
                 .WithSpilledTypeSpanFrom(node, compilation)
                 .WithTriviaFrom(visitedNode);
+        }
+
+        // [WHY] C# evaluates the parts of every target of a deconstruction from left to right before the value and
+        // stores after it, so a split hoisted out of the value would run before them: an array or an index that the
+        // value writes, a span or a reference that it reassigns, or a later target that holds a split of its own. Each
+        // target is bound by its kind (DeconstructionTargets) before the value is visited; the splits land in order.
+        // <bound target 0>, ..., <bound target n> = <value with its splits hoisted>
+        public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
+        {
+            // A target without a lowering (a setter of a variable that a call selects) stays as it was: the analyzer
+            // reports it as CURI0062, and throwing here would drop the output of the whole generator (CS8785)
+            var model = parent._semanticModel;
+            if (model is null || !node.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
+                node.Left is not TupleExpressionSyntax targets || !ContainsWarpPrimitive(node) ||
+                !DeconstructionTargets.BindsBeforeValue(node, model))
+            {
+                return base.VisitAssignmentExpression(node);
+            }
+
+            var leaves = DeconstructionTargets.Leaves(targets);
+            // The leaves and the value as the arguments of a call: what a leaf may read after the next ones are bound
+            var arguments = DeconstructionTargets.AsArguments(leaves, node.Right);
+            var bound = new Dictionary<SyntaxNode, SyntaxNode>(leaves.Length);
+            for (var i = 0; i < leaves.Length; i++)
+            {
+                var kind = DeconstructionTargets.Classify(leaves[i], model);
+                bound[leaves[i]] = kind switch
+                {
+                    DeconstructionTargetKind.InPlace => VisitTarget(leaves[i]),
+                    DeconstructionTargetKind.ValueParts => LocationPartSpiller.SpillLocation(
+                        leaves[i], arguments, i, model, Spill, laterOnly: true, VisitTarget),
+                    DeconstructionTargetKind.Reference => BindReference(VisitTarget(leaves[i]), leaves[i]),
+                    _ => throw new InvalidOperationException(
+                        $"A deconstruction target of kind {kind} has no lowering: {leaves[i].Kind()}.")
+                };
+            }
+
+            var right = Visit(node.Right) as ExpressionSyntax
+                        ?? throw new InvalidOperationException("Warp instruction hoisting removed the value.");
+            var boundTargets = targets.ReplaceNodes(leaves, (leaf, _) => bound[leaf].WithTriviaFrom(leaf));
+            return node.WithLeft(boundTargets).WithRight(right);
+        }
+
+        // A target of a deconstruction, or a part of one, with its splits hoisted
+        private ExpressionSyntax VisitTarget(ExpressionSyntax target) =>
+            Visit(target) as ExpressionSyntax
+            ?? throw new InvalidOperationException("Warp instruction hoisting removed a target.");
+
+        // ref var __curius_ref_<n> = ref <target>;  and the use of it in the target's place. Only where the form keeps
+        // a reference in a local (the stack models); the state machine leaves the target in place
+        private ExpressionSyntax BindReference(ExpressionSyntax visited, ExpressionSyntax original)
+        {
+            if (parent.Form != IrSpillForm.Stack)
+            {
+                return visited;
+            }
+
+            var name = parent._names.NextReference();
+            var compilation = parent._semanticModel?.Compilation;
+            hoistedAssignments.Add(
+                LoweringSyntax.DeclareReference(name, visited.WithoutTrivia(), original, compilation));
+            return LoweringSyntax.ReferenceTo(name, original, compilation);
         }
 
         // [WHY] C# evaluates the left operand before the right one, so a split hoisted out of the right operand would

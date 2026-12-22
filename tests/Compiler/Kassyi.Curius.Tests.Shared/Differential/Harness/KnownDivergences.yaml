@@ -212,14 +212,3 @@
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
       paths: [Native]
       columns: [$exception]
-
-- issue: 2978
-  title: "[Bug]: q.GetValueOrDefault(d) passed to an in parameter aliases q or d on the native CPU and CUDA paths"
-  entries:
-    # The in parameter binds to q's value or to d, which the callee writes, instead of a copy
-    - case: EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesValueKernel
-      paths: [Native, Cuda]
-      columns: [o]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.GetValueOrDefaultAliasesFallbackKernel
-      paths: [Native, Cuda]
-      columns: [o]

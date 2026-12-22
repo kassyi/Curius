@@ -38,45 +38,87 @@ internal static class SpilledArguments
     /// the pointer of <c>*p</c> and <c>p-&gt;F</c>.
     /// </summary>
     public static bool IsInSpilledLocationPart(ExpressionSyntax location, SyntaxNode use,
-        SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel? model)
+        SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel? model) =>
+        IsInSpilledLocationPart(location, use, ImmutableArray<ExpressionSyntax>.Empty, arguments, index, model);
+
+    private static bool IsInSpilledLocationPart(ExpressionSyntax location, SyntaxNode use,
+        ImmutableArray<ExpressionSyntax> laterParts, SeparatedSyntaxList<ArgumentSyntax> arguments, int index,
+        SemanticModel? model)
     {
         switch (location)
         {
             case ParenthesizedExpressionSyntax parenthesized:
-                return IsInSpilledLocationPart(parenthesized.Expression, use, arguments, index, model);
+                return IsInSpilledLocationPart(parenthesized.Expression, use, laterParts, arguments, index, model);
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member:
-                return IsInSpilledLocationPart(member.Expression, use, arguments, index, model);
+                return IsInSpilledLocationPart(member.Expression, use, laterParts, arguments, index, model);
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } pointerMember:
-                return !CanStayInPlace(pointerMember.Expression, arguments, index, model);
+                return !CanPartStayInPlace(pointerMember.Expression, laterParts, arguments, index, model);
             case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } indirection:
-                return !CanStayInPlace(indirection.Operand, arguments, index, model);
+                return !CanPartStayInPlace(indirection.Operand, laterParts, arguments, index, model);
             case ElementAccessExpressionSyntax elementAccess:
-                if (elementAccess.Expression.Span.Contains(use.Span))
+                var receiver = elementAccess.Expression;
+                if (receiver.Span.Contains(use.Span))
                 {
-                    return IsSpilledReceiver(elementAccess.Expression, arguments, index, model) ||
-                           IsInSpilledLocationPart(elementAccess.Expression, use, arguments, index, model);
+                    var afterReceiver = PartsAfter(elementAccess, -1, laterParts);
+                    return (model != null && IsValueReceiver(receiver, model) &&
+                            !CanPartStayInPlace(receiver, afterReceiver, arguments, index, model)) ||
+                           IsInSpilledLocationPart(receiver, use, afterReceiver, arguments, index, model);
                 }
 
-                return elementAccess.ArgumentList.Arguments
-                    .AsStackEnumerable()
-                    .Any((Use: use, Arguments: arguments, Index: index, Model: model), static (elementIndex, s) =>
-                        elementIndex.Span.Contains(s.Use.Span) &&
-                        !CanStayInPlace(elementIndex.Expression, s.Arguments, s.Index, s.Model)
-                    );
+                var indices = elementAccess.ArgumentList.Arguments;
+                for (var i = 0; i < indices.Count; i++)
+                {
+                    if (indices[i].Span.Contains(use.Span))
+                    {
+                        return !CanPartStayInPlace(indices[i].Expression, PartsAfter(elementAccess, i, laterParts),
+                            arguments, index, model);
+                    }
+                }
+
+                return false;
             default:
                 return false;
         }
     }
 
     /// <summary>
-    /// Whether the receiver of an element access in a by-reference argument is evaluated into a temporary: an array or
-    /// a pointer (<see cref="IsValueReceiver"/>) that cannot stay in place. Without a semantic model no receiver is.
+    /// The parts of a location that C# evaluates after the index at <paramref name="position"/> of
+    /// <paramref name="elementAccess"/>, or after its receiver when it is -1: the indices that follow, and
+    /// <paramref name="laterParts"/>, those that follow the element access in the location that holds it.
     /// </summary>
-    public static bool IsSpilledReceiver(ExpressionSyntax receiver, SeparatedSyntaxList<ArgumentSyntax> arguments,
-        int index, SemanticModel? model, bool laterOnly = false) =>
-        model != null &&
-        IsValueReceiver(receiver, model) &&
-        !CanStayInPlace(receiver, arguments, index, model, laterOnly);
+    public static ImmutableArray<ExpressionSyntax> PartsAfter(ElementAccessExpressionSyntax elementAccess, int position,
+        ImmutableArray<ExpressionSyntax> laterParts)
+    {
+        var indices = elementAccess.ArgumentList.Arguments;
+        if (position == indices.Count - 1)
+        {
+            return laterParts;
+        }
+
+        var parts = ImmutableArray.CreateBuilder<ExpressionSyntax>(indices.Count - position - 1 + laterParts.Length);
+        for (var i = position + 1; i < indices.Count; i++)
+        {
+            parts.Add(indices[i].Expression);
+        }
+
+        parts.AddRange(laterParts);
+        return parts.ToImmutable();
+    }
+
+    /// <summary>
+    /// Whether <paramref name="part"/> of the location at <paramref name="index"/> can be read at the call
+    /// (<see cref="CanStayInPlace"/>): no part of the same location that C# evaluates after it
+    /// (<paramref name="laterParts"/>) writes it either, as the index of <c>arr[(arr = b)[0]]</c> writes the array.
+    /// </summary>
+    public static bool CanPartStayInPlace(ExpressionSyntax part, ImmutableArray<ExpressionSyntax> laterParts,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel? model, bool laterOnly = false) =>
+        CanStayInPlace(part, arguments, index, model, laterOnly) &&
+        !(part is IdentifierNameSyntax identifier && laterParts
+            .AsStackEnumerable()
+            .Any((Identifier: identifier, Model: model), static (later, s) => s.Model == null
+                ? WritesByName(later, s.Identifier.Identifier.ValueText)
+                : ExpressionEffects.Of(s.Identifier, s.Model).InterferesWith(ExpressionEffects.Of(later, s.Model))
+            ));
 
     /// <summary>
     /// Whether the receiver of an element access is a value that selects the element: an array (a reference) or a
@@ -160,6 +202,13 @@ internal static class SpilledArguments
     /// </summary>
     internal static bool IsReselectedLocation(ExpressionSyntax location, SemanticModel model) =>
         IsReselectedLocationRoot(RootOf(location, model), location, model);
+
+    /// <summary>
+    /// Whether <paramref name="location"/> is a variable that a call, a property, a <c>ref</c> conditional or an
+    /// element of a span selects, so that evaluating it again after another expression could select another variable.
+    /// </summary>
+    internal static bool SelectsByReference(ExpressionSyntax location, SemanticModel model) =>
+        RootOf(location, model) is LocationRoot.SpanElement or LocationRoot.Selected;
 
     private static bool IsReselectedLocationRoot(LocationRoot root, ExpressionSyntax location, SemanticModel model) =>
         root switch
