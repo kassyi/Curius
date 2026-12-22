@@ -64,7 +64,7 @@ public class ParallelAggregateAnalyzerTests : TranspilerTestBase
             // mutant: UniformityValueReader.IsThreadVariantCall without DelegateInvoke (the aggregate is shared)
             (332, 62, 67, ParallelAggregateFallback.DivergentCall),
             // A variable that a conditional assigns: the capture of the assignment target carries the thread index
-            // mutant: UniformityWrites.AllocateTargets without the case of a flow capture reference (the aggregate is shared, wrong values)
+            // mutant: UniformityWriteTargets.CollectCapture that adds no symbol (the aggregate is shared, wrong values)
             (342, 88, 93, ParallelAggregateFallback.ThreadVariantInput),
         ];
         var actual = diagnostics

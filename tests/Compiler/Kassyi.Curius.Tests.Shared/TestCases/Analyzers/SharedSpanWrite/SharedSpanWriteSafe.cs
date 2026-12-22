@@ -237,6 +237,16 @@ public static partial class SharedSpanWriteSafe
         Array.Clear(length: 4, index: ThreadIndex.X * 4, array: data);
     }
 
+    // The start is written through a ref local, so each thread has its own slice
+    [GpuKernel]
+    public static void SliceStartWrittenThroughRefLocalKernel(int[] data)
+    {
+        int start = 0;
+        ref int alias = ref start;
+        alias = ThreadIndex.X * 4;
+        data.AsSpan(start, 4).Fill(1);
+    }
+
     private static int[] Pick(int[] source) => source;
 
     private static void Replace(out int[] array) => array = new int[4];

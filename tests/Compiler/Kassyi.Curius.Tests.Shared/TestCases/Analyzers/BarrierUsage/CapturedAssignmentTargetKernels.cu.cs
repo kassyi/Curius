@@ -409,4 +409,75 @@ public static partial class CapturedAssignmentTargetKernels
 
         Gpu.SyncThreads();
     }
+
+    // Not reported: a with expression writes the member of a copy, and the variable it copied keeps its value
+    [GpuKernel]
+    public static void WithLeavesOperandKernel(int n)
+    {
+        Gpu.SyncThreads();
+        CapturedTargetPoint point = new CapturedTargetPoint { X = n };
+        CapturedTargetPoint moved = point with { X = ThreadIndex.X };
+        CapturedTargetPoint movedAgain = ((point)) with { Y = moved.X };
+        if (point.X + point.Y < 2)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The copy that the with expression makes holds the value that differs between threads
+    [GpuKernel]
+    public static void WithResultKernel(int n)
+    {
+        Gpu.SyncThreads();
+        CapturedTargetPoint point = new CapturedTargetPoint { X = n };
+        CapturedTargetPoint moved = point with { X = ThreadIndex.X };
+        if (moved.X < 2)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // Not reported: a conditional and a switch expression copy the variable they choose, and the call changes the copy
+    [GpuKernel]
+    public static void CallOnChosenCopyKernel(int n, bool c)
+    {
+        Gpu.SyncThreads();
+        CapturedTargetCounter first = default;
+        CapturedTargetCounter second = default;
+        (c ? first : second).Add(ThreadIndex.X);
+        (n switch { 0 => first, _ => second }).Add(ThreadIndex.X);
+        if (first.Total + second.Total < 2)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // A ref conditional names the variable itself, so the call changes one of the two
+    [GpuKernel]
+    public static void CallOnChosenVariableKernel(int n, bool c)
+    {
+        Gpu.SyncThreads();
+        CapturedTargetCounter first = default;
+        CapturedTargetCounter second = default;
+        (c ? ref first : ref second).Add(ThreadIndex.X);
+        if (second.Total < 2)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+}
+
+public struct CapturedTargetCounter
+{
+    public int Total;
+
+    public void Add(int value) => Total += value;
 }

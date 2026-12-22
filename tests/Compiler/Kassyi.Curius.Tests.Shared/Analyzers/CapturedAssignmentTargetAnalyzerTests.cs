@@ -17,12 +17,14 @@ public class CapturedAssignmentTargetAnalyzerTests : TranspilerTestBase
     // loop, 60 ??=, 74 switch expression, 88 compound, 103 tuple, 117 field of a struct, 135 object initializer in a
     // loop, 153 with in a loop, 168 / 187 / 206 the alias of one of two arrays, 225 a region that only some threads
     // reach, 241 a ref conditional target, 320 an element (followed before), 349 ??= that keeps a per-thread old value,
-    // 386 a ref local rebound in a loop and written after it, 407 one that may name a per-thread variable after the loop.
+    // 386 a ref local rebound in a loop and written after it, 407 one that may name a per-thread variable after the loop,
+    // 438 the result of a with expression, 471 a call on the variable that a ref conditional names.
     // Not reported: 256 a value that the second assignment replaces, 271 uniform values, 290 an initializer with a
-    // uniform value, 306 an array the alias cannot reach, 334 the element of another array, ??= on a uniform value
-    // mutant: UniformitySolver.WriteToPlace with a weak update for a single captured variable (OverwrittenAssignKernel is reported)
-    // mutant: UniformitySolver.WriteToPlace with a strong update for ??= (CoalesceAssignKeepsOldKernel is not reported)
-    // mutant: UniformityWrites.AllocateTargets without the case of a flow capture reference (AssignInDivergentRegionKernel is not reported)
+    // uniform value, 306 an array the alias cannot reach, 334 the element of another array, ??= on a uniform value,
+    // the operand of a with expression, a call on the copy that a conditional or a switch expression chooses
+    // mutant: UniformityWriteTargets.CollectCapture that always returns false, a weak update (OverwrittenAssignKernel is reported)
+    // mutant: UniformityWriteTargets.IsCopy that always returns false (WithLeavesOperandKernel and CallOnChosenCopyKernel are reported)
+    // mutant: UniformityWriteTargets.CollectCapture that adds no symbol (AssignInDivergentRegionKernel is not reported)
     // mutant: MemoryUniformity.AddAssignment without the captured variable (AliasAssignInLoopKernel is not reported)
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -55,7 +57,9 @@ public class CapturedAssignmentTargetAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 320, 13, 320, 30),
                 (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 349, 13, 349, 30),
                 (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 386, 13, 386, 30),
-                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 407, 13, 407, 30)
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 407, 13, 407, 30),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 438, 13, 438, 30),
+                (CuriusDiagnostics.LaunchDependentDivergentBarrier.Id, 471, 13, 471, 30)
             ],
             actual);
     }
@@ -69,6 +73,8 @@ public class CapturedAssignmentTargetAnalyzerTests : TranspilerTestBase
     [InlineData("UnrelatedArrayKernel")]
     [InlineData("ElementAssignOtherArrayKernel")]
     [InlineData("UniformCoalesceAssignKernel")]
+    [InlineData("WithLeavesOperandKernel")]
+    [InlineData("CallOnChosenCopyKernel")]
     public async Task CapturedAssignmentTargets_SameValueInEveryThread_ReportsNothing(string kernel)
     {
         var diagnostics = await GeneratorTestRunner.TestAnalyzer(KernelFile, s_analyzer).GetDiagnosticsAsync();
