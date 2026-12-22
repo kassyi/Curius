@@ -212,7 +212,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_ViewWriteBag(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteBag> host, ref AotContexts.__curius_nullable_of_ViewWriteBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
@@ -597,7 +597,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_ViewWriteIntBag(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteIntBag> host, ref AotContexts.__curius_nullable_of_ViewWriteIntBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
@@ -793,7 +793,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_ViewWriteSegmentBag(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteSegmentBag> host, ref AotContexts.__curius_nullable_of_ViewWriteSegmentBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
@@ -1114,7 +1114,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_Memory_Int32(in global::System.Nullable<global::System.Memory<global::System.Int32>> host, ref AotContexts.__curius_nullable_of_Memory_Int32 native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }

@@ -213,8 +213,10 @@ internal static class NullableShadowEmitter
     }
 
     // public static unsafe void UnmarshalArrays_<key>(in <T?> host, ref <shadow> native, [ILaunchArrayRegions? launchArrays, ]IntPtr hStream = default)
-    // { if (!host.HasValue || native.HasValue == 0) return;
+    // { if (!host.HasValue[ || native.HasValue == 0]) return;
     //   <T> value = host.GetValueOrDefault(); <read arrays>; }
+    // [WHY] With the launch's arrays, a cleared native value does not end the copy: a kernel that sets the struct around
+    // this Nullable to null clears its HasValue too, and the elements it wrote before are found by the launch's arrays
     private static void WriteUnmarshalArrays(SourceWriter writer, NullableShadowPlan plan, ITranspilerDialect dialect,
         bool resolves)
     {
@@ -233,7 +235,9 @@ internal static class NullableShadowEmitter
         writer.AppendLine();
         using (writer.Scope())
         {
-            writer.AppendLine($"if (!{Host}.HasValue || {Native}.HasValue == 0)");
+            writer.AppendLine(resolves
+                ? $"if (!{Host}.HasValue)"
+                : $"if (!{Host}.HasValue || {Native}.HasValue == 0)");
             using (writer.Scope())
             {
                 writer.AppendLine("return;");
