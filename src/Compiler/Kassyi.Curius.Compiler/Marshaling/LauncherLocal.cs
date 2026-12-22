@@ -125,6 +125,19 @@ internal enum LauncherLocal
     AliasReference,
 
     /// <summary>
+    /// CPU: the variable that the managed kernel gets for a <c>ref</c> / <c>out</c> array parameter that may be a field
+    /// of an <see cref="AliasReference"/> struct: that field, in the group's copy once the struct is there, or the
+    /// caller's variable, <c>__curius_managed_ref_{ordinal}</c>.
+    /// </summary>
+    ManagedReference,
+
+    /// <summary>
+    /// The array of <see cref="ManagedReference"/> before the managed kernel runs,
+    /// <c>__curius_managed_before_{ordinal}</c>.
+    /// </summary>
+    ManagedReferenceBefore,
+
+    /// <summary>
     /// The slot that holds the <c>CuriusArray</c> of a <c>ref</c> / <c>out</c> array parameter that the kernel may
     /// assign during the launch: its device allocation on CUDA, a local on the CPU, <c>__curius_slot_{ordinal}</c>.
     /// </summary>

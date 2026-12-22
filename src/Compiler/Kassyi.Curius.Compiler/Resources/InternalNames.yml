@@ -341,6 +341,10 @@ Launcher:
     AliasCopyPrefix: __curius_alias_copy_
     AliasStartPrefix: __curius_alias_start_
     AliasReferencePrefix: __curius_alias_ref_
+    # The variable that the managed kernel gets for a ref / out array that may be a field of such a struct, and its array
+    # before the kernel runs
+    ManagedReferencePrefix: __curius_managed_ref_
+    ManagedReferenceBeforePrefix: __curius_managed_before_
     # A ref / out array parameter that the kernel may assign (KernelParameterKind.ArrayReference): the slot that holds
     # its CuriusArray during the launch (a device allocation on CUDA, a local on the CPU), the copy that the CUDA
     # launcher reads back into, the value it resolves to, and the element offset of a candidate argument; the slot that

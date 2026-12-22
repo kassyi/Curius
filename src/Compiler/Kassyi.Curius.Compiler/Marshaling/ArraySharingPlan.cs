@@ -216,6 +216,34 @@ internal readonly struct ArraySharingPlan
         Aliases.MayTakeGroupCopy(index);
 
     /// <summary>
+    /// CPU: whether the caller may pass a field of an <c>in</c> struct that <see cref="TakesInReferenceGroupCopy"/> for
+    /// the <c>ref</c> / <c>out</c> array parameter <paramref name="index"/>. The managed kernel then gets the field of
+    /// the copy (<see cref="ManagedFallbackEmitter"/>).
+    /// </summary>
+    public bool TakesManagedReference(int index)
+    {
+        foreach (var alias in _parameters[index].StructFieldAliases)
+        {
+            if (TakesInReferenceGroupCopy(alias.StructOrdinal))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>CPU: what the launcher passes to the managed kernel for parameter <paramref name="index"/>.</summary>
+    public string ManagedArgumentName(int index) => true switch
+    {
+        _ when TakesInReferenceGroupCopy(index) =>
+            KernelHostNames.GetLocal(LauncherLocal.AliasReference, _parameters[index]),
+        _ when TakesManagedReference(index) =>
+            KernelHostNames.GetLocal(LauncherLocal.ManagedReference, _parameters[index]),
+        _ => _parameters[index].Identifier
+    };
+
+    /// <summary>
     /// CPU: whether <see cref="TakesInReferenceGroupCopy"/> holds for a struct that the launcher converts, when it is a
     /// candidate. The managed kernel reads the copy, and the conversion of the group for the native one starts from it
     /// (<see cref="LaunchAliasPlan.ForCpu"/>).
