@@ -679,7 +679,10 @@ their old meaning.
    private ports with a private state directory and never touches the machine's queue. Run it on Windows (Git Bash and
    PowerShell) and Linux; CI runs it on both (`.github/workflows/script-types.yml`). A failure prints the check or the
    part that failed before the error. The ports are below 32768 (`firstTestPort`): Linux gives the ports from there up
-   to outgoing connections, and a scheduler cannot listen on a port one of them uses.
+   to outgoing connections, and a scheduler cannot listen on a port one of them uses. Before the run takes its
+   24 ports, it connects to each on 127.0.0.1 and draws again (up to 50 times, then fails naming the ports) unless
+   every connection is refused: on Windows a scheduler can listen on 127.0.0.1 at a port another program listens on
+   at 0.0.0.0, and that program then answers the test's clients.
 3. For a change to a scheduling decision, add a case to `scheduler-checks.ts` and show that a one-line mutant of the
    changed condition fails it.
 4. Wait on state, not on time, in the self-test (`waitFor`, `runningWith`, `jobsWith`, `until`, `stopAndWait` after a

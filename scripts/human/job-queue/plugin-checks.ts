@@ -568,7 +568,7 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
       }
     };
 
-    const basePort = firstTestPort();
+    const basePort = await firstTestPort();
     const cleanBaseEnv = (stateDir: string, extraConfigEnv?: string): NodeJS.ProcessEnv => {
       const env: NodeJS.ProcessEnv = { ...process.env };
       delete env.JOB_QUEUE_CONFIG;
