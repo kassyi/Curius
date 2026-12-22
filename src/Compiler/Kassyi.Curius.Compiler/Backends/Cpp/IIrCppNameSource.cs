@@ -11,4 +11,11 @@ internal interface IIrCppNameSource
     /// <paramref name="region"/>.
     /// </summary>
     string LocalName(ISymbol symbol, string name, ITranspilerDialect dialect, int region);
+
+    /// <summary>
+    /// The C++ name of the field or property <paramref name="member"/> read after a receiver, as the syntax route
+    /// writes it after the dot. <paramref name="receiverType"/> is <see langword="null"/> for a member read without a
+    /// receiver in the source (an implicit <c>this</c>): the dialect does not map those names.
+    /// </summary>
+    string MemberName(ISymbol member, ITypeSymbol? receiverType, ITranspilerDialect dialect);
 }

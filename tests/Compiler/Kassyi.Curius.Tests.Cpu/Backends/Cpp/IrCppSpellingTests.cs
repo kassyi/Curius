@@ -99,8 +99,10 @@ public class IrCppSpellingTests(ITestOutputHelper output)
                     $"{mismatch.Key} in {mismatch.Method}: syntax '{mismatch.Legacy}', IR '{mismatch.Ir}'")));
     }
 
-    // IrConversion/Transparent is not listed: an implicit conversion is a synthesized node, which the comparison
-    // skips by construction, so it is never compared here (IrCppOperatorWriterTests spells it)
+    // IrConversion/Transparent and IrVariableReference/ImplicitThis are not listed: an implicit conversion and the this
+    // of a member read without this. are synthesized nodes, which the comparison skips by construction, so they are
+    // never compared here (IrCppOperatorWriterTests spells the conversion, IrCppReadWriterTests and IrCppReadRouteTests
+    // the implicit this)
     [Theory]
     [InlineData("Cuda:IrConstant/Literal")]
     [InlineData("Cuda:IrConstant/Value")]
@@ -127,6 +129,14 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [InlineData("Cuda:IrUnary/NarrowEnum")]
     [InlineData("Cuda:IrUnary/Promoted")]
     [InlineData("Cuda:IrConditional/Promoted")]
+    [InlineData("Cuda:IrElementReference/None")]
+    [InlineData("Cuda:IrElementReference/NullChecked")]
+    [InlineData("Cuda:IrElementReference/U64Index")]
+    [InlineData("Cuda:IrElementReference/NullCheckedU64Index")]
+    [InlineData("Cuda:IrPropertyReference/ArrayLength")]
+    [InlineData("Cuda:IrPropertyReference/CheckedArrayLength")]
+    [InlineData("Cuda:IrFieldReference/Field")]
+    [InlineData("Cuda:IrVariableReference/This")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_CudaCorpus_ReachesTheKey(string key)
     {
@@ -154,8 +164,10 @@ public class IrCppSpellingTests(ITestOutputHelper output)
                     $"{mismatch.Key} in {mismatch.Method}: syntax '{mismatch.Legacy}', IR '{mismatch.Ir}'")));
     }
 
-    // IrConversion/Transparent is not listed: an implicit conversion is a synthesized node, which the comparison
-    // skips by construction, so it is never compared here (IrCppOperatorWriterTests spells it)
+    // IrConversion/Transparent and IrVariableReference/ImplicitThis are not listed: an implicit conversion and the this
+    // of a member read without this. are synthesized nodes, which the comparison skips by construction, so they are
+    // never compared here (IrCppOperatorWriterTests spells the conversion, IrCppReadWriterTests and IrCppReadRouteTests
+    // the implicit this)
     [Theory]
     [InlineData("NativePlain:IrConstant/Literal")]
     [InlineData("NativePlain:IrConstant/Value")]
@@ -182,6 +194,14 @@ public class IrCppSpellingTests(ITestOutputHelper output)
     [InlineData("NativePlain:IrUnary/NarrowEnum")]
     [InlineData("NativePlain:IrUnary/Promoted")]
     [InlineData("NativePlain:IrConditional/Promoted")]
+    [InlineData("NativePlain:IrElementReference/None")]
+    [InlineData("NativePlain:IrElementReference/NullChecked")]
+    [InlineData("NativePlain:IrElementReference/U64Index")]
+    [InlineData("NativePlain:IrElementReference/NullCheckedU64Index")]
+    [InlineData("NativePlain:IrPropertyReference/ArrayLength")]
+    [InlineData("NativePlain:IrPropertyReference/CheckedArrayLength")]
+    [InlineData("NativePlain:IrFieldReference/Field")]
+    [InlineData("NativePlain:IrVariableReference/This")]
     [Scenario(TestScenario.Boundary)]
     public void Spelling_Corpus_ReachesTheKey(string key)
     {
@@ -203,6 +223,27 @@ public class IrCppSpellingTests(ITestOutputHelper output)
 
         Assert.NotEmpty(report.Keys);
         Assert.All(report.Keys, static key => Assert.Equal(IrBodyRoute.Cuda, key.Route));
+    }
+
+    // The comparison spells an instance device function in the form the route writes it: the receiver is the explicit
+    // parameter, for this.x and for x alike
+    [Theory]
+    [InlineData("ExplicitField")]
+    [InlineData("ImplicitField")]
+    [Scenario(TestScenario.HappyPath)]
+    public void Compare_InstanceDeviceFunction_SpellsTheReceiverParameter(string name)
+    {
+        var compilation = IrTestCases.Compile(IrCppReadWriterTests.ReadCases);
+        var method = IrTestCases.FindMethod(compilation, IrCppReadWriterTests.CounterType, name);
+        var total = method.ContainingType.GetMembers("Total").OfType<IFieldSymbol>().Single();
+        var expected = "(*" + CuriusInternalNames.Lowering.ReceiverParameter + ")." +
+                       CppNameResolver.Resolve(total, total.Name, new StandardCppDialect()).ToString();
+
+        var report = IrCppSpellingComparer.Compare(compilation, method, new StandardCppDialect());
+
+        var field = Assert.Single(report.Comparisons, static comparison => comparison.Key.Kind == "IrFieldReference");
+        Assert.Equal(expected, field.Legacy);
+        Assert.Equal(expected, field.Ir);
     }
 
     private static CorpusSpelling ScanCorpus(ITranspilerDialect dialect)

@@ -10,4 +10,8 @@ internal sealed class TranspilerCppNameSource : IIrCppNameSource
     /// <inheritdoc/>
     public string LocalName(ISymbol symbol, string name, ITranspilerDialect dialect, int region) =>
         CppNameResolver.Resolve(symbol, name, dialect, region).ToString();
+
+    /// <inheritdoc/>
+    public string MemberName(ISymbol member, ITypeSymbol? receiverType, ITranspilerDialect dialect) =>
+        MemberNameSpelling.Of(member, receiverType, dialect);
 }

@@ -12,6 +12,9 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 /// </summary>
 internal static class IrCppRouteComparer
 {
+    /// <summary>The start of the text of a generation that threw, followed by the message.</summary>
+    public const string ThrownMarker = "<generation threw> ";
+
     /// <summary>
     /// Generates <paramref name="method"/> for <paramref name="dialect"/> without and with the IR route asked for.
     /// The plan of the IR generation is made inside the request and used after it, as the generator does.
@@ -78,8 +81,18 @@ internal static class IrCppRouteComparer
         // The Write stage is measured around the IR writer only: a count above 0 is the writer that ran
         using (IrBodyProbe.Observe(writes))
         {
-            source = MethodTranspiler.GenerateCudaSource(in plan, failure => failures.Add(failure.Format()), dialect,
-                out includes, structs, withErrorSiteTable ? errorSites : null, throwSites);
+            try
+            {
+                source = MethodTranspiler.GenerateCudaSource(in plan, failure => failures.Add(failure.Format()),
+                    dialect, out includes, structs, withErrorSiteTable ? errorSites : null, throwSites);
+            }
+            catch (InvalidOperationException exception)
+            {
+                // The generator reports a throw for the method as CURI0048. A throw outside the body (a struct the
+                // method reads, written after it) is the same on both routes, so its message is the text compared
+                source = ThrownMarker + exception.Message;
+                includes = [];
+            }
         }
 
         return new IrRouteGeneration(
