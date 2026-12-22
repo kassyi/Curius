@@ -21,15 +21,15 @@ public sealed class UsingUnwindBarrierTests
     private const int Untouched = -7;
     private const int BlockSize = 32;
 
-    // [WHY] A wait checks the abort word every 1024 polls, so only a slow arrival (spin) reaches the check; with spin 0
-    // thread 0 fails only after every other thread arrived, so its wait completes at its first poll. The abort word is
-    // set when the failure is recorded, which comes before the Dispose: a wait that reaches the check leaves the thread
-    // inside the Dispose, so the cleanup after the wait (log[1]) does not run
+    // [WHY] With spin 0 thread 0 fails only after every other thread arrived, so its wait completes at its first poll and
+    // the cleanup after the wait (log[1]) runs. With a slow arrival the wait normally reaches its check of the abort word
+    // (every 1024 polls) and leaves the thread inside the Dispose, but no delay guarantees that the arrival comes later,
+    // so either outcome is accepted there; DisposeWaitsForOwnArrival has an arrival that never comes
     [SkippableTheory]
     [Scenario(TestScenario.SadPath)]
-    [InlineData(0, 1)]
-    [InlineData(200000, 0)]
-    public async Task DisposeWaitsAtMBarrier_ThreadFailedInBody_ReportsTheFailure(int spin, int cleanupAfterWait)
+    [InlineData(0)]
+    [InlineData(200000)]
+    public async Task DisposeWaitsAtMBarrier_ThreadFailedInBody_ReportsTheFailure(int spin)
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         int[] keys = [2, 0, 1, 0];
@@ -44,7 +44,10 @@ public sealed class UsingUnwindBarrierTests
 
         Assert.IsType<SwitchExpressionException>(thrown);
         Assert.Equal(1, log[0]);
-        Assert.Equal(cleanupAfterWait, log[1]);
+        if (spin == 0)
+        {
+            Assert.Equal(1, log[1]);
+        }
     }
 
     // [WHY] The failing thread waits in its Dispose for its own arrival, which it never makes: nothing but its own

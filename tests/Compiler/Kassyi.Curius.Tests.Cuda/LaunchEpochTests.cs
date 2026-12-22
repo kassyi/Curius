@@ -186,6 +186,12 @@ public sealed class LaunchEpochTests
             if (Volatile.Read(ref stop) || (other?.IsCompleted ?? false) ||
                 System.Diagnostics.Stopwatch.GetElapsedTime(start) > WaitTimeout)
             {
+                // The other thread may have answered and finished after the read above: its last answer still counts
+                if (Volatile.Read(ref turn) == target)
+                {
+                    return true;
+                }
+
                 Volatile.Write(ref stop, true);
                 return false;
             }
