@@ -20,7 +20,8 @@ public class WorkspaceContractVectorTests
     private const int Length = 3;
 
     // Whether the scalar or the second array is the operand on the other workspace
-    private sealed record Row(string Name, Action<GpuWorkspace, GpuWorkspace, bool> Run);
+    // Refusal: what the call throws on one workspace too, for a reason of its own
+    private sealed record Row(string Name, Action<GpuWorkspace, GpuWorkspace, bool> Run, Type? Refusal = null);
 
     private static readonly Row[] s_rows =
     [
@@ -109,7 +110,8 @@ public class WorkspaceContractVectorTests
         new("Int.Take.Target", (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.Take(2))),
         new("Int.Skip.Target", (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.Skip(1))),
         new("Int.Where.Target", (home, other, mixed) => IntRootTarget(home, other, mixed,
-            a => a.Where(a.IsEqualTo(new GpuBigInt(GpuBigUInt.FromBigInteger(home, 5, Words), false))))),
+            a => a.Where(a.IsEqualTo(new GpuBigInt(GpuBigUInt.FromBigInteger(home, 5, Words), false)))),
+            Refusal: typeof(NotSupportedException)), // the size of a Where is known only on the device
         new("Int.SelectSqrt.EvaluateOnCallStack.Target", (home, other, mixed) =>
         {
             using var array = IntArray(home);
@@ -225,7 +227,7 @@ public class WorkspaceContractVectorTests
         var row = Find(name);
         using var home = new GpuWorkspace(4096);
         using var other = new GpuWorkspace(4096);
-        Assert.Null(Record.Exception(() => row.Run(home, other, false)));
+        Assert.Equal(row.Refusal, Record.Exception(() => row.Run(home, other, false))?.GetType());
     }
 
     private static Row Find(string name)
