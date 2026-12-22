@@ -2791,6 +2791,8 @@
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", reason: "None", count: 1}
+- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Twice", reason: "None", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedFrozen.Plus", reason: "None", count: 1}
@@ -2802,8 +2804,6 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.AddXTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
@@ -2819,6 +2819,8 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInnerExtensions.BumpByRef", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInnerExtensions.BumpByRef", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInnerExtensions.ReadByIn", reason: "None", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", unsupported: "Cuda:IrCompoundAssignment/-", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedOuter.BumpOwn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedOuter.BumpOwn", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedOuter.BumpOwn", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 2}
@@ -5110,6 +5112,21 @@
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SyncGridBodySadPath.cs", method: "SyncGridBodySadPath.Read", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/SyncGridCooperativeSadPath.cs", method: "CURI_30_SyncGridCooperativeSadPath.DeviceFunctionValid", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddPacked", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddPacked", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddPacked", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddWide", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddWide", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Select", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Select", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Set", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Set", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.SetByte", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.SetByte", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.StoreAndRead", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.StoreAndRead", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_HappyPath.cs", method: "MacroOps_UserDefinedOpTest.AddVec", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/UserDefinedOperator_SadPath.cs", method: "CURI_62_UserDefinedOperator_SadPath.AddInDevice", reason: "UnsupportedForm", detail: "Cuda:IrBinary/UserDefined", count: 1}

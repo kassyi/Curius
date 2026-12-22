@@ -782,7 +782,8 @@ internal static class EvaluationOrder
         // itself, which auto&& would bind (RefSyntaxHelper.TranspileAsByRefArgument copies it for the same reason)
         if (IsPassedAsLocation(argument, parameter, model) && RefSyntaxHelper.NamesLocation(argument.Expression, model))
         {
-            // [WHY] No copy here, unlike for an argument written in the call: an argument after it may write the location
+            // [WHY] No copy here, unlike for an argument written in the call: an argument after it may write the
+            // location
             UnalignedReferenceEmitter.FailIfUnaligned(argument.Expression, ref context);
             writer.Append("auto&&");
         }

@@ -146,9 +146,9 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
     /// <summary>
     /// Whether a reference to <paramref name="location"/> (<c>ref p[i].I</c>) would be read and written at an address
-    /// that the alignment of its type does not divide: a link of its chain of fields and elements of inline arrays has a
-    /// lower alignment than the type of the whole location needs. A <c>byte</c> anywhere in a packed struct is aligned,
-    /// unlike in <see cref="LiesUnaligned"/>, which asks about the structs on the way too.
+    /// that the alignment of its type does not divide: a link of its chain of fields and elements of inline arrays has
+    /// a lower alignment than the type of the whole location needs. A <c>byte</c> anywhere in a packed struct is
+    /// aligned, unlike in <see cref="LiesUnaligned"/>, which asks about the structs on the way too.
     /// </summary>
     /// <remarks>
     /// A chain that starts at a <c>ref</c>, <c>out</c> or <c>in</c> variable starts at an aligned location: a reference

@@ -34,18 +34,18 @@ public class UnalignedReceiverManagedTests
         }
     }
 
-    // Each call adds 1 to X, then 10 through the argument, which is X as well: C# sees 21 + 11 and 32 + 11
+    // Each call adds 1 to Low, then 10 through the argument, which is Low as well: C# sees 21 + 11 and 32 + 11, and X
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void SuppressedAliasArgument_NativeAndManaged_ReadTheChangeThroughTheArgument()
     {
         foreach (var run in new System.Action<System.Action>[] { UnalignedReceiverScenarios.RunDirect, ManagedKernelRun.Run })
         {
-            var d = UnalignedReceiverScenarios.NewOuters();
+            var d = new[] { new UnalignedMixedOuter { A = 0xA0, Inner = new UnalignedMixed { X = 100, Low = 21 } } };
             var r = new int[2];
             run(() => UnalignedReceiverKernels.LaunchSuppressedAliasArgumentKernel(d, r, blockDimX: 1));
-            Assert.Equal([32, 43], r);
-            Assert.Equal(43, d[0].Inner.X);
+            Assert.Equal([132, 143], r);
+            Assert.Equal((0xA0, 100, 43), (d[0].A, d[0].Inner.X, d[0].Inner.Low));
         }
     }
 

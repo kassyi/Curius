@@ -57,7 +57,8 @@ internal static class UnalignedReferenceEmitter
     private static bool IsReadOnlyByCallee(IParameterSymbol? parameter, SemanticModel model) =>
         parameter is
         {
-            RefKind: RefKind.In or RefKind.RefReadOnlyParameter, ContainingSymbol: IMethodSymbol { RefKind: RefKind.None } callee
+            RefKind: RefKind.In or RefKind.RefReadOnlyParameter,
+            ContainingSymbol: IMethodSymbol { RefKind: RefKind.None } callee
         } &&
         !UnalignedReceiver.EscapesTheCopy(callee.ReturnType) &&
         DeviceFunctionEffects.Classify(callee, model.Compilation) == DeviceFunctionEffect.None &&

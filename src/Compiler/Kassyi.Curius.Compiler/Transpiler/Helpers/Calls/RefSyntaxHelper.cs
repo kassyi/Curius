@@ -23,8 +23,8 @@ internal static class RefSyntaxHelper
 
     /// <summary>
     /// Transpiles the given expression as a reference/pointer argument, automatically appending the address-of operator if needed,
-    /// or wrapping a temporary rvalue in <c>__curius_temp_address</c>. A location that a reference must not be made to is
-    /// handled by <see cref="UnalignedReferenceEmitter"/>.
+    /// or wrapping a temporary rvalue in <c>__curius_temp_address</c>. A location that a reference must not be made to
+    /// is handled by <see cref="UnalignedReferenceEmitter"/>.
     /// </summary>
     /// <param name="context">The transpile context.</param>
     /// <param name="expression">The argument, or the operand of a <c>ref</c> expression.</param>
@@ -34,8 +34,8 @@ internal static class RefSyntaxHelper
         TranspileAsAddress(ref context, expression, parameter, isReceiver: false);
 
     /// <summary>
-    /// Writes the address of <paramref name="receiver"/>, the struct that a device function is called on. An unaligned one
-    /// was offered to <see cref="UnalignedReceiverEmitter"/> before; one that it cannot copy is passed as it lies.
+    /// Writes the address of <paramref name="receiver"/>, the struct that a device function is called on. An unaligned
+    /// one was offered to <see cref="UnalignedReceiverEmitter"/> before; one that it cannot copy is passed as it lies.
     /// </summary>
     public static void TranspileAsReceiver(ref TranspileContext context, ExpressionSyntax receiver) =>
         TranspileAsAddress(ref context, receiver, parameter: null, isReceiver: true);
