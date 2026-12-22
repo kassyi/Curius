@@ -162,11 +162,13 @@ internal sealed class IrLoweredInvariants
         }
     }
 
-    private static bool IsInScope(ImmutableStack<IrVariable> scope, IrVariable variable)
+    /// <summary>Whether <paramref name="scope"/> holds <paramref name="item"/> itself (not an equal one).</summary>
+    internal static bool IsInScope<T>(ImmutableStack<T> scope, T item)
+        where T : class
     {
         foreach (var visible in scope)
         {
-            if (visible == variable)
+            if (visible == item)
             {
                 return true;
             }

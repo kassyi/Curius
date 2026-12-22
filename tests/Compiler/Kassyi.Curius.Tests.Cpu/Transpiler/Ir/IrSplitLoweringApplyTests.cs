@@ -17,10 +17,11 @@ public class IrSplitLoweringApplyTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void Apply_ForLoopWithBarrier_FailsWithTheOpaqueFallback()
+    public void Apply_OpaqueLoopWithBarrier_FailsWithTheOpaqueFallback()
     {
         var compilation = IrTestCases.Compile(Cases);
-        var classified = IrClassifier.Classify(IrTestCases.Build(Cases, CasesType, "ForWithBarrier"), compilation);
+        var classified = IrClassifier.Classify(IrTestCases.Build(Cases, CasesType, "ConvertingForEachWithBarrier"),
+            compilation);
 
         var lowered = IrSplitLowering.Apply(classified, compilation, out var failure);
 
@@ -31,10 +32,10 @@ public class IrSplitLoweringApplyTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void Apply_BreakInLoop_FailsWithAnOpaqueStatement()
+    public void Apply_CheckedBlockInLoop_FailsWithAnOpaqueStatement()
     {
         var compilation = IrTestCases.Compile(Cases);
-        var classified = IrClassifier.Classify(IrTestCases.Build(Cases, CasesType, "BreakInLoop"), compilation);
+        var classified = IrClassifier.Classify(IrTestCases.Build(Cases, CasesType, "CheckedBlockInLoop"), compilation);
 
         var lowered = IrSplitLowering.Apply(classified, compilation, out var failure);
 

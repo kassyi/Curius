@@ -148,6 +148,8 @@ internal static class BoolVectorQuantifier
     // can throw (inputs of different lengths)
     private static bool EvaluateEmpty(GpuWorkspace workspace, IGpuBoolVectorExpression source, bool all)
     {
+        // An empty vector may evaluate no node, so nothing else checks its workspaces
+        VectorWorkspaceChecks.ThrowIfOther(source, workspace);
         DeviceCounted.EvaluateIfMayThrow(source, workspace);
         return all;
     }

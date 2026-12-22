@@ -28,6 +28,8 @@ internal static class FloatVectorReductionOrchestrator
         DeviceCounted.ThrowIfCpuFallback(workspace);
         if (source.Capacity == 0)
         {
+            // An empty vector is not evaluated, so nothing else checks its workspaces
+            VectorWorkspaceChecks.ThrowIfOther(source, workspace);
             count = 0;
             return ReduceEmpty(workspace, source.WordsPerElement, kind);
         }

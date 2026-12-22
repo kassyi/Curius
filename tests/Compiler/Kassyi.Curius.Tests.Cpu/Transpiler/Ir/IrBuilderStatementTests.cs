@@ -47,12 +47,12 @@ public class IrBuilderStatementTests
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void Loop_IsAnOpaqueStatement()
+    public void Loop_ElementConversion_IsAnOpaqueStatement()
     {
         var statement = IrTestCases.Statement(IrTestCases.BuildCase("Loop"));
 
         var opaque = Assert.IsType<IrOpaqueStatement>(statement);
-        Assert.Equal(IrOpaqueReason.UnsupportedOperation, opaque.Reason);
+        Assert.Equal(IrOpaqueReason.UnsupportedShape, opaque.Reason);
         Assert.True(IrInvariants.ContainsOpaque(statement));
     }
 

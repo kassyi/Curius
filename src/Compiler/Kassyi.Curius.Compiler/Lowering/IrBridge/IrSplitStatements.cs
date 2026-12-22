@@ -124,12 +124,12 @@ internal sealed class IrSplitStatements
                 }
 
                 return;
-            case IrWhile @while:
-                // [WHY] The syntax passes lower a loop: its condition in their second round, its body where the writer
+            case IrLoop loop:
+                // [WHY] The syntax passes lower a loop: its header in their second round, its body where the writer
                 // does not descend (IrSplitLoweringPass.Writer walks blocks and ifs only). The loop is recorded so
-                // that a plan of its condition is reported as skipped (LoopCondition); the statements of its body are
+                // that a plan of its header is reported as skipped (LoopCondition); the statements of its body are
                 // not recorded
-                AddOwn(@while);
+                AddOwn(loop);
                 return;
             default:
                 AddOwn(statement);

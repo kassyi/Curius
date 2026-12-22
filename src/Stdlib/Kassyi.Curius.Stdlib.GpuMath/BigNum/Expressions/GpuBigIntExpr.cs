@@ -303,6 +303,8 @@ public readonly struct GpuBigIntExpr : IDisposable
     // life; EvaluateWithCudaGraph lends it only while its internal graph exists.
     private GpuBigIntExecutableGraph Compile(GpuWorkspace workspace, GpuBigUInt? targetResult, bool ownsExpression)
     {
+        // Before the warm-up, which would report it as a failed warm-up
+        ExpressionWorkspaceChecks.ThrowIfOther(Node, workspace, targetResult);
         GraphOwnership.ThrowIfOwned(Node);
 
         // 1. Warm-up execution to trigger the lazy memory allocations and module loads before graph capture begins, so

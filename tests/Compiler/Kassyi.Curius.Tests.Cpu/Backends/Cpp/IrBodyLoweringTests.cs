@@ -34,14 +34,15 @@ public class IrBodyLoweringTests
     ];
 
     // The reason and detail of each method of the reason cases, derived from the order of IrBodyIneligibility and the
-    // builder: foreach, lambdas and a delegate argument are opaque (IrStatementBuilder, IrExpressionBuilder), a
-    // [Conditional] call is removed (RemovedCalls), Gpu.NotNull is a macro (GpuMacroClassifier), SharedMemory<T> is a
-    // struct creation (IrCreationBuilder), Gpu.SyncThreads is a block barrier (IrSplitClassifier); a removed call
-    // evaluates nothing, so the shuffle in its argument is no split; Roslyn gives the target-typed default literal a
-    // conversion around an operand of the target type, so the conversion comes first
+    // builder: a foreach with an element conversion, lambdas and a delegate argument are opaque (IrStatementBuilder,
+    // IrExpressionBuilder), a [Conditional] call is removed (RemovedCalls), Gpu.NotNull is a macro
+    // (GpuMacroClassifier), SharedMemory<T> is a struct creation (IrCreationBuilder), Gpu.SyncThreads is a block
+    // barrier (IrSplitClassifier); a removed call evaluates nothing, so the shuffle in its argument is no split; Roslyn
+    // gives the target-typed default literal a conversion around an operand of the target type, so the conversion
+    // comes first
     [Theory]
     [InlineData("Eligible", "None", "")]
-    [InlineData("OpaqueForeach", "OpaqueNode", "UnsupportedOperation/ForEachStatement")]
+    [InlineData("OpaqueForeach", "OpaqueNode", "UnsupportedShape/ForEachStatement")]
     [InlineData("OpaqueLambda", "OpaqueNode", "UnsupportedOperation/ParenthesizedLambdaExpression")]
     [InlineData("RemovedCallStatement", "RemovedCall", "")]
     [InlineData("MacroForUnroll", "OpaqueNode", "UnsupportedOperation/SimpleLambdaExpression")]
@@ -231,7 +232,7 @@ public class IrBodyLoweringTests
     // the barrier of BarrierThenForeach is the first reason there
     [Theory]
     [InlineData("BarrierInBody", "UnsupportedForm", "Cuda:IrCall/")]
-    [InlineData("BarrierThenForeach", "OpaqueNode", "UnsupportedOperation/ForEachStatement")]
+    [InlineData("BarrierThenForeach", "OpaqueNode", "UnsupportedShape/ForEachStatement")]
     [Scenario(TestScenario.SadPath)]
     public void TryLower_CudaRoute_DoesNotStopAtASplitCall(string name, string reason, string detail)
     {
@@ -283,7 +284,7 @@ public class IrBodyLoweringTests
         var withSplitAndOpaque = new IrBodyScanResult(
             hasStrykerMutant: false,
             splitCalls: [IrSplitKind.BlockBarrier],
-            firstOpaqueDetail: "UnsupportedOperation/ForEachStatement",
+            firstOpaqueDetail: "UnsupportedShape/ForEachStatement",
             hasRemovedCall: false,
             firstMacroDetail: "",
             hasSharedMemoryLocal: false);
@@ -294,16 +295,16 @@ public class IrBodyLoweringTests
         var withOpaqueOnly = new IrBodyScanResult(
             hasStrykerMutant: false,
             splitCalls: [],
-            firstOpaqueDetail: "UnsupportedOperation/ForEachStatement",
+            firstOpaqueDetail: "UnsupportedShape/ForEachStatement",
             hasRemovedCall: false,
             firstMacroDetail: "",
             hasSharedMemoryLocal: false);
 
-        Assert.Equal((IrBodyIneligibility.OpaqueNode, "UnsupportedOperation/ForEachStatement"),
+        Assert.Equal((IrBodyIneligibility.OpaqueNode, "UnsupportedShape/ForEachStatement"),
             withOpaqueOnly.Reason(IrSplitPolicy.ExcludeEverySplit));
 
         // The same facts under a policy that spells splits as calls: the split is no reason, the opaque node is
-        Assert.Equal((IrBodyIneligibility.OpaqueNode, "UnsupportedOperation/ForEachStatement"),
+        Assert.Equal((IrBodyIneligibility.OpaqueNode, "UnsupportedShape/ForEachStatement"),
             withSplitAndOpaque.Reason(IrSplitPolicy.SpellAsCalls));
         var withSplitOnly = new IrBodyScanResult(
             hasStrykerMutant: false,
