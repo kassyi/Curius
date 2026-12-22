@@ -631,15 +631,10 @@ internal static class ActiveMaskIterationPlanner
                     loops);
                 break;
             case CommonForEachStatementSyntax forEachStatement:
-                if (IteratorTypeResolver.TryResolveIteratorSource(
-                        forEachStatement.Expression,
-                        semanticModel,
-                        out _,
-                        out _))
-                {
-                    return;
-                }
-
+                // [WHY] A foreach over a device iterator is a loop like any other: one pass is one element, and the loops
+                // written in its body are keyed by iteration. Its copies in the expansion are found by span
+                // (ActiveMaskIterationPlan.TryGetPlanned), and each copy counts its element
+                // (ActiveMaskIterationPlan.TryGetElementCounter)
                 AddStructuredLoopIfNatural(forEachStatement, forEachStatement.Statement, cyclePlan, loops);
                 CollectFromStatement(
                     forEachStatement.Statement,

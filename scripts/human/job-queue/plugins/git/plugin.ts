@@ -139,7 +139,11 @@ export async function worktreeDigest(worktree: string, env: NodeJS.ProcessEnv): 
     fs.mkdirSync(path.join(scratch, "objects"));
     if (fs.existsSync(index)) {
       // A copy saves the stat of every file; a split index needs its shared parts beside it
+      // The copy keeps the index's time: git reads the content of a file no older than its index, which a newer copy
+      // (Linux gives it the current time) would turn off, and a same-size change within one second would be missed
+      const written = new Date(Math.floor(fs.statSync(index).mtimeMs));
       fs.copyFileSync(index, copy);
+      fs.utimesSync(copy, written, written);
       for (const name of fs.readdirSync(path.dirname(index)).filter((file) => file.startsWith("sharedindex."))) {
         fs.copyFileSync(path.join(path.dirname(index), name), path.join(scratch, name));
       }

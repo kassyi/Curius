@@ -18,7 +18,7 @@ internal static class UniformityWrites
         switch (operation)
         {
             case IDeconstructionAssignmentOperation deconstruction:
-                AllocateTargets(values, node, deconstruction.Target, graph);
+                AllocateTarget(values, node, deconstruction.Target, graph, isRebind: false);
                 break;
             case ISimpleAssignmentOperation
             {
@@ -26,13 +26,16 @@ internal static class UniformityWrites
                 Syntax: var syntax
             } when syntax.IsKind(SyntaxKind.CoalesceAssignmentExpression) &&
                    values.TryGetCapturedProperty(graph, captureRef.Id, out var capturedProperty):
-                AllocateTargets(values, node, capturedProperty, graph);
+                AllocateTarget(values, node, capturedProperty, graph, isRebind: false);
+                break;
+            case ISimpleAssignmentOperation simple:
+                AllocateTarget(values, node, simple.Target, graph, simple.IsRef);
                 break;
             case IAssignmentOperation assignment:
-                AllocateTargets(values, node, assignment.Target, graph);
+                AllocateTarget(values, node, assignment.Target, graph, isRebind: false);
                 break;
             case IIncrementOrDecrementOperation increment:
-                AllocateTargets(values, node, increment.Target, graph);
+                AllocateTarget(values, node, increment.Target, graph, isRebind: false);
                 break;
             case IInvocationOperation invocation:
                 AllocateArguments(values, node, invocation, graph);
@@ -40,52 +43,36 @@ internal static class UniformityWrites
             case IObjectCreationOperation creation:
                 AllocateCreationArguments(values, node, creation, graph);
                 break;
+        }
+    }
+
+    // A target of a write: the locals and parameters it changes are resolved in UniformityValues.Complete, by
+    // UniformityWriteTargets (one table for the recorder and the solver). A member of a struct captured before the value
+    // branches also keeps the capture itself written
+    private static void AllocateTarget(UniformityValues values, UniformityNode node, IOperation target,
+        ControlFlowGraph graph, bool isRebind)
+    {
+        switch (target)
+        {
             case IDeclarationExpressionOperation declaration:
-                AllocateTargets(values, node, declaration.Expression, graph);
-                break;
+                AllocateTarget(values, node, declaration.Expression, graph, isRebind);
+                return;
             case ITupleOperation tuple:
-                AllocateElements(values, node, tuple, graph);
-                break;
-            case ILocalReferenceOperation or IParameterReferenceOperation or IInstanceReferenceOperation:
-                AddNamedWrite(values, node, operation);
-                break;
-            case IFieldReferenceOperation or IPropertyReferenceOperation:
-                AddMemberWrite(values, node, operation, graph);
-                break;
-        }
-    }
+                foreach (var element in tuple.Elements)
+                {
+                    AllocateTarget(values, node, element, graph, isRebind: false);
+                }
 
-    // A local, a parameter or the <c>this</c> of a struct member is written
-    private static void AddNamedWrite(UniformityValues values, UniformityNode node, IOperation operation)
-    {
-        if (GetRootSymbol(operation) is { } symbol)
-        {
-            AddWritten(node, values.ValueOf(symbol));
-        }
-    }
-
-    // A member of a struct is written (p.X, p.Inner.Y): the struct root is written, a flow capture with the locals a ref
-    // conditional lets it refer to
-    private static void AddMemberWrite(UniformityValues values, UniformityNode node, IOperation operation,
-        ControlFlowGraph graph)
-    {
-        if (GetStructRoot(operation) is not { } root)
-        {
-            return;
+                return;
         }
 
-        if (root is IFlowCaptureReferenceOperation capture)
+        if (target is IFieldReferenceOperation or IPropertyReferenceOperation &&
+            GetStructRoot(target) is IFlowCaptureReferenceOperation capture)
         {
             AddWritten(node, values.CaptureRootOf(capture, graph));
-            foreach (var alias in values.GetRootAliases(capture))
-            {
-                AddWritten(node, values.ValueOf(alias));
-            }
         }
-        else
-        {
-            AddNamedWrite(values, node, root);
-        }
+
+        values.AddPendingWrite(node, target, graph, isRebind);
     }
 
     /// <summary>The value <paramref name="value"/> written at <paramref name="node"/>, once.</summary>
@@ -114,15 +101,100 @@ internal static class UniformityWrites
     {
         if (WritesReceiver(invocation) && invocation.Instance is { } receiver)
         {
-            AllocateTargets(values, node, receiver, graph);
+            AllocateTarget(values, node, receiver, graph, isRebind: false);
         }
 
         AllocateByRefArguments(values, node, invocation.Arguments, graph);
+        if (PassesAddress(invocation))
+        {
+            values.AddAddressWrite(node, invocation);
+        }
     }
 
     private static void AllocateCreationArguments(UniformityValues values, UniformityNode node,
-        IObjectCreationOperation creation, ControlFlowGraph graph) =>
+        IObjectCreationOperation creation, ControlFlowGraph graph)
+    {
         AllocateByRefArguments(values, node, creation.Arguments, graph);
+        if (PassesAddress(creation))
+        {
+            values.AddAddressWrite(node, creation);
+        }
+    }
+
+    /// <summary>
+    /// Whether the call may write through an address it was given (the table of <see cref="UniformityWriteTargets"/>
+    /// cannot say what it changes): an argument or the receiver is, or holds, a pointer or an address (<c>&amp;k</c>,
+    /// <c>int*</c>, <c>nint</c>, a struct with such a field). Such a call writes every variable whose address the method
+    /// takes.
+    /// </summary>
+    public static bool PassesAddress(IInvocationOperation invocation) =>
+        invocation.Instance is { } receiver && CarriesAddress(receiver) || CarriesAddress(invocation.Arguments);
+
+    /// <summary>Whether the constructor call may write through an address it was given (see the call overload).</summary>
+    public static bool PassesAddress(IObjectCreationOperation creation) => CarriesAddress(creation.Arguments);
+
+    private static bool CarriesAddress(ImmutableArray<IArgumentOperation> arguments)
+    {
+        foreach (var argument in arguments)
+        {
+            if (CarriesAddress(argument.Value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // An address-of anywhere in the value, or a value whose type holds an address
+    private static bool CarriesAddress(IOperation value)
+    {
+        foreach (var operation in value.DescendantsAndSelf())
+        {
+            if (operation is IAddressOfOperation)
+            {
+                return true;
+            }
+        }
+
+        return value.Type is { } type && HoldsAddress(type, 0);
+    }
+
+    // Pointers, function pointers, nint / nuint, arrays of those, and structs (and tuples) with a member of those types; the depth
+    // ends a struct that contains itself through a generic argument
+    private static bool HoldsAddress(ITypeSymbol type, int depth)
+    {
+        if (type.TypeKind is TypeKind.Pointer or TypeKind.FunctionPointer ||
+            type.SpecialType is SpecialType.System_IntPtr or SpecialType.System_UIntPtr)
+        {
+            return true;
+        }
+
+        if (type is IArrayTypeSymbol array)
+        {
+            return depth <= 8 && HoldsAddress(array.ElementType, depth + 1);
+        }
+
+        if (type is not { IsValueType: true, TypeKind: TypeKind.Struct } || type.SpecialType != SpecialType.None)
+        {
+            return false;
+        }
+
+        if (depth > 8)
+        {
+            return true;
+        }
+
+        foreach (var member in type.GetMembers())
+        {
+            if (member is IFieldSymbol { IsStatic: false } field && HoldsAddress(field.Type, depth + 1))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static void AllocateByRefArguments(UniformityValues values, UniformityNode node,
         ImmutableArray<IArgumentOperation> arguments, ControlFlowGraph graph)
@@ -131,17 +203,8 @@ internal static class UniformityWrites
         {
             if (argument.Parameter?.RefKind is RefKind.Ref or RefKind.Out)
             {
-                AllocateTargets(values, node, argument.Value, graph);
+                AllocateTarget(values, node, argument.Value, graph, isRebind: false);
             }
-        }
-    }
-
-    private static void AllocateElements(UniformityValues values, UniformityNode node, ITupleOperation tuple,
-        ControlFlowGraph graph)
-    {
-        foreach (var element in tuple.Elements)
-        {
-            AllocateTargets(values, node, element, graph);
         }
     }
 

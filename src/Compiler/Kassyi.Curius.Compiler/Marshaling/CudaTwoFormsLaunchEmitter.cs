@@ -80,6 +80,24 @@ internal static class CudaTwoFormsLaunchEmitter
                 writer.Append(test);
                 first = false;
             }
+
+            // [WHY] A ref array that the caller passed as a field of this struct (Launch(in s, ref s.Items)) is the
+            // struct's own variable: the kernel reads the assigned array through the struct, so the struct goes by address
+            foreach (var array in parameters)
+            {
+                foreach (var alias in array.StructFieldAliases)
+                {
+                    if (alias.StructOrdinal != i)
+                    {
+                        continue;
+                    }
+
+                    writer.AppendIf(!first, " || ");
+                    writer.Append($"{HostTypeNames.Unsafe}.AreSame(ref {array.Identifier}, " +
+                        $"ref {ArrayReferenceWriteBack.HostFieldVariable(parameters[i], alias)})");
+                    first = false;
+                }
+            }
         }
 
         if (first)

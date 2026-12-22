@@ -138,8 +138,8 @@ internal readonly record struct KernelParameterShape
     public string? HeldArraysMethodName { get; init; }
 
     /// <summary>
-    /// The fields of the <c>ref</c> struct parameters that the caller may pass for this <c>ref</c> <c>T[]</c>
-    /// parameter (<c>ArrayReferenceParameters.GetStructFields</c>), whose slot is then the field; empty otherwise.
+    /// The fields of the <c>ref</c>, <c>in</c> and <c>ref readonly</c> struct parameters that the caller may pass for this <c>ref</c> <c>T[]</c>
+    /// parameter (<c>ArrayReferenceParameters.GetStructFieldPaths</c>), whose slot is then the field; empty otherwise.
     /// </summary>
     public EquatableArray<StructFieldAlias> StructFieldAliases { get; init; }
 
@@ -459,7 +459,7 @@ internal readonly record struct KernelParameterShape
                 Kind = ArrayReferenceParameters.IsWritten(parameter)
                     ? KernelParameterKind.ArrayReference
                     : KernelParameterKind.Array,
-                StructFieldAliases = GetStructFieldAliases(parameter),
+                StructFieldAliases = GetStructFieldAliases(parameter, kernelClass),
                 IsHeldByAnotherParameter = marshaledType is IArrayTypeSymbol && elementType.IsValueType &&
                                            HeldArrayGate.IsHeldByAnother(parameter, elementType)
             }, marshaledType, elementType, kernelClass);
@@ -468,21 +468,38 @@ internal readonly record struct KernelParameterShape
         return shape.IsByRef ? ClassifyReference(parameter, shape, kernelClass) : shape;
     }
 
-    private static EquatableArray<StructFieldAlias> GetStructFieldAliases(IParameterSymbol parameter)
+    private static EquatableArray<StructFieldAlias> GetStructFieldAliases(IParameterSymbol parameter,
+        INamedTypeSymbol? kernelClass)
     {
-        var fields = ArrayReferenceParameters.GetStructFields(parameter);
+        var fields = ArrayReferenceParameters.GetStructFieldPaths(parameter);
         if (fields.IsEmpty)
         {
             return default;
         }
 
         var aliases = ImmutableArray.CreateBuilder<StructFieldAlias>(fields.Length);
-        foreach (var (ordinal, path) in fields)
+        foreach (var (ordinal, field) in fields)
         {
-            aliases.Add(new StructFieldAlias(ordinal, path));
+            aliases.Add(new StructFieldAlias(ordinal, field.Path, GetHostSteps(field, kernelClass)));
         }
 
         return aliases.MoveToImmutable().AsEquatableArray();
+    }
+
+    // The names that the launcher reaches the field by on the host: the field's name, and for a field it cannot name the
+    // host mirror of its struct (NativeStructEmitter.HostMirrorName)
+    private static EquatableArray<HostFieldStep> GetHostSteps(ArrayFieldPath field, INamedTypeSymbol? kernelClass)
+    {
+        var steps = ImmutableArray.CreateBuilder<HostFieldStep>(field.Steps.Length);
+        foreach (var step in field.Steps)
+        {
+            steps.Add(step.ViaMirror
+                ? new HostFieldStep(step.Name, step.Owner.GetFullyQualifiedCsharpName(),
+                    $"{AotHostNames.GetAotStructPath(step.Owner, kernelClass)}.{NativeStructEmitter.HostMirrorName}")
+                : new HostFieldStep(step.Name, null, null));
+        }
+
+        return steps.MoveToImmutable().AsEquatableArray();
     }
 
     // A user struct or a Nullable of one, by value or by reference

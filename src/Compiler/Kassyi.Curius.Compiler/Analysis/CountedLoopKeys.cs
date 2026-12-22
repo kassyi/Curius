@@ -23,6 +23,13 @@ internal static class CountedLoopKeys
             return false;
         }
 
+        // [WHY] The body of a foreach over a device iterator is emitted as a copy whose locals are renamed (a region), and a key
+        // that spells the loop variable by its symbol would name the variable of the original body: the loop is counted
+        if (IsInIteratorForEachBody(forLoop, semanticModel))
+        {
+            return false;
+        }
+
         var local = semanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator);
         if (local is not { RefKind: RefKind.None } ||
             local.Type.SpecialType is not (SpecialType.System_Int32 or SpecialType.System_UInt32))
@@ -58,6 +65,20 @@ internal static class CountedLoopKeys
 
         loopVariable = local;
         return true;
+    }
+
+    private static bool IsInIteratorForEachBody(ForStatementSyntax forLoop, SemanticModel semanticModel)
+    {
+        foreach (var ancestor in forLoop.Ancestors())
+        {
+            if (ancestor is CommonForEachStatementSyntax forEach &&
+                IteratorTypeResolver.TryResolveIteratorSource(forEach.Expression, semanticModel, out _, out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     internal static bool TryGetUnitStepDirection(

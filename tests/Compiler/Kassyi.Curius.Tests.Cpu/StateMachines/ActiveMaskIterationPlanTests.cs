@@ -344,7 +344,7 @@ public class ActiveMaskIterationPlanTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void Plan_IteratorForEachLoop_IsExcluded()
+    public void Plan_IteratorForEachLoop_CountsTheElements()
     {
         var source = """
             using System.Collections.Generic;
@@ -384,8 +384,57 @@ public class ActiveMaskIterationPlanTests
             .Single(static m => m.Identifier.Text == "TestKernel");
         var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new CuriusCudaDialect());
 
-        Assert.Empty(plan.KeyedLoops);
-        Assert.Equal(0, plan.CounterCount);
+        var keyed = Assert.Single(plan.KeyedLoops);
+        Assert.Equal(IterationKeyKind.Counter, keyed.Kind);
+        Assert.Equal(1, plan.CounterCount);
+    }
+
+    // The loop written in the body of a foreach over an iterator is keyed too, and has a counter of its own
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Plan_LoopInIteratorForEachBody_KeysBothLoops()
+    {
+        var source = """
+            using System.Collections.Generic;
+            using Kassyi.Curius.Core;
+
+            namespace TestNs;
+
+            public static class TestKernels
+            {
+                [GpuDeviceFunction]
+                private static IEnumerable<int> YieldOnce()
+                {
+                    yield return 0;
+                }
+
+                [GpuKernel]
+                public static void TestKernel(uint[] result)
+                {
+                    int t = ThreadIndex.X;
+                    foreach (var x in YieldOnce())
+                    {
+                        int j = 0;
+                        while (j <= (t & 3))
+                        {
+                            result[t + 32 * j] = Warp.ActiveMask();
+                            j++;
+                        }
+                    }
+                }
+            }
+            """;
+
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        var tree = compilation.SyntaxTrees.Last();
+        var model = compilation.GetSemanticModel(tree);
+        var methodDecl = tree.GetRoot().DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .Single(static m => m.Identifier.Text == "TestKernel");
+        var plan = ActiveMaskIterationPlanner.Plan(methodDecl, methodDecl.Body, model, isDeviceFunction: false, new CuriusCudaDialect());
+
+        Assert.Equal(2, plan.KeyedLoops.Length);
+        Assert.Equal(2, plan.CounterCount);
     }
 
     [Theory]

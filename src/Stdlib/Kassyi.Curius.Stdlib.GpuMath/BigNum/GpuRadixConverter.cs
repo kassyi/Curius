@@ -55,6 +55,7 @@ public static class GpuRadixConverter
     /// </param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="workspace"/> or <paramref name="writer"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="targetDigits"/> is less than or equal to zero.</exception>
+    /// <exception cref="ArgumentException"><paramref name="workspace"/> and <paramref name="value"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public static void ConvertAndWrite(
         GpuWorkspace workspace,
         GpuBigUInt value,
@@ -65,6 +66,7 @@ public static class GpuRadixConverter
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(targetDigits);
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), value.Workspace, nameof(value));
 
         var radixCache = new Dictionary<int, GpuBigUInt>();
         var activePointers = new List<GpuBigUInt>();

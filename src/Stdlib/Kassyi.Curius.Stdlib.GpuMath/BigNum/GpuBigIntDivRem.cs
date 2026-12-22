@@ -123,6 +123,7 @@ public static partial class GpuBigIntDivRem
     /// operand that shares memory with an output is copied first, and the result is the one of separate buffers. The
     /// quotient and the remainder must not overlap each other.</para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/>, <paramref name="quotientBuffer"/> and <paramref name="remainderBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void DivRem(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -130,6 +131,12 @@ public static partial class GpuBigIntDivRem
         scoped GpuBigUIntView remainderBuffer
     )
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            quotientBuffer.Workspace, nameof(quotientBuffer),
+            remainderBuffer.Workspace, nameof(remainderBuffer)
+        );
         if (DeviceRanges.Overlaps(quotientBuffer, remainderBuffer))
         {
             throw new ArgumentException("The quotient and remainder buffers must not overlap.", nameof(remainderBuffer));
@@ -193,6 +200,12 @@ public static partial class GpuBigIntDivRem
     private static void DivRemCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt quotientBuffer, GpuBigUInt remainderBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            quotientBuffer.Workspace, nameof(quotientBuffer),
+            remainderBuffer.Workspace, nameof(remainderBuffer)
+        );
         var nA = leftOperand.NumWords;
         var n = rightOperand.NumWords;
         var bActualBits = GetActualBits(rightOperand);
@@ -375,6 +388,7 @@ public static partial class GpuBigIntDivRem
     /// <param name="remainderBuffer">The buffer to store the computed remainder.</param>
     /// <exception cref="ArgumentException">The quotient and remainder buffers overlap each other or an input; unlike
     /// <see cref="DivRem"/>, this building block does not copy its inputs.</exception>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/>, <paramref name="reciprocalOfB"/>, <paramref name="quotientBuffer"/> and <paramref name="remainderBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Reduce(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -401,6 +415,13 @@ public static partial class GpuBigIntDivRem
     private static void ReduceCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand, GpuBigUInt reciprocalOfB,
         int targetBits, int aActualWords, GpuBigUInt quotientBuffer, GpuBigUInt remainderBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            reciprocalOfB.Workspace, nameof(reciprocalOfB),
+            quotientBuffer.Workspace, nameof(quotientBuffer),
+            remainderBuffer.Workspace, nameof(remainderBuffer)
+        );
         var nA = leftOperand.NumWords;
         var n = rightOperand.NumWords;
         var targetWords = reciprocalOfB.NumWords;
@@ -478,6 +499,7 @@ public static partial class GpuBigIntDivRem
     /// <param name="remainderBuffer">The buffer to store the remainder result.</param>
     /// <exception cref="ArgumentException">The quotient and remainder buffers overlap each other or an input; unlike
     /// <see cref="DivRem"/>, this building block does not copy its inputs.</exception>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/>, <paramref name="reciprocalOfB"/>, <paramref name="quotientBuffer"/> and <paramref name="remainderBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void ReduceZeroSync(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -504,6 +526,13 @@ public static partial class GpuBigIntDivRem
     private static void ReduceZeroSyncCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand, GpuBigUInt reciprocalOfB,
         int targetBits, int aActualWords, GpuBigUInt quotientBuffer, GpuBigUInt remainderBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            reciprocalOfB.Workspace, nameof(reciprocalOfB),
+            quotientBuffer.Workspace, nameof(quotientBuffer),
+            remainderBuffer.Workspace, nameof(remainderBuffer)
+        );
         var nA = leftOperand.NumWords;
         var n = rightOperand.NumWords;
         var targetWords = reciprocalOfB.NumWords;
@@ -656,6 +685,7 @@ public static partial class GpuBigIntDivRem
     /// <exception cref="ArgumentException"><paramref name="resultBuffer"/> is narrower than <paramref
     /// name="leftOperand"/>; nothing is written.</exception>
     /// <exception cref="DivideByZeroException">Thrown when <paramref name="rightOperand"/> is zero.</exception>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Div(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -667,6 +697,11 @@ public static partial class GpuBigIntDivRem
     private static void DivCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         // The quotient is at most the dividend; operands of any widths
         var words = leftOperand.NumWords;
         ResultBuffers.ThrowIfNarrower(resultBuffer, words, nameof(Div));
@@ -685,6 +720,7 @@ public static partial class GpuBigIntDivRem
     /// <exception cref="ArgumentException"><paramref name="resultBuffer"/> is narrower than the narrower operand;
     /// nothing is written.</exception>
     /// <exception cref="DivideByZeroException">Thrown when <paramref name="rightOperand"/> is zero.</exception>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Mod(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -696,6 +732,11 @@ public static partial class GpuBigIntDivRem
     private static void ModCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         // The remainder is below the divisor and at most the dividend; operands of any widths. DivRem writes a
         // remainder as wide as the divisor: a narrower result buffer gets its low words, which hold it.
         var workspace = leftOperand.Workspace;

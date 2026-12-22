@@ -48,6 +48,13 @@ internal sealed class IteratorYieldRewriter(
             .WithInitializer(SyntaxFactory.EqualsValueClause(yieldedExpression));
         var loopVarDeclaration = stampedDeclStmt.WithDeclaration(
             stampedDeclStmt.Declaration.WithVariables(SyntaxFactory.SingletonSeparatedList(stampedDeclarator)));
+        foreach (var originalSpan in annotatedForEach.GetAnnotations(LoweringAnnotations.OriginalSpanAnnotationKind))
+        {
+            // The start of one pass of the loop, which the iteration counter of the user's foreach counts
+            loopVarDeclaration = loopVarDeclaration.WithAdditionalAnnotations(
+                new SyntaxAnnotation(LoweringAnnotations.IteratorElementAnnotationKind, originalSpan.Data));
+            break;
+        }
         var consumerBodyBlock = stampedConsumerEnvelope.Statements[1];
 
         var nextLabeledStmt = LoweringSyntax.EmptyLabel(nextLabel);

@@ -218,6 +218,14 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
     const repoConfig = loadConfig({ mode: "status", fromDirectory: path.dirname(EntryScript), warn: () => {} });
     assert.deepStrictEqual(repoConfig.config.plugins, [
       {
+        name: "./scripts/human/job-queue-remote-tests",
+        options: {
+          project: "tests/Compiler/Kassyi.Curius.Tests.Cpu",
+          names: ["Transpiler.Ir.", "Backends.Cpp."],
+          auto: false,
+        },
+      },
+      {
         name: "./scripts/human/job-queue-curius",
         options: {
           exclusiveCategories: ["Stress", "Benchmark", "GpuTrap"],
