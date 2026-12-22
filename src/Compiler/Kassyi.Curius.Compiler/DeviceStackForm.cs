@@ -17,4 +17,5 @@ internal readonly record struct DeviceStackForm(
     StructSourceCollector? Structs,
     EquatableArray<ErrorSiteEntry> ErrorSites,
     bool Failed,
-    StateMachineFallback NativeFallback = default);
+    StateMachineFallback NativeFallback = default,
+    InternalErrorSite? InternalError = null);

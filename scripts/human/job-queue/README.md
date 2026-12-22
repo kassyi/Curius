@@ -442,7 +442,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     logged. `status` shows the mode and the learning; without a memory headroom `mode` is refused.
 -   **Priorities** (`priority.ts`, `job-queue.js priority`): a job belongs to the chat that queued it (its `session`), and
     a person, or the chat that manages the others, gives a chat a priority; the queue cannot know what matters, and a
-    chat does not set its own. Priority 1 goes first; a chat without an entry, and a job without a session, has the last.
+    chat does not choose its own. A chat that takes over the work of another one gets the priority of that chat
+    (`--session <new> --from <old>`, which `chat-registry.js set --replace` runs), unless it has one.
+    Priority 1 goes first; a chat without an entry, and a job without a session, has the last.
     The priorities share the run time (weighted fair queueing, `priorities.shares` of the configuration, 6:3:1 by
     default): each grant adds its job's typical run time, divided by the share, to the clock of its priority, and the
     priority whose clock is furthest behind goes next. No priority starves, however many jobs a higher one queues. The

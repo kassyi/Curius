@@ -121,9 +121,10 @@ export type ClientMessage =
   | { type: "mode"; mode?: GrantModeName; fixedJobs?: number }
   /**
    * Gives a chat a priority (priority.ts; the last one takes its entry away) or, with `clear`, takes away every
-   * entry; without either it only asks. `by`: the chat that asks for it.
+   * entry; without either it only asks. With `from` the chat takes over the entry of that one, without a level: it
+   * keeps an entry of its own, and that of `from` goes away. `by`: the chat that asks for it.
    */
-  | { type: "priority"; session?: string; level?: number; name?: string; clear?: true; by?: string }
+  | { type: "priority"; session?: string; level?: number; name?: string; clear?: true; from?: string; by?: string }
   /**
    * A granted shared GPU turn gives up its share (the client's check that it may share no longer holds): the same
    * job, under the same id, waits again as an exclusive turn. Answered with "queued", or an error when the job is not

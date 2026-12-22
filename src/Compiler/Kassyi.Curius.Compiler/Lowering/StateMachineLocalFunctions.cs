@@ -48,19 +48,23 @@ internal static class StateMachineLocalFunctions
     /// </remarks>
     public static MovedLocalFunctions Plan(BlockSyntax block, SemanticModel? semanticModel)
     {
-        var candidates = new List<(DeclarationKey Key, HashSet<DeclarationKey> References)>();
+        var count = block.Statements
+            .AsStackEnumerable()
+            .Count(static statement => GetMoved(statement) is not null);
+        if (count == 0)
+        {
+            return MovedLocalFunctions.None;
+        }
+
+        var candidates = new (DeclarationKey Key, HashSet<DeclarationKey> References)[count];
+        var next = 0;
         foreach (var statement in block.Statements)
         {
             if (GetMoved(statement) is { } function)
             {
-                candidates.Add((LoweringIdentity.ForDeclaration(function, semanticModel),
-                    FindReferences(function, semanticModel)));
+                candidates[next++] = (LoweringIdentity.ForDeclaration(function, semanticModel),
+                    FindReferences(function, semanticModel));
             }
-        }
-
-        if (candidates.Count == 0)
-        {
-            return MovedLocalFunctions.None;
         }
 
         var notHoistable = FindNotHoistable(block, semanticModel);

@@ -331,7 +331,7 @@ function mode(connection: Connection, message: Incoming): void {
 
 /** priority: which chats go first (priority.ts). The settle that follows every message grants by the new order. */
 function changePriority(server: JobServer, message: Incoming): ServerMessage {
-  const { session, level, name, clear, by } = message;
+  const { session, level, name, clear, from, by } = message;
   const { priorities } = server.scheduler;
   const result = (changed: boolean, kept: boolean): ServerMessage => ({
     type: "priority-result",
@@ -339,9 +339,25 @@ function changePriority(server: JobServer, message: Incoming): ServerMessage {
     changed,
     kept,
   });
-  const refuse = (text: string): ServerMessage => ({ type: "error", code: "bad-priority", message: text });
+  // A hand-over has a code of its own: a scheduler that does not know `from` answers it with bad-priority
+  const code = from !== undefined ? "bad-hand-over" : "bad-priority";
+  const refuse = (text: string): ServerMessage => ({ type: "error", code, message: text });
   if (by !== undefined && !isPriorityText(by)) {
     return refuse("priority needs the name of the chat that asks on one short line");
+  }
+  if (from !== undefined) {
+    if (level !== undefined || clear !== undefined) {
+      return refuse("priority with from takes no level and no clear");
+    }
+    if (!isPriorityText(from) || !isPriorityText(session) || !(name === undefined || isPriorityText(name))) {
+      return refuse("priority with from needs two chats, each named on one short line");
+    }
+    if (from === session) {
+      return refuse("a chat cannot take over its own priority");
+    }
+    const changed = priorities.entries.has(from);
+    const to = { session, ...(name !== undefined ? { name } : {}), ...(by !== undefined ? { by } : {}) };
+    return result(changed, server.handOverPriority(from, { ...to, at: Date.now() }));
   }
   if (clear === true && session === undefined && level === undefined) {
     const changed = priorities.entries.size > 0;

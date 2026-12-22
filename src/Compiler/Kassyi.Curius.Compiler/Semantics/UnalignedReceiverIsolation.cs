@@ -212,6 +212,12 @@ internal static class UnalignedReceiverIsolation
             return Reach.Anything;
         }
 
+        // A struct whose member types never end is not followed; what the rest holds is not known
+        if (GrowingGenericStructs.IsLargerConstruction(named, entered))
+        {
+            return Reach.Anything;
+        }
+
         if (!entered.Add(named))
         {
             return Reach.None;

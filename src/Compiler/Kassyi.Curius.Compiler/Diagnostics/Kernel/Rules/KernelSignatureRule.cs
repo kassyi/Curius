@@ -49,6 +49,12 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
                 GpuCodeConstraints.FormatReturnType(method));
         }
 
+        if (GpuCodeConstraints.HasFunctionPointerTypeArgument(method.ReturnType))
+        {
+            context.ReportDiagnostic(
+                CuriusDiagnostics.UnsupportedSyntax, node.ReturnType, GpuCodeConstraints.FunctionPointerTypeArgument);
+        }
+
         if (!isDeviceIteratorCandidate &&
             GpuCodeConstraints.GetInstanceDeviceFunctionProblem(method, context.SemanticModel.Compilation) is { } reason)
         {
@@ -89,6 +95,7 @@ internal sealed class KernelSignatureRule : ISyntaxValidationRule<MethodDeclarat
         {
             _ when GpuCodeConstraints.ContainsMultidimensionalArray(type) => GpuCodeConstraints.MultidimensionalArray,
             _ when GpuCodeConstraints.IsFunctionPointer(type) => typeSyntax.Kind().ToString(),
+            _ when GpuCodeConstraints.HasFunctionPointerTypeArgument(type) => GpuCodeConstraints.FunctionPointerTypeArgument,
             _ when !isKernel && GpuCodeConstraints.IsHeapObjectType(type) => GpuCodeConstraints.HeapObjectType,
             _ => null
         };

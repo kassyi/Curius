@@ -134,7 +134,7 @@ public class LauncherAccessibilityPlanTests
                 CudaSource: "",
                 CppSource: "",
                 ManagedCSharpSource: "",
-                InternalError: ""))
+                InternalError: null))
             .ToImmutableArray();
         var structs = hosts
             .SelectMany(static host => host.Structs)
