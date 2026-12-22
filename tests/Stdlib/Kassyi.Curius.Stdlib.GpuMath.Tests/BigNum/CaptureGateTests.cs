@@ -54,7 +54,7 @@ public sealed class CaptureGateTests
     {
         // The module of the kernel loads into the new context while the stream of the user captures: the globals of the
         // module are written on another stream.
-        // mutant: DeviceErrorSlot.cs:WriteGlobal `cuMemcpyHtoDAsync_v2(..., stream)` -> `cuMemcpyHtoD_v2(...)`
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/DeviceErrorSlot.cs:WriteGlobal `cuMemcpyHtoDAsync_v2(..., stream)` -> `cuMemcpyHtoD_v2(...)`
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(FirstOperationOfANewContext_DuringCapture_LoadsItsModuleAndIsRecorded);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -89,7 +89,7 @@ public sealed class CaptureGateTests
     public void RefusedOperation_AfterEnqueueingWork_LeavesNoBufferBehind()
     {
         // mutant: UserCaptureRecord.cs:EndSession `ReturnCleared` call removed (the buffers stay parked)
-        // mutant: DefaultGpuMemoryManager.cs:ClearDiscarded the loop over `freed` removed (the pool hands out what was
+        // mutant: DefaultGpuMemoryManager.cs:ClearDiscarded the loop `foreach (var buffer in freed)` removed (the pool hands out what was
         //         there before)
         const int Width = 1000; // no temporary of the product has it, so the pool gives back this very buffer
         using var workspace = NewWorkspace();
@@ -120,7 +120,7 @@ public sealed class CaptureGateTests
     public void DroppedRecord_BufferStillHeld_IsClear()
     {
         // The driver gives memory with old words, and the clear of the allocation is dropped with the record.
-        // mutant: DefaultGpuMemoryManager.cs:ClearDiscarded the loop over `leased` removed
+        // mutant: DefaultGpuMemoryManager.cs:ClearDiscarded the loop `foreach (var buffer in leased)` removed
         using var workspace = NewWorkspace();
         GpuBigUInt? held = null;
         using var graph = UserCapture.Record(workspace, () => Assert.Throws<InvalidOperationException>(() =>
@@ -358,7 +358,7 @@ public sealed class CaptureGateTests
     public void RefusedOperation_NamesTheOperation()
     {
         // The caller knows the operation it called, not the one inside it that reads.
-        // mutant: CaptureGate.cs:Open `t_operation ??= name` of the record removed
+        // mutant: CaptureGate.cs:Open `t_operation ??= name; return new Scope(direct, operation, record);` without the assignment
         using var workspace = NewWorkspace();
         using var a = GpuBigUInt.FromBigInteger(workspace, s_a, Words);
         using var graph = UserCapture.Record(workspace, () =>
@@ -376,7 +376,7 @@ public sealed class CaptureGateTests
     public void WorkOutsideARecord_DuringCapture_IsRefused()
     {
         // What a public member that forgets CaptureGate.Run gets
-        // mutant: CaptureGate.cs:Take the `else` branch returns the stream
+        // mutant: CaptureGate.cs:TakeForManager the `else` branch returns the stream
         using var workspace = NewWorkspace();
         using var result = new GpuBigUInt(workspace, 1);
         using var graph = UserCapture.Record(workspace, () =>

@@ -66,7 +66,7 @@ public class TwiddleCacheContextTests
     public void GetOrCreate_KeepsOneSetPerContextAndExecutionMode()
     {
         // The entries of an isolated context are forgotten when its workspace is disposed (the count after Dispose).
-        // mutant: GpuWorkspace.cs:DisposeCore `DisposeEngineResources(exceptions)` removed
+        // mutant: GpuWorkspace.cs:ReleaseDeviceObjects `DisposeEngineResources(exceptions)` removed
         // mutant: GpuWorkspace.cs:DisposeEngineResources `_stream == IntPtr.Zero` -> `_stream != IntPtr.Zero`
         CudaCapability.EnsureGpuAvailable();
         var handler = CuriusKernelProvider.Instance.KernelAdvancedMath;

@@ -82,6 +82,8 @@ public sealed class CaptureGateTableTests
     {
         // mutant: CaptureGate.cs:ThrowIfCannotRead body removed (the read breaks the record with a driver error)
         // mutant: CaptureGate.cs:ThrowIfCannotUpload body removed (the upload is recorded: nothing is thrown)
+        // mutant: GpuBigIntDivRem.cs:DivRem the operands copied before `CaptureGate.Run(` (nodes for an operand under an
+        //         output)
         // mutant: UserCaptureRecord.cs:Dispose the record added to the graph of the user also after a failure (nodes)
         var entry = Find(CaptureGateTable.Refused, name);
         using var operands = new CaptureGateOperands();

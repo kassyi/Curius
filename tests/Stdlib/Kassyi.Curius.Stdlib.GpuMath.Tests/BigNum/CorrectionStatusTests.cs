@@ -463,7 +463,7 @@ public class CorrectionStatusTests : IDisposable
         using var shortTrial = new GpuBigUInt(workspace, 8);
         using var shortSquare = new GpuBigUInt(workspace, 7);
 
-        // mutant: KernelAdvancedMathHandler.cs:SqrtFloorCorrection `trial.NumWords < slackWords` -> `trial.NumWords < slackWords - 1`
+        // mutant: KernelAdvancedMathHandler.cs:SqrtFloorCorrectionCore `trial.NumWords < slackWords` -> `trial.NumWords < slackWords - 1`
         Assert.Throws<ArgumentException>(() =>
             workspace.Provider.SqrtFloorCorrection(workspace, operand, square, root, slack, shortTrial));
         Assert.Throws<ArgumentException>(() =>
@@ -726,7 +726,7 @@ public class CorrectionStatusTests : IDisposable
             workspace.Stream);
         status.MarkPending();
 
-        // mutant: KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernel
+        // mutant: KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernelCore
         //         `ThrowIfModPowShapeInvalid(workspace, n, targetBits, blockDim);` moved after
         //         `var plan = ReadModPowExponentPlan(workspace, exponent);` (the bit length read reports the failure
         //         first)

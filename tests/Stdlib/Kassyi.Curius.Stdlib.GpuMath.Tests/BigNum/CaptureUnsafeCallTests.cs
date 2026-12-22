@@ -181,7 +181,7 @@ public sealed class CaptureUnsafeCallTests
 
     private static void AssertAllocationSucceeds(CUstreamCaptureMode mode, bool useIsolatedContext = false)
     {
-        // mutant: RelaxedDriverCalls.cs:MemAlloc `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a default
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Interop/RelaxedDriverCalls.cs:MemAlloc `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a default
         // scope (the driver refuses the allocation, or in a context of cuCtxCreate ends the process)
         using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext);
         using var scope = workspace.ActivateContext();
