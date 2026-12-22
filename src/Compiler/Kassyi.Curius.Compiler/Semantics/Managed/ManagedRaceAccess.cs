@@ -362,7 +362,7 @@ internal static class ManagedRaceAccess
     // access reports; one that a method of the user's code takes by reference (an instance method, an extension with a
     // ref or in receiver) is reported in that method, which reads and writes its own this. Where the receiver is read
     // by the call itself, it is read here: the value passed to an extension with a receiver by value, the value of a
-    // method or property of code outside the compilation that cannot change it (x.ToString()), and the copy that C# makes of a receiver that
+    // method or property of code outside the compilation (x.ToString()), and the copy that C# makes of a receiver that
     // cannot be changed (a readonly location) when the method is not readonly. An accessor is not a device function
     // and reports nothing of its own, so the property use reads or writes the receiver as a whole
     private static RaceUse GetReceiverUse(MemberAccessExpressionSyntax access, ExpressionSyntax receiver,
@@ -382,10 +382,10 @@ internal static class ManagedRaceAccess
                 : RaceUse.None,
             IMethodSymbol { DeclaringSyntaxReferences.IsEmpty: false } method =>
                 !method.IsReadOnly && IsReadOnlyLocation(model.GetSafeOperation(receiver)) ? RaceUse.Read : RaceUse.None,
-            // A method of a library that may change its struct runs on the variable, which only the call itself can do: the
-            // detector does not see it, because no body is there to report what it touches
+            // A method of a library that may change its struct runs on the variable. Its body is not there to say
+            // whether it writes, so only the read is reported: a write that is not made would be a race of correct code
             IMethodSymbol method when VariableUses.MayWriteReceiver(model.GetTypeSymbol(receiver), method) &&
-                                      !IsReadOnlyLocation(model.GetSafeOperation(receiver)) => RaceUse.None,
+                                      !IsReadOnlyLocation(model.GetSafeOperation(receiver)) => RaceUse.ReadWritable,
             // A property that returns a reference only takes the address of its field
             IPropertySymbol { RefKind: not RefKind.None } => RaceUse.None,
             IPropertySymbol property => GetPropertyUse(access, property, model.GetSafeOperation(receiver), model),

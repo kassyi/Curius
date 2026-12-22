@@ -21,7 +21,9 @@ internal static class ManagedStateMachineEmitter
     internal static string ToSource(SyntaxNode node)
     {
         var kept = ManagedWarningRestore.KeepHeaderWarningsDisabled(node);
-        return (new ManagedPrintParenthesizer().Visit(kept) ?? kept).NormalizeWhitespace(indentation: "").ToFullString();
+        return (new ManagedPrintParenthesizer().Visit(kept) ?? kept)
+            .NormalizeWhitespace(indentation: "")
+            .ToFullString();
     }
 #pragma warning restore RS0030
 

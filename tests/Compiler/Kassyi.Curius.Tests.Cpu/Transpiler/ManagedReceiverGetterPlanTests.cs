@@ -140,10 +140,12 @@ public class ManagedReceiverGetterPlanTests
         Assert.Equal(expected, DescribeRead(caller, getter));
     }
 
-    // A method runs on the element where it can change it, and on the value that was read where it cannot
+    // A method runs on the element where it can change it, and on the value that was read where it cannot. Both are
+    // reported as a read: whether the method writes is not known here, and a write that is not made would be a false
+    // race mutant: ManagedRaceAccess.cs:GetReceiverUse RaceUse.None for a library method that may change its struct
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("a[0].Bump()", "None")]
+    [InlineData("a[0].Bump()", "ReadWritable")]
     [InlineData("a[0].GetHashCode()", "Read")]
     [InlineData("a[0].N.ToString()", "Read")]
     public void Plan_MethodOfAReferencedLibrary_RunsOnTheElementWhereItMayChangeIt(string call, string expected)
