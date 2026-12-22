@@ -167,6 +167,8 @@ public class IrSpellingTests
         var methods = IrTestCases.BuildAll(IrTestCases.BuilderCases, "IrCases.Ir")
             .Concat(IrTestCases.BuildAll(IrTestCases.OrderCases, "OrderCases.Order"))
             .Concat(IrTestCases.BuildAll(IrTestCases.WhileCases, "IrWhileCases.Loops"))
+            .Concat(IrTestCases.BuildAll(IrTestCases.LoopCases, "IrLoopCases.Loops"))
+            .Concat(IrTestCases.BuildAll(IrTestCases.JumpCases, "IrJumpCases.Jumps"))
             .ToList();
 
         Assert.NotEmpty(methods);
@@ -286,7 +288,11 @@ public class IrSpellingTests
             typeof(IrIf),
             typeof(IrLocalDeclaration),
             typeof(IrReturn),
-            typeof(IrWhile)
+            typeof(IrWhile),
+            typeof(IrDoWhile),
+            typeof(IrFor),
+            typeof(IrForEach),
+            typeof(IrLabeledStatement)
         ];
 
         var missing = requiredTypes.Except(seenTypes).Select(t => t.Name).ToList();
@@ -300,9 +306,9 @@ public class IrSpellingTests
     public void WithSplit_MarkedNode_KeepsTheSpelling(string kind)
     {
         Assert.NotEmpty(kind);
-        var method = IrTestCases.BuildCase("Loop");
         if (kind == "Statement")
         {
+            var method = IrTestCases.Build(IrTestCases.WhileCases, "IrWhileCases.Loops", "CheckedBlock");
             var opaqueStmt = IrNodeChildren.DescendantsAndSelf(method.Body)
                 .OfType<IrOpaqueStatement>()
                 .First();

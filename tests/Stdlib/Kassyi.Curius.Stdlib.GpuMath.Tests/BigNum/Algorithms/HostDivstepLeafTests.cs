@@ -44,7 +44,7 @@ public class HostDivstepLeafTests
     ];
 
     // Plain divsteps: (delta, f, g) and M with 2^k (f_k; g_k) = M (f; g)
-    private static (long Delta, BigInteger[] M) Reference(long delta, BigInteger f, BigInteger g, int steps)
+    internal static (long Delta, BigInteger[] M) Reference(long delta, BigInteger f, BigInteger g, int steps)
     {
         BigInteger m00 = 1, m01 = 0, m10 = 0, m11 = 1;
         for (var s = 0; s < steps; s++)
@@ -495,5 +495,31 @@ public class HostDivstepLeafTests
             using var leaf = new HostDivstepLeaf(100, [processor, -1]);
             AssertLeaf(leaf, 1, [3u, 5u, 7u, 9u], [2u, 4u, 6u, 8u], 100);
             Assert.Equal(1, leaf.PinnedWorkers);
+        });
+
+    // A worker waits with Thread.Yield, which never lets a lower priority run: an unpinned worker above normal could
+    // starve the normal thread it waits for on a machine with fewer processors than threads
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PinWorker_PinHeldOrNot_RaisesThePriorityOnlyOfAPinnedWorker() =>
+        AssertEnds(() =>
+        {
+            Thread.CurrentThread.Priority = ThreadPriority.AboveNormal;
+            Assert.False(HostThreadAffinity.PinWorker(-1));
+            Assert.Equal(ThreadPriority.Normal, Thread.CurrentThread.Priority);
+            if (!OperatingSystem.IsWindows() && !OperatingSystem.IsLinux())
+            {
+                return;
+            }
+
+            var processor = 63;
+            while (processor >= 0 && !HostThreadAffinity.PinCurrentThread(processor))
+            {
+                processor--;
+            }
+
+            Assert.True(processor >= 0, "No processor could be pinned.");
+            Assert.True(HostThreadAffinity.PinWorker(processor));
+            Assert.Equal(ThreadPriority.AboveNormal, Thread.CurrentThread.Priority);
         });
 }

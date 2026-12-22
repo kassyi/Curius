@@ -110,8 +110,9 @@ public static partial class SiteOracleKernels
     }
 }
 
-// The length of a stack array local whose size is not a constant, and of one declared outside a local declaration
-// statement: the syntax path writes both from the declaration
+// The length of a stack array local whose size is not a constant, which the syntax path writes from the declaration,
+// and of an array declared in a for initializer: outside a local declaration statement it is not a stack array (the
+// syntax path reports CURI0001), so the IR must not read its length from the declaration either
 public static partial class StackLengthOracleKernels
 {
     [GpuKernel]
