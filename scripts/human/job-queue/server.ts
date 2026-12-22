@@ -517,12 +517,13 @@ export class JobServer {
   /**
    * Moves the priority of the chat `from` to the one that takes over its work, which keeps one of its own; without a
    * priority of `from` nothing changes. Saved once, so that no file has both; false when it could not be kept (logged).
+   * Asking again after that saves again: the entry of `from` is gone from memory by then, but not from the file.
    */
   handOverPriority(from: string, to: Omit<PriorityEntry, "level">): boolean {
     const { entries } = this.scheduler.priorities;
     const old = entries.get(from);
     if (old === undefined) {
-      return this.prioritiesKept;
+      return this.prioritiesKept || this.keepPriorities("saved again after a save that failed", to.by);
     }
     entries.delete(from);
     const own = entries.get(to.session) ?? { ...to, level: old.level };

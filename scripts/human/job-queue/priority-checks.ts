@@ -2,14 +2,16 @@
 // jobs, what a priority saves up, the kept file, the message, the command line and the names. Run by the self-test.
 
 import type * as Assert from "node:assert";
+import { spawn } from "node:child_process";
 import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 import { parseArgs } from "./cli.ts";
 import { request } from "./client-connect.ts";
-import { describeHandOver, findChat } from "./client-commands.ts";
+import { describeHandOver, findChat, handOverWithoutScheduler } from "./client-commands.ts";
 import { validateConfig } from "./config.ts";
+import { EntryScript } from "./constants.ts";
 import {
   describePriorities,
   listPriorities,
@@ -541,7 +543,7 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
       { session: "s", from: "chat-high", name: "a\nb" },
     ]) {
       const reply = await ask({ type: "priority", ...bad } as ClientMessage);
-      assert.strictEqual(reply?.code, "bad-priority", JSON.stringify(bad));
+      assert.strictEqual(reply?.code, "from" in bad ? "bad-hand-over" : "bad-priority", JSON.stringify(bad));
     }
     await ask({ type: "priority", session: "chat-low", level: 2 });
     assert.strictEqual((await shown())?.length, 2);
@@ -566,6 +568,14 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
     assert.strictEqual(own?.changed, true);
     assert.deepStrictEqual(await levels(), [["chat-low", 2, undefined, undefined]]);
     assert.deepStrictEqual(saved(), ["chat-low"]);
+    // The command line reaches the scheduler with both sessions
+    const typed = await handOverByCommand(first.port, directory, "chat-typed", "chat-low");
+    assert.deepStrictEqual([typed.code, saved()], [0, ["chat-typed"]], typed.output);
+    assert.match(typed.output, /^chat-low has no priority of its own any more; chat-typed, .* has 2$/m);
+    const nothing = await handOverByCommand(first.port, directory, "chat-other", "chat-low");
+    assert.strictEqual(nothing.code, 0, nothing.output);
+    assert.match(nothing.output, /^chat-low has no priority of its own; nothing was handed over$/m);
+    await ask({ type: "priority", session: "chat-low", from: "chat-typed" });
     await ask({ type: "priority", session: "chat-high", level: 3 });
     assert.deepStrictEqual(
       (await shown())?.map((e) => e.session),
@@ -603,9 +613,29 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
     fs.writeFileSync(path.join(temporary, "held"), "");
     assert.strictEqual((await request(next.port, { type: "priority", session: "s", level: 1 }))?.kept, false);
     assert.strictEqual((await request(next.port, { type: "priority" }))?.kept, false);
+    // A hand-over whose save failed is saved when it is asked for again, though its old entry is gone from memory
+    const onDisk = () => readPriorities(file, () => {}).map((e) => e.session);
+    fs.rmSync(temporary, { recursive: true });
+    assert.strictEqual((await request(next.port, { type: "priority", session: "s", level: 1 }))?.kept, true);
+    fs.mkdirSync(temporary);
+    fs.writeFileSync(path.join(temporary, "held"), "");
+    const handOver: ClientMessage = { type: "priority", session: "t", from: "s" };
+    const failed = await request(next.port, handOver);
+    assert.deepStrictEqual([failed?.changed, failed?.kept, onDisk()], [true, false, ["s"]]);
+    assert.strictEqual((await request(next.port, handOver))?.kept, false, "it still cannot be saved");
+    fs.rmSync(temporary, { recursive: true });
+    const retried = await request(next.port, handOver);
+    assert.deepStrictEqual([retried?.changed, retried?.kept, onDisk()], [false, true, ["t"]]);
   } finally {
     await next.close();
   }
+  // Without a scheduler the kept priorities tell whether there was anything to hand over
+  const missed = await handOverByCommand(next.port, directory, "u", "t");
+  assert.strictEqual(missed.code, 1, missed.output);
+  assert.match(missed.output, /^no scheduler running; t still has priority 1\./m);
+  const without = await handOverByCommand(next.port, directory, "u", "s");
+  assert.strictEqual(without.code, 0, without.output);
+  assert.match(without.output, /^s has no priority of its own; nothing was handed over$/m);
   const configPath = path.join(directory, "config.json");
   fs.writeFileSync(
     configPath,
@@ -618,6 +648,29 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
     await configured.close();
     fs.rmSync(directory, { recursive: true, force: true });
   }
+}
+
+/** Runs `priority --session <session> --from <from>` as a person does; this process answers when it is the scheduler. */
+async function handOverByCommand(
+  port: number,
+  directory: string,
+  session: string,
+  from: string,
+): Promise<{ code: number | null; output: string }> {
+  const args = [EntryScript, "priority", "--session", session, "--from", from, "--port", String(port)];
+  const child = spawn(process.execPath, args, {
+    stdio: ["ignore", "pipe", "pipe"],
+    windowsHide: true,
+    env: { ...process.env, CURIUS_JOB_QUEUE_STATE_DIR: directory },
+  });
+  let output = "";
+  child.stdout.on("data", (chunk) => void (output += String(chunk)));
+  child.stderr.on("data", (chunk) => void (output += String(chunk)));
+  const code = await new Promise<number | null>((resolve, reject) => {
+    child.once("error", reject);
+    child.once("close", resolve);
+  });
+  return { code, output };
 }
 
 /** priority on the command line, the chat a name means, and the lines people read. */
@@ -649,6 +702,8 @@ export function checkPriorityText(assert: AssertModule): void {
   assert.strictEqual(describePriorities({ shares, entries }), "shares 6:3:1; 1 IR, 2 s2; other chats 3");
   assert.match(describeHandOver("s0", "s2", true, { shares, entries }), /^s0 has no priority .* s2, .* has 2$/);
   assert.match(describeHandOver("s0", "s2", false, { shares, entries }), /nothing was handed over$/);
+  assert.strictEqual(handOverWithoutScheduler("s1", "s3", entries).done, false);
+  assert.strictEqual(handOverWithoutScheduler("s0", "s1", entries).done, true, "only the old chat counts");
   const [, first, second] = listPriorities({ shares, entries });
   assert.match(first ?? "", /^ {2}1 {2}IR \(s1\), set \d+\/\d+ \d\d:\d\d by manager$/);
   assert.match(second ?? "", /^ {2}2 {2}s2, set \d+\/\d+ \d\d:\d\d$/);

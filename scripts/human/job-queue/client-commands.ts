@@ -16,7 +16,14 @@ import { prefix, resolveStateDirectory, worktreeKey } from "./system.ts";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { formatJobId, type JobRef } from "./job-id.ts";
-import { describePriorities, listPriorities, type PriorityStatus } from "./priority.ts";
+import {
+  describePriorities,
+  isPriorityText,
+  listPriorities,
+  readPriorities,
+  type PriorityEntry,
+  type PriorityStatus,
+} from "./priority.ts";
 import { clientContext } from "./client.ts";
 import type { NamedChat } from "./plugin-api.ts";
 import type { PluginHost } from "./plugin-host.ts";
@@ -534,7 +541,27 @@ export function describeHandOver(from: string, session: string, changed: boolean
   const level = status.entries.find((entry) => entry.session === session)?.level ?? status.shares.length;
   return changed
     ? `${from} has no priority of its own any more; ${session}, which takes over from it, has ${level}`
-    : `${from} had no priority of its own; nothing was handed over`;
+    : `${from} has no priority of its own; nothing was handed over`;
+}
+
+/**
+ * What a hand-over without a scheduler comes to, from the kept priorities, which the next scheduler starts with: most
+ * chats have none, so that there is nothing to do; one that is there waits for a scheduler.
+ */
+export function handOverWithoutScheduler(
+  from: string,
+  session: string,
+  kept: readonly PriorityEntry[],
+): { text: string; done: boolean } {
+  const level = kept.find((entry) => entry.session === from)?.level;
+  return level === undefined
+    ? { text: `${from} has no priority of its own; nothing was handed over`, done: true }
+    : {
+        text:
+          `no scheduler running; ${from} still has priority ${level}. Ask again when a job has started one, ` +
+          `and before another chat takes over from ${session}`,
+        done: false,
+      };
 }
 
 /** priority: gives a chat a priority, hands one over, takes them all away, or lists them; the plugins know the names. */
@@ -549,7 +576,9 @@ export async function changePriority(
       : undefined;
   const chats = context !== undefined && plugins !== undefined ? plugins.chats(context) : [];
   const caller = context !== undefined ? plugins?.session(context) : undefined;
-  const nameOf = (id: string | undefined): string | undefined => chats.find((chat) => chat.session === id)?.name;
+  // A name that the scheduler would refuse is left out: the session id is enough
+  const nameOf = (id: string | undefined): string | undefined =>
+    chats.find((chat) => chat.session === id && isPriorityText(chat.name))?.name;
   let chat: { session?: string; name?: string } = {};
   if (name !== undefined) {
     const found = findChat(name, chats);
@@ -572,6 +601,13 @@ export async function changePriority(
     ...(from !== undefined ? { from } : {}),
     ...(by !== undefined ? { by } : {}),
   });
+  if (reply === null && from !== undefined && session !== undefined) {
+    const kept = readPriorities(path.join(resolveStateDirectory(), "priorities.json"), prefix);
+    const { text, done } = handOverWithoutScheduler(from, session, kept);
+    process.stdout.write(`${text}\n`);
+    process.exitCode = done ? 0 : 1;
+    return;
+  }
   if (reply === null) {
     process.stdout.write("no scheduler running; the priorities were not read or changed\n");
     process.exitCode = 1;

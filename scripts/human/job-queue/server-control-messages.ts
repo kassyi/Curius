@@ -259,7 +259,9 @@ function changePriority(server: JobServer, message: Incoming): ServerMessage {
     changed,
     kept,
   });
-  const refuse = (text: string): ServerMessage => ({ type: "error", code: "bad-priority", message: text });
+  // A hand-over has a code of its own: a scheduler that does not know `from` answers it with bad-priority
+  const code = from !== undefined ? "bad-hand-over" : "bad-priority";
+  const refuse = (text: string): ServerMessage => ({ type: "error", code, message: text });
   if (by !== undefined && !isPriorityText(by)) {
     return refuse("priority needs the name of the chat that asks on one short line");
   }
