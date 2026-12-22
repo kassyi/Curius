@@ -321,7 +321,7 @@ internal static class ActiveMaskIterationPlanner
             if (node is InvocationExpressionSyntax invocation &&
                 semanticModel.GetSymbol(invocation) is IMethodSymbol callee &&
                 (SyncIntrinsicClassifier.IsScopedActiveMask(callee) ||
-                 IterationMaskParameters.Takes(callee, dialect, semanticModel.Compilation)))
+                 IterationMaskParameters.TakesAtCall(invocation, callee, semanticModel, dialect)))
             {
                 calls.Add(invocation);
             }
