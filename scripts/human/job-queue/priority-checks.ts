@@ -312,8 +312,22 @@ export function checkPriorityConfig(assert: AssertModule): void {
   const config = (priorities: unknown) =>
     validateConfig({ version: 1, entry: "x.js", plugins: [], priorities }, () => {}).priorities;
   assert.deepStrictEqual(config({ shares: [12, 1] }), { shares: [12, 1] });
+  assert.deepStrictEqual(config({ shares: [1000, 0.001] }), { shares: [1000, 0.001] }, "the ends of the range");
   assert.deepStrictEqual(config({}), {});
-  for (const bad of [5, [6, 3], { shares: [1] }, { shares: [3, 0] }, { shares: [1, 3] }, { shares: ["6", 3] }]) {
+  for (const bad of [
+    5,
+    [6, 3],
+    { shares: [1] },
+    { shares: [3, 0] },
+    { shares: [1, 3] },
+    { shares: ["6", 3] },
+    // Shares that would make the clocks infinite, or lose a short job in the sum
+    { shares: [Number.MIN_VALUE, Number.MIN_VALUE] },
+    { shares: [1, 0.0009] },
+    { shares: [1001, 1] },
+    { shares: [Infinity, 1] },
+    { shares: [1, NaN] },
+  ]) {
     assert.throws(() => config(bad), /config priorities/, JSON.stringify(bad));
   }
   const two = new PriorityShares([3, 1]);
@@ -402,8 +416,18 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
     clients.forEach((connected) => connected.close());
     await first.close();
   }
+  // A kept priority at or below the last one, from a configuration with more shares
+  const file = path.join(directory, "priorities.json");
+  const stale = [entry("chat-last", 3), entry("chat-gone", 4)];
+  savePriorities(file, [...readPriorities(file, () => {}), ...stale], () => {});
+  lines.length = 0;
   const next = await start();
   try {
+    assert.deepStrictEqual(
+      lines.filter((line) => line.includes("dropped the kept priority")).map((line) => /of (\S+):/.exec(line)?.[1]),
+      ["chat-last", "chat-gone"],
+      lines.join(" | "),
+    );
     const kept = [...next.server.scheduler.priorities.entries.values()].map((e) => [e.session, e.level]);
     assert.deepStrictEqual(kept, [["chat-low", 2]], "the next scheduler has them");
     const cleared = await request(next.port, { type: "priority", clear: true });

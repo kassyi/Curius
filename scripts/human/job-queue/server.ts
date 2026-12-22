@@ -219,8 +219,14 @@ export class JobServer {
     this.scheduler.fixedJobs = fixedJobs;
     this.prioritiesPath = path.join(stateDirectory, "priorities.json");
     this.scheduler.priorities = new PriorityShares(this.config.priorities?.shares);
+    const { entries, last } = this.scheduler.priorities;
     for (const entry of readPriorities(this.prioritiesPath, this.log)) {
-      this.scheduler.priorities.entries.set(entry.session, entry);
+      // The shares were shortened since: the chat has the last priority now, as one without an entry
+      if (entry.level >= last) {
+        this.log(`dropped the kept priority ${entry.level} of ${entry.name ?? entry.session}: the last one is ${last}`);
+      } else {
+        entries.set(entry.session, entry);
+      }
     }
     this.history = new RunHistory(path.join(stateDirectory, "history.json"), this.log);
     this.nextId = this.history.nextId;

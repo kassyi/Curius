@@ -211,6 +211,9 @@ export function defaultConfig(): QueueConfig {
   };
 }
 
+const MinPriorityShare = 0.001;
+const MaxPriorityShare = 1000;
+
 function validatePriorities(raw: unknown, warn: (message: string) => void): PrioritiesConfig {
   if (!isPlainObject(raw)) {
     throw new Error("config priorities must be an object");
@@ -220,10 +223,12 @@ function validatePriorities(raw: unknown, warn: (message: string) => void): Prio
   if (shares === undefined) {
     return {};
   }
-  const positive = (value: unknown): value is number =>
-    typeof value === "number" && Number.isFinite(value) && value > 0;
-  if (!Array.isArray(shares) || shares.length < 2 || !shares.every(positive)) {
-    throw new Error("config priorities.shares must be a list of at least two positive numbers");
+  // The run time is divided by the share and added up: outside this range the sum loses the short jobs, or is infinite
+  const inRange = (value: unknown): value is number =>
+    typeof value === "number" && value >= MinPriorityShare && value <= MaxPriorityShare;
+  if (!Array.isArray(shares) || shares.length < 2 || !shares.every(inRange)) {
+    const range = `${MinPriorityShare} to ${MaxPriorityShare}`;
+    throw new Error(`config priorities.shares must be a list of at least two numbers from ${range}`);
   }
   if (shares.some((share, index) => index > 0 && share > (shares[index - 1] as number))) {
     throw new Error("config priorities.shares must not rise: priority 1 comes first");

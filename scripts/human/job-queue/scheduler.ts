@@ -1074,8 +1074,8 @@ export class Scheduler<J extends SchedulerJob> {
 
   /**
    * Sorts the waiting jobs (also the positions the clients are told): the policy order (under hrrn with its fairness,
-   * fairOrder), mixed by the shares of the priorities (shareOrder), then the pinned jobs ahead of it by their pin, then each job placed --before another right in front of
-   * that one.
+   * fairOrder), mixed by the shares of the priorities (shareOrder), then the pinned jobs ahead of it by their pin, then
+   * each job placed --before another right in front of that one.
    */
   order(now = Date.now()): void {
     const arrival = (a: J, b: J): number => a.queuedAt - b.queuedAt || a.id - b.id;
