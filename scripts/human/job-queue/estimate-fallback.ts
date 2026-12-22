@@ -38,6 +38,8 @@ export interface RecordedRuns {
   keys?: CommandKeys;
   /** The memory the compiler server of the command's worktree grew by while it ran, in MB (history.ts learnCompileMb). */
   compileMb?: number;
+  /** Whether the command compiles, as its job said (JobRequest.compiles); absent when that was not known. */
+  compiles?: boolean;
 }
 
 /** The keys of an entry of the history that has none of its own: its text alone, no directory. */
@@ -89,14 +91,14 @@ export class FallbackIndex {
   }
 
   /**
-   * The median of `valueOf` over the commands of the first fallback group (narrow to wide) in which at least one command
-   * has a value, and the level of that group; null when no similar command has one. The command's own entry is not
-   * looked at: the caller asks it first.
+   * The median of `valueOf` (which is told the level it is asked for) over the commands of the first fallback group
+   * (narrow to wide) in which at least one command has a value, and the level of that group; null when no similar
+   * command has one. The command's own entry is not looked at: the caller asks it first.
    */
   lookupValue(
     command: string,
     context: KeyContext,
-    valueOf: (entry: RecordedRuns) => number | undefined,
+    valueOf: (entry: RecordedRuns, level: EstimateLevel) => number | undefined,
     keys?: CommandKeys,
   ): { value: number; from: EstimateLevel } | null {
     this.lookup(command, context, keys); // builds the groups
@@ -105,7 +107,7 @@ export class FallbackIndex {
       const group = keyOf(wanted);
       const members = group === "" ? undefined : (this._groups as Map<string, string[]>[])[i]?.get(group);
       const values = (members ?? [])
-        .map((key) => valueOf(this._commands[key] as RecordedRuns))
+        .map((key) => valueOf(this._commands[key] as RecordedRuns, level))
         .filter((value): value is number => value !== undefined);
       if (values.length > 0) {
         return { value: median(values), from: level };

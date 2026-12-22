@@ -6,6 +6,7 @@ import { BaseProtocolVersion, ProtocolVersion, type RemoteMode } from "./constan
 import { MaxEnvKeys } from "./environment-hash.ts";
 import type { CommandKeys, PathPlace } from "./estimate-key.ts";
 import type { GrantModeName, GrantModeStatus } from "./grant-mode.ts";
+import type { PriorityStatus } from "./priority.ts";
 import { isRemoteName, type OffloadPreference } from "./remote/spec.ts";
 import { isResourceName, type ShareMode } from "./resources.ts";
 import type { WaitFor } from "./scheduler.ts";
@@ -112,6 +113,11 @@ export type ClientMessage =
   /** Switches how many jobs that take memory run at once (grant-mode.ts); without `mode` it only asks. */
   | { type: "mode"; mode?: GrantModeName; fixedJobs?: number }
   /**
+   * Gives a chat a priority (priority.ts; the last one takes its entry away) or, with `clear`, takes away every
+   * entry; without either it only asks. `by`: the chat that asks for it.
+   */
+  | { type: "priority"; session?: string; level?: number; name?: string; clear?: true; by?: string }
+  /**
    * A granted shared GPU turn gives up its share (the client's check that it may share no longer holds): the same
    * job, under the same id, waits again as an exclusive turn. Answered with "queued", or an error when the job is not
    * a granted shared turn (an older scheduler answers "unknown message type").
@@ -157,6 +163,8 @@ export interface JobView {
   worktreeFromCwd?: true;
   /** The agent chat that queued it, for the chat panel (absent when none was known, and from older schedulers). */
   session?: string;
+  /** The priority of its chat, when it is not the last one, which every chat has that was given none. */
+  priority?: number;
   command: string;
   queuedAt: number;
   grantedAt: number | null;
@@ -253,6 +261,8 @@ export interface StatusReply {
   pausedAt?: number;
   /** How many jobs that take memory run at once (absent without a memory headroom and from older schedulers). */
   grantMode?: GrantModeStatus;
+  /** The priorities of the chats and their shares (absent from older schedulers). */
+  priorities?: PriorityStatus;
   /** The turn resources and who uses them (absent from older schedulers). */
   resources?: ResourceStatus[];
   /** Configured remote CPU workers and who runs on them (absent when none are configured or from older schedulers). */
@@ -307,6 +317,8 @@ export type ServerMessage =
   | { type: "pause-result"; paused: boolean; changed: boolean; running: number; waiting: number; pausedAt: number }
   /** The answer of mode: the mode now, whether this call changed it, and whether a later scheduler will keep it. */
   | { type: "mode-result"; grantMode: GrantModeStatus; changed: boolean; kept: boolean }
+  /** The answer of priority: the priorities now, whether this call changed them, and whether they are saved. */
+  | { type: "priority-result"; priorities: PriorityStatus; changed: boolean; kept: boolean }
   | { type: "ended"; id: number; outcome: Outcome }
   | { type: "reported"; id: number }
   /** The scheduler has recorded and saved the outcome of a "done". */
@@ -327,6 +339,7 @@ export function wireVersion(message: ClientMessage): number {
     case "pause":
     case "resume":
     case "mode":
+    case "priority":
     case "downgrade":
     case "fallback-local":
     case "await":
