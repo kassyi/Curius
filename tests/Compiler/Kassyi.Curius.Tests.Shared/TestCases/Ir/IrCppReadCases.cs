@@ -64,8 +64,8 @@ public partial struct IrReadCounter
 }
 
 // Each ! below is on an array that is declared nullable on purpose: the read of such an array gets a null check, and
-// the check is what these cases test. The ! only silences the warning of C#; a guard would prove the array not null
-// and remove the check
+// the check is what these cases test. The ! only silences the warning of C#; a parameter declared as int[] instead of
+// int[]? would lose the check
 public static class IrCppReadCases
 {
     [GpuDeviceFunction] public static int Element(int[] a, int i) => a[i];

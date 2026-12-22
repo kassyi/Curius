@@ -81,8 +81,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     }
 
     // The read of each parameter is written out, so that a rule shared by both routes cannot make both wrong at once:
-    // an in parameter beside an array is passed by address, a lone one by value, a ref scalar is a pointer, and an array
-    // passed by in, or by a ref that the kernel never assigns, is a value
+    // an in parameter beside an array is passed by address, a lone one by value, a ref scalar is a pointer, and an
+    // array passed by in, or by a ref that the kernel never assigns, is a value
     [Theory]
     [InlineData("StackInByAddress", "= (*__curius_id_0_n);", true)]
     [InlineData("StackInByValue", "= __curius_id_0_n;", false)]
