@@ -55,6 +55,7 @@ global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFuncti
 global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFunctionPointerSyncGridLaterLocalKernel();
 global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFunctionPointerSyncGridLocalFunctionKernel();
 global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFunctionPointerSyncGridNestedKernel();
+global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFunctionPointerSyncGridExpressionBodyKernel();
 global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFunctionPointerSyncGridReturnKernel();
 global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFunctionPointerSyncGridOtherNameKernel();
 global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.WarmupFunctionPointerForUnrollBarrierKernel();
@@ -173,31 +174,34 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(731497298u, "ManagedShadow
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(67228055u, "ManagedShadowedLocalKernels.SyncGrid.cs", 216, 17, "SyncGridNestedKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1041301403u, "ManagedShadowedLocalKernels.SyncGrid.cs", 221, 17, "SyncGridNestedKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(276388105u, "ManagedShadowedLocalKernels.SyncGrid.cs", 224, 9, "SyncGridNestedKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1835617424u, "ManagedShadowedLocalKernels.SyncGrid.cs", 240, 13, "SyncGridReturnKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1399241113u, "ManagedShadowedLocalKernels.SyncGrid.cs", 242, 9, "SyncGridReturnKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(282715053u, "ManagedShadowedLocalKernels.SyncGrid.cs", 255, 17, "SyncGridOtherNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1339284181u, "ManagedShadowedLocalKernels.SyncGrid.cs", 258, 9, "SyncGridOtherNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1184967793u, "ManagedShadowedLocalKernels.SyncGrid.cs", 271, 17, "ForUnrollBarrierKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1973997193u, "ManagedShadowedLocalKernels.SyncGrid.cs", 276, 9, "ForUnrollBarrierKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(455656578u, "ManagedShadowedLocalKernels.SyncGrid.cs", 287, 13, "ForUnrollBarrierTopLevelKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(58327821u, "ManagedShadowedLocalKernels.SyncGrid.cs", 290, 9, "ForUnrollBarrierTopLevelKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(576386402u, "ManagedShadowedLocalKernels.SyncGrid.cs", 302, 13, "GridStrideLoopBarrierKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1323371009u, "ManagedShadowedLocalKernels.SyncGrid.cs", 304, 9, "GridStrideLoopBarrierKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2113408192u, "ManagedShadowedLocalKernels.SyncGrid.cs", 320, 21, "SyncGridInForUnrollKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(974486828u, "ManagedShadowedLocalKernels.SyncGrid.cs", 323, 13, "SyncGridInForUnrollKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1657147601u, "ManagedShadowedLocalKernels.SyncGrid.cs", 325, 9, "SyncGridInForUnrollKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1187070720u, "ManagedShadowedLocalKernels.SyncGrid.cs", 338, 13, "ForUnrollBarrierTupleNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1558005001u, "ManagedShadowedLocalKernels.SyncGrid.cs", 340, 9, "ForUnrollBarrierTupleNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(723899988u, "ManagedShadowedLocalKernels.SyncGrid.cs", 352, 13, "ForUnrollTupleNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1856319213u, "ManagedShadowedLocalKernels.SyncGrid.cs", 354, 9, "ForUnrollTupleNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1588661696u, "ManagedShadowedLocalKernels.SyncGrid.cs", 370, 13, "ForUnrollBarrierTupleInDeconstructionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1018917005u, "ManagedShadowedLocalKernels.SyncGrid.cs", 372, 9, "ForUnrollBarrierTupleInDeconstructionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1865299746u, "ManagedShadowedLocalKernels.SyncGrid.cs", 386, 13, "ForUnrollTupleInDeconstructionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(84134577u, "ManagedShadowedLocalKernels.SyncGrid.cs", 388, 9, "ForUnrollTupleInDeconstructionKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1701821170u, "ManagedShadowedLocalKernels.SyncGrid.cs", 401, 13, "SyncGridTupleNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1073596017u, "ManagedShadowedLocalKernels.SyncGrid.cs", 406, 17, "SyncGridTupleNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1537199989u, "ManagedShadowedLocalKernels.SyncGrid.cs", 409, 9, "SyncGridTupleNameKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1530353461u, "ManagedShadowedLocalKernels.SyncGrid.cs", 410, 9, "SyncGridTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1854318024u, "ManagedShadowedLocalKernels.SyncGrid.cs", 235, 13, "SyncGridExpressionBodyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1814406017u, "ManagedShadowedLocalKernels.SyncGrid.cs", 239, 17, "SyncGridExpressionBodyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1399241113u, "ManagedShadowedLocalKernels.SyncGrid.cs", 242, 9, "SyncGridExpressionBodyKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1501200746u, "ManagedShadowedLocalKernels.SyncGrid.cs", 258, 13, "SyncGridReturnKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(440232449u, "ManagedShadowedLocalKernels.SyncGrid.cs", 260, 9, "SyncGridReturnKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(877467889u, "ManagedShadowedLocalKernels.SyncGrid.cs", 273, 17, "SyncGridOtherNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1973997193u, "ManagedShadowedLocalKernels.SyncGrid.cs", 276, 9, "SyncGridOtherNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1834192403u, "ManagedShadowedLocalKernels.SyncGrid.cs", 289, 17, "ForUnrollBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1247834013u, "ManagedShadowedLocalKernels.SyncGrid.cs", 294, 9, "ForUnrollBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2037411128u, "ManagedShadowedLocalKernels.SyncGrid.cs", 305, 13, "ForUnrollBarrierTopLevelKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(896579169u, "ManagedShadowedLocalKernels.SyncGrid.cs", 308, 9, "ForUnrollBarrierTopLevelKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1052912370u, "ManagedShadowedLocalKernels.SyncGrid.cs", 320, 13, "GridStrideLoopBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(430682525u, "ManagedShadowedLocalKernels.SyncGrid.cs", 322, 9, "GridStrideLoopBarrierKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1462788346u, "ManagedShadowedLocalKernels.SyncGrid.cs", 338, 21, "SyncGridInForUnrollKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(575382928u, "ManagedShadowedLocalKernels.SyncGrid.cs", 341, 13, "SyncGridInForUnrollKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1959829201u, "ManagedShadowedLocalKernels.SyncGrid.cs", 343, 9, "SyncGridInForUnrollKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1822310364u, "ManagedShadowedLocalKernels.SyncGrid.cs", 356, 13, "ForUnrollBarrierTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1310710517u, "ManagedShadowedLocalKernels.SyncGrid.cs", 358, 9, "ForUnrollBarrierTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1588661696u, "ManagedShadowedLocalKernels.SyncGrid.cs", 370, 13, "ForUnrollTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1018917005u, "ManagedShadowedLocalKernels.SyncGrid.cs", 372, 9, "ForUnrollTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(402892954u, "ManagedShadowedLocalKernels.SyncGrid.cs", 388, 13, "ForUnrollBarrierTupleInDeconstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2010669541u, "ManagedShadowedLocalKernels.SyncGrid.cs", 390, 9, "ForUnrollBarrierTupleInDeconstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1597354348u, "ManagedShadowedLocalKernels.SyncGrid.cs", 404, 13, "ForUnrollTupleInDeconstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(674491685u, "ManagedShadowedLocalKernels.SyncGrid.cs", 406, 9, "ForUnrollTupleInDeconstructionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(222980164u, "ManagedShadowedLocalKernels.SyncGrid.cs", 419, 13, "SyncGridTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(946391333u, "ManagedShadowedLocalKernels.SyncGrid.cs", 424, 17, "SyncGridTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1801085833u, "ManagedShadowedLocalKernels.SyncGrid.cs", 427, 9, "SyncGridTupleNameKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1757206093u, "ManagedShadowedLocalKernels.SyncGrid.cs", 428, 9, "SyncGridTupleNameKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -214,6 +218,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SyncGridLaterLocalKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridLaterLocalKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SyncGridLocalFunctionKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridLocalFunctionKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SyncGridNestedKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridNestedKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SyncGridExpressionBodyKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridExpressionBodyKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SyncGridReturnKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridReturnKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_SyncGridOtherNameKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridOtherNameKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ForUnrollBarrierKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__ForUnrollBarrierKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
@@ -1744,6 +1749,133 @@ finally
 }
 }
 #pragma warning restore CS8500
+public const string SyncGridExpressionBodyKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridExpressionBodyKernel(CuriusArray<int> __curius_id_0_result, int __curius_id_1_k, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+int __curius_id_2_acc = 5;
+{
+{
+int __curius_id_3_acc = 7;
+__curius_grid_sync();
+__curius_array_at(__curius_id_0_result, 1, 1854318024u)=__curius_id_3_acc;
+__curius_grid_sync();
+if(__curius_id_1_k>0)
+{
+int __curius_id_4_k = 9;
+__curius_array_at(__curius_id_0_result, 2, 1814406017u)=__curius_id_4_k;
+}
+}
+}
+__curius_array_at(__curius_id_0_result, 0, 1399241113u)=__curius_id_2_acc;
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerSyncGridExpressionBodyKernel() => global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.__curius_host.__curius_functions.__curius_hfunc_SyncGridExpressionBodyKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSyncGridExpressionBodyKernel(global::System.Int32[] result, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.__curius_host.__curius_functions.__curius_hfunc_SyncGridExpressionBodyKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel");
+global::System.IntPtr __curius_d_0 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true, __curius_hfunc);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal array: result
+int __curius_size_0 = checked((result?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(result) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_0 + 1))[0] = (result?.Length ?? 0);
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+if (__curius_size_0 > 0)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+fixed (global::System.Int32* __curius_p_0 = result)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_0, (global::System.IntPtr)__curius_p_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_proxy_0[0] = __curius_d_0;
+}
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal scalar: k
+__curius_kernel_params[1] = &k;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params
+),
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel");
+// Copy back array: result
+if (__curius_size_0 > 0 && __curius_d_0 != global::System.IntPtr.Zero)
+{
+fixed (global::System.Int32* __curius_p_0 = result)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_0, __curius_d_0, (global::System.IntPtr)__curius_size_0, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_0 != global::System.IntPtr.Zero) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_0, hStream);
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchSyncGridExpressionBodyKernelPtr(global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result, global::System.Int32 k, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(result, "result");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel", "LaunchSyncGridExpressionBodyKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSyncGridExpressionBodyKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.__curius_host.__curius_functions.__curius_hfunc_SyncGridExpressionBodyKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Core.ManagedShadowedLocalKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false, __curius_hfunc);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal device array: result
+global::System.IntPtr* __curius_proxy_0 = stackalloc global::System.IntPtr[2];
+__curius_proxy_0[0] = result.Data;
+((int*)(__curius_proxy_0 + 1))[0] = result.Length;
+((int*)(__curius_proxy_0 + 1))[1] = 0;
+__curius_kernel_params[0] = __curius_proxy_0;
+// Marshal scalar: k
+__curius_kernel_params[1] = &k;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Aot.CooperativeLaunchLimit.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchCooperativeKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params
+),
+__curius_hfunc, gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel");
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
 public const string SyncGridReturnKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__SyncGridReturnKernel(CuriusArray<int> __curius_id_0_result, int __curius_id_1_k, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_acc = 5;
@@ -1760,10 +1892,10 @@ __curius_sg_next_0_1:;
 __curius_grid_sync();
 if(!__curius_sg_done_0)
 {
-__curius_array_at(__curius_id_0_result, 1, 1835617424u)=__curius_id_3_acc;
+__curius_array_at(__curius_id_0_result, 1, 1501200746u)=__curius_id_3_acc;
 }
 }
-__curius_array_at(__curius_id_0_result, 0, 1399241113u)=__curius_id_2_acc;
+__curius_array_at(__curius_id_0_result, 0, 440232449u)=__curius_id_2_acc;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -1881,10 +2013,10 @@ int __curius_id_2_acc = 5;
 if(__curius_id_1_k>0)
 {
 int __curius_id_3_inner = 7;
-__curius_array_at(__curius_id_0_result, 1, 282715053u)=__curius_id_3_inner;
+__curius_array_at(__curius_id_0_result, 1, 877467889u)=__curius_id_3_inner;
 }
 }
-__curius_array_at(__curius_id_0_result, 0, 1339284181u)=__curius_id_2_acc;
+__curius_array_at(__curius_id_0_result, 0, 1973997193u)=__curius_id_2_acc;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2003,7 +2135,7 @@ int __curius_id_2_acc = 5;
 if(__curius_id_1_k>0)
 {
 int __curius_id_4_acc = 7;
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1184967793u)=__curius_id_4_acc;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1834192403u)=__curius_id_4_acc;
 }
 __syncthreads();
 }
@@ -2011,11 +2143,11 @@ __syncthreads();
 if(__curius_id_1_k>0)
 {
 int __curius_id_4_acc = 7;
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1184967793u)=__curius_id_4_acc;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1834192403u)=__curius_id_4_acc;
 }
 __syncthreads();
 }
-__curius_array_at(__curius_id_0_result, 0, 1973997193u)=__curius_id_2_acc;
+__curius_array_at(__curius_id_0_result, 0, 1247834013u)=__curius_id_2_acc;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2132,15 +2264,15 @@ int __curius_id_1_acc = 5;
 // [GpuUnroll] start=0, count=2
 {
 int __curius_id_3_acc = 0;
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 455656578u)=__curius_id_3_acc;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 2037411128u)=__curius_id_3_acc;
 __syncthreads();
 }
 {
 int __curius_id_3_acc = 1;
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 455656578u)=__curius_id_3_acc;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 2037411128u)=__curius_id_3_acc;
 __syncthreads();
 }
-__curius_array_at(__curius_id_0_result, 0, 58327821u)=__curius_id_1_acc;
+__curius_array_at(__curius_id_0_result, 0, 896579169u)=__curius_id_1_acc;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2259,11 +2391,11 @@ int __curius_id_2_i = (int)__curius_gsl_0;
 {
 int __curius_id_3_acc = __curius_add_i32(10,__curius_id_2_i);
 __syncthreads();
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,__curius_id_2_i), 576386402u)=__curius_id_3_acc;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,__curius_id_2_i), 1052912370u)=__curius_id_3_acc;
 }
 }
 }
-__curius_array_at(__curius_id_0_result, 0, 1323371009u)=__curius_id_1_acc;
+__curius_array_at(__curius_id_0_result, 0, 430682525u)=__curius_id_1_acc;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2380,10 +2512,10 @@ int __curius_id_4_acc = 0;
 if(__curius_id_1_k>0)
 {
 int __curius_id_5_acc = __curius_add_i32(7,0);
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 2113408192u)=__curius_id_5_acc;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1462788346u)=__curius_id_5_acc;
 }
 }
-__curius_array_at(__curius_id_0_result, 3, 974486828u)=__curius_id_4_acc;
+__curius_array_at(__curius_id_0_result, 3, 575382928u)=__curius_id_4_acc;
 }
 {
 int __curius_id_4_acc = 1;
@@ -2391,12 +2523,12 @@ int __curius_id_4_acc = 1;
 if(__curius_id_1_k>0)
 {
 int __curius_id_5_acc = __curius_add_i32(7,1);
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 2113408192u)=__curius_id_5_acc;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1462788346u)=__curius_id_5_acc;
 }
 }
-__curius_array_at(__curius_id_0_result, 3, 974486828u)=__curius_id_4_acc;
+__curius_array_at(__curius_id_0_result, 3, 575382928u)=__curius_id_4_acc;
 }
-__curius_array_at(__curius_id_0_result, 0, 1657147601u)=__curius_id_2_acc;
+__curius_array_at(__curius_id_0_result, 0, 1959829201u)=__curius_id_2_acc;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2515,15 +2647,15 @@ int __curius_id_1_v = 5;
 __syncthreads();
 int __curius_id_3_v = __curius_add_i32(0,7);
 auto __curius_id_4_t = System_ValueTuple<int, int>{__curius_id_3_v, 1};
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1187070720u)=__curius_id_4_t.Item1;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1822310364u)=__curius_id_4_t.Item1;
 }
 {
 __syncthreads();
 int __curius_id_3_v = __curius_add_i32(1,7);
 auto __curius_id_4_t = System_ValueTuple<int, int>{__curius_id_3_v, 1};
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1187070720u)=__curius_id_4_t.Item1;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1822310364u)=__curius_id_4_t.Item1;
 }
-__curius_array_at(__curius_id_0_result, 0, 1558005001u)=__curius_id_1_v;
+__curius_array_at(__curius_id_0_result, 0, 1310710517u)=__curius_id_1_v;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2637,14 +2769,14 @@ int __curius_id_1_v = 5;
 {
 int __curius_id_3_v = __curius_add_i32(0,7);
 auto __curius_id_4_t = System_ValueTuple<int, int>{__curius_id_3_v, 1};
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 723899988u)=__curius_id_4_t.Item1;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1588661696u)=__curius_id_4_t.Item1;
 }
 {
 int __curius_id_3_v = __curius_add_i32(1,7);
 auto __curius_id_4_t = System_ValueTuple<int, int>{__curius_id_3_v, 1};
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 723899988u)=__curius_id_4_t.Item1;
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1588661696u)=__curius_id_4_t.Item1;
 }
-__curius_array_at(__curius_id_0_result, 0, 1856319213u)=__curius_id_1_v;
+__curius_array_at(__curius_id_0_result, 0, 1018917005u)=__curius_id_1_v;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2791,7 +2923,7 @@ __curius_id_8_c = __curius_tuple_0;
 __curius_id_9_w = __curius_tuple_1;
 __curius_id_10_x = __curius_tuple_2;
 }());
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1588661696u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 402892954u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
 }
 {
 __syncthreads();
@@ -2823,9 +2955,9 @@ __curius_id_8_c = __curius_tuple_0;
 __curius_id_9_w = __curius_tuple_1;
 __curius_id_10_x = __curius_tuple_2;
 }());
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1588661696u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 402892954u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
 }
-__curius_array_at(__curius_id_0_result, 0, 1018917005u)=__curius_id_1_v;
+__curius_array_at(__curius_id_0_result, 0, 2010669541u)=__curius_id_1_v;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2965,7 +3097,7 @@ __curius_id_8_c = __curius_tuple_0;
 __curius_id_9_w = __curius_tuple_1;
 __curius_id_10_x = __curius_tuple_2;
 }());
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1865299746u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,0), 1597354348u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
 }
 {
 int __curius_id_3_v = __curius_add_i32(1,7);
@@ -2996,9 +3128,9 @@ __curius_id_8_c = __curius_tuple_0;
 __curius_id_9_w = __curius_tuple_1;
 __curius_id_10_x = __curius_tuple_2;
 }());
-__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1865299746u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
+__curius_array_at(__curius_id_0_result, __curius_add_i32(1,1), 1597354348u)=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_mul_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_a,__curius_id_6_b),__curius_id_8_c),10000),__curius_mul_i32(__curius_id_5_t.Item1,1000)),__curius_mul_i32(__curius_id_7_u.Item1,100)),__curius_mul_i32(__curius_id_9_w.Item1,10)),__curius_id_10_x.Item1);
 }
-__curius_array_at(__curius_id_0_result, 0, 84134577u)=__curius_id_1_v;
+__curius_array_at(__curius_id_0_result, 0, 674491685u)=__curius_id_1_v;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -3120,17 +3252,17 @@ int __curius_id_4_v = 7;
 __curius_grid_sync();
 auto __curius_id_5_t = System_ValueTuple<int, int>{__curius_id_4_v, 1};
 __curius_grid_sync();
-__curius_array_at(__curius_id_0_result, 1, 1701821170u)=__curius_id_5_t.Item1;
+__curius_array_at(__curius_id_0_result, 1, 222980164u)=__curius_id_5_t.Item1;
 __curius_grid_sync();
 if(__curius_id_1_k>0)
 {
 int __curius_id_6_w = 8;
 auto __curius_id_7_u = System_ValueTuple<int, int>{__curius_id_6_w, 1};
-__curius_array_at(__curius_id_0_result, 2, 1073596017u)=__curius_id_7_u.Item1;
+__curius_array_at(__curius_id_0_result, 2, 946391333u)=__curius_id_7_u.Item1;
 }
 }
-__curius_array_at(__curius_id_0_result, 0, 1537199989u)=__curius_id_2_v;
-__curius_array_at(__curius_id_0_result, 3, 1530353461u)=__curius_id_3_w;
+__curius_array_at(__curius_id_0_result, 0, 1801085833u)=__curius_id_2_v;
+__curius_array_at(__curius_id_0_result, 3, 1757206093u)=__curius_id_3_w;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

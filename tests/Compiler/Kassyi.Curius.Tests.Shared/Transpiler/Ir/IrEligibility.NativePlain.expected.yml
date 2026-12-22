@@ -212,6 +212,7 @@
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollTupleNameKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.GridStrideLoopBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridDeconstructionKernel", kind: "Kernel", count: 1}
+- {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridForVariableKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridForeachVariableKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridInForUnrollKernel", kind: "Kernel", count: 1}
@@ -10714,6 +10715,7 @@
 - {file: "TestCases/Analyzers/SharedMemoryDeclaration/SharedMemorySameLineOverloadKernels.cu.cs", method: "SharedMemorySameLineOverloadKernels.Scratch", reason: "SharedMemoryLocal", count: 2}
 - {file: "TestCases/Analyzers/SharedMemoryDisposable_SadPath.cs", method: "SharedMemoryDisposableKernels.DisposableElementKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.LiftedConversionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.ParenthesizedUsesKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.PlainConversionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.Widen", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedOperatorInScopeKernels.cu.cs", method: "TypeKeyedOperatorInScopeKernels.Widen", reason: "None", count: 1}
@@ -15661,6 +15663,9 @@
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.CompareExchangeLocationLast", unsupported: "NativePlain:IrCall/BclIntrinsicMap", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ForgivingOut", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ForgivingOut", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.LibraryMethodOnElement", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.LibraryMethodOnElement", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.LibraryMethodOnElement", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ReadIn", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ReadIn", reason: "UnsupportedForm", detail: "NativePlain:IrCall/TargetNull", count: 1}
 - {file: "TestCases/Transpiler/ManagedRaceAtomicRewriteCases.cs", method: "Functions.ReadIn", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
