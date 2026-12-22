@@ -3820,7 +3820,7 @@ return (unsigned char)__curius_id_23_k;
 ;
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,8), 2031224380u)=__curius_id_22_Narrow(__curius_id_4_v);
 auto __curius_id_24_Search = [&](int __curius_id_25_k) -> long long {
-for(auto __curius_id_26_i = 0;__curius_id_26_i<4;__curius_id_26_i=__curius_add_i32(__curius_id_26_i,1))
+for(int __curius_id_26_i = 0;__curius_id_26_i<4;__curius_id_26_i=__curius_add_i32(__curius_id_26_i,1))
 {
 switch(__curius_id_25_k&3)
 {
@@ -4218,7 +4218,7 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref dst[col
 // Col 9: the returns of a local function inside a loop and a switch
 long Search(int k)
 {
-for (var i = 0; i < 4; i++)
+for (int i = 0; i < 4; i++)
 {
 switch (k & 3)
 {
