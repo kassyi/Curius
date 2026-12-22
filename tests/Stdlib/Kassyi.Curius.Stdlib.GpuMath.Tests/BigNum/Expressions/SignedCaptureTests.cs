@@ -25,9 +25,7 @@ public sealed class SignedCaptureTests : IDisposable
 
     // Division reads the bit lengths of its operands, and % the zero test of a negative remainder; both refuse the
     // capture before reading, also for non-negative operands
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/SignedExpressions.cs SignedModExpression
-    // and SignedDivExpression without `CaptureChecks.ThrowIfCapturing` (the read breaks the capture with a driver
-    // error)
+    // mutant: CaptureGate.cs:ThrowIfCannotRead body removed (the read breaks the capture with a driver error)
     [Theory]
     [InlineData(17)]
     [InlineData(-17)]
@@ -47,8 +45,7 @@ public sealed class SignedCaptureTests : IDisposable
 
     // Average divides the sum by the count with DivRem, which reads the bit length of the sum; the operands are
     // non-negative, so the additions below it read nothing and only the division can refuse
-    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Expressions/SignedDivideByCountExpression.cs Execute
-    // without `CaptureChecks.ThrowIfCapturing` (the read breaks the capture with a driver error)
+    // mutant: CaptureGate.cs:ThrowIfCannotRead body removed (the read breaks the capture with a driver error)
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void Average_CannotBeCaptured()

@@ -1,4 +1,6 @@
 
+#pragma warning disable RS0030 // Banned API: the graph provider: it gets its stream from the gate
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>

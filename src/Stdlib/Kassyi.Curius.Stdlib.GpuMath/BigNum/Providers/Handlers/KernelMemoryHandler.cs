@@ -1,5 +1,7 @@
 using Kassyi.Curius.Runtime;
 
+#pragma warning disable RS0030 // Banned API: the memory provider: it gets its stream from the gate
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
@@ -71,6 +73,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        CaptureGate.ThrowIfCannotUpload(stream);
         fixed (uint* pHost = hostData)
         {
             var hostPtr = (IntPtr)pHost;
@@ -86,6 +89,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         fixed (uint* pHost = hostData)
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
@@ -111,6 +115,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
                 : ValueTask.CompletedTask;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         return CudaHostTransfer.CopyToHostAsync(devicePointer, hostData[..numWords], stream, cancellationToken);
     }
 
@@ -128,6 +133,8 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             GpuKernelLoader.ThrowIfDeviceError();
             return word;
         }
+
+        CaptureGate.ThrowIfCannotRead(stream);
 
         // Ordered on 'stream' only. The destination is pageable stack memory, so the host must wait for the stream
         // before reading it; that wait covers this stream and does not involve any other stream.
@@ -176,6 +183,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         InvokeCuda(() => RelaxedDriverCalls.StreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
     }
@@ -189,8 +197,12 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         }
 
         // Mirrors SynchronizeStream, which has nothing to wait for on the null stream.
-        return stream == IntPtr.Zero
-            ? ValueTask.CompletedTask
-            : CudaStreamCompletion.WaitAsync(stream, cancellationToken);
+        if (stream == IntPtr.Zero)
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        CaptureGate.ThrowIfCannotRead(stream);
+        return CudaStreamCompletion.WaitAsync(stream, cancellationToken);
     }
 }

@@ -79,19 +79,15 @@ public static class GpuBigNumberStackLinqExtensions
         /// </summary>
         /// <returns>A new <typeparamref name="T"/> containing the sum.</returns>
         public T Sum() =>
-            StackLinqReductionCore.ReduceBalancedTree<TEnumerator, T, T>(
-                source.Enumerator,
-                static x => Clone(x),
-                AddOwned);
+            Reduce<TEnumerator, T>(source.Enumerator, AddOwned, balanced: true);
 
         /// <summary>
         /// Computes the maximum of a parallel sequence of <typeparamref name="T"/> values by constructing a balanced binary evaluation tree.
         /// </summary>
         /// <returns>A new <typeparamref name="T"/> containing the maximum value.</returns>
         public T Max() =>
-            StackLinqReductionCore.ReduceBalancedTree<TEnumerator, T, T>(
+            Reduce<TEnumerator, T>(
                 source.Enumerator,
-                static x => Clone(x),
                 static (a, b) =>
                 {
                     if (a.CompareTo(b) >= 0)
@@ -102,16 +98,16 @@ public static class GpuBigNumberStackLinqExtensions
 
                     a.Dispose();
                     return b;
-                });
+                },
+                balanced: true);
 
         /// <summary>
         /// Computes the minimum of a parallel sequence of <typeparamref name="T"/> values by constructing a balanced binary evaluation tree.
         /// </summary>
         /// <returns>A new <typeparamref name="T"/> containing the minimum value.</returns>
         public T Min() =>
-            StackLinqReductionCore.ReduceBalancedTree<TEnumerator, T, T>(
+            Reduce<TEnumerator, T>(
                 source.Enumerator,
-                static x => Clone(x),
                 static (a, b) =>
                 {
                     if (a.CompareTo(b) <= 0)
@@ -122,7 +118,8 @@ public static class GpuBigNumberStackLinqExtensions
 
                     a.Dispose();
                     return b;
-                });
+                },
+                balanced: true);
 
         /// <summary>
         /// Applies an accumulator function over a parallel sequence of <typeparamref name="T"/> values by constructing a balanced binary evaluation tree.
@@ -132,10 +129,7 @@ public static class GpuBigNumberStackLinqExtensions
         public T Aggregate(Func<T, T, T> func)
         {
             ArgumentNullException.ThrowIfNull(func);
-            return StackLinqReductionCore.ReduceBalancedTree<TEnumerator, T, T>(
-                source.Enumerator,
-                static x => Clone(x),
-                (a, b) => ApplyOwned(func, a, b));
+            return Reduce<TEnumerator, T>(source.Enumerator, (a, b) => ApplyOwned(func, a, b), balanced: true);
         }
 
         /// <summary>
@@ -144,13 +138,7 @@ public static class GpuBigNumberStackLinqExtensions
         /// <returns>A new <typeparamref name="T"/> containing the average.</returns>
         public T Average()
         {
-            using var sum = StackLinqReductionCore.ReduceBalancedTree<TEnumerator, T, T>(
-                source.Enumerator,
-                static x => Clone(x),
-                AddOwned,
-                out var count);
-
-            return DivideByCount(sum, count);
+            return ReduceToAverage<TEnumerator, T>(source.Enumerator, balanced: true);
         }
 
         /// <summary>
@@ -219,12 +207,7 @@ public static class GpuBigNumberStackLinqExtensions
         public T Sum() =>
             T.AdditionIsExact
                 ? source.AsParallel().Sum()
-                : StackLinqReductionCore.FoldLeft<TEnumerator, T, T>(
-                    source.Enumerator,
-                    static x => Clone(x),
-                    AddOwned,
-                    out _
-                );
+                : Reduce<TEnumerator, T>(source.Enumerator, AddOwned, balanced: false);
 
         /// <summary>
         /// Computes the maximum of a sequence of <typeparamref name="T"/> values.
@@ -252,13 +235,7 @@ public static class GpuBigNumberStackLinqExtensions
                 return source.AsParallel().Average();
             }
 
-            using var sum = StackLinqReductionCore.FoldLeft<TEnumerator, T, T>(
-                source.Enumerator,
-                static x => Clone(x),
-                AddOwned,
-                out var count);
-
-            return DivideByCount(sum, count);
+            return ReduceToAverage<TEnumerator, T>(source.Enumerator, balanced: false);
         }
     }
 
@@ -533,12 +510,58 @@ public static class GpuBigNumberStackLinqExtensions
         where T : struct, IGpuBigNumber<T>
     {
         ArgumentNullException.ThrowIfNull(func);
-        return StackLinqReductionCore.FoldLeft<TEnumerator, T, T>(
-            enumerator,
-            static x => Clone(x),
-            (a, b) => ApplyOwned(func, a, b),
-            out _);
+        return Reduce<TEnumerator, T>(enumerator, (a, b) => ApplyOwned(func, a, b), balanced: false, nameof(Aggregate));
     }
+
+    // One reduction is one operation of CaptureGate. Its workspace is that of the first element, so that element is taken
+    // (and its projection run) before; the other elements and every combination belong to the operation.
+    private static T Reduce<TEnumerator, T>(TEnumerator enumerator, Func<T, T, T> combiner, bool balanced,
+        [CallerMemberName] string name = "")
+        where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
+        where T : struct, IGpuBigNumber<T>
+    {
+        var elements = TakeFirst<TEnumerator, T>(enumerator, out var workspace);
+        return CaptureGate.Run(workspace, elements, combiner, balanced,
+            static (elements, combiner, balanced) => ReduceClones(elements, combiner, balanced, out _), name);
+    }
+
+    private static T ReduceToAverage<TEnumerator, T>(TEnumerator enumerator, bool balanced)
+        where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
+        where T : struct, IGpuBigNumber<T>
+    {
+        var elements = TakeFirst<TEnumerator, T>(enumerator, out var workspace);
+        return CaptureGate.Run(workspace, elements, balanced,
+            static (elements, balanced) =>
+            {
+                using var sum = ReduceClones<TEnumerator, T>(elements, AddOwned, balanced, out var count);
+                return DivideByCount(sum, count);
+            },
+            "Average");
+    }
+
+    private static ResumedStackEnumerator<TEnumerator, T> TakeFirst<TEnumerator, T>(TEnumerator enumerator,
+        out GpuWorkspace workspace)
+        where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
+        where T : struct, IGpuBigNumber<T>
+    {
+        if (!enumerator.TryGetNext(out var first))
+        {
+            throw new InvalidOperationException("Sequence contains no elements");
+        }
+
+        workspace = first.Workspace;
+        return new ResumedStackEnumerator<TEnumerator, T>(first, enumerator);
+    }
+
+    private static T ReduceClones<TEnumerator, T>(ResumedStackEnumerator<TEnumerator, T> elements,
+        Func<T, T, T> combiner, bool balanced, out int count)
+        where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
+        where T : struct, IGpuBigNumber<T> =>
+        balanced
+            ? StackLinqReductionCore.ReduceBalancedTree<ResumedStackEnumerator<TEnumerator, T>, T, T>(
+                elements, static x => Clone(x), combiner, out count)
+            : StackLinqReductionCore.FoldLeft<ResumedStackEnumerator<TEnumerator, T>, T, T>(
+                elements, static x => Clone(x), combiner, out count);
 
     // a + b, releasing both operands (each is a clone or an intermediate the reduction owns).
     private static T AddOwned<T>(T a, T b)
@@ -589,25 +612,17 @@ public static class GpuBigNumberStackLinqExtensions
         var sig = source.Magnitude;
         var workspace = source.Workspace;
         var copySig = new GpuBigUInt(workspace, sig.NumWords);
-        workspace.Provider.CopyDeviceToDevice(copySig.DevicePointer, sig.DevicePointer, sig.NumWords, workspace.Stream);
+        workspace.Provider.CopyDeviceToDevice(copySig.DevicePointer, sig.DevicePointer, sig.NumWords, workspace.OperationStream);
         return T.Create(copySig, source.Exponent, source.IsNegative);
     }
 
     private static T CreateFromUInt32<T>(GpuWorkspace workspace, int numWords, uint value)
         where T : struct, IGpuBigNumber<T>
     {
-        var words = ArrayPool<uint>.Shared.Rent(numWords);
-        try
-        {
-            words.AsSpan(0, numWords).Clear();
-            words[0] = value;
-            var sig = new GpuBigUInt(workspace, numWords);
-            workspace.Provider.CopyHostToDevice(sig.DevicePointer, words, numWords, workspace.Stream);
-            return T.Create(sig, 0, false);
-        }
-        finally
-        {
-            ArrayPool<uint>.Shared.Return(words);
-        }
+        // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer
+        var sig = new GpuBigUInt(workspace, numWords);
+        sig.Clear();
+        workspace.Provider.WriteWord(sig.DevicePointer, 0, value, workspace.OperationStream);
+        return T.Create(sig, 0, false);
     }
 }

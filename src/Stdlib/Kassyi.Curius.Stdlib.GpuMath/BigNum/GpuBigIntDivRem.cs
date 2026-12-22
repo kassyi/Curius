@@ -146,11 +146,13 @@ public static partial class GpuBigIntDivRem
         // so an operand that shares memory with an output is read from a copy
         using var leftCopy = CopyIfOverlapsOutput(leftOperand, quotientBuffer, remainderBuffer);
         using var rightCopy = CopyIfOverlapsOutput(rightOperand, quotientBuffer, remainderBuffer);
-        DivRemCore(
+        CaptureGate.Run(
+            leftOperand.Workspace,
             leftCopy.Handle.IsDefault ? leftOperand.AsBorrowedBigUInt() : leftCopy,
             rightCopy.Handle.IsDefault ? rightOperand.AsBorrowedBigUInt() : rightCopy,
             quotientBuffer.AsBorrowedBigUInt(),
-            remainderBuffer.AsBorrowedBigUInt()
+            remainderBuffer.AsBorrowedBigUInt(),
+            DivRemCore
         );
     }
 
@@ -268,7 +270,7 @@ public static partial class GpuBigIntDivRem
 
         if (bActualBits <= 32)
         {
-            var divisor = workspace.Provider.ReadWord(rightOperand.DevicePointer, 0, workspace.Stream);
+            var divisor = workspace.Provider.ReadWord(rightOperand.DevicePointer, 0, workspace.OperationStream);
             if (divisor == 1u)
             {
                 quotientBuffer.Clear();
@@ -292,11 +294,11 @@ public static partial class GpuBigIntDivRem
                     quotientBuffer.CopyFrom(tempQ, numWords: Math.Min(quotientBuffer.NumWords, nA));
                 }
 
-                var remWord = workspace.Provider.ReadWord(leftOperand.DevicePointer, 0, workspace.Stream) & (divisor - 1u);
+                var remWord = workspace.Provider.ReadWord(leftOperand.DevicePointer, 0, workspace.OperationStream) & (divisor - 1u);
                 remainderBuffer.Clear();
                 if (remWord != 0u && remainderBuffer.NumWords > 0)
                 {
-                    workspace.Provider.WriteWord(remainderBuffer.DevicePointer, 0, remWord, workspace.Stream);
+                    workspace.Provider.WriteWord(remainderBuffer.DevicePointer, 0, remWord, workspace.OperationStream);
                 }
 
                 return true;
@@ -318,7 +320,7 @@ public static partial class GpuBigIntDivRem
             remainderBuffer.Clear();
             if (rem != 0u && remainderBuffer.NumWords > 0)
             {
-                workspace.Provider.WriteWord(remainderBuffer.DevicePointer, 0, rem, workspace.Stream);
+                workspace.Provider.WriteWord(remainderBuffer.DevicePointer, 0, rem, workspace.OperationStream);
             }
 
             return true;
@@ -327,7 +329,7 @@ public static partial class GpuBigIntDivRem
         // Fast path for multi-word power-of-2 divisors (b = 2^k, k >= 32): b & (b - 1) == 0.
         // Reading the top word first rejects almost every other divisor with one read, before the kernels below.
         var topBit = bActualBits - 1;
-        var topWord = workspace.Provider.ReadWord(rightOperand.DevicePointer, topBit / 32, workspace.Stream);
+        var topWord = workspace.Provider.ReadWord(rightOperand.DevicePointer, topBit / 32, workspace.OperationStream);
         if (topWord != 1u << (topBit % 32))
         {
             return false;
@@ -365,11 +367,11 @@ public static partial class GpuBigIntDivRem
 
         if (remBits > 0 && fullWords < nA && fullWords < remainderBuffer.NumWords)
         {
-            var topRemWord = workspace.Provider.ReadWord(leftOperand.DevicePointer, fullWords, workspace.Stream) &
+            var topRemWord = workspace.Provider.ReadWord(leftOperand.DevicePointer, fullWords, workspace.OperationStream) &
                              ((1u << remBits) - 1u);
             if (topRemWord != 0u)
             {
-                workspace.Provider.WriteWord(remainderBuffer.DevicePointer, fullWords, topRemWord, workspace.Stream);
+                workspace.Provider.WriteWord(remainderBuffer.DevicePointer, fullWords, topRemWord, workspace.OperationStream);
             }
         }
 
@@ -400,14 +402,16 @@ public static partial class GpuBigIntDivRem
     )
     {
         ThrowIfReduceOutputsOverlap(leftOperand, rightOperand, reciprocalOfB, quotientBuffer, remainderBuffer);
-        ReduceCore(
+        CaptureGate.Run(
+            leftOperand.Workspace,
             leftOperand.AsBorrowedBigUInt(),
             rightOperand.AsBorrowedBigUInt(),
             reciprocalOfB.AsBorrowedBigUInt(),
             targetBits,
             aActualWords,
             quotientBuffer.AsBorrowedBigUInt(),
-            remainderBuffer.AsBorrowedBigUInt()
+            remainderBuffer.AsBorrowedBigUInt(),
+            ReduceCore
         );
     }
 
@@ -511,14 +515,16 @@ public static partial class GpuBigIntDivRem
     )
     {
         ThrowIfReduceOutputsOverlap(leftOperand, rightOperand, reciprocalOfB, quotientBuffer, remainderBuffer);
-        ReduceZeroSyncCore(
+        CaptureGate.Run(
+            leftOperand.Workspace,
             leftOperand.AsBorrowedBigUInt(),
             rightOperand.AsBorrowedBigUInt(),
             reciprocalOfB.AsBorrowedBigUInt(),
             targetBits,
             aActualWords,
             quotientBuffer.AsBorrowedBigUInt(),
-            remainderBuffer.AsBorrowedBigUInt()
+            remainderBuffer.AsBorrowedBigUInt(),
+            ReduceZeroSyncCore
         );
     }
 
@@ -573,7 +579,7 @@ public static partial class GpuBigIntDivRem
         GpuBigIntDivRemKernels.LaunchBarrettCorrectionKernelPtr(
             remainderExtended.ToProxy(), bPaddedExtended.ToProxy(), quotientBuffer.ToProxy(), evalWords,
             quotientBuffer.NumWords, rightOperand.Workspace.CorrectionStatusProxy, gridDimX: 1, blockDimX: 1024,
-            hStream: rightOperand.Workspace.Stream);
+            hStream: rightOperand.Workspace.OperationStream);
         rightOperand.Workspace.CorrectionStatus?.MarkPending();
 
         remainderBuffer.Clear();
@@ -670,7 +676,7 @@ public static partial class GpuBigIntDivRem
     /// <returns>The bit length of the big integer, or 0 if the value is zero.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int GetActualBits(scoped GpuBigUIntView gpuBigInt) =>
-        GetActualBitsCore(gpuBigInt.AsBorrowedBigUInt());
+        CaptureGate.Run(gpuBigInt.Workspace, gpuBigInt.AsBorrowedBigUInt(), GetActualBitsCore);
 
     // GetActualBits on the owned type; the public method above takes views and borrows them
     private static int GetActualBitsCore(GpuBigUInt gpuBigInt) => gpuBigInt.GetBitLength();
@@ -691,7 +697,8 @@ public static partial class GpuBigIntDivRem
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        DivCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), DivCore);
 
     // Div on the owned type; the public method above takes views and borrows them
     private static void DivCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -726,7 +733,8 @@ public static partial class GpuBigIntDivRem
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        ModCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), ModCore);
 
     // Mod on the owned type; the public method above takes views and borrows them
     private static void ModCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -775,7 +783,7 @@ public static partial class GpuBigIntDivRem
                 hostData,
                 IntPtr.Add(operand.DevicePointer, startWord * 4),
                 wordsToExtract,
-                operand.Workspace.Stream);
+                operand.Workspace.OperationStream);
             return BigIntExtensions.ToBigInteger(hostData.AsSpan(0, wordsToExtract));
         }
         finally
@@ -800,7 +808,7 @@ public static partial class GpuBigIntDivRem
             // pooled host buffer may be returned immediately, and later work using resultBuffer is ordered on the
             // same stream.
             targetOperand.Workspace.Provider.CopyHostToDevice(resultBuffer.DevicePointer, xData, numWords,
-                targetOperand.Workspace.Stream);
+                targetOperand.Workspace.OperationStream);
         }
         finally
         {

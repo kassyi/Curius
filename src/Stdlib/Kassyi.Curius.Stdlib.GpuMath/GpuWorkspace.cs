@@ -50,11 +50,26 @@ public class GpuWorkspace : IGpuResourceScope
     /// </para>
     /// <para>
     /// Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other
-    /// threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream
-    /// cannot be tracked: buffers freed during it stay parked until disposal, and allocations come only from the pool.
+    /// threads using the workspace meanwhile go through the shared pool.
+    /// </para>
+    /// <para>
+    /// While you capture this stream yourself, each GpuMath operation becomes one child graph node of your graph, and
+    /// every launch computes it from the values that its operands hold then. An operation that needs a value of the
+    /// device to go on (a comparison, a division, a square root) or that copies host memory throws
+    /// <see cref="NotSupportedException"/> and leaves your graph and the capture as they were. Buffers freed during your
+    /// capture stay parked until the workspace is disposed, because your graph may still write them.
     /// </para>
     /// </remarks>
     public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;
+
+    /// <summary>
+    /// Gets the stream that GpuMath enqueues the work of an operation on. Every launch and copy inside GpuMath takes its
+    /// stream here, so that <see cref="CaptureGate"/> decides whether it runs, is recorded or is refused.
+    /// </summary>
+    /// <exception cref="NotSupportedException">
+    /// The user captures the stream, and the operation is not recorded (<see cref="CaptureGate.Take"/>).
+    /// </exception>
+    internal IntPtr OperationStream => _manager is { } manager ? CaptureGate.Take(manager) : _stream;
 
     // The workspace's own CUDA stream, ignoring any active capture session on the current thread.
     internal IntPtr BaseStream => _stream;
@@ -244,10 +259,9 @@ public class GpuWorkspace : IGpuResourceScope
     /// <param name="useIsolatedContext">
     /// Whether to create and use an isolated CUDA context instead of the shared global context. The calls that
     /// Curius makes for itself (allocations, frees, waits for its own streams) are made in relaxed capture mode, so
-    /// they work while any stream captures in global or thread-local mode, with three exceptions: a wait for the
+    /// they work while any stream captures in global or thread-local mode, with two exceptions: a wait for the
     /// stream of this workspace while that stream captures cannot be recorded, so an operation that reads a value back
-    /// throws <see cref="NotSupportedException"/> or, where it has no check of its own, fails with the error of the
-    /// driver and invalidates the capture; the first load of a module invalidates a capture; and the launch methods
+    /// throws <see cref="NotSupportedException"/> and the capture goes on; and the launch methods
     /// that Curius generates for kernels can call <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>,
     /// <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly, in Debug and Release builds, so call no generated
     /// launch method while another stream captures in global mode.
@@ -288,6 +302,7 @@ public class GpuWorkspace : IGpuResourceScope
                     IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
                 }
 
+#pragma warning disable RS0030 // Banned API: creates the stream that the gate guards
                 CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
                 _stream = stream;
 
@@ -296,8 +311,9 @@ public class GpuWorkspace : IGpuResourceScope
                 CudaDriverApi.cuDeviceGetAttribute(out var smCount,
                     CudaDriverApi.CuDeviceAttribute.MultiprocessorCount, device);
                 DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
+#pragma warning restore RS0030
 
-                _manager = new DefaultGpuMemoryManager(Provider, _stream);
+                _manager = new DefaultGpuMemoryManager(Provider, _stream, IsolatedContext.Handle);
                 CorrectionStatus = new GpuCorrectionStatus(Provider, _stream, IsolatedContext.Handle);
             }
         }
@@ -315,6 +331,7 @@ public class GpuWorkspace : IGpuResourceScope
     // current context stays what it was, and no thread keeps a context that another thread may destroy.
     private static IntPtr CreateIsolatedContext()
     {
+#pragma warning disable RS0030 // Banned API: creates a context, no stream
         CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
         CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
         var popped = CudaDriverApi.cuCtxPopCurrent_v2(out _);
@@ -322,6 +339,7 @@ public class GpuWorkspace : IGpuResourceScope
         {
             // The new context is still current on this thread: destroying it also takes it off the stack
             CudaDriverApi.cuCtxDestroy_v2(context);
+#pragma warning restore RS0030
             throw new CudaException(popped);
         }
 
@@ -360,14 +378,16 @@ public class GpuWorkspace : IGpuResourceScope
 
         using (ActivateContext())
         {
-            if (CaptureChecks.IsCapturing(this))
+            if (CaptureGate.RunsDirectly(this))
+            {
+                Provider.SynchronizeStream(OperationStream);
+            }
+            else
             {
                 throw new InvalidOperationException(
                     "The workspace stream is capturing a CUDA graph, which cannot wait for the device; check " +
                     "after the graph is launched instead.");
             }
-
-            Provider.SynchronizeStream(Stream);
         }
     }
 
@@ -496,7 +516,7 @@ public class GpuWorkspace : IGpuResourceScope
         {
             // Abort and discard an uncommitted graph of a stream abandoned in a capturing state (e.g., due to an
             // exception), to prevent cross-test / cross-task contamination
-            CaptureChecks.EndLeakedCapture(_stream);
+            StreamCaptures.EndLeaked(_stream);
         }
         catch (Exception ex)
         {
@@ -551,7 +571,9 @@ public class GpuWorkspace : IGpuResourceScope
             // its stream is destroyed never returns the memory to the driver (#659), so wait for this stream (only
             // this one, not the whole device) before destroying it. A failed wait is reported, and the stream is
             // still destroyed.
+#pragma warning disable RS0030 // Banned API: teardown: waits for the stream before it goes
             CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(_stream));
+#pragma warning restore RS0030
             GpuKernelLoader.ThrowIfDeviceError();
         }
         catch (Exception ex)
@@ -561,7 +583,9 @@ public class GpuWorkspace : IGpuResourceScope
 
         try
         {
+#pragma warning disable RS0030 // Banned API: teardown
             CudaDriverApi.cuStreamDestroy(_stream);
+#pragma warning restore RS0030
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {

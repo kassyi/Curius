@@ -456,6 +456,36 @@ The context routes execution to the specified engine. It pre-allocates working b
 
 Intermediate values (`GpuBigIntExpr`) come from the `RentTemp` object pool, so they create no garbage. A rented buffer is owned and returns to the pool when it is disposed. Buffers freed while a CUDA graph is captured stay with the graph until it is disposed.
 
+### Work During a Capture of the User (`CaptureGate`)
+
+A user can capture `GpuWorkspace.Stream` with the driver functions and call GpuMath meanwhile. All code of GpuMath gets its stream from one place, `CaptureGate`, which makes one decision:
+
+```csharp
+if (IsOpen(manager) || IsConfirmedIdle(manager)) // the driver says that the stream is not capturing
+{
+    return new Scope(direct, operation, null);  // run on the stream of the workspace
+}
+else                                              // capturing, invalidated, or the query failed
+{
+    return new Scope(direct, operation, UserCaptureRecord.Begin(manager));
+}
+```
+
+`UserCaptureRecord` captures the whole operation on a stream of its own. When the operation returns, its graph is added to the graph of the user as one child node, after the nodes captured so far. When it throws, the record is dropped, and the graph of the user was never touched.
+
+| Situation | What happens |
+| :- | :- |
+| The operation reads a value of the device, or waits | `ThrowIfCannotRead` throws `NotSupportedException` before the driver call |
+| The operation copies host memory to the device | `ThrowIfCannotUpload` throws: the graph would read the host address again at every launch |
+| A scalar known on the host (the length of `Count`) | Written with a memset, whose value is part of the node |
+| A member enqueues work without `CaptureGate.Run` | Refused: a stream is handed out only to an open record |
+| Buffers freed in a recorded operation | Parked until the workspace is disposed: the graph writes them at every launch |
+| Buffers of a dropped record | Cleared on the stream of the record and returned to the pool; a buffer allocated before the record stays parked |
+
+A cache may mark contents of the device as ready only after an upload or a host read. Both are refused inside a record, so no mark survives a dropped one.
+
+The direct use of a stream or a driver function is a compile error in the GpuMath project (`BannedSymbols.txt`, `RS0030`); the files that implement the gate suppress it with a reason.
+
 ### Zero-Allocation BigInt Building (`GpuBigUIntBuilder` and `LimbBuffer`)
 
 To construct large constant values or intermediate configurations natively inside GPU kernels (e.g., setting up initial states) without allocating memory on the managed heap, Curius provides the `GpuBigUIntBuilder` and `LimbBuffer` structures.

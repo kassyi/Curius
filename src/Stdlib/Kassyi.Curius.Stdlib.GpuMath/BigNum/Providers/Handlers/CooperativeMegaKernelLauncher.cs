@@ -167,31 +167,31 @@ internal static class CooperativeMegaKernelLauncher
     private static GpuBigUInt CreateBitRunConstant(GpuWorkspace workspace, int words, int lowestBit, int bitCount)
     {
         var constant = new GpuBigUInt(workspace, words);
-        var host = ArrayPool<uint>.Shared.Rent(words);
         try
         {
-            Array.Clear(host, 0, words);
-            for (var bit = lowestBit; bit < lowestBit + bitCount; bit++)
+            // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer
+            constant.Clear();
+            var bit = lowestBit;
+            var end = lowestBit + bitCount;
+            while (bit < end)
             {
-                host[bit / 32] |= 1u << (bit % 32);
+                var wordIndex = bit / 32;
+                var value = 0u;
+                for (; bit < end && bit / 32 == wordIndex; bit++)
+                {
+                    value |= 1u << (bit % 32);
+                }
+
+                workspace.Provider.WriteWord(constant.DevicePointer, wordIndex, value, workspace.OperationStream);
             }
 
-            // No stream synchronization: a pageable host-to-device copy is staged before the call returns, so the
-            // pooled host buffer may be returned immediately, and the kernels using the constant are ordered on the
-            // same stream.
-            workspace.Provider.CopyHostToDevice(constant.DevicePointer, host, words, workspace.Stream);
+            return constant;
         }
         catch
         {
             constant.Dispose();
             throw;
         }
-        finally
-        {
-            ArrayPool<uint>.Shared.Return(host);
-        }
-
-        return constant;
     }
 
     // The most threads a block can have on any CUDA device, and so the largest block size the launcher can choose.
@@ -528,7 +528,7 @@ internal static class CooperativeMegaKernelLauncher
         GpuBigIntSqrtKernels.LaunchInverseSqrtNewtonRaphsonMegaKernelPtr(
             ctx,
             gridDimX: gridDimX, blockDimX: blockDimX, sharedMemBytes: sharedMemBytes,
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
     }
 
     internal static void LaunchReciprocalMegaKernel(
@@ -544,7 +544,7 @@ internal static class CooperativeMegaKernelLauncher
         GpuBigIntDivRemKernels.LaunchReciprocalNewtonRaphsonMegaKernelPtr(
             ctx,
             gridDimX: gridDimX, blockDimX: blockDimX, sharedMemBytes: sharedMemBytes,
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
     }
 
     private sealed class OverrideState(int[] candidates)

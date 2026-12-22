@@ -72,7 +72,11 @@ public readonly ref struct GpuBigFloatArrayView
     /// <param name="index">The zero-based index of the element.</param>
     /// <returns>A view of the element's significand with its exponent and sign.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is outside the view.</exception>
-    public GpuBigFloatView GetElement(int index)
+    public GpuBigFloatView GetElement(int index) =>
+        CaptureGate.Run(Workspace, this, index,
+            static (self, index) => self.GetElementCore(index));
+
+    private GpuBigFloatView GetElementCore(int index)
     {
         var significand = Significands.GetElement(index);
         var exponentWord = Exponents.GetElement(index);
@@ -80,7 +84,7 @@ public readonly ref struct GpuBigFloatArrayView
 
         var workspace = significand.Workspace;
         var provider = workspace.Provider;
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         var exponent = unchecked((int)provider.ReadWord(exponentWord.DevicePointer, stream: stream));
         var isNegative = provider.ReadWord(signWord.DevicePointer, stream: stream) != 0;
 
