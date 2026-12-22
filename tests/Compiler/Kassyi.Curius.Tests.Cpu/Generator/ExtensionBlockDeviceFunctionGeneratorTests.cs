@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler;
 using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Models;
 using Kassyi.Curius.Compiler.Semantics;
 using Kassyi.Curius.Compiler.Transpiler;
 using Kassyi.Curius.Tests.Shared.Helpers;
@@ -17,6 +18,40 @@ namespace Kassyi.Curius.Tests.Shared.Generator;
 public class ExtensionBlockDeviceFunctionGeneratorTests
 {
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
+
+    // The transpiler throws on a call of a function named like the marker of a lowered suspending call that wraps no call
+    // (see InternalErrorLocationTests). The source is not a file of TestCases/, which the IR corpus tests would list.
+    private const string InternalErrorSource = """
+        using Kassyi.Curius.Core;
+
+        namespace ExtensionBlockInternalErrorCase;
+
+        public static partial class Ext
+        {
+            public static int __curius_resume(int value) => value;
+
+            extension(int value)
+            {
+                [GpuDeviceFunction]
+                public static int Read(int v) => __curius_resume(v);
+            }
+        }
+
+        public static partial class Kern
+        {
+            [GpuKernel]
+            public static void K(int[] data, int v)
+            {
+                data[0] = int.Read(v);
+            }
+
+            [GpuKernel]
+            public static void Other(int[] data)
+            {
+                data[0] = 1;
+            }
+        }
+        """;
 
     private static CSharpCompilation CreateCompilation(params string[] testCases) =>
         RoslynTestUtility.CreateCompilationAt(testCases
@@ -466,7 +501,10 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
     [InlineData("Cuda")]
     public void Generator_BlockMemberThatTheTranspilerFailsOn_ReportsCURI0048AndKeepsTheOtherKernels(string dialect)
     {
-        var (result, _, diagnostics) = Run("ExtensionBlockInternalError", dialect);
+        var (result, _, diagnostics) = RunCompilation(
+            RoslynTestUtility.CreateCompilationAt(("ExtensionBlockInternalError.cs", InternalErrorSource))
+                .WithAssemblyName("ExtensionBlockTest"),
+            dialect);
 
         Assert.Null(result.Exception);
         Assert.DoesNotContain(diagnostics, static d => d.Id == "CS8785");
@@ -932,7 +970,7 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         var result = DeviceMethodResults.InternalError(method, compilation, failure);
 
-        Assert.Equal(failure.ToString(), result.InternalError);
+        Assert.Equal(InternalErrorSite.Describe(failure), result.InternalError?.Message);
         Assert.Equal("Ext", result.Class.Name);
         Assert.Equal("ExtensionBlockCase", result.Class.Namespace);
     }
@@ -952,7 +990,8 @@ public class ExtensionBlockDeviceFunctionGeneratorTests
 
         var result = DeviceMethodResults.InternalError(pointer.Signature, compilation, failure);
 
-        Assert.StartsWith(failure.ToString(), result.InternalError, StringComparison.Ordinal);
-        Assert.Contains("could not be named either", result.InternalError, StringComparison.Ordinal);
+        var message = (result.InternalError ?? throw new InvalidOperationException("The result has no internal error.")).Message;
+        Assert.StartsWith(InternalErrorSite.Describe(failure), message, StringComparison.Ordinal);
+        Assert.Contains("could not be named either", message, StringComparison.Ordinal);
     }
 }

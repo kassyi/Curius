@@ -133,6 +133,12 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
             base.Visit(node);
         }
+        catch (Exception exception) when (Context.Emitter.RecordFailure(node, exception))
+        {
+            // [WHY] The filter is always false: it only records the innermost node of the exception, before the stack
+            // unwinds, so the handler that decides how the exception ends (and which one it is) is never changed
+            throw;
+        }
         finally
         {
             Context.Emitter.CurrentNode = previousNode;

@@ -30,11 +30,20 @@ internal readonly ref struct StructVisits
     }
 
     /// <summary>
-    /// Marks <paramref name="type"/> as visited; false when the search has already looked into it, or when it is a
-    /// larger construction of a generic struct that holds itself (<see cref="GrowingGenericStructs"/>).
+    /// Marks <paramref name="type"/> as visited; false when the search has already looked into it, or when it is
+    /// another construction of a generic struct whose members name larger constructions of it without end
+    /// (<see cref="GrowingGenericStructs"/>). For a search that follows the fields; one that follows every type argument
+    /// of a struct uses <see cref="TryVisitThroughTypeArguments"/>.
     /// </summary>
     public bool TryVisit(ITypeSymbol type) =>
         !GrowingGenericStructs.IsLargerConstruction(type, _visited) && _visited.Add(type);
+
+    /// <summary>
+    /// As <see cref="TryVisit"/>, for a search that follows the type arguments of a struct whether or not a member of the
+    /// struct uses them, so that <c>Tag&lt;V&lt;V&lt;T&gt;&gt;&gt;</c> of an empty <c>Tag&lt;T&gt;</c> ends it too.
+    /// </summary>
+    public bool TryVisitThroughTypeArguments(ITypeSymbol type) =>
+        !GrowingGenericStructs.IsLargerThroughTypeArguments(type, _visited) && _visited.Add(type);
 
     public void Dispose()
     {

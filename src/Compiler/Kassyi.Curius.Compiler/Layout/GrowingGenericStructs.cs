@@ -1,11 +1,13 @@
 namespace Kassyi.Curius.Compiler.Layout;
 
 /// <summary>
-/// A generic struct whose members name a larger construction of itself: by value (<c>G&lt;T&gt; { G&lt;G&lt;T&gt;&gt;
-/// Inner; }</c> and <c>A&lt;T&gt; { B&lt;A&lt;A&lt;T&gt;&gt;&gt; Inner; }</c>, C# error CS0523) or through arrays
+/// A generic struct whose members name larger and larger constructions of itself, without end
+/// (<see cref="StructTypeExpansion"/>): by value (<c>G&lt;T&gt; { G&lt;G&lt;T&gt;&gt; Inner; }</c> and
+/// <c>A&lt;T&gt; { B&lt;A&lt;A&lt;T&gt;&gt;&gt; Inner; }</c>, C# error CS0523) or through arrays
 /// (<c>N&lt;T&gt; { N&lt;T[]&gt;[] Kids; }</c>, valid C#). A walk over its members meets <c>G&lt;int&gt;</c>,
 /// <c>G&lt;G&lt;int&gt;&gt;</c>, ... and never the same constructed type twice, so a set of the structs already met
-/// does not stop it on its own.
+/// does not stop it on its own; a walk stops at the second construction of such a definition. The constructions of any
+/// other definition are finitely many, and the walk searches each of them.
 /// </summary>
 internal static class GrowingGenericStructs
 {
@@ -18,25 +20,45 @@ internal static class GrowingGenericStructs
     /// </summary>
     /// <remarks>
     /// Known limit: what only the larger construction holds (<c>G&lt;T&gt; { G&lt;T[,]&gt;[] K; T Leaf; }</c>, where
-    /// the <c>Leaf</c> of <c>G&lt;int[,]&gt;</c> is a multidimensional array) is not searched.
+    /// the <c>Leaf</c> of <c>G&lt;int[,]&gt;</c> is a multidimensional array) is not searched. A definition that stops a
+    /// walk is reported as CURI0126 where its member names the larger construction (<c>StructOrdering</c>), so what the
+    /// stopped walk leaves out is never run. A walk that follows type arguments to a type that no member of its struct
+    /// uses (<c>Tag&lt;V&lt;V&lt;T&gt;&gt;&gt;</c>) asks <see cref="IsLargerThroughTypeArguments{T}"/> instead.
     /// </remarks>
     public static bool IsLargerConstruction<T>(ITypeSymbol type, HashSet<T> met)
         where T : class, ITypeSymbol =>
         type is INamedTypeSymbol { IsGenericType: true, TypeKind: TypeKind.Struct } named &&
         met
             .AsStackEnumerable()
-            .Any(named, static (other, entered) => other is INamedTypeSymbol earlier && GrowsOutOf(entered, earlier)) &&
-        NamesItself(named.OriginalDefinition);
+            .Any(named, static (other, entered) => other is INamedTypeSymbol earlier && IsAnotherConstruction(entered, earlier)) &&
+        StructTypeExpansion.IsEndless(named.OriginalDefinition);
+
+    /// <summary>
+    /// The same as <see cref="IsLargerConstruction{T}"/> for a walk that follows every type argument of a struct, also
+    /// one that no member of the struct uses, and the type arguments of delegates and classes: the definition counts as
+    /// endless also when only such an argument grows (<see cref="StructTypeExpansion.IsEndlessThroughTypeArguments"/>).
+    /// </summary>
+    public static bool IsLargerThroughTypeArguments<T>(ITypeSymbol type, HashSet<T> met)
+        where T : class, ITypeSymbol =>
+        type is INamedTypeSymbol { IsGenericType: true, TypeKind: TypeKind.Struct } named &&
+        met
+            .AsStackEnumerable()
+            .Any(named, static (other, entered) => other is INamedTypeSymbol earlier && IsAnotherConstruction(entered, earlier)) &&
+        StructTypeExpansion.IsEndlessThroughTypeArguments(named.OriginalDefinition);
+
+    private static bool IsAnotherConstruction(INamedTypeSymbol later, INamedTypeSymbol earlier) =>
+        SymbolEqualityComparer.Default.Equals(later.OriginalDefinition, earlier.OriginalDefinition) &&
+        !SymbolEqualityComparer.Default.Equals(later, earlier);
 
     /// <summary>
     /// The same question as <see cref="IsLargerConstruction{T}"/> for one struct that is open: whether
-    /// <paramref name="later"/> is a construction that grows out of <paramref name="earlier"/> of a definition whose
-    /// members name a construction of itself.
+    /// <paramref name="later"/> is another construction of the definition of <paramref name="earlier"/>, whose members
+    /// name larger constructions of it without end.
     /// </summary>
     internal static bool IsLargerConstructionOf(INamedTypeSymbol later, INamedTypeSymbol earlier) =>
         later is { IsGenericType: true, TypeKind: TypeKind.Struct } &&
-        GrowsOutOf(later, earlier) &&
-        NamesItself(later.OriginalDefinition);
+        IsAnotherConstruction(later, earlier) &&
+        StructTypeExpansion.IsEndless(later.OriginalDefinition);
 
     /// <summary>
     /// For a walk that keeps the depth of each struct it has open: whether <paramref name="type"/> is a larger
@@ -53,14 +75,14 @@ internal static class GrowingGenericStructs
         var found = false;
         foreach (var entry in open)
         {
-            if (entry.Value < depth && entry.Key is INamedTypeSymbol earlier && GrowsOutOf(type, earlier))
+            if (entry.Value < depth && entry.Key is INamedTypeSymbol earlier && IsAnotherConstruction(type, earlier))
             {
                 depth = entry.Value;
                 found = true;
             }
         }
 
-        if (found && !NamesItself(type.OriginalDefinition))
+        if (found && !StructTypeExpansion.IsEndless(type.OriginalDefinition))
         {
             depth = int.MaxValue;
             return false;
@@ -165,94 +187,6 @@ internal static class GrowingGenericStructs
             searched.Add(held))
         {
             pending.Enqueue(held);
-        }
-    }
-
-    // Whether a member type of definition, or of the definition of a struct that a member type names, names a
-    // construction of definition; through arrays, Nullable, pointers and type arguments, in fields and properties.
-    // [WHY] A construction that substitution brings in (B<A<A<T>>>.V is A<A<T>>) was written as a type argument, which
-    // is collected, so the definitions are enough; they are finitely many, so the search ends
-    private static bool NamesItself(INamedTypeSymbol definition)
-    {
-        var searched = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default) { definition };
-        var pending = new Queue<INamedTypeSymbol>();
-        pending.Enqueue(definition);
-        var named = new List<INamedTypeSymbol>();
-        while (pending.Count > 0)
-        {
-            named.Clear();
-            foreach (var member in pending.Dequeue().GetMembers())
-            {
-                CollectMemberStructs(member, named);
-            }
-
-            if (named
-                .AsStackEnumerable()
-                .Any((definition, searched, pending), static (held, state) =>
-                    MatchesOrQueues(held, state.definition, state.searched, state.pending)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // True when held is a construction of definition; otherwise queues its user definition once
-    private static bool MatchesOrQueues(INamedTypeSymbol held, INamedTypeSymbol definition,
-        HashSet<INamedTypeSymbol> searched, Queue<INamedTypeSymbol> pending)
-    {
-        if (SymbolEqualityComparer.Default.Equals(held.OriginalDefinition, definition))
-        {
-            return true;
-        }
-
-        // [WHY] A BCL struct names no user definition through its members; its type arguments are already collected
-        if (!held.ContainingNamespace.IsSystemOrNumerics() && searched.Add(held.OriginalDefinition))
-        {
-            pending.Enqueue(held.OriginalDefinition);
-        }
-
-        return false;
-    }
-
-    // The structs that the type of an instance field or property names
-    private static void CollectMemberStructs(ISymbol member, List<INamedTypeSymbol> structs)
-    {
-        switch (member)
-        {
-            case IFieldSymbol { IsStatic: false } field:
-                CollectStructs(field.Type, structs);
-                break;
-            case IPropertySymbol { IsStatic: false, IsIndexer: false } property:
-                CollectStructs(property.Type, structs);
-                break;
-        }
-    }
-
-    // The structs that type names: itself, the elements of arrays and pointers, and its type arguments
-    private static void CollectStructs(ITypeSymbol type, List<INamedTypeSymbol> structs)
-    {
-        switch (type)
-        {
-            case IArrayTypeSymbol array:
-                CollectStructs(array.ElementType, structs);
-                break;
-            case IPointerTypeSymbol pointer:
-                CollectStructs(pointer.PointedAtType, structs);
-                break;
-            case INamedTypeSymbol named:
-                if (named.TypeKind == TypeKind.Struct)
-                {
-                    structs.Add(named);
-                }
-
-                foreach (var typeArgument in named.TypeArguments)
-                {
-                    CollectStructs(typeArgument, structs);
-                }
-
-                break;
         }
     }
 }

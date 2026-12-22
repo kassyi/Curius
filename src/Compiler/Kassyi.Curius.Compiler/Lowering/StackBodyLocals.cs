@@ -62,13 +62,15 @@ internal static class StackBodyLocals
     {
         public Dictionary<SyntaxNode, Move> ByDeclaration { get; } = [];
 
-        public Dictionary<StatementSyntax, List<Move>> ByAnchor { get; } = [];
+        public Dictionary<StatementSyntax, ImmutableArray<Move>.Builder> ByAnchor { get; } = [];
     }
 
     private static MovePlan PlanMoves(BlockSyntax body, SemanticModel bodyModel)
     {
-        var uses = new Dictionary<ISymbol, List<SyntaxNode>>(SymbolEqualityComparer.Default);
-        var declarations = new List<(SyntaxNode Declaration, TypeSyntax? Type)>();
+        var uses = new Dictionary<ISymbol, ImmutableArray<SyntaxNode>.Builder>(SymbolEqualityComparer.Default);
+
+        // Created by the first declaration: a body without a local plans no move
+        ImmutableArray<(SyntaxNode Declaration, TypeSyntax? Type)>.Builder? declarations = null;
         foreach (var node in body.DescendantNodes())
         {
             switch (node)
@@ -78,7 +80,7 @@ internal static class StackBodyLocals
                     var key = usedSymbol.OriginalDefinition;
                     if (!uses.TryGetValue(key, out var list))
                     {
-                        list = [];
+                        list = ImmutableArray.CreateBuilder<SyntaxNode>();
                         uses.Add(key, list);
                     }
 
@@ -92,23 +94,32 @@ internal static class StackBodyLocals
                         Parent: LocalDeclarationStatementSyntax { IsConst: false, UsingKeyword.RawKind: 0 }, Type: var type
                     }
                 } declarator:
-                    declarations.Add((declarator, type));
+                    (declarations ??= ImmutableArray.CreateBuilder<(SyntaxNode Declaration, TypeSyntax? Type)>())
+                        .Add((declarator, type));
                     break;
                 case DeclarationExpressionSyntax
                 {
                     Parent: ArgumentSyntax, Designation: SingleVariableDesignationSyntax designation, Type: var type
                 }:
-                    declarations.Add((designation, type));
+                    (declarations ??= ImmutableArray.CreateBuilder<(SyntaxNode Declaration, TypeSyntax? Type)>())
+                        .Add((designation, type));
                     break;
                 case LocalFunctionStatementSyntax function:
-                    declarations.Add((function, null));
+                    (declarations ??= ImmutableArray.CreateBuilder<(SyntaxNode Declaration, TypeSyntax? Type)>())
+                        .Add((function, null));
                     break;
             }
         }
 
         var plan = new MovePlan();
-        foreach (var (declaration, type) in declarations)
+        if (declarations is null)
         {
+            return plan;
+        }
+
+        for (var d = 0; d < declarations.Count; d++)
+        {
+            var (declaration, type) = declarations[d];
             var symbol = declaration is LocalFunctionStatementSyntax function
                 ? bodyModel.GetDeclaredSymbol<IMethodSymbol>(function)
                 : bodyModel.GetSymbol(declaration);
@@ -151,7 +162,7 @@ internal static class StackBodyLocals
             plan.ByDeclaration.Add(declaration, move);
             if (!plan.ByAnchor.TryGetValue(move.Anchor, out var atAnchor))
             {
-                atAnchor = [];
+                atAnchor = ImmutableArray.CreateBuilder<Move>();
                 plan.ByAnchor.Add(move.Anchor, atAnchor);
             }
 
@@ -201,7 +212,8 @@ internal static class StackBodyLocals
     }
 
     // The first statement of <target> that holds the declaration or a use: the moved declaration goes in front of it
-    private static StatementSyntax FindAnchor(SyntaxNode target, SyntaxNode declaration, List<SyntaxNode> uses)
+    private static StatementSyntax FindAnchor(SyntaxNode target, SyntaxNode declaration,
+        ImmutableArray<SyntaxNode>.Builder uses)
     {
         var statements = target switch
         {
@@ -355,7 +367,8 @@ internal static class StackBodyLocals
     }
 
     // The type of a local written out: the declared type, or for var the type of the local, spelled in full and mapped
-    // to the source of var so that the outputs find its symbol
+    // to the source of var so that the outputs find its symbol. The display format spells nint as nint and drops the
+    // annotation of a nullable reference type, which ToCsharpTypeSyntax writes as global::System.IntPtr and with its ?
     private static TypeSyntax WrittenType(TypeSyntax declared, ILocalSymbol local) =>
         declared is IdentifierNameSyntax { IsVar: true } && local.Type.Name != "var"
             ? SyntaxFactory.ParseTypeName(local.Type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
@@ -416,16 +429,16 @@ internal static class StackBodyLocals
 
         private SyntaxList<StatementSyntax> RewriteStatements(SyntaxList<StatementSyntax> statements)
         {
-            var result = new List<StatementSyntax>(statements.Count);
+            var result = ImmutableArray.CreateBuilder<StatementSyntax>(statements.Count);
             foreach (var statement in statements)
             {
                 if (plan.ByAnchor.TryGetValue(statement, out var moves))
                 {
-                    foreach (var move in moves)
+                    for (var m = 0; m < moves.Count; m++)
                     {
-                        result.Add(move.Declaration is LocalFunctionStatementSyntax function
+                        result.Add(moves[m].Declaration is LocalFunctionStatementSyntax function
                             ? Visit(function) as LocalFunctionStatementSyntax ?? function
-                            : DeclareWithDefault(move));
+                            : DeclareWithDefault(moves[m]));
                     }
                 }
 
@@ -456,10 +469,12 @@ internal static class StackBodyLocals
         }
 
         // The declaration without its moved declarators; a moved one with a value becomes <name> = <value>;
-        private void AddWithoutMovedLocals(LocalDeclarationStatementSyntax declaration, List<StatementSyntax> result)
+        private void AddWithoutMovedLocals(LocalDeclarationStatementSyntax declaration,
+            ImmutableArray<StatementSyntax>.Builder result)
         {
-            var kept = new List<VariableDeclaratorSyntax>();
-            var assignments = new List<StatementSyntax>();
+            // Each declarator is kept, becomes an assignment, or goes away, so the declarators are an upper bound
+            var kept = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>(declaration.Declaration.Variables.Count);
+            var assignments = ImmutableArray.CreateBuilder<StatementSyntax>(declaration.Declaration.Variables.Count);
             foreach (var variable in declaration.Declaration.Variables)
             {
                 if (!plan.ByDeclaration.ContainsKey(variable))
@@ -499,7 +514,10 @@ internal static class StackBodyLocals
                     declaration.Declaration.WithVariables(SyntaxFactory.SeparatedList(kept))));
             }
 
-            result.AddRange(assignments);
+            for (var i = 0; i < assignments.Count; i++)
+            {
+                result.Add(assignments[i]);
+            }
         }
     }
 
@@ -529,12 +547,13 @@ internal static class StackBodyLocals
                         "(please report this Curius bug).");
             }
 
-            var variables = new List<VariableDeclaratorSyntax>(declaration.Variables.Count);
-            foreach (var variable in declaration.Variables)
+            var variables = new VariableDeclaratorSyntax[declaration.Variables.Count];
+            for (var i = 0; i < variables.Length; i++)
             {
-                variables.Add(variable.Initializer is null
+                var variable = declaration.Variables[i];
+                variables[i] = variable.Initializer is null
                     ? variable.WithInitializer(SyntaxFactory.EqualsValueClause(DefaultOf(type)))
-                    : variable);
+                    : variable;
             }
 
             return visited.WithDeclaration(

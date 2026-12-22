@@ -671,6 +671,31 @@ public class ReconvergenceInserterTests : StateMachineTestBase
         AssertHasPrecedingStackReconverge(stackLowered.Body, "Mark(87)");
     }
 
+    // Two goto loops whose last goto back is in one statement end together: the lanes leave the region of the inner one
+    // (opened later, so with the greater site) before they wait at the outer one
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Insert_TwoGotoLoopsEndingInOneStatement_ClosesTheInnerLoopFirst()
+    {
+        var (_, stackLowered) = LowerFromTestCase("TwoGotoLoopsEndingInOneStatementKernel", isDeviceFunction: false);
+        var mark = FindMarkStatement(stackLowered.Body, "Mark(96)");
+        var statements = GetStatementList(mark.Parent);
+        var markIndex = statements.IndexOf(mark);
+        var ifIndex = statements.Take(markIndex).ToList().FindLastIndex(static s => s is IfStatementSyntax);
+        Assert.True(ifIndex >= 0, stackLowered.Body.ToFullString());
+
+        var sites = statements
+            .Skip(ifIndex + 1)
+            .Take(markIndex - ifIndex - 1)
+            .Select(static s => (s as ExpressionStatementSyntax)?.Expression)
+            .OfType<InvocationExpressionSyntax>()
+            .Where(static call => Calls(call, CuriusInternalNames.StackWarp.Reconverge))
+            .Select(static call => ExtractRegionSite(call, siteIndex: 1))
+            .ToArray();
+
+        Assert.True(sites is [var first, var second] && first > second, stackLowered.Body.ToFullString());
+    }
+
     [Theory]
     [Scenario(TestScenario.HappyPath)]
     [InlineData("GotoCaseJoinKernel", "Mark(20)", "Mark(21)")]
