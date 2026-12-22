@@ -3401,6 +3401,11 @@
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "SplitOperandOrderReceiverDifferentialKernels.WriteTargetAndWaitWithOut", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.ArrayDeconstructionTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.ArrayDeconstructionTargetWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.BarrierThenReturn", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.CellAt", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.CellAt", reason: "None", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.Element", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.Element", reason: "None", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.IndexDeconstructionTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.IndexDeconstructionTargetWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.InnerIndexWritesOuterTargetKernel", kind: "Kernel", count: 1}
@@ -3414,6 +3419,18 @@
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexSplitsTargetWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexWritesArrayTargetKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.OwnIndexWritesArrayTargetWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallAfterElementBeforeLaterSplitKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallAfterElementBeforeLaterSplitWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallBeforeLaterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallBeforeLaterBarrierWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallBeforeLaterSplitKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallBeforeLaterSplitWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallBeforePlainAndSplitTargetsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallBeforePlainAndSplitTargetsWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallFieldBeforeLaterSplitKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefCallFieldBeforeLaterSplitWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefConditionalBeforeLaterSplitKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.RefConditionalBeforeLaterSplitWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", kind: "DeviceFunction", count: 1}
