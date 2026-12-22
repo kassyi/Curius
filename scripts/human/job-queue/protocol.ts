@@ -226,6 +226,8 @@ export interface Outlook {
   waitFor?: WaitFor;
   /** The turn resource a job that waits for a turn ("gpu", "gpu-memory") waits for. */
   waitResource?: string;
+  /** The first job that ran beside this exclusive one; saved, so that its client is told after a restart too. */
+  company?: number;
   /** The exclusive job that a job held back by one ("exclusive") waits for. */
   exclusiveId?: number;
 }

@@ -656,6 +656,7 @@ export class JobServer {
     const exclusive =
       asked.kind === "run" ? asked.run : asked.kind === "bad" ? { reason: "(unreadable reason)" } : undefined;
     const parent = idField(message, "parent");
+    const company = idField(message, "company");
     const share = gpuTurn && exclusive === undefined ? shareField(message) : undefined;
     const shareReason = gpuTurn ? shareReasonField(message, share) : undefined;
     const offload = exclusive !== undefined ? "never" : offloadField(message);
@@ -697,6 +698,7 @@ export class JobServer {
       ...(shareReason !== undefined ? { shareReason } : {}),
       ...(parent !== null ? { parent } : {}),
       ...(exclusive !== undefined ? { exclusive } : {}),
+      ...(company !== null ? { company } : {}),
       ...(offload !== undefined ? { offload } : {}),
       ...(remote !== undefined ? { remote } : {}),
       ...(remoteEstimates.size > 0 ? { remoteEstimates } : {}),

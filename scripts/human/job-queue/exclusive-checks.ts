@@ -392,6 +392,13 @@ export async function checkExclusiveServer(assert: AssertModule): Promise<void> 
       });
       assert.strictEqual((await back.until("not-alone"))?.other, strayId);
       assert.strictEqual((await back.until("adopted"))?.exclusive, true, "confirmed, so no older scheduler");
+      const saved = JSON.parse(fs.readFileSync(path.join(copy, "jobs-0.json"), "utf8"));
+      const kept = next.server.createJob(
+        saved.jobs.find((one: { id: number }) => one.id === id),
+        id,
+        "running",
+      );
+      assert.strictEqual(kept.company, strayId, "known after a restart, when the other job may have ended");
       const late = await queue(next.port, "late");
       assert.strictEqual((await late.until("queued"))?.waitFor, "exclusive");
       assert.strictEqual(checkRecords(next.server), null);
