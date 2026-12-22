@@ -13476,6 +13476,12 @@
     "IrConstant/Literal": {matched: 8}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 3}
+  "SpanReceiverDifferentialKernels.RefConditionalWrittenSelectorReceiverKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 10}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 3}
   "SpanReceiverDifferentialKernels.SliceOfParameter":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}
