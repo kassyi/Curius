@@ -18,7 +18,7 @@ import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
 import { FairnessChecks } from "./scheduler-fairness-checks.ts";
 import { HeadroomChecks } from "./scheduler-headroom-checks.ts";
-import { ExtraGrantChecks } from "./extra-grant-checks.ts";
+import { RealizedRatioChecks } from "./realized-ratio-checks.ts";
 import { StartTurnChecks, StartTurnServerChecks } from "./scheduler-start-turn-checks.ts";
 import { RemoteChecks } from "./remote/checks.ts";
 import { ResourceChecks } from "./resource-checks.ts";
@@ -267,7 +267,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
         ...FairnessChecks,
         ...SchedulerChecks,
         ...HeadroomChecks,
-        ...ExtraGrantChecks,
+        ...RealizedRatioChecks,
         ...StartTurnChecks,
         ...RemoteChecks,
         ...ResourceChecks,

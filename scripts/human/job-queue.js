@@ -27,7 +27,9 @@
 // a waiting job takes; `start <id>` grants a waiting job at once, over the slots and the memory pool, like a GPU holder
 // (not a GPU turn, not before --after). `pause` makes the scheduler start no waiting job (no slots, no GPU turns;
 // running jobs finish, GPU holders and `start <id>` still go at once) until `resume`; it is saved in jobs-<port>.json,
-// so it survives a restart, and `pause --until-idle` waits until no job runs.
+// so it survives a restart, and `pause --until-idle` waits until no job runs. `mode fixed <n>` runs at most n jobs that
+// take memory at once; `mode auto` (the default) lets the free memory decide by what this machine's jobs were measured
+// to take, and runs the fixed number until enough is measured (grant-mode.json, kept across restarts).
 //
 // Shared GPU turns: a turn that asks to share (`share: "shared"`) runs beside other shared turns, up to `serve
 // --gpu-slots <n>` (default config resources.gpu.slots, 1). A second one starts only after the probe of
