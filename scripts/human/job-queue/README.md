@@ -403,8 +403,10 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     there is no `r`. A record that falls below the 120 shares again (a quiet day) goes back to the fixed number. Either
     way the slots still limit, and no job with a charge starts while less than the reserve is free, unless nothing runs.
     A job over the number waits for `slots`, not for `headroom`: it is no wait that drains the queue. A GPU turn is not
-    counted and not held by the number (the job that its command registers is granted over the pools, and counted).
-    The forecast does not know the number, so an expected start may be too early. The mode is in `grant-mode.json` of
+    counted and not held by the number. The job that its command registers and a job of `start <id>` are granted over the
+    number, and counted: a number at or below the GPU slots lets a steady stream of GPU turns hold back the builds. A
+    job without a charge (no test budget, no learned compile memory) is neither counted nor held. The forecast replays
+    the number with the free memory taken as unlimited. The mode is in `grant-mode.json` of
     the state directory, not in `jobs-<port>.json`, so it outlives an idle exit; a damaged file is `auto` with 5, and is
     logged. `status` shows the mode and the learning; without a memory headroom `mode` is refused.
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls

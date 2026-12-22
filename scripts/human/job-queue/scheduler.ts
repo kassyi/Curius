@@ -593,11 +593,19 @@ export class Scheduler<J extends SchedulerJob> {
     const sumMb = outstandingMb;
     const reading: HeadroomReading = { availableMb, outstandingMb, reserveMb, ratio, largestMb, sumMb, budgetMb: 0 };
     reading.budgetMb = budgetOf(reading);
-    if (this.fixedMode || (headroom.ratio !== undefined && learned === undefined)) {
-      reading.fixedJobs = this.fixedJobs;
+    const fixedJobs = this.fixedLimit(learned);
+    if (fixedJobs !== undefined) {
+      reading.fixedJobs = fixedJobs;
       reading.chargedJobs = this.running.filter((job) => job.gpuTurn !== true && this.chargeOf(job) > 0).length;
     }
     return reading;
+  }
+
+  /** The number of jobs with a charge that may run at once: in fixed mode, and while the ratio is being learned. */
+  private fixedLimit(learned = this.headroom?.ratio?.()): number | undefined {
+    const headroom = this.headroom;
+    const learning = headroom?.ratio !== undefined && learned === undefined;
+    return headroom !== undefined && (this.fixedMode || learning) ? this.fixedJobs : undefined;
   }
 
   /** What each running local job still owes, in MB (none without a headroom; a value that is not finite counts as 0). */
@@ -1376,6 +1384,10 @@ export class Scheduler<J extends SchedulerJob> {
     };
     const specs = [...this.resources.values()].map((state) => state.spec);
     const remoteSpecs = [...this.remotes.values()].map((state) => state.spec);
+    // A fixed number of jobs is known ahead, unlike the free memory, which the replay takes as unlimited
+    const fixedJobs = this.fixedLimit();
+    const charges = new Map<SchedulerJob, number>();
+    const chargeMb = (copy: SchedulerJob): number => charges.get(copy) ?? 0;
     const simulation = new Scheduler<SchedulerJob>(
       this.capacity,
       0,
@@ -1383,7 +1395,12 @@ export class Scheduler<J extends SchedulerJob> {
       this.memoryCapacity,
       specs,
       remoteSpecs,
+      fixedJobs === undefined
+        ? undefined
+        : { availableMb: () => Infinity, chargeMb, outstandingMb: () => 0, reserveMb: 0 },
     );
+    simulation.fixedMode = fixedJobs !== undefined;
+    simulation.fixedJobs = fixedJobs ?? this.fixedJobs;
     // The replay assumes every probe passes: an estimate, optimistic
     simulation.resources.forEach((state) => (state.assumeProbeOk = true));
     simulation.remotes.forEach((state) => {
@@ -1415,12 +1432,14 @@ export class Scheduler<J extends SchedulerJob> {
       if (endAt <= now) {
         endAt = now + OverrunGuessMs;
       }
+      charges.set(copy, this.chargeOf(job));
       simulation.start(copy);
       ends.set(copy, endAt);
       result.set(job, { startAt: job.grantedAt, endAt, ...latest(job.grantedAt, job) });
     }
     for (const job of this.waiting) {
       const copy: SchedulerJob = { ...job };
+      charges.set(copy, this.chargeOf(job));
       originals.set(copy, job);
       simulation.waiting.push(copy);
     }

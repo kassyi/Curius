@@ -60,6 +60,11 @@ export function saveGrantMode(file: string, { mode, fixedJobs }: GrantMode, log:
     return true;
   } catch (error) {
     log(`could not write ${file}: ${errorMessage(error)}`);
+    try {
+      fs.rmSync(temporary, { force: true });
+    } catch (cleanupError) {
+      log(`could not remove ${temporary}: ${errorMessage(cleanupError)}`);
+    }
     return false;
   }
 }

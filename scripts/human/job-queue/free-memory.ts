@@ -143,6 +143,8 @@ export class FreeMemoryRecord {
   private readonly minOwedMb: number;
   /** The measured ratios, worked out once per reading added (a grant pass asks several times). */
   private measured: readonly number[] | undefined;
+  /** The answers of ratio() from `measured`, per quantile and least ratio. */
+  private readonly answers = new Map<string, number | undefined>();
 
   /** `minOwedMb`: what the jobs must owe at a reading for it to be measured (realizedRatios). */
   constructor(file: string, log: (text: string) => void, minOwedMb: number, now = Date.now()) {
@@ -163,6 +165,7 @@ export class FreeMemoryRecord {
     }
     this.samples.push([at, freeMb, owedMb]);
     this.measured = undefined;
+    this.answers.clear();
     while ((this.samples[0] as FreeMemorySample)[0] <= at - FreeMemoryKeepMs) {
       this.samples.shift();
     }
@@ -173,7 +176,11 @@ export class FreeMemoryRecord {
 
   /** The ratio the headroom counts the owed memory at (learnedRatio). */
   ratio(quantile: number, min: number): number | undefined {
-    return learnedRatio(this.ratios(), quantile, min);
+    const key = `${quantile}/${min}`;
+    if (!this.answers.has(key)) {
+      this.answers.set(key, learnedRatio(this.ratios(), quantile, min));
+    }
+    return this.answers.get(key);
   }
 
   /** How many ratios were measured; the ratio is learned from WarmupRatios of them on. */

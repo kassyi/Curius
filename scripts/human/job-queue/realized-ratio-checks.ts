@@ -254,6 +254,10 @@ export function checkLearnedRatio(assert: AssertModule): void {
     const last = record.readings[record.readings.length - 1] as FreeMemorySample;
     record.add(last[0] + step, 20000, 4000);
     assert.strictEqual(record.measuredCount, count + 1, "a new reading measures one more");
+    for (let i = 2; i < steps(FreeMemoryDropWindowMs) + 4; i++) {
+      record.add(last[0] + i * step, 0, 4000); // everything free is taken: in more than 10% of the windows
+    }
+    assert.strictEqual(record.ratio(0.9, 0.4), 1, "a kept answer does not outlive the next reading");
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
@@ -390,6 +394,24 @@ export function checkFixedBackfill(assert: AssertModule): void {
   assert.deepStrictEqual(s.enqueue(short, 0), [], "two run, two may");
   s.fixedJobs = 3;
   assert.deepStrictEqual(s.grant(0), [short]);
+}
+
+/** The forecast knows the number: two at a time of 60 s each, a job without a charge at once; learned: all at once. */
+export function checkFixedForecast(assert: AssertModule): void {
+  const { state, scheduler: s } = machine(50000, undefined);
+  s.policy = "backfill";
+  s.fixedJobs = 2;
+  const estimate = { typicalMs: 60_000, longestMs: 60_000 };
+  const jobs = [100, 100, 100, 100, 0].map((charge, i) => Object.assign(charged(i + 1, charge), { estimate }));
+  s.enqueue(jobs[0] as Charged, 0);
+  jobs.slice(1).forEach((other) => s.add(other));
+  const starts = () => {
+    const forecast = s.forecast(0);
+    return jobs.map((other) => forecast.get(other)?.startAt);
+  };
+  assert.deepStrictEqual(starts(), [0, 0, 60_000, 60_000, 0]);
+  state.ratio = 0.5;
+  assert.deepStrictEqual(starts(), [0, 0, 0, 0, 0]);
 }
 
 /** Leaving fixed mode with a learned ratio goes back to the memory; more jobs than the number may be running. */
@@ -545,6 +567,7 @@ export const RealizedRatioChecks: Record<string, (assert: AssertModule) => void 
   checkFixedJobs,
   checkFixedKeepsTheReserve,
   checkFixedBackfill,
+  checkFixedForecast,
   checkFixedToAuto,
   checkGrantModeFile,
   checkGrantModeCommand,
