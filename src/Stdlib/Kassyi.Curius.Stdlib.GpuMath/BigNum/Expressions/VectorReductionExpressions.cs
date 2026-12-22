@@ -6,7 +6,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// magnitude into the destination and a 2-word header (<c>[0]</c>: bit 0 = negative, bit 1 = the magnitude does not
 /// fit in N words; <c>[1]</c>: the number of reduced elements), which is the only readback.
 /// </summary>
-internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IBitBoundedExpression, IDisposable
+internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IBitBoundedExpression, IGpuMathExpressionNode, IDisposable
 {
     private const int ChunkSize = 256;
 
@@ -35,6 +35,9 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
 
     /// <summary>The vector reduced.</summary>
     protected IGpuBigIntVectorExpression Vector => _vector;
+
+    /// <summary>The vector reduced, for the workspace walk of the tree that holds the reduction.</summary>
+    internal IGpuBigIntVectorExpression VectorOperand => _vector;
 
     /// <summary>
     /// The width of the accumulator: one word more than the elements, so that the magnitude of every element, and of
@@ -103,6 +106,12 @@ internal abstract class VectorReductionExpressionBase : IGpuBigIntExpression, IB
 
         CaptureChecks.ThrowIfCapturing(workspace, "The result header of a vector Sum, Max or Min",
             "Evaluate them directly; Count of a chain without a division or a square root can be captured.");
+
+        if (_passes.Count == 0)
+        {
+            // A static empty vector is not evaluated, so nothing else checks its workspaces
+            VectorWorkspaceChecks.ThrowIfOther(_vector, workspace, targetResult?.Workspace);
+        }
 
         if (_passes.Count == 0 && EmptyIsError)
         {

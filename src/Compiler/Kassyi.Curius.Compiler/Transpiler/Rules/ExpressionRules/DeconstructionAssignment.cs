@@ -282,6 +282,20 @@ internal static class DeconstructionAssignment
                         return;
                     }
 
+                    // In a checked context the cast of a discarded element throws as well when its value does not fit
+                    if (GetCheckedPlace(path.Conversion, ref context) != null &&
+                        CheckedConversionEmitter.CanThrow(path.Conversion.Source, path.Conversion.Cast))
+                    {
+                        writer.Append("(void)");
+                        using (writer.Parentheses())
+                        {
+                            AppendConvertedElement(path, ref context);
+                        }
+
+                        writer.AppendLine(";");
+                        return;
+                    }
+
                     writer.AppendLine($"(void){path.Text};");
                     return;
                 }
@@ -372,7 +386,10 @@ internal static class DeconstructionAssignment
             var source = current;
             var castType = conversion.Cast;
             var readPath = writePath;
-            writePath = (ref TranspileContext ctx) => TupleConversions.Append(source, castType, readPath, ref ctx);
+            // The cast is explicit: in a checked context each element that may not fit is tested
+            var checkedAt = GetCheckedPlace(conversion, ref context);
+            writePath = (ref TranspileContext ctx) =>
+                TupleConversions.Append(source, castType, readPath, ref ctx, checkedAt);
             current = castType;
         }
 
@@ -397,6 +414,13 @@ internal static class DeconstructionAssignment
 
         writePath(ref context);
     }
+
+    // The tuple cast of the element when it is written in a checked context, or null
+    private static ExpressionSyntax? GetCheckedPlace(DeconstructionConversion conversion, ref TranspileContext context) =>
+        conversion.Cast != null && conversion.Origin is ExpressionSyntax origin &&
+        OverflowContext.IsChecked(context.Query.SemanticModel, origin)
+            ? origin
+            : null;
 
     // <T> __curius_tuple_<i>{}; for each target that the conditional assigns
     private static void DeclareElements(DeconstructionValue.Conditional conditional, in DeconstructionPlan plan,

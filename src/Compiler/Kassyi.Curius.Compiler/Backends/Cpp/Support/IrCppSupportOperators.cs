@@ -15,6 +15,10 @@ internal static class IrCppSupportOperators
     private const string Location = "Location";
     private const string NoOperator = "NoOperator";
 
+    // An operator in a checked context: the Prelude function that tests the result is chosen by the syntax route
+    // (OverflowContext); the decision holds neither the context nor the place of the check
+    private const string Checked = "Checked";
+
     // An operator that ends in a sign, over a sequence whose first operand begins with that sign: the syntax route
     // puts a space between them by the leftmost operand of the source, which the sequence no longer holds exactly
     private const string SignedSequence = "SignedSequence";
@@ -42,6 +46,11 @@ internal static class IrCppSupportOperators
 
     private static IrSupport OfUnary(IrUnary unary)
     {
+        if (unary.Operator is { IsChecked: true, Method: null })
+        {
+            return IrSupport.Unspelled(Checked);
+        }
+
         if (unary.Operator.Method is not null)
         {
             return IrSupport.Unspelled("UserDefined");
@@ -76,6 +85,11 @@ internal static class IrCppSupportOperators
 
     private static IrSupport OfBinary(IrBinary binary)
     {
+        if (binary.Operator is { IsChecked: true, Method: null })
+        {
+            return IrSupport.Unspelled(Checked);
+        }
+
         if (binary.Operator.Method is not null)
         {
             return IrSupport.Unspelled("UserDefined");
@@ -153,6 +167,12 @@ internal static class IrCppSupportOperators
 
     private static IrSupport OfConversion(IrConversion conversion, CppBodyProfile profile)
     {
+        // An implicit conversion cannot throw: under the project option Roslyn marks it checked all the same
+        if (conversion is { IsImplicit: false, Conversion: { IsChecked: true, Method: null } })
+        {
+            return IrSupport.Unspelled(Checked);
+        }
+
         var decided = conversion.Decided;
         // Only the forms IrCppConversionWriter spells: a form added to the decision is not spelled until it is listed
         if (decided.Form is not (IrConversionForm.Transparent or IrConversionForm.Folded or

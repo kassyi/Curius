@@ -20,6 +20,8 @@ internal readonly struct StoredView
     }
 
     /// <summary>Gets the view again.</summary>
+    public GpuWorkspace? Workspace => _workspace;
+
     public GpuBigUIntArrayView View =>
         _workspace is null ? default : new GpuBigUIntArrayView(_workspace, _handle, _length, _wordsPerElement);
 

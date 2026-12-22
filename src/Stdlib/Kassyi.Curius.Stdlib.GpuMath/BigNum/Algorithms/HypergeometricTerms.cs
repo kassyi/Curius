@@ -73,9 +73,14 @@ public readonly struct HypergeometricTerms([TakesOwnership] GpuBigInt p, [TakesO
     /// two products of <see cref="T"/> have different signs, the sign of <see cref="T"/> is read from the device
     /// once.</para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="workspace"/> and the terms of <paramref name="left"/> and <paramref name="right"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public static HypergeometricTerms Merge(GpuWorkspace workspace, HypergeometricTerms left, HypergeometricTerms right)
     {
         ArgumentNullException.ThrowIfNull(workspace);
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), left.P.Workspace, "left.P", left.Q.Workspace,
+            "left.Q", left.T.Workspace, "left.T");
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), right.P.Workspace, "right.P",
+            right.Q.Workspace, "right.Q", right.T.Workspace, "right.T");
 
         GpuBigUInt resultP = default;
         GpuBigUInt resultQ = default;

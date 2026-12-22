@@ -106,25 +106,11 @@ internal static class CallEffects
         }
     }
 
-    // The lambda that initializes the local named by expression, when no assignment changes the local
-    private static AnonymousFunctionExpressionSyntax? TryGetLambda(SemanticModel model, ExpressionSyntax expression)
-    {
-        if (model.GetSymbol(expression) is not ILocalSymbol { IsRef: false } local ||
-            !local.TryGetDeclaringSyntax<VariableDeclaratorSyntax>(out var declarator) ||
-            declarator.Initializer?.Value is not AnonymousFunctionExpressionSyntax lambda ||
-            declarator.FirstAncestorOrSelf<BlockSyntax>() is not { } scope)
-        {
-            return null;
-        }
-
-        var declaringModel = model.Compilation.GetCachedSemanticModel(declarator.SyntaxTree);
-        var reassigned = scope.DescendantNodes()
-            .AsStackEnumerable()
-            .Any((Local: local, Model: declaringModel), static (node, s) =>
-                node is AssignmentExpressionSyntax assignment && s.Model.GetSymbol(assignment.Left).IsEqualTo(s.Local)
-            );
-        return reassigned ? null : lambda;
-    }
+    // The lambda that initializes the local named by expression, when nothing writes the local after its declaration
+    private static AnonymousFunctionExpressionSyntax? TryGetLambda(SemanticModel model, ExpressionSyntax expression) =>
+        model.GetSymbol(expression) is ILocalSymbol local
+            ? DelegateSingleTarget.TryGetLambda(local, model.Compilation)
+            : null;
 
     public static void AddCall(
         ref EffectWalker walker,

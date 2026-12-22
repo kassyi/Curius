@@ -1,0 +1,102 @@
+<Project>
+  <!--
+    Builds native/HostProducts.cpp into HostProducts_x64.dll with the Curius native task in its freestanding mode, and
+    copies the library next to the assembly (and to the output folder of every project that references it).
+
+    - x64 only: on another architecture the target does nothing and the C# routes of HostProducts run.
+    - A machine with no clang gets one warning and no library; the C# routes run.
+    - The settings of the task are literals. A global property such as CuriusNativeInstructionSet or
+      CuriusNativeSanitizers belongs to the kernel modules of the build and must not change this library: an empty
+      instruction set would mean x86-64-v3 and put a CPU guard into a module that has to load on every x86-64 CPU.
+    - The kernel module record (_CuriusCompiledDlls) does not list it: the item names here are its own.
+  -->
+  <PropertyGroup>
+    <_HostProductsBuildApplies Condition="'$(DesignTimeBuild)' != 'true' and '$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)' == 'X64'">true</_HostProductsBuildApplies>
+  </PropertyGroup>
+
+  <!--
+    The settings that change the library without changing a source file: the compiler and the signing key. The stamp is
+    written only when one of them changed, so that BuildHostProducts runs again then and is skipped otherwise. It holds
+    a hash of the key, never the key.
+  -->
+  <Target Name="WriteHostProductsStamp" Condition="'$(_HostProductsBuildApplies)' == 'true'">
+    <WriteLinesToFile File="$(IntermediateOutputPath)HostProducts\build.stamp"
+                      Lines="compiler=$(CuriusClangClPath);signing-key-hash=$([MSBuild]::StableStringHash('$(CURIUS_SIGNING_KEY)'))"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="BuildHostProducts"
+          DependsOnTargets="WriteHostProductsStamp"
+          Condition="'$(_HostProductsBuildApplies)' == 'true'"
+          Inputs="$(MSBuildThisFileDirectory)HostProducts.cpp;$(MSBuildThisFileFullPath);$(IntermediateOutputPath)HostProducts\build.stamp"
+          Outputs="$(IntermediateOutputPath)HostProducts\HostProducts_x64.dll">
+    <PropertyGroup>
+      <_HostProductsCompiler Condition="$([MSBuild]::IsOSPlatform('Windows'))">ClangCl</_HostProductsCompiler>
+      <_HostProductsCompiler Condition="!$([MSBuild]::IsOSPlatform('Windows'))"></_HostProductsCompiler>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HostProductsSource Include="$(MSBuildThisFileDirectory)HostProducts.cpp" />
+    </ItemGroup>
+    <CompileCppToNativeTask
+        CppSources="@(_HostProductsSource)"
+        OutputDirectory="$(IntermediateOutputPath)HostProducts"
+        ObjectDirectory="$(IntermediateOutputPath)HostProductsObjs"
+        CuriusNativeCompiler="$(_HostProductsCompiler)"
+        CuriusNativeInstructionSet="x86-64"
+        CuriusMultiTarget="false"
+        CuriusNativeSanitizers=""
+        CuriusNativeBarrierModel=""
+        CuriusClangClPath="$(CuriusClangClPath)"
+        Freestanding="true"
+        MissingCompilerIsWarning="true">
+      <Output TaskParameter="OutputDlls" ItemName="_HostProductsCompiledDll" />
+    </CompileCppToNativeTask>
+    <!-- The task gives no library when it skipped the compile (no compiler): the one of an earlier build is out of date -->
+    <Delete Files="$(IntermediateOutputPath)HostProducts\HostProducts_x64.dll"
+            Condition="'@(_HostProductsCompiledDll)' == ''" />
+  </Target>
+
+  <!--
+    Runs on every build, also when BuildHostProducts skipped itself as up to date: finds the library and whether it
+    exists, so that the two targets below can record it in the assembly and add it to the copy items.
+  -->
+  <Target Name="ResolveHostProducts"
+          DependsOnTargets="BuildHostProducts"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <!-- NormalizePath keeps an absolute IntermediateOutputPath as it is -->
+      <_HostProductsLibraryPath>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'HostProducts', 'HostProducts_x64.dll'))</_HostProductsLibraryPath>
+      <_HostProductsLibraryBuilt>false</_HostProductsLibraryBuilt>
+      <_HostProductsLibraryBuilt Condition="'$(_HostProductsBuildApplies)' == 'true' and Exists('$(_HostProductsLibraryPath)')">true</_HostProductsLibraryBuilt>
+    </PropertyGroup>
+  </Target>
+
+  <!--
+    Records in the assembly whether the library exists, so that a test can tell a machine with no compiler from a build
+    that broke. Before GetAssemblyAttributes, which turns the AssemblyMetadata items into attributes and into the hash
+    that decides whether the assembly info file is written again.
+  -->
+  <Target Name="RecordHostProducts"
+          DependsOnTargets="ResolveHostProducts"
+          BeforeTargets="GetAssemblyAttributes"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <AssemblyMetadata Include="HostProductsLibraryBuilt" Value="$(_HostProductsLibraryBuilt)" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Adds the library to the content that is copied to the output folder of this project and of every project that
+    references it. Before AssignTargetPaths, which gives each content item its target path from Link.
+  -->
+  <Target Name="AddHostProductsToOutput"
+          DependsOnTargets="ResolveHostProducts"
+          BeforeTargets="AssignTargetPaths"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <!-- The condition of a target is read before its DependsOnTargets run, so the property is tested on the group -->
+    <ItemGroup Condition="'$(_HostProductsLibraryBuilt)' == 'true'">
+      <Content Include="$(_HostProductsLibraryPath)" Link="HostProducts_x64.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    </ItemGroup>
+  </Target>
+</Project>
