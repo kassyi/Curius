@@ -55,9 +55,10 @@ public class GpuWorkspace : IGpuResourceScope
     /// <para>
     /// While you capture this stream yourself, each GpuMath operation becomes one child graph node of your graph, and
     /// every launch computes it from the values that its operands hold then. An operation that needs a value of the
-    /// device to go on (a comparison, a division, a square root) or that copies host memory throws
-    /// <see cref="NotSupportedException"/> and leaves your graph and the capture as they were. Buffers freed during your
-    /// capture stay parked until the workspace is disposed, because your graph may still write them.
+    /// device to go on (a comparison, a division, a square root) or that copies host memory (the graph would keep the
+    /// address of the host memory and not its words) throws <see cref="NotSupportedException"/> and leaves your graph and
+    /// the capture as they were. Buffers freed during your capture stay parked until the workspace is disposed, because
+    /// your graph may still write them. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
     /// </para>
     /// </remarks>
     public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;

@@ -601,8 +601,16 @@ public static class GpuBigNumberStackLinqExtensions
     {
         // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer
         var sig = new GpuBigUInt(workspace, numWords);
-        sig.Clear();
-        workspace.Provider.WriteWord(sig.DevicePointer, 0, value, workspace.OperationStream);
-        return T.Create(sig, 0, false);
+        try
+        {
+            sig.Clear();
+            workspace.Provider.WriteWord(sig.DevicePointer, 0, value, workspace.OperationStream);
+            return T.Create(sig, 0, false);
+        }
+        catch
+        {
+            sig.Dispose();
+            throw;
+        }
     }
 }

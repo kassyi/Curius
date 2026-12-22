@@ -161,7 +161,7 @@ public class GpuBigIntContextTests
     public void DisposeUnmanaged_DoesNotThrowFromTrackedResources()
     {
         // Dispose(false) runs on the finalizer thread, so it must not throw even when a tracked resource does.
-        // mutant: GpuWorkspace.cs:Dispose `disposing ? [] : null` -> `[]` (the errors are collected and thrown)
+        // mutant: GpuWorkspace.cs:DisposeCore `disposing ? [] : null` -> `[]` (the errors are collected and thrown)
         CudaCapability.EnsureGpuAvailable();
         var workspace = new UnmanagedDisposeWorkspace();
         workspace.Track(new ThrowingDisposable(new InvalidOperationException("tracked resource failed")));
@@ -222,7 +222,7 @@ public class GpuBigIntContextTests
     public void IsolatedContext_DisposeTwice_DoesNotThrow()
     {
         // The second Dispose returns at once. Running the teardown again would destroy the already destroyed context.
-        // mutant: GpuWorkspace.cs:Dispose `return` removed
+        // mutant: GpuWorkspace.cs:DisposeCore `return` removed
         CudaCapability.EnsureGpuAvailable();
         Exception error = null;
         var thread = new Thread(() => error = Record.Exception(() =>

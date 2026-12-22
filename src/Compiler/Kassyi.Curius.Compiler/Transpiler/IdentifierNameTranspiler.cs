@@ -61,6 +61,17 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
+        // A view or a struct field of this that lies at an unaligned offset: its copy (the bare name of a field in a
+        // member of a packed struct)
+        if (IsSelfMember(node, symbol, ref context) &&
+            UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect, out var valueRead) &&
+            valueRead.Base is null &&
+            context.Query.SemanticModel.GetTypeSymbol(node) is { } valueType)
+        {
+            UnalignedValueReadEmitter.Append(ref context, in valueRead, valueType);
+            return;
+        }
+
         AppendName(node, symbol, ref context);
     }
 
@@ -124,7 +135,8 @@ internal static class IdentifierNameTranspiler
             context.Emitter.Dialect,
             LoweringIdentity.GetRegion(node)
         );
-        if (name.Kind == CppNameKind.Verbatim && TryGetMappedInitializerMember(node, symbol, ref context) is { } mapped)
+        if (name.Kind == CppNameKind.Verbatim &&
+            TryGetMappedInitializerMember(node, symbol, name.Name, ref context) is { } mapped)
         {
             context.Emitter.Writer.Append(mapped);
             return;
@@ -150,14 +162,15 @@ internal static class IdentifierNameTranspiler
     }
 
     // The member named by an object initializer (new Vector3(v) { Y = l }) of a type whose members the dialect maps, as
-    // a member access to it would be written (__curius_tmp.y)
+    // a member access to it would be written (__curius_tmp.y); the mapping gets the resolved name, since a tuple element
+    // named Count is the field Item2
     private static string? TryGetMappedInitializerMember(IdentifierNameSyntax node, ISymbol? symbol,
-        ref TranspileContext context) =>
+        string resolvedName, ref TranspileContext context) =>
         node.Parent is AssignmentExpressionSyntax { Parent: InitializerExpressionSyntax } assignment &&
         assignment.Left == node &&
         symbol is IFieldSymbol { IsStatic: false } or IPropertySymbol { IsStatic: false } &&
         symbol.ContainingType is { } type &&
-        context.Emitter.Dialect.TryMapMemberAccess(type, node.Identifier.ValueText, out var mappedName, out var isCall) &&
+        context.Emitter.Dialect.TryMapMemberAccess(type, resolvedName, out var mappedName, out var isCall) &&
         !isCall
             ? mappedName
             : null;

@@ -158,7 +158,7 @@ Buffers freed during an internal capture belong to the graph and return to the p
 While you capture this stream yourself, each GpuMath operation becomes one child graph node of your graph:
 
 - Every launch computes the operation from the values that its operands hold at that time.
-- An operation that needs a value of the device to go on (a comparison, a division, a square root, `Sum` or `Max` of a vector) throws `NotSupportedException`. So does one that copies host memory, such as `GpuBigUInt.FromBigInteger`. Your graph and the capture stay as they were, and the next operation can be recorded.
+- An operation that needs a value of the device to go on (a comparison, a division, a square root, `Sum` or `Max` of a vector) throws `NotSupportedException`. So does one that copies host memory (`GpuBigUInt.FromBigInteger` of a value other than zero, a constructor that takes an array), because the graph would keep the address of the host memory and not its words: create such values before the capture. Your graph and the capture stay as they were, and the next operation can be recorded.
 - `CompileToGraph`, `EvaluateWithCudaGraph` and the launch of a compiled graph throw `NotSupportedException`: they wait for the device.
 - Buffers freed during your capture stay parked until the workspace is disposed, because your graph may still write them. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
 

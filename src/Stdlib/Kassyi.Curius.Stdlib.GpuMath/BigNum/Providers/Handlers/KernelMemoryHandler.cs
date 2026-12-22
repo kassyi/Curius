@@ -73,11 +73,13 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        // The context is made current first: the query of the stream needs one, like the copy
+        using var scope = new GpuKernelLoader.CudaContextScope();
         CaptureGate.ThrowIfCannotUpload(stream);
         fixed (uint* pHost = hostData)
         {
-            var hostPtr = (IntPtr)pHost;
-            InvokeCuda(() => CudaDriverApi.cuMemcpyHtoDAsync_v2(devicePointer, hostPtr, Math.Min(hostData.Length, numWords) * 4, stream));
+            CudaException.ThrowIfError(CudaDriverApi.cuMemcpyHtoDAsync_v2(
+                devicePointer, (IntPtr)pHost, Math.Min(hostData.Length, numWords) * 4, stream));
         }
     }
 

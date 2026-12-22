@@ -135,6 +135,9 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <param name="workspace">The GPU workspace managing memory allocations and kernel dispatch.</param>
     /// <param name="hostData">An array of 32-bit limb words in little-endian order to copy to device memory.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="workspace"/> or <paramref name="hostData"/> is <see langword="null"/>.</exception>
+    /// <exception cref="NotSupportedException">
+    /// The workspace stream is capturing a CUDA graph: create the value before the capture.
+    /// </exception>
     public GpuBigUInt(GpuWorkspace workspace, uint[] hostData)
     {
         Workspace = workspace ?? throw new ArgumentNullException(nameof(workspace));
@@ -658,6 +661,10 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <param name="val">The <see cref="BigInteger"/> value to convert.</param>
     /// <param name="minWords">The minimum word capacity to allocate on the GPU.</param>
     /// <returns>A newly allocated <see cref="GpuBigUInt"/> containing the magnitude of <paramref name="val"/>.</returns>
+    /// <exception cref="NotSupportedException">
+    /// The workspace stream is capturing a CUDA graph and <paramref name="val"/> is not zero: create the value before the
+    /// capture.
+    /// </exception>
     public static GpuBigUInt FromBigInteger(GpuWorkspace workspace, BigInteger val, int minWords = 0) =>
         CaptureGate.Run(workspace, workspace, val, minWords, FromBigIntegerCore);
 

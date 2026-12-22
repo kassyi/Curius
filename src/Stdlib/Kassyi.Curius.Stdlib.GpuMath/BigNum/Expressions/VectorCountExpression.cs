@@ -8,10 +8,11 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
     /// <summary>The vector counted, for the workspace walk of the tree that holds the count.</summary>
     internal IGpuBigIntVectorExpression VectorOperand => vector;
 
-    // A length known on the host travels in a memset, which also works under the CPU fallback and in a CUDA graph (a host
-    // copy would leave the graph with the address of a freed array) for a chain that cannot throw; the vector is evaluated first only when it can, since System.Linq runs
-    // every projection it counts. A device count (after Where) evaluates the vector and lets a kernel write the count,
-    // so that no host synchronization is needed and a CUDA graph counts again on every launch
+    // A length known on the host travels in a memset, which also works under the CPU fallback and in a CUDA graph (a
+    // host copy would leave the graph with the address of a freed array) for a chain that cannot throw; the vector is
+    // evaluated first only when it can, since System.Linq runs every projection it counts. A device count (after
+    // Where) evaluates the vector and lets a kernel write the count, so that no host synchronization is needed and a
+    // CUDA graph counts again on every launch
     public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null) =>
         CaptureGate.Run(workspace, this, workspace, targetResult,
             static (self, workspace, targetResult) => self.EvaluateCore(workspace, targetResult));

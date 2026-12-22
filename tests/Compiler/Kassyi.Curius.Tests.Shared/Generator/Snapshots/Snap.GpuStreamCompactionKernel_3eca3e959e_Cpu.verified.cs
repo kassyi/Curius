@@ -33,7 +33,7 @@ return __curius_add_i32(__curius_id_0_n>>5,__curius_id_0_n>>(10));
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext
 {
-CuriusArray<const unsigned int> __curius_mb_Base;
+CuriusArray<unsigned int> __curius_mb_Base;
 int __curius_mb_Skip;
 int __curius_mb_Limit;
 }
@@ -227,7 +227,7 @@ public const string BlockExclusiveScan_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext
 {
-CuriusArray<const unsigned int> __curius_mb_Base;
+CuriusArray<unsigned int> __curius_mb_Base;
 int __curius_mb_Skip;
 int __curius_mb_Limit;
 }
@@ -1594,7 +1594,7 @@ public const string CompactSignedVector_Source = @"#ifndef __CURIUS_STRUCT___cur
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext
 {
-CuriusArray<const unsigned int> __curius_mb_Base;
+CuriusArray<unsigned int> __curius_mb_Base;
 int __curius_mb_Skip;
 int __curius_mb_Limit;
 }
@@ -1986,7 +1986,7 @@ public const string CompactFloatVector_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext__
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntVectorKernels__ElementCountContext
 {
-CuriusArray<const unsigned int> __curius_mb_Base;
+CuriusArray<unsigned int> __curius_mb_Base;
 int __curius_mb_Skip;
 int __curius_mb_Limit;
 }

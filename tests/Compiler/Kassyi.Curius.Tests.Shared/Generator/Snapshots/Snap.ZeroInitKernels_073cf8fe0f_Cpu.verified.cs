@@ -5278,6 +5278,12 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocArgumentKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
+int __curius_stackalloc_1[4];
+int __curius_stackalloc_2[2];
+int __curius_stackalloc_3[2];
+int __curius_stackalloc_4[2];
+int __curius_stackalloc_5[1];
+int __curius_stackalloc_6[2];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocArgumentKernel(CuriusArray<int> __curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocArgumentKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -5289,21 +5295,15 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int __curius_stackalloc_1[4];
-__curius_array_at(__curius_id_0_output, 0, 2023276493u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Length(__curius_stackalloc_zero(__curius_stackalloc_1));
-int __curius_stackalloc_2[2];
-__curius_array_at(__curius_id_0_output, 1, 99447573u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_stackalloc_2[0]=1,__curius_stackalloc_2[1]=2,__curius_stackalloc_span(__curius_stackalloc_2)));
-int __curius_stackalloc_3[2];
-__curius_array_at(__curius_id_0_output, 2, 404968465u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_stackalloc_3[0]=3,__curius_stackalloc_3[1]=4,__curius_stackalloc_span(__curius_stackalloc_3)));
-int __curius_stackalloc_4[2];
-__curius_array_at(__curius_id_0_output, 3, 1840231753u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumArray((__curius_stackalloc_4[0]=5,__curius_stackalloc_4[1]=6,__curius_stackalloc_span(__curius_stackalloc_4)));
+__curius_array_at(__curius_id_0_output, 0, 2023276493u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Length(__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_1));
+__curius_array_at(__curius_id_0_output, 1, 99447573u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_ctx->__curius_stackalloc_2[0]=1,__curius_ctx->__curius_stackalloc_2[1]=2,__curius_stackalloc_span(__curius_ctx->__curius_stackalloc_2)));
+__curius_array_at(__curius_id_0_output, 2, 404968465u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_ctx->__curius_stackalloc_3[0]=3,__curius_ctx->__curius_stackalloc_3[1]=4,__curius_stackalloc_span(__curius_ctx->__curius_stackalloc_3)));
+__curius_array_at(__curius_id_0_output, 3, 1840231753u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumArray((__curius_ctx->__curius_stackalloc_4[0]=5,__curius_ctx->__curius_stackalloc_4[1]=6,__curius_stackalloc_span(__curius_ctx->__curius_stackalloc_4)));
 __curius_array_at(__curius_id_0_output, 4, 796381477u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Length(CuriusArray<int>());
 CuriusArray<int> __curius_id_1_empty{};
 __curius_array_at(__curius_id_0_output, 5, 795974577u)=0;
-int __curius_stackalloc_5[1];
-__curius_array_at(__curius_id_0_output, 6, 977405801u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Length(__curius_stackalloc_zero(__curius_stackalloc_5));
-int __curius_stackalloc_6[2];
-__curius_array_at(__curius_id_0_output, 7, 1344875325u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_stackalloc_6[0]=7,__curius_stackalloc_6[1]=8,__curius_stackalloc_span(__curius_stackalloc_6)));
+__curius_array_at(__curius_id_0_output, 6, 977405801u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Length(__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_5));
+__curius_array_at(__curius_id_0_output, 7, 1344875325u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_ctx->__curius_stackalloc_6[0]=7,__curius_ctx->__curius_stackalloc_6[1]=8,__curius_stackalloc_span(__curius_ctx->__curius_stackalloc_6)));
 __curius_state=-1;
 return;
 }
@@ -5606,6 +5606,7 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocInitializerOrderKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
+int __curius_stackalloc_1[2];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocInitializerOrderKernel(CuriusArray<int> __curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocInitializerOrderKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -5618,8 +5619,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_x = 0;
-int __curius_stackalloc_1[2];
-__curius_array_at(__curius_id_0_output, 0, 950292909u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_stackalloc_1[0]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_stackalloc_1[1]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_stackalloc_span(__curius_stackalloc_1))))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Pair2(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_0_output, 0, 950292909u)=(__curius_args{static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x)), static_cast<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__SumSpan((__curius_ctx->__curius_stackalloc_1[0]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_ctx->__curius_stackalloc_1[1]=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Next(&__curius_id_1_x),__curius_stackalloc_span(__curius_ctx->__curius_stackalloc_1))))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Pair2(__curius_seq_0,__curius_seq_1); }));
 __curius_array_at(__curius_id_0_output, 1, 19524549u)=__curius_id_1_x;
 __curius_state=-1;
 return;
@@ -6231,6 +6231,7 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__LargeStackAllocKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
+int __curius_stackalloc_1[256];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__LargeStackAllocKernel(CuriusArray<int> __curius_id_0_output, int __curius_id_1_index, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__LargeStackAllocKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -6242,8 +6243,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int __curius_stackalloc_1[256];
-__curius_array_at(__curius_id_0_output, 0, 1565512273u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__ReadAt(__curius_stackalloc_zero(__curius_stackalloc_1),__curius_id_1_index);
+__curius_array_at(__curius_id_0_output, 0, 1565512273u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__ReadAt(__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_1),__curius_id_1_index);
 __curius_state=-1;
 return;
 }
@@ -6532,6 +6532,7 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocArgumentInLoopKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
+int __curius_stackalloc_1[4];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocArgumentInLoopKernel(CuriusArray<int> __curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocArgumentInLoopKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -6546,8 +6547,7 @@ __curius_switch_1_state_0:
 int __curius_id_1_acc = 0;
 for(int __curius_id_2_i = 0;__curius_id_2_i<3;__curius_id_2_i=__curius_add_i32(__curius_id_2_i,1))
 {
-int __curius_stackalloc_1[4];
-__curius_id_1_acc=__curius_add_i32(__curius_id_1_acc,__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__ReadThenWrite(__curius_stackalloc_zero(__curius_stackalloc_1),__curius_add_i32(__curius_id_2_i,1)));
+__curius_id_1_acc=__curius_add_i32(__curius_id_1_acc,__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__ReadThenWrite(__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_1),__curius_add_i32(__curius_id_2_i,1)));
 }
 __curius_array_at(__curius_id_0_output, 0, 1112910725u)=__curius_id_1_acc;
 __curius_state=-1;
@@ -6843,6 +6843,9 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocInLoopHeadersKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
+int __curius_stackalloc_1[4];
+int __curius_stackalloc_2[4];
+int __curius_stackalloc_3[3];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocInLoopHeadersKernel(CuriusArray<int> __curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocInLoopHeadersKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -6855,22 +6858,19 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_n = 0;
-int __curius_stackalloc_1[4];
-for(CuriusArray<int> __curius_id_2_s = __curius_stackalloc_zero(__curius_stackalloc_1);__curius_id_2_s[0]<3;__curius_id_2_s[0]=__curius_add_i32(__curius_id_2_s[0],1))
+for(CuriusArray<int> __curius_id_2_s = __curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_1);__curius_id_2_s[0]<3;__curius_id_2_s[0]=__curius_add_i32(__curius_id_2_s[0],1))
 {
 __curius_id_1_n=__curius_add_i32(__curius_id_1_n,1);
 }
 __curius_array_at(__curius_id_0_output, 0, 1242592705u)=__curius_id_1_n;
 int __curius_id_3_k = 0;
-int __curius_stackalloc_2[4];
 do
 {
 __curius_id_3_k=__curius_add_i32(__curius_id_3_k,1);
 }
-while(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__ReadThenWrite(__curius_stackalloc_zero(__curius_stackalloc_2),__curius_id_3_k)==0&&__curius_id_3_k<3);
+while(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__ReadThenWrite(__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_2),__curius_id_3_k)==0&&__curius_id_3_k<3);
 __curius_array_at(__curius_id_0_output, 1, 2123190765u)=__curius_id_3_k;
-int __curius_stackalloc_3[3];
-switch(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Length(__curius_stackalloc_zero(__curius_stackalloc_3)))
+switch(__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__Length(__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_3)))
 {
 case 3:
 __curius_switch_2_state_3:
@@ -7200,6 +7200,8 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocConditionalKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
+int __curius_stackalloc_1[4];
+int __curius_stackalloc_2[8];
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocConditionalKernel(CuriusArray<int> __curius_id_0_output, int __curius_id_1_c, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ZeroInitKernels__StackAllocConditionalKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -7211,9 +7213,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int __curius_stackalloc_1[4];
-int __curius_stackalloc_2[8];
-CuriusArray<int> __curius_id_2_s = (__curius_id_1_c>0?__curius_stackalloc_zero(__curius_stackalloc_1):__curius_stackalloc_zero(__curius_stackalloc_2));
+CuriusArray<int> __curius_id_2_s = (__curius_id_1_c>0?__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_1):__curius_stackalloc_zero(__curius_ctx->__curius_stackalloc_2));
 __curius_array_at(__curius_id_0_output, 0, 909865117u)=__curius_add_i32(__curius_id_2_s.length,__curius_id_2_s[3]);
 __curius_state=-1;
 return;

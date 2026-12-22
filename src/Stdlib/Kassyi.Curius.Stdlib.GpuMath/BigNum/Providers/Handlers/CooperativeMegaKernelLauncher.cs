@@ -169,11 +169,11 @@ internal static class CooperativeMegaKernelLauncher
         var constant = new GpuBigUInt(workspace, words);
         try
         {
-            // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer
+            // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer. A new
+            // number is zero already; the clear is for a graph, whose next launch starts from what the last one left
             constant.Clear();
-            var bit = lowestBit;
             var end = lowestBit + bitCount;
-            while (bit < end)
+            for (var bit = lowestBit; bit < end;)
             {
                 var wordIndex = bit / 32;
                 var value = 0u;
