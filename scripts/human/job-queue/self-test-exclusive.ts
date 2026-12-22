@@ -126,12 +126,18 @@ const nestedRun = (port: number): string =>
 
 /**
  * The scheduler goes away while the exclusive command runs, and an older one takes the job over: the command goes on,
- * and the caller is told. A release told before that is not asked for again.
+ * and the caller is told. A release told before that is not asked for again. Another job beside it is told as well, by a
+ * scheduler that confirms the run.
  */
 async function checkOlderSuccessor(fixture: QueueFixture, port: number): Promise<void> {
-  for (const release of [false, true]) {
+  const cases = {
+    older: { warning: /WARNING: .*does not know --exclusive/, asksAgain: true },
+    released: { warning: /WARNING: j0007 was released/, asksAgain: false },
+    "not-alone": { warning: /WARNING: j0009 runs beside j0007/, asksAgain: true },
+  };
+  for (const [name, { warning, asksAgain }] of Object.entries(cases)) {
     const adopts: unknown[] = [];
-    const file = path.join(fixture.dir, `gate-18-older-${release}`);
+    const file = path.join(fixture.dir, `gate-18-${name}`);
     const server = net.createServer((socket) => {
       const say = (message: object) => socket.write(`${JSON.stringify(message)}\n`);
       socket.on("error", () => socket.destroy());
@@ -140,13 +146,13 @@ async function checkOlderSuccessor(fixture: QueueFixture, port: number): Promise
           say({ type: "queued", id: 7, exclusive: { left: 0, waiting: 0 } });
           say({ type: "granted", id: 7, cpus: 1, capacity: 2, protocol: 3, exclusive: true });
         } else if (message.type === "started") {
-          if (release) {
-            say({ type: "released", id: 7 });
+          if (name !== "older") {
+            say({ type: name, id: 7, other: 9 });
           }
           socket.end();
         } else if (message.type === "adopt") {
           adopts.push(message.exclusive !== undefined);
-          say({ type: "adopted", id: 7, protocol: 2 });
+          say({ type: "adopted", id: 7, protocol: 2, ...(name === "not-alone" ? { exclusive: true } : {}) });
           fixture.open(file);
         }
       });
@@ -155,12 +161,9 @@ async function checkOlderSuccessor(fixture: QueueFixture, port: number): Promise
     try {
       const run = fixture.client(port, fixture.gated(0, file), ["--exclusive", "--reason", "x"], false);
       assert.strictEqual(await run.done, 0, run.said?.());
-      assert.match(
-        run.said?.() ?? "",
-        release ? /WARNING: j0007 was released/ : /WARNING: .*does not know --exclusive/,
-      );
+      assert.match(run.said?.() ?? "", warning);
       assert.match(run.said?.() ?? "", /did not run alone to its end/);
-      assert.deepStrictEqual(adopts, [!release]);
+      assert.deepStrictEqual(adopts, [asksAgain]);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
