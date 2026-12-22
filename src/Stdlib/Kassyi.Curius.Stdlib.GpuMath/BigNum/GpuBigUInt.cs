@@ -78,7 +78,15 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// Returns a native array proxy struct representing this GPU buffer for P/Invoke AOT context structs.
     /// </summary>
     /// <returns>A native array proxy struct.</returns>
-    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = NumWords };
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public CuriusArrayProxy ToProxy()
+    {
+        Workspace?.ThrowIfExecutionModeChanged();
+        return new CuriusArrayProxy { Data = DevicePointer, Length = NumWords };
+    }
 
     /// <summary>
     /// Implicitly converts this <see cref="GpuBigUInt"/> to <see cref="CuriusArrayProxy"/>.
@@ -461,7 +469,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     {
         if (Workspace != null && !Handle.IsDefault && Handle.OwnsBuffer)
         {
-            Workspace.MemoryManager.Free(Handle);
+            Workspace.Free(Handle);
         }
     }
 

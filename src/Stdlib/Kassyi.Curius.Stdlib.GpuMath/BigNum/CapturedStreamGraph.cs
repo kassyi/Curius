@@ -281,6 +281,7 @@ internal sealed class CapturedStreamGraph : IDisposable
 
         // Dispose may run on a pool thread where the workspace context is not current. Destroy the graph first; the
         // driver keeps a running launch alive, and the deferred buffer returns are ordered behind it.
+        using (Workspace.EnterOwnExecutionMode())
         using (Workspace.ActivateContext())
         {
             try

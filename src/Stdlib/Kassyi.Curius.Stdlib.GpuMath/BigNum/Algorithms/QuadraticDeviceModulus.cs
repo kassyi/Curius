@@ -215,6 +215,7 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
     {
         // Each graph leaves the cache before it is destroyed, so a second Dispose never destroys it again; a failure is
         // reported after everything else is released.
+        using var ownMode = _workspace.EnterOwnExecutionMode();
         List<Exception>? errors = null;
         foreach (var length in new List<int>(_graphs.Keys))
         {

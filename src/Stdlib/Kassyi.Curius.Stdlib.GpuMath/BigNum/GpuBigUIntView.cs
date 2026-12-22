@@ -145,7 +145,15 @@ public readonly ref struct GpuBigUIntView
     /// proxy, and the raw pointer would leave the call without the generation check.
     /// </remarks>
     /// <returns>A native array proxy struct.</returns>
-    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = NumWords };
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public CuriusArrayProxy ToProxy()
+    {
+        Workspace?.ThrowIfExecutionModeChanged();
+        return new CuriusArrayProxy { Data = DevicePointer, Length = NumWords };
+    }
 
     /// <inheritdoc cref="GpuBigUInt.ToHostArray"/>
     public uint[] ToHostArray() => AsBorrowedBigUInt().ToHostArray();

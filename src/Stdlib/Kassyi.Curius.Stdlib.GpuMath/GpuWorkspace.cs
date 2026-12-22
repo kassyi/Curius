@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
 namespace Kassyi.Curius.Stdlib.GpuMath;
@@ -36,7 +37,18 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the active GPU arithmetic execution provider implementation.
     /// </summary>
-    public IGpuExecutionProvider Provider => CuriusKernelProvider.Instance;
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IGpuExecutionProvider Provider
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return CuriusKernelProvider.Instance;
+        }
+    }
 
     /// <summary>
     /// Gets the dedicated CUDA Stream for this context, used for operations, CUDA Graph playback and captures
@@ -56,7 +68,18 @@ public class GpuWorkspace : IGpuResourceScope
     /// because the graph would keep the address of the host memory and not its words.
     /// </para>
     /// </remarks>
-    public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IntPtr Stream
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return _manager?.Sessions.CurrentStream ?? _stream;
+        }
+    }
 
     // The workspace's own CUDA stream, ignoring any active capture session on the current thread.
     internal IntPtr BaseStream => _stream;
@@ -78,7 +101,8 @@ public class GpuWorkspace : IGpuResourceScope
     private readonly IntPtr _stream;
     private readonly DefaultGpuMemoryManager? _manager;
 
-    // Whether the constructor ran on the CPU. The finalizer thread has no ForceCpuFallback, so the workspace records it.
+    // Whether the constructor ran on the CPU: the buffers are host memory then, and device memory otherwise. The
+    // finalizer thread has no ForceCpuFallback, so the workspace records it.
     private readonly bool _isCpuFallback;
     private int _disposed;
     private int _inverseSqrtDoublingRuns;
@@ -94,8 +118,83 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the memory manager for this context.
     /// </summary>
-    public IGpuMemoryManager MemoryManager =>
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IGpuMemoryManager MemoryManager
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return OwnMemoryManager;
+        }
+    }
+
+    // The memory manager in any execution mode, for a release, which runs inside EnterOwnExecutionMode
+    internal DefaultGpuMemoryManager OwnMemoryManager =>
         _manager ?? throw new InvalidOperationException("The workspace has not been initialized.");
+
+    /// <summary>
+    /// Throws when the calling thread runs in another execution mode than the one the workspace was created in: the CPU
+    /// code would read device addresses, or a kernel host addresses, which ends the process or faults the GPU.
+    /// </summary>
+    internal void ThrowIfExecutionModeChanged()
+    {
+        if (GpuKernelLoader.IsCpuFallbackMode != _isCpuFallback)
+        {
+            ThrowExecutionModeChanged(_isCpuFallback);
+        }
+    }
+
+    [DoesNotReturn]
+    private static void ThrowExecutionModeChanged(bool createdOnCpu) =>
+        throw new InvalidOperationException(createdOnCpu
+            ? "The GpuWorkspace was created in CPU fallback mode, so its numbers are in host memory, and it cannot " +
+              "be used on the GPU. Create a workspace after GpuKernelLoader.ForceCpuFallback is turned off."
+            : "The GpuWorkspace was created on the GPU, so its numbers are in device memory, and it cannot be used " +
+              "in CPU fallback mode. Create a workspace after GpuKernelLoader.ForceCpuFallback is turned on.");
+
+    /// <summary>
+    /// Runs the calling thread in the execution mode the workspace was created in until the scope is disposed. Only for
+    /// a release: a buffer must go back to the allocator it came from, and a <c>Dispose</c> must not throw because the
+    /// mode changed.
+    /// </summary>
+    internal ExecutionModeScope EnterOwnExecutionMode() => new(_isCpuFallback);
+
+    /// <summary>
+    /// Returns the buffer of <paramref name="handle"/> to the pool of this workspace, in any execution mode.
+    /// </summary>
+    internal void Free(GpuBigIntMemoryHandle handle)
+    {
+        using (EnterOwnExecutionMode())
+        {
+            OwnMemoryManager.Free(handle);
+        }
+    }
+
+    /// <summary>The execution mode of a workspace on the calling thread, and the previous one after it.</summary>
+    internal readonly ref struct ExecutionModeScope
+    {
+        private readonly bool _previous;
+
+        public ExecutionModeScope(bool cpuFallback)
+        {
+            _previous = GpuKernelLoader.ForceCpuFallback;
+            if (GpuKernelLoader.IsCpuFallbackMode != cpuFallback)
+            {
+                GpuKernelLoader.ForceCpuFallback = cpuFallback;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (GpuKernelLoader.ForceCpuFallback != _previous)
+            {
+                GpuKernelLoader.ForceCpuFallback = _previous;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the device words through which unconverged on-device corrections are reported, or <see langword="null"/> in
@@ -355,7 +454,8 @@ public class GpuWorkspace : IGpuResourceScope
     /// <exception cref="AggregateException">Both a domain error and a correction failure were reported.</exception>
     public void ThrowIfDeviceErrors()
     {
-        if (GpuKernelLoader.IsCpuFallbackMode)
+        ThrowIfExecutionModeChanged();
+        if (_isCpuFallback)
         {
             return;
         }
@@ -396,6 +496,7 @@ public class GpuWorkspace : IGpuResourceScope
             return;
         }
 
+        using var ownMode = EnterOwnExecutionMode();
         List<Exception>? exceptions = disposing ? [] : null;
 
         IDisposable? contextScope = null;
@@ -603,17 +704,24 @@ public class GpuWorkspace : IGpuResourceScope
     }
 
     /// <summary>
-    /// Reads the allocation counters of <see cref="MemoryManager"/>, also after the workspace has been disposed.
+    /// Reads the allocation counters of <see cref="MemoryManager"/>, also after the workspace has been disposed
+    /// and in the other execution mode.
     /// </summary>
     /// <returns>A snapshot of the counters; see <see cref="GpuMemoryStatistics"/>.</returns>
-    internal GpuMemoryStatistics GetMemoryStatistics() => ((DefaultGpuMemoryManager)MemoryManager).GetStatistics();
+    internal GpuMemoryStatistics GetMemoryStatistics() => OwnMemoryManager.GetStatistics();
 
     /// <summary>The total number of 32-bit words of the freed buffers the pool keeps for reuse.</summary>
-    internal long PooledWords => ((DefaultGpuMemoryManager)MemoryManager).PooledWords;
+    internal long PooledWords => OwnMemoryManager.PooledWords;
 
     /// <summary>Frees the buffers the pool keeps for reuse; see <see cref="PooledWords"/>.</summary>
     /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
-    internal void TrimMemoryPool() => ((DefaultGpuMemoryManager)MemoryManager).TrimPool();
+    internal void TrimMemoryPool()
+    {
+        using (EnterOwnExecutionMode())
+        {
+            OwnMemoryManager.TrimPool();
+        }
+    }
 
     /// <summary>
     /// Rents a temporary buffer from the pool; the caller owns it and returns it with <c>Dispose</c>.
