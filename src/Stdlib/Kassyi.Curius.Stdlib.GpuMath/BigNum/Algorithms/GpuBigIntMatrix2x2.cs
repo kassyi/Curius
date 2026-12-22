@@ -179,6 +179,7 @@ public class GpuBigIntMatrix2x2 : IDisposable
     /// </para>
     /// <para><b>Lifecycle:</b> The caller is responsible for disposing the returned matrix.</para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="v"/> and <paramref name="u"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public static GpuBigIntMatrix2x2 Multiply(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2x2 u)
     {
         ArgumentNullException.ThrowIfNull(v);
@@ -186,10 +187,7 @@ public class GpuBigIntMatrix2x2 : IDisposable
         ObjectDisposedException.ThrowIf(v._disposed, v);
         ObjectDisposedException.ThrowIf(u._disposed, u);
 
-        if (v.Workspace != u.Workspace)
-        {
-            throw new ArgumentException("Matrices must belong to the same GPU workspace.", nameof(u));
-        }
+        WorkspaceChecks.ThrowIfDifferent(v.Workspace, nameof(v), u.Workspace, nameof(u));
 
         var workspace = v.Workspace;
         var prodWords = v.M00.NumWords + u.M00.NumWords;
@@ -271,15 +269,13 @@ public class GpuBigIntMatrix2x2 : IDisposable
     /// Destination buffers <paramref name="outA"/> and <paramref name="outB"/> are zero-cleared prior to copying the lower limbs of the calculated results.
     /// </para>
     /// </remarks>
+    /// <exception cref="ArgumentException">The matrix, <paramref name="a"/>, <paramref name="b"/>, <paramref name="outA"/> and <paramref name="outB"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public void Apply(GpuBigUInt a, GpuBigUInt b, GpuBigUInt outA, GpuBigUInt outB)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        if (a.Workspace != Workspace || b.Workspace != Workspace || outA.Workspace != Workspace ||
-            outB.Workspace != Workspace)
-        {
-            throw new ArgumentException("All operands must belong to the same GPU workspace as the matrix.");
-        }
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", a.Workspace, nameof(a), b.Workspace, nameof(b),
+            outA.Workspace, nameof(outA), outB.Workspace, nameof(outB));
 
         var workspace = Workspace;
         var wordsA = M00.NumWords + a.NumWords;

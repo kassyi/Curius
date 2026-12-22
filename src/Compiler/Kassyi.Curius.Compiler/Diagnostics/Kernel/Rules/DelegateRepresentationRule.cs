@@ -120,6 +120,14 @@ internal sealed class DelegateRepresentationRule :
     public void Analyze(AssignmentExpressionSyntax node, ref ValidationContext context)
     {
         var model = context.SemanticModel;
+        // (d, y) = (other, 0) assigns each element like d = other, so each delegate target is reported by itself
+        if (node.IsKind(SyntaxKind.SimpleAssignmentExpression) &&
+            node.Left.UnwrapParentheses() is TupleExpressionSyntax targets)
+        {
+            AnalyzeDeconstruction(targets, node.Right.UnwrapParentheses() as TupleExpressionSyntax, ref context);
+            return;
+        }
+
         if (!node.IsKind(SyntaxKind.SimpleAssignmentExpression) && !node.IsKind(SyntaxKind.CoalesceAssignmentExpression) ||
             model.GetTypeSymbol(node.Left) is not { TypeKind: TypeKind.Delegate })
         {
@@ -145,6 +153,44 @@ internal sealed class DelegateRepresentationRule :
         }
 
         context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.ReassignedDelegate);
+    }
+
+    // The targets of a deconstruction assignment, each reported at its own position. A nested tuple is walked; a
+    // declaration, a discard, a field or a property, and a target that holds static methods and takes a static method
+    // (known only when the right side is a tuple of the same size) are not reported, as for the single assignment
+    private static void AnalyzeDeconstruction(
+        TupleExpressionSyntax targets,
+        TupleExpressionSyntax? values,
+        ref ValidationContext context
+    )
+    {
+        var model = context.SemanticModel;
+        for (var i = 0; i < targets.Arguments.Count; i++)
+        {
+            var target = targets.Arguments[i].Expression;
+            var value = values is { } list && list.Arguments.Count == targets.Arguments.Count
+                ? list.Arguments[i].Expression
+                : null;
+            if (target.UnwrapParentheses() is TupleExpressionSyntax nested)
+            {
+                AnalyzeDeconstruction(nested, value?.UnwrapParentheses() as TupleExpressionSyntax, ref context);
+                continue;
+            }
+
+            if (target is DeclarationExpressionSyntax ||
+                model.GetTypeSymbol(target) is not { TypeKind: TypeKind.Delegate } ||
+                model.GetSymbol(target.UnwrapParentheses()) is IFieldSymbol or IPropertySymbol or IDiscardSymbol ||
+                (value != null && HoldsOnlyStaticMethods(target, model) && IsStaticMethodValue(value, model)) ||
+                IsReportedAtDeclaration(target, model))
+            {
+                continue;
+            }
+
+            context.ReportDiagnostic(
+                CuriusDiagnostics.UnsupportedSyntax,
+                target,
+                GpuCodeConstraints.ReassignedDelegate);
+        }
     }
 
     // c ? x => 1 : x => 2: the two closures have two types

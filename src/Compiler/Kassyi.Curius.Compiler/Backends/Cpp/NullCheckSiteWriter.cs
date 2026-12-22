@@ -55,4 +55,14 @@ internal static class NullCheckSiteWriter
         writer.Append(',');
         AppendSite(writer, value);
     }
+
+    /// <summary>
+    /// Writes the sites of a helper that takes one or two (the divisor check, then the overflow check of a checked
+    /// division) as its last arguments.
+    /// </summary>
+    public static void AppendSiteArguments(SourceWriter writer, (NullCheckSite? First, NullCheckSite? Second) sites)
+    {
+        AppendSiteArgument(writer, sites.First);
+        AppendSiteArgument(writer, sites.Second);
+    }
 }

@@ -24,7 +24,8 @@ internal static class IrNumericFacts
             binary.Operator.Method == null,
             binary.ConstantValue.HasValue,
             IntegerOperationFacts.ReadsRanges(binary.Operator.Kind) ? IrRanges.Of(binary.Left, temporaries) : null,
-            IntegerOperationFacts.ReadsRanges(binary.Operator.Kind) ? IrRanges.Of(binary.Right, temporaries) : null);
+            IntegerOperationFacts.ReadsRanges(binary.Operator.Kind) ? IrRanges.Of(binary.Right, temporaries) : null,
+            binary.Operator.IsChecked);
 
     /// <summary>The facts of <paramref name="unary"/>, the IR path.</summary>
     public static IntegerUnaryFacts Unary(IrUnary unary) => Unary(unary, null);
@@ -39,7 +40,8 @@ internal static class IrNumericFacts
             unary.Type,
             unary.Operator.Method == null,
             unary.ConstantValue.HasValue,
-            unary.Operator.Kind == UnaryOperatorKind.Minus ? IrRanges.Of(unary.Operand, temporaries) : null);
+            unary.Operator.Kind == UnaryOperatorKind.Minus ? IrRanges.Of(unary.Operand, temporaries) : null,
+            unary.Operator.IsChecked);
 
     /// <summary>The facts of <paramref name="increment"/>, the IR path.</summary>
     public static IntegerStepFacts Step(IrIncrement increment) => Step(increment, null);
@@ -52,7 +54,8 @@ internal static class IrNumericFacts
             !increment.IsDecrement,
             increment.Type,
             increment.Target.Type,
-            increment.OperatorMethod == null);
+            increment.OperatorMethod == null,
+            increment.IsChecked);
 
     /// <summary>The facts of <paramref name="compound"/>, the IR path.</summary>
     public static IntegerCompoundFacts Compound(IrCompoundAssignment compound) => Compound(compound, null);
@@ -70,7 +73,8 @@ internal static class IrNumericFacts
             compound.Value.Type,
             compound.Operator.Method == null,
             readsRanges ? IrRanges.Of(compound.Target, temporaries) : null,
-            readsRanges ? IrRanges.Of(compound.Value, temporaries) : null);
+            readsRanges ? IrRanges.Of(compound.Value, temporaries) : null,
+            compound.Operator.IsChecked);
     }
 
     /// <summary>

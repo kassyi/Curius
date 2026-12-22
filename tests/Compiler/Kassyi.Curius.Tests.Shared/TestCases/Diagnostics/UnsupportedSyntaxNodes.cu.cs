@@ -39,7 +39,7 @@ public static unsafe partial class UnsupportedSyntaxNodeKernels
         data[0] = 1;
     }
 
-    // CURI0003 also where checked or unchecked is a part of a constant, which the transpiler writes as its value
+    // Where checked or unchecked is a part of a constant, the transpiler writes the constant as its value, with no diagnostic
     [GpuKernel]
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void NestedUncheckedConstantKernel(int[] data)

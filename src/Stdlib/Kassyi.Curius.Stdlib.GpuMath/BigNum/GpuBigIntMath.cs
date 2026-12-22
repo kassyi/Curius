@@ -34,6 +34,7 @@ public static class GpuBigIntMath
     /// is written.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be an operand or overlap one; the result is the one of a separate
     /// buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Add(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -45,6 +46,11 @@ public static class GpuBigIntMath
     private static void AddCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ResultBuffers.ThrowIfNarrower(resultBuffer, Math.Max(leftOperand.NumWords, rightOperand.NumWords), nameof(Add));
         BigIntWideOps.AddSubtract(leftOperand, rightOperand, resultBuffer, subtract: false);
     }
@@ -75,13 +81,20 @@ public static class GpuBigIntMath
     /// other way; the result is the one of a separate buffer.
     /// </para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Add(scoped GpuBigUIntView leftOperand, uint rightOperand, scoped GpuBigUIntView resultBuffer) =>
         AddCore(leftOperand.AsBorrowedBigUInt(), rightOperand, resultBuffer.AsBorrowedBigUInt());
 
     // Add on the owned type; the public method above takes views and borrows them
-    private static void AddCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer) =>
+    private static void AddCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         WriteElementwise(leftOperand, resultBuffer, rightOperand, static (scalar, operand, result) =>
             operand.Workspace.Provider.Add(operand.Workspace, operand, scalar, result));
+    }
 
     /// <summary>
     /// Performs signed-magnitude addition of two signed big integers and returns the resulting sign.
@@ -98,6 +111,7 @@ public static class GpuBigIntMath
     /// </returns>
     /// <exception cref="ArgumentException"><paramref name="resultBuffer"/> is narrower than the wider operand; nothing
     /// is written. A buffer one word wider than the wider operand always holds the sum.</exception>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static bool AddSignedMagnitude(
         scoped GpuBigUIntView leftOperand,
         bool leftNegative,
@@ -117,6 +131,11 @@ public static class GpuBigIntMath
     private static bool AddSignedMagnitudeCore(GpuBigUInt leftOperand, bool leftNegative,
         GpuBigUInt rightOperand, bool rightNegative, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ResultBuffers.ThrowIfNarrower(resultBuffer, Math.Max(leftOperand.NumWords, rightOperand.NumWords),
             nameof(AddSignedMagnitude));
         if (leftNegative == rightNegative ||
@@ -143,6 +162,7 @@ public static class GpuBigIntMath
     /// name="leftOperand"/>; nothing is written. A difference below zero is a domain error.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be an operand or overlap one; the result is the one of a separate
     /// buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Sub(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -154,6 +174,11 @@ public static class GpuBigIntMath
     private static void SubCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ResultBuffers.ThrowIfNarrower(resultBuffer, leftOperand.NumWords, nameof(Sub));
         BigIntWideOps.AddSubtract(leftOperand, rightOperand, resultBuffer, subtract: true);
     }
@@ -183,13 +208,20 @@ public static class GpuBigIntMath
     /// other way; the result is the one of a separate buffer.
     /// </para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Sub(scoped GpuBigUIntView leftOperand, uint rightOperand, scoped GpuBigUIntView resultBuffer) =>
         SubCore(leftOperand.AsBorrowedBigUInt(), rightOperand, resultBuffer.AsBorrowedBigUInt());
 
     // Sub on the owned type; the public method above takes views and borrows them
-    private static void SubCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer) =>
+    private static void SubCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         WriteElementwise(leftOperand, resultBuffer, rightOperand, static (scalar, operand, result) =>
             operand.Workspace.Provider.Sub(operand.Workspace, operand, scalar, result));
+    }
 
     /// <summary>
     /// Computes the full arbitrary-precision product of two big integers on the GPU (<c>resultBuffer = leftOperand * rightOperand</c>).
@@ -203,6 +235,7 @@ public static class GpuBigIntMath
     /// <para><b>Buffer Requirements:</b> The destination buffer must have at least <c>leftOperand.NumWords +
     /// rightOperand.NumWords</c> words; the words above the product are cleared.</para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Mul(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -214,6 +247,11 @@ public static class GpuBigIntMath
     private static void MulCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var productWords = leftOperand.NumWords + rightOperand.NumWords;
         ResultBuffers.ThrowIfNarrower(resultBuffer, productWords, nameof(Mul));
         leftOperand.Workspace.Provider.Mul(leftOperand.Workspace, leftOperand, rightOperand,
@@ -248,13 +286,20 @@ public static class GpuBigIntMath
     /// other way; the result is the one of a separate buffer.
     /// </para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Mul(scoped GpuBigUIntView leftOperand, uint rightOperand, scoped GpuBigUIntView resultBuffer) =>
         MulCore(leftOperand.AsBorrowedBigUInt(), rightOperand, resultBuffer.AsBorrowedBigUInt());
 
     // Mul on the owned type; the public method above takes views and borrows them
-    private static void MulCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer) =>
+    private static void MulCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         WriteElementwise(leftOperand, resultBuffer, rightOperand, static (scalar, operand, result) =>
             operand.Workspace.Provider.Mul(operand.Workspace, operand, scalar, result));
+    }
 
     /// <summary>
     /// Computes the full arbitrary-precision product of two big integers on the GPU using the Number Theoretic Transform (NTT) algorithm
@@ -264,6 +309,7 @@ public static class GpuBigIntMath
     /// <param name="rightOperand">The multiplier operand.</param>
     /// <param name="resultBuffer">The destination buffer in GPU device memory receiving the product.</param>
     /// <exception cref="ArgumentException">Thrown when <c>resultBuffer.NumWords</c> is less than <c>leftOperand.NumWords + rightOperand.NumWords</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void MultiplyNtt(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -278,6 +324,11 @@ public static class GpuBigIntMath
     // MultiplyNtt on the owned type; the public method above takes views and borrows them
     private static void MultiplyNttCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var requiredWords = leftOperand.NumWords + rightOperand.NumWords;
         if (resultBuffer.NumWords < requiredWords)
         {
@@ -308,6 +359,7 @@ public static class GpuBigIntMath
     /// <exception cref="ArgumentException"><paramref name="quotientBuffer"/> is narrower than <paramref
     /// name="dividend"/>; nothing is written.</exception>
     /// <exception cref="DivideByZeroException">Thrown when <paramref name="divisor"/> is zero.</exception>
+    /// <exception cref="ArgumentException"><paramref name="dividend"/> and <paramref name="quotientBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static uint DivideByUInt32(
         scoped GpuBigUIntView dividend,
         uint divisor,
@@ -318,6 +370,10 @@ public static class GpuBigIntMath
     // DivideByUInt32 on the owned type; the public method above takes views and borrows them
     private static uint DivideByUInt32Core(GpuBigUInt dividend, uint divisor, GpuBigUInt quotientBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            dividend.Workspace, nameof(dividend),
+            quotientBuffer.Workspace, nameof(quotientBuffer)
+        );
         var words = dividend.NumWords;
         ResultBuffers.ThrowIfNarrower(quotientBuffer, words, nameof(DivideByUInt32));
         var workspace = dividend.Workspace;
@@ -349,6 +405,7 @@ public static class GpuBigIntMath
     /// <param name="resultBuffer">The destination buffer in GPU device memory receiving the GCD.</param>
     /// <exception cref="ArgumentException"><paramref name="resultBuffer"/> is narrower than the narrower operand;
     /// nothing is written.</exception>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Gcd(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -360,6 +417,11 @@ public static class GpuBigIntMath
     private static void GcdCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var words = Math.Max(leftOperand.NumWords, rightOperand.NumWords);
         ResultBuffers.ThrowIfNarrower(resultBuffer, Math.Min(leftOperand.NumWords, rightOperand.NumWords), nameof(Gcd));
 
@@ -391,6 +453,7 @@ public static class GpuBigIntMath
     /// nothing is written.</exception>
     /// <exception cref="ArithmeticException">Thrown when the modular inverse does not exist ($\gcd(\text{value}, \text{modulus}) \neq 1$).</exception>
     /// <exception cref="InvalidOperationException">Thrown when the GPU binary GCD did not converge within its iteration limit (an internal error).</exception>
+    /// <exception cref="ArgumentException"><paramref name="value"/>, <paramref name="modulus"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void ModInverse(
         scoped GpuBigUIntView value,
         scoped GpuBigUIntView modulus,
@@ -401,6 +464,11 @@ public static class GpuBigIntMath
     // ModInverse on the owned type; the public method above takes views and borrows them
     private static void ModInverseCore(GpuBigUInt value, GpuBigUInt modulus, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            value.Workspace, nameof(value),
+            modulus.Workspace, nameof(modulus),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var words = modulus.NumWords;
         ResultBuffers.ThrowIfNarrower(resultBuffer, words, nameof(ModInverse));
 
@@ -443,6 +511,7 @@ public static class GpuBigIntMath
     /// shifted-out bit is a domain error.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be <paramref name="leftOperand"/> itself or overlap it; the result
     /// is the one of a separate buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void ShiftLeft(
         scoped GpuBigUIntView leftOperand,
         int shiftBits,
@@ -478,6 +547,10 @@ public static class GpuBigIntMath
     // ShiftLeft on the owned type; the public method above takes views and borrows them
     private static void ShiftLeftCore(GpuBigUInt leftOperand, int shiftBits, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         if (shiftBits < 0)
         {
             // A right shift by -shiftBits; -int.MinValue does not fit in an int, and the shift moves every bit out
@@ -524,6 +597,7 @@ public static class GpuBigIntMath
     /// cref="int.MinValue"/>.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be <paramref name="leftOperand"/> itself or overlap it; the result
     /// is the one of a separate buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void ShiftRight(
         scoped GpuBigUIntView leftOperand,
         int shiftBits,
@@ -534,6 +608,10 @@ public static class GpuBigIntMath
     // ShiftRight on the owned type; the public method above takes views and borrows them
     private static void ShiftRightCore(GpuBigUInt leftOperand, int shiftBits, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         if (shiftBits < 0)
         {
             // A left shift by -shiftBits; int.MinValue is 2^31 bits, which no buffer holds
@@ -565,6 +643,7 @@ public static class GpuBigIntMath
     /// <param name="source">The source unsigned integer buffer of arbitrary word length.</param>
     /// <param name="signedBitShift">The signed bit shift (positive for left shift, negative for right shift).</param>
     /// <param name="resultBuffer">The destination buffer of arbitrary word length.</param>
+    /// <exception cref="ArgumentException"><paramref name="source"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void ShiftAndResize(
         scoped GpuBigUIntView source,
         int signedBitShift,
@@ -585,6 +664,10 @@ public static class GpuBigIntMath
     // ShiftAndResize on the owned type; the public method above takes views and borrows them
     private static void ShiftAndResizeCore(GpuBigUInt source, int signedBitShift, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            source.Workspace, nameof(source),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var workspace = source.Workspace;
         if (!GpuKernelLoader.IsCpuFallbackMode)
         {
@@ -647,6 +730,7 @@ public static class GpuBigIntMath
     /// <param name="resultBuffer">The destination buffer receiving the MSB-aligned limbs.</param>
     /// <param name="actualBits">When this method returns, contains the bit length of <paramref name="source"/> prior to normalization.</param>
     /// <returns>The signed bit shift applied (or <c>0</c> if <paramref name="source"/> is zero).</returns>
+    /// <exception cref="ArgumentException"><paramref name="source"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static int NormalizeToMsb(
         scoped GpuBigUIntView source,
         scoped GpuBigUIntView resultBuffer,
@@ -657,6 +741,10 @@ public static class GpuBigIntMath
     // NormalizeToMsb on the owned type; the public method above takes views and borrows them
     private static int NormalizeToMsbCore(GpuBigUInt source, GpuBigUInt resultBuffer, out int actualBits)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            source.Workspace, nameof(source),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var workspace = source.Workspace;
         actualBits = source.GetBitLength();
         if (actualBits == 0)
@@ -681,6 +769,7 @@ public static class GpuBigIntMath
     /// nothing is written.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be an operand or overlap one; the result is the one of a separate
     /// buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void BitwiseAnd(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -696,6 +785,11 @@ public static class GpuBigIntMath
     private static void BitwiseAndCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ResultBuffers.ThrowIfNarrower(resultBuffer, Math.Min(leftOperand.NumWords, rightOperand.NumWords),
             nameof(BitwiseAnd));
         BigIntWideOps.Bitwise(leftOperand, rightOperand, resultBuffer, GpuBigIntWideKernels.BitwiseAnd);
@@ -711,6 +805,7 @@ public static class GpuBigIntMath
     /// is written.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be an operand or overlap one; the result is the one of a separate
     /// buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void BitwiseOr(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -726,6 +821,11 @@ public static class GpuBigIntMath
     private static void BitwiseOrCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ResultBuffers.ThrowIfNarrower(resultBuffer, Math.Max(leftOperand.NumWords, rightOperand.NumWords),
             nameof(BitwiseOr));
         BigIntWideOps.Bitwise(leftOperand, rightOperand, resultBuffer, GpuBigIntWideKernels.BitwiseOr);
@@ -741,6 +841,7 @@ public static class GpuBigIntMath
     /// is written.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be an operand or overlap one; the result is the one of a separate
     /// buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/>, <paramref name="rightOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void BitwiseXor(
         scoped GpuBigUIntView leftOperand,
         scoped GpuBigUIntView rightOperand,
@@ -756,6 +857,11 @@ public static class GpuBigIntMath
     private static void BitwiseXorCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ResultBuffers.ThrowIfNarrower(resultBuffer, Math.Max(leftOperand.NumWords, rightOperand.NumWords),
             nameof(BitwiseXor));
         BigIntWideOps.Bitwise(leftOperand, rightOperand, resultBuffer, GpuBigIntWideKernels.BitwiseXor);
@@ -769,12 +875,17 @@ public static class GpuBigIntMath
     /// <exception cref="ArgumentException">Thrown when buffer word lengths do not match.</exception>
     /// <remarks><paramref name="resultBuffer"/> may be an operand or overlap one; the result is the one of a separate
     /// buffer.</remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void BitwiseNot(scoped GpuBigUIntView leftOperand, scoped GpuBigUIntView resultBuffer) =>
         BitwiseNotCore(leftOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
 
     // BitwiseNot on the owned type; the public method above takes views and borrows them
     private static void BitwiseNotCore(GpuBigUInt leftOperand, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ThrowIfSizeMismatch(leftOperand, resultBuffer);
         WriteElementwise(leftOperand, resultBuffer, 0, static (_, operand, result) =>
             operand.Workspace.Provider.BitwiseNot(operand.Workspace, operand, result));
@@ -802,12 +913,17 @@ public static class GpuBigIntMath
     /// <param name="leftOperand">The first value to compare.</param>
     /// <param name="rightOperand">The second value to compare.</param>
     /// <returns><see langword="true"/> if <paramref name="leftOperand"/> is strictly less than <paramref name="rightOperand"/>; otherwise, <see langword="false"/>.</returns>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="rightOperand"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static bool IsLessThan(scoped GpuBigUIntView leftOperand, scoped GpuBigUIntView rightOperand) =>
         IsLessThanCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt());
 
     // IsLessThan on the owned type; the public method above takes views and borrows them
     private static bool IsLessThanCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand)
+        );
         // Operands of any widths: the compare reads a missing word as zero
         return leftOperand.CompareTo(rightOperand) < 0;
     }
