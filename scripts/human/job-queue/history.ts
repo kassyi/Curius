@@ -132,8 +132,9 @@ export class RunHistory {
    * The compile memory of a command in MB: its own learned value, else the median of the similar commands' (the
    * fallback levels), else the largest value learned for any command, else `unknownMb`.
    * A command that `compiles` never takes the value of one recorded not to, which is near 0. The kind of a command does
-   * not tell --no-build, so that level looks only at the commands recorded to compile. While no command is, the largest
-   * value may be that of a run without a compile, and `unknownMb` is the least that is counted.
+   * not tell --no-build, so that level looks only at the commands recorded to compile. A build that had nothing to do or
+   * a command nobody could classify may still have left a small value, so such a command counts `unknownMb` at least,
+   * unless one that does the same work has a value.
    */
   compileMemory(
     command: string,
@@ -156,15 +157,15 @@ export class RunHistory {
           : undefined,
       keys,
     );
+    const guess = (mb: number, from: CompileMemoryFrom): CompileMemory =>
+      compiles === true && from !== "normalized" && mb < unknownMb ? { mb: unknownMb, from: "default" } : { mb, from };
     if (similar !== null) {
-      return { mb: similar.value, from: similar.from };
+      return guess(similar.value, similar.from);
     }
     const learned = Object.values(this.commands).filter((entry) => entry.compileMb !== undefined && mayTell(entry));
-    const largest = Math.max(...learned.map((entry) => entry.compileMb as number));
-    const guess = compiles === true && !learned.some((entry) => entry.compiles === true);
-    return learned.length === 0 || (guess && largest < unknownMb)
+    return learned.length === 0
       ? { mb: unknownMb, from: "default" }
-      : { mb: largest, from: "largest" };
+      : guess(Math.max(...learned.map((entry) => entry.compileMb as number)), "largest");
   }
 
   /**

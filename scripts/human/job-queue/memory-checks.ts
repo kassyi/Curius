@@ -159,12 +159,31 @@ export function checkCompileMemoryOfKind(assert: AssertModule): void {
     const ofWork = (name: string) => history.compileMemory("new", Windows, 3800, keys(name), true);
     assert.deepStrictEqual(ofWork("unknown"), { mb: 0.4, from: "normalized" });
     assert.deepStrictEqual(ofWork("tests-only"), { mb: 5000, from: "kind" });
-    // The largest learned value leaves out the commands that compile nothing, and is small when the compiles are
+    // The largest learned value leaves out the commands that compile nothing
     record("tests-only", 9000, false);
     const other = { normalized: "x", shape: "x", kind: "x" };
     assert.deepStrictEqual(history.compileMemory("new", Windows, 3800, other, true), { mb: 5000, from: "largest" });
-    assert.deepStrictEqual(history.compileMemory("new", Windows, 9999, other, true), { mb: 5000, from: "largest" });
     assert.deepStrictEqual(history.compileMemory("new", Windows, 3800, other), { mb: 9000, from: "largest" });
+  });
+  // A build with nothing to do leaves a value near 0: it stands for the same work alone, not for a similar command
+  withDirectory((directory) => {
+    const history = new RunHistory(path.join(directory, "history.json"), () => {});
+    const old = { normalized: "old", shape: "s", kind: "k" };
+    history.record("old", 1000, undefined, 1, Windows, old, 5, true, true);
+    const memory = (level: Partial<CommandKeys>, compiles?: boolean) =>
+      history.compileMemory("new", Windows, 3800, { normalized: "n", shape: "n", kind: "n", ...level }, compiles);
+    for (const level of [{ shape: "s" }, { kind: "k" }, {}]) {
+      assert.deepStrictEqual(memory(level, true), { mb: 3800, from: "default" }, JSON.stringify(level));
+    }
+    assert.deepStrictEqual(memory({ normalized: "old" }, true), { mb: 5, from: "normalized" });
+    assert.deepStrictEqual(memory({ shape: "s" }), { mb: 5, from: "shape" }, "only a job that compiles is held up");
+    assert.deepStrictEqual(memory({}), { mb: 5, from: "largest" });
+    assert.deepStrictEqual(history.compileMemory("old", Windows, 3800, old, true), { mb: 5, from: "exact" });
+    history.record("big", 1000, undefined, 1, Windows, { normalized: "big", shape: "t", kind: "t" }, 6000, true, true);
+    assert.deepStrictEqual(memory({ shape: "t" }, true), { mb: 6000, from: "shape" }, "a larger value stands");
+    history.record("vague", 1000, undefined, 1, Windows, { normalized: "v", shape: "v", kind: "v" }, 5000);
+    assert.deepStrictEqual(memory({ shape: "v" }, true), { mb: 5000, from: "shape" }, "a shape needs no known answer");
+    assert.deepStrictEqual(memory({ kind: "k" }, true), { mb: 3800, from: "default" });
   });
 }
 
@@ -1668,7 +1687,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
       reading([proc(9001, 5000, 300)]),
     ]);
     assert.strictEqual(first.view.compileGrowthMb, 300, "status shows the growth of the running job");
-    assert.strictEqual(first.view.compileMb, undefined, "nothing learned, no test budget: no guess");
+    assert.strictEqual(first.view.compileFrom, "default", "nothing learned: a job that compiles shows the guess");
     const key = RunHistory.key(command);
     assert.strictEqual(server.history.commands[key]?.compileMb, 300, "the run's growth is learned at its end");
     assert.strictEqual(server.history.commands[key]?.compiles, true, "and that the command compiles");

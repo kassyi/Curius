@@ -330,8 +330,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     known), so a job held for it may start later than the forecast says.
     The charge of a local job is its test budget (`memoryMb`) plus, when it compiles, its learned compile memory
     (`RunHistory.compileMemory`: its own value, a similar command's, else the largest learned, else
-    `compilerMemory.unknownMb`; a command recorded to compile nothing is left out, and one similar only in kind counts
-    when it is recorded to compile, since the kind does not tell `--no-build`); what a running job still owes (`outstanding`) is the test budget less what the test
+    `compilerMemory.unknownMb`; for a job that compiles, a command recorded to compile nothing is left
+    out, one similar only in kind counts when it is recorded to compile, since the kind does not tell `--no-build`, and
+    unless a command of the same work has a value the charge is `unknownMb` at least); what a running job still owes (`outstanding`) is the test budget less what the test
     hosts of the job hold now (`MemoryTracker.budgetTakenMb`), plus the compile memory less how far the compiler servers
     of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for too few samples, counts as 0, so the
     whole learned value stays) and less what its own compilers hold now (`MemoryTracker.compileTakenMb`, counted as the

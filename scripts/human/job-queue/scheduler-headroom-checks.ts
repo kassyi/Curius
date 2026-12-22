@@ -675,13 +675,15 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
     const context = { cwd: directory, worktree: directory };
     server.history.record(learnedCommand, 1000, undefined, 1, context, undefined, 700, true, true);
     assert.strictEqual(headroom.chargeMb(made("ruby a.rb")), 100, "the largest learned value is no reason to charge");
-    assert.strictEqual(headroom.chargeMb(made("ruby a.rb", { compiles: true })), 100 + 700, "unless it compiles");
+    assert.strictEqual(server.compileView(made("ruby a.rb")).compileFrom, "largest", "but shown with a test budget");
+    assert.deepStrictEqual(server.compileView(made("ruby a.rb", { memoryMb: 0 })), {}, "and not without one");
+    assert.strictEqual(headroom.chargeMb(made("ruby a.rb", { compiles: true })), 100 + unknown, "unless it compiles");
     assert.strictEqual(headroom.chargeMb(made(learnedCommand)), 100 + 700, "the command's own value is counted");
     assert.strictEqual(headroom.chargeMb(made("node scripts/other.js")), 100 + 700, "so is that of a similar command");
     assert.strictEqual(headroom.chargeMb(made(learnedCommand, { compiles: false })), 100, "a plugin that says no wins");
     // A command of the same kind that ran without compiling says nothing about one that compiles
     server.history.record("node scripts/tiny.js", 1000, undefined, 1, context, undefined, 0, true, false);
-    assert.strictEqual(headroom.chargeMb(made("node scripts/other.js", { compiles: true })), 100 + 700);
+    assert.strictEqual(headroom.chargeMb(made("node scripts/other.js", { compiles: true })), 100 + unknown);
 
     // What a running job still owes: the learned value less how far its server has grown
     const running = made(learnedCommand, { compiles: true });
