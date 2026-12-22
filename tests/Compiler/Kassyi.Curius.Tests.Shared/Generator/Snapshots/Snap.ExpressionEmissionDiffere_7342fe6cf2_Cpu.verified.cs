@@ -3979,7 +3979,12 @@ auto __curius_id_46_Odd = [=](int __curius_id_47_k) -> long long
 return __curius_lf_impl___curius_id_46_Odd(__curius_lf_impl___curius_id_44_Even, __curius_lf_impl___curius_id_46_Odd, __curius_id_47_k);
 }
 ;
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,15), 357670384u)=__curius_id_44_Even(__curius_id_4_v&7);
+([&]() {
+auto __curius_seq_6 = __curius_id_1_dst;
+auto __curius_seq_7 = __curius_add_i32(__curius_id_5_col,15);
+long long __curius_seq_8 = __curius_id_44_Even(__curius_id_4_v&7);
+return __curius_array_at(__curius_seq_6, __curius_seq_7, 357670384u) = __curius_seq_8;
+}());
 auto __curius_id_48_Conditional = [&](int __curius_id_49_k) -> unsigned char {
 if((__curius_id_49_k&1)==0)
 {
@@ -3994,13 +3999,13 @@ return Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_source_arg
 }
 ;
 ([&]() {
-auto __curius_seq_6 = __curius_id_1_dst;
-auto __curius_seq_7 = __curius_add_i32(__curius_id_5_col,17);
-long long __curius_seq_8 = Kassyi::ZeroAlloc::Linq::StackLinq::Count(__curius_id_50_Seq(),[&](auto __curius_id_51_x) -> bool {
+auto __curius_seq_9 = __curius_id_1_dst;
+auto __curius_seq_10 = __curius_add_i32(__curius_id_5_col,17);
+long long __curius_seq_11 = Kassyi::ZeroAlloc::Linq::StackLinq::Count(__curius_id_50_Seq(),[&](auto __curius_id_51_x) -> bool {
 return __curius_id_51_x>__curius_id_4_v;
 }
 );
-return __curius_array_at(__curius_seq_6, __curius_seq_7, 1081606656u) = __curius_seq_8;
+return __curius_array_at(__curius_seq_9, __curius_seq_10, 1081606656u) = __curius_seq_11;
 }());
 __curius_state=-1;
 return;
