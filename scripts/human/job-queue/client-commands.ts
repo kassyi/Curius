@@ -501,10 +501,12 @@ export async function changeMode(port: number, mode: GrantModeName | "", fixedJo
   }
 }
 
-/** What `priority` asks for: a chat by its name or session id with its priority, `clear`, or nothing (a list). */
+/** What `priority` asks for: a chat by its name or session id with its priority, `clear`, `from` (the session
+ * whose priority the chat takes over), or nothing (a list). */
 export interface PriorityRequest {
   name?: string;
   session?: string;
+  from?: string;
   level?: number;
   clear?: true;
 }
@@ -527,14 +529,22 @@ export function findChat(name: string, chats: readonly NamedChat[]): NamedChat |
   return first;
 }
 
-/** priority: gives a chat a priority, takes them all away, or lists them; the plugins know the chats by name. */
+/** What a hand-over did, in one line. */
+export function describeHandOver(from: string, session: string, changed: boolean, status: PriorityStatus): string {
+  const level = status.entries.find((entry) => entry.session === session)?.level ?? status.shares.length;
+  return changed
+    ? `${from} has no priority of its own any more; ${session}, which takes over from it, has ${level}`
+    : `${from} had no priority of its own; nothing was handed over`;
+}
+
+/** priority: gives a chat a priority, hands one over, takes them all away, or lists them; the plugins know the names. */
 export async function changePriority(
   port: number,
   plugins: PluginHost | undefined,
-  { name, session, level, clear }: PriorityRequest,
+  { name, session, level, clear, from }: PriorityRequest,
 ): Promise<void> {
   const context =
-    plugins !== undefined && (level !== undefined || clear === true)
+    plugins !== undefined && (level !== undefined || clear === true || from !== undefined)
       ? clientContext("", plugins.configRoot, process.cwd())
       : undefined;
   const chats = context !== undefined && plugins !== undefined ? plugins.chats(context) : [];
@@ -559,6 +569,7 @@ export async function changePriority(
     ...chat,
     ...(level !== undefined ? { level } : {}),
     ...(clear === true ? { clear } : {}),
+    ...(from !== undefined ? { from } : {}),
     ...(by !== undefined ? { by } : {}),
   });
   if (reply === null) {
@@ -572,10 +583,20 @@ export async function changePriority(
     return;
   }
   if (reply.type !== "priority-result") {
+    if (from !== undefined && reply.code === "bad-priority") {
+      // A scheduler from before the hand-over asks for the level instead
+      process.stdout.write(`scheduler: ${String(reply.message)}; ${OlderSchedulerHint}\n`);
+      process.exitCode = 1;
+      return;
+    }
     printReplyError(reply);
     return;
   }
-  process.stdout.write(`${listPriorities(reply.priorities as PriorityStatus).join("\n")}\n`);
+  const status = reply.priorities as PriorityStatus;
+  if (from !== undefined && session !== undefined) {
+    process.stdout.write(`${describeHandOver(from, session, reply.changed === true, status)}\n`);
+  }
+  process.stdout.write(`${listPriorities(status).join("\n")}\n`);
   if (reply.kept !== true) {
     process.stdout.write(
       "the priorities could not be saved (server.log says why): the next scheduler will not have them\n",

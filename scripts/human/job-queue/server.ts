@@ -514,6 +514,23 @@ export class JobServer {
     return this.keepPriorities(`${entry.level} for ${entry.name ?? "a chat"} (${entry.session})`, entry.by);
   }
 
+  /**
+   * Moves the priority of the chat `from` to the one that takes over its work, which keeps one of its own; without a
+   * priority of `from` nothing changes. Saved once, so that no file has both; false when it could not be kept (logged).
+   */
+  handOverPriority(from: string, to: Omit<PriorityEntry, "level">): boolean {
+    const { entries } = this.scheduler.priorities;
+    const old = entries.get(from);
+    if (old === undefined) {
+      return this.prioritiesKept;
+    }
+    entries.delete(from);
+    const own = entries.get(to.session) ?? { ...to, level: old.level };
+    entries.set(to.session, own);
+    const taker = `${to.name ?? "a chat"} (${to.session})`;
+    return this.keepPriorities(`${old.level} of ${from} handed over to ${taker}, which has ${own.level}`, to.by);
+  }
+
   /** Takes every chat's priority away; false when that could not be kept (logged). */
   clearPriorities(by: string | undefined): boolean {
     this.scheduler.priorities.entries.clear();

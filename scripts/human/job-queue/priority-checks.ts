@@ -8,7 +8,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { parseArgs } from "./cli.ts";
 import { request } from "./client-connect.ts";
-import { findChat } from "./client-commands.ts";
+import { describeHandOver, findChat } from "./client-commands.ts";
 import { validateConfig } from "./config.ts";
 import {
   describePriorities,
@@ -531,12 +531,41 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
       { session: "s", level: 1, by: "a\nb" },
       { session: "s", level: 1, clear: true },
       { clear: false },
+      { from: "chat-high" },
+      { from: "chat-high", clear: true },
+      { session: "s", from: "chat-high", level: 1 },
+      { session: "s", from: "chat-high", clear: true },
+      { session: "chat-high", from: "chat-high" },
+      { session: "s", from: 1 },
+      { session: "s", from: "" },
+      { session: "s", from: "chat-high", name: "a\nb" },
     ]) {
       const reply = await ask({ type: "priority", ...bad } as ClientMessage);
       assert.strictEqual(reply?.code, "bad-priority", JSON.stringify(bad));
     }
     await ask({ type: "priority", session: "chat-low", level: 2 });
     assert.strictEqual((await shown())?.length, 2);
+    // A hand-over: the waiting jobs follow it at once, and each step is saved once, without the old entry
+    const levels = async () => (await shown())?.map((e) => [e.session, e.level, e.name, e.by]);
+    const saved = () => readPriorities(path.join(directory, "priorities.json"), () => {}).map((e) => e.session);
+    const writes = () => lines.filter((line) => line.includes("handed over")).length;
+    const none = await ask({ type: "priority", session: "chat-new", from: "chat-none" });
+    assert.deepStrictEqual([none?.type, none?.changed, writes()], ["priority-result", false, 0]);
+    const before = Date.now();
+    const moved = await ask({ type: "priority", session: "chat-new", from: "chat-high", name: "New", by: "New" });
+    assert.deepStrictEqual([moved?.changed, moved?.kept, writes()], [true, true, 1]);
+    assert.deepStrictEqual(await levels(), [
+      ["chat-new", 1, "New", "New"],
+      ["chat-low", 2, undefined, undefined],
+    ]);
+    assert.ok(((await shown())?.[0]?.at ?? 0) >= before, "the time of the hand-over");
+    assert.deepStrictEqual(saved(), ["chat-low", "chat-new"]);
+    assert.deepStrictEqual(waiting(), ["chat-low", "chat-high"], "the jobs of the old chat have the last priority");
+    // A chat that takes over keeps a priority of its own, here a lower one
+    const own = await ask({ type: "priority", session: "chat-low", from: "chat-new", name: "Low" });
+    assert.strictEqual(own?.changed, true);
+    assert.deepStrictEqual(await levels(), [["chat-low", 2, undefined, undefined]]);
+    assert.deepStrictEqual(saved(), ["chat-low"]);
     await ask({ type: "priority", session: "chat-high", level: 3 });
     assert.deepStrictEqual(
       (await shown())?.map((e) => e.session),
@@ -597,6 +626,8 @@ export function checkPriorityText(assert: AssertModule): void {
     const { mode, priorityArgs, prioritySession, clearPriorities } = parseArgs(["priority", ...args]);
     return [mode, priorityArgs, prioritySession, clearPriorities];
   };
+  const handOver = parseArgs(["priority", "--session", "new", "--from", "old"]);
+  assert.deepStrictEqual([handOver.prioritySession, handOver.priorityFrom, handOver.priorityArgs], ["new", "old", []]);
   assert.deepStrictEqual(parsed(), ["priority", [], "", false]);
   assert.deepStrictEqual(parsed("run", "2"), ["priority", ["run", "2"], "", false], "a chat named like a mode");
   assert.deepStrictEqual(parsed("--session", "s1", "1"), ["priority", ["1"], "s1", false]);
@@ -616,6 +647,8 @@ export function checkPriorityText(assert: AssertModule): void {
   assert.strictEqual(describePriorities({ shares, entries: [] }), "shares 6:3:1; no chat has one");
   const entries = [{ session: "s1", level: 1, name: "IR", by: "manager", at: 0 }, entry("s2", 2)];
   assert.strictEqual(describePriorities({ shares, entries }), "shares 6:3:1; 1 IR, 2 s2; other chats 3");
+  assert.match(describeHandOver("s0", "s2", true, { shares, entries }), /^s0 has no priority .* s2, .* has 2$/);
+  assert.match(describeHandOver("s0", "s2", false, { shares, entries }), /nothing was handed over$/);
   const [, first, second] = listPriorities({ shares, entries });
   assert.match(first ?? "", /^ {2}1 {2}IR \(s1\), set \d+\/\d+ \d\d:\d\d by manager$/);
   assert.match(second ?? "", /^ {2}2 {2}s2, set \d+\/\d+ \d\d:\d\d$/);
