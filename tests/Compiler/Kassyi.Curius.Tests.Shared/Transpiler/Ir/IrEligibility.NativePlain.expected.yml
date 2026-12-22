@@ -3004,6 +3004,8 @@
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.BumpBy", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Combine", kind: "DeviceFunction", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Combine", reason: "None", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Copy", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Copy", reason: "None", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", kind: "DeviceFunction", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "NativePlain:IrAssignment/-", count: 3}
@@ -3118,6 +3120,10 @@
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "NativePlain:IrStructCreation/-", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiverKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayAfterBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayCopy", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayCopy", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayCopyKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayRead", kind: "DeviceFunction", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayRead", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayReadKernel", kind: "Kernel", count: 1}
@@ -3132,6 +3138,9 @@
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", unsupported: "NativePlain:IrSequence/Store", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTargetKernel", kind: "Kernel", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderPointerRead", kind: "DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderPointerRead", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderPointerReadKernel", kind: "Kernel", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", kind: "DeviceFunction", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "NativePlain:IrAssignment/-", count: 3}

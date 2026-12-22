@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis.Operations;
+
 namespace Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 /// <summary>
@@ -76,7 +78,8 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
 
     // ([&]() -> decltype(auto) { auto&& __curius_seq_0 = <receiver>; auto __curius_seq_1 = <index>;
     //   return __curius_seq_0[__curius_seq_1]; }())
-    // An array is a reference whose value is read before the index; any other receiver is the variable itself
+    // The value of an array or a pointer is read before the index; any other receiver is the variable itself. An element
+    // of an [InlineArray] that is a value is returned by value: the array is a temporary of the sequence
     private static void AppendElementOfBoundReceiver(ElementAccessExpressionSyntax node, ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
@@ -90,9 +93,12 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
         var plan = ArrayNullCheckEmitter.PlanElementStore(node, model, context.Emitter.ErrorSites,
             context.Emitter.CurrentMemberName);
         var writer = context.Emitter.Writer;
-        using var sequence = EvaluationOrder.BeginSequence(writer, "decltype(auto)");
+        var isElementOfValue =
+            model.GetSafeOperation(node) is IInlineArrayAccessOperation element && !element.IsVariable();
+        using var sequence = EvaluationOrder.BeginSequence(writer, isElementOfValue ? null : "decltype(auto)");
         var receiver = EvaluationOrder.DeclareTemp(ref context, node.Expression,
-            reference: plan.BindsArrayByReference || model.GetTypeSymbol(node.Expression) is not IArrayTypeSymbol);
+            reference: plan.BindsArrayByReference ||
+                       model.GetTypeSymbol(node.Expression) is not (IArrayTypeSymbol or IPointerTypeSymbol));
         var indexTemp = EvaluationOrder.BeginDeclaration(ref context);
         ArrayElementIndex.Append(index, ref context);
         writer.AppendLine(";");

@@ -113,6 +113,15 @@ public class RefAssignmentDifferentialTests
         ["OrderSpanRead"] = Case(nameof(K.OrderSpanReadKernel),
             static (r, c) => K.LaunchOrderSpanReadKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static t => Pack(t % 3 + 11, t % 3 + 1, t % 3 + 1)),
+        ["OrderInlineArrayCopy"] = Case(nameof(K.OrderInlineArrayCopyKernel),
+            static (r, c) => K.LaunchOrderInlineArrayCopyKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => Pack(t % 3 + 11, 11, t % 3 + 1)),
+        ["OrderInlineArrayAfterBarrier"] = Case(nameof(K.OrderInlineArrayAfterBarrierKernel),
+            static (r, c) => K.LaunchOrderInlineArrayAfterBarrierKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => Pack(t % 3 + 11, 11, t % 3 + 1)),
+        ["OrderPointerRead"] = Case(nameof(K.OrderPointerReadKernel),
+            static (r, c) => K.LaunchOrderPointerReadKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => Pack(t % 3 + 11, 1, t % 3 + 1)),
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);

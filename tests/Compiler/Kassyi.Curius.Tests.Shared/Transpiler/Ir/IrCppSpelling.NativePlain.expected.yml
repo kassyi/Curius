@@ -13090,6 +13090,8 @@
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Copy":
+    "IrVariableReference/RefParameter": {matched: 1}
   "RefAssignmentDifferentialKernels.Field":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 3}
@@ -13198,6 +13200,22 @@
   "RefAssignmentDifferentialKernels.OrderIndexerReceiverKernel":
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayAfterBarrierKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayCopy":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayCopyKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "RefAssignmentDifferentialKernels.OrderInlineArrayRead":
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
@@ -13222,6 +13240,16 @@
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 1}
   "RefAssignmentDifferentialKernels.OrderIntTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderPointerRead":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderPointerReadKernel":
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "RefAssignmentDifferentialKernels.OrderReceiver":

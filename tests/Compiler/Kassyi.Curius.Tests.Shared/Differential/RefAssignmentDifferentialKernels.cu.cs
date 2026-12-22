@@ -539,4 +539,62 @@ public static partial class RefAssignmentDifferentialKernels
 
     [GpuKernel]
     public static void OrderSpanReadKernel(int[] result) => result[ThreadIndex.X] = OrderSpanRead(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    private static RefAssignmentBuffer Copy(in RefAssignmentBuffer buffer) => buffer;
+
+    // The element of a copy is read from the copy
+    [GpuDeviceFunction]
+    public static int OrderInlineArrayCopy(int t)
+    {
+        var p = new RefAssignmentBuffer();
+        var q = new RefAssignmentBuffer();
+        p[0] = t % 3 + 1;
+        q[1] = 11;
+        q[2] = 12;
+        q[3] = 13;
+        ref var r = ref q;
+        int a = Copy(in r)[(r = ref p)[0]];
+        return Pack(a, q[1], p[0]);
+    }
+
+    [GpuKernel]
+    public static void OrderInlineArrayCopyKernel(int[] result) => result[ThreadIndex.X] = OrderInlineArrayCopy(ThreadIndex.X);
+
+    // A barrier splits the kernel, so the access is a node of the lowered tree
+    [GpuKernel]
+    public static void OrderInlineArrayAfterBarrierKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncThreads();
+        var p = new RefAssignmentBuffer();
+        var q = new RefAssignmentBuffer();
+        p[0] = t % 3 + 1;
+        q[1] = 11;
+        q[2] = 12;
+        q[3] = 13;
+        ref var r = ref q;
+        int a = r[(r = ref p)[0]];
+        result[t] = Pack(a, q[1], r[0]);
+    }
+
+    // The value of a pointer is read before the index, which binds r to p and moves q
+    [GpuDeviceFunction]
+    public static unsafe int OrderPointerRead(int t)
+    {
+        int* p = stackalloc int[1];
+        int* q = stackalloc int[5];
+        p[0] = t % 3 + 1;
+        q[1] = 11;
+        q[2] = 12;
+        q[3] = 13;
+        q[4] = 14;
+        int* start = q;
+        ref int* r = ref q;
+        int a = r[(r = ref p)[0] - 1 + (int)(++q - start)];
+        return Pack(a, (int)(q - start), r[0]);
+    }
+
+    [GpuKernel]
+    public static void OrderPointerReadKernel(int[] result) => result[ThreadIndex.X] = OrderPointerRead(ThreadIndex.X);
 }
