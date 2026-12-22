@@ -1538,7 +1538,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-auto __curius_id_3_LocalAdd = [&](int __curius_id_4_x) {
+auto __curius_id_3_LocalAdd = [&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_id_4_x,1);
 }
 ;

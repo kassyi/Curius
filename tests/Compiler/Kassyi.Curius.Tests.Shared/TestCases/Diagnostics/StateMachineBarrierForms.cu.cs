@@ -3,9 +3,9 @@ using Kassyi.Curius.Core;
 namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
 // The CPU state machine moves a local that lives across a barrier into a context struct, and flattens a switch with a
-// barrier in a section into labels. Two forms have no translation there yet: a constant-size local array in the
-// context struct, and a switch on a Nullable value. Both are reported as CURI0003 naming the form; the CUDA dialect and
-// the Stack barrier model translate them.
+// barrier in a section into labels. A constant-size local array keeps its elements in the context struct. A switch on a
+// Nullable value has no translation there yet: it is reported as CURI0003 naming the form; the CUDA dialect and the
+// Stack barrier model translate it.
 [SkipSnapshotConsistency("Diagnostics case")]
 public static partial class StateMachineBarrierFormsKernels
 {

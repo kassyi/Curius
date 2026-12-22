@@ -1327,9 +1327,9 @@ public const string ArrayIndexBoundsKernel_Source = @"#ifndef __CURIUS_STRUCT___
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__ArrayIndexBoundsInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ArrayIndexBoundsInputs
 {
-CuriusArray<const int> __curius_mb_Source;
-CuriusArray<const int> __curius_mb_ReadIndices;
-CuriusArray<const int> __curius_mb_WriteIndices;
+CuriusArray<int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_ReadIndices;
+CuriusArray<int> __curius_mb_WriteIndices;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ArrayIndexBoundsInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.ArrayIndexBoundsInputs: size"");
@@ -1692,8 +1692,8 @@ public const string SpanCanaryIndexBoundsKernel_Source = @"#ifndef __CURIUS_STRU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_Indices;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_Indices;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 }
@@ -2063,8 +2063,8 @@ public const string SpanSliceStartKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceStartInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceStartInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_Starts;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_Starts;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 }
@@ -2426,9 +2426,9 @@ public const string SpanSliceStartCountKernel_Source = @"#ifndef __CURIUS_STRUCT
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceRangeInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceRangeInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_Starts;
-CuriusArray<const int> __curius_mb_Counts;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_Starts;
+CuriusArray<int> __curius_mb_Counts;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 }
@@ -3149,7 +3149,7 @@ public const string MemoryBoundsKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__MemoryBoundsIndexInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__MemoryBoundsIndexInputs
 {
-CuriusArray<const int> __curius_mb_Indices;
+CuriusArray<int> __curius_mb_Indices;
 int __curius_mb_Rows;
 }
 ;
@@ -5986,8 +5986,8 @@ public const string BoundsCheckEliminationValidKernel_Source = @"#ifndef __CURIU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_Indices;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_Indices;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 }
@@ -6357,8 +6357,8 @@ public const string BoundsCheckEliminationOffByOneKernel_Source = @"#ifndef __CU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_Indices;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_Indices;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 }
@@ -6728,9 +6728,9 @@ public const string BoundsCheckEliminationWrongSpanKernel_Source = @"#ifndef __C
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__WrongSpanBoundsCheckInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__WrongSpanBoundsCheckInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_OtherBacking;
-CuriusArray<const int> __curius_mb_Indices;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_OtherBacking;
+CuriusArray<int> __curius_mb_Indices;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 int __curius_mb_OtherLength;
@@ -7111,8 +7111,8 @@ public const string BoundsCheckEliminationPostIncrementKernel_Source = @"#ifndef
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_Indices;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_Indices;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 }
@@ -7484,8 +7484,8 @@ public const string BoundsCheckEliminationUpperOnlyKernel_Source = @"#ifndef __C
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SpanSliceIndexInputs
 {
-CuriusArray<const int> __curius_mb_Backing;
-CuriusArray<const int> __curius_mb_Indices;
+CuriusArray<int> __curius_mb_Backing;
+CuriusArray<int> __curius_mb_Indices;
 int __curius_mb_SliceStart;
 int __curius_mb_SliceLength;
 }

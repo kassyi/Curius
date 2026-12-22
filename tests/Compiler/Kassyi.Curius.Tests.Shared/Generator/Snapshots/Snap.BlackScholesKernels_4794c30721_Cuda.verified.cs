@@ -562,9 +562,9 @@ public const string BlackScholesKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Benchmarks__ComputeBenchmarks__BlackScholesKernels__BlackScholesContext__
 struct __curius_ty_Kassyi__Curius__Benchmarks__ComputeBenchmarks__BlackScholesKernels__BlackScholesContext
 {
-CuriusArray<const float> __curius_mb_S;
-CuriusArray<const float> __curius_mb_X;
-CuriusArray<const float> __curius_mb_T;
+CuriusArray<float> __curius_mb_S;
+CuriusArray<float> __curius_mb_X;
+CuriusArray<float> __curius_mb_T;
 float __curius_mb_R;
 float __curius_mb_V;
 CuriusArray<float> __curius_mb_CallResult;

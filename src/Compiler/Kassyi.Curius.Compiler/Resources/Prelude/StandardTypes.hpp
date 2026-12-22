@@ -46,6 +46,14 @@ template <class T> __device__ __host__ inline T __curius_unaligned_copy(const vo
     memcpy(bytes, source, sizeof(T));
     return T(*reinterpret_cast<const T*>(bytes));
 }
+// The same for a volatile field: memcpy takes no volatile source, and each read must stay a read of the memory.
+template <class T> __device__ __host__ inline T __curius_unaligned_copy(const volatile void* source) {
+    static_assert(std::is_trivially_copyable<T>::value, "Curius: an unaligned receiver is copied by its bytes");
+    alignas(T) unsigned char bytes[sizeof(T)];
+    const volatile unsigned char* from = static_cast<const volatile unsigned char*>(source);
+    for (size_t i = 0; i < sizeof(T); i++) bytes[i] = from[i];
+    return T(*reinterpret_cast<const T*>(bytes));
+}
 // A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
 // (after, reached through __curius_value()), both filled by memcpy and never by a copy of a T, which may leave the padding
 // bytes undetermined. The store writes into target the bytes of after that differ from before: the bytes the call

@@ -99,7 +99,7 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 public static partial class AotContexts
 {
 }
-public const string CastLocalKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__ReadOnlyArrayCastDifferentialKernels__CastLocalKernel(CuriusArray<const int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output, unsigned int __curius_epoch){
+public const string CastLocalKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__ReadOnlyArrayCastDifferentialKernels__CastLocalKernel(CuriusArray<int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 CuriusArray<int> __curius_id_2_view = (CuriusArray<int>)__curius_id_0_source;
 int __curius_id_3_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);

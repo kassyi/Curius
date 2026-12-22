@@ -71,7 +71,7 @@ The parameter is marked for compile-time constant specialization.
 While both attributes optimize constant values, their underlying mechanics differ fundamentally. **If you think of this in C# terms:**
 
 - **[GpuConstexpr] is like a `const` literal:** The variable becomes a C++ `constexpr` at compile-time (in a later release).
-- **[[GpuReadOnly]](GpuReadOnlyAttribute.md) is like an `in` parameter or `readonly` field:** The variable physically exists in memory and is passed as a real argument, but the compiler ensures it cannot be modified, allowing it to be placed in a fast, read-only memory cache.
+- **[[GpuReadOnly]](GpuReadOnlyAttribute.md) protects an array, not the variable that holds it:** The variable physically exists in memory, is passed as a real argument, and can still be assigned. Curius reports a write that it can trace to the array (CURI0118).
 
 #### `[GpuConstexpr]`
 
@@ -85,7 +85,7 @@ public static unsafe void MultiplyKernel(int* data, [GpuConstexpr(10)] int itera
 
 #### [`[GpuReadOnly]`](GpuReadOnlyAttribute.md)
 
-Emits the standard `const` keyword in C++. The variable remains in the C++ method signature and occupies fast, read-only constant memory caches on the GPU. It is ideal for protecting state and guiding general compiler optimizations.
+Emits no `const`. The variable remains in the C++ method signature and is passed as an ordinary argument. It protects the array a parameter holds: a write that Curius can trace to that array is error [CURI0118](../diagnostics/CURI0118.md#limits).
 
 **C# Source:**
 
@@ -96,7 +96,7 @@ public static unsafe void ProcessData(float* data, [GpuReadOnly] float scaleFact
 **Emitted CUDA C++:**
 
 ```cpp
-__global__ void ProcessData(float* data, const float scaleFactor)
+__global__ void ProcessData(float* data, float scaleFactor)
 ```
 
 ## See also

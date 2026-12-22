@@ -56,7 +56,7 @@ __curius_switch_1_state_1:
 {
 if(__curius_ctx->__curius_id_1_tid>=0)
 {
-auto __curius_id_3_Two = [&]() {
+auto __curius_id_3_Two = [&]() -> int {
 return 2;
 }
 ;
@@ -88,7 +88,7 @@ if(__curius_state==0){
 __curius_ctx->__curius_id_0_s=__curius_in___curius_id_0_s;
 __curius_ctx->__curius_id_1_tid=__curius_in___curius_id_1_tid;
 }
-auto __curius_id_2_Two = [&]() {
+auto __curius_id_2_Two = [&]() -> int {
 return 2;
 }
 ;
@@ -372,7 +372,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-auto __curius_id_3_Cap = [&, __curius_ctx]() {
+auto __curius_id_3_Cap = [&, __curius_ctx]() -> int {
 return __curius_ctx->__curius_id_2_z;
 }
 ;
@@ -700,7 +700,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-auto __curius_id_2_Seven = [&]() {
+auto __curius_id_2_Seven = [&]() -> int {
 return 7;
 }
 ;
@@ -1029,7 +1029,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-auto __curius_id_3_Cap = [&, __curius_ctx]() {
+auto __curius_id_3_Cap = [&, __curius_ctx]() -> int {
 return __curius_ctx->__curius_id_2_z;
 }
 ;
@@ -1370,7 +1370,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-auto __curius_id_3_Get = [&, __curius_ctx]() {
+auto __curius_id_3_Get = [&, __curius_ctx]() -> int {
 return __curius_ctx->__curius_id_2_w;
 }
 ;
@@ -1700,11 +1700,11 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-auto __curius_id_3_Sq = [&, __curius_ctx](int __curius_id_4_v) {
+auto __curius_id_3_Sq = [&, __curius_ctx](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_v,__curius_id_4_v),__curius_ctx->__curius_id_2_k);
 }
 ;
-auto __curius_id_6_Sq = [&, __curius_ctx](int __curius_id_7_v) {
+auto __curius_id_6_Sq = [&, __curius_ctx](int __curius_id_7_v) -> int {
 return __curius_add_i32(__curius_id_7_v,__curius_mul_i32(10,__curius_ctx->__curius_id_5_k));
 }
 ;
@@ -2137,7 +2137,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_data=__curius_in___curius_id_0_data;
 }
-auto __curius_id_4_One = [&]() {
+auto __curius_id_4_One = [&]() -> int {
 return 1;
 }
 ;
@@ -3936,7 +3936,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesReco
 ());
 try
 {
-auto __curius_id_3_Read = [&]() {
+auto __curius_id_3_Read = [&]() -> int {
 return __curius_id_2_r.__curius_mb_Id;
 }
 ;
@@ -4294,7 +4294,7 @@ __curius_switch_1_state_1:
 {
 int __curius_id_3_r;
 int __curius_id_2_q = __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SplitParity(__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_1_tid, 1438003727u),&__curius_id_3_r);
-auto __curius_id_4_F = [&]() {
+auto __curius_id_4_F = [&]() -> int {
 return __curius_add_i32(__curius_id_3_r,10);
 }
 ;
@@ -4648,11 +4648,11 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesReco
 ());
 try
 {
-auto __curius_id_4_B = [&]() {
+auto __curius_id_4_B = [&]() -> int {
 return __curius_id_2_w.__curius_mb_Id;
 }
 ;
-auto __curius_id_3_A = [&]() {
+auto __curius_id_3_A = [&]() -> int {
 return __curius_add_i32(__curius_id_4_B(),1);
 }
 ;
