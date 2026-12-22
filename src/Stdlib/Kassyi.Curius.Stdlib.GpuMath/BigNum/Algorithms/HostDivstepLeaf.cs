@@ -96,7 +96,7 @@ internal sealed class HostDivstepLeaf : IDisposable
             {
                 _workers[j] = new Thread(() => Work(index, processor))
                 {
-                    IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "HostDivstepLeaf worker"
+                    IsBackground = true, Name = "HostDivstepLeaf worker"
                 };
                 _workers[j].Start();
             }
@@ -281,7 +281,7 @@ internal sealed class HostDivstepLeaf : IDisposable
 
     private void Work(int index, int processor)
     {
-        Volatile.Write(ref _done[index * Stride + 1], HostThreadAffinity.PinCurrentThread(processor) ? 1L : 0L);
+        Volatile.Write(ref _done[index * Stride + 1], HostThreadAffinity.PinWorker(processor) ? 1L : 0L);
         long seen = 0;
         var spinner = new YieldingSpinner();
         while (!_stop)

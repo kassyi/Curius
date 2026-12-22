@@ -45,6 +45,21 @@ internal static class HostThreadAffinity
         return false;
     }
 
+    /// <summary>
+    /// Pins the calling worker thread to <paramref name="processor"/> as <see cref="PinCurrentThread"/> does, and runs
+    /// it above normal priority only when the pin held; an unpinned worker runs at normal priority.
+    /// </summary>
+    /// <returns><see langword="true"/> when the thread is pinned.</returns>
+    public static bool PinWorker(int processor)
+    {
+        var pinned = PinCurrentThread(processor);
+        // A waiting worker gives its processor away with Thread.Yield, which only lets a thread of the same or a higher
+        // priority run. An unpinned worker above normal priority can share a processor with the normal thread it
+        // waits for and starve it: two such waiters left that thread 11 % of the processor, with gaps of 233 ms
+        Thread.CurrentThread.Priority = pinned ? ThreadPriority.AboveNormal : ThreadPriority.Normal;
+        return pinned;
+    }
+
     // extern [DllImport] and not partial [LibraryImport]: the diagnostic audit of the standard library compiles these
     // sources without the LibraryImport generator, where a partial declaration has no implementation (CS8795). Every
     // parameter here is blittable, so the two attributes marshal alike.

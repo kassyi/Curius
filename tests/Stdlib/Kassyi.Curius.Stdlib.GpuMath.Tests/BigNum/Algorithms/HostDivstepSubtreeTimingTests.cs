@@ -334,7 +334,7 @@ public class HostDivstepSubtreeTimingTests(ITestOutputHelper output)
                 var processor = processors[j];
                 _threads[j] = new Thread(() => Work(index, processor))
                 {
-                    IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "SpinPool worker"
+                    IsBackground = true, Name = "SpinPool worker"
                 };
                 _threads[j].Start();
             }
@@ -366,7 +366,7 @@ public class HostDivstepSubtreeTimingTests(ITestOutputHelper output)
 
         private void Work(int index, int processor)
         {
-            _ = HostThreadAffinity.PinCurrentThread(processor);
+            _ = HostThreadAffinity.PinWorker(processor);
             long seen = 0;
             var spinner = new YieldingSpinner();
             while (!_stop)

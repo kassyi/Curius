@@ -176,7 +176,7 @@ internal sealed unsafe class HostDivstepSubtree : IDisposable
             {
                 _pool[j] = new Thread(() => PoolWork(index, processor))
                 {
-                    IsBackground = true, Priority = ThreadPriority.AboveNormal, Name = "HostDivstepSubtree worker"
+                    IsBackground = true, Name = "HostDivstepSubtree worker"
                 };
                 _pool[j].Start();
             }
@@ -717,7 +717,7 @@ internal sealed unsafe class HostDivstepSubtree : IDisposable
 
     private void PoolWork(int index, int processor)
     {
-        if (HostThreadAffinity.PinCurrentThread(processor))
+        if (HostThreadAffinity.PinWorker(processor))
         {
             Interlocked.Increment(ref _pinnedPool);
         }
