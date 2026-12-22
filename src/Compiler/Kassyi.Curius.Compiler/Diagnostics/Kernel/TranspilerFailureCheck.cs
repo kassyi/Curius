@@ -120,6 +120,8 @@ internal static class TranspilerFailureCheck
         bool isDeviceIteratorCandidate,
         bool isRecursiveIterator)
     {
+        private bool _isFunctionPointerReportedAtMethod;
+
         public void Add(TranspileFailure failure)
         {
             // [WHY] DeviceIteratorChecks already reports CURI0070 on the declaration of a recursive device iterator.
@@ -149,6 +151,33 @@ internal static class TranspilerFailureCheck
                 return;
             }
 
+            // UnsupportedConstructRule and KernelSignatureRule report a declared type that holds a function pointer in a
+            // type argument at the type: a local, a parameter and the return type of this method. The transpiler fails
+            // wherever it writes the type, also in the initializer of the local and in the body; those failures are the
+            // same report. Any other use (a cast, a member of a struct, a type argument of a call) has no rule and stays
+            // a failure here. One without a source location is in the signature, whose types state it, or in a field of a
+            // struct of another assembly, which has no source: the method that uses the struct is reported, once.
+            if (failure.Descriptor.Id == CuriusDiagnostics.UnsupportedSyntax.Id &&
+                failure.MessageArgs is [GpuCodeConstraints.FunctionPointerTypeArgument])
+            {
+                if (!failure.Location.IsInSource)
+                {
+                    if (!_isFunctionPointerReportedAtMethod && !HasFunctionPointerInSignature())
+                    {
+                        _isFunctionPointerReportedAtMethod = true;
+                        diagnostics.Add(Diagnostic.Create(failure.Descriptor, declaration.Identifier.GetLocation(),
+                            failure.MessageArgs));
+                    }
+
+                    return;
+                }
+
+                if (IsReportedAtDeclaredType(failure.Location))
+                {
+                    return;
+                }
+            }
+
             // A rule reports these in the method it walks; one in code the rule does not walk (the getter of a
             // computed property) stays a failure here
             if (IsInDeclaration(failure.Location) &&
@@ -167,6 +196,51 @@ internal static class TranspilerFailureCheck
             }
 
             diagnostics.Add(Diagnostic.Create(failure.Descriptor, failure.Location, failure.MessageArgs));
+        }
+
+        // Whether the return type or a parameter type holds the function pointer: KernelSignatureRule or
+        // UnsupportedConstructRule reports it there
+        private bool HasFunctionPointerInSignature()
+        {
+            var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+            return GpuCodeConstraints.HasFunctionPointerTypeArgument(model.GetTypeSymbol(declaration.ReturnType)) ||
+                   declaration.ParameterList.Parameters
+                       .AsStackEnumerable()
+                       .Any(model, static (parameter, m) => parameter.Type is { } type &&
+                           GpuCodeConstraints.HasFunctionPointerTypeArgument(m.GetTypeSymbol(type))
+                       );
+        }
+
+        private bool IsReportedAtDeclaredType(Location location)
+        {
+            if (!IsInDeclaration(location))
+            {
+                return false;
+            }
+
+            var model = compilation.GetSemanticModel(declaration.SyntaxTree);
+            if (declaration.ReturnType.Span.Contains(location.SourceSpan))
+            {
+                return GpuCodeConstraints.HasFunctionPointerTypeArgument(model.GetTypeSymbol(declaration.ReturnType));
+            }
+
+            for (var node = declaration.FindNode(location.SourceSpan); node is not null && node != declaration; node = node.Parent)
+            {
+                var type = node switch
+                {
+                    VariableDeclarationSyntax variable => variable.Type,
+                    ParameterSyntax { Parent.Parent: MethodDeclarationSyntax owner } parameter when owner == declaration =>
+                        parameter.Type,
+                    _ => null
+                };
+
+                if (type is not null && GpuCodeConstraints.HasFunctionPointerTypeArgument(model.GetTypeSymbol(type)))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool IsInDeclaration(Location location) =>

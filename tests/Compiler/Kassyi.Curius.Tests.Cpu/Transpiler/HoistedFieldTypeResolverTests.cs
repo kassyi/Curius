@@ -26,7 +26,8 @@ public class HoistedFieldTypeResolverTests
 
         Assert.Contains("x", ex.Message);
         Assert.Contains("TestKernel", ex.Message);
-        Assert.Contains("not mapped", ex.Message);
+        // The failing node carries the location (the generator reports it there), the message does not repeat it
+        Assert.DoesNotContain("Original location", ex.Message);
         Assert.Contains("Lookup 1, declared local symbol: not found", ex.Message);
         Assert.Contains("Initializer: <none>", ex.Message);
         Assert.Contains("https://github.com/kassyi/Curius/issues", ex.Message);
@@ -49,8 +50,7 @@ public class HoistedFieldTypeResolverTests
             HoistedFieldTypeResolver.Resolve(declarator, model, "K"));
 
         Assert.Contains("type parameter 'T'", ex.Message);
-        var lineSpan = declarator.GetLocation().GetLineSpan();
-        Assert.Contains($"({lineSpan.StartLinePosition.Line + 1},", ex.Message);
+        Assert.DoesNotContain("Original location", ex.Message);
     }
 
     // A type parameter inside a type argument or inside the containing type of a nested type is rejected as well

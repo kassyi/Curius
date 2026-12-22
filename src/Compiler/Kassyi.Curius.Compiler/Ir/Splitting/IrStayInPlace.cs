@@ -11,7 +11,8 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// being evaluated into a temporary before it.
 /// </summary>
 /// <remarks>
-/// [WHY] Only what no one can change across the split stays: a constant, or a local or by-value parameter that has
+/// [WHY] Only what no one can change across the split stays: a constant, a default value (<c>default(T?)</c>, which
+/// reads and writes nothing, <c>default(Span&lt;T&gt;)</c> included), or a local or by-value parameter that has
 /// no other name (<see cref="AliasedVariables"/>), which no other thread and no callee can reach, and that nothing
 /// evaluated between it and its use writes. A span or other ref struct, which no temporary keeps across a split, stays
 /// unless something after it writes it. The same rule as <c>SpilledArguments.CanStayInPlace</c> (the arguments of a
@@ -31,7 +32,7 @@ internal static class IrStayInPlace
         Compilation compilation)
     {
         var value = WithoutBuiltInImplicitConversions(operand);
-        if (operand.ConstantValue.HasValue || value.ConstantValue.HasValue)
+        if (operand.ConstantValue.HasValue || value.ConstantValue.HasValue || value is IrDefaultValue)
         {
             return true;
         }
