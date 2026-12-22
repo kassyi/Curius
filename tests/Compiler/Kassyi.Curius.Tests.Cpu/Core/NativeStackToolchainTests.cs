@@ -216,8 +216,8 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
 
     [SkippableFact]
     [Platform(TestPlatform.Windows)]
-    [Scenario(TestScenario.SadPath)]
-    public void StackThreads_WindowsAddressSanitizer_FailsWithPreprocessorError()
+    [Scenario(TestScenario.HappyPath)]
+    public void StackThreads_WindowsAddressSanitizer_Compiles()
     {
         Skip.IfNot(OperatingSystem.IsWindows(), "MSVC ASan check runs on Windows only.");
         Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.X64, "Checked on x64.");
@@ -229,12 +229,12 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
             "MSVC (vcvarsall.bat) is not available.");
 
-        AssertAddressSanitizerRejected(toolchain, "x64", engine, log, "stack_asan_win.dll");
+        AssertAddressSanitizerCompiles(toolchain, "x64", engine, log, "stack_asan_win.dll");
     }
 
     [SkippableFact]
-    [Scenario(TestScenario.SadPath)]
-    public void StackThreads_LinuxAddressSanitizer_FailsWithPreprocessorError()
+    [Scenario(TestScenario.HappyPath)]
+    public void StackThreads_LinuxAddressSanitizer_Compiles()
     {
         Skip.IfNot(OperatingSystem.IsLinux(), "GCC/Clang ASan check runs on Linux only.");
         Skip.IfNot(RuntimeInformation.ProcessArchitecture == Architecture.X64, "Checked on x64.");
@@ -246,10 +246,11 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
             toolchain.PrepareEnvironment(["x64"], log) != ToolchainPreparationResult.Ready,
             "GCC/Clang toolchain is not available.");
 
-        AssertAddressSanitizerRejected(toolchain, "x64", engine, log, "libstack_asan_linux.so");
+        AssertAddressSanitizerCompiles(toolchain, "x64", engine, log, "libstack_asan_linux.so");
     }
 
-    private static void AssertAddressSanitizerRejected(
+    // The module is compiled and linked, not loaded: the runtime of the sanitizer is not in this process
+    private static void AssertAddressSanitizerCompiles(
         INativeToolchain toolchain,
         string architecture,
         MockBuildEngine engine,
@@ -268,14 +269,11 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
                 libraryPath,
                 architecture,
                 log,
-                sanitizers: NativeSanitizers.Address);
+                sanitizers: NativeSanitizers.Address,
+                runsOnNativeStacks: true);
 
-            Assert.False(compiled);
-            Assert.Contains(
-                engine.LoggedErrors,
-                static message => message.Contains(
-                    "CuriusNativeBarrierModel=Stack does not support AddressSanitizer yet",
-                    StringComparison.Ordinal));
+            Assert.True(compiled, string.Join(Environment.NewLine, engine.LoggedErrors));
+            Assert.True(File.Exists(libraryPath));
         }
         finally
         {
