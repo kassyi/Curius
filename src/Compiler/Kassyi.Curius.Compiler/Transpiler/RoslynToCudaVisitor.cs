@@ -281,10 +281,8 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     private bool CanSpellInferredType(ParameterSyntax node, IParameterSymbol parameter)
     {
         var type = parameter.Type;
-        if (type is ITypeParameterSymbol or IErrorTypeSymbol or IDynamicTypeSymbol or { IsAnonymousType: true } ||
-            StackLinqParameterTypes.IsLocalFunctionParameter(parameter) ||
-            StackLinqSymbols.IsStackLinqType(type) ||
-            CppTypeWriter.IsSpelledAsAuto(Context.Emitter.Dialect, type))
+        if (StackLinqParameterTypes.IsLocalFunctionParameter(parameter) ||
+            !CppTypeWriter.HasCppSpelling(Context.Emitter.Dialect, type))
         {
             return false;
         }
@@ -399,6 +397,10 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     }
 
     public override void VisitUnsafeStatement(UnsafeStatementSyntax node)
+        => VisitStatementOrBlock(node.Block);
+
+    // checked { } and unchecked { } write their block: the context decides how the operations inside are written
+    public override void VisitCheckedStatement(CheckedStatementSyntax node)
         => VisitStatementOrBlock(node.Block);
 
     public override void VisitForStatement(ForStatementSyntax node)
@@ -544,21 +546,20 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     public override void VisitInitializerExpression(InitializerExpressionSyntax node)
         => CollectionExpressionTranspiler.AppendBracedList(node.Expressions, ref Context);
 
-    // A declaration writes its array creation as a stack array (VariableDeclarationTranspilerRule); anywhere else the
-    // array would live on the heap, which device code does not have (CURI0001), or has more than one dimension (CURI0003)
+    // A declaration writes its array creation as a stack array (VariableDeclarationTranspilerRule), and so does the
+    // assignment that a state machine makes of it to the frame (StackAllocEmitter); anywhere else the array would live
+    // on the heap, which device code does not have (CURI0001), or has more than one dimension (CURI0003)
     public override void VisitArrayCreationExpression(ArrayCreationExpressionSyntax node)
     {
-        // The form is found as StateMachineOnlyFormFinder.FindAfterLowering finds it, before the state machine is
-        // written
-        if (GpuCodeConstraints.IsStackArrayAcrossBarrier(node, Context.Query.SemanticModel))
-        {
-            Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node,
-                GpuCodeConstraints.StackArrayAcrossBarrier);
-        }
-        else if (GpuCodeConstraints.GetStackArrayShapeProblem(node, null, Context.Query.SemanticModel) is
-                 GpuCodeConstraints.MultidimensionalArray)
+        if (GpuCodeConstraints.GetStackArrayShapeProblem(node, null, Context.Query.SemanticModel) is
+            GpuCodeConstraints.MultidimensionalArray)
         {
             Context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, node, GpuCodeConstraints.MultidimensionalArray);
+        }
+        else if (StackArrayClassifier.IsContextFieldValue(node))
+        {
+            StackAllocEmitter.TryEmit(node, ref Context);
+            return;
         }
         else
         {
@@ -570,6 +571,12 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
 
     public override void VisitImplicitArrayCreationExpression(ImplicitArrayCreationExpressionSyntax node)
     {
+        if (StackArrayClassifier.IsContextFieldValue(node))
+        {
+            StackAllocEmitter.TryEmit(node, ref Context);
+            return;
+        }
+
         Context.Reporter.Fail(CuriusDiagnostics.ObjectCreationNotSupported, node, GpuCodeConstraints.ObjectCreation);
         AppendUnsupportedPlaceholder(node);
     }

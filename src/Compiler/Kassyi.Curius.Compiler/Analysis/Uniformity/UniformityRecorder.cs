@@ -58,6 +58,25 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     private UniformityValues Values => _values ??= new UniformityValues(this);
 
+    /// <summary>
+    /// Resolves every write recorded, once the whole graph was recorded (<see cref="UniformityValues.Complete"/>); the
+    /// <see cref="UniformityState"/> that solves the graph calls it first.
+    /// </summary>
+    public void Complete() => Values.Complete();
+
+    /// <summary>What a write to <paramref name="target"/> changes, by the table of <see cref="UniformityWriteTargets"/>.</summary>
+    public WriteTarget GetWriteTarget(IOperation target, ControlFlowGraph graph, bool isRebind) =>
+        Values.GetWriteTarget(target, graph, isRebind);
+
+    /// <summary>The variables that the ref local <paramref name="refLocal"/> refers to.</summary>
+    public ImmutableArray<ISymbol> GetRefAliases(ILocalSymbol refLocal) => Values.GetRefAliases(refLocal);
+
+    /// <summary>The locals and parameters whose address the method takes.</summary>
+    public ImmutableArray<ISymbol> AddressExposed => Values.AddressExposed;
+
+    /// <summary>Whether the call <paramref name="call"/> may write through an address it was given (<see cref="UniformityWrites.PassesAddress(IInvocationOperation)"/>).</summary>
+    public bool WritesThroughAddress(IOperation call) => Values.WritesThroughAddress(call);
+
     /// <summary>The value index of a local or parameter, when the graph writes it.</summary>
     public bool TryGetValue(ISymbol symbol, out int index) => Values.TryGetValue(symbol, out index);
 
@@ -160,6 +179,16 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     public void OnAssignment(IAssignmentOperation assignment, ControlFlowGraph graph, int node)
     {
+        if (assignment is ISimpleAssignmentOperation
+            {
+                IsRef: true,
+                Target: ILocalReferenceOperation { Local: { IsRef: true } refLocal },
+                Value: var bound
+            })
+        {
+            Values.AddRefBinding(refLocal, bound, graph);
+        }
+
         AddWrite(assignment, graph, node);
         Memory.AddAssignment(assignment, node);
     }
@@ -178,12 +207,16 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
 
         UniformityWrites.AddWritten(Nodes[node], ValueOf(graph, capture.Id));
+        Values.AddCaptureDefinition(graph, capture.Id, capture.Value);
         AddWrite(capture, graph, node);
         Memory.AddCapture(capture);
-        if (capture.Syntax.Parent is RefExpressionSyntax &&
-            UniformityWrites.GetRootSymbol(capture.Value) is { } referenced)
+        if (capture.Syntax.Parent is RefExpressionSyntax)
         {
-            Values.AddCaptureAlias(graph, capture.Id, referenced);
+            Values.AddAddressExposed(capture.Value, graph);
+            if (UniformityWrites.GetRootSymbol(capture.Value) is { } referenced)
+            {
+                Values.AddCaptureAlias(graph, capture.Id, referenced);
+            }
         }
     }
 
@@ -283,10 +316,11 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
     }
 
-    // M(ref x), M(out y), and s.M() of a struct member that may write s: written when the call returns
+    // M(ref x), M(out y), and s.M() of a struct member that may write s: written when the call returns; M(&x) may write
+    // any variable whose address the method takes
     public void OnCallReturned(IInvocationOperation invocation, ControlFlowGraph graph, int node)
     {
-        if (UniformityWrites.WritesReceiver(invocation))
+        if (UniformityWrites.WritesReceiver(invocation) || UniformityWrites.PassesAddress(invocation))
         {
             AddWrite(invocation, graph, node);
             return;
@@ -304,6 +338,12 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     public void OnObjectCreationReturned(IObjectCreationOperation creation, ControlFlowGraph graph, int node)
     {
+        if (UniformityWrites.PassesAddress(creation))
+        {
+            AddWrite(creation, graph, node);
+            return;
+        }
+
         foreach (var argument in creation.Arguments)
         {
             if (argument.Parameter?.RefKind is RefKind.Ref or RefKind.Out)
@@ -374,6 +414,49 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     {
         Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Observe, operation, graph, _bodies.Opaque));
         Memory.AddTopOperation(operation);
+        foreach (var descendant in operation.DescendantsAndSelf())
+        {
+            RecordAddress(descendant, graph, node);
+            if (descendant is IIsPatternOperation pattern)
+            {
+                RecordPattern(pattern, graph, node);
+            }
+        }
+    }
+
+    // x is int m, x is var m, a case or an arm of a switch (Roslyn keeps them as an is-pattern): the locals the pattern
+    // declares are written with the value it tests, which UniformityPatterns follows
+    private void RecordPattern(IIsPatternOperation pattern, ControlFlowGraph graph, int node)
+    {
+        var designations = UniformityPatterns.GetDesignations(pattern.Pattern, out _);
+        if (designations.IsEmpty)
+        {
+            return;
+        }
+
+        foreach (var local in designations)
+        {
+            UniformityWrites.AddWritten(Nodes[node], Values.ValueOf(local));
+        }
+
+        Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Write, pattern, graph, _bodies.Opaque));
+    }
+
+    // The locations whose address the method takes (what a write that the analysis cannot follow may reach)
+    private void RecordAddress(IOperation operation, ControlFlowGraph graph, int node)
+    {
+        switch (operation)
+        {
+            case IAddressOfOperation addressOf:
+                Values.AddAddressExposed(addressOf.Reference, graph);
+                break;
+            case IArgumentOperation { Parameter.RefKind: not RefKind.None } argument:
+                Values.AddAddressExposed(argument.Value, graph);
+                break;
+            case ISimpleAssignmentOperation { IsRef: true } binding:
+                Values.AddAddressExposed(binding.Value, graph);
+                break;
+        }
     }
 
     // A by-value or ref parameter starts with the variance of its argument; an out parameter is written before it is

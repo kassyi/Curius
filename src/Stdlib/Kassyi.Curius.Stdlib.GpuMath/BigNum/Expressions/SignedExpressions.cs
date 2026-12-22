@@ -4,8 +4,11 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 // the bounds of its children when the expression is built; its result buffer has the words of that bound, so no
 // node drops a carry. A caller's target must be at least that wide; the words above the result are cleared.
 
-internal class GpuBigIntLeafExpression(GpuBigInt value) : IGpuBigIntExpression, IBitBoundedExpression
+internal class GpuBigIntLeafExpression(GpuBigInt value) : IGpuBigIntExpression, IBitBoundedExpression, IGpuMathExpressionNode
 {
+    // The operand the leaf borrows
+    internal GpuBigInt Operand => value;
+
     public int NumWords => value.Value.NumWords;
 
     // Every bit of the operand's words: the leaf does not read its value
@@ -13,6 +16,7 @@ internal class GpuBigIntLeafExpression(GpuBigInt value) : IGpuBigIntExpression, 
 
     public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null)
     {
+        ExpressionWorkspaceChecks.ThrowIfOther(this, workspace, targetResult);
         if (!targetResult.HasValue)
         {
             // The leaf borrows its operand: the caller may dispose the result without freeing the operand

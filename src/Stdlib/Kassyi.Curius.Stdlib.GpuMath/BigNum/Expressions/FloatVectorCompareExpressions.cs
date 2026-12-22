@@ -3,8 +3,11 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 internal sealed class FloatVectorCompareScalarExpression(
     [TakesOwnership] IGpuBigFloatVectorExpression vector,
     GpuFloatOperand scalar,
-    VectorCompareOperator opType) : IGpuBoolVectorExpression, IBoolVectorOperator
+    VectorCompareOperator opType) : IGpuBoolVectorExpression, IBoolVectorOperator, IScalarWorkspaceOperand
 {
+    public void ThrowIfScalarOnOtherWorkspace(GpuWorkspace workspace) =>
+        WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), scalar.Workspace, "scalar");
+
     private readonly VectorShape _shape = VectorShape.Of(vector);
 
     private readonly bool _inputsMayThrow = VectorEffects.MayThrow(vector);

@@ -27,6 +27,7 @@ public static class GpuBigUIntExpressionExtensions
     public static GpuBigUInt Evaluate(this IGpuBigUIntExpression expr, GpuWorkspace workspace,
         GpuBigUInt? targetResult = null)
     {
+        ExpressionWorkspaceChecks.ThrowIfOther(expr, workspace, targetResult);
         var numWords = expr.NumWords;
         if (targetResult is { } target && target.NumWords < numWords)
         {

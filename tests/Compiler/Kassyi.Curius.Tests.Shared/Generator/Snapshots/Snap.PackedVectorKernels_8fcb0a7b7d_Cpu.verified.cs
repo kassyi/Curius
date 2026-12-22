@@ -884,7 +884,7 @@ unsigned char __curius_seq_1 = (unsigned char)(__curius_array_at(__curius_id_0_d
 return __curius_seq_0 = __curius_seq_1;
 }());
 __curius_ty_Kassyi__Curius__Core__Float4 __curius_id_2_current = ([&]() {
-auto __curius_coalesce_tmp = __curius_array_at(__curius_id_0_data, __curius_id_1_tid, 1083816704u).__curius_mb_V;
+auto __curius_coalesce_tmp = __curius_unaligned_copy<System_Nullable<__curius_ty_Kassyi__Curius__Core__Float4>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_data, __curius_id_1_tid, 1083816704u).__curius_mb_V));
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : __curius_ty_Kassyi__Curius__Core__Float4{0.0f, 0.0f, 0.0f, 0.0f};
 }());
 ([&]() {

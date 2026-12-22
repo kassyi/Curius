@@ -7,6 +7,7 @@ import * as path from "node:path";
 import { createRequire } from "node:module";
 import type { AssertModule, ClientContext } from "../../plugin-api.ts";
 import plugin from "./plugin.ts";
+import { namedChats } from "./registry.ts";
 import { checkChats } from "./self-test-chats.ts";
 import { chatCounts, chatLegend, chatLines, waitingChats } from "./view-chats.ts";
 import { Now, sampleChats } from "../../view-sample.ts";
@@ -54,6 +55,46 @@ function checkSession(assert: AssertModule): void {
     } else {
       process.env.CLAUDE_CODE_SESSION_ID = before;
     }
+  }
+}
+
+/** The chats of the registry by name: the rows with a name and a session that have not ended; none without a script. */
+function checkNamedChats(assert: AssertModule): void {
+  const row = (call: string, session: string, state: string) => ({ call, session, state, ref: "r", topic: "t" });
+  const rows = [
+    row("IR", "s1", "active, confirmed"),
+    row("IR", "s2", "ended"),
+    row("IR", "s3", "handed off"),
+    row("IR", "s4", "ended, moved to ad2e47"),
+    row("(not set)", "s5", "pending registration"),
+    row("Lost", "-", "active, confirmed"),
+    row("Endedly", "s6", "active"),
+    null,
+  ];
+  const expected = [
+    { name: "IR", session: "s1" },
+    { name: "Endedly", session: "s6" },
+  ];
+  assert.deepStrictEqual(namedChats(rows), expected);
+  assert.throws(() => namedChats({}), /not a list/);
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "agents-registry-"));
+  try {
+    assert.strictEqual(plugin.chats(context({}, {}, folder)), undefined, "no registry script: no chats");
+    // The sample goes to a JSON file that the script prints, so no data is written into code
+    fs.writeFileSync(path.join(folder, "rows.json"), JSON.stringify(rows));
+    fs.writeFileSync(
+      path.join(folder, "registry.js"),
+      'if (process.argv.slice(2).join(" ") !== "show --json") process.exit(1);\n' +
+        'process.stdout.write(require("fs").readFileSync(require("path").join(__dirname, "rows.json")));',
+    );
+    const read = context({}, { chatRegistry: "registry.js" }, folder);
+    assert.deepStrictEqual(plugin.chats(read), expected);
+    fs.writeFileSync(path.join(folder, "registry.js"), "process.exit(1);");
+    const lines: string[] = [];
+    assert.strictEqual(plugin.chats({ ...read, log: (text) => void lines.push(text) }), undefined);
+    assert.match(lines[0] ?? "", /^the chat registry could not be read: /, "a failing script is reported");
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
   }
 }
 
@@ -123,6 +164,7 @@ export async function checks(assert: AssertModule): Promise<void> {
   };
   hookChecks(assert, { createEngine });
   checkSession(assert);
+  checkNamedChats(assert);
   checkPanel(assert);
   checkChats();
 }

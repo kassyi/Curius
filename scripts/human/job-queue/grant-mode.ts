@@ -2,10 +2,8 @@
 // this machine's record says the jobs take, "fixed" lets a fixed number of them run. While that share is still being
 // learned, auto runs the fixed number too. Kept in grant-mode.json of the state directory and not in the state file of
 // the jobs, which an idle scheduler leaves behind and a later one may not read.
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { DefaultFixedJobs } from "./constants.ts";
-import { errorMessage, replaceFile } from "./history.ts";
+import { readStateFile, saveStateFile } from "./state-file.ts";
 
 export type GrantModeName = "auto" | "fixed";
 
@@ -30,46 +28,19 @@ export const isFixedJobs = (value: unknown): value is number =>
 
 /** The kept mode, or auto with the default number when there is none or the file is damaged (logged). */
 export function readGrantMode(file: string, log: (text: string) => void): GrantMode {
-  const standard: GrantMode = { mode: "auto", fixedJobs: DefaultFixedJobs };
-  let text: string;
-  try {
-    text = fs.readFileSync(file, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      log(`could not read ${file}: ${errorMessage(error)}; the mode is auto`);
-    }
-    return standard;
-  }
-  try {
-    const { mode, fixedJobs } = JSON.parse(text) as { mode?: unknown; fixedJobs?: unknown };
+  const parse = (value: unknown): GrantMode => {
+    const { mode, fixedJobs } = value as { mode?: unknown; fixedJobs?: unknown };
     if (!isGrantModeName(mode) || !isFixedJobs(fixedJobs)) {
       throw new Error("not { mode: auto or fixed, fixedJobs: a positive integer }");
     }
     return { mode, fixedJobs };
-  } catch (error) {
-    log(`${file} is damaged (${errorMessage(error)}); the mode is auto`);
-    return standard;
-  }
+  };
+  return readStateFile(file, { mode: "auto", fixedJobs: DefaultFixedJobs }, parse, log);
 }
 
 /** Keeps the mode for the next scheduler; false when it could not be written (logged): it then holds for this one. */
 export function saveGrantMode(file: string, { mode, fixedJobs }: GrantMode, log: (text: string) => void): boolean {
-  const temporary = `${file}.${process.pid}.tmp`;
-  try {
-    // A mode can come before the first save of the jobs has made the state directory
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(temporary, JSON.stringify({ mode, fixedJobs }));
-    replaceFile(temporary, file);
-    return true;
-  } catch (error) {
-    log(`could not write ${file}: ${errorMessage(error)}`);
-    try {
-      fs.rmSync(temporary, { force: true });
-    } catch (cleanupError) {
-      log(`could not remove ${temporary}: ${errorMessage(cleanupError)}`);
-    }
-    return false;
-  }
+  return saveStateFile(file, { mode, fixedJobs }, log);
 }
 
 /** One line for people: what decides how many jobs that take memory run at once. */

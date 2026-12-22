@@ -91,6 +91,68 @@ public class DeviceFunctionEffectsTests
         Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction("BumpCaptured"));
     }
 
+    // A local function declared next to the one that calls it is not part of the body that is walked: what it writes
+    // is what the caller writes, and a captured local of the function around them is memory
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void ClassifyLocalFunction_CallsSiblingThatWritesCapturedLocal_WritesMemory()
+    {
+        // mutant: restoring "if (callee.MethodKind == MethodKind.LocalFunction) return None" in ClassifyCall
+        Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction("WriteCaptured"));
+        Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction("CallsSibling"));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void ClassifyLocalFunction_CallsSiblingWritingThroughRefOfCapturedLocal_WritesMemory() =>
+        // mutant: restoring the local function shortcut of ClassifyCall
+        Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction("CallsSetThrough"));
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ClassifyLocalFunction_CallsNestedLocalFunction_StaysNone() =>
+        // mutant: IsDeclaredIn(callee.OriginalDefinition, body) replaced by false in ClassifyCall
+        Assert.Equal(DeviceFunctionEffect.None, ClassifyLocalFunction("OwnsNested"));
+
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("CallsReader")]
+    [InlineData("CallsStore")]
+    public void ClassifyLocalFunction_CallsSiblingThatWritesNothingVisible_StaysNone(string name) =>
+        Assert.Equal(DeviceFunctionEffect.None, ClassifyLocalFunction(name));
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ClassifyLocalFunction_SelfRecursiveWritingNothing_StaysNone() =>
+        // mutant: removing the self-call rule of ClassifyCall, so that the call cycle of one gives Memory
+        Assert.Equal(DeviceFunctionEffect.None, ClassifyLocalFunction("CountDown"));
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void ClassifyLocalFunction_SelfRecursivePassingCapturedByRef_WritesMemory() =>
+        // mutant: the self-call rule returning None instead of RefParameters
+        Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction("PassesCaptured"));
+
+    // The self-call rule covers the call edge only: the walk of the body still sees the write of the captured local,
+    // before or after the call
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("WritesFirst")]
+    [InlineData("WritesAfter")]
+    public void ClassifyLocalFunction_SelfRecursiveWritingCapturedLocal_WritesMemory(string name) =>
+        // mutant: ClassifyBodies returning RefParameters at a node that calls the function itself
+        Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction(name));
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("AnswersEven")]
+    [InlineData("AnswersOdd")]
+    [InlineData("PingLocal")]
+    [InlineData("PongLocal")]
+    public void ClassifyLocalFunction_MutuallyRecursiveSiblings_WritesMemory(string name) =>
+        // mutant: the self-call rule widened to a callee that is being classified (any cycle)
+        Assert.Equal(DeviceFunctionEffect.Memory, ClassifyLocalFunction(name));
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Classify_ChainedConstructor_IncludesTheConstructorItCalls() =>

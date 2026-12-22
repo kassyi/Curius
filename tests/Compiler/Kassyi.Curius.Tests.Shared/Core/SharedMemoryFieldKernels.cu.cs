@@ -22,8 +22,8 @@ public ref struct SharedPropertyHolder
 }
 
 /// <summary>
-/// A ref struct whose <c>[GpuReadOnly]</c> <c>SharedMemory&lt;T&gt;</c> field is a readonly handle: the handle is
-/// const, its elements are not (#2406).
+/// A ref struct whose <c>[GpuReadOnly]</c> <c>SharedMemory&lt;T&gt;</c> field is a handle that C# lets the kernel assign:
+/// neither the handle nor its elements are const (#2406).
 /// </summary>
 public ref struct ReadOnlySharedHolder
 {
@@ -128,8 +128,8 @@ public static partial class SharedMemoryFieldKernels
         data[t] = h.Items[t].V * h.Items[t].W;
     }
 
-    // An element write through a [GpuReadOnly] field compiles (T* const, not const T*). No write to such a field
-    // compiles, so a holder has no memory: the write is behind a branch that the launch does not take
+    // An element write through a [GpuReadOnly] field compiles (T*, not const T*). The holder has no memory: the write
+    // is behind a branch that the launch does not take
     [GpuKernel]
     public static void ReadOnlyFieldElementWriteKernel(int[] data, int write)
     {

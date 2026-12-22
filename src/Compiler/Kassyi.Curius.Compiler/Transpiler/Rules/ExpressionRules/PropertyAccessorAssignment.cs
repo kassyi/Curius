@@ -165,9 +165,18 @@ internal static class PropertyAccessorAssignment
             if (plan.Form != Form.Assignment)
             {
                 updated = EvaluationOrder.BeginDeclaration(ref context);
-                using (writer.Parentheses())
+                if (plan.Operator.NarrowSite != null)
                 {
+                    writer.Append(CuriusInternalNames.IntegerSemantics.NarrowChecked).Append('<');
                     AppendPropertyType(plan.PropertyType, current, ref context);
+                    writer.Append('>').Append('(');
+                }
+                else
+                {
+                    using (writer.Parentheses())
+                    {
+                        AppendPropertyType(plan.PropertyType, current, ref context);
+                    }
                 }
 
                 plan.Operator.AppendOperation(writer, current, plan.Form == Form.Compound ? value : null);

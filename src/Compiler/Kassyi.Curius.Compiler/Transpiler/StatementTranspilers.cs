@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
+
 namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>Transpiles the if statement and the local function statement to CUDA C++.</summary>
@@ -39,6 +41,7 @@ internal static class StatementTranspilers
         LambdaCapture.AppendSpecifiers(context.Emitter.Writer, plan);
         context.Emitter.Writer.Append(' ');
         RefLocals.AppendReferenceReturn(method, ref context);
+        AppendValueReturnType(method, ref context);
 
         var previousMaskInScope = context.Emitter.IterationMaskInScope;
         context.Emitter.IterationMaskInScope |= takesIterationMask;
@@ -52,6 +55,28 @@ internal static class StatementTranspilers
         }
 
         context.Emitter.Writer.AppendLine(";");
+    }
+
+    // A local function that returns a value writes its result type ('-> long long'), and C++ converts each returned value
+    // as C# does. C++ deduces the result from the C++ types of the returns, which can differ from the C# types and from
+    // each other ('return k > 7 ? E.Max : 0;' is an E in C# and an int in C++, next to 'return E.One;'), so no
+    // comparison of the Roslyn types can say that the deduction is safe.
+    private static void AppendValueReturnType(IMethodSymbol? method, ref TranspileContext context)
+    {
+        if (method is not
+            {
+                RefKind: RefKind.None,
+                ReturnsVoid: false,
+                ReturnType: { TypeKind: not TypeKind.Delegate } returnType
+            } ||
+            !CppTypeWriter.HasCppSpelling(context.Emitter.Dialect, returnType))
+        {
+            return;
+        }
+
+        context.Emitter.Writer.Append("-> ");
+        RefLocals.AppendReturnType(method, ref context);
+        context.Emitter.Writer.Append(' ');
     }
 
     /// <summary>

@@ -210,7 +210,7 @@ public class ContextHoister(
         {
             if (variable.Initializer is { } initializer)
             {
-                initializers = initializers.Add(AssignContextField(variable, initializer.Value));
+                initializers = initializers.Add(AssignContextField(variable, initializer.Value, declaration.Type));
             }
         }
 
@@ -248,7 +248,8 @@ public class ContextHoister(
             // sharedMemBytes (#544)
             if (variable.Initializer is { } initializer)
             {
-                statements.Add(SyntaxFactory.ExpressionStatement(AssignContextField(variable, initializer.Value)));
+                statements.Add(SyntaxFactory.ExpressionStatement(
+                    AssignContextField(variable, initializer.Value, declaration.Type)));
             }
         }
 
@@ -269,12 +270,32 @@ public class ContextHoister(
 
     // __curius_ctx-><variable> = <value>
     private static AssignmentExpressionSyntax AssignContextField(VariableDeclaratorSyntax variable,
-        ExpressionSyntax value) =>
+        ExpressionSyntax value, TypeSyntax declaredType) =>
         SyntaxFactory.AssignmentExpression(
             SyntaxKind.SimpleAssignmentExpression,
             CreateContextAccess(variable.Identifier, variable),
-            value
+            SpellArrayInitializer(value, declaredType)
         );
+
+    // { <elements> }  ->  new <array type> { <elements> }
+    // [WHY] A bare array initializer is only the initializer of a declaration: as the value of an assignment it is no
+    // expression (CS1525 in the managed state machine), so the assignment that replaces the declaration spells the array
+    // creation that C# means. The creation stands for the initializer: it keeps its original span.
+    private static ExpressionSyntax SpellArrayInitializer(ExpressionSyntax value, TypeSyntax declaredType)
+    {
+        if (value is not InitializerExpressionSyntax { RawKind: (int)SyntaxKind.ArrayInitializerExpression } initializer)
+        {
+            return value;
+        }
+
+        var arrayType = declaredType is NullableTypeSyntax { ElementType: ArrayTypeSyntax nullableArray }
+            ? nullableArray
+            : declaredType as ArrayTypeSyntax;
+        return arrayType is null
+            ? value
+            : SyntaxFactory.ArrayCreationExpression(arrayType.WithoutTrivia(), initializer.WithoutLeadingTrivia())
+                .WithOriginalSpanFrom(initializer);
+    }
 
     // Replaces each block that VisitLocalDeclarationStatement made of a split declaration by its statements
     private static SyntaxList<StatementSyntax> SpliceStatements(SyntaxList<StatementSyntax> statements)

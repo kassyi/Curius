@@ -13,8 +13,11 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// (or to a field of the receiver of a struct member, or to the receiver of a <c>this ref</c> extension) is
 /// <see cref="DeviceFunctionEffect.RefParameters"/>; anything else, a local or by-value parameter that a lambda or
 /// local function captures from the function around it included, is <see cref="DeviceFunctionEffect.Memory"/>. A
-/// constructor that chains with <c>: this(...)</c> also does what the constructor it calls does. A function in a call
-/// cycle is <see cref="DeviceFunctionEffect.Memory"/>.
+/// constructor that chains with <c>: this(...)</c> also does what the constructor it calls does. A call of a local
+/// function declared outside the function that is walked (a sibling) has the effect of that local function. A
+/// function in a call cycle is <see cref="DeviceFunctionEffect.Memory"/>, except a local function that only calls
+/// itself: it has the effect of its body, and its recursive call adds what the <c>ref</c> / <c>out</c> arguments of
+/// the call name.
 /// </para>
 /// <para>
 /// A function without a body (YAML mapped, <c>[CudaIntrinsic]</c>, metadata) is classified by its declaration: the

@@ -22,9 +22,9 @@ public partial class WarpActiveMaskNestedCallableCudaTests
     private const uint EveryLane = 0xFFFFFFFFu;
 
     // Runs the launch on CUDA. It gives, in [ruleFrom, ruleTo), a value that holds the calling lane and lies within the
-    // classic one (0 where the classic value is 0), and exactly the classic value elsewhere
-    private static void RunAgainstRule(int outputLength, Action<uint[]> launch, uint[] classic,
-        int ruleFrom = 0, int ruleTo = int.MaxValue)
+    // classic one (0 where the classic value is 0), and exactly the classic value elsewhere; a period repeats the range
+    internal static void RunAgainstRule(int outputLength, Action<uint[]> launch, uint[] classic,
+        int ruleFrom = 0, int ruleTo = int.MaxValue, int period = 0)
     {
         // Every entry reports its own result, so that a run shows all the entries that differ and not only the first one
         var failures = new List<string>();
@@ -35,7 +35,8 @@ public partial class WarpActiveMaskNestedCallableCudaTests
             path.Run(() => launch(output));
             for (int i = 0; i < outputLength; i++)
             {
-                if (i < ruleFrom || i >= ruleTo)
+                var position = period > 0 ? i % period : i;
+                if (position < ruleFrom || position >= ruleTo)
                 {
                     if (classic[i] != output[i])
                     {
@@ -59,7 +60,7 @@ public partial class WarpActiveMaskNestedCallableCudaTests
 
     // The classic value of every slot: for the lanes that execute the slot, the set of those lanes, and 0 for the others.
     // The entry of lane t in slot s is t + 32 * s
-    private static uint[] Classic(int slots, Func<int, int, bool> executes)
+    internal static uint[] Classic(int slots, Func<int, int, bool> executes)
     {
         var result = new uint[32 * slots];
         for (int s = 0; s < slots; s++)
@@ -84,7 +85,7 @@ public partial class WarpActiveMaskNestedCallableCudaTests
 
     // The classic masks of the goto loop through a constant-trip-count for loop (8 slots of 32 lanes): the header per
     // pass, the body per pass and iteration, the code after the loop, and the pass count p
-    private static uint[] GotoLoopMasks() =>
+    internal static uint[] GotoLoopMasks() =>
         PerLane(static _ => true, EveryLane)
             .Concat(PerLane(static t => (t & 3) is 1 or 2, 0x66666666u))
             .Concat(PerLane(static t => (t & 3) != 1, 0xDDDDDDDDu))
@@ -104,8 +105,8 @@ public partial class WarpActiveMaskNestedCallableCudaTests
     // The slots 1 to 5 of the goto loop hold the header of the second pass and the lanes of one iteration of the for loop:
     // the lanes may reach them one by one, so any subset that holds the calling lane is a valid value. The slots 0, 6 and 7
     // are read by every lane together and must be exact
-    private const int GotoLoopRuleFrom = 32;
-    private const int GotoLoopRuleTo = 192;
+    internal const int GotoLoopRuleFrom = 32;
+    internal const int GotoLoopRuleTo = 192;
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
