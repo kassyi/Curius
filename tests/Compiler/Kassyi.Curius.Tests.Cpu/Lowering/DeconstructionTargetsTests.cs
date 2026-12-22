@@ -60,10 +60,13 @@ public class DeconstructionTargetsTests
     public void Classify_VariableSelectedByAReference_IsReference(string method) =>
         Assert.Equal(DeconstructionTargetKind.Reference, ClassifyFirstTarget(method));
 
-    [Fact]
+    [Theory]
     [Scenario(TestScenario.Boundary)]
-    public void Classify_SetterOfAVariableThatACallSelects_IsUnknown() =>
-        Assert.Equal(DeconstructionTargetKind.Unknown, ClassifyFirstTarget("SetterOfRefCallTarget"));
+    [InlineData("SetterOfRefCallTarget")]
+    [InlineData("IndexerOfRefCallTarget")]
+    [InlineData("SetterOfSpanElementTarget")]
+    public void Classify_SetterOfAVariableSelectedByAReference_IsSetterOfReference(string method) =>
+        Assert.Equal(DeconstructionTargetKind.SetterOfReference, ClassifyFirstTarget(method));
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -82,18 +85,26 @@ public class DeconstructionTargetsTests
     [InlineData("SpanElementTarget")]
     [InlineData("RefCallTarget")]
     [InlineData("NestedTuple")]
-    public void BindsBeforeValue_TargetsTheRewriterHandles_IsTrue(string method)
+    [InlineData("SetterOfRefCallTarget")]
+    [InlineData("CoalesceOfAField")]
+    [InlineData("AssignmentOfATupleLiteral")]
+    [InlineData("AssignmentOfAUserDefinedAnd")]
+    public void BindsBeforeValue_AssignmentTheBinderHandles_IsTrue(string method)
     {
         var (assignment, model) = GetAssignment(method);
 
         Assert.True(DeconstructionTargets.BindsBeforeValue(assignment, model));
     }
 
-    [Fact]
+    // The split pass of the IR orders the two plain assignments, and ??= of a computed property is CURI0003
+    [Theory]
     [Scenario(TestScenario.SadPath)]
-    public void BindsBeforeValue_SetterOfAVariableThatACallSelects_IsFalse()
+    [InlineData("AssignmentOfABoolAnd")]
+    [InlineData("CompoundAssignment")]
+    [InlineData("CoalesceOfAComputedProperty")]
+    public void BindsBeforeValue_AssignmentThatAnotherPassOrdersOrRejects_IsFalse(string method)
     {
-        var (assignment, model) = GetAssignment("SetterOfRefCallTarget");
+        var (assignment, model) = GetAssignment(method);
 
         Assert.False(DeconstructionTargets.BindsBeforeValue(assignment, model));
     }
@@ -143,7 +154,7 @@ public class DeconstructionTargetsTests
             .First(entry => entry.m.Identifier.ValueText == method);
         var assignment = declaration.DescendantNodes()
             .OfType<AssignmentExpressionSyntax>()
-            .First(static a => a.Left is TupleExpressionSyntax);
+            .Last(static a => a.Left is TupleExpressionSyntax || a.Parent is ArrowExpressionClauseSyntax);
         return (assignment, s_compilation.GetSemanticModel(tree));
     }
 }

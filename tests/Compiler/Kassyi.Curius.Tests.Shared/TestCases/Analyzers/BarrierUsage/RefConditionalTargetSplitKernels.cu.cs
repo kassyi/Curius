@@ -216,6 +216,15 @@ public static partial class RefConditionalTargetSplitKernels
         (c ? ref s[i] : ref t[i]) = (Warp.ShuffleXorSync(Full, i, 0));
         a[i] = x + y + k + n.GetValueOrDefault() + m.GetValueOrDefault();
     }
+
+    // A split in a branch: the state machine writes the branch to a temporary, which cannot be a reference
+    [GpuKernel]
+    public static void BranchSplitKernel(int[] a, int[] b, int[] log, bool c)
+    {
+        int i = ThreadIndex.X;
+        (c ? ref a[SyncStore(log, i) - 7 + i] : ref b[i]) = 1;
+        (c ? ref a[i] : ref b[Warp.ShuffleXorSync(Full, i, 0)]) = 2;
+    }
 }
 
 public struct RefConditionalConverted

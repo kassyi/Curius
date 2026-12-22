@@ -8,6 +8,14 @@ public struct TargetCell
 {
     public int F;
 
+    public int? N;
+
+    public int? NullableProp
+    {
+        get => N;
+        set => N = value;
+    }
+
     public int Prop
     {
         get => F;
@@ -19,6 +27,17 @@ public struct TargetCell
         get => F + key;
         set => F = value - key;
     }
+}
+
+public readonly struct TargetTruth
+{
+    public static TargetTruth operator &(TargetTruth left, TargetTruth right) => left;
+
+    public static TargetTruth operator |(TargetTruth left, TargetTruth right) => left;
+
+    public static bool operator true(TargetTruth value) => true;
+
+    public static bool operator false(TargetTruth value) => false;
 }
 
 [InlineArray(2)]
@@ -34,7 +53,7 @@ public class TargetHolder
     public ref int RefProp => ref _field;
 }
 
-// Every method holds one deconstruction whose first target is the form under test and whose second is the local x
+// Every method with a body holds one deconstruction whose first target is the form under test and whose second is x
 public static unsafe class TargetCases
 {
     private static int s_static;
@@ -220,6 +239,32 @@ public static unsafe class TargetCases
         int x;
         (CellSlot(ref cell).Prop, x) = (1, 2);
     }
+
+    public static void SetterOfSpanElementTarget(Span<TargetCell> v)
+    {
+        int x;
+        (v[0].Prop, x) = (1, 2);
+    }
+
+    public static void IndexerOfRefCallTarget()
+    {
+        TargetCell cell = default;
+        int x;
+        (CellSlot(ref cell)[1], x) = (1, 2);
+    }
+
+    // One assignment that is no deconstruction in each of these
+    public static void CoalesceOfAField(Span<TargetCell> v) => v[0].N ??= 1;
+
+    public static void CoalesceOfAComputedProperty(TargetCell[] cells) => cells[0].NullableProp ??= 1;
+
+    public static void AssignmentOfATupleLiteral((int, int)[] pairs) => pairs[0] = (1, 2);
+
+    public static void AssignmentOfAUserDefinedAnd(TargetTruth[] truths) => truths[0] = truths[1] && truths[2];
+
+    public static void AssignmentOfABoolAnd(bool[] flags) => flags[0] = flags[1] && flags[2];
+
+    public static void CompoundAssignment(int[] arr) => arr[0] += 1;
 
     public static void NestedTuple()
     {

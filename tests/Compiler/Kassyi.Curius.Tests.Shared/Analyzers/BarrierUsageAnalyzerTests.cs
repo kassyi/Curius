@@ -545,8 +545,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // here are locals and parameters. A lifted user conversion as the operand, (bool?)e is null, is reported by this
     // check alone (the syntax effects miss its call, #2885), and joins ReportedOperationsKernel once that is fixed
     [Theory]
-    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 147, 148, 149, 150, 151, 152, 153, 207, 208, 210, 211, 212, 213, 214, 215, 216 })]
-    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108, 153, 207, 208, 210 })]
+    [InlineData("Cpu", new[] { 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 147, 148, 149, 150, 151, 152, 153, 207, 208, 210, 211, 212, 213, 214, 215, 216, 225, 226 })]
+    [InlineData("Cuda", new[] { 68, 69, 70, 71, 73, 108, 153, 207, 208, 210, 225 })]
     [Scenario(TestScenario.Boundary)]
     public async Task RefConditionalTargetSplit_SelectionChangesAcrossSplit_ReportsOnlyThatTarget(string dialect,
         int[] lines)
@@ -1534,6 +1534,9 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             (d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefReturnTargetContext,
                  StringComparison.Ordinal) ||
              d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefStructValueContext,
+                 StringComparison.Ordinal) ||
+             d.GetMessage(CultureInfo.InvariantCulture).Contains(
+                 StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInRefConditionalBranch),
                  StringComparison.Ordinal)));
     }
 
@@ -1571,25 +1574,144 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Equal(expectedCount, curi0062.Length);
     }
 
-    // The structured passes bind the target of a deconstruction before a split in its value, so it is accepted; a split
-    // on one branch of an operator is moved in front of the statement before the target is bound, so it stays reported
-    // mutant: exempting every deconstruction whose targets are bound reports none of the conditional values
+    // On the stack models the lowering binds the target of a deconstruction, of ??= and of a user-defined && before any
+    // split is moved, a split on one branch of an operator or in a later target included, so none is reported
+    // mutant: leaving ??= out of DeconstructionTargets.BindsBeforeValue reports the two ??= rows
     [Theory]
-    [InlineData("Suspender(a)", 0)]
-    [InlineData("(a[0] > 0 ? 1 : 2) + Suspender(a)", 0)]
-    [InlineData("Suspender(a) > 0 ? 1 : 2", 0)]
-    [InlineData("a[0] > 0 ? Suspender(a) : 0", 1)]
-    [InlineData("a[0] > 0 ? 0 : Suspender(a)", 1)]
-    [InlineData("(a[0] > 0 && Suspender(a) > 0) ? 1 : 2", 1)]
-    [InlineData("(a[0] > 0 || Suspender(a) > 0) ? 1 : 2", 1)]
+    [InlineData("(Slot(b, t), x) = (Suspender(a), 1);")]
+    [InlineData("(Slot(b, t), x) = ((a[0] > 0 ? 1 : 2) + Suspender(a), 1);")]
+    [InlineData("(Slot(b, t), x) = (Suspender(a) > 0 ? 1 : 2, 1);")]
+    [InlineData("(Slot(b, t), x) = (a[0] > 0 ? Suspender(a) : 0, 1);")]
+    [InlineData("(Slot(b, t), x) = (a[0] > 0 ? 0 : Suspender(a), 1);")]
+    [InlineData("(Slot(b, t), x) = ((a[0] > 0 && Suspender(a) > 0) ? 1 : 2, 1);")]
+    [InlineData("(Slot(b, t), x) = ((a[0] > 0 || Suspender(a) > 0) ? 1 : 2, 1);")]
+    [InlineData("(Slot(b, t), a[Suspender(a)]) = (1, 2);")]
+    [InlineData("(CellOf(cells, t).Prop, x) = (Suspender(a), 1);")]
+    [InlineData("CellOf(cells, t).N ??= Suspender(a);")]
+    [InlineData("CellOf(cells, t).N ??= a[0] > 0 ? Suspender(a) : 0;")]
+    [InlineData("TruthOf(truths, t) = Left() && Right(a);")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task FrameUnholdableSplit_BoundTargetInAStackKernelWithTheMask_IsNotReported(string statement) =>
+        Assert.Empty(await GetCuri0062OnBothStacksAsync(SplitTargetSource(statement, readsMask: true)));
+
+    // A left operand that C# evaluates before the assignment and that the split may change: the target cannot be
+    // bound in front of the statement, and the split on a branch is moved there, so the target stays reported
+    // mutant: dropping IsEvaluatedFirst from KeepsOrderOnStacks reports none
+    [Theory]
+    [InlineData("x = a[0] + (TruthOf(truths, t) = Left() && Right(a)).Value;", 1)]
+    [InlineData("x = 2 + (TruthOf(truths, t) = Left() && Right(a)).Value;", 0)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task FrameUnholdableSplit_NestedTargetInAStackKernelWithTheMask_IsReportedAfterAnOperandItChanges(
+        string statement, int expectedCount) =>
+        Assert.Equal(expectedCount,
+            (await GetCuri0062OnBothStacksAsync(SplitTargetSource(statement, readsMask: true))).Length);
+
+    // The frame of the state machine keeps no reference, so a target that is selected by one before a split is
+    // reported: a split in the value, in a later target, or in an index that is evaluated after the selection
+    // mutant: looking for the split in the value alone reports none of the rows with a split in a target
+    [Theory]
+    [InlineData("(Slot(b, t), x) = (Suspender(a), 1);", 1)]
+    [InlineData("(Slot(b, t), a[Suspender(a)]) = (1, 2);", 1)]
+    [InlineData("((Slot(b, t), x), a[Suspender(a)]) = ((1, 2), 3);", 1)]
+    [InlineData("(CellOf(cells, t).Prop, a[Suspender(a)]) = (1, 2);", 1)]
+    [InlineData("(CellOf(cells, t).Buffer[Suspender(a)], x) = (1, 2);", 1)]
+    [InlineData("CellOf(cells, t).Buffer[Suspender(a)] = 1;", 1)]
+    [InlineData("CellOf(cells, t).N ??= Suspender(a);", 1)]
+    [InlineData("TruthOf(truths, t) = Left() && Right(a);", 1)]
+    [InlineData("((c ? ref a[0] : ref b[0]), b[Warp.ShuffleSync(0xFu, (c = false) ? 1 : 0, 0)]) = (1, 2);", 1)]
+    // The split runs before the selection, or no split follows it
+    [InlineData("(a[Suspender(a)], Slot(b, t)) = (1, 2);", 0)]
+    [InlineData("(Slot(b, Suspender(a)), x) = (1, 2);", 0)]
+    [InlineData("(Slot(b, t), x) = (1, 2);", 0)]
+    // A later target whose shuffle writes nothing the selection reads (SplitAssignmentOrderDifferentialTests,
+    // RefConditionalBeforeALaterTargetSplit)
+    [InlineData("((c ? ref a[0] : ref b[0]), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task FrameUnholdableSplit_DeconstructionInAStackKernelWithTheMask_IsReportedForAConditionalSplit(
-        string value, int expectedCount)
+    public async Task FrameUnholdableSplit_SplitAfterASelectedTargetOnTheStateMachine_IsReported(string statement,
+        int expectedCount) =>
+        Assert.Equal(expectedCount, (await GetCuri0062Async(SplitTargetSource(statement, readsMask: false), [])).Length);
+
+    // The lowering writes 't ??= v' with a split in v out as an if statement, which gives no value: reported on every
+    // model where the value of the ??= is used
+    // mutant: reporting every ??= with a split reports the rows that expect none
+    [Theory]
+    [InlineData("x = (n ??= Suspender(a)) + 1;", 1)]
+    [InlineData("if ((n ??= Suspender(a)) > 0) { x = 1; }", 1)]
+    [InlineData("for (; flag ??= Suspender(a) > 0;) { x = 1; }", 1)]
+    [InlineData("n ??= Suspender(a);", 0)]
+    [InlineData("for (n ??= Suspender(a); x < 2; x++) { }", 0)]
+    [InlineData("for (x = 0; x < 2; n ??= Suspender(a)) { x++; }", 0)]
+    [InlineData("x = (n ??= 1) + Suspender(a);", 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SuspendingCallContext_ValueOfACoalesceAssignment_IsReportedWhereTheResultIsUsed(string statement,
+        int expectedCount)
     {
-        var source = $$"""
+        var source = SplitTargetSource(statement, readsMask: false);
+
+        var onStateMachines = await GetCuri0062Async(source, []);
+        var onStacks = await GetCuri0062OnBothStacksAsync(source);
+
+        Assert.Equal((expectedCount, expectedCount), (onStateMachines.Length, onStacks.Length));
+        Assert.All(onStateMachines, static d => Assert.Contains("whose own value is used",
+            d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
+    }
+
+    // A branch of a ref conditional is written to a temporary, which cannot be a reference: reported on the state
+    // machine and in a stack kernel that reaches Warp.ActiveMask(), whose body runs the structured passes. A stack
+    // kernel without the mask is written as it is and keeps the split where it stands. The condition runs before the
+    // branches and is split as in any other statement
+    // mutant: dropping the case of SplitPointPlacement reports none; dropping IsLiftedRefConditionalBranch reports the
+    // stack kernel without the mask
+    [Theory]
+    [InlineData("(c ? ref a[Suspender(a)] : ref b[t]) = 3;", 1)]
+    [InlineData("(c ? ref a[t] : ref b[Suspender(a)]) = 3;", 1)]
+    [InlineData("((c ? ref a[Suspender(a)] : ref b[t]), x) = (3, 1);", 1)]
+    [InlineData("x = (c ? ref a[Suspender(a)] : ref b[t]);", 1)]
+    [InlineData("(c ? ref a[Warp.ShuffleSync(0xFFFFFFFFu, t, 0)] : ref b[t]) = 3;", 1)]
+    [InlineData("(Suspender(a) > 0 ? ref a[t] : ref b[t]) = 3;", 0)]
+    [InlineData("x = c ? a[Suspender(a)] : b[t];", 0)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SuspendingCallContext_BranchOfARefConditional_IsReportedWhereTheStructuredPassesRun(
+        string statement, int expectedCount)
+    {
+        var source = SplitTargetSource(statement, readsMask: false);
+
+        var onStateMachines = await GetCuri0062Async(source, []);
+        var onStacks = await GetCuri0062OnBothStacksAsync(source);
+        var onStacksWithTheMask = await GetCuri0062OnBothStacksAsync(SplitTargetSource(statement, readsMask: true));
+
+        Assert.Equal((expectedCount, 0, expectedCount),
+            (onStateMachines.Length, onStacks.Length, onStacksWithTheMask.Length));
+        Assert.All(onStateMachines.Concat(onStacksWithTheMask), static d => Assert.Contains(
+            "in a branch of a ref conditional", d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
+    }
+
+    // Only the branch of the ref conditional is lifted on stacks: a context around the conditional is still reported
+    // mutant: lifting the whole call, without looking for the other contexts again, reports none
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SuspendingCallContext_RefConditionalBranchInASwitchArmOnStacks_IsReportedForTheArm()
+    {
+        var source = SplitTargetSource(
+            "x = t switch { 0 => (c ? ref a[Suspender(a)] : ref b[0]), _ => 1 };", readsMask: false);
+
+        var onStacks = await GetCuri0062OnBothStacksAsync(source);
+
+        var diagnostic = Assert.Single(onStacks);
+        Assert.Contains("in a switch expression arm", diagnostic.GetMessage(CultureInfo.InvariantCulture),
+            StringComparison.Ordinal);
+    }
+
+    // An expression body that returns nothing does not use the value of its ??=
+    // mutant: taking every arrow clause for a use reports it
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task SuspendingCallContext_CoalesceAssignmentAsAVoidExpressionBody_IsNotReported()
+    {
+        const string source = """
             using Kassyi.Curius.Core;
 
-            namespace FrameUnholdableDeconstruction;
+            namespace CoalesceExpressionBody;
 
             public static partial class Kernels
             {
@@ -1601,23 +1723,102 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 }
 
                 [GpuDeviceFunction]
-                private static ref int Slot(int[] cells, int i) => ref cells[i];
+                private static void Fill(ref int? n, int[] a) => n ??= Suspender(a);
 
                 [GpuKernel]
-                public static void Pick(int[] a, int[] b)
+                public static void Run(int[] a, int[] b)
                 {
-                    if (Warp.ActiveMask() == 0u) { return; }
-                    int x;
-                    (Slot(b, ThreadIndex.X), x) = ({{value}}, 1);
-                    b[ThreadIndex.X] += x;
+                    int? n = null;
+                    Fill(ref n, a);
+                    b[ThreadIndex.X] = n.Value;
                 }
             }
             """;
 
-        var curi0062 = await GetCuri0062OnBothStacksAsync(source);
-
-        Assert.Equal(expectedCount, curi0062.Length);
+        Assert.Empty(await GetCuri0062Async(source, []));
     }
+
+    // A kernel with one statement whose target or value holds a split
+    private static string SplitTargetSource(string statement, bool readsMask) => $$"""
+        #nullable enable
+        using System.Runtime.CompilerServices;
+        using Kassyi.Curius.Core;
+
+        namespace FrameUnholdableSplitTarget;
+
+        [InlineArray(2)]
+        public struct Buffer2
+        {
+            private int _element0;
+        }
+
+        public struct Cell
+        {
+            public int X;
+            public int? N;
+            public Buffer2 Buffer;
+
+            public int Prop
+            {
+                set => X = value;
+            }
+        }
+
+        public readonly struct Truth
+        {
+            public int Value => 1;
+
+            public static Truth operator &(Truth left, Truth right) => left;
+
+            public static Truth operator |(Truth left, Truth right) => left;
+
+            public static bool operator true(Truth value) => true;
+
+            public static bool operator false(Truth value) => false;
+        }
+
+        public static partial class Kernels
+        {
+            [GpuDeviceFunction]
+            private static int Suspender(int[] cells)
+            {
+                Gpu.SyncThreads();
+                return cells[0];
+            }
+
+            [GpuDeviceFunction]
+            private static Truth Left() => default;
+
+            [GpuDeviceFunction]
+            private static Truth Right(int[] cells)
+            {
+                Gpu.SyncThreads();
+                return default;
+            }
+
+            [GpuDeviceFunction]
+            private static ref int Slot(int[] cells, int i) => ref cells[i];
+
+            [GpuDeviceFunction]
+            private static ref Cell CellOf(Cell[] cells, int i) => ref cells[i];
+
+            [GpuDeviceFunction]
+            private static ref Truth TruthOf(Truth[] truths, int i) => ref truths[i];
+
+            [GpuKernel]
+            public static void Pick(int[] a, int[] b, Cell[] cells, Truth[] truths)
+            {
+                {{(readsMask ? "if (Warp.ActiveMask() == 0u) { return; }" : "")}}
+                int t = ThreadIndex.X;
+                int x = 0;
+                int? n = null;
+                bool? flag = null;
+                bool c = true;
+                {{statement}}
+                b[t] += x + (n ?? 0) + (flag == true ? 1 : 0) + (c ? 1 : 0);
+            }
+        }
+        """;
 
     // A target selected by reference and a span that the value makes before the same split are reported once, at the
     // target, which C# selects first
@@ -1675,14 +1876,17 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Equal(["Slot(a, ThreadIndex.X)", "a.AsSpan(1)"], reported);
     }
 
-    private static async Task<Diagnostic[]> GetCuri0062OnBothStacksAsync(string source)
-    {
-        var compilation = RoslynTestUtility.CreateCompilation(source);
-        var options = new Dictionary<string, string>
+    private static Task<Diagnostic[]> GetCuri0062OnBothStacksAsync(string source) =>
+        GetCuri0062Async(source, new Dictionary<string, string>
         {
             ["build_property.CuriusNativeBarrierModel"] = "Stack",
             ["build_property.CuriusManagedBarrierModel"] = "Stack"
-        };
+        });
+
+    private static async Task<Diagnostic[]> GetCuri0062Async(string source, Dictionary<string, string> options)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
 
         var diagnostics = await compilation
             .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))

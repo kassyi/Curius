@@ -30,6 +30,22 @@ public partial struct StackOrderCounter
     }
 }
 
+/// <summary>A struct whose property has a setter and whose field <c>??=</c> assigns.</summary>
+public partial struct StackOrderCell
+{
+    public int X;
+
+    public int? N;
+
+    public int Prop
+    {
+        [GpuDeviceFunction]
+        readonly get => X;
+        [GpuDeviceFunction]
+        set => X = value;
+    }
+}
+
 /// <summary>A ref struct with a span field.</summary>
 public ref struct StackOrderSpanHolder
 {
@@ -108,6 +124,35 @@ public static partial class SplitOperandOrderStackDifferentialKernels
     {
         log[i] = log[i] * 10 + 1;
         return ref counter;
+    }
+
+    [GpuDeviceFunction]
+    public static ref StackOrderCell GetCell(ref StackOrderCell cell, int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        return ref cell;
+    }
+
+    [GpuDeviceFunction]
+    public static ref SplitAssignmentTruth GetTruth(ref SplitAssignmentTruth truth, int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 1;
+        return ref truth;
+    }
+
+    [GpuDeviceFunction]
+    public static SplitAssignmentTruth LeftTruth(int[] log, int i)
+    {
+        log[i] = log[i] * 10 + 2;
+        return new SplitAssignmentTruth(1);
+    }
+
+    [GpuDeviceFunction]
+    public static SplitAssignmentTruth RightTruth(int[] log, int i)
+    {
+        Gpu.SyncThreads();
+        log[i] = log[i] * 10 + 3;
+        return new SplitAssignmentTruth(2);
     }
 
     [GpuDeviceFunction]
@@ -569,6 +614,346 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         int x;
         (GetSlot(ref slot, log, i), x) = (ReduceLog(log, i), 1);
         result[i] = slot + x - 1;
+    }
+
+    // The split of the value runs on one branch only: GetSlot (1) still runs before ReduceLog (2)
+    [GpuKernel]
+    public static void RefCallConditionalValueKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = (t >= 0 ? ReduceLog(log, t) : 0, 1);
+        result[t] = slot + x - 1;
+    }
+
+    [GpuKernel]
+    public static void RefCallConditionalValueWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = (t >= 0 ? ReduceLog(log, t) : 0, 1);
+        result[t] = slot + x - 1;
+    }
+
+    // The same with the split on the other branch
+    [GpuKernel]
+    public static void RefCallElseValueKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = (t < 0 ? 0 : ReduceLog(log, t), 1);
+        result[t] = slot + x - 1;
+    }
+
+    [GpuKernel]
+    public static void RefCallElseValueWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = (t < 0 ? 0 : ReduceLog(log, t), 1);
+        result[t] = slot + x - 1;
+    }
+
+    // The split is the right operand of a &&
+    [GpuKernel]
+    public static void RefCallAndValueKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = ((t >= 0 && ReduceLog(log, t) > 0) ? 5 : 6, 1);
+        result[t] = slot + x - 1;
+    }
+
+    [GpuKernel]
+    public static void RefCallAndValueWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = ((t >= 0 && ReduceLog(log, t) > 0) ? 5 : 6, 1);
+        result[t] = slot + x - 1;
+    }
+
+    // The split is the right operand of a ||
+    [GpuKernel]
+    public static void RefCallOrValueKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = ((t < 0 || ReduceLog(log, t) > 0) ? 5 : 6, 1);
+        result[t] = slot + x - 1;
+    }
+
+    [GpuKernel]
+    public static void RefCallOrValueWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, t), x) = ((t < 0 || ReduceLog(log, t) > 0) ? 5 : 6, 1);
+        result[t] = slot + x - 1;
+    }
+
+    // The split is in the index of a later target: GetSlot (1) runs before ReduceLog (2)
+    [GpuKernel]
+    public static void RefCallBeforeLaterTargetSplitKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int slot = 0;
+        (GetSlot(ref slot, log, t), result[t + ReduceLog(log, t) - 7]) = (3, 2);
+        result[t] += slot * 10;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforeLaterTargetSplitWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        (GetSlot(ref slot, log, t), result[t + ReduceLog(log, t) - 7]) = (3, 2);
+        result[t] += slot * 10;
+    }
+
+    // The setter of a variable that a call selects: GetCell (1) runs before ReduceLog (2), and the setter after it
+    [GpuKernel]
+    public static void RefCallSetterTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        StackOrderCell cell = default;
+        int x;
+        (GetCell(ref cell, log, t).Prop, x) = (ReduceLog(log, t), 1);
+        result[t] = cell.X + x - 1;
+    }
+
+    [GpuKernel]
+    public static void RefCallSetterTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        StackOrderCell cell = default;
+        int x;
+        (GetCell(ref cell, log, t).Prop, x) = (ReduceLog(log, t), 1);
+        result[t] = cell.X + x - 1;
+    }
+
+    // The setter of an element of a span whose index the value writes: the element of the old index gets the 5
+    [GpuKernel]
+    public static void SpanSetterTargetKernel(StackOrderCell[] cells, int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<StackOrderCell> v = cells.AsSpan(t, 33);
+        int i = 0;
+        int x;
+        (v[i].Prop, x) = ((i = 32) * 0 + Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] = cells[t + 32].X;
+        result[t] = cells[t].X + x - 1;
+    }
+
+    [GpuKernel]
+    public static void SpanSetterTargetWithMaskKernel(StackOrderCell[] cells, int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<StackOrderCell> v = cells.AsSpan(t, 33);
+        int i = 0;
+        int x;
+        (v[i].Prop, x) = ((i = 32) * 0 + Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] = cells[t + 32].X;
+        result[t] = cells[t].X + x - 1;
+    }
+
+    // ??= of a field of a span element whose span the value reassigns: the element of the old span gets the 5
+    [GpuKernel]
+    public static void SpanCoalesceTargetKernel(StackOrderCell[] cells, int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<StackOrderCell> v = cells.AsSpan(t, 1);
+        v[0].N ??= (v = cells.AsSpan(t + 32, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
+        log[t] = cells[t + 32].N ?? 0;
+        result[t] = cells[t].N ?? 0;
+    }
+
+    [GpuKernel]
+    public static void SpanCoalesceTargetWithMaskKernel(StackOrderCell[] cells, int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<StackOrderCell> v = cells.AsSpan(t, 1);
+        v[0].N ??= (v = cells.AsSpan(t + 32, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
+        log[t] = cells[t + 32].N ?? 0;
+        result[t] = cells[t].N ?? 0;
+    }
+
+    // ??= of a field of a variable that a call selects: GetCell (1) runs once, before ReduceLog (2)
+    [GpuKernel]
+    public static void RefCallCoalesceTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        StackOrderCell cell = default;
+        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
+        result[t] = cell.N ?? 0;
+    }
+
+    [GpuKernel]
+    public static void RefCallCoalesceTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        StackOrderCell cell = default;
+        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
+        result[t] = cell.N ?? 0;
+    }
+
+    // The same with the split on one branch of the value
+    [GpuKernel]
+    public static void RefCallCoalesceConditionalKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        StackOrderCell cell = default;
+        GetCell(ref cell, log, t).N ??= t >= 0 ? ReduceLog(log, t) : 0;
+        result[t] = cell.N ?? 0;
+    }
+
+    [GpuKernel]
+    public static void RefCallCoalesceConditionalWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        StackOrderCell cell = default;
+        GetCell(ref cell, log, t).N ??= t >= 0 ? ReduceLog(log, t) : 0;
+        result[t] = cell.N ?? 0;
+    }
+
+    // The same with a value in the field: GetCell (1) runs, ReduceLog does not
+    [GpuKernel]
+    public static void RefCallCoalesceTargetOfAValueKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        StackOrderCell cell = default;
+        cell.N = 4;
+        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
+        result[t] = cell.N ?? 0;
+    }
+
+    [GpuKernel]
+    public static void RefCallCoalesceTargetOfAValueWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        StackOrderCell cell = default;
+        cell.N = 4;
+        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
+        result[t] = cell.N ?? 0;
+    }
+
+    // A user-defined && whose right operand splits: GetTruth (1), LeftTruth (2), RightTruth (3)
+    [GpuKernel]
+    public static void RefCallUserDefinedAndTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        SplitAssignmentTruth truth = default;
+        GetTruth(ref truth, log, t) = LeftTruth(log, t) && RightTruth(log, t);
+        result[t] = truth.Value;
+    }
+
+    [GpuKernel]
+    public static void RefCallUserDefinedAndTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        SplitAssignmentTruth truth = default;
+        GetTruth(ref truth, log, t) = LeftTruth(log, t) && RightTruth(log, t);
+        result[t] = truth.Value;
+    }
+
+    // A split in a branch of a ref conditional target, in kernels without the mask, which both CPU paths write as they
+    // are: C# selects the element, ReduceLog (2) included, before the value runs Bump (+1)
+    [GpuKernel]
+    public static void RefConditionalBranchTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int other = 0;
+        (t >= 0 ? ref result[ReduceLog(log, t) - 7 + t] : ref other) = Bump(ref log[t]) + 4;
+        result[t] += other;
+    }
+
+    // The same as the first target of a deconstruction
+    [GpuKernel]
+    public static void RefConditionalBranchDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int other = 0;
+        int x;
+        ((t >= 0 ? ref result[ReduceLog(log, t) - 7 + t] : ref other), x) = (Bump(ref log[t]) + 4, 1);
+        result[t] += x * 10 + other;
+    }
+
+    // A shuffle in the branch, whose argument runs Bump (+1) before the value reads the log
+    [GpuKernel]
+    public static void RefConditionalBranchShuffleTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int other = 0;
+        (t >= 0 ? ref result[t + Warp.ShuffleSync(Full, Bump(ref log[t]), t) - 1] : ref other) = log[t] * 10 + 4;
+        result[t] += other;
     }
 #endif
 }

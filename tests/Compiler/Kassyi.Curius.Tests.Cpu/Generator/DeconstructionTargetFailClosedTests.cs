@@ -11,8 +11,8 @@ using Xunit;
 namespace Kassyi.Curius.Tests.Shared.Generator;
 
 /// <summary>
-/// A deconstruction into the setter of a variable that a call selects by reference has no lowering that binds its
-/// target before a split in the value: the analyzer rejects it (CURI0062) and the generator must leave it as it is, as
+/// The state machine cannot bind the target of a deconstruction into the setter of a variable that a call selects
+/// before a split in the value: the analyzer rejects it (CURI0062) and the generator must leave it as it is, as
 /// a generator that throws drops the output of every kernel of the compilation (CS8785).
 /// </summary>
 [Category(TestCategory.Compiler)]

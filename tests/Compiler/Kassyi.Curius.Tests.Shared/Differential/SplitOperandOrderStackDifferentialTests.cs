@@ -192,6 +192,146 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefCallDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 7),
+
+        // GetSlot (1), ReduceLog (2) on one branch: the slot is 7
+        ["RefCallConditionalValue"] = LogAndResult(nameof(K.RefCallConditionalValueKernel),
+            static (l, r, c) => K.LaunchRefCallConditionalValueKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallConditionalValueWithMask"] = LogAndResult(nameof(K.RefCallConditionalValueWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallConditionalValueWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
+        // The same with the split on the other branch
+        ["RefCallElseValue"] = LogAndResult(nameof(K.RefCallElseValueKernel),
+            static (l, r, c) => K.LaunchRefCallElseValueKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallElseValueWithMask"] = LogAndResult(nameof(K.RefCallElseValueWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallElseValueWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
+        // The split is the right operand of a &&, which is true: the slot is 5
+        ["RefCallAndValue"] = LogAndResult(nameof(K.RefCallAndValueKernel),
+            static (l, r, c) => K.LaunchRefCallAndValueKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 5),
+        ["RefCallAndValueWithMask"] = LogAndResult(nameof(K.RefCallAndValueWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallAndValueWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 5),
+
+        // The split is the right operand of a ||, which is true: the slot is 5
+        ["RefCallOrValue"] = LogAndResult(nameof(K.RefCallOrValueKernel),
+            static (l, r, c) => K.LaunchRefCallOrValueKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 5),
+        ["RefCallOrValueWithMask"] = LogAndResult(nameof(K.RefCallOrValueWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallOrValueWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 5),
+
+        // GetSlot (1), ReduceLog (2) in a later target: the slot gets the 3, the element the 2
+        ["RefCallBeforeLaterTargetSplit"] = LogAndResult(nameof(K.RefCallBeforeLaterTargetSplitKernel),
+            static (l, r, c) => K.LaunchRefCallBeforeLaterTargetSplitKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 32),
+        ["RefCallBeforeLaterTargetSplitWithMask"] = LogAndResult(nameof(K.RefCallBeforeLaterTargetSplitWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallBeforeLaterTargetSplitWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 32),
+
+        // GetCell (1), ReduceLog (2), then the setter: the field is 7
+        ["RefCallSetterTarget"] = LogAndResult(nameof(K.RefCallSetterTargetKernel),
+            static (l, r, c) => K.LaunchRefCallSetterTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallSetterTargetWithMask"] = LogAndResult(nameof(K.RefCallSetterTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallSetterTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
+        // The element that the old index selects gets the 5, the one of the new index keeps its 0
+        ["SpanSetterTarget"] = LogAndResult(nameof(K.SpanSetterTargetKernel),
+            static (l, r, c) => K.LaunchSpanSetterTargetKernel(new StackOrderCell[2 * Rows], l, r,
+                gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["SpanSetterTargetWithMask"] = LogAndResult(nameof(K.SpanSetterTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchSpanSetterTargetWithMaskKernel(new StackOrderCell[2 * Rows], l, r,
+                gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+
+        // ??= stores in the element of the old span; the one of the new span stays null
+        ["SpanCoalesceTarget"] = LogAndResult(nameof(K.SpanCoalesceTargetKernel),
+            static (l, r, c) => K.LaunchSpanCoalesceTargetKernel(new StackOrderCell[2 * Rows], l, r,
+                gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["SpanCoalesceTargetWithMask"] = LogAndResult(nameof(K.SpanCoalesceTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchSpanCoalesceTargetWithMaskKernel(new StackOrderCell[2 * Rows], l, r,
+                gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+
+        // GetCell (1) once, ReduceLog (2): the field is 7
+        ["RefCallCoalesceTarget"] = LogAndResult(nameof(K.RefCallCoalesceTargetKernel),
+            static (l, r, c) => K.LaunchRefCallCoalesceTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallCoalesceTargetWithMask"] = LogAndResult(nameof(K.RefCallCoalesceTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallCoalesceTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
+        // The same with the split on one branch of the value
+        ["RefCallCoalesceConditional"] = LogAndResult(nameof(K.RefCallCoalesceConditionalKernel),
+            static (l, r, c) => K.LaunchRefCallCoalesceConditionalKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallCoalesceConditionalWithMask"] = LogAndResult(nameof(K.RefCallCoalesceConditionalWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallCoalesceConditionalWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+
+        // GetCell (1) alone: the field keeps its 4
+        ["RefCallCoalesceTargetOfAValue"] = LogAndResult(nameof(K.RefCallCoalesceTargetOfAValueKernel),
+            static (l, r, c) => K.LaunchRefCallCoalesceTargetOfAValueKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 1, static _ => 4),
+        ["RefCallCoalesceTargetOfAValueWithMask"] = LogAndResult(nameof(K.RefCallCoalesceTargetOfAValueWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallCoalesceTargetOfAValueWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 1, static _ => 4),
+
+        // GetTruth (1), LeftTruth (2), RightTruth (3): 1 & 2 is 12
+        ["RefCallUserDefinedAndTarget"] = LogAndResult(nameof(K.RefCallUserDefinedAndTargetKernel),
+            static (l, r, c) => K.LaunchRefCallUserDefinedAndTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 123, static _ => 12),
+        ["RefCallUserDefinedAndTargetWithMask"] = LogAndResult(nameof(K.RefCallUserDefinedAndTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallUserDefinedAndTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 123, static _ => 12),
+
+        // ReduceLog (2) in the branch, then Bump (+1) in the value: the element gets 5. Only kernels without the mask:
+        // the structured passes write a branch to a temporary, which cannot be a reference (CURI0062)
+        ["RefConditionalBranchTarget"] = LogAndResult(nameof(K.RefConditionalBranchTargetKernel),
+            static (l, r, c) => K.LaunchRefConditionalBranchTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 3, static _ => 5),
+
+        // The same, and the second target gets 1
+        ["RefConditionalBranchDeconstructionTarget"] = LogAndResult(
+            nameof(K.RefConditionalBranchDeconstructionTargetKernel),
+            static (l, r, c) => K.LaunchRefConditionalBranchDeconstructionTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 3, static _ => 15),
+
+        // Bump (+1) in the argument of the shuffle, then the value reads the log, 1: the element gets 14
+        ["RefConditionalBranchShuffleTarget"] = LogAndResult(nameof(K.RefConditionalBranchShuffleTargetKernel),
+            static (l, r, c) => K.LaunchRefConditionalBranchShuffleTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 1, static _ => 14),
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);
