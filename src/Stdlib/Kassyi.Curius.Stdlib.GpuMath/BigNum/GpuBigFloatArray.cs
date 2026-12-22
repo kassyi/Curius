@@ -104,8 +104,10 @@ public readonly struct GpuBigFloatArray : IDisposable, IEquatable<GpuBigFloatArr
     /// the top of the element, the bits below the element are dropped and the exponent grows by the same shift; zero is
     /// stored as positive zero. Storing a wide value reads its bit length back to the host once.
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="value"/> and this array do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public void SetElement(int index, scoped GpuBigFloatView value)
     {
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", value.Significand.Workspace, nameof(value));
         var destSig = Significands.GetElement(index);
         var destExp = Exponents.GetElement(index);
         var destSign = Signs.GetElement(index);

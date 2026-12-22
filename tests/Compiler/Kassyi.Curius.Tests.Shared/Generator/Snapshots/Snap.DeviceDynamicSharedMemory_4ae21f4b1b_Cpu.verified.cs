@@ -5332,7 +5332,7 @@ if(__curius_state==0){
 __curius_ctx->__curius_id_0_output=__curius_in___curius_id_0_output;
 __curius_ctx->__curius_id_1_n=__curius_in___curius_id_1_n;
 }
-auto __curius_id_4_CallPlainHelper = [&, __curius_ctx](int __curius_id_5_val) {
+auto __curius_id_4_CallPlainHelper = [&, __curius_ctx](int __curius_id_5_val) -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper(__curius_ctx->__curius_id_1_n,__curius_id_5_val);
 }
 ;
@@ -5351,7 +5351,7 @@ return;
 case 1:
 __curius_switch_1_state_1:
 {
-__curius_ctx->__curius_id_6_callNoParameterHelper=[&]() {
+__curius_ctx->__curius_id_6_callNoParameterHelper=[&]() -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper();
 }
 ;

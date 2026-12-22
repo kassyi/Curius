@@ -1,5 +1,5 @@
 // The handlers of the messages that act on the queue rather than on the client's own job: status, cancel, move,
-// set-weight, start, pause, resume, mode, await (wait) and stop.
+// set-weight, start, pause, resume, mode, priority, await (wait) and stop.
 
 import type * as net from "node:net";
 import { idField, numberField, send, type Incoming, type ServerMessage } from "./protocol.ts";
@@ -10,13 +10,19 @@ import { describeResource } from "./resources.ts";
 import { describeJob, type ServerJob } from "./server-job.ts";
 import type { JobServer } from "./server.ts";
 import { isFixedJobs, isGrantModeName } from "./grant-mode.ts";
+import { isPriorityLevel, isPriorityText } from "./priority.ts";
 
 function status(connection: Connection, message: Incoming): void {
   const server = connection.server;
   const scheduler = server.scheduler;
   scheduler.order();
   const forecast = scheduler.forecast();
-  const view = (j: ServerJob) => ({ ...describeJob(j), ...server.outlook(j, forecast), ...server.compileView(j) });
+  const view = (j: ServerJob) => ({
+    ...describeJob(j),
+    ...server.priorityView(j),
+    ...server.outlook(j, forecast),
+    ...server.compileView(j),
+  });
   const remotes = scheduler.remoteStates().map((state) => describeRemote(state, scheduler.running));
   const grantMode = server.grantModeStatus();
   const requestedId = idField(message, "id");
@@ -35,6 +41,7 @@ function status(connection: Connection, message: Incoming): void {
     paused: scheduler.paused,
     ...(scheduler.paused ? { pausedAt: scheduler.pausedAt } : {}),
     ...(grantMode !== undefined ? { grantMode } : {}),
+    priorities: scheduler.priorities.status(),
     resources: scheduler.resourceStates().map((state) => describeResource(state, scheduler.running)),
     ...(remotes.length > 0 ? { remotes } : {}),
     running: scheduler.running.map(view),
@@ -242,6 +249,42 @@ function mode(connection: Connection, message: Incoming): void {
   connection.reply(changeMode(connection.server, message));
 }
 
+/** priority: which chats go first (priority.ts). The settle that follows every message grants by the new order. */
+function changePriority(server: JobServer, message: Incoming): ServerMessage {
+  const { session, level, name, clear, by } = message;
+  const { priorities } = server.scheduler;
+  const result = (changed: boolean, kept: boolean): ServerMessage => ({
+    type: "priority-result",
+    priorities: priorities.status(),
+    changed,
+    kept,
+  });
+  const refuse = (text: string): ServerMessage => ({ type: "error", code: "bad-priority", message: text });
+  if (by !== undefined && !isPriorityText(by)) {
+    return refuse("priority needs the name of the chat that asks on one short line");
+  }
+  if (clear === true && session === undefined && level === undefined) {
+    const changed = priorities.entries.size > 0;
+    return result(changed, server.clearPriorities(by));
+  }
+  if (session === undefined && level === undefined && clear === undefined) {
+    return result(false, server.prioritiesKept);
+  }
+  if (clear !== undefined || !isPriorityText(session) || !(name === undefined || isPriorityText(name))) {
+    return refuse("priority needs a chat, named on one short line, or clear alone");
+  }
+  if (!isPriorityLevel(level) || level > priorities.last) {
+    return refuse(`a priority is a whole number from 1 to ${priorities.last}`);
+  }
+  const changed = priorities.levelOf(session) !== level;
+  const entry = { session, level, ...(name !== undefined ? { name } : {}), ...(by !== undefined ? { by } : {}) };
+  return result(changed, server.setPriority({ ...entry, at: Date.now() }));
+}
+
+function priority(connection: Connection, message: Incoming): void {
+  connection.reply(changePriority(connection.server, message));
+}
+
 function awaitEnd(connection: Connection, message: Incoming): void {
   const id = idField(message, "id");
   if (id === null) {
@@ -304,6 +347,7 @@ export const ControlMessages: Readonly<Record<string, MessageHandler>> = {
   pause,
   resume,
   mode,
+  priority,
   await: awaitEnd,
   stop,
 };

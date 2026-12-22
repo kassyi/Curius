@@ -976,7 +976,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string ReadOnlyAndWritableKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel(CuriusArray<const int> __curius_id_0_r, CuriusArray<int> __curius_id_1_w, unsigned int __curius_epoch){
+public const string ReadOnlyAndWritableKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel(CuriusArray<int> __curius_id_0_r, CuriusArray<int> __curius_id_1_w, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {

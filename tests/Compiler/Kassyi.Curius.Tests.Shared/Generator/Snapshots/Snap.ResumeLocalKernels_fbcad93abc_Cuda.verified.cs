@@ -2395,7 +2395,7 @@ int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_stack___curius_id_2_p[4]{};
 int* __curius_id_2_p = __curius_stack___curius_id_2_p;
 __curius_id_2_p[0]=__curius_add_i32(__curius_id_1_tid,1);
-auto __curius_id_3_f = [&]() {
+auto __curius_id_3_f = [&]() -> int {
 return __curius_id_2_p[0];
 }
 ;
@@ -2522,7 +2522,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_4_x) {
+if (([&](int __curius_id_4_x) -> bool {
 return __curius_id_4_x>__curius_id_3_p[0];
 }
 )(__curius_val_0))
@@ -2687,7 +2687,7 @@ public const string LambdaCapturedIntKernel_Source = @"extern ""C"" __global__ v
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_v = __curius_add_i32(__curius_id_1_tid,1);
-auto __curius_id_3_f = [&]() {
+auto __curius_id_3_f = [&]() -> int {
 return __curius_id_2_v;
 }
 ;
@@ -2803,7 +2803,7 @@ public const string LocalFunctionCapturedIntKernel_Source = @"extern ""C"" __glo
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_v = __curius_add_i32(__curius_id_1_tid,1);
-auto __curius_id_3_Get = [&]() {
+auto __curius_id_3_Get = [&]() -> int {
 return __curius_id_2_v;
 }
 ;

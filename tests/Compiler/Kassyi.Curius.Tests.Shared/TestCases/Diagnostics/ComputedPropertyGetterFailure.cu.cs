@@ -2,13 +2,13 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.TestCases.Diagnostics;
 
-// The getter of a computed property is transpiled with the struct (#471); a construct it cannot emit there is a failure of
-// the kernel's transpilation, reported by the analyzer at the getter
+// The getter of a computed property is transpiled with the struct (#471); a construct it cannot emit there (here a
+// checked operation on a nullable) is a failure of the kernel's transpilation, reported by the analyzer at the getter
 public struct CheckedTwice
 {
-    public int A;
+    public int? A;
 
-    public int Twice => checked(A * 2);
+    public int? Twice => checked(A * 2);
 }
 
 public static partial class ComputedPropertyGetterFailureKernels
@@ -17,7 +17,7 @@ public static partial class ComputedPropertyGetterFailureKernels
     [SkipSnapshotConsistency("Diagnostics case")]
     public static void ReadTwiceKernel(int[] data, CheckedTwice value)
     {
-        data[0] = value.Twice;
+        data[0] = value.Twice ?? 0;
     }
 
     [GpuKernel]

@@ -118,7 +118,7 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | Operands and arguments with side effects are evaluated left to right | 1 | Supported |
 | `is` on a value type (always true) | 1 | Supported |
 | Statements without an effect: parenthesized assignment, `++` on a discarded result, empty blocks | 1 | Supported |
-| `checked` and `unchecked` expressions and blocks | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#723) |
+| `checked` and `unchecked` expressions and blocks, and the `CheckForOverflowUnderflow` project option: `+ - * /`, unary `-`, `++ --`, compound assignment and explicit numeric, enum and floating-point conversions throw `OverflowException` | 1 | Supported ([semantics, checked arithmetic](06_semantics.md)); integer arithmetic on a `Nullable<T>` and pointer arithmetic in a checked context: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) |
 | User-defined binary, unary, relational and equality operators, `++` / `--`, compound assignment, `&` and `\|` with `operator true` / `operator false` | 1 | Not supported yet: [CURI0060](../03_bcl_api/diagnostics/CURI0060.md) (#900) |
 | User-defined `operator true` / `operator false` used by `if`, `while`, `?:` or `!` | 1 | Broken: the native and CUDA builds fail, no diagnostic (#2176) |
 | User-defined implicit and explicit conversion operators | 1 | Supported |
@@ -148,8 +148,8 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 | :--- | :--- | :--- |
 | `Length` of an array parameter; `== null` and `!= null`; an index of type `uint`, `long`, `byte`, `char`, `short` | 1 | Supported |
 | `int[] x = { ... }`, `new int[N]` of a constant size, element writes and `Length` | 1 | Supported |
-| `int[] x = { ... }` kept across a barrier | 1 | Broken: generated C# does not compile (#2491) |
-| `new int[N]` of a constant size kept across a barrier | 1 | Not supported yet on the native CPU build: the build stops with `#error` naming [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#1554) |
+| `int[] x = { ... }` kept across a barrier | 1 | Supported |
+| `new int[N]` of a constant size kept across a barrier | 1 | Supported |
 | `new int[n]` with a thread-dependent `n` | 1 | Not supported: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - a GPU thread stack cannot grow |
 | An array passed to a device function and changed there | 1 | Supported |
 | `Array.GetLength`, `LongLength`, `Rank`; rectangular arrays `int[,]` and `foreach` over them | 1 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2515) |
@@ -230,13 +230,13 @@ The rows below are the forms of C# 1 and C# 2 that a user may write in device co
 
 ## C# 3 to 6
 
-Each form that can run was run in a device function, inline in a kernel, and with a `Gpu.SyncThreads()` between the declaration and the use of its state, on the managed path, the native CPU path and CUDA; each form that the compiler rejects was compiled to see its diagnostic. The `Gpu.SyncThreads()` variant was run for the forms whose state can live across it; the optional `string` parameter was run without one. A local array kept across a barrier is a separate limit; see its row.
+Each form that can run was run in a device function, inline in a kernel, and with a `Gpu.SyncThreads()` between the declaration and the use of its state, on the managed path, the native CPU path and CUDA; each form that the compiler rejects was compiled to see its diagnostic. The `Gpu.SyncThreads()` variant was run for the forms whose state can live across it; the optional `string` parameter was run without one.
 
 | Feature | C# | Status |
 | :--- | :--- | :--- |
 | Implicitly typed local (`var`) with a typed initializer (`int`, `long`, `float`, `uint`, `byte`) | 3 | Supported |
 | `var` initialized with a numeric literal whose text has no `.`, `e`, `E`, `u` or `l` (`var z = 5;`, `var f = 2f;`) | 3 | Not supported yet: [CURI0009](../03_bcl_api/diagnostics/CURI0009.md) (#930) |
-| Implicitly typed array (`new[] { t, -t, 0 }`), also with a best common type (`new[] { 1, 2.5 }`) | 3 | Supported; not across a barrier on the native CPU path (#1554) |
+| Implicitly typed array (`new[] { t, -t, 0 }`), also with a best common type (`new[] { 1, 2.5 }`) | 3 | Supported (also across a barrier) |
 | Implicitly typed array of arrays (`new[] { new[] { 1 }, new[] { 2 } }`) | 3 | Not supported: [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) - an array of arrays is a heap graph |
 | `foreach` over a `new[] { ... }` expression | 3 | Not supported yet: [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) (#912) |
 | Anonymous type (`new { X = t, Y = 2 }`) | 3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2516) |
@@ -257,7 +257,7 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | `f.Invoke(x)` on a delegate local | 3 | Broken: build fails, no diagnostic (#2485) |
 | `Func<Derived>` converted to `Func<Base>` (variance conversion of class type arguments) | 4 | Broken: native CPU build fails, no diagnostic (#2493) |
 | Lambda converted to an expression tree (`Expression<Func<int, int>>`) | 3 | Not supported: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - an expression tree is a heap graph |
-| Extension method on `int`, on a struct (the method changes its copy), on an array | 3 | Supported (an array kept across a barrier: see the row on an `int[]` kept across a barrier) |
+| Extension method on `int`, on a struct (the method changes its copy), on an array | 3 | Supported |
 | Generic extension method (`Id<T>(this T x)`) | 3 | Not supported yet: [CURI0123](../03_bcl_api/diagnostics/CURI0123.md) (#2512) |
 | Query expression (`from .. where .. select ..`) | 3 | Not supported: [CURI0008](../03_bcl_api/diagnostics/CURI0008.md) - `System.Linq` is outside the tenets of Curius |
 | Auto-implemented property on a struct (`get; set;`, `private set`), also in a struct that is a kernel parameter | 3 | Supported |
@@ -275,8 +275,8 @@ Each form that can run was run in a device function, inline in a kernel, and wit
 | `nameof(...)`, also passed as a string argument to a device function | 6 | Supported |
 | Interpolated string without holes (`$"abc"`) | 6 | Supported |
 | Interpolated string with a hole (`$"v{t}"`) | 6 | Not supported: [CURI0002](../03_bcl_api/diagnostics/CURI0002.md) - each one creates a new string |
-| `?.` and `?[]` on an array, on a kernel array parameter that is null or not, and on a `Nullable<struct>` field or property | 6 | Supported (a local array kept across a barrier: see the row on an `int[]` kept across a barrier) |
-| `int[]` from a collection expression (or `new[]`) kept across a barrier: `?.`, `?[]`, extension receiver, `a?[i] = v` (C# 14) | 6, 12, 14 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
+| `?.` and `?[]` on an array, on a kernel array parameter that is null or not, and on a `Nullable<struct>` field or property | 6 | Supported |
+| `int[]` from a collection expression (or `new[]`) kept across a barrier: `?.`, `?[]`, extension receiver, `a?[i] = v` (C# 14) | 6, 12, 14 | Supported |
 | `?.` call of an instance method on a `Nullable<struct>` (`s?.Method()`, also a method that changes the struct, which changes the copy) | 6 | Supported |
 | `?.` method call on `int?` (`x?.GetHashCode()`) | 6 | Not supported yet: [CURI0109](../03_bcl_api/diagnostics/CURI0109.md) (#2522) |
 | `f?.Invoke(x)` on a delegate local | 6 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2521) |
@@ -307,7 +307,7 @@ Rows about a barrier (`Gpu.SyncThreads()`) say what happens when the variable of
 | Tuple element names inferred from variables (`var p = (a, b); p.a`) | 7.1 | Supported |
 | `==` and `!=` on tuples: literals, tuple variables, nested tuples, `Nullable` elements, `null` elements of a literal (`(a, 1) == (null, 1)`), elements of different types (every element is evaluated, left to right) | 7.3 | Supported |
 | `==` and `!=` on a `Nullable` tuple (`(int, int)?`), or on tuples with an element that has no `==` in device code (`string`, a struct, `nint`) | 7.3 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2298) |
-| Local array of tuples (`new (int, int)[3]`) | 7.0 | Not supported yet when kept across a barrier on the native CPU build: the build stops with `#error` naming [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2496); CUDA builds |
+| Local array of tuples (`new (int, int)[3]`) | 7.0 | Supported (also across a barrier) |
 | Deconstruction declaration of a tuple literal (`var (a, b) = (x, y)`, typed, nested, with discards) | 7.0 | Supported (not when a variable is used after a barrier: see the next row) |
 | Deconstruction declaration whose variables are used after a barrier | 7.0 | Broken: managed build fails, no diagnostic (#967) |
 | Deconstruction assignment to existing locals, array elements, fields and a computed property | 7.0 | Supported |
@@ -490,7 +490,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Constant string pattern on a `ReadOnlySpan<char>` (`s is "abc"`, `case "abc"`) | 11 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#2510) |
 | Auto-default struct (a constructor that leaves fields unassigned) | 11 | Supported |
 | `operator checked +` and the other checked user-defined operators | 11 | Not supported yet: [CURI0060](../03_bcl_api/diagnostics/CURI0060.md) (#900) |
-| `checked(a + b)` and `checked { }` | 1, 11 | Not supported yet: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) (#723) |
+| `checked(a + b)` and `checked { }` | 1, 11 | Supported |
 | UTF-8 string literal (`"abc"u8`) | 11 | Broken: build fails, no diagnostic (#2499) |
 | `>>>` and `>>>=` on integer types | 11 | Supported |
 | User-defined `operator >>>` and `operator <<(S, S)` with a struct count | 11 | Not supported yet: [CURI0060](../03_bcl_api/diagnostics/CURI0060.md) (#900) |
@@ -504,8 +504,8 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | `nameof` of a parameter in an attribute of its method | 11 | Supported |
 | Primary constructor on a struct | 12 | Supported |
 | Primary constructor on a class | 12 | Not supported: [CURI0001](../03_bcl_api/diagnostics/CURI0001.md) - a class instance is a managed heap object; device code has no heap |
-| Collection expression for an array local (`int[] a = [t, 1];`) | 12 | Supported (kept across a barrier: see the next row) |
-| `int[]` from a collection expression, kept across a barrier | 12 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
+| Collection expression for an array local (`int[] a = [t, 1];`) | 12 | Supported |
+| `int[]` from a collection expression, kept across a barrier | 12 | Supported (also across a barrier) |
 | Collection expression for a `Span<int>`, a `ReadOnlySpan<int>` or an argument | 12 | Supported |
 | Empty collection expression `[]` for a `Span<int>` or a `ReadOnlySpan<int>` | 12 | Supported |
 | Empty collection expression `[]` for an array | 12 | Not supported: [CURI0003](../03_bcl_api/diagnostics/CURI0003.md) - a zero-length array cannot be told apart from a null array |
@@ -554,8 +554,8 @@ The compiler builds against Roslyn 5.9 and parses the syntax of C# 13 to 15. Fea
 | Method group natural type (`var f = Twice; f(t)`) | 13 | Supported |
 | Method group or lambda passed to a `Func<>` / `Action<>` parameter of a device function | 13 | Broken: CUDA build fails, no diagnostic (#2251) |
 | `field` keyword in `get`, `set` and `init` accessors | 14 | Supported |
-| First-class span: an array as the receiver of a `Span<T>` or `ReadOnlySpan<T>` extension | 14 | Supported (an array kept across a barrier: see the next row) |
-| `int[]` from a collection expression, kept across a barrier | 12, 14 | Broken: every thread reads one value on the native CPU path, no diagnostic (#2481) |
+| First-class span: an array as the receiver of a `Span<T>` or `ReadOnlySpan<T>` extension | 14 | Supported |
+| `int[]` from a collection expression, kept across a barrier | 12, 14 | Supported |
 | Generic extension on `ReadOnlySpan<T>` called on an array | 14 | Not supported yet: [CURI0123](../03_bcl_api/diagnostics/CURI0123.md) (#2512) |
 | `nameof` of an unbound generic type (`nameof(List<>)`) | 14 | Supported |
 | Lambda parameter modifiers without a type: `(ref x)`, `(in x)`, `(x, out r)`, `(ref readonly x)` | 14 | Supported |

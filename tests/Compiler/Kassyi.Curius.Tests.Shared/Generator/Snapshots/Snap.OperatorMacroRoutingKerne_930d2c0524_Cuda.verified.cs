@@ -405,14 +405,12 @@ public static int __curius_managed_Kassyi__Curius__Tests__Shared__Syntax__Operat
 #pragma warning disable CS0219 // ctx is consumed by [GpuOperatorMacro("ctx.AddInto({0}, {1})")] during transpilation
 
 global::Kassyi.Curius.Tests.Shared.Syntax.RouteCtx ctx = default;
-#pragma warning restore CS0219
 global::Kassyi.Curius.Tests.Shared.Syntax.RouteValue x = new global::Kassyi.Curius.Tests.Shared.Syntax.RouteValue(value);
 global::Kassyi.Curius.Tests.Shared.Syntax.RouteValue y = new global::Kassyi.Curius.Tests.Shared.Syntax.RouteValue(1);
 global::Kassyi.Curius.Tests.Shared.Syntax.RouteValue z = new global::Kassyi.Curius.Tests.Shared.Syntax.RouteValue(0);
 global::Kassyi.Curius.Tests.Shared.Syntax.RouteOps.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__RouteOps__Add(ref ctx, ref z, x, y);
 return z.Value;
 }
-#pragma warning restore CS0219
 
 }
 }
@@ -943,7 +941,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](int __curius_id_2_v) {
+auto __curius_val_1 = ([&](int __curius_id_2_v) -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroRoutingKernels__AddOne(__curius_id_2_v);
 }
 )(__curius_val_0);

@@ -25,10 +25,13 @@ internal static class VectorWalk
     /// <param name="request">What the root is asked to evaluate.</param>
     /// <returns>The result of the root.</returns>
     public static VectorResult Evaluate(IVectorOperator root, GpuWorkspace workspace,
-        scoped in VectorRequest request) =>
-        PendingThrows.IsActive || !root.MayThrow
+        scoped in VectorRequest request)
+    {
+        VectorWorkspaceChecks.ThrowIfOther(root, workspace, request.Target.Workspace);
+        return PendingThrows.IsActive || !root.MayThrow
             ? EvaluateDirect(root, workspace, request, RecursionLevel.Walking(RecursionLimit))
             : EvaluateRecording(root, workspace, request, RecursionLevel.Walking(RecursionLimit));
+    }
 
     /// <summary>
     /// Evaluates <paramref name="root"/> by recursion only, at most <paramref name="maxDepth"/> levels
@@ -42,10 +45,13 @@ internal static class VectorWalk
     /// <returns>The result of the root.</returns>
     /// <exception cref="NotSupportedException">The expression is deeper than <paramref name="maxDepth"/>.</exception>
     internal static VectorResult EvaluateBounded(object root, GpuWorkspace workspace, scoped in VectorRequest request,
-        int maxDepth) =>
-        PendingThrows.IsActive || root is not IVectorOperator op || !op.MayThrow
+        int maxDepth)
+    {
+        VectorWorkspaceChecks.ThrowIfOther(root, workspace, request.Target.Workspace);
+        return PendingThrows.IsActive || root is not IVectorOperator op || !op.MayThrow
             ? EvaluateDirect(root, workspace, request, RecursionLevel.Bounded(maxDepth))
             : EvaluateRecording(op, workspace, request, RecursionLevel.Bounded(maxDepth));
+    }
 
     /// <summary>
     /// Evaluates <paramref name="root"/> with <paramref name="levels"/> levels by recursion and the levels below them
@@ -57,10 +63,13 @@ internal static class VectorWalk
     /// <param name="levels">The number of levels evaluated by recursion.</param>
     /// <returns>The result of the root.</returns>
     internal static VectorResult Evaluate(object root, GpuWorkspace workspace, scoped in VectorRequest request,
-        int levels) =>
-        PendingThrows.IsActive || root is not IVectorOperator op || !op.MayThrow
+        int levels)
+    {
+        VectorWorkspaceChecks.ThrowIfOther(root, workspace, request.Target.Workspace);
+        return PendingThrows.IsActive || root is not IVectorOperator op || !op.MayThrow
             ? EvaluateDirect(root, workspace, request, RecursionLevel.Walking(levels))
             : EvaluateRecording(op, workspace, request, RecursionLevel.Walking(levels));
+    }
 
     // Evaluates a chain that can throw under a scope so Where/Take/Any/All see element exceptions in C# order
     [MethodImpl(MethodImplOptions.NoInlining)]

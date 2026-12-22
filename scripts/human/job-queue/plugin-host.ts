@@ -15,6 +15,7 @@ import {
   type ClientContext,
   type ContentDigest,
   type GrantInfo,
+  type NamedChat,
   type OffloadAnswer,
   type OffloadCheckRequest,
   type PreparedCommand,
@@ -521,6 +522,22 @@ export class PluginHost {
       }
     }
     return undefined;
+  }
+
+  /** [all] The chats every plugin names, in plugin order. */
+  chats(context: BaseClientContext): NamedChat[] {
+    const chats: NamedChat[] = [];
+    for (let i = 0; i < this.plugins.length; i++) {
+      const plugin = this.plugins[i] as QueuePlugin;
+      if (typeof plugin.chats !== "function") {
+        continue;
+      }
+      const res = this.callHook(i, "chats", (p) => p.chats?.(this.contextFor(i, context)));
+      if (Array.isArray(res)) {
+        chats.push(...res.filter((chat) => typeof chat?.name === "string" && typeof chat.session === "string"));
+      }
+    }
+    return chats;
   }
 
   /** [all] The names every plugin gives for volatileEnv, in plugin order. */

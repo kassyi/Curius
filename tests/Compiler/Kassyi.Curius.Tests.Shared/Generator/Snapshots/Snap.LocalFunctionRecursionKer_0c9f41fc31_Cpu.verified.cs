@@ -1131,7 +1131,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_4_Bump = [&](int __curius_id_5_x) {
+auto __curius_id_4_Bump = [&](int __curius_id_5_x) -> int {
 return __curius_add_i32(__curius_id_5_x,3);
 }
 ;

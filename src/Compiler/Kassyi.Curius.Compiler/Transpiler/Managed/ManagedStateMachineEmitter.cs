@@ -17,11 +17,11 @@ internal static class ManagedStateMachineEmitter
 
 #pragma warning disable RS0030 // Final emission of a node; the text is not parsed, compared, or edited afterwards
     // Generated code is left-aligned (transpiler-emission §3), so the normalized source has no indentation
+    // A copied body keeps the warnings of the file header disabled whatever the user restored in it
     internal static string ToSource(SyntaxNode node)
     {
-        var copy = ManagedCopiedTrivia.RemoveLeftOut(node);
-        return (new AdjacentSignParenthesizer().Visit(copy) ?? copy).NormalizeWhitespace(indentation: "")
-            .ToFullString();
+        var kept = ManagedWarningRestore.KeepHeaderWarningsDisabled(ManagedCopiedTrivia.RemoveLeftOut(node));
+        return (new ManagedPrintParenthesizer().Visit(kept) ?? kept).NormalizeWhitespace(indentation: "").ToFullString();
     }
 #pragma warning restore RS0030
 

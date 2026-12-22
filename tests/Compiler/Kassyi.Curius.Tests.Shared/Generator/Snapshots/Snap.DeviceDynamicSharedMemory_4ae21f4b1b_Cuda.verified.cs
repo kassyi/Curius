@@ -2345,11 +2345,11 @@ int __curius_id_2_tid = (int)threadIdx.x;
 int* __curius_id_3_outer = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NestedFunctionCallerKernel::Slot<0xeb0d8510bd0d9f8aull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_n) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 __curius_id_3_outer[__curius_id_2_tid]=__curius_add_i32(__curius_id_2_tid,100);
 __syncthreads();
-auto __curius_id_4_CallPlainHelper = [&](int __curius_id_5_val) {
+auto __curius_id_4_CallPlainHelper = [&](int __curius_id_5_val) -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__PlainHelper(__curius_id_1_n,__curius_id_5_val,__curius_dsmem);
 }
 ;
-auto __curius_id_6_callNoParameterHelper = [&]() {
+auto __curius_id_6_callNoParameterHelper = [&]() -> int {
 return __curius_fn_Kassyi__Curius__Tests__Shared__Core__DeviceDynamicSharedMemoryKernels__NoParameterHelper(__curius_dsmem);
 }
 ;

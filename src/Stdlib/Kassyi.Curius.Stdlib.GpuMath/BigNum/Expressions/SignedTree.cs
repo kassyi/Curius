@@ -31,6 +31,7 @@ internal static class SignedTree
     // the kernels that write it, and the graph reads it after each launch)
     public static SignedValue EvaluateSigned(ISignedOperator root, GpuWorkspace workspace, GpuBigUInt? targetResult)
     {
+        ExpressionWorkspaceChecks.ThrowIfOther(root, workspace, targetResult);
         var walker = new Walker(workspace);
         return ExpressionWalk.Evaluate<Walker, IGpuBigIntExpression, SignedValue, GpuBigUInt?>(ref walker, root,
             targetResult);

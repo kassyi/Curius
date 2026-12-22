@@ -758,6 +758,27 @@ public static partial class StructHeldArrayDifferentialKernels
     {
         target = value;
     }
+
+    /// <summary>Assigns an array to a field of the first pair of the <c>Memory</c> that element 0 of an array holds.</summary>
+    [GpuKernel]
+    public static void AssignViewHeldInArrayKernel(HeldViewHolder[] holders, int[] value)
+    {
+        holders[0].Pairs.Span[0].Items = value;
+    }
+
+    /// <summary>The same through a <c>Span</c> of the holders.</summary>
+    [GpuKernel]
+    public static void AssignViewHeldInSpanKernel(Span<HeldViewHolder> holders, int[] value)
+    {
+        holders[0].Pairs.Span[0].Items = value;
+    }
+
+}
+
+/// <summary>A struct that holds a <c>Memory</c> of structs that hold arrays.</summary>
+public struct HeldViewHolder
+{
+    public Memory<HeldArrayPair> Pairs;
 }
 
 /// <summary>A struct argument that holds two arrays.</summary>

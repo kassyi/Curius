@@ -96,12 +96,12 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_5_x) {
+if (([&](auto __curius_id_5_x) -> bool {
 return __curius_id_5_x%3!=0;
 }
 )(__curius_val_0))
 {
-auto __curius_val_1 = ([&](auto __curius_id_6_x) {
+auto __curius_val_1 = ([&](auto __curius_id_6_x) -> int {
 return __curius_mul_i32(__curius_id_6_x,2);
 }
 )(__curius_val_0);
@@ -886,7 +886,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_5_x) {
+auto __curius_val_1 = ([&](auto __curius_id_5_x) -> int {
 return __curius_add_i32(__curius_id_5_x,__curius_id_4_k);
 }
 )(__curius_val_0);
@@ -1671,7 +1671,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_2_x) {
+auto __curius_val_1 = ([&](auto __curius_id_2_x) -> int {
 return __curius_add_i32(__curius_id_2_x,(int)blockIdx.x);
 }
 )(__curius_val_0);
