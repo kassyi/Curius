@@ -450,6 +450,32 @@ public class ManagedRaceDetectionTests
         Assert.Contains("of shared memory region #1 (4 bytes)", race.Message, StringComparison.Ordinal);
     }
 
+    // The blocks of a kernel that is not cooperative use one region of a static declaration in turn: the second block's
+    // write to the address that the first block wrote is not a race
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StaticSharedMemory_SameOffsetInTwoBlocks_IsNotARace()
+    {
+        var output = new int[3 * 4];
+
+        Quiet(() => ManagedRaceDetectionKernels.LaunchSharedBlocksSameElementKernel(output, gridDimX: 3, blockDimX: 4));
+
+        Assert.Equal([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3], output);
+    }
+
+    // The detector still sees a race inside a block that runs in the region of the block before it
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void StaticSharedMemory_RaceInTheSecondBlock_IsReportedInTheRegionOfTheFirst()
+    {
+        var output = new int[2 * 4];
+
+        var race = Race(() =>
+            ManagedRaceDetectionKernels.LaunchSharedRaceInSecondBlockKernel(output, gridDimX: 2, blockDimX: 4));
+
+        Assert.Contains("of shared memory region #", race.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public void DeviceFunctionWriteKernel_WriteInADeviceFunction_NamesTheDeviceFunction()

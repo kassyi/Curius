@@ -196,6 +196,8 @@
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "Core/SharedMemoryRefFormsKernels.cu.cs", method: "SharedMemoryRefFormsKernels.StoreThroughRefReadOnly", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Core/StaticSharedMemoryOrderKernels.cu.cs", method: "StaticSharedMemoryOrderKernels.UseFirst", reason: "SharedMemoryLocal", count: 1}
+- {file: "Core/StaticSharedMemoryOrderKernels.cu.cs", method: "StaticSharedMemoryOrderKernels.UseSecond", reason: "SharedMemoryLocal", count: 1}
 - {file: "Core/ThreadStopKernels.cu.cs", method: "ThreadStopKernels.CopyThenWrite", reason: "UnsupportedForm", detail: "Managed:IrCall/TargetNull", count: 1}
 - {file: "Core/ThreadStopKernels.cu.cs", method: "ThreadStopKernels.CopyThenWrite", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Core/ThreadStopKernels.cu.cs", method: "ThreadStopKernels.CopyThenWrite", unsupported: "Managed:IrCall/TargetNull", count: 3}
