@@ -89,15 +89,18 @@ public sealed class CaptureGateTests
     public void RefusedOperation_AfterEnqueueingWork_LeavesNoBufferBehind()
     {
         // mutant: UserCaptureRecord.cs:EndSession `ReturnCleared` call removed (the buffers stay parked)
-        // mutant: DefaultGpuMemoryManager.cs:ClearDiscarded body removed (the pool hands out what was there before)
+        // mutant: DefaultGpuMemoryManager.cs:ClearDiscarded the loop over `freed` removed (the pool hands out what was
+        //         there before)
+        const int Width = 1000; // no temporary of the product has it, so the pool gives back this very buffer
         using var workspace = NewWorkspace();
         using var a = GpuBigUInt.FromBigInteger(workspace, s_a, Words);
         var before = workspace.GetMemoryStatistics();
         using var graph = UserCapture.Record(workspace, () => Assert.Throws<NotSupportedException>(() =>
             CaptureGate.Run(workspace, workspace, a, static (workspace, a) =>
             {
-                using (var temp = new GpuBigUInt(workspace, 2 * Words))
+                using (var temp = new GpuBigUInt(workspace, Width))
                 {
+                    FillWithOnes(temp);
                     GpuBigIntMath.Mul(a, a, temp);
                 }
 
@@ -107,7 +110,7 @@ public sealed class CaptureGateTests
         var after = workspace.GetMemoryStatistics();
         Assert.Equal(before.DeferredBuffers, after.DeferredBuffers);
         Assert.Equal(before.LiveBuffers, after.LiveBuffers);
-        using var reused = new GpuBigUInt(workspace, 2 * Words);
+        using var reused = new GpuBigUInt(workspace, Width);
         Assert.Equal(after.DriverAllocations, workspace.GetMemoryStatistics().DriverAllocations);
         Assert.Equal(BigInteger.Zero, reused.ToBigInteger());
     }
@@ -116,7 +119,7 @@ public sealed class CaptureGateTests
     [Scenario(TestScenario.SadPath)]
     public void DroppedRecord_BufferStillHeld_IsClear()
     {
-        // The buffer comes from the pool with old words, and the clear of its allocation is dropped with the record.
+        // The driver gives memory with old words, and the clear of the allocation is dropped with the record.
         // mutant: DefaultGpuMemoryManager.cs:ClearDiscarded the loop over `leased` removed
         using var workspace = NewWorkspace();
         GpuBigUInt? held = null;
@@ -124,6 +127,7 @@ public sealed class CaptureGateTests
             CaptureGate.Run(workspace, workspace, action =>
             {
                 held = new GpuBigUInt(action, 1 << 12);
+                FillWithOnes(held.Value);
                 throw new InvalidOperationException("dropped");
             })));
 
@@ -225,19 +229,24 @@ public sealed class CaptureGateTests
     [Scenario(TestScenario.SadPath)]
     public void Operation_AfterTheUserCaptureIsInvalidated_FailsAndWorksAgainAfterwards()
     {
-        // An invalidated capture is not "no capture": the operation may not run on the stream.
+        // An invalidated capture is not "no capture": the operation may not run on the stream, and a buffer freed
+        // meanwhile is parked instead of being cleared on it.
         // mutant: CaptureGate.cs:IsConfirmedIdle `status == CUstreamCaptureStatus.None` ->
         //         `status != CUstreamCaptureStatus.Active`
         using var workspace = NewWorkspace();
         using var a = GpuBigUInt.FromBigInteger(workspace, s_a, Words);
         using var b = GpuBigUInt.FromBigInteger(workspace, s_b, Words);
         using var result = new GpuBigUInt(workspace, Words + 1);
+        var freed = new GpuBigUInt(workspace, Words);
+        var parked = workspace.GetMemoryStatistics().DeferredBuffers;
         var stream = workspace.Stream;
         CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream, CUstreamCaptureMode.Relaxed));
         Assert.NotEqual(CUresult.CudaSuccess, CudaDriverApi.cuStreamSynchronize(stream));
 
         var failure = Assert.Throws<CudaException>(() => GpuBigIntMath.Add(a, b, result));
         Assert.Equal(CUresult.CudaErrorStreamCaptureInvalidated, failure.Result);
+        freed.Dispose();
+        Assert.Equal(parked + 1, workspace.GetMemoryStatistics().DeferredBuffers);
 
         _ = CudaDriverApi.cuStreamEndCapture(stream, out _);
         GpuBigIntMath.Add(a, b, result);
@@ -348,13 +357,17 @@ public sealed class CaptureGateTests
     [Scenario(TestScenario.SadPath)]
     public void RefusedOperation_NamesTheOperation()
     {
-        // mutant: CaptureGate.cs:Open `t_operation ??= name` removed
+        // The caller knows the operation it called, not the one inside it that reads.
+        // mutant: CaptureGate.cs:Open `t_operation ??= name` of the record removed
         using var workspace = NewWorkspace();
         using var a = GpuBigUInt.FromBigInteger(workspace, s_a, Words);
         using var graph = UserCapture.Record(workspace, () =>
         {
             var refused = Assert.Throws<NotSupportedException>(() => GpuBigIntMath.Gcd(a, a, a));
             Assert.Contains(nameof(GpuBigIntMath.Gcd), refused.Message);
+            refused = Assert.Throws<NotSupportedException>(() =>
+                CaptureGate.Run(workspace, a, static a => a.IsZero(), "Outer"));
+            Assert.StartsWith("Outer waits", refused.Message);
         });
     }
 
@@ -372,6 +385,23 @@ public sealed class CaptureGateTests
                 workspace.Provider.ClearMemoryAsync(result.DevicePointer, 1, workspace.OperationStream));
             Assert.Equal((CUstreamCaptureStatus.Active, 0), UserCapture.State(workspace.Stream));
         });
+    }
+
+    // Puts words into a buffer at once, as if the driver had given memory that was used before. On a stream of its own,
+    // because the one of the workspace captures.
+    private static void FillWithOnes(GpuBigUInt buffer)
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 1));
+        try
+        {
+            CudaException.ThrowIfError(
+                CudaDriverApi.cuMemsetD32Async(buffer.DevicePointer, 1, buffer.NumWords, stream));
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        }
+        finally
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamDestroy(stream));
+        }
     }
 
     private static GpuWorkspace NewWorkspace()
