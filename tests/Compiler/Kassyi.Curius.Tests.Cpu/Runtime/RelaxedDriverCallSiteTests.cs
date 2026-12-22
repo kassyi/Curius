@@ -152,7 +152,9 @@ public class RelaxedDriverCallSiteTests
 
     private static bool IsBuildOutput(string path)
     {
-        var parts = path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        // Below the repository only: a clone may lie in a folder named bin
+        var parts = Path.GetRelativePath(RepositoryPaths.Root, path)
+            .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         return parts.Contains("obj") || parts.Contains("bin");
     }
 

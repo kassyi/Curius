@@ -28,7 +28,28 @@ internal readonly struct TranspileTypeServices(
         StructOrdering.RegisterUsedStructIfApplicable(typeSymbol, currentStructType, compilation, usedStructs, reporter);
 
     /// <inheritdoc />
-    public string? TryGetUserTypeName(INamedTypeSymbol type) => ResolveUserTypeName(type);
+    public string? TryGetUserTypeName(INamedTypeSymbol type)
+    {
+        if (!EmittedUserTypes.IsEmittedUserType(type) || GlobalCppNames.HasTypeName(type))
+        {
+            return ResolveUserTypeName(type);
+        }
+
+        // A type argument that holds a function pointer gives the type no name. The analyzer reports the declared forms
+        // where they are written (UnsupportedConstructRule, KernelSignatureRule); this is the one place that every spelling
+        // of a type passes, so any other use fails here instead of throwing, and the text goes on to the end of the unit
+        // with the failure stated in it
+        if (currentNode is not null)
+        {
+            reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, currentNode, GpuCodeConstraints.FunctionPointerTypeArgument);
+        }
+        else
+        {
+            reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, Location.None, GpuCodeConstraints.FunctionPointerTypeArgument);
+        }
+
+        return "void";
+    }
 
     /// <inheritdoc />
     public void ReportUnsubstitutedTypeParameter(ITypeParameterSymbol typeParameter)

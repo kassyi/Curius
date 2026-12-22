@@ -4,8 +4,9 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 /// <summary>
 /// The driver calls of GpuMath during a capture that the user started on the workspace stream. A copy from host memory
 /// is refused before the driver is called, in every mode. An allocation that misses the pool calls <c>cuMemAlloc</c>,
-/// which the driver forbids while the calling thread captures in global or thread-local mode. Curius makes the call in relaxed capture mode, so it allocates and the
-/// capture stays valid, in the global context and in the context of an isolated workspace.
+/// which the driver forbids while the calling thread captures in global or thread-local mode. Curius makes the call in
+/// relaxed capture mode, so it allocates and the capture stays valid, in the global context and in the context of an
+/// isolated workspace.
 /// </summary>
 /// <remarks>
 /// The forbidding modes run in a child process: in a context of <c>cuCtxCreate</c> the driver ends the process with an
@@ -180,8 +181,9 @@ public sealed class CaptureUnsafeCallTests
 
     private static void AssertAllocationSucceeds(CUstreamCaptureMode mode, bool useIsolatedContext = false)
     {
-        // mutant: RelaxedDriverCalls.cs:MemAlloc `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a default
-        // scope (the driver refuses the allocation, or in a context of cuCtxCreate ends the process)
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Interop/RelaxedDriverCalls.cs:MemAlloc
+        // `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a default scope (the driver refuses the
+        // allocation, or in a context of cuCtxCreate ends the process)
         using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext);
         using var scope = workspace.ActivateContext();
         long allocationsBefore = workspace.GetMemoryStatistics().DriverAllocations;

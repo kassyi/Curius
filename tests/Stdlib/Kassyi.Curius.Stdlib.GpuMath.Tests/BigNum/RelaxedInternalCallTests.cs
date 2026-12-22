@@ -68,10 +68,10 @@ public sealed class RelaxedInternalCallTests
             return;
         }
 
-        // mutant: RelaxedDriverCalls.cs:MemAlloc `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a default
-        // scope (all six tests fail)
-        // mutant: RelaxedDriverCalls.cs:StreamSynchronize `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a
-        // default scope (all six tests fail)
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Interop/RelaxedDriverCalls.cs:MemAlloc
+        // `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a default scope (all six tests fail)
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Interop/RelaxedDriverCalls.cs:StreamSynchronize
+        // `RelaxedCaptureMode.TryEnter(out var relaxed)` replaced by a default scope (all six tests fail)
         using var caller = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var capturing = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, isolatedCapture);
 

@@ -5,13 +5,14 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using Kassyi.Curius.Tests.Shared.Helpers;
+using Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Cpu.Core;
 
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
-public class StateMachineFallbackListTests
+public class StateMachineFallbackListTests(ITestOutputHelper output)
 {
     internal static bool IsManagedStackBuild() =>
         typeof(StateMachineFallbackListTests).Assembly
@@ -39,8 +40,131 @@ public class StateMachineFallbackListTests
             "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Core", "StateMachineFallbacks.expected.txt");
         Assert.True(File.Exists(expectedPath), $"Missing expected fallback list: {expectedPath}");
 
-        var expectedRows = ParseExpectedRows(File.ReadAllText(expectedPath), isNative, isManaged);
+        var expectedText = File.ReadAllText(expectedPath);
+        var received = RenderReceived(expectedText, actualRows, isNative, isManaged);
+        if (received != NormalizeLineEnds(expectedText))
+        {
+            var receivedPath = IrExpectedFiles.ReceivedPath("StateMachineFallbacks");
+            File.WriteAllText(receivedPath, received);
+            output.WriteLine("Received: " + receivedPath);
+        }
+
+        var expectedRows = ParseExpectedRows(expectedText, isNative, isManaged);
         AssertMatches(expectedRows, actualRows);
+    }
+
+    // mutant: RenderReceived that drops the rows of the model that was not built (the managed row is gone)
+    // mutant: FindIssueTag that returns the first tag of a reason with several issues (the last row gets #11)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void RenderReceived_NativeBuild_KeepsTheManagedRowsAndTagsNewRowsByReason()
+    {
+        const string expected = "# Header\nmanaged\tK.A\tCooperative\t#30\nnative\tK.A\tWarpLayout\t#11\n" +
+                                "native\tK.B\tCooperative\t#10\nnative\tK.C\tWarpLayout\t#12\nnative\tK.Gone\tGridSync\t#13\n";
+        List<(string Kind, string Method, string Reason)> actual =
+        [
+            ("native", "K.A", "WarpLayout"),
+            ("native", "K.B", "Cooperative"),
+            ("native", "K.BNew", "Cooperative"),
+            ("native", "K.C", "WarpLayout"),
+            ("native", "K.D", "Unlisted"),
+            ("native", "K.E", "WarpLayout")
+        ];
+
+        var received = RenderReceived(expected, actual, isNative: true, isManaged: false);
+
+        Assert.Equal(
+            "# Header\nmanaged\tK.A\tCooperative\t#30\nnative\tK.A\tWarpLayout\t#11\nnative\tK.B\tCooperative\t#10\n" +
+            "native\tK.BNew\tCooperative\t#10\nnative\tK.C\tWarpLayout\t#12\nnative\tK.D\tUnlisted\t#?\n" +
+            "native\tK.E\tWarpLayout\t#?\n",
+            received);
+        Assert.False(IsValidIssueTag(UnknownIssueTag));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void RenderReceived_RowsOfTheExpectedList_GivesTheSameFile()
+    {
+        var expected = File.ReadAllText(RepositoryPaths.Combine(
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Core", "StateMachineFallbacks.expected.txt"));
+        var rows = ParseExpectedRows(expected, isNative: true, isManaged: true);
+
+        var received = RenderReceived(expected, rows, isNative: true, isManaged: true);
+
+        Assert.NotEmpty(rows);
+        Assert.Equal(NormalizeLineEnds(expected), received);
+    }
+
+    // The issue of a row whose reason no listed row has, or has under several issues: the list refuses it, so a person
+    // names the issue before the row is accepted
+    private const string UnknownIssueTag = "#?";
+
+    /// <summary>
+    /// The expected list as this build would write it: its comments, the listed rows of a model that was not built, and
+    /// the rows of the build with the issue they are listed under (a new row: the one issue of its reason).
+    /// </summary>
+    private static string RenderReceived(string expectedText,
+        List<(string Kind, string Method, string Reason)> actualRows, bool isNative, bool isManaged)
+    {
+        var listed = new List<((string Kind, string Method, string Reason) Row, string Issue)>();
+        var text = new System.Text.StringBuilder();
+        foreach (var rawLine in expectedText.AsSpan().EnumerateLines())
+        {
+            var line = rawLine.Trim();
+            if (line.IsEmpty)
+            {
+                continue;
+            }
+
+            if (line[0] == '#')
+            {
+                text.Append(line).Append('\n');
+                continue;
+            }
+
+            var (kind, method, reason, issue) = SplitTabs(line, expectedColumns: 4);
+            listed.Add(((kind, method, reason), issue));
+        }
+
+        var rows = listed.Where(entry => !(entry.Row.Kind == "native" ? isNative : isManaged)).ToList();
+        rows.AddRange(actualRows.Select(row => (row, FindIssueTag(row, listed))));
+        rows.Sort(static (left, right) => CompareRows(left.Row, right.Row));
+        foreach (var (row, issue) in rows)
+        {
+            text.Append(FormatRow(row)).Append('\t').Append(issue).Append('\n');
+        }
+
+        return text.ToString();
+    }
+
+    private static string FindIssueTag((string Kind, string Method, string Reason) row,
+        List<((string Kind, string Method, string Reason) Row, string Issue)> listed)
+    {
+        foreach (var entry in listed)
+        {
+            if (entry.Row == row)
+            {
+                return entry.Issue;
+            }
+        }
+
+        var issues = listed
+            .Where(entry => entry.Row.Kind == row.Kind && entry.Row.Reason == row.Reason)
+            .Select(static entry => entry.Issue)
+            .Distinct()
+            .ToList();
+        return issues.Count == 1 ? issues[0] : UnknownIssueTag;
+    }
+
+    private static string NormalizeLineEnds(string text)
+    {
+        var lines = new List<string>();
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            lines.Add(line.ToString());
+        }
+
+        return string.Join("\n", lines);
     }
 
     private static List<(string Kind, string Method, string Reason)> ParseActualRows(

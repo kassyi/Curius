@@ -57,7 +57,10 @@ internal static class NativeStackTranslator
         }
         catch (Exception ex)
         {
-            return new KernelCppText(InternalError(ex), default, stateMachine.ErrorSites);
+            // [WHY] Not swallowed: the kernel states the failure as #error and CURI0048 reports it
+            return new KernelCppText(InternalErrorSite.CreateErrorSource(ex), default, stateMachine.ErrorSites,
+                InternalError: InternalErrorSite.Create(methodSymbol.Name, ex, plan.FailureNode, plan.SemanticModel,
+                    plan.Declaration.Identifier.GetLocation()));
         }
     }
 
@@ -131,15 +134,18 @@ internal static class NativeStackTranslator
         }
         catch (Exception ex)
         {
+            // [WHY] Not swallowed: the function states the failure as #error and CURI0048 reports it
             return new DeviceStackForm(
                 HasForm: false,
                 Signature: "",
                 Source: "",
-                ModuleBody: InternalError(ex),
+                ModuleBody: InternalErrorSite.CreateErrorSource(ex),
                 Includes: null,
                 Structs: null,
                 ErrorSites: default,
-                Failed: true);
+                Failed: true,
+                InternalError: InternalErrorSite.Create(context.TargetSymbol.Name, ex, plan.FailureNode,
+                    plan.SemanticModel, methodDeclaration.Identifier.GetLocation()));
         }
     }
 
@@ -188,9 +194,6 @@ internal static class NativeStackTranslator
         StateMachineReason.ForNative(obstacle) is { } reason
             ? new StateMachineFallback(KernelHostNames.GetMessageName(method), reason)
             : default;
-
-    private static string InternalError(Exception ex) =>
-        $"/*\n{ex}\n*/\n#error \"Internal Compiler Error: Check comments for details\"\n";
 
     // // Curius: runs on the state machine under CuriusNativeBarrierModel=Stack, as its stack body could not be lowered:
     // <method>: <failure>

@@ -73,6 +73,28 @@ public class StructOrderingTests : TranspilerTestBase
         Assert.Equal(["StructBodyEdge_Inner", "StructBodyEdge_Outer"], sorted.Select(static s => s.Name));
     }
 
+    // The setter of a property is emitted with the struct, and its parameter has the type of the property: a struct named
+    // only there (not in a body of the accessor) is defined before the struct that has the setter
+    [Theory]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("SetterEdge_SetHolder", "SetterEdge_SetValue")]
+    [InlineData("SetterEdge_ArrowHolder", "SetterEdge_ArrowValue")]
+    [InlineData("SetterEdge_InitHolder", "SetterEdge_InitValue")]
+    [InlineData("SetterEdge_NullableHolder", "SetterEdge_NullableValue")]
+    [InlineData("SetterEdge_ArrayHolder", "SetterEdge_ArrayValue")]
+    [InlineData("SetterEdge_GetHolder", "SetterEdge_GetValue")]
+    public void TopologicallySortedStructs_StructNamedOnlyAsASetterValue_PutsItFirst(string holderName, string valueName)
+    {
+        // mutant: StructBodyDependencies does not add the type of a property that has accessor functions
+        var holder = GetLocalTypeSymbol(holderName);
+        var value = GetLocalTypeSymbol(valueName);
+
+        var sorted = StructOrdering.GetTopologicallySortedStructs([holder, value], GetLocalCompilation());
+
+        Assert.Equal([valueName, holderName], sorted.Select(static s => s.Name));
+    }
+
     // The types of every emitted body: a constructor, a computed property, a field initializer; not a method
     [Fact]
     [Category(TestCategory.Unit)]
@@ -221,5 +243,95 @@ struct StructBodyEdge_NamesOnly
         V = v + StructBodyEdge_HostOnly.Value + StructBodyEdge_HostOnly.Twice(v);
         V += nameof(StructBodyEdge_HostOnly).Length;
         V += new StructBodyEdge_Inner(v).V;
+    }
+}
+
+struct SetterEdge_SetValue
+{
+    public int Y;
+}
+
+struct SetterEdge_SetHolder
+{
+    public int X;
+
+    public SetterEdge_SetValue Sink
+    {
+        set { X = 1; }
+    }
+}
+
+struct SetterEdge_ArrowValue
+{
+    public int Y;
+}
+
+struct SetterEdge_ArrowHolder
+{
+    public int X;
+
+    public SetterEdge_ArrowValue Sink
+    {
+        set => X = 2;
+    }
+}
+
+struct SetterEdge_InitValue
+{
+    public int Y;
+}
+
+struct SetterEdge_InitHolder
+{
+    public int X;
+
+    public SetterEdge_InitValue Sink
+    {
+        init { X = 3; }
+    }
+}
+
+struct SetterEdge_NullableValue
+{
+    public int Y;
+}
+
+struct SetterEdge_NullableHolder
+{
+    public int X;
+
+    public SetterEdge_NullableValue? Sink
+    {
+        set { X = 1; }
+    }
+}
+
+struct SetterEdge_ArrayValue
+{
+    public int Y;
+}
+
+struct SetterEdge_ArrayHolder
+{
+    public int X;
+
+    public SetterEdge_ArrayValue[] Sink
+    {
+        set { X = 1; }
+    }
+}
+
+struct SetterEdge_GetValue
+{
+    public int Y;
+}
+
+struct SetterEdge_GetHolder
+{
+    public int X;
+
+    public SetterEdge_GetValue Sink
+    {
+        get { return default(SetterEdge_GetValue); }
     }
 }

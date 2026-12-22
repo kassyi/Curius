@@ -54,7 +54,7 @@ internal static class HoistedFieldTypeResolver
             return semanticModel.Compilation.GetSpecialType(SpecialType.System_Int32);
         }
 
-        throw new InvalidOperationException(BuildErrorMessage(field, semanticModel, kernelName, declaredSymbol, type1, type2));
+        throw new InvalidOperationException(BuildErrorMessage(field, kernelName, declaredSymbol, type1, type2));
     }
 
     // [WHY] An argument temporary holds the value the callee receives, converted to the parameter type: a target-typed
@@ -117,25 +117,12 @@ internal static class HoistedFieldTypeResolver
 #pragma warning disable RS0030 // Source and symbol text for a human-readable internal-error report only
     private static string BuildErrorMessage(
         VariableDeclaratorSyntax field,
-        SemanticModel semanticModel,
         string kernelName,
         ISymbol? declaredSymbol,
         ITypeSymbol? type1,
         ITypeSymbol? type2)
     {
         var fieldName = field.Identifier.ValueText;
-        var origLocation = semanticModel.GetOriginalLocation(field);
-
-        string locationText;
-        if (origLocation != null && origLocation.IsInSource)
-        {
-            var lineSpan = origLocation.GetLineSpan();
-            locationText = $"{lineSpan.Path}({lineSpan.StartLinePosition.Line + 1},{lineSpan.StartLinePosition.Character + 1})";
-        }
-        else
-        {
-            locationText = "not mapped (the node was synthesized by lowering)";
-        }
 
         var declaredTypeText = (field.Parent as VariableDeclarationSyntax)?.Type.ToFullString().Trim() ?? "";
         var initializerText = field.Initializer?.Value.ToFullString().Trim() ?? "<none>";
@@ -159,7 +146,6 @@ internal static class HoistedFieldTypeResolver
 
         return
             $"Curius internal compiler error: cannot determine the type of the hoisted state-machine field '{fieldName}' in kernel '{kernelName}'.\n" +
-            $"Original location: {locationText}\n" +
             $"Declared type: {declaredTypeText}\n" +
             $"Initializer: {initializerText}\n" +
             $"Lookup 1, declared local symbol: {lookup1Text}\n" +

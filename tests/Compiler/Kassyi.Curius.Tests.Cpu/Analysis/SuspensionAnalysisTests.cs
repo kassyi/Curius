@@ -63,6 +63,89 @@ public class SuspensionAnalysisTests
         Assert.Equal(expected, SuspensionAnalysis.ReachesBlockBarrier(method, s_compilation));
     }
 
+    // Run<First<int>> reaches the barrier through Run<Second<Layer<int>>>. HostOnly, which nothing calls, would close a cycle
+    // of growing constructions, and the walk would stop at the second Run. A method, a Dispose and a method of a generic
+    // interface are reached
+    // mutant: a reached type argument adds every unmarked method of its struct (false for all)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ViaStep")]
+    [InlineData("ViaDispose")]
+    [InlineData("ViaGenericInterface")]
+    public void IsSuspendingFunction_HostOnlyMethodWouldCloseTheCycle_FindsTheBarrier(string methodName)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation("""
+            using System;
+            using Kassyi.Curius.Core;
+
+            namespace HostClosedCycle;
+
+            public interface IStep { void Step(); }
+
+            public interface ITake<T> { void Take(T value); }
+
+            public struct Layer<T> { public T Value; }
+
+            public struct First<T> : IStep, IDisposable, ITake<int>
+            {
+                public void Step() => Functions.Run(default(Second<Layer<T>>));
+
+                public void Dispose() => Functions.Use(default(Second<Layer<T>>));
+
+                public void Take(int value) => Functions.Give(default(Second<Layer<T>>), value);
+            }
+
+            public struct Second<T> : IStep, IDisposable, ITake<int>
+            {
+                public void Step() => Gpu.SyncThreads();
+
+                public void Dispose() => Gpu.SyncThreads();
+
+                public void Take(int value) => Gpu.SyncThreads();
+
+                public void HostOnly()
+                {
+                    Functions.Run(default(First<T>));
+                    Functions.Use(default(First<T>));
+                    Functions.Give(default(First<T>), 1);
+                }
+            }
+
+            public static class Functions
+            {
+                [GpuDeviceFunction]
+                public static void Run<Q>(Q step) where Q : struct, IStep => step.Step();
+
+                [GpuDeviceFunction]
+                public static void Use<Q>(Q value) where Q : struct, IDisposable
+                {
+                    using (value)
+                    {
+                    }
+                }
+
+                [GpuDeviceFunction]
+                public static void Give<Q, V>(Q taker, V value) where Q : struct, ITake<V> => taker.Take(value);
+
+                [GpuDeviceFunction]
+                public static void ViaStep() => Run(default(First<int>));
+
+                [GpuDeviceFunction]
+                public static void ViaDispose() => Use(default(First<int>));
+
+                [GpuDeviceFunction]
+                public static void ViaGenericInterface() => Give(default(First<int>), 1);
+            }
+            """);
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var functions = compilation.GetTypeByMetadataName("HostClosedCycle.Functions");
+        Assert.NotNull(functions);
+        var method = functions.GetMembers(methodName).OfType<IMethodSymbol>().Single();
+
+        Assert.True(SuspensionAnalysis.IsSuspendingFunction(method, compilation));
+        Assert.True(SuspensionAnalysis.ReachesBlockBarrier(method, compilation));
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void GetSuspendingCallees_BodyCallingStructConstructor_ExcludesStructConstructor()

@@ -39,6 +39,7 @@ public class InParameterAliasingTests
     [InlineData("PointerParameter", "p", "Single")]
     [InlineData("SelfHoldingStruct", "p", "AliasSelfHolder")]
     [InlineData("RefReadOnlyBesideRef", "p", "Single")]
+    [InlineData("SecondConstruction", "b", "Int32")]
     public void TryFindWitness_WritableRegionBesideTheIn_NamesTheParameterAndTheRegion(
         string kernel, string other, string region)
     {

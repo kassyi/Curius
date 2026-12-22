@@ -22,6 +22,37 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </remarks>
 internal static class SharedMemorySiteKey
 {
+    /// <summary>
+    /// The text of CURI0003 for a creation that is not in the body of a member: a field, a property or a primary
+    /// constructor initializer has no body that the key could count the creation in.
+    /// </summary>
+    public const string OutsideBody =
+        "SharedMemory<T> created in a field or property initializer; create it in the kernel and assign the member";
+
+    /// <summary>
+    /// Whether <paramref name="creation"/>, which may be a node of a lowered body, is in the body of a member, which
+    /// <see cref="Compute"/> needs; false for an initializer of a field or property. A creation that is not mapped to its
+    /// source stays true here: <see cref="Compute"/> reports that as the broken invariant it is.
+    /// </summary>
+    public static bool IsInMemberBody(SemanticModel semanticModel, BaseObjectCreationExpressionSyntax creation) =>
+        !semanticModel.TryGetOriginalNode(creation, out var originalNode, out _) || HasBodyOwner(originalNode);
+
+    /// <summary>
+    /// Reports a creation that is not in the body of a member (<see cref="OutsideBody"/>) and writes a placeholder for
+    /// it; false, with nothing written, when it is in one.
+    /// </summary>
+    public static bool TryFailOutsideBody(BaseObjectCreationExpressionSyntax creation, ref TranspileContext context)
+    {
+        if (IsInMemberBody(context.Query.SemanticModel, creation))
+        {
+            return false;
+        }
+
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, creation, OutsideBody);
+        context.Visitor.AppendUnsupportedPlaceholder(creation);
+        return true;
+    }
+
     /// <summary>Computes the key of a <c>SharedMemory&lt;T&gt;</c> creation, which may be a node of a lowered body.</summary>
     public static ulong Compute(SemanticModel semanticModel, BaseObjectCreationExpressionSyntax creation,
         INamedTypeSymbol? constructedStructType = null)
