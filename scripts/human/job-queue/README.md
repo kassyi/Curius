@@ -64,6 +64,12 @@ The second after Space again: the queue runs, the play mark is on the screen and
 
 ![The resumed queue, with the play mark](images/resumed.svg)
 
+While an exclusive job (`run --exclusive`) holds the queue, a line under the header says so: `draining` with the
+number of jobs that still run, or how long it has run, when it is expected to end, how many jobs wait, and who asked for
+it and why. The other jobs wait for `alone jnnnn`. Space and `s` then change nothing and say why:
+
+![An exclusive job waits for the running jobs](images/exclusive.svg)
+
 Below the jobs, the agent chats that wait for an answer of the person (the files of
 `scripts/human/chat-status.js`, read every 2 s): one row per chat, first those that ask through a tool (`?`, a choice
 question or a permission prompt, in yellow), then those whose reply leaves a question open (`…?`); the most recent wait
@@ -117,6 +123,7 @@ only (no `enum`, `namespace` or parameter properties) and Node built-in modules 
 | `server-job-messages.ts`                                                                                               | The handlers of the messages about the client's own job: `request`, `adopt`, `started`, `done`, `report`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `server-job-state.ts`                                                                                                  | The decisions about one job record as pure functions: identity (`isSameClient`), `planRegistration`, `planClose`, `planObservation`, `planReport`, `outcomeOfEnd`, `cancelTargets`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `priority.ts` | The priorities of the chats (`job-queue.js priority`): how they share the queue, their file `priorities.json`, and the lines `status` and `priority` print; checked in `priority-checks.ts` |
+| `exclusive.ts` | The exclusive runs (`run --exclusive`): the field of the wire and the state file, and the lines that `status`, the live view and a refusal print; checked in `exclusive-checks.ts` and, with real clients, `self-test-exclusive.ts` |
 | `state-file.ts` | Reading and writing the small files that keep one setting each for the next scheduler (`grant-mode.json`, `priorities.json`) |
 | `server-control-messages.ts`                                                                                           | The handlers of the messages that act on the queue: `status`, `cancel`, `move`, `set-weight`, `start`, `pause`, `resume`, `await`, `stop`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `server-job.ts`                                                                                                        | The job record the server keeps (`ServerJob`), how `status` shows it, and the invariant of the records (`checkRecords`, for the self-test)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -197,6 +204,19 @@ sequenceDiagram
     says that it is paused. Each waiting client is sent `paused` once (not the client of a started turn, which the
     pause does not hold), and a client that queues later has `paused` in its `queued`; both print one line. For the same
     reason `pause --until-idle` may return while a started turn still waits for its resource, which then starts later.
+-   **Exclusive runs** (`run --exclusive --reason "<why>"`, with `--gpu` a GPU turn): `Scheduler.exclusiveJob()` is the
+    exclusive job that runs, else the first waiting one that could run (by pin, then arrival); nothing about the hold is
+    stored, so it ends with the job, however that ends. `exclusiveHold(job)`, read through `isBlocked`, keeps every
+    other waiting job back from every kind of grant, and the exclusive one while anything runs (remote jobs too). Not
+    kept back is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
+    registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (it waits only for an
+    exclusive run without the GPU). One that waits for its `--after` job holds nothing yet, and nor does any while the
+    queue is paused; one whose client is away holds the queue until it is back or counts as lost (`ClientGraceMs`).
+    It takes every slot, as does the command of an exclusive turn. The builds of its command run before, as a job of
+    their own that is not exclusive. While one holds the queue, `pause`, `resume`, `start` and `stop` are refused with
+    the code `exclusive`; `cancel` is not. `release-exclusive <id> --force` takes the mark off a running one and
+    leaves it one slot; its client warns at once and again at its end. A job whose command waits (`wait <id>`) for a job
+    that is held never ends by itself: `status` shows `draining` with one job left; cancel either of them.
 -   **Dependencies grant on evidence**: a job `--after` another is granted only when that job has a recorded outcome
     that lets it run (`succeeded`, or any outcome with `--keep-if-failed`), never because the other job is gone.
 -   **Order**: response ratio (`hrrn`, the default), then two fairness rules (`fairOrder`): a job that has waited longer
@@ -223,7 +243,8 @@ sequenceDiagram
     running shared turn has held the lock for `settleMs` (from the latest start of its holders, not from the grant; a
     turn whose command holds nothing yet has not settled). A holder counts on the resource of the turn that started it.
 -   **What a waiting job waits for**: `Scheduler.waitFor` answers by the rules of `grant()`, in its order: the
-    predecessor (`after`), the client (`away`), the startup grace (`restart`), the pause, a turn (`gpu`, or `gpu-memory`
+    predecessor (`after`), the client (`away`), the startup grace (`restart`), an exclusive job (`exclusive`, and `drain`
+    for that job itself), the pause, a turn (`gpu`, or `gpu-memory`
     when the first waiting turn of its resource waits for the probe, and `headroom` for a turn that compiles and does not fit
     the machine's free memory), the slots, the memory pool, the machine's free memory (`headroom`, below), else the jobs ordered first (`in-line`). It goes out in every outlook (`queued`, `waiting`, `status`) with `latestEndAt`, the end at the
     longest recorded run time. The scheduler tells every change of it; the client prints a new one at most every 30 s
@@ -695,6 +716,11 @@ optional, and send a higher version only on the messages that need it (`wireVers
 `resume` are version 3 messages like `start`, with no new version: a scheduler of version 3 from an older checkout
 answers `unknown message type` (the client prints the hint to stop it), and ignores `paused` in the state file.
 
+`exclusive` in `request` and `adopt` must not be ignored: a scheduler that knows it answers with `exclusive` in
+`queued`, and a client that gets none leaves the queue with the hint to stop the older scheduler, without running the
+command. `parent` is optional: without it (an older client) a `run --gpu` inside a queued job waits until the exclusive
+run is over, which waits for that job; cancel one of them.
+
 A shared GPU turn is the same kind of addition: `share`, `shareReason` and `resource` in `request` and `adopt`, `share` in `granted`,
 `resource`, `share`, `shareReason` and `turn` in a job of `status` and of the state file, and `resources` in `status`. All are
 optional (including `ShareAnswer.reason` and `Classification.shareReason` on plugins, and `downgrade.shareReason`) and need no new version, and each falls back to the stricter reading when it is ignored: an older client sends
@@ -729,7 +755,7 @@ their old meaning.
    PowerShell) and Linux; CI runs it on both (`.github/workflows/script-types.yml`). A failure prints the check or the
    part that failed before the error. The ports are below 32768 (`firstTestPort`): Linux gives the ports from there up
    to outgoing connections, and a scheduler cannot listen on a port one of them uses. Before the run takes its
-   24 ports, it connects to each on 127.0.0.1 and draws again (up to 50 times, then fails naming the ports) unless
+   26 ports, it connects to each on 127.0.0.1 and draws again (up to 50 times, then fails naming the ports) unless
    every connection is refused: on Windows a scheduler can listen on 127.0.0.1 at a port another program listens on
    at 0.0.0.0, and that program then answers the test's clients.
 3. For a change to a scheduling decision, add a case to `scheduler-checks.ts` and show that a one-line mutant of the
