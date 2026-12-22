@@ -14,7 +14,8 @@ public static class RoslynTestUtility
 {
     private static readonly CSharpParseOptions s_parseOptions = new(LanguageVersion.Preview);
 
-    private static readonly Lazy<CSharpCompilation> s_compilerSources = new(CreateCompilerSourceCompilation);
+    private static readonly Lock s_compilerSourcesLock = new();
+    private static readonly WeakReference<CSharpCompilation?> s_compilerSources = new(null);
 
     /// <summary>Resolves the absolute path to the TestCases directory relative to the caller test file.</summary>
     public static string GetTestCasesDirectory([CallerFilePath] string callerFilePath = "")
@@ -184,10 +185,28 @@ public static class RoslynTestUtility
 
     /// <summary>
     /// Gets a compilation of every source file of the compiler project (outside its <c>obj</c> and <c>bin</c>
-    /// directories), each tree with its full path, parsed once per process, for the architecture tests that scan the
-    /// compiler.
+    /// directories), each tree with its full path, for the architecture tests that scan the compiler.
     /// </summary>
-    public static CSharpCompilation CompilerSourceCompilation => s_compilerSources.Value;
+    /// <remarks>
+    /// Shared while a caller holds it and parsed again after that: keeping it for the whole run held about 80 MB for
+    /// the few test classes that read it.
+    /// </remarks>
+    public static CSharpCompilation CompilerSourceCompilation
+    {
+        get
+        {
+            lock (s_compilerSourcesLock)
+            {
+                if (!s_compilerSources.TryGetTarget(out var compilation))
+                {
+                    compilation = CreateCompilerSourceCompilation();
+                    s_compilerSources.SetTarget(compilation);
+                }
+
+                return compilation;
+            }
+        }
+    }
 
     /// <summary>
     /// Creates a compilation of every source file compiled into <c>Kassyi.Curius.Compiler</c>, including linked
