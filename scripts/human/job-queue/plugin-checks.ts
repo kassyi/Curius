@@ -190,7 +190,7 @@ async function checkConfig(assert: AssertModule): Promise<void> {
     assert.strictEqual(runResult.status, UsageExitCode, "run with broken config exits with code 2");
     assert.match(runResult.stderr, /config/i);
 
-    const unusedPort = 20000 + Math.floor(Math.random() * 10000);
+    const unusedPort = await firstTestPort();
     const statusResult = spawnSync(process.execPath, [EntryScript, "status", "--port", String(unusedPort)], {
       encoding: "utf8",
       windowsHide: true,
@@ -568,7 +568,7 @@ async function checkHardeningAndConfigForwarding(assert: AssertModule): Promise<
       }
     };
 
-    const basePort = firstTestPort();
+    const basePort = await firstTestPort();
     const cleanBaseEnv = (stateDir: string, extraConfigEnv?: string): NodeJS.ProcessEnv => {
       const env: NodeJS.ProcessEnv = { ...process.env };
       delete env.JOB_QUEUE_CONFIG;
