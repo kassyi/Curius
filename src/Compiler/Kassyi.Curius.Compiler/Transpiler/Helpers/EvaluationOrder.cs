@@ -158,23 +158,12 @@ internal static class EvaluationOrder
     }
 
     // [WHY] A member of a struct that Curius emits is resolved before the dialect mapping, as an ordinary member access
-    // resolves it: the mapping takes any member named Length or Count for an array length
-    private static string GetMemberName(ISymbol member, ref TranspileContext context)
-    {
-        if (UnalignedMemberPath.IsNullableValue(member))
-        {
-            return member.Name;
-        }
-
-        var dialect = context.Emitter.Dialect;
-        var name = CppNameResolver.Resolve(member, member.Name, dialect);
-        return name.Kind == CppNameKind.Verbatim &&
-               member.ContainingType is { } owner &&
-               dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
-               !isCall && mapped is not null
-            ? mapped
-            : name.ToString();
-    }
+    // resolves it: the mapping takes any member named Length or Count for an array length, and a tuple element with such
+    // a name is the field Item1
+    private static string GetMemberName(ISymbol member, ref TranspileContext context) =>
+        UnalignedMemberPath.IsNullableValue(member)
+            ? member.Name
+            : MemberNameSpelling.Of(member, member.ContainingType, context.Emitter.Dialect);
 
     /// <summary>Writes <c>auto __curius_seq_&lt;n&gt; = &lt;location&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
     public static int DeclareCopy(ref TranspileContext context, in LocationTemp source)
