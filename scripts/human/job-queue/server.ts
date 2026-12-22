@@ -1072,6 +1072,7 @@ export class JobServer {
       // A paused queue stays: the scheduler would forget the pause when it exits
       if (scheduler.isIdle() && !scheduler.paused && Date.now() - this.idleSince >= IdleExitMs) {
         this.log("idle; exiting");
+        this.tuner?.record.flush();
         process.exit(0);
       }
     }, 60 * 1000).unref();

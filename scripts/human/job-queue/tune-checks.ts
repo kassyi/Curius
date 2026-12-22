@@ -156,12 +156,13 @@ export async function checkMemoryUseRecord(assert: AssertModule): Promise<void> 
     read(Start + 120000, 2000, []); // no job runs: not the state the number is for
     assert.deepStrictEqual(record.counted(), { jobs: 2, hours: (2 * FreeMemorySampleMs) / 3600000 });
     const [measured] = record.measured();
-    const bins = (mb: number) => Math.round(mb / BinMb);
+    const bins = (mb: number) => Math.ceil(mb / BinMb);
     assert.deepStrictEqual(measured?.use, histogram([bins(1000), bins(2000), 0]));
     // 10000 less 5000 free less 1000 of the job; 10000 less 4000 less 2000
     assert.deepStrictEqual(measured?.outside, histogram([Math.ceil(4000 / BinMb), Math.ceil(4000 / BinMb)]));
     assert.deepStrictEqual(record.lastDay(Start + 150000), { belowMinutes: 0.5, hours: 4 / 120 });
-    assert.strictEqual(record.lastDay(Start + 25 * 3600000).belowMinutes, 0, "over a day ago");
+    assert.strictEqual(record.lastDay(Start + 24 * 3600000).belowMinutes, 0.5, "exactly a day");
+    assert.strictEqual(record.lastDay(Start + 24 * 3600000 + 1).belowMinutes, 0, "a block partly over a day ago");
 
     // Runs: the mean of the other jobs beside it, a short or failed one and one never read left out
     const ran = { command: "x", worktree: "w", ms: 90000 };
@@ -200,6 +201,26 @@ export async function checkMemoryUseRecord(assert: AssertModule): Promise<void> 
       assert.strictEqual(new MemoryUseRecord(file, log, Start).measured().length, 0, bad.slice(0, 80));
       assert.strictEqual(lines.length, 1, `${bad.slice(0, 80)} is reported`);
     }
+  });
+}
+
+/** Several jobs that each hold less than half a bin, and a scheduler that ends before the tenth reading. */
+export async function checkSmallAndUnsavedUse(assert: AssertModule): Promise<void> {
+  await withDirectory((directory) => {
+    const file = path.join(directory, "memory-use.json");
+    const record = new MemoryUseRecord(file, () => {}, Start);
+    record.flush();
+    assert.ok(!fs.existsSync(file), "nothing to save");
+    const small = BinMb / 2 - 1;
+    record.add({ at: Start, totalMb: 10000, freeMb: 10000 - small, reserveMb: 0, held: new Map([[1, small]]) });
+    const [measured] = record.measured();
+    const shares = shortShares(measured?.use ?? [], measured?.outside ?? [], 2 * BinMb, 5);
+    assert.deepStrictEqual(shares, [0, 0, 1, 1, 1], "three jobs hold over one bin, five over two: never shown as none");
+    record.flush();
+    assert.strictEqual(new MemoryUseRecord(file, () => {}, Start).counted().jobs, 1, "saved before the tenth reading");
+    record.ended(1, { command: "x", worktree: "w", ms: 90000 }, Start + 1);
+    record.flush();
+    assert.strictEqual(new MemoryUseRecord(file, () => {}, Start + 2).runs.length, 1, "a run alone is saved too");
   });
 }
 
@@ -407,6 +428,7 @@ export const TuneChecks: Record<string, (assert: AssertModule) => void | Promise
   checkSlowdown,
   checkSettledJobs,
   checkMemoryUseRecord,
+  checkSmallAndUnsavedUse,
   checkJobTuner,
   checkTuneText,
   checkTuneCommand,

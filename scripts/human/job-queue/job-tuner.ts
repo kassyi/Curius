@@ -189,7 +189,8 @@ const LimitText: Record<TuneStatus["limit"], string> = {
 /** Where the number comes from: the record, the slowdown, and the last day against the budget. */
 export function describeTune(status: TuneStatus): string[] {
   const { counted, needed, slowdown, lastDay } = status;
-  const day = lastDay.hours >= 23.5 ? "last 24 h" : `last 24 h (${lastDay.hours.toFixed(1)} h of it read)`;
+  // The blocks of a whole day span 23.5 to 24 hours
+  const day = lastDay.hours >= 23 ? "last 24 h" : `last 24 h (${lastDay.hours.toFixed(1)} h of it read)`;
   return [
     `${jobsText(status.jobs)} at once (${LimitText[status.limit]}` +
       (status.limit === "memory" && status.wholeJobs !== undefined

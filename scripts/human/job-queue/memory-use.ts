@@ -160,6 +160,7 @@ export class MemoryUseRecord {
   }
 
   private addHeld(block: Block, usedMb: number, held: ReadonlyMap<number, number>): void {
+    // Every amount is rounded up: the bins of several jobs are added, and must not show more room than there was
     let jobsMb = 0;
     for (const [id, mb] of held) {
       let seen = this.seen.get(id);
@@ -171,10 +172,9 @@ export class MemoryUseRecord {
       seen.readings++;
       seen.others += held.size - 1;
       jobsMb += mb;
-      addTo(block.use, Math.round(mb / BinMb));
+      addTo(block.use, Math.ceil(mb / BinMb));
     }
     if (held.size > 0) {
-      // Rounded up, so that the bins never show more room than there was
       addTo(block.outside, Math.max(0, Math.ceil((usedMb - jobsMb) / BinMb)));
     }
   }
@@ -190,6 +190,7 @@ export class MemoryUseRecord {
     const text = `${succeeded.worktree}\n${succeeded.command}`;
     const key = createHash("sha256").update(text).digest("hex").slice(0, 16);
     this.kept.runs.push({ at: now, key, ms: Math.round(succeeded.ms), others: seen.others / seen.readings });
+    this.unsaved++;
   }
 
   /** The blocks in which jobs were measured. */
@@ -214,14 +215,21 @@ export class MemoryUseRecord {
     return { jobs, hours: (readings * FreeMemorySampleMs) / 3600000 };
   }
 
-  /** The minutes of the last 24 hours with less than the reserve free, and the hours of it that were read. */
+  /** Minutes with less than the reserve free, and hours read, in the blocks that lie wholly in the last 24 hours. */
   lastDay(now = Date.now()): { belowMinutes: number; hours: number } {
-    const blocks = this.kept.blocks.filter((block) => block.from + BlockMs > now - 24 * 60 * 60 * 1000);
+    const blocks = this.kept.blocks.filter((block) => block.from >= now - 24 * 60 * 60 * 1000);
     const total = (pick: (block: Block) => number) => blocks.reduce((all, block) => all + pick(block), 0);
     return {
       belowMinutes: (total((block) => block.below) * FreeMemorySampleMs) / 60000,
       hours: (total((block) => block.readings) * FreeMemorySampleMs) / 3600000,
     };
+  }
+
+  /** Saves what the file does not have yet: for the end of the scheduler. */
+  flush(): void {
+    if (this.unsaved > 0) {
+      this.save();
+    }
   }
 
   save(): void {

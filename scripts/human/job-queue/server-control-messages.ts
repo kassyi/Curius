@@ -341,6 +341,7 @@ function stop(connection: Connection): void {
   if (Date.now() >= scheduler.holdUntil) {
     server.store.persist();
   }
+  server.tuner?.record.flush();
   server.stopping = true;
   server.probes.stopAll();
   server.memory.stop();
