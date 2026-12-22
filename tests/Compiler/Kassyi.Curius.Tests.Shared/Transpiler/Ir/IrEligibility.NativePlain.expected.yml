@@ -3451,7 +3451,10 @@
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.StructFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.StructMemberStorageKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", kind: "DeviceFunction", count: 1}
-- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/ForStatement", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", unsupported: "NativePlain:IrFor/-", count: 1}
+- {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.Sum", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.SumAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.SuspendingCalleeKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackStorageAcrossSplitDifferentialKernels.cu.cs", method: "StackStorageAcrossSplitDifferentialKernels.SuspendingCalleeLoopKernel", kind: "Kernel", count: 1}
@@ -5738,7 +5741,10 @@
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfCopiedPair", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/PackedLayout", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfCopiedPair", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfInlineArray", kind: "DeviceFunction", count: 1}
-- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfInlineArray", reason: "OpaqueNode", detail: "UnsupportedOperation/ForEachStatement", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfInlineArray", reason: "UnsupportedForm", detail: "NativePlain:IrForEach/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfInlineArray", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfInlineArray", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfInlineArray", unsupported: "NativePlain:IrForEach/-", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPair", kind: "DeviceFunction", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPair", reason: "None", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPassedPair", kind: "DeviceFunction", count: 1}
