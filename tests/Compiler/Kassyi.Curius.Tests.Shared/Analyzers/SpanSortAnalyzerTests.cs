@@ -5,7 +5,7 @@ namespace Kassyi.Curius.Tests.Shared.Analyzers;
 /// <summary>
 /// The forms of <c>MemoryExtensions.Sort</c> that device code cannot run are reported as CURI0003 at the argument (or the
 /// call) that causes them (#625); the only other report is the call of <c>Comparer&lt;T&gt;.Create</c>, which no
-/// dialect implements (CURI0109).
+/// dialect implements (CURI0109), and the shared span warning (CURI0132) that every call of the kernels earns.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class SpanSortAnalyzerTests : TranspilerTestBase
@@ -31,8 +31,11 @@ public class SpanSortAnalyzerTests : TranspilerTestBase
             (53, 18, 53, 25, MemoryExtensionsTranspilerRule.ComparisonNotFunction), // a Comparison<int> local
             (59, 18, 59, 38, MemoryExtensionsTranspilerRule.SeveralComparerInterfaces), // IComparer<int> and IComparer<long>
         ];
+        // The kernels sort their parameter in every thread, which the shared span warning reports at each call; that
+        // warning has its own tests
         var actual = diagnostics
-            .Where(static d => d.Id != CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id)
+            .Where(static d => d.Id != CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id &&
+                               d.Id != CuriusDiagnostics.SharedSpanWrittenByEveryThread.Id)
             .Select(static d => (d.Id, Span: d.Location.GetLineSpan(), Message: d.GetMessage()))
             .OrderBy(static d => d.Span.StartLinePosition.Line)
             .Select(static d => (d.Id, Start: (d.Span.StartLinePosition.Line, d.Span.StartLinePosition.Character),
