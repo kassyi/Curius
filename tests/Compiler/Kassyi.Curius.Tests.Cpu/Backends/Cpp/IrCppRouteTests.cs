@@ -28,6 +28,35 @@ public class IrCppRouteTests(ITestOutputHelper output)
     private const string NullSpellingKind = "NullSpelling";
     private const string SessionFailure = "// Curius Transpilation failed for ";
 
+    // The transpiler throws on a call of a function named like the marker of a lowered suspending call that wraps no
+    // call. Here it is in a field initializer of a struct, which is written after the body of the method that reads the
+    // struct. The source is not a file of TestCases/, which the IR corpus tests would list
+    private const string ThrowAfterBodySource = """
+        using Kassyi.Curius.Core;
+
+        namespace ThrowAfterBodyCase;
+
+        public struct ThrowingInitializer
+        {
+            public int A;
+
+            public int Size = __curius_resume(2);
+
+            public ThrowingInitializer(int a)
+            {
+                A = a;
+            }
+
+            private static int __curius_resume(int value) => value;
+        }
+
+        public static class Functions
+        {
+            [GpuDeviceFunction]
+            public static int Read(ThrowingInitializer v) => v.Size;
+        }
+        """;
+
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
 
     private static readonly Lazy<CorpusScan> s_scan = new(ScanCorpus);
@@ -172,9 +201,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
             .ToArray();
         Assert.Empty(unlisted);
 
-        // A generation that threw after the IR route wrote the body has only its message compared. The one method of
-        // the corpus is a case that throws on purpose, on a struct written after the body
-        Assert.Equal(["TestCases/Generators/ExtensionBlockInternalError.cs Ext.Read"], eligible
+        // A generation that threw after the IR route wrote the body would have only its message compared
+        Assert.Empty(eligible
             .Where(static result => result.Comparison?.Ir.ThrewAfterIr == true)
             .Select(static result => result.Method.File + " " + result.Method.Method));
 
@@ -214,12 +242,8 @@ public class IrCppRouteTests(ITestOutputHelper output)
     [Scenario(TestScenario.SadPath)]
     public void Compare_ThrowAfterTheIrBody_FailsUnlessAllowed(bool onCuda)
     {
-        var compilation = IrTestCases.Compile("Generators/ExtensionBlockInternalError.cs");
-        var declaration = compilation.SyntaxTrees
-            .SelectMany(static tree => tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
-            .Single(static method => method.Identifier.ValueText == "Read");
-        var method = compilation.GetSemanticModel(declaration.SyntaxTree).GetDeclaredSymbol(declaration) ??
-                     throw new InvalidOperationException("The case has no method Read.");
+        var compilation = RoslynTestUtility.CreateCompilation(ThrowAfterBodySource);
+        var method = IrTestCases.FindMethod(compilation, "ThrowAfterBodyCase.Functions", "Read");
         ITranspilerDialect dialect = onCuda ? new CuriusCudaDialect() : new StandardCppDialect();
 
         var allowed = IrCppRouteComparer.Compare(compilation, method, dialect, allowThrowAfterIr: true);

@@ -69,9 +69,8 @@ public class IrCudaRouteTests(ITestOutputHelper output)
             .ToArray();
         Assert.Empty(unlisted);
 
-        // A generation that threw after the IR route wrote the body has only its message compared. The one method of
-        // the corpus is a case that throws on purpose, on a struct written after the body
-        Assert.Equal(["TestCases/Generators/ExtensionBlockInternalError.cs Ext.Read"], eligible
+        // A generation that threw after the IR route wrote the body would have only its message compared
+        Assert.Empty(eligible
             .Where(static result => result.Comparison?.Ir.ThrewAfterIr == true)
             .Select(static result => result.Method.File + " " + result.Method.Method));
 
