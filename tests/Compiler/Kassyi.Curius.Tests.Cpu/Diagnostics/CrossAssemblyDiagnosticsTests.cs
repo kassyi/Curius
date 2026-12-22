@@ -520,6 +520,46 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine"));
     }
 
+    // With no switch set, the call moves the kernel to stacks, so it is reported only where the build has no native ones
+    [Theory]
+    [InlineData("true", 0)]
+    [InlineData("false", 1)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task StackOnlyImportedFunction_NoSwitch_ReportsCuri0089OnlyWithoutNativeStacks(
+        string nativeStacks,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = nativeStacks }, library);
+
+        Assert.Equal(expected,
+            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "runs only on the stack models").Count);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.CpuStacksCannotRunKernel.Id));
+    }
+
+    // A suspending library function with neither a state machine nor a managed stack form (its class is not partial)
+    // has nothing for the managed path to run, whether or not the build has native stacks
+    [Theory]
+    [InlineData("true")]
+    [InlineData("false")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SuspendingImportedFunction_NoManagedForm_ReportsCuri0089(string nativeStacks)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs")
+                .Replace("ManagedStackForm = true, StackOnly = true,", "", StringComparison.Ordinal));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = nativeStacks }, library);
+
+        var range = Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
+            "did not emit its managed state machine"));
+        Assert.Equal((Analyzer, 11, 43, 11, 48), range);
+    }
+
     // The finder of the forms that only the state machine cannot keep finds the use of a stack-only library function
     // where the analyzer reports it, and also when both CPU barrier models are Stack, where nothing is reported: the
     // form exists whatever the models, only the report depends on them. A CUDA kernel calls its CUDA text, so it has
