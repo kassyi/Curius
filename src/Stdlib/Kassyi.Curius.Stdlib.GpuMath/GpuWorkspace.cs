@@ -51,7 +51,9 @@ public class GpuWorkspace : IGpuResourceScope
     /// <para>
     /// Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other
     /// threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream
-    /// cannot be tracked: buffers freed during it stay parked until disposal, and allocations come only from the pool.
+    /// cannot be tracked: buffers freed during it stay parked until disposal. A size that the pool lacks is allocated
+    /// from the driver, in relaxed capture mode. A copy from host memory throws <see cref="NotSupportedException"/>,
+    /// because the graph would keep the address of the host memory and not its words.
     /// </para>
     /// </remarks>
     public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;

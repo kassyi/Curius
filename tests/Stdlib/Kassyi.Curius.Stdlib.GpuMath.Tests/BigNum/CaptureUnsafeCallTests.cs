@@ -2,7 +2,8 @@
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// An allocation that misses the pool calls <c>cuMemAlloc</c>, which the driver forbids while the calling thread
+/// The driver calls of GpuMath during a capture that the user started on the workspace stream. A copy from host memory is
+/// refused before the driver is called, in every mode. An allocation that misses the pool calls <c>cuMemAlloc</c>, which the driver forbids while the calling thread
 /// captures in global or thread-local mode. Curius makes the call in relaxed capture mode, so it allocates and the
 /// capture stays valid, in the global context and in the context of an isolated workspace.
 /// </summary>
@@ -88,6 +89,77 @@ public sealed class CaptureUnsafeCallTests
 
         Assert.Null(thrown);
         Assert.Equal(allocationsBefore + 1, workspace.GetMemoryStatistics().DriverAllocations);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CopyFromHost_DuringCapture_ThrowsAndTheCaptureStaysValid()
+    {
+        // The graph would keep the address of the pooled host array, so a later launch would read other words
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(CopyFromHost_DuringCapture_ThrowsAndTheCaptureStaysValid);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(CaptureUnsafeCallTests), Name);
+            return;
+        }
+
+        foreach (var useIsolatedContext in new[] { false, true })
+        {
+            AssertCopyFromHostIsRefused(CUstreamCaptureMode.Relaxed, useIsolatedContext);
+            AssertCopyFromHostIsRefused(CUstreamCaptureMode.ThreadLocal, useIsolatedContext);
+            AssertCopyFromHostIsRefused(CUstreamCaptureMode.Global, useIsolatedContext);
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CountOfAKnownLength_ReplayedAfterTheHostMemoryIsReused_KeepsTheLength()
+    {
+        // mutant: VectorCountExpression.cs:WriteHostCount the length copied from a host array instead of WriteWord
+        // (refused in a capture)
+        CudaCapability.EnsureGpuAvailable();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
+        using var values = new GpuBigIntArray(workspace, 5, 2);
+        using var graph = values.AsVectorizedEnumerable().Count().CompileToGraph(workspace);
+
+        for (var i = 0; i < 3; i++)
+        {
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            var filler = new uint[1000][];
+            for (var j = 0; j < filler.Length; j++)
+            {
+                filler[j] = [uint.MaxValue, uint.MaxValue];
+            }
+
+            graph.Execute();
+            Assert.Equal(5, graph.Result.ToBigInteger());
+            GC.KeepAlive(filler);
+        }
+    }
+
+    private static void AssertCopyFromHostIsRefused(CUstreamCaptureMode mode, bool useIsolatedContext)
+    {
+        // mutant: KernelMemoryHandler.cs:CopyHostToDevice `StreamCaptureGuard.IsCapturing(stream)` replaced by false
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext);
+        using var scope = workspace.ActivateContext();
+        var liveBefore = workspace.GetMemoryStatistics().LiveBuffers;
+
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(workspace.Stream, mode));
+        var fromBigInteger = Record.Exception(() => GpuBigUInt.FromBigInteger(workspace, 12345, 4).Dispose());
+        var fromArray = Record.Exception(() => new GpuBigUInt(workspace, [1u, 2u]).Dispose());
+        var status = CudaDriverApi.cuStreamIsCapturing(workspace.Stream, out var capture);
+        var end = EndCapture(workspace.Stream);
+
+        Assert.IsType<NotSupportedException>(fromBigInteger);
+        Assert.IsType<NotSupportedException>(fromArray);
+        Assert.Equal((CUresult.CudaSuccess, CUstreamCaptureStatus.Active), (status, capture));
+        Assert.Equal(CUresult.CudaSuccess, end);
+        Assert.Equal(liveBefore, workspace.GetMemoryStatistics().LiveBuffers);
+
+        using var after = GpuBigUInt.FromBigInteger(workspace, 12345, 4);
+        Assert.Equal(12345, after.ToBigInteger());
     }
 
     private static void AssertAllocationSucceeds(CUstreamCaptureMode mode, bool useIsolatedContext = false)

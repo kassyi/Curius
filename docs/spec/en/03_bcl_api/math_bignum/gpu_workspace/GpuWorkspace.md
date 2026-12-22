@@ -153,7 +153,7 @@ public IntPtr Stream { get; }
 
 While GpuMath captures an internal graph (`GpuBigIntExpr.CompileToGraph` or wide `ModPow`), this property returns the capture's dedicated non-blocking stream to the capturing thread and always returns this workspace's own stream to other threads. The resulting graph replays on this workspace's stream.
 
-Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream cannot be tracked: buffers freed during it stay parked until disposal. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
+Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream cannot be tracked: buffers freed during it stay parked until disposal. A size that the pool lacks is allocated from the driver, in relaxed capture mode. A copy from host memory (`GpuBigUInt.FromBigInteger`, a constructor that takes an array) throws `NotSupportedException` during any capture, because the graph would keep the address of the host memory and not its words: create such values before the capture.
 
 ## Transcendental
 
