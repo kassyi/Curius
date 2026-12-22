@@ -178,6 +178,8 @@ export interface JobView {
    */
   compileMb?: number;
   compileFrom?: string;
+  /** What the memory headroom counts for its test hosts, in MB, when that was learned to be less than memoryMb. */
+  testMb?: number;
   /** While it runs: how far the compiler servers tied to its worktree have grown since it started, in MB. */
   compileGrowthMb?: number;
   /** The turn resource it uses and how it shares it (absent from older schedulers, and when none was asked). */

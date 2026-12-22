@@ -38,6 +38,8 @@ export interface RecordedRuns {
   keys?: CommandKeys;
   /** The memory the compiler server of the command's worktree grew by while it ran, in MB (history.ts learnCompileMb). */
   compileMb?: number;
+  /** The most the test hosts of the command held together, in MB (history.ts learnTestMb). */
+  testMb?: number;
 }
 
 /** The keys of an entry of the history that has none of its own: its text alone, no directory. */
@@ -112,6 +114,21 @@ export class FallbackIndex {
       }
     }
     return null;
+  }
+
+  /** `valueOf` of every command with the same normalized text (redirections, paths and the like aside). */
+  normalizedValues(
+    command: string,
+    context: KeyContext,
+    valueOf: (entry: RecordedRuns) => number | undefined,
+    keys?: CommandKeys,
+  ): number[] {
+    this.lookup(command, context, keys); // builds the groups
+    const group = (keys ?? commandKeys(command, context)).normalized;
+    const members = group === "" ? undefined : (this._groups as Map<string, string[]>[])[0]?.get(group);
+    return (members ?? [])
+      .map((key) => valueOf(this._commands[key] as RecordedRuns))
+      .filter((value): value is number => value !== undefined);
   }
 }
 

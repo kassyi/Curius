@@ -701,6 +701,22 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
     assert.strictEqual(headroom.chargeMb(running), 100 + 700, "what a grant takes is the whole of both");
     Object.assign(tracker, { budgetTakenMb: () => 0 });
 
+    // Test memory learned below the budget is charged in its place, and what the hosts hold is taken off that
+    const tests = made("node scripts/tests.js", { compiles: false });
+    const teach = (mb: number): void =>
+      server.history.record("node scripts/tests.js", 1000, undefined, 1, context, undefined, undefined, true, {
+        mb,
+        mayLower: true,
+      });
+    teach(50);
+    assert.strictEqual(headroom.chargeMb(tests), 60, "the learned value and a fifth, not the budget of 100");
+    assert.strictEqual(headroom.outstandingMb(tests), 60);
+    Object.assign(tracker, { budgetTakenMb: (id: number) => (id === tests.id ? 45 : 0) });
+    assert.strictEqual(headroom.outstandingMb(tests), 15, "45 of the 60 is taken");
+    Object.assign(tracker, { budgetTakenMb: () => 0 });
+    teach(1000);
+    assert.strictEqual(headroom.chargeMb(tests), 100, "never more than the budget");
+
     // The job's own compilers (a build without the server): what they hold now is taken off the compile memory too
     let own = 200;
     Object.assign(tracker, { compileTakenMb: (id: number) => (id === running.id ? own : 0) });

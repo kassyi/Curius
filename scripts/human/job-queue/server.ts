@@ -28,7 +28,7 @@ import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
 import { errorMessage, RunHistory, type CompileMemory } from "./history.ts";
-import { learnedCompile } from "./memory-tracker.ts";
+import { learnedCompile, learnedTest } from "./memory-tracker.ts";
 import {
   compilesField,
   idField,
@@ -423,6 +423,13 @@ export class JobServer {
     return (job.compiles ?? learned) ? memory.mb : 0;
   }
 
+  /** The memory the headroom counts for the job's test hosts, in MB: learned, at most its test budget (testMemoryMb). */
+  private testChargeMb(job: ServerJob): number {
+    const budgetMb = job.memoryMb ?? 0;
+    const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
+    return budgetMb > 0 ? this.history.testMemoryMb(job.command, context, budgetMb, job.keys) : 0;
+  }
+
   /**
    * The memory headroom of the scheduler: none without options.availableMb, nor with config compilerMemory.grant false,
    * so that jobs are granted as before.
@@ -435,7 +442,7 @@ export class JobServer {
     }
     return {
       availableMb,
-      chargeMb: (job) => (job.memoryMb ?? 0) + this.compileChargeMb(job),
+      chargeMb: (job) => this.testChargeMb(job) + this.compileChargeMb(job),
       outstandingMb: (job) => {
         // The command of a running GPU turn registers as a holder that carries the compile memory from then on
         if (job.gpuTurn === true && this.scheduler.running.some((other) => other.turn === job.id)) {
@@ -444,7 +451,7 @@ export class JobServer {
         // The growth of one physical server is credited to one job of its worktree, not to each of them
         const growth = this.memory.tracker.creditedGrowthMb(job.id) ?? 0;
         // What its test hosts hold is gone from the free memory already
-        const test = Math.max(0, (job.memoryMb ?? 0) - this.memory.tracker.budgetTakenMb(job.id));
+        const test = Math.max(0, this.testChargeMb(job) - this.memory.tracker.budgetTakenMb(job.id));
         // And so is what its own compilers (a build without the server) hold now
         const own = this.memory.tracker.compileTakenMb(job.id);
         return test + Math.max(0, this.compileChargeMb(job) - growth - own);
@@ -487,8 +494,11 @@ export class JobServer {
     return this.grantModeKept;
   }
 
-  /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */
-  compileView(job: ServerJob): { compileMb?: number; compileFrom?: string; compileGrowthMb?: number } {
+  /**
+   * The memory of the job's command in MB, as `status` shows it: its test hosts' when learned below the budget, and its
+   * compile memory, learned or what stands in for it.
+   */
+  memoryView(job: ServerJob): { testMb?: number; compileMb?: number; compileFrom?: string; compileGrowthMb?: number } {
     if (job.remote !== undefined || job.gpuTurn === true) {
       return {};
     }
@@ -496,7 +506,9 @@ export class JobServer {
     const growth = this.memory.tracker.growthMb(job.id);
     // A guess (the largest learned, the configured default) is shown for the jobs that take a test budget alone
     const learned = memory.from !== "default" && memory.from !== "largest";
+    const testMb = this.testChargeMb(job);
     return {
+      ...(testMb < (job.memoryMb ?? 0) ? { testMb: Math.round(testMb) } : {}),
       ...(learned || (job.memoryMb ?? 0) > 0 ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
       ...(growth !== null ? { compileGrowthMb: Math.round(growth) } : {}),
     };
@@ -662,7 +674,7 @@ export class JobServer {
    */
   finish(job: ServerJob, outcome: Outcome, why: string): void {
     this.log(`end ${formatJobId(job.id)}: ${outcome} (${why}${outcome === "failed" ? this.sharedWith(job) : ""})`);
-    const compile = this.memory.tracker.finish(job.id);
+    const memory = this.memory.tracker.finish(job.id);
     if (this.records.get(job.id) === job) {
       this.records.delete(job.id);
     }
@@ -692,7 +704,7 @@ export class JobServer {
         actualMs,
       );
       const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-      const learned = learnedCompile(compile, outcome === "succeeded");
+      const learned = learnedCompile(memory, outcome === "succeeded");
       targetHistory.record(
         job.command,
         actualMs,
@@ -702,6 +714,7 @@ export class JobServer {
         job.keys,
         learned?.mb,
         learned?.mayLower,
+        learnedTest(memory, outcome === "succeeded"),
       );
     }
     this.scheduler.detach(job);

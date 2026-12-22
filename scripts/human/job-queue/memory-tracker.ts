@@ -5,7 +5,7 @@
 
 import { createRequire } from "node:module";
 import { HeldHandleTrustMs } from "./constants.ts";
-import { errorMessage, isObject, LargestCompileMb } from "./history.ts";
+import { errorMessage, isObject, LargestCompileMb, type MemoryLesson } from "./history.ts";
 import { formatJobId } from "./job-id.ts";
 import type { ExternalMemoryHolder, ExternalMemoryIdentity } from "./plugin-api.ts";
 import type { ProcessLivenessModule } from "./lib/types.ts";
@@ -80,6 +80,10 @@ export interface JobMemory {
   serverPartial: boolean;
   /** Another job of the same worktree ran at once: the growth cannot be told apart and must not be learned from. */
   shared: boolean;
+  /** The most the test hosts its budget counts held together in one sample, in MB; null when none was seen. */
+  testHostsMb: number | null;
+  /** A test host of the run may be missing from testHostsMb: the sampler ended during it, or a host reached no job. */
+  testPartial: boolean;
 }
 
 interface Held {
@@ -132,6 +136,10 @@ interface JobTrack {
   holders: Map<string, Growth>;
   /** The most the job's own compilers held together in one sample, in MB; null while none was seen. */
   ownCompileMb: number | null;
+  /** The same of the test hosts that its budget counts. */
+  testHostsMb: number | null;
+  /** JobMemory.testPartial */
+  testPartial: boolean;
   /**
    * A holder of an ambiguous key, or one that is no job's and that the command may use, was live in a sample of the run
    * (JobMemory.serverPartial).
@@ -374,29 +382,22 @@ export class MemoryTracker {
       }
     }
     this.observe(running, true, sample.readAtMs);
-    this.observeCompilers(running, sample.readAtMs);
+    this.observeCounted(running, sample.readAtMs);
   }
 
   /**
-   * Moves each running job's largest sum of its own compilers: the peaks of those alive in this sample, added. A
-   * compiler's peak is its own largest, which several of them may have reached at different times, so the sum may count
-   * more than they ever held at once (the reserve stays the larger), never less than one of them held.
+   * Moves each running job's largest sums of its own compilers and of its test hosts: the peaks of those alive in this
+   * sample, added. A process's peak is its own largest, which several of them may have reached at different times, so
+   * the sum may count more than they ever held at once (the reserve stays the larger), never less than one of them held.
    */
-  private observeCompilers(running: readonly TrackedJob[], readAtMs?: number): void {
+  private observeCounted(running: readonly TrackedJob[], readAtMs?: number): void {
     for (const job of measured(running)) {
       const track = this.tracks.get(job.id);
       if (track === undefined || (readAtMs !== undefined && readAtMs < job.grantedAt)) {
         continue;
       }
-      let sum: number | null = null;
-      for (const process of this.compilers.values()) {
-        if (process.jobId === job.id) {
-          sum = (sum ?? 0) + process.peakMb;
-        }
-      }
-      if (sum !== null) {
-        track.ownCompileMb = Math.max(track.ownCompileMb ?? 0, sum);
-      }
+      track.ownCompileMb = largestSum(track.ownCompileMb, this.compilers, job.id);
+      track.testHostsMb = largestSum(track.testHostsMb, this.budgeted, job.id);
     }
   }
 
@@ -406,6 +407,10 @@ export class MemoryTracker {
       for (const process of counted.values()) {
         process.handle = false;
       }
+    }
+    // What the test hosts take until the next child's first line is not seen
+    for (const track of this.tracks.values()) {
+      track.testPartial = true;
     }
   }
 
@@ -417,8 +422,18 @@ export class MemoryTracker {
     running: readonly TrackedJob[],
     hosts: ReadonlySet<number>,
   ): void {
+    const known = this.budgeted.has(id);
     // A test budget is the peak of one host: a host that a test of another one started is not in it
     this.ingestCounted(this.budgeted, id, item, table, running, hosts);
+    const isNew = !known && table !== undefined && this.budgeted.get(id)?.jobId === null;
+    // A host that reaches no job even past other hosts may be of any job that ran when it started
+    if (isNew && ownerJob(item.pid, table, measured(running)) === undefined) {
+      for (const track of this.tracks.values()) {
+        if (item.startMs < 0 || item.startMs >= track.job.grantedAt) {
+          track.testPartial = true;
+        }
+      }
+    }
   }
 
   /**
@@ -621,6 +636,8 @@ export class MemoryTracker {
           shared: false,
           holders: new Map(),
           ownCompileMb: null,
+          testHostsMb: null,
+          testPartial: false,
           unsure: false,
           unattributed: new Map(),
         });
@@ -788,6 +805,8 @@ export class MemoryTracker {
         shared: entry.shared !== false,
         holders,
         ownCompileMb: null,
+        testHostsMb: null,
+        testPartial: true,
         unsure: true,
         unattributed: new Map(),
       });
@@ -803,6 +822,8 @@ export class MemoryTracker {
     const memory = {
       growthMb: this.growthMb(jobId),
       ownCompileMb: track.ownCompileMb,
+      testHostsMb: track.testHostsMb,
+      testPartial: track.testPartial,
       serverPartial: track.unsure || [...track.holders.values()].some((growth) => !this.measuredGrowth(growth, track)),
       shared: track.shared,
     };
@@ -868,6 +889,29 @@ export function learnedCompile(
     mb: (server ?? 0) + (memory.ownCompileMb ?? 0),
     mayLower: succeeded && !memory.shared && !memory.serverPartial,
   };
+}
+
+/**
+ * What a finished run teaches about its command's test memory: the most its test hosts held at once; undefined when none
+ * was seen. A failed run, which may have stopped before its largest test, and one whose hosts were not all measured may
+ * raise the learned value but neither lower it nor give the first one (RunHistory.record).
+ */
+export function learnedTest(memory: JobMemory | null, succeeded: boolean): MemoryLesson | undefined {
+  if (memory === null || memory.testHostsMb === null) {
+    return undefined;
+  }
+  return { mb: memory.testHostsMb, mayLower: succeeded && !memory.testPartial };
+}
+
+/** The larger of `largest` and the sum of the peaks of the job's processes in `counted`; `largest` when it has none. */
+function largestSum(largest: number | null, counted: ReadonlyMap<string, Budgeted>, jobId: number): number | null {
+  const peaks = [...counted.values()].filter((process) => process.jobId === jobId).map((process) => process.peakMb);
+  return peaks.length === 0
+    ? largest
+    : Math.max(
+        largest ?? 0,
+        peaks.reduce((sum, mb) => sum + mb, 0),
+      );
 }
 
 /** Bytes as the MB the tracker keeps. */

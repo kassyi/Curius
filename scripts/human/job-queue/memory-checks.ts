@@ -15,10 +15,11 @@ import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
 import { HeldHandleTrustMs, MemoryHeadroomVariable, MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
 import type { KeyContext } from "./estimate-key.ts";
-import { learnCompileMb, RunHistory } from "./history.ts";
+import { learnCompileMb, learnTestMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
 import {
   learnedCompile,
+  learnedTest,
   MemoryTracker,
   type JobMemory,
   ownerJob,
@@ -159,6 +160,114 @@ export function checkHistoryWithoutCompileMemory(assert: AssertModule): void {
   });
 }
 
+/** The test memory of a command: its budget until a whole run taught less, and never more than the budget. */
+export function checkTestMemoryLearning(assert: AssertModule): void {
+  const whole = (mb: number) => ({ mb, mayLower: true });
+  const part = (mb: number) => ({ mb, mayLower: false });
+  assert.strictEqual(learnTestMb(undefined, whole(100)), 100, "a whole run gives the first value");
+  assert.strictEqual(learnTestMb(undefined, part(100)), undefined, "part of a run does not: the budget is charged on");
+  assert.strictEqual(learnTestMb(100, part(200)), 200, "but it raises a learned value");
+  assert.strictEqual(learnTestMb(200, part(100)), 200, "and leaves a larger one");
+  assert.strictEqual(learnTestMb(200, whole(100)), 180, "a whole run lowers it a fifth of the distance");
+  withDirectory((directory) => {
+    const file = path.join(directory, "history.json");
+    const history = new RunHistory(file, () => {});
+    const record = (command: string, test: { mb: number; mayLower: boolean } | undefined): void =>
+      history.record(command, 1000, undefined, 1, Windows, undefined, undefined, true, test);
+    const memory = (command: string, budgetMb = 9920) => history.testMemoryMb(command, Windows, budgetMb);
+    const command = `node ${ScriptA} > a.log`;
+    assert.strictEqual(memory(command), 9920, "nothing learned: the budget");
+    record(command, part(500));
+    record(command, undefined);
+    record(command, whole(Number.NaN));
+    record(command, whole(-1));
+    assert.strictEqual(memory(command), 9920, "part of a run, none, NaN and a negative value teach nothing");
+    record(command, whole(4000));
+    assert.strictEqual(memory(command), 4800, "the learned value and a fifth");
+    assert.strictEqual(memory(command, 4500), 4500, "never more than the budget");
+    record(`node ${ScriptA} > b.log`, whole(1000));
+    record(`node ${ScriptA} > c.log`, whole(2000));
+    assert.strictEqual(memory(`node ${ScriptA} > new.log`), 4800, "the largest of the same text, not the median");
+    assert.strictEqual(memory(`node ${ScriptA} > b.log`), 4800, "also over a smaller value of its own");
+    assert.strictEqual(memory(`node ${ScriptA} --case B`), 9920, "another argument may run other tests: the budget");
+    assert.strictEqual(memory("node scripts/human/never-run.js"), 9920, "so may another script");
+    assert.strictEqual(new RunHistory(file, () => {}).testMemoryMb(command, Windows, 9920), 4800, "kept in the file");
+    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, undefined, "apart from compile memory");
+    const saved = JSON.parse(fs.readFileSync(file, "utf8")) as { commands: Record<string, { testMb?: unknown }> };
+    for (const entry of Object.values(saved.commands)) {
+      entry.testMb = -5;
+    }
+    fs.writeFileSync(file, JSON.stringify(saved));
+    assert.strictEqual(new RunHistory(file, () => {}).testMemoryMb(command, Windows, 9920), 9920, "damaged: dropped");
+  });
+}
+
+/** What the tracker saw of a job's test hosts: the most they held together, and whether one may be missing from it. */
+export function checkTestHostsMeasured(assert: AssertModule): void {
+  const host = (pid: number, privateMb: number, peakMb = privateMb, startMs = 5000): SampledProcess => ({
+    ...proc(pid, startMs, privateMb, "Host"),
+    peakMb,
+    held: true,
+  });
+  const under = (...pids: [pid: number, parent: number][]): Map<number, ProcessRow> =>
+    new Map([...chain(), ...pids.map(([pid, ppid]): [number, ProcessRow] => [pid, { ppid, created: 5000 }])]);
+  const made = (): MemoryTracker => {
+    const t = new MemoryTracker(
+      () => {},
+      () => false,
+    );
+    t.setHolders([{ ...Stand, budgetedProcessNames: ["host"] }]);
+    return t;
+  };
+  const end = (t: MemoryTracker, id = 1) => learnedTest(t.finish(id), true);
+  const at = 10000;
+  {
+    const t = made();
+    const table = under([600, 200], [601, 200]);
+    t.ingest(reading([host(600, 300, 900), host(601, 200)], {}, table, at), [job()]);
+    t.ingest(reading([host(601, 700)], {}, undefined, at + 2000), [job()]);
+    assert.deepStrictEqual(end(t), { mb: 1100, mayLower: true }, "the largest sum of the peaks alive together");
+    assert.strictEqual(end(t), undefined, "a job the tracker does not know teaches nothing");
+  }
+  {
+    const t = made();
+    t.ingest(reading([], {}, chain(), at), [job()]);
+    assert.strictEqual(end(t), undefined, "no host seen teaches nothing");
+  }
+  {
+    const t = made();
+    t.ingest(reading([host(600, 300)], {}, under([600, 200]), at), [job()]);
+    assert.deepStrictEqual(
+      learnedTest(t.finish(1), false),
+      { mb: 300, mayLower: false },
+      "a failed run may only raise",
+    );
+  }
+  {
+    const t = made();
+    t.ingest(reading([host(600, 300)], {}, under([600, 200]), at), [job()]);
+    t.handlesLost();
+    assert.deepStrictEqual(end(t), { mb: 300, mayLower: false }, "the sampler ended during the run");
+    t.ingest(reading([host(600, 300)], {}, under([600, 200]), at), [job({ id: 3 })]);
+    assert.strictEqual(t.finish(3)?.testPartial, false, "a later job is measured whole again");
+  }
+  {
+    // 700 hangs under no job: it may be a host of either job that ran when it started, but not of the later one
+    const t = made();
+    const later = job({ id: 2, pid: 110, commandPid: 210, grantedAt: 6000, spawnedAt: 6000 });
+    t.ingest(reading([], {}, chain(), at), [job(), later]);
+    t.ingest(reading([host(600, 300), host(700, 50)], {}, under([600, 200], [700, 999]), at), [job(), later]);
+    assert.strictEqual(t.finish(1)?.testPartial, true, "a host of nobody may be this job's");
+    assert.strictEqual(t.finish(2)?.testPartial, false, "but not that of a job granted after it started");
+  }
+  {
+    const t = made();
+    t.ingest(reading([], {}, chain(), at), [job()]);
+    t.ingest(reading([host(600, 300), host(601, 500)], {}, under([600, 200], [601, 600]), at), [job()]);
+    assert.deepStrictEqual(end(t), { mb: 300, mayLower: true }, "a host that a test started is not in the budget");
+  }
+}
+
 const job = (extra: Partial<TrackedJob> = {}): TrackedJob => ({
   id: 1,
   worktree: "wa",
@@ -261,14 +370,28 @@ export function checkMemoryTracker(assert: AssertModule): void {
     assert.strictEqual(t.growthMb(1), 300, "peak 400 minus the 100 it was first seen at");
     assert.strictEqual(t.heldMb("wa"), 300, "what the server holds now");
     assert.strictEqual(t.heldMb("wb"), null, "another worktree has none");
-    assert.deepStrictEqual(t.finish(1), { growthMb: 300, ownCompileMb: null, serverPartial: false, shared: false });
+    assert.deepStrictEqual(t.finish(1), {
+      growthMb: 300,
+      ownCompileMb: null,
+      serverPartial: false,
+      shared: false,
+      testHostsMb: null,
+      testPartial: false,
+    });
     assert.strictEqual(t.finish(1), null, "a finished job is forgotten");
     // The next job of the worktree starts from the first sample taken while it runs
     const next = [job({ id: 2 })];
     t.observe(next);
     t.ingest(reading([proc(500, 5000, 350)]), next);
     t.ingest(reading([proc(500, 5000, 410)]), next);
-    assert.deepStrictEqual(t.finish(2), { growthMb: 60, ownCompileMb: null, serverPartial: false, shared: false });
+    assert.deepStrictEqual(t.finish(2), {
+      growthMb: 60,
+      ownCompileMb: null,
+      serverPartial: false,
+      shared: false,
+      testHostsMb: null,
+      testPartial: false,
+    });
   }
   {
     // What an earlier job left unseen is nobody's growth: the cached 100 MB is not the start of the next job
@@ -296,7 +419,14 @@ export function checkMemoryTracker(assert: AssertModule): void {
     t.observe(short);
     assert.deepStrictEqual(
       t.finish(2),
-      { growthMb: null, ownCompileMb: null, serverPartial: false, shared: false },
+      {
+        growthMb: null,
+        ownCompileMb: null,
+        serverPartial: false,
+        shared: false,
+        testHostsMb: null,
+        testPartial: false,
+      },
       "no sample during the run",
     );
     const flat = [job({ id: 3 })];
@@ -304,7 +434,7 @@ export function checkMemoryTracker(assert: AssertModule): void {
     t.ingest(reading([proc(500, 5000, 100)]), flat);
     assert.deepStrictEqual(
       t.finish(3),
-      { growthMb: null, ownCompileMb: null, serverPartial: true, shared: false },
+      { growthMb: null, ownCompileMb: null, serverPartial: true, shared: false, testHostsMb: null, testPartial: false },
       "one sample is only the start: the server was not measured whole",
     );
     const twice = [job({ id: 4 })];
@@ -313,7 +443,7 @@ export function checkMemoryTracker(assert: AssertModule): void {
     t.ingest(reading([proc(500, 5000, 100)]), twice);
     assert.deepStrictEqual(
       t.finish(4),
-      { growthMb: 0, ownCompileMb: null, serverPartial: false, shared: false },
+      { growthMb: 0, ownCompileMb: null, serverPartial: false, shared: false, testHostsMb: null, testPartial: false },
       "two samples, flat",
     );
   }
@@ -345,7 +475,14 @@ export function checkMemoryTracker(assert: AssertModule): void {
       t.ingest(reading([proc(500, 5000, 900)]), jobs);
       assert.deepStrictEqual(
         t.finish(1),
-        { growthMb: null, ownCompileMb: null, serverPartial: partial, shared: false },
+        {
+          growthMb: null,
+          ownCompileMb: null,
+          serverPartial: partial,
+          shared: false,
+          testHostsMb: null,
+          testPartial: false,
+        },
         command,
       );
     }
@@ -685,12 +822,12 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     );
     assert.deepStrictEqual(
       t.finish(1),
-      { growthMb: 220, ownCompileMb: null, serverPartial: false, shared: true },
+      { growthMb: 220, ownCompileMb: null, serverPartial: false, shared: true, testHostsMb: null, testPartial: false },
       "shared: it cannot be told apart",
     );
     assert.deepStrictEqual(
       t.finish(2),
-      { growthMb: 220, ownCompileMb: null, serverPartial: false, shared: true },
+      { growthMb: 220, ownCompileMb: null, serverPartial: false, shared: true, testHostsMb: null, testPartial: false },
       "for either job",
     );
     // The same job alone is learned from, with the growth of what it built
@@ -700,7 +837,14 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     lone.observe(alone);
     lone.ingest(reading([proc(500, 5000, 100)], { 500: "srv:k1" }, chainFor(100, 500)), alone);
     lone.ingest(reading([proc(500, 5000, 300)]), alone);
-    assert.deepStrictEqual(lone.finish(1), { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: false });
+    assert.deepStrictEqual(lone.finish(1), {
+      growthMb: 200,
+      ownCompileMb: null,
+      serverPartial: false,
+      shared: false,
+      testHostsMb: null,
+      testPartial: false,
+    });
   }
   {
     // Holders that load after a job's grant (a restarted scheduler adopts running jobs): the job is asked again
@@ -714,7 +858,7 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), 300, "the job builds for wb, as the holders now say");
     assert.deepStrictEqual(
       t.finish(1),
-      { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: true },
+      { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: true, testHostsMb: null, testPartial: false },
       "and shares wb with the job of wb",
     );
     assert.strictEqual(t.finish(2)?.shared, true);
@@ -745,7 +889,7 @@ export function checkMemoryWorktreeMapping(assert: AssertModule): void {
     assert.strictEqual(t.heldMbFor(jobs[0] as TrackedJob), 300, "the job builds for wb, as its command now says");
     assert.deepStrictEqual(
       t.finish(1),
-      { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: true },
+      { growthMb: 200, ownCompileMb: null, serverPartial: false, shared: true, testHostsMb: null, testPartial: false },
       "it is blamed for wb's growth, with wb's job",
     );
     assert.strictEqual(t.finish(2)?.shared, true);
@@ -948,7 +1092,14 @@ export function checkOwnCompilers(assert: AssertModule): void {
     assert.strictEqual(t.compileTakenMb(1, at), 0, "nor once the sample has no row for it");
     assert.deepStrictEqual(
       t.finish(1),
-      { growthMb: null, ownCompileMb: 1300, serverPartial: false, shared: false },
+      {
+        growthMb: null,
+        ownCompileMb: 1300,
+        serverPartial: false,
+        shared: false,
+        testHostsMb: null,
+        testPartial: false,
+      },
       "its peak is kept",
     );
   }
@@ -1016,7 +1167,14 @@ export function checkOwnCompilers(assert: AssertModule): void {
     );
     const next = made();
     next.restore(saved, jobs);
-    assert.deepStrictEqual(next.finish(1), { growthMb: null, ownCompileMb: null, serverPartial: true, shared: false });
+    assert.deepStrictEqual(next.finish(1), {
+      growthMb: null,
+      ownCompileMb: null,
+      serverPartial: true,
+      shared: false,
+      testHostsMb: null,
+      testPartial: true,
+    });
   }
   {
     // A compiler that a test host started (a test that builds) is the test's, not the job's compile
@@ -1045,6 +1203,8 @@ export function checkOwnCompilers(assert: AssertModule): void {
   const run = (memory: Partial<JobMemory>): JobMemory => ({
     growthMb: null,
     ownCompileMb: null,
+    testHostsMb: null,
+    testPartial: false,
     serverPartial: false,
     shared: false,
     ...memory,
@@ -1616,7 +1776,7 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
     for (const sample of samples) {
       server.memory.tracker.ingest(sample, server.scheduler.running);
     }
-    const view = server.compileView(record);
+    const view = server.memoryView(record);
     c.send({ type: "done", completed: true, exitCode });
     await c.until("done-ok");
     c.close();
@@ -1710,6 +1870,25 @@ export async function checkCompileMemoryInServer(assert: AssertModule): Promise<
     ]);
     await run([reading([compiler(900, 1500)], {}, ownTable), reading([compiler(400, 1600)])], 0, own);
     assert.strictEqual(server.history.commands[RunHistory.key(own)]?.compileMb, 1600, "its compiler's peak is learned");
+    // Its test hosts: learned at its end, and shown for the next run in place of the budget
+    server.memory.tracker.setHolders([{ ...Stand, budgetedProcessNames: ["Host"] }]);
+    const tests = "node -e 1 # runs tests";
+    const testHost = { ...proc(9004, compilerStart, 1000, "Host"), held: true };
+    const hostTable = new Map<number, ProcessRow>([
+      [process.pid, { ppid: 1, created: -1 }],
+      [9004, { ppid: process.pid, created: -1 }],
+    ]);
+    const tested = await run([reading([testHost], {}, hostTable)], 1, tests);
+    tested.record.memoryMb = 5000;
+    assert.strictEqual(server.memoryView(tested.record).testMb, undefined, "a failed first run: the budget stands");
+    const nextHost = { ...proc(9005, compilerStart, 1000, "Host"), held: true };
+    hostTable.set(9005, { ppid: process.pid, created: -1 });
+    await run([reading([nextHost], {}, hostTable)], 0, tests);
+    assert.strictEqual(
+      server.memoryView(tested.record).testMb,
+      600,
+      "a succeeded one is learned: resident 500 and a fifth",
+    );
   } finally {
     server.stopping = true;
     for (const c of clients) {
@@ -1851,6 +2030,8 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkMemoryWorktreeMapping,
   checkBudgetTaken,
   checkOwnCompilers,
+  checkTestMemoryLearning,
+  checkTestHostsMeasured,
   checkMemoryRestore,
   checkHolderValidation,
   checkSampleLines,

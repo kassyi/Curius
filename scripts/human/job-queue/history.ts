@@ -2,7 +2,13 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { CompileMemoryDecay, HistoryCommands, HistoryRunsPerCommand, LongestRunMs } from "./constants.ts";
+import {
+  CompileMemoryDecay,
+  HistoryCommands,
+  HistoryRunsPerCommand,
+  LongestRunMs,
+  TestMemoryMargin,
+} from "./constants.ts";
 import { AccuracyLog, FallbackIndex, type EstimateLevel } from "./estimate-fallback.ts";
 import { commandKeys, type CommandKeys, type KeyContext } from "./estimate-key.ts";
 import type { Estimate } from "./scheduler.ts";
@@ -14,6 +20,8 @@ interface HistoryEntry {
   keys?: CommandKeys;
   /** The learned compile memory in MB (learnCompileMb); absent until a run with a measured compiler server ended. */
   compileMb?: number;
+  /** The learned memory of its test hosts in MB (learnTestMb); absent until a whole measured run succeeded. */
+  testMb?: number;
 }
 
 /** Where the compile memory of a command came from: its own entry, a fallback level, the largest learned, or the config. */
@@ -22,6 +30,12 @@ export type CompileMemoryFrom = EstimateLevel | "largest" | "default";
 export interface CompileMemory {
   mb: number;
   from: CompileMemoryFrom;
+}
+
+/** What one run measured of a memory that is learned; `mayLower` false: a run that may have seen less than a whole one. */
+export interface MemoryLesson {
+  mb: number;
+  mayLower: boolean;
 }
 
 /** The most compile memory one entry may carry (a damaged file's value beyond it is dropped), in MB. */
@@ -40,6 +54,14 @@ export function learnCompileMb(previous: number | undefined, sampleMb: number, m
     return previous;
   }
   return previous + CompileMemoryDecay * (sampleMb - previous);
+}
+
+/**
+ * The learned test memory after a run: as learnCompileMb, but a run that may not lower the value does not give the first
+ * one either. Without a value the whole test budget is charged, so a first value from half a run would lower the charge.
+ */
+export function learnTestMb(previous: number | undefined, lesson: MemoryLesson): number | undefined {
+  return previous === undefined && !lesson.mayLower ? undefined : learnCompileMb(previous, lesson.mb, lesson.mayLower);
 }
 
 /**
@@ -74,12 +96,14 @@ export class RunHistory {
           if (valid.length > 0) {
             const lastUsed = isObject(entry) && Number.isFinite(entry.lastUsed) ? (entry.lastUsed as number) : 0;
             const keys = isObject(entry) ? readKeys(entry.keys) : undefined;
-            const compileMb = isObject(entry) ? readCompileMb(entry.compileMb) : undefined;
+            const compileMb = isObject(entry) ? readMemoryMb(entry.compileMb) : undefined;
+            const testMb = isObject(entry) ? readMemoryMb(entry.testMb) : undefined;
             this.commands[key] = {
               runs: valid,
               lastUsed,
               ...(keys !== undefined ? { keys } : {}),
               ...(compileMb !== undefined ? { compileMb } : {}),
+              ...(testMb !== undefined ? { testMb } : {}),
             };
           }
         }
@@ -145,9 +169,23 @@ export class RunHistory {
   }
 
   /**
+   * The memory to count for the test hosts of a command whose test budget is `budgetMb`: the most that a run of it, or
+   * of a command that differs only in redirections, paths and the like, taught (the largest, not the median: too little
+   * runs the machine out of memory), and TestMemoryMargin above it, but never more than the budget, at which the tests
+   * fail. The budget while nothing was learned: a wider likeness (same shape or kind) says nothing about the tests.
+   */
+  testMemoryMb(command: string, context: KeyContext, budgetMb: number, keys?: CommandKeys): number {
+    const own = this.commands[RunHistory.key(command)]?.testMb;
+    const learned = this._fallback.normalizedValues(command, context, (entry) => entry.testMb, keys);
+    const values = own !== undefined ? [own, ...learned] : learned;
+    return values.length === 0 ? budgetMb : Math.min(budgetMb, Math.max(...values) * TestMemoryMargin);
+  }
+
+  /**
    * `context`: the directory and worktree the command ran in, in which its keys are made (none: paths as written).
    * `compileSampleMb`: how far the compiler server of its worktree grew while it ran (absent: nothing was measured).
    * `compileMayLower`: false for a run that did not succeed, whose sample may raise the learned value but not lower it.
+   * `test`: what its test hosts held (absent: none was seen).
    */
   record(
     command: string,
@@ -158,6 +196,7 @@ export class RunHistory {
     keys?: CommandKeys,
     compileSampleMb?: number,
     compileMayLower = true,
+    test?: MemoryLesson,
   ): void {
     this.nextId = Math.max(this.nextId, nextId);
     const key = RunHistory.key(command);
@@ -167,6 +206,12 @@ export class RunHistory {
     entry.keys = keys ?? entry.keys ?? commandKeys(command, context);
     if (compileSampleMb !== undefined && Number.isFinite(compileSampleMb) && compileSampleMb >= 0) {
       entry.compileMb = learnCompileMb(entry.compileMb, Math.min(compileSampleMb, LargestCompileMb), compileMayLower);
+    }
+    if (test !== undefined && Number.isFinite(test.mb) && test.mb >= 0) {
+      const testMb = learnTestMb(entry.testMb, { ...test, mb: Math.min(test.mb, LargestCompileMb) });
+      if (testMb !== undefined) {
+        entry.testMb = testMb;
+      }
     }
     this.commands[key] = entry;
     this._fallback.invalidate();
@@ -220,8 +265,8 @@ function readKeys(value: unknown): CommandKeys | undefined {
     : undefined;
 }
 
-/** The stored compile memory of an entry, or undefined when it is missing or damaged (an older history has none). */
-function readCompileMb(value: unknown): number | undefined {
+/** A stored memory of an entry, or undefined when it is missing or damaged (an older history has none). */
+function readMemoryMb(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= LargestCompileMb
     ? value
     : undefined;

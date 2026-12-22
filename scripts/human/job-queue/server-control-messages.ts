@@ -16,7 +16,7 @@ function status(connection: Connection, message: Incoming): void {
   const scheduler = server.scheduler;
   scheduler.order();
   const forecast = scheduler.forecast();
-  const view = (j: ServerJob) => ({ ...describeJob(j), ...server.outlook(j, forecast), ...server.compileView(j) });
+  const view = (j: ServerJob) => ({ ...describeJob(j), ...server.outlook(j, forecast), ...server.memoryView(j) });
   const remotes = scheduler.remoteStates().map((state) => describeRemote(state, scheduler.running));
   const grantMode = server.grantModeStatus();
   const requestedId = idField(message, "id");

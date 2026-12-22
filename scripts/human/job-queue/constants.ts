@@ -66,6 +66,9 @@ export const FreeMemoryWarmupMs = 60 * 60 * 1000;
 export const FreeMemoryMaxGapMs = 3 * FreeMemorySampleMs;
 /** The share of the distance to a lower sample that a learned compile memory moves (a higher one is taken at once). */
 export const CompileMemoryDecay = 0.2;
+
+/** How far above the learned test memory of a command its charge stays, as the budgets stay above their measured peaks. */
+export const TestMemoryMargin = 1.2;
 export const LogRotateBytes = 5 * 1024 * 1024;
 export const CancelledExitCode = 4;
 export const UsageExitCode = 2;
