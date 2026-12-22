@@ -2,6 +2,7 @@
 # A new group means a helper was copied: call the existing one. A removed group means a copy was merged: delete its line.
 - ["Analysis/AliasedVariables.cs:AliasedVariables.IsDeclaredIn", "Analysis/Flow/LivenessFrames.cs:LivenessFrames.IsDeclaredIn", "Analysis/Uniformity/UniformitySolver.cs:UniformitySolver.IsDeclaredIn"]
 - ["Analysis/Flow/ParameterChanges.cs:ParameterChanges.IsDeconstructionTarget", "Diagnostics/Host/OperationCallees.cs:OperationCallees.IsDeconstructionTarget"]
+- ["Analysis/Uniformity/UniformitySolver.cs:UniformitySolver.WriteCompound", "Analysis/Uniformity/UniformitySolver.cs:UniformitySolver.WriteIncrement"]
 - ["Backends/Cpp/Support/IrCppSupport.cs:IrCppSupport.Check", "Backends/Managed/Support/IrManagedSupport.cs:IrManagedSupport.Check"]
 - ["Backends/Cpp/Support/IrCppSupport.cs:IrCppSupport.Of", "Backends/Managed/Support/IrManagedSupport.cs:IrManagedSupport.Of"]
 - ["Diagnostics/Kernel/Rules/CppReservedIdentifierRule.cs:CppReservedIdentifierRule.Analyze", "Diagnostics/Kernel/Rules/CppReservedIdentifierRule.cs:CppReservedIdentifierRule.Analyze", "Diagnostics/Kernel/Rules/CppReservedIdentifierRule.cs:CppReservedIdentifierRule.Analyze"]
