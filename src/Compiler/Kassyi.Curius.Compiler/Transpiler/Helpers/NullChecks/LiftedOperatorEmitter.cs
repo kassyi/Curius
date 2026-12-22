@@ -49,7 +49,7 @@ internal static class LiftedOperatorEmitter
             Right: null);
         var helper = plan.Form == LiftedBinaryForm.Arithmetic ? IntegerSemantics.GetBinaryHelper(in facts) : null;
         var operation = new LiftedOperation(node, facts, helper,
-            DivisorCheckEmitter.PlanSite(helper, node, ref context));
+            DivisorCheckEmitter.PlanSites(helper, node, ref context).First);
 
         using var sequence = EvaluationOrder.BeginSequence(writer);
         var isLogic = plan.Form == LiftedBinaryForm.BooleanLogic;

@@ -109,6 +109,14 @@ public static class LoweringAnnotations
     public static readonly SyntaxAnnotation SplitStateMachineAnnotation = new(SplitStateMachineAnnotationKind);
 
     /// <summary>
+    /// Annotation kind of the declaration of the loop variable at the start of each copy of the body of a <c>foreach</c>
+    /// over a device iterator (one per <c>yield return</c>); its data is the place of the user's <c>foreach</c>, in the
+    /// format of <see cref="OriginalSpanAnnotationKind"/>. A pass of that loop is one element, so the iteration counter of
+    /// the loop counts here.
+    /// </summary>
+    public const string IteratorElementAnnotationKind = "CuriusIteratorElement";
+
+    /// <summary>
     /// Annotation kind that marks a lowered <c>foreach</c> array/span source receiver
     /// (<c>__curius_foreach_src_&lt;id&gt;</c>) so <c>.Length</c> (<c>.Count</c> of a segment) emits as <c>.length</c>.
     /// </summary>

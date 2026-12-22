@@ -17,13 +17,9 @@
 (29,30)-(29,63) CURI0001 analyzer: Object creation ('new') is not supported in GPU kernels. Only struct instantiation, SharedMemory<T> and an array of a constant size that initializes a local variable are allowed; use stackalloc for a temporary array.
 
 ## Diagnostics/UnsupportedSyntaxNodes.cu.cs
-(12,19)-(12,39) CURI0003 analyzer: The syntax 'CheckedExpression' is not supported in Curius GPU kernels
-(13,9)-(16,10) CURI0003 analyzer: The syntax 'UncheckedStatement' is not supported in Curius GPU kernels
 (20,35)-(20,54) CURI0003 analyzer: The syntax 'FunctionPointerType' is not supported in Curius GPU kernels
 (29,9)-(29,28) CURI0003 analyzer: The syntax 'FunctionPointerType' is not supported in Curius GPU kernels
 (38,9)-(38,12) CURI0002 analyzer: The string type is not supported in GPU kernels
-(47,19)-(47,39) CURI0003 analyzer: The syntax 'UncheckedExpression' is not supported in Curius GPU kernels
-(48,19)-(48,46) CURI0003 analyzer: The syntax 'UncheckedExpression' is not supported in Curius GPU kernels
 
 ## Diagnostics/UnsupportedSyntaxKinds.cu.cs
 (13,26)-(13,28) CURI0003 analyzer: The syntax 'IndexExpression' is not supported in Curius GPU kernels
@@ -38,7 +34,7 @@
 (62,44)-(62,49) CURI0003 analyzer: The syntax 'with expression assigning the [GpuReadOnly] member 'Fixed'' is not supported in Curius GPU kernels
 
 ## Diagnostics/ComputedPropertyGetterFailure.cu.cs
-(11,25)-(11,39) CURI0003 analyzer: The syntax 'CheckedExpression' is not supported in Curius GPU kernels
+(11,34)-(11,39) CURI0003 analyzer: The syntax 'integer arithmetic on a nullable value in a checked context (use an unchecked context)' is not supported in Curius GPU kernels
 
 ## Diagnostics/DynamicSharedMemoryWithoutTable.cu.cs
 (12,27)-(12,80) CURI0003 analyzer: The syntax 'dynamic SharedMemory<T> reached outside a kernel or a static device function' is not supported in Curius GPU kernels

@@ -4,7 +4,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// An unsigned operator node: <see cref="BigIntExpressionVisitor"/> evaluates its operands with
 /// <see cref="ExpressionWalk"/>, without recursion, and then applies the node.
 /// </summary>
-internal abstract class UnsignedOperatorExpression : IGpuBigUIntExpression, IBitBoundedExpression
+internal abstract class UnsignedOperatorExpression : IGpuBigUIntExpression, IBitBoundedExpression, IGpuMathExpressionNode
 {
     /// <summary>Gets the number of operands, 1 or 2.</summary>
     internal int OperandCount { get; }

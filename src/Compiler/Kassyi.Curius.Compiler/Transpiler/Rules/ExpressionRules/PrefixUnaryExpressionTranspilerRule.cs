@@ -73,7 +73,8 @@ public sealed class PrefixUnaryExpressionTranspilerRule : SyntaxNodeTranspilerRu
 
             if (operation is IUnaryOperation negation && IntegerSemantics.GetNegationHelper(negation) is { } helper)
             {
-                IntegerSemanticsEmitter.AppendUnaryCall(helper, node.Operand, ref context);
+                var negationSite = DivisorCheckEmitter.PlanSites(helper, node, ref context).First;
+                IntegerSemanticsEmitter.AppendUnaryCall(helper, node.Operand, negationSite, ref context);
                 return;
             }
 
