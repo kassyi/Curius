@@ -20,6 +20,14 @@ public partial struct PackedViewArray
     public readonly int Sum() => A[0] + A.Length;
 }
 
+// A volatile array proxy at offset 1
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct PackedViewVolatileArray
+{
+    public byte B;
+    public volatile int[] A;
+}
+
 public struct PackedViewInner
 {
     public int Tag;
@@ -124,6 +132,14 @@ public static partial class PackedViewFieldKernels
     {
         int k = ThreadIndex.X;
         o[k] = p[k].A[0] + p[k].A.Length;
+    }
+
+    [GpuKernel]
+    public static void VolatileArrayKernel(PackedViewVolatileArray[] p, int[] o)
+    {
+        int k = ThreadIndex.X;
+        o[k] = p[k].A[0] + p[k].A.Length;
+        p[k].A[1] = k + 100;
     }
 
     [GpuKernel]

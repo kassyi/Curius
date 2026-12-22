@@ -21,6 +21,11 @@ public class PackedViewFieldTests
         PackedViewFieldScenarios.ElementAndLength(static launch => launch());
 
     [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void VolatileArrayKernel_VolatileFieldAtAnOddOffset_ReadsAndWritesTheArray() =>
+        PackedViewFieldScenarios.VolatileArray(static launch => launch());
+
+    [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void ElementWriteKernel_ArrayFieldAtAnOddOffset_WritesTheArray() =>
         PackedViewFieldScenarios.ElementWrite(static launch => launch());

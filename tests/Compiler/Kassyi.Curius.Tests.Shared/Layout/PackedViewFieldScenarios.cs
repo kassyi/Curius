@@ -20,6 +20,7 @@ internal static class PackedViewFieldScenarios
     public static TheoryData<string> Names =>
     [
         nameof(ElementAndLength),
+        nameof(VolatileArray),
         nameof(ElementWrite),
         nameof(ElementRef),
         nameof(SegmentElementWrite),
@@ -64,6 +65,9 @@ internal static class PackedViewFieldScenarios
         {
             case nameof(ElementAndLength):
                 ElementAndLength(run);
+                break;
+            case nameof(VolatileArray):
+                VolatileArray(run);
                 break;
             case nameof(ElementWrite):
                 ElementWrite(run);
@@ -208,6 +212,20 @@ internal static class PackedViewFieldScenarios
         var o = Out();
         run(() => PackedViewFieldKernels.LaunchElementAndLengthKernel(p, o, blockDimX: Threads));
         Assert.Equal([3, 13, 23, 33], o);
+    }
+
+    internal static void VolatileArray(Action<Action> run)
+    {
+        var p = new PackedViewVolatileArray[Threads];
+        for (int i = 0; i < p.Length; i++)
+        {
+            p[i].A = [i * 10, 1, 2];
+        }
+
+        var o = Out();
+        run(() => PackedViewFieldKernels.LaunchVolatileArrayKernel(p, o, blockDimX: Threads));
+        Assert.Equal([3, 13, 23, 33], o);
+        Assert.Equal([[0, 100, 2], [10, 101, 2], [20, 102, 2], [30, 103, 2]], p.Select(static e => e.A));
     }
 
     internal static void ElementWrite(Action<Action> run)

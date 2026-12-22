@@ -29,12 +29,15 @@ internal static class UnalignedValueReadEmitter
 
     /// <summary>
     /// Writes the address of the field that <paramref name="path"/> names, as a <c>const void*</c>:
-    /// <c>static_cast&lt;const void*&gt;(&amp;&lt;holder&gt;.&lt;member&gt;)</c>.
+    /// <c>static_cast&lt;const void*&gt;(&amp;&lt;holder&gt;.&lt;member&gt;)</c>; for a <c>volatile</c> field as a
+    /// <c>const volatile void*</c>, which selects the overload of the copy that reads it as volatile.
     /// </summary>
     public static void AppendAddress(ref TranspileContext context, in UnalignedMemberPath path)
     {
         var writer = context.Emitter.Writer;
-        writer.Append("static_cast<const void*>(&");
+        writer.Append(path.Members[path.Members.Length - 1] is IFieldSymbol { IsVolatile: true }
+            ? "static_cast<const volatile void*>(&"
+            : "static_cast<const void*>(&");
         if (path.Base is not { } holder)
         {
             Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
