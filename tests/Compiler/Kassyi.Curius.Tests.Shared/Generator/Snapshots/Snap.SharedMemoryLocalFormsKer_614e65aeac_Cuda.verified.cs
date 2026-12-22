@@ -488,7 +488,7 @@ finally
 public const string CreationInLocalFunctionExpressionBodyKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__CreationInLocalFunctionExpressionBodyKernel(CuriusArray<int> __curius_id_0_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_3_Create = [&]() {
+auto __curius_id_3_Create = [&]() -> int* {
 __shared__ int __curius_smem_0[8];
 return __curius_smem_0;
 }

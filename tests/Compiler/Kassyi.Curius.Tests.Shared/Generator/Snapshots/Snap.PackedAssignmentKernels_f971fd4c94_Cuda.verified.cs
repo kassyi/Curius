@@ -190,8 +190,8 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(724315660u, "PackedAssignm
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(78300250u, "PackedAssignmentKernels.cs", 72, 9, "PackedAutoPropertyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1910278256u, "PackedAssignmentKernels.cs", 80, 9, "PackedVectorComponentKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1820400792u, "PackedAssignmentKernels.cs", 87, 9, "PackedFusedSourceKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(62182569u, "PackedAssignmentKernels.cs", 87, 23, "PackedFusedSourceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(668414199u, "PackedAssignmentKernels.cs", 87, 23, "PackedFusedSourceKernel", "Value cannot be null. (Parameter 'source')"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(62182569u, "PackedAssignmentKernels.cs", 87, 23, "PackedFusedSourceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1726889774u, "PackedAssignmentKernels.cs", 94, 9, "PackedConstructorKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2006482781u, "PackedAssignmentKernels.cs", 94, 42, "PackedConstructorKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2081981181u, "PackedAssignmentKernels.cs", 109, 9, "PackedCompoundAssignmentKernel", "Curius: a null array is read"),
@@ -833,9 +833,7 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__P
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = (int)threadIdx.x;
 __curius_array_at(__curius_id_1_result, __curius_id_2_tid, 1820400792u)=([&]() -> auto {
-auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_data, 0, 62182569u);
-auto __curius_fusion_srcRaw = __curius_seq_0.__curius_mb_Items;
-auto __curius_fusion_src = __curius_source_argument(__curius_fusion_srcRaw, 668414199u);
+auto&& __curius_fusion_src = __curius_source_argument(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_data, 0, 62182569u).__curius_mb_Items)), 668414199u);
 long long __curius_fusion_res = 0;
 int __curius_fusion_lo = 0;
 int __curius_fusion_hi = __curius_fusion_src.length;

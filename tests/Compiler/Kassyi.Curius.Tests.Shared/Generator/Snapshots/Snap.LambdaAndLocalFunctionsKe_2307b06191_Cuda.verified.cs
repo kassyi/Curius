@@ -115,7 +115,7 @@ public static partial class AotContexts
 public const string NonCapturingLambdaKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LambdaAndLocalFunctionsKernels__NonCapturingLambdaKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_doubleValue = [&](int __curius_id_3_x) {
+auto __curius_id_2_doubleValue = [&](int __curius_id_3_x) -> int {
 return __curius_mul_i32(__curius_id_3_x,2);
 }
 ;
@@ -235,7 +235,7 @@ finally
 public const string ValueCapturingLambdaKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LambdaAndLocalFunctionsKernels__ValueCapturingLambdaKernel(CuriusArray<int> __curius_id_0_data, int __curius_id_1_factor, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = (int)threadIdx.x;
-auto __curius_id_3_multiply = [&](int __curius_id_4_x) {
+auto __curius_id_3_multiply = [&](int __curius_id_4_x) -> int {
 return __curius_mul_i32(__curius_id_4_x,__curius_id_1_factor);
 }
 ;
@@ -360,7 +360,7 @@ finally
 public const string ImmediatelyEvaluatedLambdaKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LambdaAndLocalFunctionsKernels__ImmediatelyEvaluatedLambdaKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_LocalAdd = [&](int __curius_id_3_a, int __curius_id_4_b) {
+auto __curius_id_2_LocalAdd = [&](int __curius_id_3_a, int __curius_id_4_b) -> int {
 return __curius_add_i32(__curius_id_3_a,__curius_id_4_b);
 }
 ;
@@ -481,7 +481,7 @@ public const string ShadowedVariableCaptureKernel_Source = @"extern ""C"" __glob
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_value = 50;
-auto __curius_id_3_calc = [&](int __curius_id_4_value) {
+auto __curius_id_3_calc = [&](int __curius_id_4_value) -> int {
 return __curius_mul_i32(__curius_id_4_value,2);
 }
 ;
@@ -601,11 +601,11 @@ finally
 public const string NestedReturnsKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LambdaAndLocalFunctionsKernels__NestedReturnsKernel(int __curius_id_0_someValue, float* __restrict__ __curius_auto_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 unsigned int __curius_global_tid = (blockIdx.z * gridDim.y * gridDim.x + blockIdx.y * gridDim.x + blockIdx.x) * (blockDim.x * blockDim.y * blockDim.z) + threadIdx.z * blockDim.y * blockDim.x + threadIdx.y * blockDim.x + threadIdx.x;
-auto __curius_id_1_LocalAdd = [&](float __curius_id_2_a, float __curius_id_3_b) {
+auto __curius_id_1_LocalAdd = [&](float __curius_id_2_a, float __curius_id_3_b) -> float {
 return __curius_id_2_a+__curius_id_3_b;
 }
 ;
-auto __curius_id_4_doubleValue = [&](float __curius_id_5_x) {
+auto __curius_id_4_doubleValue = [&](float __curius_id_5_x) -> float {
 return __curius_id_5_x*2;
 }
 ;

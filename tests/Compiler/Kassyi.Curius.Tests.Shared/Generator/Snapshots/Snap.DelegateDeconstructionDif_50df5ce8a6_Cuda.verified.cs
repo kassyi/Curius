@@ -106,11 +106,11 @@ public static partial class AotContexts
 public const string ReplacedByDeconstructionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__Differential__DelegateDeconstructionDifferentialKernels__ReplacedByDeconstructionKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_g = 0;
-auto __curius_id_3_d = [&](int __curius_id_4_v) {
+auto __curius_id_3_d = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,1);
 }
 ;
-auto __curius_id_5_other = [&](int __curius_id_6_v) {
+auto __curius_id_5_other = [&](int __curius_id_6_v) -> int {
 __curius_id_2_g=__curius_add_i32(__curius_id_1_x,4);
 return __curius_id_6_v;
 }
@@ -249,11 +249,11 @@ finally
 public const string SwappedKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Cpu__Differential__DelegateDeconstructionDifferentialKernels__SwappedKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_g = 0;
-auto __curius_id_3_a = [&](int __curius_id_4_v) {
+auto __curius_id_3_a = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,1);
 }
 ;
-auto __curius_id_5_b = [&](int __curius_id_6_v) {
+auto __curius_id_5_b = [&](int __curius_id_6_v) -> int {
 __curius_id_2_g=__curius_add_i32(__curius_id_1_x,4);
 return __curius_id_6_v;
 }

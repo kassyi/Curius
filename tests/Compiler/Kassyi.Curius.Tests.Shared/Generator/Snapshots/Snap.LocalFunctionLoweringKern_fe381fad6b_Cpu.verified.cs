@@ -397,7 +397,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-auto __curius_id_3_ComputeTotal = [&](int __curius_id_4_val) {
+auto __curius_id_3_ComputeTotal = [&](int __curius_id_4_val) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_val,3),__curius_id_1_bonus);
 }
 ;
@@ -709,7 +709,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_Square = [&](int __curius_id_3_x) {
+auto __curius_id_2_Square = [&](int __curius_id_3_x) -> int {
 return __curius_mul_i32(__curius_id_3_x,__curius_id_3_x);
 }
 ;
@@ -1016,11 +1016,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_InnerAdd = [&](int __curius_id_3_a, int __curius_id_4_b) {
+auto __curius_id_2_InnerAdd = [&](int __curius_id_3_a, int __curius_id_4_b) -> int {
 return __curius_add_i32(__curius_id_3_a,__curius_id_4_b);
 }
 ;
-auto __curius_id_5_OuterMultiplyAndAdd = [&](int __curius_id_6_x) {
+auto __curius_id_5_OuterMultiplyAndAdd = [&](int __curius_id_6_x) -> int {
 int __curius_id_7_doubled = __curius_mul_i32(__curius_id_6_x,2);
 return __curius_id_2_InnerAdd(__curius_id_7_doubled,10);
 }
@@ -1334,7 +1334,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_3_tid = (int)threadIdx.x;
-auto __curius_id_4_ClampAdd = [&](int __curius_id_5_val1, int __curius_id_6_val2, int __curius_id_7_minVal, int __curius_id_8_maxVal) {
+auto __curius_id_4_ClampAdd = [&](int __curius_id_5_val1, int __curius_id_6_val2, int __curius_id_7_minVal, int __curius_id_8_maxVal) -> int {
 int __curius_id_9_sum = __curius_add_i32(__curius_id_5_val1,__curius_id_6_val2);
 if(__curius_id_9_sum<__curius_id_7_minVal)
 {

@@ -133,7 +133,7 @@ auto __curius_id_3_WriteCaptured = [&]() {
 __curius_id_2_v=__curius_add_i32(__curius_id_1_x,9);
 }
 ;
-auto __curius_id_4_CallsWriter = [&]() {
+auto __curius_id_4_CallsWriter = [&]() -> int {
 __curius_id_3_WriteCaptured();
 return 1;
 }
@@ -269,7 +269,7 @@ auto __curius_id_3_WriteCaptured = [&]() {
 __curius_id_2_v=__curius_add_i32(__curius_id_1_x,9);
 }
 ;
-auto __curius_id_4_call = [&]() {
+auto __curius_id_4_call = [&]() -> int {
 __curius_id_3_WriteCaptured();
 return 1;
 }
@@ -401,7 +401,7 @@ finally
 public const string DirectKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__LocalFunctionEffectsDifferentialKernels__DirectKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_v = __curius_id_1_x;
-auto __curius_id_3_Bump = [&]() {
+auto __curius_id_3_Bump = [&]() -> int {
 __curius_id_2_v=__curius_add_i32(__curius_id_1_x,9);
 return 1;
 }
@@ -537,7 +537,7 @@ auto __curius_id_3_SetThrough = [&](int* __curius_id_4_target) {
 (*__curius_id_4_target)=__curius_add_i32(__curius_id_1_x,9);
 }
 ;
-auto __curius_id_5_CallsSetter = [&]() {
+auto __curius_id_5_CallsSetter = [&]() -> int {
 __curius_id_3_SetThrough(&__curius_id_2_v);
 return 1;
 }

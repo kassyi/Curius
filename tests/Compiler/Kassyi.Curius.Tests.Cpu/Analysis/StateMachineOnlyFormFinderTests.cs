@@ -39,7 +39,7 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
             .Order()
             .ToArray();
 
-        Assert.Equal(8, lifted.Length);
+        Assert.Equal(7, lifted.Length);
         Assert.Equal(lifted, found);
 
         // The held ref struct is the one form that both stages find: the analyzer finds the variable, the lowering the
@@ -88,45 +88,6 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         }
     }
 
-    // The stack array form is an array of one dimension: a multidimensional array that lives across a barrier is the
-    // multidimensional array of CURI0003, found and stated as that, never as the array across a barrier
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public async Task FindAfterLowering_LocalArraysAcrossABarrier_FindsTheOneDimensionalArrayOnly()
-    {
-        var compilation = RoslynTestUtility.CreateCompilation(
-            RoslynTestUtility.ReadTestCase("Analysis/StateMachineOnlyArrayShapeCases.cs"));
-        var tree = compilation.SyntaxTrees.Last();
-        var model = compilation.GetSemanticModel(tree);
-        var found = new Dictionary<string, StateMachineOnlyFinding[]>();
-        var creations = new Dictionary<string, int>();
-        foreach (var declaration in tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
-        {
-            var plan = MethodEmissionPlan.Create(declaration, model, isKernel: true);
-            var lowered = Assert.IsType<LoweredStateMachine>(plan.Lowered);
-            var name = declaration.Identifier.ValueText;
-            found[name] = [.. StateMachineOnlyFormFinder.FindAfterLowering(lowered, plan.SemanticModel)
-                .Where(static finding => finding.Form == StateMachineOnlyForm.StackArrayAcrossBarrier)];
-
-            // Both arrays are assigned to the frame by the lowered body, so the shape alone tells them apart
-            creations[name] = lowered.LoweredBody.DescendantNodes()
-                .OfType<ArrayCreationExpressionSyntax>()
-                .Count(static creation => creation.Parent is AssignmentExpressionSyntax);
-        }
-
-        Assert.Equal(1, creations["FlatKernel"]);
-        Assert.Equal(1, creations["GridKernel"]);
-        Assert.Single(found["FlatKernel"]);
-        Assert.Empty(found["GridKernel"]);
-
-        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
-        // The generated source states the array of FlatKernel and nothing for GridKernel
-        var place = found["FlatKernel"][0].Location.GetLineSpan().StartLinePosition;
-        Assert.Equal(
-            Key(StateMachineOnlyForm.StackArrayAcrossBarrier, tree.FilePath, place.Line + 1, place.Character + 1),
-            Assert.Single(StatedStackArrays(run, tree.FilePath)));
-    }
-
     private static string Describe(ConcurrentBag<string> mismatches) =>
         string.Join(Environment.NewLine, mismatches.OrderBy(static line => line, StringComparer.Ordinal).Take(60));
 
@@ -145,7 +106,6 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         var isShared = ReferenceEquals(compilation, RoslynTestUtility.SharedCompilation);
         var analyzerReports = new List<Diagnostic>();
         var generatorReports = new List<Diagnostic>();
-        var statedArrays = new HashSet<string>(StringComparer.Ordinal);
         if (isShared)
         {
             var options = new AnalyzerOptions(ImmutableArray<AdditionalText>.Empty,
@@ -164,7 +124,6 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
             var run = KernelDiagnostics.RunCompilationAsync(compilation, "Cpu").GetAwaiter().GetResult();
             analyzerReports.AddRange(run.Analyzer);
             generatorReports.AddRange(run.Generator);
-            statedArrays = StatedStackArrays(run, trees[0].FilePath);
         }
 
         var paths = trees.Select(static tree => tree.FilePath).ToHashSet(StringComparer.Ordinal);
@@ -198,13 +157,12 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
 
         // The analyzers report the source forms. The generator reports a held ref struct of the source again as a
         // safety net (the same place, so the keys equal), and the held ref struct of a span that a state reads across
-        // states, which only the lowering finds. The array across a barrier is stated in the generated source
+        // states, which only the lowering finds
         var sourceExpected = KeysOf(analyzerReports, paths, StateMachineOnlyFormFinder.SourceForms, isLowering: false);
         var generatorSpans = KeysOf(generatorReports, paths, [StateMachineOnlyForm.HeldRefStruct], isLowering: true);
         var loweredExpected = KeysOf([.. generatorReports, .. analyzerReports], paths,
             [StateMachineOnlyForm.HeldRefLocal], isLowering: true);
         loweredExpected.UnionWith(generatorSpans.Except(sourceExpected));
-        loweredExpected.UnionWith(statedArrays);
 
         scan.Compare(trees[0].FilePath, "source", sourceExpected, sourceFound, scan.SourceMismatches,
             scan.SourceWitnesses);
@@ -290,42 +248,12 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
         }
     }
 
-    // The place as a diagnostic names it, by the file and the start: the generator states the array that lives across
-    // a barrier only as a line and a column in its output, so the span is not compared
+    // The place as a diagnostic names it, by the file and the start
     private static string Key(StateMachineOnlyForm form, Location location)
     {
         var span = location.GetLineSpan();
-        return Key(form, span.Path, span.StartLinePosition.Line + 1, span.StartLinePosition.Character + 1);
-    }
-
-    private static string Key(StateMachineOnlyForm form, string path, int line, int column) =>
-        $"{form} {Path.GetFileName(path)}({line},{column})";
-
-    // The array creations that the generator states as CURI0003 in its output (#error "<path>(<line>,<column>):
-    // CURI0003: a constant-size local array ..."): a failure of the transpiler is not a diagnostic, so it cannot be
-    // read from the run
-    private static HashSet<string> StatedStackArrays(KernelDiagnosticsRun run, string path)
-    {
-        var keys = new HashSet<string>(StringComparer.Ordinal);
-        var message = GpuCodeConstraints.StackArrayAcrossBarrier;
-        var inputTrees = run.Input.SyntaxTrees.ToHashSet();
-        foreach (var tree in run.Output.SyntaxTrees.Where(tree => !inputTrees.Contains(tree)))
-        {
-            var text = tree.ToString();
-            for (var at = text.IndexOf(message, StringComparison.Ordinal); at >= 0;
-                 at = text.IndexOf(message, at + message.Length, StringComparison.Ordinal))
-            {
-                var close = text.LastIndexOf(')', at);
-                var open = text.LastIndexOf('(', close);
-                var place = text.AsSpan(open + 1, close - open - 1);
-                var comma = place.IndexOf(',');
-                keys.Add(Key(StateMachineOnlyForm.StackArrayAcrossBarrier, path,
-                    int.Parse(place[..comma], CultureInfo.InvariantCulture),
-                    int.Parse(place[(comma + 1)..], CultureInfo.InvariantCulture)));
-            }
-        }
-
-        return keys;
+        return $"{form} {Path.GetFileName(span.Path)}({span.StartLinePosition.Line + 1}," +
+               $"{span.StartLinePosition.Character + 1})";
     }
 
     private sealed class CorpusScan

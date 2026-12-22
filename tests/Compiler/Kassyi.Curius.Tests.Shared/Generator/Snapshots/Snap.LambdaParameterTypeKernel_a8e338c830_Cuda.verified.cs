@@ -80,7 +80,7 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeature
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(int __curius_id_0_t);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__ScopedSpan(int __curius_id_0_t){
-auto __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) {
+auto __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) -> int {
 return __curius_add_i32(__curius_id_2_values.length,__curius_id_2_values[0]);
 }
 ;
@@ -89,7 +89,7 @@ return __curius_id_1_read(__curius_id_3_data);
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__SimpleSpan(int __curius_id_0_t){
-auto __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) {
+auto __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) -> int {
 return __curius_add_i32(__curius_id_2_values.length,__curius_id_2_values[0]);
 }
 ;
@@ -98,7 +98,7 @@ return __curius_id_1_read(__curius_id_3_data);
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__SimpleReadOnlySpan(int __curius_id_0_t){
-auto __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) {
+auto __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) -> int {
 return __curius_add_i32(__curius_id_2_values.length,__curius_id_2_values[0]);
 }
 ;
@@ -117,7 +117,7 @@ return __curius_id_3_number;
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__DoubleFromInt(int __curius_id_0_t){
-auto __curius_id_1_half = [&](double __curius_id_2_x) {
+auto __curius_id_1_half = [&](double __curius_id_2_x) -> double {
 return __curius_id_2_x/2;
 }
 ;
@@ -125,7 +125,7 @@ return __curius_to_i32(__curius_id_1_half(__curius_add_i32(7,__curius_id_0_t))*1
 }
 
 inline __device__ long long __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__LongFromInt(int __curius_id_0_t){
-auto __curius_id_1_square = [&](long long __curius_id_2_x) {
+auto __curius_id_1_square = [&](long long __curius_id_2_x) -> long long {
 return __curius_mul_i64(__curius_id_2_x,__curius_id_2_x);
 }
 ;
@@ -133,11 +133,11 @@ return __curius_id_1_square(__curius_sub_i32(2147483647,__curius_id_0_t));
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__DelegateArgument(int __curius_id_0_t){
-auto __curius_id_1_call = [&](auto __curius_id_2_g) {
+auto __curius_id_1_call = [&](auto __curius_id_2_g) -> int {
 return __curius_delegate_call(__curius_id_2_g)(""Curius: a null delegate is invoked at LambdaParameterTypeKernels.cs(121,37)"");
 }
 ;
-return __curius_id_1_call([&]() {
+return __curius_id_1_call([&]() -> int {
 return __curius_add_i32(4,__curius_id_0_t);
 }
 );
@@ -169,7 +169,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatur
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox,__curius_mb_H)==28,""Kassyi.Curius.Tests.Shared.LanguageFeatures.WideBox.H: offset"");
 #endif
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(int __curius_id_0_t){
-auto __curius_id_1_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_2_b) {
+auto __curius_id_1_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_2_b) -> int {
 return __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_2_b.__curius_mb_A,__curius_id_2_b.__curius_mb_B),__curius_id_2_b.__curius_mb_C),__curius_id_2_b.__curius_mb_D),__curius_id_2_b.__curius_mb_E),__curius_id_2_b.__curius_mb_F),__curius_id_2_b.__curius_mb_G),__curius_id_2_b.__curius_mb_H);
 }
 ;
@@ -1185,7 +1185,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatur
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructInKernel(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_0_box, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
-auto __curius_id_3_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_4_b) {
+auto __curius_id_3_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_4_b) -> int {
 return __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_b.__curius_mb_A,__curius_id_4_b.__curius_mb_B),__curius_id_4_b.__curius_mb_C),__curius_id_4_b.__curius_mb_D),__curius_id_4_b.__curius_mb_E),__curius_id_4_b.__curius_mb_F),__curius_id_4_b.__curius_mb_G),__curius_id_4_b.__curius_mb_H);
 }
 ;
@@ -1194,7 +1194,7 @@ __curius_array_at(__curius_id_1_o, __curius_id_2_t, 710874751u)=__curius_add_i32
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStructInKernel__curius_in_by_address(const __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox* __curius_id_0_box, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
-auto __curius_id_3_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_4_b) {
+auto __curius_id_3_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_4_b) -> int {
 return __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_b.__curius_mb_A,__curius_id_4_b.__curius_mb_B),__curius_id_4_b.__curius_mb_C),__curius_id_4_b.__curius_mb_D),__curius_id_4_b.__curius_mb_E),__curius_id_4_b.__curius_mb_F),__curius_id_4_b.__curius_mb_G),__curius_id_4_b.__curius_mb_H);
 }
 ;

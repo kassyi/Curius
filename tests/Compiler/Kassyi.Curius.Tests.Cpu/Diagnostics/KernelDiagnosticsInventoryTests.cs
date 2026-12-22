@@ -25,7 +25,7 @@ public class KernelDiagnosticsInventoryTests
         // CURI0002 (implicitly typed variable), CURI0003 (syntax without a rule, function pointer parameter and variable)
         "Diagnostics/UnsupportedSyntaxNodes.cu.cs",
         "Diagnostics/UnsupportedSyntaxKinds.cu.cs",
-        // CURI0003 (with on a class, with assigning a member the device cannot assign)
+        // CURI0003 (with on a class)
         "Diagnostics/WithExpressionUnsupported.cu.cs",
         // CURI0003 in the getter of a computed property (#471)
         "Diagnostics/ComputedPropertyGetterFailure.cu.cs",

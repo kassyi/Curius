@@ -244,30 +244,6 @@ internal static class GpuCodeConstraints
     public const string WithOnReferenceType = "with expression on a reference type (heap allocation)";
 
     /// <summary>
-    /// Why <c>with</c> cannot assign <paramref name="member"/> on the device, or <see langword="null"/> when it can
-    /// (CURI0003): a <c>[GpuReadOnly]</c> member is <c>const</c> on the device.
-    /// </summary>
-    /// <param name="member">The member named on the left of a <c>with</c> initializer assignment.</param>
-    public static string? GetWithMemberProblem(ISymbol? member)
-    {
-        var type = member switch
-        {
-            IFieldSymbol field => field.Type,
-            IPropertySymbol property => property.Type,
-            _ => null
-        };
-        if (member == null || type == null)
-        {
-            return null;
-        }
-
-        // [WHY] A [GpuReadOnly] array member stays assignable: the device holds it as a CuriusArray of const elements
-        return member.HasAttribute(KnownAttributes.GpuReadOnly) && !type.TryGetArrayLikeElementType(out _)
-            ? $"with expression assigning the [GpuReadOnly] member '{member.Name}'"
-            : null;
-    }
-
-    /// <summary>
     /// Why device code cannot call the user-defined operator <paramref name="method"/> (CURI0060): the operator name and
     /// the name of the class that holds it (for a member of an extension block, the class around the block), or
     /// <see langword="null"/> when the operator has a device definition.
@@ -369,6 +345,14 @@ internal static class GpuCodeConstraints
     /// </summary>
     public const string SwitchSectionLocalNotDeclarable =
         "span, ref local, stack array or other local that needs its initializer, used by another switch section than the one that declares it";
+
+    /// <summary>
+    /// The CURI0003 text for a local that a local function captures, when the C++ lambda of the function is written in
+    /// front of the declaration of the local (the first use of the function is above it) and the local is of a form that
+    /// C++ cannot declare before its initialization (a <c>using</c> variable).
+    /// </summary>
+    public const string CapturedLocalNotDeclarable =
+        "local that a local function captures and uses above its declaration, of a form that C++ cannot declare first (a using variable)";
 
     /// <summary>
     /// The CURI0003 text for a <c>ref</c> local that the CPU state machine would have to keep in its frame and CURI0039
@@ -474,14 +458,6 @@ internal static class GpuCodeConstraints
 
     /// <summary>The CURI0003 text for a stack array whose size is not a constant.</summary>
     public const string DynamicArraySize = "dynamic array size";
-
-    /// <summary>
-    /// The CURI0003 text for a constant-size local array that lives across a barrier on the CPU state machine, which
-    /// moves the local into a context struct and has no stack array form for it there.
-    /// </summary>
-    public const string StackArrayAcrossBarrier =
-        "a constant-size local array that lives across a barrier on the CPU state machine " +
-        "(declare it after the last barrier it lives across, or build with CuriusNativeBarrierModel=Stack)";
 
     /// <summary>The CURI0003 text for an array of more than one dimension, which has no stack array form.</summary>
     public const string MultidimensionalArray =
@@ -622,34 +598,6 @@ internal static class GpuCodeConstraints
         var isEmptyArrayInitializer = declaredType is IArrayTypeSymbol && count == 0;
         return isEmptyArrayCreation || isEmptyArrayInitializer ? ZeroLengthArray : null;
     }
-
-    /// <summary>
-    /// Whether <paramref name="node"/>, an array creation of a lowered body, is the value that the state machine
-    /// assigns to the frame field of a constant-size local array (CURI0003, <see cref="StackArrayAcrossBarrier"/>): the
-    /// creation of an array of one dimension that is no longer the initializer of a declaration, which writes a stack
-    /// array.
-    /// </summary>
-    /// <remarks>
-    /// The one test of the transpiler, which reports the form where it writes the creation, and of
-    /// <see cref="StateMachineOnlyFormFinder.FindAfterLowering"/>, which finds it before. An array of more than one
-    /// dimension is <see cref="MultidimensionalArray"/> wherever it is, so it is not this form.
-    /// </remarks>
-    public static bool IsStackArrayAcrossBarrier(ArrayCreationExpressionSyntax node, SemanticModel semanticModel) =>
-        GetStackArrayShapeProblem(node, null, semanticModel) is not MultidimensionalArray &&
-        IsContextFieldValue(node);
-
-    // The state machine moves a local that lives across a barrier into its context struct, and its initializer becomes
-    // __curius_ctx->name = <initializer>, which is no longer a declaration that writes a stack array
-    private static bool IsContextFieldValue(ExpressionSyntax node) =>
-        node.Parent is AssignmentExpressionSyntax
-        {
-            RawKind: (int)SyntaxKind.SimpleAssignmentExpression,
-            Left: MemberAccessExpressionSyntax
-            {
-                RawKind: (int)SyntaxKind.PointerMemberAccessExpression,
-                Expression: IdentifierNameSyntax { Identifier.ValueText: CuriusInternalNames.StateMachine.Context }
-            }
-        } assignment && assignment.Right == node;
 
     /// <summary>
     /// Whether the size of a stack array is a constant, which a C++ array declaration needs (CURI0003).
