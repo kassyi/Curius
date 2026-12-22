@@ -102,3 +102,11 @@ public class HalfGcdSignedNodeMutantRowStartIgnoredProbeTests(ITestOutputHelper 
 {
     protected override int Mutant => HalfGcdSignedNode.TwiddleStartIgnoresRowStart;
 }
+
+[Category(TestCategory.Stdlib)]
+[Category(TestCategory.Stress)]
+[TestTarget(ExecutionTarget.GpuExecution)]
+public class HalfGcdSignedNodeMutantLowBitCheckWithoutCarryInProbeTests(ITestOutputHelper output) : HalfGcdSignedNodeProbeTests(output)
+{
+    protected override int Mutant => HalfGcdSignedNodeProbeKernels.MutantLowBitCheckWithoutCarryIn;
+}

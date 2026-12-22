@@ -35,6 +35,9 @@ public static partial class HalfGcdSignedNodeProbeKernels
     /// <summary>The low-bit check is skipped: a nonzero word below <c>CheckWords</c> never sets the fault word.</summary>
     public const int MutantLowBitCheckSkipped = 7;
 
+    /// <summary>The low-bit check reads a digit before the carry into it is added; the output words keep the carry.</summary>
+    public const int MutantLowBitCheckWithoutCarryIn = 8;
+
     private const ulong Mask35 = 0x7FFFFFFFFUL;
 
     // P = P1 P2 P3 and H = (P - 1) / 2 as 32-bit words (python -I, bounds oracle)
@@ -623,6 +626,11 @@ public static partial class HalfGcdSignedNodeProbeKernels
             uint before = Warp.ShuffleUpSync(0xFFFFFFFFu, scan, 1u);
             uint laneCarry = lane == 0 ? carryIn : (before >> (int)(2u * carryIn)) & 3u;
             long final = digit + (long)laneCarry - 1L;
+            if (ctx.Mutant == MutantLowBitCheckWithoutCarryIn && ((tile + 1) * 35) <= ctx.CheckWords)
+            {
+                final = digit;
+            }
+
             ulong field = (ulong)final & Mask35;
             uint vLo = (uint)field;
             uint vHi = (uint)(field >> 32);
