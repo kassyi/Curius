@@ -142,7 +142,6 @@ internal static class UniformityWriteTargets
             allStrong &= Collect(definition, graph, isRebind: false, walk);
         }
 
-        walk.Captures.Remove((graph, capture.Id));
         return definitions.Length == 1 && allStrong && walk.Symbols.Count - before == 1;
     }
 
@@ -174,11 +173,10 @@ internal static class UniformityWriteTargets
         {
             Collect(value, graph, isRebind: false, walk);
         }
-
-        walk.RefLocals.Remove(refLocal);
     }
 
-    // What one resolution collects, and the captures and ref locals it is inside (a cycle ends the walk)
+    // What one resolution collects, and the captures and ref locals it has followed. Each is followed once: a cycle ends,
+    // and one that several bindings name (r2 = ref (c ? ref r1 : ref r1)) adds no symbol the second time
     private sealed class Walk(UniformityValues values)
     {
         public UniformityValues Values { get; } = values;

@@ -128,4 +128,84 @@ public static partial class UniformityWriteKernels
     {
         o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x is int m && m > n).AsParallel().Sum();
     }
+
+    // Each ref local names the one before it on both branches: 2^30 paths to k, and one ref local to follow at each step
+    [GpuKernel]
+    public static void ThroughRefLocalChainKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        ref int r0 = ref k;
+        ref int r1 = ref (n > 1 ? ref r0 : ref r0);
+        ref int r2 = ref (n > 2 ? ref r1 : ref r1);
+        ref int r3 = ref (n > 3 ? ref r2 : ref r2);
+        ref int r4 = ref (n > 4 ? ref r3 : ref r3);
+        ref int r5 = ref (n > 5 ? ref r4 : ref r4);
+        ref int r6 = ref (n > 6 ? ref r5 : ref r5);
+        ref int r7 = ref (n > 7 ? ref r6 : ref r6);
+        ref int r8 = ref (n > 8 ? ref r7 : ref r7);
+        ref int r9 = ref (n > 9 ? ref r8 : ref r8);
+        ref int r10 = ref (n > 10 ? ref r9 : ref r9);
+        ref int r11 = ref (n > 11 ? ref r10 : ref r10);
+        ref int r12 = ref (n > 12 ? ref r11 : ref r11);
+        ref int r13 = ref (n > 13 ? ref r12 : ref r12);
+        ref int r14 = ref (n > 14 ? ref r13 : ref r13);
+        ref int r15 = ref (n > 15 ? ref r14 : ref r14);
+        ref int r16 = ref (n > 16 ? ref r15 : ref r15);
+        ref int r17 = ref (n > 17 ? ref r16 : ref r16);
+        ref int r18 = ref (n > 18 ? ref r17 : ref r17);
+        ref int r19 = ref (n > 19 ? ref r18 : ref r18);
+        ref int r20 = ref (n > 20 ? ref r19 : ref r19);
+        ref int r21 = ref (n > 21 ? ref r20 : ref r20);
+        ref int r22 = ref (n > 22 ? ref r21 : ref r21);
+        ref int r23 = ref (n > 23 ? ref r22 : ref r22);
+        ref int r24 = ref (n > 24 ? ref r23 : ref r23);
+        ref int r25 = ref (n > 25 ? ref r24 : ref r24);
+        ref int r26 = ref (n > 26 ? ref r25 : ref r25);
+        ref int r27 = ref (n > 27 ? ref r26 : ref r26);
+        ref int r28 = ref (n > 28 ? ref r27 : ref r27);
+        ref int r29 = ref (n > 29 ? ref r28 : ref r28);
+        ref int r30 = ref (n > 30 ? ref r29 : ref r29);
+        r30 = ThreadIndex.X + n * 0;
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The same chain, written with a kernel argument
+    [GpuKernel]
+    public static void UniformRefLocalChainKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        ref int r0 = ref k;
+        ref int r1 = ref (n > 1 ? ref r0 : ref r0);
+        ref int r2 = ref (n > 2 ? ref r1 : ref r1);
+        ref int r3 = ref (n > 3 ? ref r2 : ref r2);
+        ref int r4 = ref (n > 4 ? ref r3 : ref r3);
+        ref int r5 = ref (n > 5 ? ref r4 : ref r4);
+        ref int r6 = ref (n > 6 ? ref r5 : ref r5);
+        ref int r7 = ref (n > 7 ? ref r6 : ref r6);
+        ref int r8 = ref (n > 8 ? ref r7 : ref r7);
+        ref int r9 = ref (n > 9 ? ref r8 : ref r8);
+        ref int r10 = ref (n > 10 ? ref r9 : ref r9);
+        ref int r11 = ref (n > 11 ? ref r10 : ref r10);
+        ref int r12 = ref (n > 12 ? ref r11 : ref r11);
+        ref int r13 = ref (n > 13 ? ref r12 : ref r12);
+        ref int r14 = ref (n > 14 ? ref r13 : ref r13);
+        ref int r15 = ref (n > 15 ? ref r14 : ref r14);
+        ref int r16 = ref (n > 16 ? ref r15 : ref r15);
+        ref int r17 = ref (n > 17 ? ref r16 : ref r16);
+        ref int r18 = ref (n > 18 ? ref r17 : ref r17);
+        ref int r19 = ref (n > 19 ? ref r18 : ref r18);
+        ref int r20 = ref (n > 20 ? ref r19 : ref r19);
+        ref int r21 = ref (n > 21 ? ref r20 : ref r20);
+        ref int r22 = ref (n > 22 ? ref r21 : ref r21);
+        ref int r23 = ref (n > 23 ? ref r22 : ref r22);
+        ref int r24 = ref (n > 24 ? ref r23 : ref r23);
+        ref int r25 = ref (n > 25 ? ref r24 : ref r24);
+        ref int r26 = ref (n > 26 ? ref r25 : ref r25);
+        ref int r27 = ref (n > 27 ? ref r26 : ref r26);
+        ref int r28 = ref (n > 28 ? ref r27 : ref r27);
+        ref int r29 = ref (n > 29 ? ref r28 : ref r28);
+        ref int r30 = ref (n > 30 ? ref r29 : ref r29);
+        r30 = n;
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
 }

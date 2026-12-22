@@ -93,8 +93,8 @@ public partial class EmissionShapeTests
 
     // A target captured before the conditional value branches is followed: the sum is not shared by the block. The same for
     // a write through a ref local, through a ref conditional and through a call that returns by reference, for a write in a
-    // branch that only some threads take, for a read through a ref local, and for a local that a pattern declares with the
-    // thread index
+    // branch that only some threads take, for a read through a ref local, for a local that a pattern declares with the
+    // thread index, and for a chain of ref locals that has 2^30 paths
     [Theory]
     [InlineData("ThroughConditionalKernel")]
     [InlineData("ThroughConditionalInBranchKernel")]
@@ -104,6 +104,7 @@ public partial class EmissionShapeTests
     [InlineData("ThroughRefReturnKernel")]
     [InlineData("PatternDeclarationKernel")]
     [InlineData("PatternInLambdaKernel")]
+    [InlineData("ThroughRefLocalChainKernel")]
     [Scenario(TestScenario.HappyPath)]
     public void UniformityWrites_ThreadVariantWrite_KeepsTheSumPerThread(string kernelName)
     {
@@ -142,6 +143,7 @@ public partial class EmissionShapeTests
     [Theory]
     [InlineData("UniformConditionalKernel")]
     [InlineData("UniformRefLocalKernel")]
+    [InlineData("UniformRefLocalChainKernel")]
     [InlineData("UniformPatternDeclarationKernel")]
     [InlineData("UniformPatternInLambdaKernel")]
     [InlineData("UniformPatternOnLambdaParameterKernel")]
