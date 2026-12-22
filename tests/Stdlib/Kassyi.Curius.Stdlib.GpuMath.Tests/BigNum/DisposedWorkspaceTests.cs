@@ -20,6 +20,8 @@ public sealed class DisposedWorkspaceTests
         ("CopyFrom", static (_, a, r) => r.CopyFrom(a)),
         ("PadTo", static (_, a, _) => a.PadTo(Words + 4)),
         ("new GpuBigUInt", static (w, _, _) => _ = new GpuBigUInt(w, 4)),
+        // mutant: DefaultGpuMemoryManager.cs:Allocate `ThrowIfDisposed();` removed
+        ("Allocate of no words", static (w, _, _) => w.MemoryManager.Allocate(0)),
         ("FromBigInteger", static (w, _, _) => GpuBigUInt.FromBigInteger(w, 4, 4)),
         ("CreatePowerOfTwo", static (w, _, _) => GpuBigUInt.CreatePowerOfTwo(w, 4, 5)),
         ("new GpuBigIntArray", static (w, _, _) => _ = new GpuBigIntArray(w, 2, 2)),
