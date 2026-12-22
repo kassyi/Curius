@@ -5677,11 +5677,15 @@
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPassedPair", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPassedPair", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfPassedPair", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfVolatile", kind: "DeviceFunction", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfVolatile", reason: "UnsupportedForm", detail: "NativePlain:IrFieldReference/PackedLayout", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.SumOfVolatile", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 2}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", kind: "DeviceFunction", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "NativePlain:IrFieldReference/PackedLayout", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueParameterKernel", kind: "Kernel", count: 1}
+- {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.VolatileArrayArgumentKernel", kind: "Kernel", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.VolatileArrayKernel", kind: "Kernel", count: 1}
 - {file: "Layout/StructCycleKernels.cu.cs", method: "StructCycleKernels.ConstructorCycleKernel", kind: "Kernel", count: 1}
 - {file: "Layout/StructCycleKernels.cu.cs", method: "StructCycleKernels.ConversionCycleKernel", kind: "Kernel", count: 1}

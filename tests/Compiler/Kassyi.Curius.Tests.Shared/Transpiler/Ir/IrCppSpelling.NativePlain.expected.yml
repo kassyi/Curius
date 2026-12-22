@@ -22604,6 +22604,13 @@
     "IrVariableReference/Parameter": {matched: 2}
   "PackedViewFieldKernels.SumOfPassedPair":
     "IrVariableReference/RefParameter": {matched: 1}
+  "PackedViewFieldKernels.SumOfVolatile":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrPropertyReference/CheckedArrayLength": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
   "PackedViewFieldKernels.ValueOfOptionalPair":
     "IrBinary/Helper": {matched: 2}
     "IrConstant/Literal": {matched: 1}
@@ -22611,6 +22618,10 @@
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
   "PackedViewFieldKernels.ValueParameterKernel":
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "PackedViewFieldKernels.VolatileArrayArgumentKernel":
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
