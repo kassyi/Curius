@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
 using Kassyi.Curius.Compiler.Ir;
 using Kassyi.Curius.Compiler.Ir.Expressions;
 using Kassyi.Curius.Compiler.Ir.Statements;
@@ -11,11 +12,14 @@ namespace Kassyi.Curius.Compiler.Backends.Cpp;
 internal sealed class IrCppNames
 {
     private readonly Dictionary<IrVariable, string> _names;
+    private readonly Dictionary<IrExpression, string> _members;
 
-    private IrCppNames(IrBodyRoute route, Dictionary<IrVariable, string> names)
+    private IrCppNames(IrBodyRoute route, Dictionary<IrVariable, string> names,
+        Dictionary<IrExpression, string> members)
     {
         Route = route;
         _names = names;
+        _members = members;
     }
 
     /// <summary>The backend route this naming plan was created for.</summary>
@@ -28,6 +32,16 @@ internal sealed class IrCppNames
             ? cpp
             : throw new InvalidOperationException("The plan of names has no name for a variable outside the body.");
 
+    /// <summary>
+    /// The C++ name written after the receiver of <paramref name="member"/>, a field or the <c>Length</c> of an array
+    /// of the body.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The plan has no name for the member.</exception>
+    public string MemberName(IrExpression member) =>
+        _members.TryGetValue(member, out var cpp)
+            ? cpp
+            : throw new InvalidOperationException("The plan of names has no member name for a node outside the body.");
+
     /// <summary>The C++ names of every variable of <paramref name="body"/>, on its route.</summary>
     public static IrCppNames Create(IrBody body, IIrCppNameSource userNames) =>
         Create(body, userNames, IrCppTemporaryNamers.Namers);
@@ -38,6 +52,8 @@ internal sealed class IrCppNames
         var method = body.Sequenced;
         var state = new IrCppNamingState(method.Body);
         var names = new Dictionary<IrVariable, string>();
+        // Keyed by the node itself: IrNode overrides neither Equals nor GetHashCode
+        var members = new Dictionary<IrExpression, string>();
         var taken = new HashSet<string>(StringComparer.Ordinal);
         foreach (var parameter in method.Parameters)
         {
@@ -50,9 +66,12 @@ internal sealed class IrCppNames
             {
                 Add(variable, body.Profile.Dialect, userNames, state, namers, names, taken);
             }
+
+            // A member name lives in the scope of its struct, not of the body: it takes no name of the body
+            AddMember(node, body.Profile.Dialect, userNames, members);
         }
 
-        return new IrCppNames(body.Profile.Route, names);
+        return new IrCppNames(body.Profile.Route, names, members);
     }
 
     /// <summary>The C++ name of <paramref name="variable"/>, when the plan has one.</summary>
@@ -78,6 +97,28 @@ internal sealed class IrCppNames
         IrVariableReference reference => [reference.Variable],
         _ => ImmutableArray<IrVariable>.Empty
     };
+
+    // The name after the receiver of a field or of the Length of an array; the receiver type is the one the dialect
+    // maps the name for, and none for an implicit this, as the syntax route writes such a name unmapped
+    private static void AddMember(IrNode node, ITranspilerDialect dialect, IIrCppNameSource userNames,
+        Dictionary<IrExpression, string> members)
+    {
+        switch (node)
+        {
+            case IrFieldReference { Receiver: { } receiver } field:
+                members[field] = userNames.MemberName(field.Field, ReceiverTypeOf(receiver), dialect);
+                break;
+            case IrPropertyReference { Receiver: { } receiver } property
+                when IrCppSupportMembers.IsArrayLength(property):
+                members[property] = userNames.MemberName(property.Property, ReceiverTypeOf(receiver), dialect);
+                break;
+        }
+    }
+
+    private static ITypeSymbol? ReceiverTypeOf(IrExpression receiver) =>
+        receiver is IrVariableReference { Variable.Kind: IrVariableKind.This, Source.Synthesized: true }
+            ? null
+            : receiver.Type;
 
     private static void Add(IrVariable variable, ITranspilerDialect dialect, IIrCppNameSource userNames,
         IrCppNamingState state, IIrCppTemporaryNamer[] namers, Dictionary<IrVariable, string> names,
