@@ -16,31 +16,10 @@ internal static class ParameterChanges
     /// address is taken. A write through a <c>ref</c> field changes the variable it refers to, not the parameter; only
     /// rebinding the field (<c>p.F = ref v</c>) does. A plain assignment of the parameter itself is written by the recorder.
     /// </summary>
-    public static bool MayChange(IOperation reference)
-    {
-        var use = reference;
-        while (use.Parent is IFieldReferenceOperation field && field.Instance == use)
-        {
-            if (field.Field.RefKind != RefKind.None)
-            {
-                return field.Parent is ISimpleAssignmentOperation { IsRef: true } rebinding && rebinding.Target == field;
-            }
-
-            use = field;
-        }
-
-        return use.Parent switch
-        {
-            IAssignmentOperation assignment => assignment.Target == use || assignment is ISimpleAssignmentOperation { IsRef: true },
-            IIncrementOrDecrementOperation increment => increment.Target == use,
-            IArgumentOperation argument => argument.Parameter?.RefKind is RefKind.Ref or RefKind.Out,
-            IInvocationOperation invocation => invocation.Instance == use && MayChangeReceiver(invocation.TargetMethod),
-            IPropertyReferenceOperation property => property.Instance == use && MayChangeThroughAccessors(property, property.Property),
-            IAddressOfOperation => true,
-            ITupleOperation tuple => IsDeconstructionTarget(tuple),
-            _ => false
-        };
-    }
+    // [WHY] A parent that the table does not list is taken as a read: a change is an error (CURI0039), and correct code is
+    // never rejected on a suspicion
+    public static bool MayChange(IOperation reference) =>
+        VariableUses.MayChange(reference, static _ => true, unlisted: false);
 
     /// <summary>
     /// Whether the use of the flow capture of a property of a parameter (<c>p.P</c>, the target that the graph captures
@@ -111,16 +90,7 @@ internal static class ParameterChanges
     // getter; a property that returns a reference has no setter (p.Ref = v writes through the getter's reference)
     private static bool MayChangeThroughAccessors(IOperation use, IPropertySymbol property)
     {
-        var (getter, setter) = use.Parent switch
-        {
-            _ when property.RefKind != RefKind.None => (true, false),
-            ISimpleAssignmentOperation assignment when assignment.Target == use => (false, true),
-            IAssignmentOperation assignment when assignment.Target == use => (true, true),
-            IIncrementOrDecrementOperation increment when increment.Target == use => (true, true),
-            ITupleOperation tuple when IsDeconstructionTarget(tuple) => (false, true),
-            _ => (true, false)
-        };
-
+        var (getter, setter) = OperationCalls.GetAccessorUsage(use, property);
         return (getter && property.GetMethod is { } get && MayChangeReceiver(get)) ||
                (setter && property.SetMethod is { } set && MayChangeReceiver(set));
     }

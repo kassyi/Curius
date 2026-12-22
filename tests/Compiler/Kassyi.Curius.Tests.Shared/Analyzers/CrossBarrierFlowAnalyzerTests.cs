@@ -143,4 +143,30 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
             ],
             actual);
     }
+
+    // The same through a reference to a part of the parameter: an inline array element, a span over it, an element of a
+    // fixed-size buffer and a ref conditional. The functions that only read these parts report nothing
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task CrossBarrierRefStructParameters_PartChangedThroughAReference_ReportsOnlyTheChangedOnes()
+    {
+        const string Case = "Analyzers/BarrierUsage/CrossBarrierRefStructParameterFormKernels.cu.cs";
+        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(Case);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(Case, s_analyzer).GetDiagnosticsAsync();
+
+        Assert.Equal(
+            [
+                "CURI0039 StepInlineArrayElement",
+                "CURI0039 StepElementOfASpan",
+                "CURI0039 StepFixedBufferElement",
+                "CURI0039 StepRefConditional"
+            ],
+            diagnostics
+                .OrderBy(static d => d.Location.SourceSpan.Start)
+                .Select(static d => d.Id + ' ' + d.Location.SourceTree?.GetRoot()
+                    .FindNode(d.Location.SourceSpan)
+                    .FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.ValueText));
+    }
 }

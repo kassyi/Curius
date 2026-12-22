@@ -362,7 +362,7 @@ internal static class ManagedRaceAccess
     // access reports; one that a method of the user's code takes by reference (an instance method, an extension with a
     // ref or in receiver) is reported in that method, which reads and writes its own this. Where the receiver is read
     // by the call itself, it is read here: the value passed to an extension with a receiver by value, the value of a
-    // method or property of code outside the compilation (x.ToString()), and the copy that C# makes of a receiver that
+    // method or property of code outside the compilation that cannot change it (x.ToString()), and the copy that C# makes of a receiver that
     // cannot be changed (a readonly location) when the method is not readonly. An accessor is not a device function
     // and reports nothing of its own, so the property use reads or writes the receiver as a whole
     private static RaceUse GetReceiverUse(MemberAccessExpressionSyntax access, ExpressionSyntax receiver,
@@ -382,6 +382,10 @@ internal static class ManagedRaceAccess
                 : RaceUse.None,
             IMethodSymbol { DeclaringSyntaxReferences.IsEmpty: false } method =>
                 !method.IsReadOnly && IsReadOnlyLocation(model.GetSafeOperation(receiver)) ? RaceUse.Read : RaceUse.None,
+            // A method of a library that may change its struct runs on the variable, which only the call itself can do: the
+            // detector does not see it, because no body is there to report what it touches
+            IMethodSymbol method when VariableUses.MayWriteReceiver(model.GetTypeSymbol(receiver), method) &&
+                                      !IsReadOnlyLocation(model.GetSafeOperation(receiver)) => RaceUse.None,
             // A property that returns a reference only takes the address of its field
             IPropertySymbol { RefKind: not RefKind.None } => RaceUse.None,
             IPropertySymbol property => GetPropertyUse(access, property, model.GetSafeOperation(receiver), model),
@@ -433,8 +437,7 @@ internal static class ManagedRaceAccess
             ArgumentSyntax { Parent: TupleExpressionSyntax tuple } when IsDeconstructionTarget(tuple) => RaceUse.Write,
             // A get accessor that changes its receiver reads and writes the variable it works on, unless the variable is
             // readonly, where C# works on a copy
-            _ when MayChangeReceiver(property.GetMethod, model.Compilation) && !IsReadOnlyLocation(receiver) =>
-                RaceUse.Update,
+            _ when GetterChanges(property, receiver, model) => RaceUse.Update,
             _ => RaceUse.Read
         };
     }
@@ -446,7 +449,7 @@ internal static class ManagedRaceAccess
     private static RaceUse? GetReadonlySetterUse(SyntaxNode target, IPropertySymbol property, IOperation? receiver,
         SemanticModel model)
     {
-        var getterChanges = MayChangeReceiver(property.GetMethod, model.Compilation) && !IsReadOnlyLocation(receiver);
+        var getterChanges = GetterChanges(property, receiver, model);
         return target.Parent switch
         {
             AssignmentExpressionSyntax { RawKind: (int)SyntaxKind.SimpleAssignmentExpression } assignment
@@ -467,226 +470,10 @@ internal static class ManagedRaceAccess
         };
     }
 
-    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_changesReceiver = new();
-
-    // Whether the get accessor changes the instance it runs on. An accessor is not a device function and has no managed
-    // version that reports its own accesses, so the call that reads the property reports the receiver for what the body does
-    // to it. The operations of the body are scanned for what it may do: assign (also as an element of a deconstruction),
-    // step or pass by ref or out a field of its struct (a captured parameter of a primary constructor is one, and so is
-    // this), a field of a field that is a value, a property of its struct whose setter is not readonly, a ref to one of
-    // these, a call of a method that is not readonly on one of these (or an extension with a ref receiver), and a read of
-    // a getter that does the same. What it cannot see is not reported
-    // (the getter of another assembly or compilation, a call through a delegate); see the not-reported list of the pull request
-    private static bool MayChangeReceiver(IMethodSymbol? getter, Compilation compilation) =>
-        getter is { IsReadOnly: false, IsStatic: false, ContainingType.IsValueType: true } &&
-        MayChangeReceiver(getter.OriginalDefinition, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
-
-    private static bool MayChangeReceiver(IMethodSymbol getter, Compilation compilation, HashSet<IMethodSymbol> visiting)
-    {
-        if (getter.DeclaringSyntaxReferences.IsEmpty)
-        {
-            return false;
-        }
-
-        var cache = s_changesReceiver.For(compilation);
-        if (cache.TryGetValue(getter, out var known))
-        {
-            return known;
-        }
-
-        // A getter that reads itself again (through another getter) is decided by the rest of its body
-        if (!visiting.Add(getter))
-        {
-            return false;
-        }
-
-        var changes = ScanForChangesToThis(getter, compilation, visiting);
-        visiting.Remove(getter);
-        if (visiting.Count == 0)
-        {
-            cache[getter] = changes;
-        }
-
-        return changes;
-    }
-
-    // Whether the body of the get accessor changes the instance it runs on. The uses of the instance are the operations
-    // that name it (this, explicit or implicit, and a captured parameter of a primary constructor), and the chain of
-    // value-type fields and inline array elements above them; the closed table in ChangesUse says which parent changes
-    // what it holds
-    private static bool ScanForChangesToThis(IMethodSymbol getter, Compilation compilation, HashSet<IMethodSymbol> visiting)
-    {
-        var type = getter.ContainingType.OriginalDefinition;
-        foreach (var reference in getter.DeclaringSyntaxReferences)
-        {
-            var syntax = reference.GetSyntax();
-            // The accessor of a struct of another compilation (a compilation reference) has a body that this one cannot bind
-            if (!compilation.ContainsSyntaxTree(syntax.SyntaxTree))
-            {
-                return false;
-            }
-
-            var model = compilation.GetSemanticModel(syntax.SyntaxTree);
-            foreach (var body in GetBodies(syntax))
-            {
-                if (model.GetOperation(body) is { } root && ChangesInstance(root, type, compilation, visiting))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private static bool ChangesInstance(IOperation root, INamedTypeSymbol type, Compilation compilation,
-        HashSet<IMethodSymbol> visiting)
-    {
-        foreach (var operation in root.DescendantsAndSelf())
-        {
-            if (IsInstanceReference(operation, type) && ChangesUse(operation, compilation, visiting))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // The block or expression of an accessor (an accessor of an auto-property has none)
-    private static IEnumerable<SyntaxNode> GetBodies(SyntaxNode accessor)
-    {
-        switch (accessor)
-        {
-            case AccessorDeclarationSyntax declaration:
-                if (declaration.Body is { } block)
-                {
-                    yield return block;
-                }
-
-                if (declaration.ExpressionBody is { } arrow)
-                {
-                    yield return arrow.Expression;
-                }
-
-                break;
-            case ArrowExpressionClauseSyntax clause:
-                yield return clause.Expression;
-                break;
-            case PropertyDeclarationSyntax { ExpressionBody: { } propertyArrow }:
-                yield return propertyArrow.Expression;
-                break;
-            case IndexerDeclarationSyntax { ExpressionBody: { } indexerArrow }:
-                yield return indexerArrow.Expression;
-                break;
-        }
-    }
-
-    // this (named or implied) of the struct, or a parameter of its primary constructor, whose value is part of the struct
-    private static bool IsInstanceReference(IOperation operation, INamedTypeSymbol type) => operation switch
-    {
-        IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } => true,
-        IParameterReferenceOperation { Parameter.ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Constructor } ctor } =>
-            SameType(ctor.ContainingType, type),
-        _ => false
-    };
-
-    // Whether the use of the instance, or of the field of it that is a value, changes the instance
-    private static bool ChangesUse(IOperation instance, Compilation compilation, HashSet<IMethodSymbol> visiting)
-    {
-        var use = instance;
-        // C# makes a copy of the receiver of a call through a readonly field, so a call that changes it changes the copy
-        var readonlyPath = false;
-        while (true)
-        {
-            switch (use.Parent)
-            {
-                case IFieldReferenceOperation { Field.IsStatic: false } field when field.Instance == use:
-                    // Only rebinding a ref field changes the struct; a write through it changes what it refers to
-                    if (field.Field.RefKind != RefKind.None)
-                    {
-                        return field.Parent is ISimpleAssignmentOperation { IsRef: true } rebinding &&
-                               rebinding.Target == field;
-                    }
-
-                    readonlyPath |= field.Field.IsReadOnly;
-                    use = field;
-                    // A field of a reference type is another object: the field itself is changed by an assignment, but
-                    // nothing that happens to the object it refers to changes this
-                    if (field.Type is not { IsValueType: true })
-                    {
-                        return ChangesTarget(use);
-                    }
-
-                    continue;
-                case IInlineArrayAccessOperation access when access.Instance == use:
-                    use = access;
-                    continue;
-            }
-
-            break;
-        }
-
-        return ChangesTarget(use) || ChangesThroughMember(use, readonlyPath, compilation, visiting);
-    }
-
-    // The use is the target of a write, or passed so that the callee writes it: an assignment (simple, compound, ??=), an
-    // element of a deconstruction, ref assignment of it, a ref (not ref readonly) local initialized with it, ++ and --, a ref or
-    // out argument (a ref receiver of an extension is one), and its address
-    // [WHY] Every parent that is not in this table is a read. A change makes the access an Update, and an Update on a
-    // read that changes nothing reports a race that is not there (a correct kernel is rejected at run time)
-    private static bool ChangesTarget(IOperation use) => use.Parent switch
-    {
-        IAssignmentOperation assignment => assignment.Target == use ||
-                                           (assignment is ISimpleAssignmentOperation { IsRef: true } refAssignment &&
-                                            refAssignment.Value == use),
-        ITupleOperation tuple => ParameterChanges.IsDeconstructionTarget(tuple),
-        IVariableInitializerOperation { Parent: IVariableDeclaratorOperation { Symbol.RefKind: RefKind.Ref } } => true,
-        IIncrementOrDecrementOperation increment => increment.Target == use,
-        IArgumentOperation argument => argument.Parameter?.RefKind is RefKind.Ref or RefKind.Out,
-        IAddressOfOperation => true,
-        IEventReferenceOperation { Parent: IEventAssignmentOperation } events => events.Instance == use,
-        _ => false
-    };
-
-    // The use is the receiver of a call or of a property: a method that is not readonly, on a struct that is not
-    // readonly, a set accessor of that kind, or a get accessor that changes the struct it runs on (the use of a
-    // property is read by its getter, written by its setter, and both by a compound assignment, ++ and --)
-    private static bool ChangesThroughMember(IOperation use, bool readonlyPath, Compilation compilation,
-        HashSet<IMethodSymbol> visiting)
-    {
-        if (readonlyPath || use.Type is not { IsValueType: true })
-        {
-            return false;
-        }
-
-        switch (use.Parent)
-        {
-            case IInvocationOperation invocation when invocation.Instance == use:
-                return invocation.TargetMethod is { IsStatic: false, IsReadOnly: false } method &&
-                       method.ContainingType is { IsValueType: true, IsReadOnly: false };
-            case IPropertyReferenceOperation property when property.Instance == use:
-                var (reads, writes) = property.Parent switch
-                {
-                    _ when property.Property.RefKind != RefKind.None => (true, false),
-                    ISimpleAssignmentOperation assignment when assignment.Target == property => (false, true),
-                    IAssignmentOperation assignment when assignment.Target == property => (true, true),
-                    IIncrementOrDecrementOperation increment when increment.Target == property => (true, true),
-                    ITupleOperation tuple when ParameterChanges.IsDeconstructionTarget(tuple) => (false, true),
-                    _ => (true, false)
-                };
-                return (reads && property.Property.GetMethod is { IsStatic: false, IsReadOnly: false } getter &&
-                        getter.ContainingType is { IsValueType: true, IsReadOnly: false } &&
-                        MayChangeReceiver(getter.OriginalDefinition, compilation, visiting)) ||
-                       (writes && property.Property.SetMethod is { IsStatic: false, IsReadOnly: false } setter &&
-                        setter.ContainingType is { IsValueType: true, IsReadOnly: false });
-            default:
-                return false;
-        }
-    }
-
-    private static bool SameType(INamedTypeSymbol? left, INamedTypeSymbol right) =>
-        left is not null && SymbolEqualityComparer.Default.Equals(left.OriginalDefinition, right.OriginalDefinition);
+    // Whether reading the property may change the variable it runs on, which is not a readonly one: there C# works on a copy
+    private static bool GetterChanges(IPropertySymbol property, IOperation? receiver, SemanticModel model) =>
+        GetterReceiverChanges.MayChange(property.GetMethod, receiver?.Type, model.Compilation) &&
+        !IsReadOnlyLocation(receiver);
 
     // A location that C# does not let a method change, so that a call of a method that is not readonly works on a copy
     // of it: an in or ref readonly reference, a ref readonly local or return, an element of a ReadOnlySpan, a readonly
@@ -698,6 +485,9 @@ internal static class ManagedRaceAccess
         ILocalReferenceOperation { Local.RefKind: RefKind.RefReadOnly } => true,
         IPropertyReferenceOperation { Property.RefKind: RefKind.RefReadOnly } => true,
         IInvocationOperation { TargetMethod.RefKind: RefKind.RefReadOnly } => true,
+        // What a ref field refers to is readonly where the reference is, whatever holds the field; a readonly ref field only
+        // cannot be rebound
+        IFieldReferenceOperation { Field.RefKind: not RefKind.None and var kind } => kind == RefKind.RefReadOnly,
         IFieldReferenceOperation field => field.Field.IsReadOnly ||
                                           field.Instance is { Type.IsValueType: true } instance &&
                                           IsReadOnlyLocation(instance),
