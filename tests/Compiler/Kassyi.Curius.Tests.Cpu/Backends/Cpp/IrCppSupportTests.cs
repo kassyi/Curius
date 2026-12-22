@@ -120,11 +120,10 @@ public class IrCppSupportTests
         IrNode[] nodes =
         [
             .. Nodes<IrDoWhile>(IrTestCases.Build(IrTestCases.WhileCases, "IrWhileCases.Loops", "DoWhile")),
-            .. Nodes<IrFor>(IrTestCases.Build(IrTestCases.LoopCases, "IrLoopCases.Loops", "For")),
-            .. Nodes<IrForEach>(IrTestCases.Build(IrTestCases.LoopCases, "IrLoopCases.Loops", "ForEachArray")),
-            .. Nodes<IrJump>(IrTestCases.Build(IrTestCases.JumpCases, "IrJumpCases.Jumps", "BreakInWhile")),
-            .. Nodes<IrLabeledStatement>(IrTestCases.Build(IrTestCases.JumpCases, "IrJumpCases.Jumps",
-                "LabeledStatement"))
+            .. Nodes<IrFor>(IrTestCases.BuildLoop("For")),
+            .. Nodes<IrForEach>(IrTestCases.BuildLoop("ForEachArray")),
+            .. Nodes<IrJump>(IrTestCases.BuildJump("BreakInWhile")),
+            .. Nodes<IrLabeledStatement>(IrTestCases.BuildJump("LabeledStatement"))
         ];
 
         Assert.Equal(5, nodes.Length);

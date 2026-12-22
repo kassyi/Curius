@@ -14019,10 +14019,14 @@
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormExpressionBody", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormInParameter", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormResult", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInArrayElement", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInByAddress", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInByValue", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInStructByAddressField", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInStructByValueField", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackNoBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefArrayByValue", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefArrayReads", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefReadonlyByAddress", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefScalarRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackResult", kind: "Kernel", count: 1}
