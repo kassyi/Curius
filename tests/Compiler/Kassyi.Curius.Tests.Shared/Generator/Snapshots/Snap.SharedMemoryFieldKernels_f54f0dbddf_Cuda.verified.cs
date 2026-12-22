@@ -969,7 +969,7 @@ public const string ReadOnlyFieldElementWriteKernel_Source = @"#ifndef __CURIUS_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder
 {
-int* const __curius_mb_Tile;
+int* __curius_mb_Tile;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder)==8,""Kassyi.Curius.Tests.Shared.Core.ReadOnlySharedHolder: size"");

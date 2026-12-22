@@ -2741,7 +2741,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-__curius_fusion_res += ([&](System_ValueTuple<int, int> __curius_id_2_t) {
+__curius_fusion_res += ([&](System_ValueTuple<int, int> __curius_id_2_t) -> int {
 return __curius_mul_i32(__curius_id_2_t.Item1,__curius_id_2_t.Item2);
 }
 )(__curius_val_0);

@@ -153,6 +153,13 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
             return ArmConversion.AsWritten;
         }
 
+        // C# converts only a constant zero to an enum implicitly. The enum is its underlying type in C++, and a literal 0
+        // is an int, which no other return of the lambda has when that type is not int
+        if (type.TypeKind == TypeKind.Enum && value.ConstantValue.HasValue)
+        {
+            return ArmConversion.Constant;
+        }
+
         if (type.SpecialType.IsPrimitiveValue())
         {
             return source.SpecialType.IsPrimitiveValue() ? ArmConversion.Primitive : ArmConversion.AsWritten;
@@ -363,7 +370,7 @@ public sealed class SwitchExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         /// <summary>Converted from another primitive type: <c>(long long)x</c>, or the converted constant.</summary>
         Primitive,
 
-        /// <summary>A <c>default</c> literal of a primitive type, as its constant: <c>0</c>.</summary>
+        /// <summary>A <c>default</c> literal of a primitive type, or the constant zero of an enum, as the constant of the type: <c>0</c>, <c>(unsigned char)0</c>.</summary>
         Constant,
 
         /// <summary>A <c>null</c> or <c>default</c> literal of another type: <c>System_Nullable&lt;int&gt;{}</c>.</summary>

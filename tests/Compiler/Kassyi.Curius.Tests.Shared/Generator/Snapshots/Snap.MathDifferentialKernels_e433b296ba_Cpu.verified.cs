@@ -3188,10 +3188,10 @@ public const string SingleMaxMinClampMatrixKernel_Source = @"#ifndef __CURIUS_ST
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleMaxMinClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleMaxMinClampInputs
 {
-CuriusArray<const float> __curius_mb_LeftValues;
-CuriusArray<const float> __curius_mb_RightValues;
-CuriusArray<const float> __curius_mb_Minimums;
-CuriusArray<const float> __curius_mb_Maximums;
+CuriusArray<float> __curius_mb_LeftValues;
+CuriusArray<float> __curius_mb_RightValues;
+CuriusArray<float> __curius_mb_Minimums;
+CuriusArray<float> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleMaxMinClampInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.SingleMaxMinClampInputs: size"");
@@ -3594,10 +3594,10 @@ public const string DoubleMaxMinClampMatrixKernel_Source = @"#ifndef __CURIUS_ST
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleMaxMinClampInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleMaxMinClampInputs
 {
-CuriusArray<const double> __curius_mb_LeftValues;
-CuriusArray<const double> __curius_mb_RightValues;
-CuriusArray<const double> __curius_mb_Minimums;
-CuriusArray<const double> __curius_mb_Maximums;
+CuriusArray<double> __curius_mb_LeftValues;
+CuriusArray<double> __curius_mb_RightValues;
+CuriusArray<double> __curius_mb_Minimums;
+CuriusArray<double> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleMaxMinClampInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.DoubleMaxMinClampInputs: size"");
@@ -3990,9 +3990,9 @@ public const string MixedFloatMaxMinMatrixKernel_Source = @"#ifndef __CURIUS_STR
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedFloatMaxMinInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedFloatMaxMinInputs
 {
-CuriusArray<const float> __curius_mb_SingleValues;
-CuriusArray<const double> __curius_mb_DoubleValues;
-CuriusArray<const int> __curius_mb_IntegerValues;
+CuriusArray<float> __curius_mb_SingleValues;
+CuriusArray<double> __curius_mb_DoubleValues;
+CuriusArray<int> __curius_mb_IntegerValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__MixedFloatMaxMinInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.MixedFloatMaxMinInputs: size"");
@@ -4413,12 +4413,12 @@ public const string Int32MathMatrixKernel_Source = @"#ifndef __CURIUS_STRUCT___c
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int32MathInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int32MathInputs
 {
-CuriusArray<const int> __curius_mb_LeftValues;
-CuriusArray<const int> __curius_mb_RightValues;
-CuriusArray<const short> __curius_mb_Signed16Values;
-CuriusArray<const signed char> __curius_mb_Signed8Values;
-CuriusArray<const int> __curius_mb_Minimums;
-CuriusArray<const int> __curius_mb_Maximums;
+CuriusArray<int> __curius_mb_LeftValues;
+CuriusArray<int> __curius_mb_RightValues;
+CuriusArray<short> __curius_mb_Signed16Values;
+CuriusArray<signed char> __curius_mb_Signed8Values;
+CuriusArray<int> __curius_mb_Minimums;
+CuriusArray<int> __curius_mb_Maximums;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Int32MathInputs)==96,""Kassyi.Curius.Tests.Shared.Differential.Int32MathInputs: size"");
@@ -5168,8 +5168,8 @@ public const string SubnormalIeeeExactMatrixKernel_Source = @"#ifndef __CURIUS_S
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleOperandPair__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleOperandPair
 {
-CuriusArray<const float> __curius_mb_LeftValues;
-CuriusArray<const float> __curius_mb_RightValues;
+CuriusArray<float> __curius_mb_LeftValues;
+CuriusArray<float> __curius_mb_RightValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleOperandPair)==32,""Kassyi.Curius.Tests.Shared.Differential.SingleOperandPair: size"");
@@ -5181,8 +5181,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleOperandPair__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleOperandPair
 {
-CuriusArray<const double> __curius_mb_LeftValues;
-CuriusArray<const double> __curius_mb_RightValues;
+CuriusArray<double> __curius_mb_LeftValues;
+CuriusArray<double> __curius_mb_RightValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleOperandPair)==32,""Kassyi.Curius.Tests.Shared.Differential.DoubleOperandPair: size"");
@@ -5598,10 +5598,10 @@ public const string TranscendentalSpecialValuesKernel_Source = @"#ifndef __CURIU
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__TranscendentalSingleSpecialInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__TranscendentalSingleSpecialInputs
 {
-CuriusArray<const float> __curius_mb_GeneralValues;
-CuriusArray<const float> __curius_mb_LogValues;
-CuriusArray<const float> __curius_mb_PowerBases;
-CuriusArray<const float> __curius_mb_PowerExponents;
+CuriusArray<float> __curius_mb_GeneralValues;
+CuriusArray<float> __curius_mb_LogValues;
+CuriusArray<float> __curius_mb_PowerBases;
+CuriusArray<float> __curius_mb_PowerExponents;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__TranscendentalSingleSpecialInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.TranscendentalSingleSpecialInputs: size"");
@@ -5615,10 +5615,10 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__TranscendentalDoubleSpecialInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__TranscendentalDoubleSpecialInputs
 {
-CuriusArray<const double> __curius_mb_GeneralValues;
-CuriusArray<const double> __curius_mb_LogValues;
-CuriusArray<const double> __curius_mb_PowerBases;
-CuriusArray<const double> __curius_mb_PowerExponents;
+CuriusArray<double> __curius_mb_GeneralValues;
+CuriusArray<double> __curius_mb_LogValues;
+CuriusArray<double> __curius_mb_PowerBases;
+CuriusArray<double> __curius_mb_PowerExponents;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__TranscendentalDoubleSpecialInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.TranscendentalDoubleSpecialInputs: size"");
@@ -6436,8 +6436,8 @@ public const string FloatComparisonAndLargeTieMatrixKernel_Source = @"#ifndef __
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleOperandPair__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleOperandPair
 {
-CuriusArray<const float> __curius_mb_LeftValues;
-CuriusArray<const float> __curius_mb_RightValues;
+CuriusArray<float> __curius_mb_LeftValues;
+CuriusArray<float> __curius_mb_RightValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleOperandPair)==32,""Kassyi.Curius.Tests.Shared.Differential.SingleOperandPair: size"");
@@ -6449,8 +6449,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleOperandPair__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleOperandPair
 {
-CuriusArray<const double> __curius_mb_LeftValues;
-CuriusArray<const double> __curius_mb_RightValues;
+CuriusArray<double> __curius_mb_LeftValues;
+CuriusArray<double> __curius_mb_RightValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleOperandPair)==32,""Kassyi.Curius.Tests.Shared.Differential.DoubleOperandPair: size"");
@@ -6464,7 +6464,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatComparisonI
 {
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleOperandPair __curius_mb_SingleOperands;
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleOperandPair __curius_mb_DoubleOperands;
-CuriusArray<const int> __curius_mb_IntegerValues;
+CuriusArray<int> __curius_mb_IntegerValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatComparisonInputs)==80,""Kassyi.Curius.Tests.Shared.Differential.FloatComparisonInputs: size"");
@@ -6906,9 +6906,9 @@ public const string MulAddExactAndContractionKernel_Source = @"#ifndef __CURIUS_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__MulAddSingleInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__MulAddSingleInputs
 {
-CuriusArray<const float> __curius_mb_Multiplicands;
-CuriusArray<const float> __curius_mb_Multipliers;
-CuriusArray<const float> __curius_mb_Addends;
+CuriusArray<float> __curius_mb_Multiplicands;
+CuriusArray<float> __curius_mb_Multipliers;
+CuriusArray<float> __curius_mb_Addends;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__MulAddSingleInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.MulAddSingleInputs: size"");
@@ -7279,11 +7279,11 @@ public const string SingleTranscendentalMatrixKernel_Source = @"#ifndef __CURIUS
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleTranscendentalInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleTranscendentalInputs
 {
-CuriusArray<const float> __curius_mb_TrigArguments;
-CuriusArray<const float> __curius_mb_ExpArguments;
-CuriusArray<const float> __curius_mb_LogArguments;
-CuriusArray<const float> __curius_mb_PowerBases;
-CuriusArray<const float> __curius_mb_PowerExponents;
+CuriusArray<float> __curius_mb_TrigArguments;
+CuriusArray<float> __curius_mb_ExpArguments;
+CuriusArray<float> __curius_mb_LogArguments;
+CuriusArray<float> __curius_mb_PowerBases;
+CuriusArray<float> __curius_mb_PowerExponents;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__SingleTranscendentalInputs)==80,""Kassyi.Curius.Tests.Shared.Differential.SingleTranscendentalInputs: size"");
@@ -7670,11 +7670,11 @@ public const string DoubleAndPromotedSingleTranscendentalMatrixKernel_Source = @
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleTranscendentalInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleTranscendentalInputs
 {
-CuriusArray<const double> __curius_mb_TrigArguments;
-CuriusArray<const double> __curius_mb_ExpArguments;
-CuriusArray<const double> __curius_mb_LogArguments;
-CuriusArray<const double> __curius_mb_PowerBases;
-CuriusArray<const double> __curius_mb_PowerExponents;
+CuriusArray<double> __curius_mb_TrigArguments;
+CuriusArray<double> __curius_mb_ExpArguments;
+CuriusArray<double> __curius_mb_LogArguments;
+CuriusArray<double> __curius_mb_PowerBases;
+CuriusArray<double> __curius_mb_PowerExponents;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DoubleTranscendentalInputs)==80,""Kassyi.Curius.Tests.Shared.Differential.DoubleTranscendentalInputs: size"");
@@ -7689,8 +7689,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__PromotedSingleTranscendentalInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__PromotedSingleTranscendentalInputs
 {
-CuriusArray<const float> __curius_mb_Arguments;
-CuriusArray<const float> __curius_mb_Exponents;
+CuriusArray<float> __curius_mb_Arguments;
+CuriusArray<float> __curius_mb_Exponents;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__PromotedSingleTranscendentalInputs)==32,""Kassyi.Curius.Tests.Shared.Differential.PromotedSingleTranscendentalInputs: size"");
@@ -8114,10 +8114,10 @@ public const string FastMathMatrixKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__FastMathInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__FastMathInputs
 {
-CuriusArray<const float> __curius_mb_Values;
-CuriusArray<const float> __curius_mb_ExpArguments;
-CuriusArray<const float> __curius_mb_UnitLogArguments;
-CuriusArray<const float> __curius_mb_WideLogArguments;
+CuriusArray<float> __curius_mb_Values;
+CuriusArray<float> __curius_mb_ExpArguments;
+CuriusArray<float> __curius_mb_UnitLogArguments;
+CuriusArray<float> __curius_mb_WideLogArguments;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FastMathInputs)==64,""Kassyi.Curius.Tests.Shared.Differential.FastMathInputs: size"");

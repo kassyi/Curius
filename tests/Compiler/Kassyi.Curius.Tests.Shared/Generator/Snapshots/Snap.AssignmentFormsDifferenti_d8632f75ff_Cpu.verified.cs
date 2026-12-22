@@ -757,10 +757,10 @@ public const string FloatRemainderKernel_Source = @"#ifndef __CURIUS_STRUCT___cu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatRemainderOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatRemainderOperands
 {
-CuriusArray<const float> __curius_mb_SingleDividends;
-CuriusArray<const float> __curius_mb_SingleDivisors;
-CuriusArray<const double> __curius_mb_DoubleDividends;
-CuriusArray<const double> __curius_mb_DoubleDivisors;
+CuriusArray<float> __curius_mb_SingleDividends;
+CuriusArray<float> __curius_mb_SingleDivisors;
+CuriusArray<double> __curius_mb_DoubleDividends;
+CuriusArray<double> __curius_mb_DoubleDivisors;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__FloatRemainderOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.FloatRemainderOperands: size"");
@@ -2413,9 +2413,9 @@ public const string ComputedPropertyKernel_Source = @"#ifndef __CURIUS_STRUCT___
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__ComputedPropertyOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ComputedPropertyOperands
 {
-CuriusArray<const int> __curius_mb_FirstInt32Values;
-CuriusArray<const int> __curius_mb_SecondInt32Values;
-CuriusArray<const float> __curius_mb_SingleValues;
+CuriusArray<int> __curius_mb_FirstInt32Values;
+CuriusArray<int> __curius_mb_SecondInt32Values;
+CuriusArray<float> __curius_mb_SingleValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ComputedPropertyOperands)==48,""Kassyi.Curius.Tests.Shared.Differential.ComputedPropertyOperands: size"");
