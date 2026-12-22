@@ -11,8 +11,22 @@ internal enum DivisionCheck : byte
     None,
 
     /// <summary>
-    /// The Prelude function: <see cref="DivideByZeroException"/> when the divisor is 0; for a signed type every
-    /// build gives the GPU result of <c>MinValue / -1</c> (MinValue) and <c>MinValue % -1</c> (0).
+    /// The Prelude function: <see cref="DivideByZeroException"/> when the divisor is 0; for a signed type in an
+    /// unchecked context every build gives the GPU result of <c>MinValue / -1</c> (MinValue) and
+    /// <c>MinValue % -1</c> (0).
     /// </summary>
-    Divisor
+    Divisor,
+
+    /// <summary>
+    /// A signed division in a checked context whose divisor cannot be 0 but may be -1 against the minimum of the type:
+    /// <see cref="OverflowException"/> for <c>MinValue / -1</c> and <c>MinValue % -1</c> (C# spec §12.10.3).
+    /// </summary>
+    Overflow,
+
+    /// <summary>
+    /// A signed division in a checked context whose divisor may be 0, and may be -1 against the minimum of the type:
+    /// <see cref="DivideByZeroException"/> for a divisor of 0, <see cref="OverflowException"/> for
+    /// <c>MinValue / -1</c> and <c>MinValue % -1</c>.
+    /// </summary>
+    DivisorAndOverflow
 }

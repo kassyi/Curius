@@ -8,6 +8,8 @@ internal readonly ref struct VectorZipOperands
         GpuBigIntArrayView destination,
         GpuBigUIntArrayView zeroDivisor)
     {
+        WorkspaceChecks.ThrowIfDifferent(left.Workspace, nameof(left), right.Workspace, nameof(right),
+            destination.Workspace, nameof(destination), zeroDivisor.Workspace, nameof(zeroDivisor));
         Left = left;
         Right = right;
         Destination = destination;

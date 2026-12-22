@@ -1,9 +1,12 @@
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 
 internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression vector)
-    : IGpuBigIntExpression, IDisposable
+    : IGpuBigIntExpression, IGpuMathExpressionNode, IDisposable
 {
     public int NumWords => 1;
+
+    /// <summary>The vector counted, for the workspace walk of the tree that holds the count.</summary>
+    internal IGpuBigIntVectorExpression VectorOperand => vector;
 
     // A length known on the host is written with a host copy, which also works under the CPU fallback and in a CUDA
     // graph for a chain that cannot throw; the vector is evaluated first only when it can, since System.Linq runs
@@ -11,6 +14,8 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
     // so that no host synchronization is needed and a CUDA graph counts again on every launch
     public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null)
     {
+        // A count known on the host evaluates no node below it, so nothing else checks their workspaces
+        VectorWorkspaceChecks.ThrowIfOther(vector, workspace, targetResult?.Workspace);
         if (vector.TryGetLength(out var length))
         {
             DeviceCounted.EvaluateIfMayThrow(vector, workspace);

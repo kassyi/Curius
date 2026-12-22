@@ -34,6 +34,10 @@ internal enum NullableValueForm
 /// </remarks>
 /// <param name="NullableTypeName">The <c>global::</c>-qualified C# type of the <c>Nullable&lt;T&gt;</c>.</param>
 /// <param name="ValueTypeName">The <c>global::</c>-qualified C# type of <c>T</c>.</param>
+/// <param name="DisplayName">
+/// The <c>Nullable&lt;T&gt;</c> as the user writes it (<c>System.Memory&lt;int&gt;?</c>), for a run-time report: the shadow
+/// is shared by every field and parameter of the type, so no field name is known.
+/// </param>
 /// <param name="ShadowName">The name of the shadow struct in <c>AotContexts</c>.</param>
 /// <param name="ShadowPath">The <c>AotContexts</c> path of the shadow struct.</param>
 /// <param name="MarshalMethodName">The <c>Marshal_</c> method of the shadow.</param>
@@ -70,6 +74,7 @@ internal enum NullableValueForm
 internal sealed record NullableShadowPlan(
     string NullableTypeName,
     string ValueTypeName,
+    string DisplayName,
     string ShadowName,
     string ShadowPath,
     string MarshalMethodName,
@@ -120,6 +125,7 @@ internal sealed record NullableShadowPlan(
         return new NullableShadowPlan(
             nullableType.GetFullyQualifiedCsharpName(),
             value.GetFullyQualifiedCsharpName(),
+            TypeLayoutCalculator.FormatTypeName(nullableType),
             AotHostNames.GetNativeStructName(nullableType, names),
             AotHostNames.GetAotStructPath(nullableType, names),
             AotHostNames.GetMarshalMethodName(nullableType, names),

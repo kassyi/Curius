@@ -138,17 +138,16 @@ public class OperatorsAndInterfacesTests : TranspilerTestBase
 
     [Fact]
     [Category(TestCategory.Syntax)]
-    public void Transpile_CheckedUnchecked_FailsWithUnsupportedSyntaxAndEmitsPlaceholder()
+    public void Transpile_CheckedUnchecked_WritesTheCheckedSumAndTheUncheckedProduct()
     {
         var (cudaSource, diagnostics) = TranspileTestRunner.TranspileMethod<OperatorsAndInterfacesTarget>(
             nameof(OperatorsAndInterfacesTarget.CheckedUnchecked), isDevice: false, dialect: CurrentDialect);
 
-        // The analyzer reports the construct (UnsupportedSyntaxKindDiagnosticsTests); the transpiler records the failure and
-        // writes a placeholder
-        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'CheckedExpression'");
-        diagnostics.AssertFails(CuriusDiagnostics.UnsupportedSyntax, "'UncheckedStatement'");
-        Assert.Contains("/*unsupported:CheckedExpression*/", cudaSource);
-        Assert.Contains("/*unsupported:UncheckedStatement*/", cudaSource);
+        // checked(a + b) tests the sum; the product in unchecked { } is the plain wrapping one (#2265)
+        Assert.Empty(diagnostics);
+        Assert.DoesNotContain("/*unsupported:", cudaSource);
+        Assert.Contains("__curius_add_checked_i32(", cudaSource);
+        Assert.Contains("__curius_mul_i32(", cudaSource);
     }
 
     [Fact]

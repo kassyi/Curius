@@ -116,8 +116,10 @@ public readonly ref struct GpuBigUIntView
     /// </summary>
     /// <param name="destination">A view at least as wide as this view.</param>
     /// <exception cref="ArgumentException"><paramref name="destination"/> is narrower than this view.</exception>
+    /// <exception cref="ArgumentException"><paramref name="destination"/> and this view do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public void CopyTo(scoped GpuBigUIntView destination)
     {
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "this", destination.Workspace, nameof(destination));
         if (destination.NumWords < NumWords)
         {
             throw new ArgumentException(

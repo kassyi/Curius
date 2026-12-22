@@ -209,16 +209,25 @@ internal static class ActiveMaskIterationEmitter
     public static void EmitResets(StatementSyntax statement, ref TranspileContext context)
     {
         if (!context.Emitter.Dialect.IsCuda ||
-            context.Emitter.ActiveMaskIterations is not { } plan ||
-            !plan.TryGetResetCounters(statement, out var counters))
+            context.Emitter.ActiveMaskIterations is not { } plan)
         {
             return;
         }
 
-        foreach (var counter in counters)
+        if (plan.TryGetResetCounters(statement, out var counters))
+        {
+            foreach (var counter in counters)
+            {
+                context.Emitter.Writer.AppendLine(
+                    $"{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
+            }
+        }
+
+        // A pass of a foreach over a device iterator is one element: its copy of the body starts here
+        if (plan.TryGetElementCounter(statement, out var elementCounter))
         {
             context.Emitter.Writer.AppendLine(
-                $"{CuriusInternalNames.Lowering.IterationCounterPrefix}{counter}=0ull;");
+                $"++{CuriusInternalNames.Lowering.IterationCounterPrefix}{elementCounter};");
         }
     }
 
