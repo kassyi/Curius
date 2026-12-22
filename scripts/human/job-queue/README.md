@@ -275,8 +275,9 @@ sequenceDiagram
     command with none takes the median of its fallback group, else the largest learned value, else
     `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`
     and `compileFrom` for a local job whose value was learned (its own, or the median of a fallback group) and, when it was
-    not (the `largest` or `default` guess), only for a job with a positive test `memoryMb`; a remote job and a GPU turn
-    never show them. A local job also shows the running `compileGrowthMb` once a sample has measured it. The `grant` line
+    not (the `largest` or `default` guess), only for a job that compiles or has a positive test `memoryMb`; a remote job
+    and a GPU turn never show them. A local job also shows the running `compileGrowthMb` once a sample has measured
+    it. The `grant` line
     names the worktree's server in MB. The state file keeps the worktree of each live server and the growth per running
     job (`memory`, `MemoryTracker.snapshot`), written once more when the scheduler is told to stop: the next scheduler
     cannot walk from a server to its job again once the process that started it is gone, and would count the whole
