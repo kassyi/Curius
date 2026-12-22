@@ -173,31 +173,31 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,9), 12153251
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,10), 1768730405u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::SkipLast(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),2),2);
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,11), 659426427u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAt(Kassyi::ZeroAlloc::Linq::StackLinq::TakeLast(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),1),0,1440675186u);
 auto __curius_id_7_local = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice);
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,12), 218146635u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_7_local,[&](int __curius_id_8_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,12), 218146635u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_7_local,[&](int __curius_id_8_x) -> int {
 return __curius_mul_i32(__curius_id_8_x,2);
 }
 );
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,13), 1843329413u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__curius_id_7_local,[&](int __curius_id_9_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,13), 1843329413u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__curius_id_7_local,[&](int __curius_id_9_x) -> bool {
 return __curius_id_9_x>0;
 }
 );
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,14), 587360583u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__curius_id_7_local,[&](int __curius_id_10_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,14), 587360583u)=Kassyi::ZeroAlloc::Linq::StackLinq::LastOrDefault(__curius_id_7_local,[&](int __curius_id_10_x) -> bool {
 return __curius_id_10_x>0&&__curius_id_10_x<0;
 }
 );
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,15), 1005011237u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__curius_id_7_local,[&](int __curius_id_11_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,15), 1005011237u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__curius_id_7_local,[&](int __curius_id_11_x) -> bool {
 return __curius_id_11_x>=(-2147483647-1);
 }
 ,1918823137u);
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,16), 1107756085u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__curius_id_7_local,[&](int __curius_id_12_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,16), 1107756085u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__curius_id_7_local,[&](int __curius_id_12_x) -> bool {
 return __curius_id_12_x<=__curius_id_5_x0;
 }
 ,459210794u);
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,17), 1937014641u)=__curius_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_13_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,17), 1937014641u)=__curius_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::Select(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_13_x) -> double {
 return (double)__curius_id_13_x;
 }
 )));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,18), 1643728571u)=__curius_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_14_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,18), 1643728571u)=__curius_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::SumSequential(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_14_x) -> double {
 return (double)__curius_id_14_x;
 }
 ));
@@ -211,14 +211,14 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-__curius_fusion_res = ([&](long long __curius_id_16_a, int __curius_id_17_b) {
+__curius_fusion_res = ([&](long long __curius_id_16_a, int __curius_id_17_b) -> long long {
 return __curius_add_i64(__curius_id_16_a,__curius_id_17_b);
 }
 )(__curius_fusion_res, __curius_val_0);
 }
 return __curius_fusion_res;
 }());
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,21), 776683397u)=Kassyi::ZeroAlloc::Linq::StackLinq::Aggregate(__curius_id_7_local,7ll,[&](long long __curius_id_18_a, int __curius_id_19_b) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_6_o,21), 776683397u)=Kassyi::ZeroAlloc::Linq::StackLinq::Aggregate(__curius_id_7_local,7ll,[&](long long __curius_id_18_a, int __curius_id_19_b) -> long long {
 return __curius_sub_i64(__curius_id_18_a,__curius_id_19_b);
 }
 );
@@ -230,7 +230,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-__curius_fusion_res = ([&](long long __curius_id_20_a, int __curius_id_21_b) {
+__curius_fusion_res = ([&](long long __curius_id_20_a, int __curius_id_21_b) -> long long {
 return __curius_add_i64(__curius_mul_i64(__curius_id_20_a,3),__curius_id_21_b);
 }
 )(__curius_fusion_res, __curius_val_0);
@@ -402,7 +402,7 @@ if(__curius_add_i32(__curius_id_3_baseIdx,4)>__curius_array_ref(__curius_id_0_xs
 return;
 }
 auto __curius_id_4_local = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_0_xs.AsSpan().Slice(__curius_id_3_baseIdx,4, ""Curius: index was out of range at StackLinqUnfusedDifferentialKernels.cs(109,21)""));
-__curius_array_at(__curius_id_1_r, __curius_id_2_t, 637637477u)=__curius_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_4_local,[&](int __curius_id_5_x) {
+__curius_array_at(__curius_id_1_r, __curius_id_2_t, 637637477u)=__curius_to_i64(Kassyi::ZeroAlloc::Linq::StackLinq::Sum(__curius_id_4_local,[&](int __curius_id_5_x) -> double {
 return (double)__curius_id_5_x;
 }
 ));
@@ -565,38 +565,38 @@ return;
 }
 auto __curius_id_4_slice = __curius_id_0_xs.AsSpan().Slice(__curius_id_3_baseIdx,4, ""Curius: index was out of range at StackLinqUnfusedDifferentialKernels.cs(137,21)"");
 int __curius_id_5_o = __curius_mul_i32(__curius_id_2_t,8);
-__curius_array_at(__curius_id_1_r, __curius_id_5_o, 1802026277u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_6_x, int __curius_id_7_i) {
+__curius_array_at(__curius_id_1_r, __curius_id_5_o, 1802026277u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_6_x, int __curius_id_7_i) -> bool {
 return __curius_id_7_i>0;
 }
 ));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,1), 859730657u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_8_x, int __curius_id_9_i) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,1), 859730657u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_8_x, int __curius_id_9_i) -> int {
 return __curius_add_i32(__curius_id_8_x,__curius_id_9_i);
 }
 ));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,2), 638131009u)=Kassyi::ZeroAlloc::Linq::StackLinq::CountAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_10_x, int __curius_id_11_i) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,2), 638131009u)=Kassyi::ZeroAlloc::Linq::StackLinq::CountAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_10_x, int __curius_id_11_i) -> bool {
 return __curius_id_11_i!=1;
 }
 );
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,3), 2094609653u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::TakeWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_12_x, int __curius_id_13_i) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,3), 2094609653u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::TakeWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_12_x, int __curius_id_13_i) -> bool {
 return __curius_id_13_i<2;
 }
 ));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,4), 239903133u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_14_x, int __curius_id_15_i) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,4), 239903133u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_14_x, int __curius_id_15_i) -> bool {
 return __curius_id_15_i<2;
 }
 ));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,5), 318360897u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_16_x) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,5), 318360897u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::SelectAt(Kassyi::ZeroAlloc::Linq::StackLinq::Where(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_16_x) -> bool {
 return __curius_id_16_x>0;
 }
-),[&](int __curius_id_17_x, int __curius_id_18_i) {
+),[&](int __curius_id_17_x, int __curius_id_18_i) -> int {
 return __curius_id_18_i;
 }
 ));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,6), 1097831825u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::AsParallel(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_19_x, int __curius_id_20_i) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,6), 1097831825u)=Kassyi::ZeroAlloc::Linq::StackLinq::Sum(Kassyi::ZeroAlloc::Linq::StackLinq::AsParallel(Kassyi::ZeroAlloc::Linq::StackLinq::WhereAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_19_x, int __curius_id_20_i) -> bool {
 return __curius_id_20_i%2==0;
 }
 )));
-__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,7), 710064349u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_21_x, int __curius_id_22_i) {
+__curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_5_o,7), 710064349u)=Kassyi::ZeroAlloc::Linq::StackLinq::ElementAtOrDefault(Kassyi::ZeroAlloc::Linq::StackLinq::SkipWhileAt(Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_4_slice),[&](int __curius_id_21_x, int __curius_id_22_i) -> bool {
 return __curius_id_21_x<0&&__curius_id_22_i<3;
 }
 ),0);
@@ -773,12 +773,12 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](int __curius_id_6_x) {
+if (([&](int __curius_id_6_x) -> bool {
 return __curius_id_6_x>0;
 }
 )(__curius_val_0))
 {
-if (([&](int __curius_id_7_x) {
+if (([&](int __curius_id_7_x) -> bool {
 return __curius_id_7_x>__curius_id_5_threshold;
 }
 )(__curius_val_0))
@@ -1008,7 +1008,7 @@ return;
 }
 int __curius_id_5_threshold = __curius_array_at(__curius_id_1_thresholds, __curius_id_4_t, 1656848006u);
 auto __curius_id_6_query = Kassyi::ZeroAlloc::Linq::StackLinq::AsStackEnumerable(__curius_id_0_xs.AsSpan().Slice(__curius_mul_i32(__curius_id_4_t,4),4, ""Curius: index was out of range at StackLinqUnfusedDifferentialKernels.cs(183,21)""));
-__curius_array_at(__curius_id_2_dst, __curius_id_4_t, 1135036759u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__curius_id_6_query,[&](int __curius_id_7_x) {
+__curius_array_at(__curius_id_2_dst, __curius_id_4_t, 1135036759u)=Kassyi::ZeroAlloc::Linq::StackLinq::Last(__curius_id_6_query,[&](int __curius_id_7_x) -> bool {
 return __curius_id_7_x>__curius_id_5_threshold;
 }
 ,1422879109u);

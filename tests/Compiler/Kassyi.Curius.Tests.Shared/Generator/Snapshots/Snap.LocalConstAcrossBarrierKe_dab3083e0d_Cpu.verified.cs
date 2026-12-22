@@ -3848,7 +3848,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_result=__curius_in___curius_id_0_result;
 }
-auto __curius_id_3_F = [&]() {
+auto __curius_id_3_F = [&]() -> int {
 return 6;
 }
 ;
@@ -6309,12 +6309,12 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_result=__curius_in___curius_id_0_result;
 }
-auto __curius_id_3_F = [&]() {
+auto __curius_id_3_F = [&]() -> unsigned int {
 unsigned int __curius_id_4_x = 2U;
 return __curius_id_4_x;
 }
 ;
-auto __curius_id_5_G = [&](int __curius_id_6_v) {
+auto __curius_id_5_G = [&](int __curius_id_6_v) -> int {
 return __curius_id_6_v;
 }
 ;
@@ -7967,7 +7967,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_result=__curius_in___curius_id_0_result;
 }
-auto __curius_id_2_F = [&](int __curius_id_3_v) {
+auto __curius_id_2_F = [&](int __curius_id_3_v) -> int {
 return __curius_add_i32(__curius_id_3_v,7);
 }
 ;
@@ -7977,7 +7977,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_5_g=[&](int __curius_id_6_v) {
+__curius_ctx->__curius_id_5_g=[&](int __curius_id_6_v) -> int {
 return __curius_add_i32(__curius_id_6_v,1);
 }
 ;

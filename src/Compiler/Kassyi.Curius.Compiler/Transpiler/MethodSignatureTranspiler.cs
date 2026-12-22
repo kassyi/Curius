@@ -267,7 +267,6 @@ internal static class MethodSignatureTranspiler
         ParameterSyntax p, ITypeSymbol? typeSymbol, IParameterSymbol? parameterSymbol, ref TranspileContext context,
         bool byConstReference = false)
     {
-        var isReadOnly = parameterSymbol != null && parameterSymbol.HasAttribute(KnownAttributes.GpuReadOnly);
         var isKernel = parameterSymbol?.ContainingSymbol is IMethodSymbol method &&
                        method.HasAttribute(KnownAttributes.GpuKernel);
         var isReadOnlyRef = context.Emitter.IsParameterPassedByAddress(parameterSymbol) ||
@@ -275,12 +274,11 @@ internal static class MethodSignatureTranspiler
                              (parameterSymbol is { RefKind: RefKind.In or RefKind.RefReadOnlyParameter } ||
                               p.Modifiers.Any(SyntaxKind.InKeyword) ||
                               p.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)));
-        var isArray = typeSymbol.IsArrayLikeType();
 
         // A readonly SharedMemory<T> is a readonly ref struct: the handle cannot be assigned, the elements it holds can
         // be written. The const that the dialect writes after the element type (T* const) is on the handle, not on
         // the elements (#2406).
-        if ((((isReadOnly && !isArray) || isReadOnlyRef) && !typeSymbol.IsSharedMemoryType()) || byConstReference)
+        if ((isReadOnlyRef && !typeSymbol.IsSharedMemoryType()) || byConstReference)
         {
             context.Emitter.Writer.Append("const ");
         }

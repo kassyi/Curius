@@ -613,8 +613,8 @@ public const string CarryChainKernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CarryChainOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CarryChainOperands
 {
-CuriusArray<const unsigned int> __curius_mb_Left;
-CuriusArray<const unsigned int> __curius_mb_Right;
+CuriusArray<unsigned int> __curius_mb_Left;
+CuriusArray<unsigned int> __curius_mb_Right;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__CarryChainOperands)==32,""Kassyi.Curius.Tests.Shared.Syntax.CarryChainOperands: size"");

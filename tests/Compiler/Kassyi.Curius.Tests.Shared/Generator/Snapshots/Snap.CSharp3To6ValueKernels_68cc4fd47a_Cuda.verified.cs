@@ -225,7 +225,7 @@ return __curius_add_i32(__curius_add_i32(__curius_id_1_bag.__curius_mb_Sum,7),__
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__ExpressionLambda(int __curius_id_0_t){
-auto __curius_id_1_f = [&](int __curius_id_2_x) {
+auto __curius_id_1_f = [&](int __curius_id_2_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_2_x,2),1);
 }
 ;
@@ -233,7 +233,7 @@ return __curius_id_1_f(__curius_sub_i32(__curius_id_0_t,16));
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__StatementLambda(int __curius_id_0_t){
-auto __curius_id_1_g = [&](int __curius_id_2_a, int __curius_id_3_b) {
+auto __curius_id_1_g = [&](int __curius_id_2_a, int __curius_id_3_b) -> int {
 int __curius_id_4_s = __curius_id_2_a;
 __curius_id_4_s=__curius_add_i32(__curius_id_4_s,__curius_id_3_b);
 return __curius_mul_i32(__curius_id_4_s,__curius_id_4_s);
@@ -244,7 +244,7 @@ return __curius_id_1_g(__curius_id_0_t,(-3));
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__CaptureChangedLocal(int __curius_id_0_t){
 int __curius_id_1_k = __curius_id_0_t;
-auto __curius_id_2_f = [&](int __curius_id_3_x) {
+auto __curius_id_2_f = [&](int __curius_id_3_x) -> int {
 return __curius_add_i32(__curius_id_3_x,__curius_id_1_k);
 }
 ;
@@ -264,7 +264,7 @@ return __curius_id_1_c;
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp3To6ValueKernels__CustomDelegate(int __curius_id_0_t){
-auto __curius_id_1_op = [&](int __curius_id_2_x) {
+auto __curius_id_1_op = [&](int __curius_id_2_x) -> int {
 return __curius_mul_i32(__curius_id_2_x,3);
 }
 ;
@@ -277,7 +277,7 @@ auto __curius_id_2_add = [&](int __curius_id_3_v) {
 return __curius_id_1_acc=__curius_add_i32(__curius_id_1_acc,__curius_id_3_v);
 }
 ;
-auto __curius_id_4_sq = [&](int __curius_id_5_v) {
+auto __curius_id_4_sq = [&](int __curius_id_5_v) -> int {
 return __curius_mul_i32(__curius_id_5_v,__curius_id_5_v);
 }
 ;
@@ -1080,7 +1080,7 @@ public const string LambdaAcrossBarrierKernel_Source = @"extern ""C"" __global__
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
 int __curius_id_2_k = __curius_id_1_t;
-auto __curius_id_3_f = [&](int __curius_id_4_x) {
+auto __curius_id_3_f = [&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_id_4_x,__curius_id_2_k);
 }
 ;
@@ -1090,7 +1090,7 @@ auto __curius_id_6_inc = [&]() {
 return __curius_id_5_c=__curius_add_i32(__curius_id_5_c,__curius_sub_i32(__curius_id_1_t,16));
 }
 ;
-auto __curius_id_7_g = [&](int __curius_id_8_a, int __curius_id_9_b) {
+auto __curius_id_7_g = [&](int __curius_id_8_a, int __curius_id_9_b) -> int {
 return __curius_mul_i32(__curius_add_i32(__curius_id_8_a,__curius_id_9_b),__curius_add_i32(__curius_id_8_a,__curius_id_9_b));
 }
 ;
