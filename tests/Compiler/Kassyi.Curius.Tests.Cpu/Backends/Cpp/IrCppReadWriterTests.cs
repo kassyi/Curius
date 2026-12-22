@@ -191,7 +191,7 @@ public class IrCppReadWriterTests
         var outputs = new IrEmissionOutputs(IrTestCases.Compile(ReadCases), "Method", null, [],
             ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         return new IrCppContext(environment, IrCppNames.Create(body, new TranspilerCppNameSource()), outputs, body,
-            IrCppReturnForm.DeviceFunction);
+            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind);
     }
 
     // The body of a method with its decisions and sequences, as TryLower builds it before the support check
