@@ -289,8 +289,8 @@ function registerRow(file, session, fields, replace) {
     });
 }
 
-// The job queue gives a priority to a session (job-queue.js priority), so a chat that takes over would start without one.
-// Returns the line to show. The chat is registered already, so no failure here is an error of "set".
+// The job queue gives a priority to a session (job-queue.js priority), so a chat that takes over would start without
+// one. Returns the line to show. The chat is registered already, so no failure here is an error of "set".
 function handOverPriority(replaced, session) {
     const old = [...new Set(replaced.map((r) => r.session))].filter((id) => id && id !== '-');
     if (old.length !== 1) return `priority: not handed over, because the ref belongs to ${old.length} sessions`;
@@ -301,7 +301,8 @@ function handOverPriority(replaced, session) {
     const args = ['priority', '--session', session, '--from', old[0]];
     const run = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 15000, windowsHide: true });
     if (!run.error && run.status === 0) return `priority: ${run.stdout.split(/\r?\n/)[0]}`;
-    const reason = run.error ? run.error.message : `${run.stdout}${run.stderr}`.trim();
+    const reason = run.error ? run.error.message
+        : `${run.stdout}${run.stderr}`.trim() || `job-queue.js ended with ${run.signal || `exit code ${run.status}`}`;
     return `priority: the hand-over failed: ${reason}\n`
         + `  The chat is registered. To try again: node scripts/human/job-queue.js ${args.join(' ')}`;
 }
@@ -612,6 +613,8 @@ function setSelfTest(dir) {
     for (const [name, output, status, shown] of [
         ['a takeover hands the priority over', 'moved\nlist', 0, /^priority: moved$/m],
         ['a queue that refuses does not stop a takeover', 'no scheduler', 1, /^priority: the hand-over failed: no scheduler$/m],
+        ['a refusal shows the command to try again', 'no', 1, /job-queue\.js priority --session n1 --from s1$/m],
+        ['a queue that says nothing gives a reason', '', 1, /^priority: the hand-over failed: .* exit code 1$/m],
     ]) {
         start();
         queueEnds(output, status);
@@ -626,7 +629,9 @@ function setSelfTest(dir) {
     check('a ref of two sessions hands nothing over', shared.status === 0 && shared.stdout.includes('belongs to 2 sessions')
         && list(file) === 'p1=(not set)/-,n1=Beta/r9' && read(calls) === null);
     start();
-    check('a new chat asks the queue for nothing', set(...chat, '--call', 'New', '--topic', 't').status === 0 && read(calls) === null);
+    const fresh = set(...chat, '--call', 'New', '--topic', 't');
+    check('a new chat asks the queue for nothing', fresh.status === 0 && read(calls) === null
+        && !fresh.stdout.includes('priority'));
     env = {};
     start();
     check('a scratch registry does not reach the real queue', set(...chat, '--replace', 'r1').stdout.includes('scratch registry'));
