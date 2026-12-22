@@ -191,6 +191,37 @@ public class DifferentialKnownDivergencesTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.Boundary)]
+    [InlineData(DiffHost.Windows, false)]
+    [InlineData(DiffHost.Unix, true)]
+    public void KnownDivergence_OverlapsOnHosts_OnlyWhereTheSharedCompilerBuilds(DiffHost host, bool expected)
+    {
+        // Both entries name g++, one by naming no compiler, but no run on Windows is built by it
+        // mutant: KnownDivergence.cs Overlaps tests the hosts and the compilers one by one
+        var anyHost = new KnownDivergence(FakeCaseName, "sum", DiffPath.Native, 999, Compilers: DiffCompiler.Gcc);
+        var oneHost = new KnownDivergence(FakeCaseName, "sum", DiffPath.Native, 998, host);
+
+        Assert.Equal(expected, anyHost.Overlaps(oneHost));
+        Assert.Equal(expected, oneHost.Overlaps(anyHost));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void KnownDivergence_OverlapsOnDifferentHosts_IsFalse()
+    {
+        // mutant: KnownDivergence.cs Overlaps without the hosts
+        var windows = new KnownDivergence(FakeCaseName, "sum", DiffPath.Managed, 999, DiffHost.Windows);
+        var unix = new KnownDivergence(FakeCaseName, "sum", DiffPath.Managed, 998, DiffHost.Unix);
+
+        Assert.False(windows.Overlaps(unix));
+        Assert.False(unix.Overlaps(windows));
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
     [InlineData("msvc", DiffCompiler.Msvc)]
     [InlineData("gcc", DiffCompiler.Gcc)]
     [InlineData("clang", DiffCompiler.Clang)]

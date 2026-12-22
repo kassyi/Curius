@@ -50,16 +50,15 @@ public sealed record KnownDivergence(
     public bool AppliesToCompiler(DiffCompiler compiler) => (Compilers & compiler) != 0;
 
     /// <summary>
-    /// Returns whether the entry and <paramref name="other"/> cover one column of one case on a path, host and compiler
-    /// they share, so that two issues claim the same divergence.
+    /// Returns whether the entry and <paramref name="other"/> cover one column of one case on a path they share, on a
+    /// host they share and with a compiler of that host they share, so that two issues claim the same divergence.
     /// </summary>
     /// <param name="other">The other entry.</param>
     public bool Overlaps(KnownDivergence other) =>
         Case == other.Case &&
         Column == other.Column &&
         (Paths & other.Paths) != 0 &&
-        (Hosts & other.Hosts) != 0 &&
-        (Compilers & other.Compilers) != 0;
+        (Compilers & other.Compilers & KnownDivergences.CompilersOn(Hosts & other.Hosts)) != 0;
 
     /// <summary>Returns whether the entry covers a cell of <paramref name="column"/> in <paramref name="caseName"/> on <paramref name="path"/> for <paramref name="shape"/>.</summary>
     /// <param name="caseName">The case.</param>

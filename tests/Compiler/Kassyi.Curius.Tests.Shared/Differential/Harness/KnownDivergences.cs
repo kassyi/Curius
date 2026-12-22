@@ -155,7 +155,9 @@ public static class KnownDivergences
             : throw Error(entry, "An entry names a compiler that does not build the native path on its hosts.");
     }
 
-    private static DiffCompiler CompilersOn(DiffHost hosts)
+    /// <summary>The compilers that build the native path on <paramref name="hosts"/>; none for no host.</summary>
+    /// <param name="hosts">The hosts.</param>
+    internal static DiffCompiler CompilersOn(DiffHost hosts)
     {
         var compilers = DiffCompiler.None;
         if ((hosts & DiffHost.Windows) != 0)
