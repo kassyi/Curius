@@ -25,6 +25,7 @@ import {
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
+import { PriorityShares, readPriorities, savePriorities, type PriorityEntry } from "./priority.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
 import { errorMessage, RunHistory, type CompileMemory } from "./history.ts";
@@ -129,6 +130,10 @@ export class JobServer {
   private readonly grantModePath: string;
   /** The mode is the one in that file, or none was ever set: the next scheduler will have it. */
   grantModeKept = true;
+  /** Where the priorities of the chats are kept (job-queue.js priority). */
+  private readonly prioritiesPath: string;
+  /** The priorities are those in that file, or none were ever set. */
+  prioritiesKept = true;
   readonly store: JobStore;
   private readonly legacyTestPattern: RegExp | null;
   nextId: number;
@@ -212,6 +217,17 @@ export class JobServer {
     const { mode, fixedJobs } = readGrantMode(this.grantModePath, this.log);
     this.scheduler.fixedMode = mode === "fixed";
     this.scheduler.fixedJobs = fixedJobs;
+    this.prioritiesPath = path.join(stateDirectory, "priorities.json");
+    this.scheduler.priorities = new PriorityShares(this.config.priorities?.shares);
+    const { entries, last } = this.scheduler.priorities;
+    for (const entry of readPriorities(this.prioritiesPath, this.log)) {
+      // The shares were shortened since: the chat has the last priority now, as one without an entry
+      if (entry.level >= last) {
+        this.log(`dropped the kept priority ${entry.level} of ${entry.name ?? entry.session}: the last one is ${last}`);
+      } else {
+        entries.set(entry.session, entry);
+      }
+    }
     this.history = new RunHistory(path.join(stateDirectory, "history.json"), this.log);
     this.nextId = this.history.nextId;
     for (const remote of remotes) {
@@ -404,7 +420,7 @@ export class JobServer {
   private compileMemoryOf(job: ServerJob): CompileMemory {
     const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
     const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return this.history.compileMemory(job.command, context, unknownMb, job.keys);
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys, job.compiles);
   }
 
   /**
@@ -487,6 +503,37 @@ export class JobServer {
     return this.grantModeKept;
   }
 
+  /** Gives a chat its priority, or takes it away with the last one; false when it could not be kept (logged). */
+  setPriority(entry: PriorityEntry): boolean {
+    const { entries, last } = this.scheduler.priorities;
+    if (entry.level >= last) {
+      entries.delete(entry.session);
+    } else {
+      entries.set(entry.session, entry);
+    }
+    return this.keepPriorities(`${entry.level} for ${entry.name ?? "a chat"} (${entry.session})`, entry.by);
+  }
+
+  /** Takes every chat's priority away; false when that could not be kept (logged). */
+  clearPriorities(by: string | undefined): boolean {
+    this.scheduler.priorities.entries.clear();
+    return this.keepPriorities("cleared for every chat", by);
+  }
+
+  private keepPriorities(change: string, by: string | undefined): boolean {
+    this.log(`priority ${change}${by !== undefined ? ` by ${by}` : ""}`);
+    const entries = [...this.scheduler.priorities.entries.values()];
+    this.prioritiesKept = savePriorities(this.prioritiesPath, entries, this.log);
+    return this.prioritiesKept;
+  }
+
+  /** The priority of the job's chat, as `status` shows it: only one that is not the last. */
+  priorityView(job: ServerJob): { priority?: number } {
+    const { priorities } = this.scheduler;
+    const priority = priorities.levelOf(job.session);
+    return priority < priorities.last ? { priority } : {};
+  }
+
   /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */
   compileView(job: ServerJob): { compileMb?: number; compileFrom?: string; compileGrowthMb?: number } {
     if (job.remote !== undefined || job.gpuTurn === true) {
@@ -494,10 +541,11 @@ export class JobServer {
     }
     const memory = this.compileMemoryOf(job);
     const growth = this.memory.tracker.growthMb(job.id);
-    // A guess (the largest learned, the configured default) is shown for the jobs that take a test budget alone
+    // A guess (the largest learned, the configured default) is shown for the jobs that compile or take a test budget
+    const told = job.compiles === true || (job.memoryMb ?? 0) > 0;
     const learned = memory.from !== "default" && memory.from !== "largest";
     return {
-      ...(learned || (job.memoryMb ?? 0) > 0 ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
+      ...(learned || told ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
       ...(growth !== null ? { compileGrowthMb: Math.round(growth) } : {}),
     };
   }
@@ -702,6 +750,7 @@ export class JobServer {
         job.keys,
         learned?.mb,
         learned?.mayLower,
+        job.compiles,
       );
     }
     this.scheduler.detach(job);

@@ -11,7 +11,7 @@
 //   node scripts/agent/chat-registry.js resolve <call>               prints the ref; exit 1 when unknown, 2 when ambiguous
 //   node scripts/agent/chat-registry.js archive <live ref>... [--ended <session>[,<session>...]]
 //                                                                    moves the rows of ended chats to chat-registry-archive.md
-//   node scripts/agent/chat-registry.js show                         prints the registry
+//   node scripts/agent/chat-registry.js show [--json]                prints the registry (--json: its rows, for the job queue)
 //   node scripts/agent/chat-registry.js --self-test                  checks the parser and the writer on a temporary file
 'use strict';
 
@@ -22,7 +22,7 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> '
     + '--topic <topic> [--state <s>] | resolve <call> '
-    + '| archive <live ref>... [--ended <session>[,<session>...]] | show | --help | --self-test)';
+    + '| archive <live ref>... [--ended <session>[,<session>...]] | show [--json] | --help | --self-test)';
 
 const header = [
     '# Chat registry (topics and send targets)',
@@ -491,6 +491,13 @@ function selfTest() {
     fs.utimesSync(legacy, earlier, earlier);
     const kept = load(file).rows;
     ok = ok && kept.length === 1 && kept[0].call === 'delta';
+    // show --json, which the job queue reads, prints the rows as they are, and an empty list without any.
+    const shown = () => JSON.parse(execFileSync(process.execPath, [__filename, 'show', '--json'], {
+        encoding: 'utf8', env: { ...process.env, CHAT_REGISTRY_FILE: file },
+    }));
+    ok = ok && JSON.stringify(shown()) === JSON.stringify(kept);
+    save(file, { before: header.slice(0, 4), rows: [], after: [] });
+    ok = ok && shown().length === 0;
     const failed = archiveSelfTest(dir);
     for (const name of failed) console.error(`failed: ${name}`);
     ok = ok && failed.length === 0;
@@ -511,6 +518,7 @@ function main(argv) {
     if (cmd === 'show') {
         // Through load, so that rows still only in the older registry.md are shown as resolve sees them.
         const model = load(registryPath());
+        if (opts.json) { console.log(JSON.stringify(model.rows)); return 0; }
         if (model.rows.length === 0) { console.error('registry is empty'); return 1; }
         process.stdout.write(render(model));
         return 0;
