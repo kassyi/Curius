@@ -21,12 +21,26 @@ public static partial class HeldAliasDifferentialInStructKernels
     }
 
     [GpuKernel]
+    public static void TwoInElementsAndRefFieldKernel(in HeldRefBag first, in HeldRefBag second,
+        [In] HeldRefBag[] bags, ref int[] items, int[] other, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            items = other;
+            observed[0] = first.Data[0];
+            observed[1] = second.Data[0];
+            observed[2] = bags[1].Data[0];
+        }
+    }
+
+    [GpuKernel]
     public static void ReadOnlyMemoryInSliceAndInElementKernel(HeldRefBagReadOnlyMemory holder,
         [In] Span<HeldRefBag> slice, in HeldRefBag element, [Out] int[] observed)
     {
         if (ThreadIndex.X == 0)
         {
             holder.Bags.Span[1].Data[0] += 100;
+            slice[3].Data[0] += 1000;
             observed[0] = element.Data[0] + slice[0].Data[0];
         }
     }

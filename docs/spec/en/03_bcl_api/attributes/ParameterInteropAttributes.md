@@ -163,7 +163,7 @@ A kernel can receive an `in` / `ref readonly` parameter by address. It does so w
 
 The launcher decides at run time. It compares the `in` argument against the other by-reference arguments and copies it in only. It runs the by-address kernel form only when an overlap exists; without an alias, it runs the by-value form.
 
-Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back. This also holds when the struct is an element of an `[In]` array argument: the arrays of that one element are the caller's, and the other elements hold copies.
+Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back. This also holds when the struct is an element of an `[In]` array argument: the arrays of that one element are the caller's, and the other elements hold copies. A read-only view of the same array in a struct argument also keeps the arrays of the elements it covers as the caller's.
 
 On the launcher, every `in` / `ref readonly` kernel parameter that is not an array or a `ref struct` is emitted as `in T`, whatever the other parameters are. Callers may omit `in`, which passes a copy for literals, conversions, or properties. But method groups of such launchers do not convert to delegates without `in`.
 

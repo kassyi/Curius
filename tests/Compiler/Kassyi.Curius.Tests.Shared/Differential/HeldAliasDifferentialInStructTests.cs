@@ -51,6 +51,19 @@ public sealed class HeldAliasDifferentialInStructTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void AssignThroughRefField_FirstOfTwoInElements_OnlyThatElementChanges() =>
+        Run(static (bags, seen) => K.LaunchTwoInElementsAndRefFieldKernel(
+            in bags[0], in bags[1], bags, ref bags[0].Data, [9], seen, blockDimX: 1), [9, 1, 1], [9, 1, 2, 3]);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AssignThroughRefField_SecondOfTwoInElements_OnlyThatElementChanges() =>
+        Run(static (bags, seen) => K.LaunchTwoInElementsAndRefFieldKernel(
+            in bags[0], in bags[1], bags, ref bags[1].Data, [9], seen, blockDimX: 1), [0, 9, 9], [0, 9, 2, 3]);
+
+    // The kernel also writes the array of an element outside the view, which only the [In] slice holds
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void WriteThroughReadOnlyMemoryHolder_InSliceAndInElement_TheCallerGetsTheWrite() =>
         Run(static (bags, seen) => K.LaunchReadOnlyMemoryInSliceAndInElementKernel(
             new HeldRefBagReadOnlyMemory { Bags = bags.AsMemory(1, 2) }, bags, in bags[1], seen, blockDimX: 1), [1],

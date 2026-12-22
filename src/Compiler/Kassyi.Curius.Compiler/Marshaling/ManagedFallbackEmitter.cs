@@ -100,7 +100,7 @@ internal static class ManagedFallbackEmitter
     }
 
     // ref <type> __curius_managed_ref_<n> =
-    //     ref (Unsafe.AreSame(ref <name>, ref <struct>.<path>) ? ref <local of the struct>.<path> : ... : ref <name>);
+    //     ref (Unsafe.AreSame(ref <name>, ref <struct>.<path>) ? ref <local of the struct>.<path> : ref (... : ref <name>));
     // <type> __curius_managed_before_<n> = __curius_managed_ref_<n>;
     // [WHY] In C# the ref array and the field of the in struct are one variable. The managed kernel reads the struct
     // from the copy of its group, so it must assign the field of that copy; the native kernel does the same with the
@@ -118,7 +118,8 @@ internal static class ManagedFallbackEmitter
             any = true;
             var shape = sharing.Parameters[i];
             var local = KernelHostNames.GetLocal(LauncherLocal.ManagedReference, shape);
-            writer.Append($"ref {shape.TypeName} {local} = ref (");
+            writer.Append($"ref {shape.TypeName} {local} = ");
+            var conditions = 0;
             foreach (var alias in shape.StructFieldAliases)
             {
                 if (!sharing.TakesInReferenceGroupCopy(alias.StructOrdinal))
@@ -129,11 +130,13 @@ internal static class ManagedFallbackEmitter
                 var holder = sharing.Parameters[alias.StructOrdinal];
                 var copy = KernelHostNames.GetLocal(LauncherLocal.AliasReference, holder);
                 var field = alias.HostVariable($"{HostTypeNames.Unsafe}.AsRef(in {copy})");
-                writer.Append($"{HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, " +
+                // Each branch of a ref conditional is a ref itself, a nested one included (CS8326)
+                writer.Append($"ref ({HostTypeNames.Unsafe}.AreSame(ref {shape.Identifier}, " +
                               $"ref {ArrayReferenceWriteBack.HostFieldVariable(holder, alias)}) ? ref {field} : ");
+                conditions++;
             }
 
-            writer.AppendLine($"ref {shape.Identifier});");
+            writer.AppendLine($"ref {shape.Identifier}{new string(')', conditions)};");
             var before = KernelHostNames.GetLocal(LauncherLocal.ManagedReferenceBefore, shape);
             writer.AppendLine($"{shape.TypeName} {before} = {local};");
         }
