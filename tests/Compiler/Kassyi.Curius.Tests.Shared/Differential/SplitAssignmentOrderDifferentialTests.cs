@@ -57,6 +57,14 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.RefConditionalBeforeALaterTargetSplitWithMaskKernel), 75,
             static (v, r, s) => K.LaunchRefConditionalBeforeALaterTargetSplitWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+        ["RefCallBeforeALaterBarrierTarget"] = ValueResult(
+            nameof(K.RefCallBeforeALaterBarrierTargetKernel), 85,
+            static (v, r, s) => K.LaunchRefCallBeforeALaterBarrierTargetKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefCallBeforeALaterBarrierTargetWithMask"] = ValueResult(
+            nameof(K.RefCallBeforeALaterBarrierTargetWithMaskKernel), 85,
+            static (v, r, s) => K.LaunchRefCallBeforeALaterBarrierTargetWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
 
         // The elements of the value, before a split in a later one
         ["EarlierElement"] = ValueResult(

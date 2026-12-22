@@ -73,6 +73,9 @@ public static partial class SplitAssignmentOrderDifferentialKernels
     }
 
     [GpuDeviceFunction]
+    public static ref int Slot(int[] values, int i) => ref values[i];
+
+    [GpuDeviceFunction]
     public static (int, int) PairOf(int t)
     {
         int p = 1;
@@ -193,6 +196,29 @@ public static partial class SplitAssignmentOrderDifferentialKernels
 
         bool c = (t & 1) == 0;
         ((c ? ref values[t] : ref values[t + 32]), result[Warp.ShuffleSync(Full, t, t ^ 1) ^ 1]) = (7, 5);
+        result[t] += (values[t] + values[t + 32]) * 10;
+    }
+
+    // A target that a call selects before a later target with a barrier call, which writes values[t + 32] and reads
+    // nothing that the selection writes: values[t] gets the 7, values[t + 32] the 1, result[t] the 5
+    [GpuKernel]
+    public static void RefCallBeforeALaterBarrierTargetKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        (Slot(values, t), result[t + StoreSync(values, t + 32, 1) - 5]) = (7, 5);
+        result[t] += (values[t] + values[t + 32]) * 10;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforeALaterBarrierTargetWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        (Slot(values, t), result[t + StoreSync(values, t + 32, 1) - 5]) = (7, 5);
         result[t] += (values[t] + values[t + 32]) * 10;
     }
 

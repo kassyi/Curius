@@ -1747,13 +1747,21 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             (await GetCuri0062OnBothStacksAsync(SplitTargetSource(statement, readsMask: true))).Length);
 
     // The frame of the state machine keeps no reference, so a target that is selected by one before a split is
-    // reported: a split in the value, in a later target, or in an index that is evaluated after the selection
+    // reported: a split in the value, in an index that is evaluated after the selection, or in a later target that
+    // the state machine would run before the selection with something the selection writes or reads
     // mutant: looking for the split in the value alone reports none of the rows with a split in a target
     [Theory]
     [InlineData("(Slot(b, t), x) = (Suspender(a), 1);", 1)]
-    [InlineData("(Slot(b, t), a[Suspender(a)]) = (1, 2);", 1)]
-    [InlineData("((Slot(b, t), x), a[Suspender(a)]) = ((1, 2), 3);", 1)]
     [InlineData("(CellOf(cells, t).Prop, a[Suspender(a)]) = (1, 2);", 1)]
+    // A later split that reads what the selection writes, in its arguments or in an operand before it, that writes
+    // what the selection or a target between them reads, after a selection whose argument reads memory, or under
+    // an operation outside the list
+    [InlineData("(Slot(a, t++), b[Warp.ShuffleSync(0xFu, t, 0)]) = (3, 1);", 1)]
+    [InlineData("(Slot(a, t++), b[b[t] - 200 + Warp.ShuffleSync(0xFu, 0, 0)]) = (3, 1);", 1)]
+    [InlineData("(Slot(a, x), b[Warp.ShuffleSync(0xFu, x++, 0)]) = (3, 1);", 1)]
+    [InlineData("(Slot(a, t), b[x++], b[Warp.ShuffleSync(0xFu, x, 0)]) = (1, 2, 3);", 1)]
+    [InlineData("(Slot(a, b[0]), b[Suspender(b)]) = (1, 2);", 1)]
+    [InlineData("(Slot(a, t), b[c ? Warp.ShuffleSync(0xFu, 0, 0) : 0]) = (1, 2);", 1)]
     [InlineData("(CellOf(cells, t).Buffer[Suspender(a)], x) = (1, 2);", 1)]
     [InlineData("CellOf(cells, t).Buffer[Suspender(a)] = 1;", 1)]
     [InlineData("CellOf(cells, t).N ??= Suspender(a);", 1)]
@@ -1761,6 +1769,12 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("((c ? ref a[0] : ref b[0]), b[Warp.ShuffleSync(0xFu, (c = false) ? 1 : 0, 0)]) = (1, 2);", 1)]
     // The split runs before the selection, or no split follows it
     [InlineData("(a[Suspender(a)], Slot(b, t)) = (1, 2);", 0)]
+    // A later split that neither reads nor writes what the selection writes or reads, nor the operand before it
+    // (SplitAssignmentOrderDifferentialTests.RefCallBeforeALaterBarrierTarget, SplitOperandOrderTargetDifferentialTests)
+    [InlineData("(Slot(b, t), a[Suspender(a)]) = (1, 2);", 0)]
+    [InlineData("((Slot(b, t), x), a[Suspender(a)]) = ((1, 2), 3);", 0)]
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, 0, 0)]) = (3, 1);", 0)]
+    [InlineData("(CellOf(cells, t++).X, b[t + Suspender(b)]) = (3, 1);", 0)]
     [InlineData("(Slot(b, Suspender(a)), x) = (1, 2);", 0)]
     [InlineData("(Slot(b, t), x) = (1, 2);", 0)]
     // A later target whose shuffle writes nothing the selection reads (SplitAssignmentOrderDifferentialTests,
