@@ -27,4 +27,22 @@ public static partial class IrManagedDeviceFunctions
     [GpuDeviceFunction] public static int ManagedDivideExpressionBodied(int x, int y) => x / y;
     [GpuDeviceFunction] public static int ManagedDivideLocal(int x, int y) { int q = x / y; return q; }
     [GpuDeviceFunction] public static uint ManagedDivideUnsigned(uint x, uint y) { return x / y; }
+
+    [GpuDeviceFunction]
+    public static int ManagedDividePragma(int x, int y)
+    {
+#pragma warning disable CS0219
+        int unused = 0;
+#pragma warning restore CS0219
+        return x / y;
+    }
+
+    [GpuDeviceFunction]
+    public static int ManagedDivideConditionalDirective(int x, int y)
+    {
+#if CURIUS_NEVER_DEFINED
+        return 0;
+#endif
+        return x / y;
+    }
 }

@@ -6964,6 +6964,15 @@
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackCalleeNoArguments", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackCalleeNoArguments", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackEarlyReturnTwin", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormCaseNaN", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchStatement", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormEarlyReturn", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormEarlyReturn", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormExpressionBody", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormExpressionBody", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormInParameter", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormInParameter", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormResult", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormResult", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrDecisionNullCallCases.cu.cs", method: "CallSites.ElementOf", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
 - {file: "TestCases/Ir/IrDecisionNullCallCases.cu.cs", method: "CallSites.ElementOf", unsupported: "Cuda:IrElementReference/None", count: 1}
 - {file: "TestCases/Ir/IrDecisionNullCallCases.cu.cs", method: "DefaultCallSites.ElementOf", reason: "UnsupportedForm", detail: "Cuda:IrElementReference/None", count: 1}
@@ -6985,6 +6994,29 @@
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.OfHolder", unsupported: "Cuda:IrFieldReference/-", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.Pick", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.PickH", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", unsupported: "Cuda:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.Suspend", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.Suspend", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", unsupported: "Cuda:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeIn", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeRef", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.TakeRef", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", unsupported: "Cuda:IrFieldReference/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Pair.Add", unsupported: "Cuda:IrVariableReference/This", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.AddressOfMethod", reason: "OpaqueNode", detail: "UnsupportedShape/AddressOfExpression", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.BoxEnum", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.BoxEnum", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
@@ -7019,11 +7051,13 @@
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.Twice", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.UnboxEnum", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.UnboxEnum", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideConditionalDirective", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideExpressionBodied", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideKeywordParameter", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideLocal", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideParameters", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideParenthesized", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDividePragma", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideUnsigned", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedDivideVerbatimParameter", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedExpressionBodied", reason: "None", count: 1}
@@ -7039,6 +7073,46 @@
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedReturnParenthesized", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedReturnRefParameter", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrManagedDeviceFunctions.cs", method: "IrManagedDeviceFunctions.ManagedReturnVerbatimParameter", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.BoolLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.CharLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.CommentedBody", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.ConditionalDirective", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.ConstLocal", reason: "UnsupportedForm", detail: "Cuda:IrLocalDeclaration/Const", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.ConstLocal", unsupported: "Cuda:IrLocalDeclaration/Const", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.DeducedLocal", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.DefaultLocal", reason: "UnsupportedForm", detail: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.DefaultLocal", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.DoubleLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.ElseIf", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.ExpressionBodiedLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.FloatLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.IfElse", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.IfWithoutBraces", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.KeywordNames", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.LongLiteral", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NativeIntegerLocal", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NestedBlocks", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NullForgiving", reason: "UnsupportedForm", detail: "Cuda:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NullForgiving", unsupported: "Cuda:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NullLocal", reason: "UnsupportedForm", detail: "Cuda:IrLocalDeclaration/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NullLocal", unsupported: "Cuda:IrConstant/NonDeviceValue", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NullLocal", unsupported: "Cuda:IrLocalDeclaration/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NullLocal", unsupported: "Cuda:IrVariableReference/Type:String", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.NullableLocal", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.PragmaBeforeSemicolon", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.PragmaInBody", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.ReadRef", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.RefReturn", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.SameNameInSiblingBlocks", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.StructLocal", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.SystemInt32Local", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.TwoDeclarators", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.UninitializedLocal", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.VoidReturn", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.WhileReturns", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedStatementCases.WhileWithoutBraces", reason: "None", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedThisCase.Self", reason: "UnsupportedForm", detail: "Cuda:IrVariableReference/This", count: 1}
+- {file: "TestCases/Ir/IrManagedStatementCases.cs", method: "IrManagedThisCase.Self", unsupported: "Cuda:IrVariableReference/This", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexReferent", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexReferent", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrReceiverMatrixCases.cs", method: "Cases.InParamFieldIndexReferent", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
