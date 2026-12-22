@@ -215,9 +215,7 @@ public class CSharp10To12FeatureDiagnosticsTests
         Assert.Equal(
             [(Analyzer, 284, 35, 284, 36)],
             diagnostics.Ranges(CuriusDiagnostics.UserDefinedOperatorNotSupported.Id, "op_CheckedAddition"));
-        Assert.Equal(
-            [(Analyzer, 284, 25, 284, 39)],
-            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "CheckedExpression"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "CheckedExpression"));
     }
 
     // a ref struct with a ref field kept across Gpu.SyncThreads(): CURI0039 at the variable

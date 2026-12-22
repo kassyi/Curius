@@ -178,6 +178,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void Add(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) +
                   Read(rightOperand.DevicePointer, rightOperand.NumWords);
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -187,6 +193,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void Sub(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) -
                   Read(rightOperand.DevicePointer, rightOperand.NumWords);
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -196,6 +208,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void Add(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ScalarResultWidth.ThrowIfNarrower(leftOperand, resultBuffer);
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) + rightOperand;
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -206,6 +223,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void Sub(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ScalarResultWidth.ThrowIfNarrower(leftOperand, resultBuffer);
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) - rightOperand;
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -217,6 +239,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void BitwiseAnd(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) &
                   Read(rightOperand.DevicePointer, rightOperand.NumWords);
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -226,6 +254,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void BitwiseOr(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) |
                   Read(rightOperand.DevicePointer, rightOperand.NumWords);
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -235,6 +269,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void BitwiseXor(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) ^
                   Read(rightOperand.DevicePointer, rightOperand.NumWords);
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -243,6 +283,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     /// <inheritdoc/>
     public void BitwiseNot(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = ~Read(leftOperand.DevicePointer, leftOperand.NumWords);
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
     }
@@ -251,6 +296,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void ShiftLeft(GpuWorkspace workspace, GpuBigUInt leftOperand, int shiftBits,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) << shiftBits;
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
     }
@@ -259,6 +309,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void ShiftRight(GpuWorkspace workspace, GpuBigUInt leftOperand, int shiftBits,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) >> shiftBits;
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
     }
@@ -272,20 +327,42 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     }
 
     /// <inheritdoc/>
-    public bool IsZero(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
-        Read(leftOperand.DevicePointer, leftOperand.NumWords).IsZero;
+    public bool IsZero(GpuWorkspace workspace, GpuBigUInt leftOperand)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand)
+        );
+        return Read(leftOperand.DevicePointer, leftOperand.NumWords).IsZero;
+    }
 
     /// <inheritdoc/>
-    public bool IsOne(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
-        Read(leftOperand.DevicePointer, leftOperand.NumWords).IsOne;
+    public bool IsOne(GpuWorkspace workspace, GpuBigUInt leftOperand)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand)
+        );
+        return Read(leftOperand.DevicePointer, leftOperand.NumWords).IsOne;
+    }
 
     /// <inheritdoc/>
-    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
-        (int)Read(leftOperand.DevicePointer, leftOperand.NumWords).GetBitLength();
+    public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand)
+        );
+        return (int)Read(leftOperand.DevicePointer, leftOperand.NumWords).GetBitLength();
+    }
 
     /// <inheritdoc/>
     public void ReadLeadingBits(GpuWorkspace workspace, GpuBigUInt value, out int bitLength, out ulong leadingBits)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            value.Workspace, nameof(value)
+        );
         var val = Read(value.DevicePointer, value.NumWords);
         bitLength = (int)val.GetBitLength();
         leadingBits = bitLength >= 64 ? (ulong)(val >> (bitLength - 64)) : (ulong)(val << (64 - bitLength));
@@ -294,6 +371,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     /// <inheritdoc/>
     public int CompareTo(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand)
+        );
         return Read(leftOperand.DevicePointer, leftOperand.NumWords)
             .CompareTo(Read(rightOperand.DevicePointer, rightOperand.NumWords));
     }
@@ -302,6 +384,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public uint DivideByUInt32(GpuWorkspace workspace, GpuBigUInt dividend, uint divisor,
         GpuBigUInt quotientBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            dividend.Workspace, nameof(dividend),
+            quotientBuffer.Workspace, nameof(quotientBuffer)
+        );
         if (divisor == 0)
         {
             throw new DivideByZeroException();
@@ -319,6 +406,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) *
                   Read(rightOperand.DevicePointer, rightOperand.NumWords);
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -328,6 +421,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ScalarResultWidth.ThrowIfNarrower(leftOperand, resultBuffer);
         var val = Read(leftOperand.DevicePointer, leftOperand.NumWords) * rightOperand;
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -338,6 +436,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void InverseSqrtMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
         int marginWords, int actualBits, int iterations)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            targetOperand.Workspace, nameof(targetOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var x = Read(targetOperand.DevicePointer, targetOperand.NumWords);
         if (x.IsZero)
         {
@@ -354,6 +457,17 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void SqrtFloorCorrection(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared,
         GpuBigUInt root, GpuBigUInt slack, GpuBigUInt trial)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            operand.Workspace, nameof(operand),
+            rootSquared.Workspace, nameof(rootSquared),
+            root.Workspace, nameof(root),
+            slack.Workspace, nameof(slack)
+        );
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            trial.Workspace, nameof(trial)
+        );
         // The host has the exact integer square root, so the estimate is not needed.
         SqrtFloor(operand, root);
     }
@@ -373,6 +487,11 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void ReciprocalMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
         int marginWords, int iterations, int targetBits)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            targetOperand.Workspace, nameof(targetOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var x = Read(targetOperand.DevicePointer, targetOperand.NumWords);
         if (x.IsZero)
         {
@@ -389,6 +508,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void Gcd(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var val = BigInteger.GreatestCommonDivisor(Read(leftOperand.DevicePointer, leftOperand.NumWords),
             Read(rightOperand.DevicePointer, rightOperand.NumWords));
         Write(val, resultBuffer.DevicePointer, resultBuffer.NumWords);
@@ -398,6 +523,12 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     public void ModInverse(GpuWorkspace workspace, GpuBigUInt value, GpuBigUInt modulus, GpuBigUInt resultBuffer)
 
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            value.Workspace, nameof(value),
+            modulus.Workspace, nameof(modulus),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var a = Read(value.DevicePointer, value.NumWords);
         var n = Read(modulus.DevicePointer, modulus.NumWords);
 

@@ -118,10 +118,10 @@ public class StructReproTests : TranspilerTestBase
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(
             "Diagnostics/ComputedPropertyGetterFailure.cu.cs", dialect);
 
-        // Only the checked expression of CheckedTwice is reported; the kernel that reads the getter of the struct
+        // Only the checked operation of CheckedTwice is reported; the kernel that reads the getter of the struct
         // nested in a generic class, declared below it, has no diagnostic of any kind
         Assert.Equal(
-            [(DiagnosticOrigin.Analyzer, 11, 25, 11, 39)],
+            [(DiagnosticOrigin.Analyzer, 11, 34, 11, 39)],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
         Assert.DoesNotContain(diagnostics, static d => d.StartLine > 22);
     }

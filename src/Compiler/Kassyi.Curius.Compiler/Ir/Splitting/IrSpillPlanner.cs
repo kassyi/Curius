@@ -28,21 +28,27 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// </para>
 /// <para>
 /// A statement whose split cannot be planned stays on the syntax-based lowering (<see cref="IrSpillFallback"/>).
-/// A <see langword="while"/> loop plans its condition and then its body; other loops, switches and lambdas are opaque
-/// in the IR, so their statements are such fallbacks for now.
+/// A <see langword="while"/> loop plans its condition and then its body. A <see langword="do"/>, <see langword="for"/>
+/// or <see langword="foreach"/> loop gets one plan without steps, keyed by the loop, when a part of its header holds
+/// a split; nothing applies it (<see cref="IrSpillApplySkip.LoopCondition"/>), since code moved out of the header
+/// would run in the wrong place for a <see langword="continue"/>. Its body is planned statement by statement. Switches
+/// and lambdas are opaque in the IR, so their statements are such fallbacks for now.
 /// </para>
 /// </remarks>
 internal sealed class IrSpillPlanner
 {
     private readonly IrSplitMarks _marks;
     private readonly IMethodSymbol _enclosing;
+    private readonly IrExpression _root;
     private IrSpillFallback _fallback;
 
-    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks, IMethodSymbol enclosing, IrSpillForm form)
+    private IrSpillPlanner(Compilation compilation, IrSplitMarks marks, IMethodSymbol enclosing, IrSpillForm form,
+        IrExpression root)
     {
         Compilation = compilation;
         _marks = marks;
         _enclosing = enclosing;
+        _root = root;
         Form = form;
         _fallback = marks.Fallback;
     }
@@ -68,7 +74,21 @@ internal sealed class IrSpillPlanner
     /// <summary>Whether a call below <paramref name="node"/>, or the node itself, splits.</summary>
     public bool Holds(IrNode node) => _marks.Holds(node);
 
-    // A block, an if and a while hold statements of their own; the condition is evaluated before them
+    /// <summary>
+    /// Whether the statement being planned rebinds <paramref name="variable"/> with a ref assignment
+    /// (<c>r = ref other</c>) anywhere in its expression.
+    /// </summary>
+    /// <remarks>
+    /// An operand inside an opaque node is not seen; such an operand before a split already falls back
+    /// (<see cref="IrSpillFallback.OpaqueOperand"/>), and after the last split it runs in the remaining statement,
+    /// after the target is selected there.
+    /// </remarks>
+    public bool Rebinds(IrVariable variable) =>
+        IrNodeChildren.Exists(_root, node => node is IrAssignment { IsRef: true, Target: IrVariableReference target } &&
+                                             target.Variable == variable);
+
+    // A block, an if, a loop and a labeled statement hold statements of their own; the condition is evaluated before
+    // them
     private static void PlanStatement(IrStatement statement, Compilation compilation, IMethodSymbol enclosing,
         IrSpillForm form, ImmutableArray<IrStatementSpillPlan>.Builder plans)
     {
@@ -94,12 +114,73 @@ internal sealed class IrSpillPlanner
                 PlanExpression(@while, @while.Condition, compilation, enclosing, form, plans);
                 PlanStatement(@while.Body, compilation, enclosing, form, plans);
                 return;
+            case IrDoWhile or IrFor or IrForEach:
+                var loop = (IrLoop)statement;
+                PlanLoopHeader(loop, compilation, plans);
+                PlanStatement(loop.Body, compilation, enclosing, form, plans);
+                return;
+            case IrLabeledStatement labeled:
+                if (labeled.Statement is { } labeledStatement)
+                {
+                    PlanStatement(labeledStatement, compilation, enclosing, form, plans);
+                }
+
+                return;
+            case IrJump:
+                return;
             case IrOpaqueStatement opaque:
                 PlanOpaque(opaque, plans);
                 return;
             default:
                 PlanExpression(statement, ExpressionOf(statement), compilation, enclosing, form, plans);
                 return;
+        }
+    }
+
+    // [WHY] One plan per loop: the plans are kept by statement, so two plans of one loop would replace each other
+    private static void PlanLoopHeader(IrLoop loop, Compilation compilation,
+        ImmutableArray<IrStatementSpillPlan>.Builder plans)
+    {
+        var trees = SemanticModelExtensions.GetSyntaxTrees(compilation);
+        foreach (var part in HeaderOf(loop))
+        {
+            if (IrSplitMarks.Of(part, trees[part.Source.TreeOrdinal]).Holds(part))
+            {
+                plans.Add(new IrStatementSpillPlan(loop, IrSpillFallback.None, ImmutableArray<IrSpillStep>.Empty));
+                return;
+            }
+        }
+    }
+
+    // The expressions of the header of a loop other than a while
+    private static ImmutableArray<IrExpression> HeaderOf(IrLoop loop)
+    {
+        switch (loop)
+        {
+            case IrDoWhile doWhile:
+                return [doWhile.Condition];
+            case IrForEach forEach:
+                return [forEach.Collection];
+            case IrFor @for:
+                var parts = ImmutableArray.CreateBuilder<IrExpression>();
+                foreach (var initializer in @for.Before)
+                {
+                    if (ExpressionOf(initializer) is { } expression)
+                    {
+                        parts.Add(expression);
+                    }
+                }
+
+                if (@for.Condition is { } condition)
+                {
+                    parts.Add(condition);
+                }
+
+                parts.AddRange(@for.Incrementors);
+                return parts.ToImmutable();
+            default:
+                throw new InvalidOperationException(
+                    $"The split pass has no header for a loop of kind {loop.GetType().Name}.");
         }
     }
 
@@ -142,7 +223,7 @@ internal sealed class IrSpillPlanner
             return;
         }
 
-        var planner = new IrSpillPlanner(compilation, marks, enclosing, form);
+        var planner = new IrSpillPlanner(compilation, marks, enclosing, form, expression);
         var steps = ImmutableArray.CreateBuilder<IrSpillStep>();
         if (IsLocation(expression))
         {

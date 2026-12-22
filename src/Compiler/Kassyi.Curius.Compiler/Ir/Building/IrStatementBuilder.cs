@@ -9,10 +9,21 @@ namespace Kassyi.Curius.Compiler.Ir.Building;
 
 /// <summary>
 /// Builds the statements that have nodes (blocks, local declarations, expression statements, <see langword="return"/>,
-/// <see langword="if"/>, <see langword="while"/>); every other statement is an <see cref="IrOpaqueStatement"/> leaf.
+/// <see langword="if"/>, the loops of <see cref="IrLoopShape"/>, jumps, labeled statements); every other statement is
+/// an <see cref="IrOpaqueStatement"/> leaf.
 /// </summary>
 internal static class IrStatementBuilder
 {
+    /// <summary>
+    /// Builds a method or local function body: first makes the label of every labeled statement and of every loop the
+    /// builder builds, so that a forward <see langword="goto"/> finds its label, then builds the block.
+    /// </summary>
+    public static IrBlock BuildBody(IBlockOperation body, IrBuildContext context)
+    {
+        RegisterLabels(body, context);
+        return BuildBlock(body, context);
+    }
+
     /// <summary>Builds a block (a method body, a nested block) with the locals of its scope.</summary>
     public static IrBlock BuildBlock(IBlockOperation block, IrBuildContext context)
     {
@@ -53,8 +64,8 @@ internal static class IrStatementBuilder
         switch (statement)
         {
             case IBlockOperation { Syntax.Parent: CheckedStatementSyntax checkedStatement } checkedBlock:
-                // [WHY] The analyzer reports checked and unchecked statements (CURI0003), so they stay to the
-                // syntax rules.
+                // [WHY] checked and unchecked statements set the overflow context, which the syntax route reads, so
+                // they stay to the syntax rules.
                 // Roslyn binds the block of a checked statement, so the statement is the block's parent
                 statements.Add(new IrOpaqueStatement(checkedStatement, checkedBlock, IrOpaqueReason.UnsupportedShape,
                     IrOpaqueSplit.Unclassified, context.SourceOf(checkedStatement, synthesized: false)));
@@ -62,9 +73,14 @@ internal static class IrStatementBuilder
             case IBlockOperation block:
                 statements.Add(BuildBlock(block, context));
                 break;
-            case IWhileLoopOperation { ConditionIsTop: true, ConditionIsUntil: false, Condition: { } condition } loop:
-                statements.Add(new IrWhile(IrExpressionBuilder.BuildRead(condition, context), Build(loop.Body, context),
-                    LocalsOf(loop.Locals, context), context.SourceOf(loop)));
+            case ILoopOperation loop:
+                statements.Add(BuildLoop(loop, context));
+                break;
+            case IBranchOperation branch:
+                statements.Add(BuildBranch(branch, context));
+                break;
+            case ILabeledOperation labeled:
+                statements.Add(BuildLabeled(labeled, context));
                 break;
             case IVariableDeclarationGroupOperation group:
                 AddDeclarations(statements, group, context);
@@ -93,6 +109,140 @@ internal static class IrStatementBuilder
             statements[first] = statements[first].WithCommentsBefore(comments);
         }
     }
+
+    // [WHY] Lambdas and local functions are opaque in this body and have bodies of their own, built in their own
+    // context
+    private static void RegisterLabels(IOperation operation, IrBuildContext context)
+    {
+        switch (operation)
+        {
+            case IAnonymousFunctionOperation or ILocalFunctionOperation:
+                return;
+            case ILabeledOperation labeled:
+                context.Labels.Register(labeled.Label, IrLabelKind.User, labeled, context.SourceOf(labeled));
+                break;
+            case ILoopOperation loop when IrLoopShape.IsBuilt(loop, context.Compilation):
+                var source = context.SourceOf(loop);
+                context.Labels.Register(loop.ContinueLabel, IrLabelKind.Continue, loop, source);
+                context.Labels.Register(loop.ExitLabel, IrLabelKind.Exit, loop, source);
+                break;
+        }
+
+        foreach (var child in operation.ChildOperations)
+        {
+            RegisterLabels(child, context);
+        }
+    }
+
+    // A loop of a shape the builder builds, with the labels the pre-pass made for it; any other loop is opaque
+    private static IrStatement BuildLoop(ILoopOperation loop, IrBuildContext context)
+    {
+        if (!IrLoopShape.IsBuilt(loop, context.Compilation) ||
+            !context.Labels.TryGet(loop.ContinueLabel, out var continueLabel) ||
+            !context.Labels.TryGet(loop.ExitLabel, out var exitLabel))
+        {
+            return Opaque(loop, IrOpaqueReason.UnsupportedShape, context);
+        }
+
+        var source = context.SourceOf(loop);
+        switch (loop)
+        {
+            case IWhileLoopOperation { Condition: { } condition } @while when IrLoopShape.IsWhile(@while):
+                return new IrWhile(IrExpressionBuilder.BuildRead(condition, context), Build(loop.Body, context),
+                    LocalsOf(loop.Locals, context), continueLabel, exitLabel, source);
+            case IWhileLoopOperation { Condition: { } condition }:
+                return new IrDoWhile(Build(loop.Body, context), IrExpressionBuilder.BuildRead(condition, context),
+                    LocalsOf(loop.Locals, context), continueLabel, exitLabel, source);
+            case IForLoopOperation @for:
+                return BuildFor(@for, continueLabel, exitLabel, context);
+            case IForEachLoopOperation forEach
+                when IrForEachShape.TryOf(forEach, context.Compilation, out var kind, out var element,
+                    out var collection):
+                return new IrForEach(IrExpressionBuilder.BuildRead(collection, context),
+                    context.Variables.GetLocal(forEach.Locals[0]), kind, element, Build(loop.Body, context),
+                    continueLabel, exitLabel, source);
+            default:
+                return Opaque(loop, IrOpaqueReason.UnsupportedShape, context);
+        }
+    }
+
+    // The initializers, built as the statements they are; the condition; the incrementors as expressions
+    private static IrFor BuildFor(IForLoopOperation loop, IrLabel continueLabel, IrLabel exitLabel,
+        IrBuildContext context)
+    {
+        var before = ImmutableArray.CreateBuilder<IrStatement>();
+        foreach (var initializer in loop.Before)
+        {
+            AddTo(before, initializer, context);
+        }
+
+        var condition = loop.Condition is { } written ? IrExpressionBuilder.BuildRead(written, context) : null;
+        IrLoopShape.TryIncrementors(loop, out var bottom);
+        var incrementors = ImmutableArray.CreateBuilder<IrExpression>(bottom.Length);
+        foreach (var incrementor in bottom)
+        {
+            incrementors.Add(IrExpressionBuilder.BuildRead(((IExpressionStatementOperation)incrementor).Operation,
+                context));
+        }
+
+        return new IrFor(before.ToImmutable(), condition, incrementors.MoveToImmutable(), Build(loop.Body, context),
+            LocalsOf(loop.Locals, context), LocalsOf(loop.ConditionLocals, context), continueLabel, exitLabel,
+            context.SourceOf(loop));
+    }
+
+    // A break or continue to the nearest loop, or a goto to a label of this body, that leaves no scope the IR cannot
+    // exit; any other jump is opaque
+    private static IrStatement BuildBranch(IBranchOperation branch, IrBuildContext context)
+    {
+        var kind = branch.BranchKind switch
+        {
+            BranchKind.Break => IrLabelKind.Exit,
+            BranchKind.Continue => IrLabelKind.Continue,
+            BranchKind.GoTo => IrLabelKind.User,
+            _ => (IrLabelKind?)null
+        };
+        if (kind is null ||
+            !context.Labels.TryGet(branch.Target, out var label) || label.Kind != kind ||
+            !context.Labels.TryGetOwner(branch.Target, out var owner) ||
+            (kind != IrLabelKind.User && owner != NearestLoop(branch)) ||
+            IrJumpScopes.LeavesDisposeScope(branch, owner, context.Compilation))
+        {
+            return Opaque(branch, IrOpaqueReason.UnsupportedShape, context);
+        }
+
+        return new IrJump(label, context.SourceOf(branch));
+    }
+
+    private static ILoopOperation? NearestLoop(IOperation operation)
+    {
+        for (var parent = operation.Parent; parent is not null; parent = parent.Parent)
+        {
+            switch (parent)
+            {
+                case ILoopOperation loop:
+                    return loop;
+                case IAnonymousFunctionOperation or ILocalFunctionOperation:
+                    return null;
+            }
+        }
+
+        return null;
+    }
+
+    // L: ; has no statement of its own
+    private static IrStatement BuildLabeled(ILabeledOperation labeled, IrBuildContext context)
+    {
+        if (!context.Labels.TryGet(labeled.Label, out var label))
+        {
+            return Opaque(labeled, IrOpaqueReason.UnsupportedShape, context);
+        }
+
+        var statement = labeled.Operation is null or IEmptyOperation ? null : Build(labeled.Operation, context);
+        return new IrLabeledStatement(label, statement, context.SourceOf(labeled));
+    }
+
+    private static IrOpaqueStatement Opaque(IOperation statement, IrOpaqueReason reason, IrBuildContext context) =>
+        new(statement.Syntax, statement, reason, IrOpaqueSplit.Unclassified, context.SourceOf(statement));
 
     private static SyntaxNode CommentSyntaxOf(IOperation statement) =>
         statement is IBlockOperation { Syntax.Parent: CheckedStatementSyntax checkedStatement }

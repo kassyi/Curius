@@ -49,7 +49,8 @@ public class MethodEmissionPlanManagedIrTests
 
             Assert.NotNull(result);
             Assert.Equal(IrBodyIneligibility.UnsupportedForm, result.Reason);
-            Assert.Contains(result.Unsupported, static key => key.ToString() == "Managed:IrReturn/-");
+            Assert.Contains(result.Unsupported, static key => key.ToString() == "Managed:IrBinary/-");
+            Assert.DoesNotContain(result.Unsupported, static key => key.ToString() == "Managed:IrReturn/Return");
             Assert.Null(plan.GetManagedIrBody(profile));
         }
     }
@@ -101,6 +102,28 @@ public class MethodEmissionPlanManagedIrTests
     public void HasManagedVersion_WithoutAManagedRewrite_IsFalse(string name)
     {
         Assert.False(Plan(name).HasManagedVersion);
+    }
+
+    // The IR writer writes no trivia: a body with a directive that the managed copy keeps stays on the syntax route
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void IsInManagedIrPopulation_KeptDirectiveInBody_IsFalse()
+    {
+        var plan = Plan("ManagedDividePragma");
+
+        Assert.True(plan.HasManagedVersion);
+        Assert.False(plan.IsInManagedIrPopulation);
+    }
+
+    // The copy leaves #if and #endif out, so they do not keep a body from the population
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void IsInManagedIrPopulation_ConditionalDirectiveInBody_IsTrue()
+    {
+        var plan = Plan("ManagedDivideConditionalDirective");
+
+        Assert.True(plan.HasManagedVersion);
+        Assert.True(plan.IsInManagedIrPopulation);
     }
 
     public static TheoryData<string> ReturnInputs() =>

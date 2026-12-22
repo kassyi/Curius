@@ -1,4 +1,5 @@
 using Kassyi.Curius.Compiler.Backends.Cpp;
+using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
 
 namespace Kassyi.Curius.Compiler.Transpiler;
 
@@ -66,6 +67,13 @@ internal sealed class TranspilationCppEnvironment(RoslynToCudaVisitor visitor, C
                 throw new InvalidOperationException($"The method has no counter {counter}.");
         }
     }
+
+    /// <inheritdoc/>
+    public void AppendThis() => ThisExpressionTranspilerRule.AppendSelf(ref visitor.Context);
+
+    /// <inheritdoc/>
+    public bool QualifiesImplicitThis =>
+        IdentifierNameTranspiler.QualifiesSelfMembers(visitor.Context.Emitter.StructSelf, out _);
 
     private void CountFailure() => _failures++;
 }

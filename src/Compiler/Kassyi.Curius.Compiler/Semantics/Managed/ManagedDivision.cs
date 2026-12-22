@@ -11,7 +11,9 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// and 0 for the remainder) on every path. The managed path calls a <c>ManagedGpuContext</c> function instead, in
 /// kernel bodies and, through the managed version of a device function (#711), in device functions. A division that
 /// cannot reach that case (<see cref="DivisionCheckRule.MayDivideMinimumByMinusOne"/>) keeps the C# operator, and so
-/// does a division by 0, which .NET throws as C# does.
+/// does a division by 0, which .NET throws as C# does. A division in a checked context keeps the operator as well,
+/// the remainder included: C# throws <see cref="OverflowException"/> for <c>checked(int.MinValue % -1)</c> and so does
+/// .NET (#2265).
 /// </summary>
 internal static class ManagedDivision
 {
@@ -100,7 +102,8 @@ internal static class ManagedDivision
     {
         if (model.GetSafeOperation(node) is not IBinaryOperation operation ||
             operation.Syntax.RawKind != node.RawKind ||
-            operation is not { OperatorMethod: null, IsChecked: false } ||
+            operation is not { OperatorMethod: null } ||
+            IntegerOperationFacts.IsChecked(operation) ||
             operation.ConstantValue.HasValue ||
             operation.Type is not { } resultType ||
             IntegerSemantics.Canonical(resultType.UnwrapNullable().SpecialType) is not
@@ -153,7 +156,8 @@ internal static class ManagedDivision
     {
         if (model.GetSafeOperation(node) is not ICompoundAssignmentOperation operation ||
             operation.Syntax.RawKind != node.RawKind ||
-            operation is not { OperatorMethod: null, IsChecked: false } ||
+            operation is not { OperatorMethod: null } ||
+            IntegerOperationFacts.IsChecked(operation) ||
             operation.Target.Type is not { } targetType ||
             IntegerSemantics.GetCompoundOperatorType(operation.OperatorKind, targetType.UnwrapNullable(),
                     operation.Value.Type?.UnwrapNullable()) is not

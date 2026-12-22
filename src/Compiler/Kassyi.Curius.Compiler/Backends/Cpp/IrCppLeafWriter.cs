@@ -63,14 +63,24 @@ internal static class IrCppLeafWriter
 
     /// <summary>
     /// Writes the C++ name the plan of names gives the variable of <paramref name="reference"/>, dereferenced in
-    /// parentheses when it is a parameter passed by reference (a C++ pointer).
+    /// parentheses when it is a parameter that the table of pointers of the context says is a C++ pointer.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The plan has no name for the variable.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The plan has no name for the variable, the table of pointers has no entry for a parameter of its method, or it
+    /// is a <c>this</c> the source does not write, which only the writer of a field spells.
+    /// </exception>
     public static void WriteVariable(IrVariableReference reference, in IrCppContext context)
     {
+        if (reference.Variable.Kind == IrVariableKind.This)
+        {
+            WriteThis(reference, in context);
+            return;
+        }
+
         var writer = context.Environment.Writer;
         var name = context.Names[reference.Variable];
-        if (reference.Variable is not { Kind: IrVariableKind.Parameter, RefKind: not RefKind.None })
+        if (reference.Variable is not { Kind: IrVariableKind.Parameter } parameter ||
+            !context.ParameterPointers.IsPointer(parameter))
         {
             writer.Append(name);
             return;
@@ -80,5 +90,17 @@ internal static class IrCppLeafWriter
         {
             writer.Append('*').Append(name);
         }
+    }
+
+    // The receiver of the method in the form the environment gives. A this the source does not write has no text of its
+    // own: in a member function C++ writes nothing for it, so a new holder of it must not get (*this) by default
+    private static void WriteThis(IrVariableReference reference, in IrCppContext context)
+    {
+        if (reference.Source.Synthesized)
+        {
+            throw new InvalidOperationException("A synthesized this is spelled by the writer of its field.");
+        }
+
+        context.Environment.AppendThis();
     }
 }

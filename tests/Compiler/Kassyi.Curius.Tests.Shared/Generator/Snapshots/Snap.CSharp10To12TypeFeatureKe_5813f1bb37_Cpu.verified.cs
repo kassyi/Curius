@@ -468,14 +468,14 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatur
 #endif
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__NativeInteger(int __curius_id_0_t){
 long long __curius_id_1_n = __curius_sub_i32(__curius_id_0_t,16);
-__curius_id_1_n=(long long)__curius_add_i64(__curius_id_1_n,3);
-__curius_id_1_n=(long long)__curius_mul_i64(__curius_id_1_n,2);
+__curius_id_1_n=__curius_add_i64(__curius_id_1_n,3);
+__curius_id_1_n=__curius_mul_i64(__curius_id_1_n,2);
 unsigned long long __curius_id_2_u = (unsigned long long)__curius_id_0_t;
 __curius_id_2_u<<=2;
 long long __curius_id_3_p = 5LL;
-__curius_id_3_p=(long long)__curius_add_i64(__curius_id_3_p,1);
+__curius_id_3_p=__curius_add_i64(__curius_id_3_p,1);
 long long __curius_id_4_big = __curius_shl_i64((long long)__curius_id_0_t,33);
-__curius_id_4_big=(long long)__curius_add_i64(__curius_id_4_big,5);
+__curius_id_4_big=__curius_add_i64(__curius_id_4_big,5);
 auto __curius_id_5_box = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__NativeBox __curius_tmp{}; __curius_tmp.__curius_mb_Value = __curius_id_4_big; return __curius_tmp; }
 ());
@@ -4371,14 +4371,14 @@ __curius_switch_1_state_0:
 int __curius_id_1_t = (int)threadIdx.x;
 __curius_array_at(__curius_id_0_o, __curius_id_1_t, 982829718u)=__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp10To12TypeFeatureKernels__NativeInteger(__curius_id_1_t);
 long long __curius_id_2_n = __curius_sub_i32(__curius_id_1_t,16);
-__curius_id_2_n=(long long)__curius_add_i64(__curius_id_2_n,3);
-__curius_id_2_n=(long long)__curius_mul_i64(__curius_id_2_n,2);
+__curius_id_2_n=__curius_add_i64(__curius_id_2_n,3);
+__curius_id_2_n=__curius_mul_i64(__curius_id_2_n,2);
 unsigned long long __curius_id_3_u = (unsigned long long)__curius_id_1_t;
 __curius_id_3_u<<=2;
 long long __curius_id_4_p = 5LL;
-__curius_id_4_p=(long long)__curius_add_i64(__curius_id_4_p,1);
+__curius_id_4_p=__curius_add_i64(__curius_id_4_p,1);
 long long __curius_id_5_big = __curius_shl_i64((long long)__curius_id_1_t,33);
-__curius_id_5_big=(long long)__curius_add_i64(__curius_id_5_big,5);
+__curius_id_5_big=__curius_add_i64(__curius_id_5_big,5);
 auto __curius_id_6_box = ([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__NativeBox __curius_tmp{}; __curius_tmp.__curius_mb_Value = __curius_id_5_big; return __curius_tmp; }
 ());
