@@ -399,6 +399,10 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     public override void VisitUnsafeStatement(UnsafeStatementSyntax node)
         => VisitStatementOrBlock(node.Block);
 
+    // checked { } and unchecked { } write their block: the context decides how the operations inside are written
+    public override void VisitCheckedStatement(CheckedStatementSyntax node)
+        => VisitStatementOrBlock(node.Block);
+
     public override void VisitForStatement(ForStatementSyntax node)
         => LoopStatementTranspilers.TranspileForStatement(node, ref Context);
 

@@ -97,6 +97,8 @@ public ref struct GpuBigFloatExpressionVisitor(GpuWorkspace workspace, IGpuBigFl
     private T Execute<T>(T left, T right, int extraWords, bool negateRight, FloatOperation operation)
         where T : struct, IGpuBigNumber<T>
     {
+        WorkspaceChecks.ThrowIfDifferent(Workspace, "visitor", left.Workspace, nameof(left), right.Workspace,
+            nameof(right));
         var resultWords = Math.Max(left.Magnitude.NumWords, right.Magnitude.NumWords) + extraWords;
         var resultSig = new GpuBigUInt(left.Workspace, resultWords);
 

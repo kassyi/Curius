@@ -1525,4 +1525,40 @@ public sealed class StructHeldArrayDifferentialTests
                 $"{path.Name}: the fields are not swapped");
         }
     }
+
+    // The elements of an array hold their arrays through a Memory: the caller shares the elements (their Memory views
+    // the caller's pairs), so the array the kernel assigned to a pair's field is the caller's afterwards
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignViewHeld_ArrayOfElementsHoldingAMemoryOfPairs_CallerGetsTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] value = [42];
+            HeldArrayPair[] pairs = [new() { Items = [1], Other = [2] }];
+            HeldViewHolder[] holders = [new() { Pairs = pairs }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignViewHeldInArrayKernel(holders, value,
+                blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[0].Items, value),
+                $"{path.Name}: pairs[0].Items is [{string.Join(",", pairs[0].Items)}], not value");
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.HappyPath)]
+    public void AssignViewHeld_SpanOfElementsHoldingAMemoryOfPairs_CallerGetsTheAssignedArray()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            int[] value = [42];
+            HeldArrayPair[] pairs = [new() { Items = [1], Other = [2] }];
+            HeldViewHolder[] holders = [new() { Pairs = pairs }];
+            path.Run(() => StructHeldArrayDifferentialKernels.LaunchAssignViewHeldInSpanKernel(holders.AsSpan(),
+                value, blockDimX: 1));
+            Assert.True(ReferenceEquals(pairs[0].Items, value),
+                $"{path.Name}: pairs[0].Items is [{string.Join(",", pairs[0].Items)}], not value");
+        }
+    }
 }

@@ -303,12 +303,17 @@ public static partial class GpuBigIntDivRem
     /// half-precision inverse square root by precision doubling driven from the host and one Karp-Markstein step; the
     /// result is the same.</para>
     /// </remarks>
+    /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Sqrt(scoped GpuBigUIntView leftOperand, scoped GpuBigUIntView resultBuffer) =>
         SqrtCore(leftOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
 
     // Sqrt on the owned type; the public method above takes views and borrows them
     private static void SqrtCore(GpuBigUInt leftOperand, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var words = leftOperand.NumWords;
         ResultBuffers.ThrowIfNarrower(resultBuffer, BigIntWidths.Words(BigIntWidths.Sqrt(BigIntWidths.OfWords(words))),
             nameof(Sqrt));

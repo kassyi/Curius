@@ -25,6 +25,11 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         ScalarResultWidth.ThrowIfNarrower(leftOperand, resultBuffer);
         GpuBigIntScalarKernels.LaunchScalarMulKernelPtr(
             leftOperand.ToProxy(), rightOperand, resultBuffer.ToProxy(), leftOperand.NumWords,
@@ -37,6 +42,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var isSquaring = leftOperand.DevicePointer == rightOperand.DevicePointer
                          && leftOperand.NumWords == rightOperand.NumWords;
         if (isSquaring)
@@ -71,6 +82,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     public void Gcd(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            leftOperand.Workspace, nameof(leftOperand),
+            rightOperand.Workspace, nameof(rightOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var numWords = leftOperand.NumWords;
         using var a = new GpuBigUInt(workspace, numWords);
         using var b = new GpuBigUInt(workspace, numWords);
@@ -131,6 +148,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     /// <inheritdoc />
     public unsafe void ModInverse(GpuWorkspace workspace, GpuBigUInt value, GpuBigUInt modulus, GpuBigUInt resultBuffer)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            value.Workspace, nameof(value),
+            modulus.Workspace, nameof(modulus),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         var numWords = value.NumWords;
 
         var hostVal0 = workspace.Provider.ReadWord(value.DevicePointer, stream: workspace.Stream);
@@ -195,9 +218,16 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     /// <inheritdoc />
     public void InverseSqrtMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
-        int marginWords, int actualBits, int iterations) =>
+        int marginWords, int actualBits, int iterations)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            targetOperand.Workspace, nameof(targetOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         CooperativeMegaKernelLauncher.InverseSqrtMega(
             this, workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations, correctsToFloor: true);
+    }
 
     /// <inheritdoc />
     void IGpuAdvancedMathProvider.ApproximateInverseSqrtMega(GpuWorkspace workspace, GpuBigUInt targetOperand,
@@ -222,6 +252,17 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     public void SqrtFloorCorrection(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared,
         GpuBigUInt root, GpuBigUInt slack, GpuBigUInt trial)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            operand.Workspace, nameof(operand),
+            rootSquared.Workspace, nameof(rootSquared),
+            root.Workspace, nameof(root),
+            slack.Workspace, nameof(slack)
+        );
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            trial.Workspace, nameof(trial)
+        );
         // The kernel reads and writes these words without bounds checks, so the sizes are checked on the host.
         var slackWords = operand.NumWords + 1;
         if (rootSquared.NumWords != operand.NumWords || slack.NumWords < slackWords || trial.NumWords < slackWords
@@ -241,9 +282,16 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     /// <inheritdoc />
     public void ReciprocalMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
-        int marginWords, int iterations, int targetBits) =>
+        int marginWords, int iterations, int targetBits)
+    {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            targetOperand.Workspace, nameof(targetOperand),
+            resultBuffer.Workspace, nameof(resultBuffer)
+        );
         CooperativeMegaKernelLauncher.ReciprocalMega(
             this, workspace, targetOperand, resultBuffer, iterations, targetBits);
+    }
 
     /// <summary>
     /// Executes the ModPow NTT MegaKernel.
@@ -278,6 +326,17 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuBigUInt reciprocalMod, GpuBigUInt exponent,
         int n, int targetBits, uint gridDim, uint blockDim)
     {
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            targetOperand.Workspace, nameof(targetOperand),
+            resultBuffer.Workspace, nameof(resultBuffer),
+            constant.Workspace, nameof(constant),
+            reciprocalMod.Workspace, nameof(reciprocalMod)
+        );
+        WorkspaceChecks.ThrowIfDifferent(
+            workspace, nameof(workspace),
+            exponent.Workspace, nameof(exponent)
+        );
         // The checks of the shape come first: a shape that cannot run does not wait for the stream to read the
         // exponent.
         ThrowIfModPowShapeInvalid(workspace, n, targetBits, blockDim);
