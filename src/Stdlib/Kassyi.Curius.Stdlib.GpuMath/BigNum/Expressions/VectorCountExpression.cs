@@ -10,8 +10,9 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
 
     // A length known on the host travels in a memset, which also works under the CPU fallback and in a CUDA graph (a
     // host copy would leave the graph with the address of a freed array) for a chain that cannot throw; the vector is
-    // evaluated first only when it can, since System.Linq runs every projection it counts. A device count (after Where) evaluates the vector and lets a kernel write the count,
-    // so that no host synchronization is needed and a CUDA graph counts again on every launch
+    // evaluated first only when it can, since System.Linq runs every projection it counts. A device count (after
+    // Where) evaluates the vector and lets a kernel write the count, so that no host synchronization is needed and a
+    // CUDA graph counts again on every launch
     public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null)
     {
         // A count known on the host evaluates no node below it, so nothing else checks their workspaces

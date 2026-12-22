@@ -1,10 +1,12 @@
 #nullable enable
+using System.Buffers;
+
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
-/// The driver calls of GpuMath during a capture that the user started on the workspace stream. A copy from host memory is
-/// refused before the driver is called, in every mode. An allocation that misses the pool calls <c>cuMemAlloc</c>, which the driver forbids while the calling thread
-/// captures in global or thread-local mode. Curius makes the call in relaxed capture mode, so it allocates and the
+/// The driver calls of GpuMath during a capture that the user started on the workspace stream. A copy from host memory
+/// is refused before the driver is called, in every mode. An allocation that misses the pool calls <c>cuMemAlloc</c>,
+/// which the driver forbids while the calling thread captures in global or thread-local mode. Curius makes the call in relaxed capture mode, so it allocates and the
 /// capture stays valid, in the global context and in the context of an isolated workspace.
 /// </summary>
 /// <remarks>
@@ -126,15 +128,62 @@ public sealed class CaptureUnsafeCallTests
 
         for (var i = 0; i < 3; i++)
         {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
-            var filler = new uint[1000][];
-            for (var j = 0; j < filler.Length; j++)
-            {
-                filler[j] = [uint.MaxValue, uint.MaxValue];
-            }
-
+            OverwriteFreedHostMemory();
             graph.Execute();
             Assert.Equal(5, graph.Result.ToBigInteger());
+        }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Average_DuringCapture_ThrowsAndReturnsItsBuffers()
+    {
+        // mutant: GpuBigNumberStackLinqExtensions.cs:CreateFromUInt32 `sig.Dispose()` removed
+        CudaCapability.EnsureGpuAvailable();
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
+        using var first = GpuBigUInt.FromBigInteger(workspace, 10, 2);
+        using var second = GpuBigUInt.FromBigInteger(workspace, 20, 2);
+        var values = new[] { first, second };
+        var liveBefore = workspace.GetMemoryStatistics().LiveBuffers;
+
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(workspace.Stream, CUstreamCaptureMode.Relaxed));
+        var thrown = Record.Exception(() => values.AsStackEnumerable().Average().Dispose());
+        var end = EndCapture(workspace.Stream);
+
+        Assert.IsType<NotSupportedException>(thrown);
+        Assert.Equal(CUresult.CudaSuccess, end);
+        Assert.Equal(liveBefore, workspace.GetMemoryStatistics().LiveBuffers);
+    }
+
+    // Fills the arrays of the pool and the memory of collected arrays of 1 to 40 words with other values
+    private static void OverwriteFreedHostMemory()
+    {
+        for (var length = 1; length <= 4096; length *= 2)
+        {
+            var rented = new uint[40][];
+            for (var i = 0; i < rented.Length; i++)
+            {
+                rented[i] = ArrayPool<uint>.Shared.Rent(length);
+                Array.Fill(rented[i], uint.MaxValue);
+            }
+
+            foreach (var array in rented)
+            {
+                ArrayPool<uint>.Shared.Return(array);
+            }
+        }
+
+        for (var round = 0; round < 2; round++)
+        {
+            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
+            var filler = new uint[4000][];
+            for (var i = 0; i < filler.Length; i++)
+            {
+                filler[i] = new uint[1 + i % 40];
+                Array.Fill(filler[i], uint.MaxValue);
+            }
+
             GC.KeepAlive(filler);
         }
     }

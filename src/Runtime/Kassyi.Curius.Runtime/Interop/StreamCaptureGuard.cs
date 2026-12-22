@@ -29,7 +29,9 @@ internal static class StreamCaptureGuard
     {
         if (IsCapturing(stream))
         {
-            throw Refused(operation);
+            throw new NotSupportedException(
+                operation + " waits for a stream that is capturing a CUDA graph, which the capture cannot record. "
+                + "End the capture first.");
         }
     }
 
@@ -45,13 +47,4 @@ internal static class StreamCaptureGuard
         CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(stream, out var status));
         return status != CUstreamCaptureStatus.None;
     }
-
-    /// <summary>
-    /// Creates the exception for a wait of the user that a capture cannot record: for a stream that is capturing now, or
-    /// for an event that was recorded while its stream captured.
-    /// </summary>
-    /// <param name="operation">The name of the operation of the user, for the message.</param>
-    public static NotSupportedException Refused(string operation) =>
-        new(operation + " waits for a stream that is capturing a CUDA graph, which the capture cannot record. "
-            + "End the capture first.");
 }

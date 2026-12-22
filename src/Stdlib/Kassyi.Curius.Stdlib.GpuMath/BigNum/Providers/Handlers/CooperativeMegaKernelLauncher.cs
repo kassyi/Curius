@@ -164,7 +164,7 @@ internal static class CooperativeMegaKernelLauncher
     /// Allocates a <paramref name="words"/>-word device number whose only set bits are the <paramref name="bitCount"/>
     /// bits from <paramref name="lowestBit"/> upward.
     /// </summary>
-    private static GpuBigUInt CreateBitRunConstant(GpuWorkspace workspace, int words, int lowestBit, int bitCount)
+    internal static GpuBigUInt CreateBitRunConstant(GpuWorkspace workspace, int words, int lowestBit, int bitCount)
     {
         var constant = new GpuBigUInt(workspace, words);
         try
