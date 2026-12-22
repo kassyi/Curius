@@ -8,6 +8,11 @@ public struct SliceStart
     public int Start;
 }
 
+public ref struct SpanHolder
+{
+    public Span<int> Span;
+}
+
 // No kernel here is reported: each thread writes its own elements, only one thread writes, the span is not shared, or
 // the analysis cannot tell.
 [SkipSnapshotConsistency("Analyzer case")]
@@ -301,6 +306,73 @@ public static partial class SharedSpanWriteSafe
         }
 
         span.Clear();
+    }
+
+    // One assignment, but the thread decides in which turn of the loop it ran last
+    [GpuKernel]
+    public static void AssignedInThreadDependentLoopKernel(int[] data)
+    {
+        var i = 0;
+        Span<int> span;
+        do
+        {
+            span = data.AsSpan(i * 4, 4);
+            i++;
+        }
+        while (i <= ThreadIndex.X);
+
+        span.Fill(1);
+    }
+
+    // The parameter itself is moved, and no variable is given its value
+    [GpuKernel]
+    public static unsafe void MovedPointerParameterKernel(int* data)
+    {
+        for (var i = 0; i < ThreadIndex.X * 4; i++)
+        {
+            data++;
+        }
+
+        new Span<int>(data, 4).Fill(1);
+    }
+
+    [GpuKernel]
+    public static void ArrayFillOwnLengthKernel(int[] data)
+    {
+        Array.Fill(data, 1, 0, ThreadIndex.X);
+    }
+
+    [GpuKernel]
+    public static void ArrayClearOwnLengthKernel(int[] data)
+    {
+        Array.Clear(data, 0, ThreadIndex.X);
+    }
+
+    [GpuKernel]
+    public static void ArrayReverseOwnLengthKernel(int[] data)
+    {
+        Array.Reverse(data, 0, ThreadIndex.X);
+    }
+
+    [GpuKernel]
+    public static void ArrayCopyRangeOwnLengthKernel(int[] source, int[] target)
+    {
+        Array.Copy(source, 0, target, 0, ThreadIndex.X);
+    }
+
+    // The copy of the struct holds one of two slices, and the thread decides which
+    [GpuKernel]
+    public static void CopiedHolderKernel(int[] data)
+    {
+        SpanHolder holder = default;
+        holder.Span = data.AsSpan(0, 4);
+        if (ThreadIndex.X == 0)
+        {
+            holder.Span = data.AsSpan(4, 4);
+        }
+
+        var copy = holder;
+        copy.Span.Fill(1);
     }
 
     private static int[] Pick(int[] source) => source;

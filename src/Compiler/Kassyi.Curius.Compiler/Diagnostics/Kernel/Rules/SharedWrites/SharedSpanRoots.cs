@@ -12,10 +12,11 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.SharedWrites;
 /// <remarks>
 /// A form that is not listed here (a call, a property, <c>stackalloc</c>, an element) holds no shared root: the rule that
 /// uses this reports nothing for it. A variable that is given several values holds a root only when all of them hold
-/// the same one; a value that is the variable itself (<c>s = s.Slice(1)</c>) agrees with whatever the others hold. Which
-/// of the values it holds can depend on the thread (<c>if (ThreadIndex.X == 0) s = a; else s = b;</c>), so its use is one
-/// of the expressions that choose the elements. A span that C# can no longer tell apart from a thread's own memory is
-/// never taken for shared.
+/// the same one; a value that is the variable itself (<c>s = s.Slice(1)</c>) agrees with whatever the others hold. What
+/// a variable holds can depend on the thread even with one assignment (<c>if (ThreadIndex.X == 0) s = a; else s = b;</c>,
+/// <c>do s = a.Slice(i++); while (i &lt; ThreadIndex.X);</c>, a pointer parameter moved by <c>p++</c>), so every use of a
+/// variable is one of the expressions that choose the elements. A span that C# can no longer tell apart from a thread's
+/// own memory is never taken for shared.
 /// </remarks>
 /// <param name="model">The semantic model of the kernel.</param>
 /// <param name="kernel">The kernel whose parameters are the roots.</param>
@@ -158,6 +159,12 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
                 return Resolved.None;
             }
 
+            // What the thread holds here is part of what it writes, however many assignments the variable has
+            if (use is not null)
+            {
+                ranges.Add(use);
+            }
+
             var isShared = IsSharedBase(key);
             var resolved = isShared ? new Resolved(Outcome.Root, key) : Resolved.Cycle;
             if (!sources.Entries.TryGetValue(key, out var given) || given.IsEmpty)
@@ -166,15 +173,10 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
                 return isShared ? resolved : Resolved.None;
             }
 
-            // One of several values: the one that a thread holds here is part of what it writes
-            if (given.Length > 1 || isShared)
+            // One of several values, and no expression to ask which of them a thread holds
+            if (use is null && (given.Length > 1 || isShared))
             {
-                if (use is null)
-                {
-                    return Resolved.None;
-                }
-
-                ranges.Add(use);
+                return Resolved.None;
             }
 
             foreach (var source in given)

@@ -213,6 +213,32 @@ public static partial class SharedSpanWriteForms
 
         span.Clear();
     }
+
+    [GpuKernel]
+    public static void BlockWideLoopKernel(int[] data, int count)
+    {
+        var i = 0;
+        Span<int> span;
+        do
+        {
+            span = data.AsSpan(i * 4, 4);
+            i++;
+        }
+        while (i <= count);
+
+        span.Fill(1);
+    }
+
+    [GpuKernel]
+    public static unsafe void BlockWideMovedPointerKernel(int* data, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            data++;
+        }
+
+        new Span<int>(data, 4).Fill(1);
+    }
 }
 
 public struct SharedSpanArgs

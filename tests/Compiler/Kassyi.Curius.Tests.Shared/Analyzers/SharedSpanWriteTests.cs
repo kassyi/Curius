@@ -50,10 +50,13 @@ public class SharedSpanWriteTests : TranspilerTestBase
             (191, 8, 191, 58, "CopyTo", "target"),
             (197, 8, 197, 47, "CopyTo", "target"),
             (213, 8, 213, 20, "Clear", "data"),
+            (228, 8, 228, 20, "Fill", "data"),
+            (239, 8, 239, 38, "Fill", "data"),
         ];
         Assert.Equal(expected, reported);
     }
 
+    // mutant: SharedSpanRoots.ResolveKey adds the use of a variable only when it has several sources
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cuda")]
