@@ -1,0 +1,85 @@
+using Kassyi.Curius.Compiler.Marshaling;
+
+namespace Kassyi.Curius.Tests.Shared.Diagnostics;
+
+/// <summary>
+/// Verifies CURI0135: a struct member that needs a managed copy (it expands an operator macro) and that a kernel runs
+/// although Curius cannot copy it (#1073). A member that has a copy, or that needs none, is not reported, and only the
+/// dialect with a managed path warns.
+/// </summary>
+[Category(TestCategory.Compiler)]
+public class ManagedMemberCopyDiagnosticsTests
+{
+    private static readonly string s_id = CuriusDiagnostics.MemberWithoutManagedCopy.Id;
+
+    private static readonly string s_source =
+        RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_Uncopied.cu.cs");
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Member_WithoutCopy_WarnsAtItsUse()
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(s_source, "Cpu");
+
+        Assert.Equal(
+            [
+                (DiagnosticOrigin.Analyzer, 108, 16, 108, 52),
+                (DiagnosticOrigin.Analyzer, 109, 9, 109, 63),
+                (DiagnosticOrigin.Analyzer, 110, 17, 110, 39),
+                (DiagnosticOrigin.Analyzer, 111, 17, 111, 34),
+                (DiagnosticOrigin.Analyzer, 113, 18, 113, 26),
+                (DiagnosticOrigin.Analyzer, 114, 16, 114, 42),
+                (DiagnosticOrigin.Analyzer, 115, 16, 115, 45),
+                (DiagnosticOrigin.Analyzer, 117, 9, 117, 20),
+                (DiagnosticOrigin.Analyzer, 149, 16, 149, 44),
+                (DiagnosticOrigin.Analyzer, 170, 16, 170, 45),
+                (DiagnosticOrigin.Analyzer, 193, 16, 193, 46),
+                (DiagnosticOrigin.Analyzer, 220, 18, 220, 31)
+            ],
+            diagnostics.Ranges(s_id));
+        Assert.DoesNotContain(diagnostics, static d => d.Id == "CURI0048");
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(108, "'MemberCopyRepro.NotPartial.Dispose()'", "Declare 'MemberCopyRepro.NotPartial' as partial.")]
+    [InlineData(109, "'MemberCopyRepro.NotPartialOuter.Inner.Dispose()'", "Declare 'MemberCopyRepro.NotPartialOuter' as partial.")]
+    [InlineData(110, "a constructor", "Move the code into a [GpuDeviceFunction] method")]
+    [InlineData(111, "a conversion operator", "Move the code into a [GpuDeviceFunction] method")]
+    [InlineData(113, "a property with a backing field", "'MemberCopyRepro.WithProperties.Backed'")]
+    [InlineData(114, "'MemberCopyRepro.WithConstructor", "a constructor")]
+    [InlineData(115, "'MemberCopyRepro.Hidden'", "Declare that type without 'file'.")]
+    [InlineData(117, "'MemberCopyRepro.Key.CompareTo", "Declare 'MemberCopyRepro.Key' as partial.")]
+    [InlineData(149, "its copy cannot expand an operator macro", "assign 'sum' first")]
+    [InlineData(170, "its copy cannot expand an operator macro", "'+'")]
+    [InlineData(193, "Curius cannot copy a member of this form", "async")]
+    [InlineData(220, "a property that is not an instance property of a struct", "[GpuDeviceFunction]")]
+    public async Task Member_WithoutCopy_MessageNamesReasonAndAdvice(int line, string first, string second)
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(s_source, "Cpu");
+
+        var diagnostic = Assert.Single(diagnostics, d => d.Id == s_id && d.StartLine == line);
+        Assert.Contains(first, diagnostic.Message, StringComparison.Ordinal);
+        Assert.Contains(second, diagnostic.Message, StringComparison.Ordinal);
+    }
+
+    // The CUDA dialect copies no C#
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task Member_WithoutCopyOnCuda_IsNotReported()
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(s_source, "Cuda");
+
+        Assert.DoesNotContain(diagnostics, static d => d.Id == s_id);
+    }
+
+    // The warning does not stop the build: the user's member stays what runs, and the generated code compiles
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Member_WithoutCopy_GeneratedCodeCompiles()
+    {
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(s_source, "Cpu");
+
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+}

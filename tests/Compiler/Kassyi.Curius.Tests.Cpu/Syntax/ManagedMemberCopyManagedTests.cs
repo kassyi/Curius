@@ -1,0 +1,113 @@
+using Kassyi.Curius.Tests.Shared.Helpers;
+using Xunit;
+
+namespace Kassyi.Curius.Tests.Shared.Syntax;
+
+/// <summary>
+/// The kernels of <see cref="ManagedMemberCopyKernels"/> on the managed path, where C# would run the user's member and
+/// its operator would throw (#1073). The values are those of <see cref="ManagedMemberCopyTests"/>.
+/// </summary>
+[TestTarget(ExecutionTarget.CpuExecution)]
+[Category(TestCategory.Syntax)]
+[Collection(TestCollections.GlobalStateSequential)]
+public class ManagedMemberCopyManagedTests : TranspilerTestBase
+{
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Using_ManagedDisposeWithMacro_RunsAtEveryExit()
+    {
+        var result = new int[ManagedMemberCopyCases.Using.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchUsingKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.Using, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedFieldOfVariable_IsCalledOnACopy()
+    {
+        var result = new int[ManagedMemberCopyCases.UsingVariable.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchUsingVariableKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.UsingVariable, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedBeforeBarrier_IsDisposedOnce()
+    {
+        var result = new int[ManagedMemberCopyCases.UsingBarrier.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchUsingBarrierKernel(result, blockDimX: 2));
+
+        Assert.Equal(ManagedMemberCopyCases.UsingBarrier, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedPartialRefStructAndGenericResource_RunTheirDispose()
+    {
+        var result = new int[ManagedMemberCopyCases.DisposeForm.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchDisposeFormKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.DisposeForm, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Sort_ManagedComparisonWithMacro_OrdersKeysAndItems()
+    {
+        var result = new int[ManagedMemberCopyCases.Sort.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchSortKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.Sort, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Property_ManagedAccessorWithMacro_ComputesTheTarget()
+    {
+        var result = new int[ManagedMemberCopyCases.Property.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchPropertyKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.Property, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Getter_ManagedWithMacro_ComputesTheTarget()
+    {
+        var result = new int[ManagedMemberCopyCases.Getter.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchGetterKernel(result, blockDimX: 4));
+
+        Assert.Equal(ManagedMemberCopyCases.Getter, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedResourceOfAnotherAssembly_RunsItsDispose()
+    {
+        var result = new int[ManagedMemberCopyCases.LibraryUsing.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchLibraryUsingKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.LibraryUsing, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void Setter_ManagedWithMacro_ComputesTheTarget()
+    {
+        var result = new int[ManagedMemberCopyCases.Setter.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchSetterKernel(result, blockDimX: 4));
+
+        Assert.Equal(ManagedMemberCopyCases.Setter, result);
+    }
+}

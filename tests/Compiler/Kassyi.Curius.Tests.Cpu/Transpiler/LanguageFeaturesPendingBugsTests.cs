@@ -88,14 +88,14 @@ public class LanguageFeaturesPendingBugsTests
         Assert.Contains("InlinePtx", code, StringComparison.Ordinal);
     }
 
-    [Fact(Skip = "Pending #1073: Operator macro inside struct Dispose leaves managed struct Dispose unrewritten")]
-    public void OperatorMacroInsideStructDispose_ManagedDisposeCall_RewritesManagedStructDispose()
+    [Fact]
+    public void OperatorMacroInsideStructDispose_ManagedUsing_RunsTheCopiedDispose()
     {
         string source = RoslynTestUtility.ReadTestCase("Transpiler/LanguageFeaturesPending/OperatorMacroInsideStructDisposeCase.cs");
         var (driver, _, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
         string code = GetGeneratedDeviceCode(driver, "MacroKernelHolder");
 
-        Assert.Contains("__curius_managed_Dispose", code, StringComparison.Ordinal);
+        Assert.Contains("using global::DisposableWithMacro.__curius_managed_using_", code, StringComparison.Ordinal);
     }
 
     // #610: a getter that writes its struct is not a const member function
