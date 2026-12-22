@@ -68,6 +68,10 @@ public sealed class HostAliasHeldArrays
         public int Conversion;
         public bool CopiesBack;
         public bool ReadOnly;
+
+        // A read-only view that a copied-back argument holds: its elements stay as they are, and the arrays that they
+        // hold go back to the caller
+        public bool ElementArraysCopyBack;
         public bool RequiresTypedArray;
         public CopySharer Sharer;
 
@@ -201,6 +205,7 @@ public sealed class HostAliasHeldArrays
             CudaAlignment = cudaAlignment == 0 ? deviceAlignment : cudaAlignment,
             Conversion = conversionKey,
             CopiesBack = CopiesBack && writable,
+            ElementArraysCopyBack = CopiesBack && !writable,
             ReadOnly = !writable && !ViewsMayBeWritten,
             RequiresTypedArray = requiresTypedArray,
             Sharer = ShareCopyView<T>,
@@ -554,6 +559,35 @@ public sealed class HostAliasHeldArrays
                 arrays.AddSharedView(entry.Address, entry.Length, buffer);
             }
         }
+    }
+
+    /// <summary>
+    /// Whether the kernel's writes into the arrays that an element of a group holds go back to the caller, though the
+    /// group itself does not: a read-only view (<c>ReadOnlyMemory&lt;T&gt;</c>, <c>ImmutableArray&lt;T&gt;</c>) that a
+    /// copied-back argument holds covers the element.
+    /// </summary>
+    /// <param name="groups">The groups of the launch.</param>
+    /// <param name="first">The number of arguments, which is the member number of the first held entry.</param>
+    /// <param name="group">The group.</param>
+    /// <param name="element">The element, counted from the start of the group.</param>
+    public bool CopiesElementArraysBack(HostAliasGroups groups, int first, int group, int element)
+    {
+        for (var i = 0; i < _entries.Count; i++)
+        {
+            ref readonly var entry = ref CollectionsMarshal.AsSpan(_entries)[i];
+            if (!entry.ElementArraysCopyBack || groups.GetGroup(first + i) != group)
+            {
+                continue;
+            }
+
+            var offset = (element * entry.HostSize) - groups.GetOffset(first + i);
+            if (offset >= 0 && offset < entry.Length)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

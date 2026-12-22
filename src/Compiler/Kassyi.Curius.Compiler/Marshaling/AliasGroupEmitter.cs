@@ -314,10 +314,12 @@ internal static class AliasGroupEmitter
     // else
     // { if (__curius_aliases.GetGroup(<k>) == g)
     //   { int i = (int)(__curius_aliases.GetOffset(<k>) / sizeof(E)); UnmarshalArrays_<E>(in host[i], ref native[i], ...); } }
-    // with one if per in struct of the converted type; nothing without one
+    // with one if per in struct of the converted type; nothing without one. When a struct argument holds a view, then
+    // for (...) if (__curius_alias_held.CopiesElementArraysBack(__curius_aliases, <n>, g, i)) UnmarshalArrays_<E>(...);
     // [WHY] The arrays that an in struct holds are the caller's, and the kernel's writes to them go back, though the
     // group of the struct does not. The arrays of the other elements belong to [In] arguments, whose writes stay in the
-    // kernel, so only the element that the in argument refers to is unmarshaled
+    // kernel, so only the element that the in argument refers to is unmarshaled, and the elements of a read-only view
+    // that a struct argument holds: the view cannot change them, but the arrays that they hold are the caller's as well
     private static void WriteInStructArrays(SourceWriter writer, in LaunchAliasPlan plan, in AliasConversion conversion,
         bool isCuda, bool resolves, string? cpuArrays)
     {
@@ -332,6 +334,7 @@ internal static class AliasGroupEmitter
         writer.AppendLine("else");
         using (writer.Scope())
         {
+            string? method = null;
             for (var k = 0; k < plan.Ranges.Length; k++)
             {
                 var range = plan.Ranges[k];
@@ -340,12 +343,32 @@ internal static class AliasGroupEmitter
                     continue;
                 }
 
+                method = range.UnmarshalArraysMethod;
                 writer.AppendLine($"if ({Aliases}.GetGroup({k}) == {Group})");
                 using (writer.Scope())
                 {
                     writer.AppendLine(
                         $"int {Index} = (int)({Aliases}.GetOffset({k}) / sizeof({conversion.HostType}));");
                     writer.AppendLine($"{range.UnmarshalArraysMethod}(in {Host}[{Index}], ref {Native}[{Index}], " +
+                        $"{UnmarshalTail(conversion, isCuda, resolves, cpuArrays)});");
+                }
+            }
+
+            // [WHY] A CPU launch without the table of its arrays has no held view in a converted group
+            // (SharesStagedHeldArrays) and unpinned the views before the kernel ran
+            if (!plan.HoldsViews || !(isCuda || resolves))
+            {
+                return;
+            }
+
+            writer.AppendLine($"for (int {Index} = 0; {Index} < {Host}.Length; {Index}++)");
+            using (writer.Scope())
+            {
+                writer.AppendLine(
+                    $"if ({Held}.CopiesElementArraysBack({Aliases}, {plan.Ranges.Length}, {Group}, {Index}))");
+                using (writer.Scope())
+                {
+                    writer.AppendLine($"{method}(in {Host}[{Index}], ref {Native}[{Index}], " +
                         $"{UnmarshalTail(conversion, isCuda, resolves, cpuArrays)});");
                 }
             }

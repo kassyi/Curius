@@ -23,8 +23,9 @@ internal readonly struct LaunchAliasPlan
 
     private LaunchAliasPlan(ImmutableArray<int> candidates, ImmutableArray<byte> traits,
         ImmutableArray<AliasRange> ranges, ImmutableArray<AliasConversion> conversions,
-        ImmutableArray<int> heldSources, bool checksAlignmentOnly)
+        ImmutableArray<int> heldSources, bool holdsViews, bool checksAlignmentOnly)
     {
+        HoldsViews = holdsViews;
         ChecksAlignmentOnly = checksAlignmentOnly;
         Candidates = candidates;
         Traits = traits;
@@ -42,6 +43,12 @@ internal readonly struct LaunchAliasPlan
 
     /// <summary>Whether the launcher compares the arrays that struct arguments hold.</summary>
     public bool HasHeldArrays => !HeldSources.IsDefaultOrEmpty;
+
+    /// <summary>
+    /// Whether a struct argument among <see cref="HeldSources"/> holds a view that is not an array
+    /// (<see cref="KernelParameterShape.HoldsViewFields"/>).
+    /// </summary>
+    public bool HoldsViews { get; }
 
     /// <summary>The parameters that the launcher compares, in parameter order; empty when it compares none.</summary>
     public ImmutableArray<int> Candidates { get; }
@@ -174,15 +181,19 @@ internal readonly struct LaunchAliasPlan
             return true;
         }
 
-        return heldSources
-                   .AsStackEnumerable()
-                   .Any(parameters, static (index, ps) => ps[index].HoldsViewFields) &&
+        return HoldsViewFields(heldSources, parameters) &&
                (candidateCount >= 1 ||
                 heldSources.Length >= 2 ||
                 heldSources
                     .AsStackEnumerable()
                     .Any(parameters, static (index, ps) => ps[index].HoldsSeveralArrayLikes));
     }
+
+    private static bool HoldsViewFields(ImmutableArray<int> heldSources,
+        EquatableArray<KernelParameterShape> parameters) =>
+        heldSources
+            .AsStackEnumerable()
+            .Any(parameters, static (index, ps) => ps[index].HoldsViewFields);
 
     // The parameters that hold arrays in the fields of their structs
     // [WHY] An out struct is cleared before the kernel reads it (#1841), so its arrays are not held. A read-only
@@ -256,9 +267,13 @@ internal readonly struct LaunchAliasPlan
                 shape.IsInReference ? shape.UnmarshalArraysMethodName : null));
         }
 
-        public LaunchAliasPlan ToPlan(bool checksAlignmentOnly = false) =>
-            new(_candidates.ToImmutable(), _traits.ToImmutable(), _ranges.ToImmutable(), _conversions.ToImmutable(),
-                GetHeldSources(parameters), checksAlignmentOnly);
+        public LaunchAliasPlan ToPlan(bool checksAlignmentOnly = false)
+        {
+            var heldSources = GetHeldSources(parameters);
+            return new LaunchAliasPlan(_candidates.ToImmutable(), _traits.ToImmutable(), _ranges.ToImmutable(),
+                _conversions.ToImmutable(), heldSources, HoldsViewFields(heldSources, parameters),
+                checksAlignmentOnly);
+        }
 
         private AliasElement GetElement(in KernelParameterShape shape)
         {

@@ -1042,6 +1042,37 @@ public class HostAliasHeldArraysTests
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void CopiesElementArraysBack_ReadOnlyViewOfACopiedBackArgument_CoversOnlyItsElements()
+    {
+        var backing = CreateReferenceElements();
+        var held = new HostAliasHeldArrays { CopiesBack = false };
+        try
+        {
+            held.MapConversion(typeof(ReferenceElement), key: 1, deviceSize: ReferenceElementDeviceSize);
+            held.AddView<ReferenceElement>(backing, writable: true, deviceAlignment: 8);
+            held.CopiesBack = true;
+            held.AddView<ReferenceElement>(backing.AsMemory(1, 1), writable: false, deviceAlignment: 8);
+            held.Pin();
+
+            var groups = HostAliasGroups.Find(held.Combine(ReadOnlySpan<nint>.Empty), held.Combine(Array.Empty<byte>()),
+                held.Combine(""));
+
+            Assert.NotNull(groups);
+            Assert.False(groups.GetGroupLayout(0).CopiesBack);
+            Assert.False(held.CopiesElementArraysBack(groups, first: 0, group: 0, element: 0));
+            Assert.True(held.CopiesElementArraysBack(groups, first: 0, group: 0, element: 1));
+            Assert.False(held.CopiesElementArraysBack(groups, first: 0, group: 0, element: 2));
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.SadPath)]
     public void MapConversion_UnmappedConvertedElement_FallsBackToHeldConversionKey()
     {

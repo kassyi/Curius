@@ -51,6 +51,13 @@ public sealed class HeldAliasDifferentialInStructTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void WriteThroughReadOnlyMemoryHolder_InSliceAndInElement_TheCallerGetsTheWrite() =>
+        Run(static (bags, seen) => K.LaunchReadOnlyMemoryInSliceAndInElementKernel(
+            new HeldRefBagReadOnlyMemory { Bags = bags.AsMemory(1, 2) }, bags, in bags[1], seen, blockDimX: 1), [1],
+            [0, 1, 102, 3]);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void WriteThroughTwoInStructs_ElementsOfOneInArray_TheCallerGetsBothWrites() =>
         Run(static (bags, seen) => K.LaunchTwoInElementsAndInArrayKernel(
             in bags[0], in bags[1], bags, seen, blockDimX: 1), [1, 12], [100, 1001, 2, 3]);
