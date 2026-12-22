@@ -16,6 +16,10 @@ import { prefix, resolveStateDirectory, worktreeKey } from "./system.ts";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { formatJobId, type JobRef } from "./job-id.ts";
+import { describePriorities, listPriorities, type PriorityStatus } from "./priority.ts";
+import { clientContext } from "./client.ts";
+import type { NamedChat } from "./plugin-api.ts";
+import type { PluginHost } from "./plugin-host.ts";
 import { describeGrantMode, type GrantModeName, type GrantModeStatus } from "./grant-mode.ts";
 
 function gigabytes(mb: number): string {
@@ -33,6 +37,7 @@ function formatJob(job: StatusJob, now: number): string {
     job.remote ? ` remote=${job.remote}` : "",
     job.memoryMb ? ` ${gigabytes(job.memoryMb)}GB` : "",
     job.orphan ? " client-lost" : "",
+    job.priority !== undefined ? ` priority ${job.priority}` : "",
     job.pin != null ? " pinned" : "",
     job.before != null ? ` before ${formatJobId(job.before)}` : "",
     job.after != null ? ` after ${formatJobId(job.after)}${job.keepIfFailed ? " (even if it fails)" : ""}` : "",
@@ -289,6 +294,9 @@ export async function status(port: number, id: number, json: boolean, here: stri
   if (reply.grantMode !== undefined) {
     lines.push(`mode ${describeGrantMode(reply.grantMode)}`);
   }
+  if (reply.priorities !== undefined && reply.priorities.entries.length > 0) {
+    lines.push(`priorities: ${describePriorities(reply.priorities)}`);
+  }
   const where = here !== null ? ` in ${here}` : "";
   lines.push(`running${where} (${reply.running.length}):`);
   reply.running.forEach((job) => lines.push(formatJob(job, now)));
@@ -489,6 +497,89 @@ export async function changeMode(port: number, mode: GrantModeName | "", fixedJo
   process.stdout.write(`${verb} ${describeGrantMode(reply.grantMode as GrantModeStatus)}\n`);
   if (reply.kept !== true) {
     process.stdout.write("the mode could not be saved (server.log says why): the next scheduler will not have it\n");
+    process.exitCode = 1;
+  }
+}
+
+/** What `priority` asks for: a chat by its name or session id with its priority, `clear`, or nothing (a list). */
+export interface PriorityRequest {
+  name?: string;
+  session?: string;
+  level?: number;
+  clear?: true;
+}
+
+/** The chat of that name (as people write it: upper and lower case are the same), or why there is not exactly one. */
+export function findChat(name: string, chats: readonly NamedChat[]): NamedChat | { error: string } {
+  const wanted = name.trim().toLowerCase();
+  const sessions = new Map(
+    chats.filter((chat) => chat.name.trim().toLowerCase() === wanted).map((chat) => [chat.session, chat]),
+  );
+  const [first] = sessions.values();
+  if (first === undefined) {
+    return { error: `no chat is known as "${name}"; name one of the chat registry, or give --session <id>` };
+  }
+  if (sessions.size > 1) {
+    return {
+      error: `${sessions.size} chats are named "${name}": ${[...sessions.keys()].join(", ")}; give --session <id>`,
+    };
+  }
+  return first;
+}
+
+/** priority: gives a chat a priority, takes them all away, or lists them; the plugins know the chats by name. */
+export async function changePriority(
+  port: number,
+  plugins: PluginHost | undefined,
+  { name, session, level, clear }: PriorityRequest,
+): Promise<void> {
+  const context =
+    plugins !== undefined && (level !== undefined || clear === true)
+      ? clientContext("", plugins.configRoot, process.cwd())
+      : undefined;
+  const chats = context !== undefined && plugins !== undefined ? plugins.chats(context) : [];
+  const caller = context !== undefined ? plugins?.session(context) : undefined;
+  const nameOf = (id: string | undefined): string | undefined => chats.find((chat) => chat.session === id)?.name;
+  let chat: { session?: string; name?: string } = {};
+  if (name !== undefined) {
+    const found = findChat(name, chats);
+    if ("error" in found) {
+      prefix(found.error);
+      process.exitCode = UsageExitCode;
+      return;
+    }
+    chat = { session: found.session, name: found.name };
+  } else if (session !== undefined) {
+    const known = nameOf(session);
+    chat = { session, ...(known !== undefined ? { name: known } : {}) };
+  }
+  const by = nameOf(caller) ?? caller;
+  const reply = await request(port, {
+    type: "priority",
+    ...chat,
+    ...(level !== undefined ? { level } : {}),
+    ...(clear === true ? { clear } : {}),
+    ...(by !== undefined ? { by } : {}),
+  });
+  if (reply === null) {
+    process.stdout.write("no scheduler running; the priorities were not read or changed\n");
+    process.exitCode = 1;
+    return;
+  }
+  if (isOlderSchedulerReply(reply)) {
+    process.stdout.write(`scheduler: ${String(reply.message)}; ${OlderSchedulerHint}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  if (reply.type !== "priority-result") {
+    printReplyError(reply);
+    return;
+  }
+  process.stdout.write(`${listPriorities(reply.priorities as PriorityStatus).join("\n")}\n`);
+  if (reply.kept !== true) {
+    process.stdout.write(
+      "the priorities could not be saved (server.log says why): the next scheduler will not have them\n",
+    );
     process.exitCode = 1;
   }
 }
