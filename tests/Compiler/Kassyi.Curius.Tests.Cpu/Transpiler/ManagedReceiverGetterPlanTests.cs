@@ -36,6 +36,7 @@ public class ManagedReceiverGetterPlanTests
     [InlineData("InlineArraySpanArgument")]
     [InlineData("InlineArraySpanElement")]
     [InlineData("InlineArraySpanFromEnd")]
+    [InlineData("InlineArraySpanSlice")]
     [InlineData("InlineArrayRangeElement")]
     [InlineData("InlineArrayRangeOfRange")]
     [InlineData("InlineArrayRangeFill")]

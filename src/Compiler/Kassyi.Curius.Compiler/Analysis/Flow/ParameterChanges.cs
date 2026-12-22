@@ -13,13 +13,53 @@ internal static class ParameterChanges
     /// Whether the use of a parameter (or of its flow capture) may change it: as the target of an assignment or an
     /// increment (also of one of its fields), as a <c>ref</c> or <c>out</c> argument, as the receiver of a method or
     /// property accessor that is not <c>readonly</c>, as an element of a deconstruction, or where a reference to it or its
-    /// address is taken. A write through a <c>ref</c> field changes the variable it refers to, not the parameter; only
-    /// rebinding the field (<c>p.F = ref v</c>) does. A plain assignment of the parameter itself is written by the recorder.
+    /// address is taken. The uses of a local that holds a reference (<paramref name="aliases"/>) decide what it changes. A
+    /// write through a <c>ref</c> field changes the variable it refers to, not the parameter; only rebinding the field
+    /// (<c>p.F = ref v</c>) does. A plain assignment of the parameter itself is written by the recorder.
     /// </summary>
-    // [WHY] A parent that the table does not list is taken as a read: a change is an error (CURI0039), and correct code is
-    // never rejected on a suspicion
-    public static bool MayChange(IOperation reference) =>
-        VariableUses.MayChange(reference, static _ => true, unlisted: false);
+    // [WHY] A change is an error (CURI0039), and correct code is never rejected on a suspicion: a reference that a callee
+    // takes counts only for the parameter and its fields, not for an element of an inline array or a fixed-size buffer
+    public static bool MayChange(IOperation reference, ParameterAliases aliases) =>
+        Follow(reference, out var use) switch
+        {
+            VariableUse.Changed => true,
+            VariableUse.Taken => IsParameterOrField(use),
+            VariableUse.Stored => IsParameterOrField(use) && !aliases.Follows(use),
+            _ => false
+        };
+
+    /// <summary>
+    /// <see cref="VariableUses.Follow"/> with every accessor that is not <c>readonly</c> taken as one that may change the
+    /// struct, whose body the caller does not see, and with the slices of a span followed; never
+    /// <see cref="VariableUse.Sliced"/>.
+    /// </summary>
+    public static VariableUse Follow(IOperation reference, out IOperation use)
+    {
+        while (true)
+        {
+            var outcome = VariableUses.Follow(reference, static _ => true, out use);
+            if (outcome != VariableUse.Sliced || use.Parent is not { } slice)
+            {
+                return outcome;
+            }
+
+            reference = slice;
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="use"/> names a parameter (or its flow capture), a field of it that is a value, or a
+    /// <c>ref</c> conditional with one of these in a branch.
+    /// </summary>
+    public static bool IsParameterOrField(IOperation use) => use switch
+    {
+        IParameterReferenceOperation or IFlowCaptureReferenceOperation => true,
+        IFieldReferenceOperation { Field: { RefKind: RefKind.None, IsFixedSizeBuffer: false }, Instance: { } instance } =>
+            IsParameterOrField(instance),
+        IConditionalOperation { IsRef: true, WhenFalse: { } whenFalse } conditional =>
+            IsParameterOrField(conditional.WhenTrue) || IsParameterOrField(whenFalse),
+        _ => false
+    };
 
     /// <summary>
     /// Whether the use of the flow capture of a property of a parameter (<c>p.P</c>, the target that the graph captures

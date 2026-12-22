@@ -179,6 +179,9 @@ public unsafe partial struct ReceiverGetters
 
     public int InlineArraySpanFromEnd { get { ((Span<int>)I)[^1]++; return 1; } }
 
+    // Only reads: the plan does not follow a slice, and an update is right for a getter that reads as well
+    public int InlineArraySpanSlice => ((Span<int>)I).Slice(1)[0];
+
     public int InlineArrayRangeElement { get { I[..][0]++; return 1; } }
 
     public int InlineArrayRangeOfRange { get { I[..][1..][0]++; return 1; } }
@@ -326,6 +329,7 @@ public static class Accesses
         _ = a[i].InlineArraySpanArgument;
         _ = a[i].InlineArraySpanElement;
         _ = a[i].InlineArraySpanFromEnd;
+        _ = a[i].InlineArraySpanSlice;
         _ = a[i].InlineArrayRangeElement;
         _ = a[i].InlineArrayRangeOfRange;
         _ = a[i].InlineArrayRangeFill;

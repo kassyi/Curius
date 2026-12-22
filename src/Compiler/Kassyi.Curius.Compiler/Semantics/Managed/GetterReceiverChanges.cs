@@ -8,10 +8,11 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// getter on the variable itself; any other getter runs on the value that the path read.
 /// </summary>
 /// <remarks>
-/// [WHY] Whatever is not known to be a read counts as a change: an unlisted form, and a getter whose body this
-/// compilation does not have. Running a getter on the variable is always what C# does, and the race detector does not
-/// check the receiver of a property (<see cref="RaceSiteCheck.AccessorReceiver"/>), so a wrong "changes" costs nothing,
-/// while a wrong "reads" loses the change without a diagnostic.
+/// [WHY] Whatever is not known to be a read counts as a change: an unlisted form, a reference that is stored, sliced or
+/// passed to a callee, and a getter whose body this compilation does not have. Running a getter on the variable is always
+/// what C# does, and the race detector does not check the receiver of a property
+/// (<see cref="RaceSiteCheck.AccessorReceiver"/>), so a wrong "changes" costs nothing, while a wrong "reads" loses the
+/// change without a diagnostic.
 /// </remarks>
 internal static class GetterReceiverChanges
 {
@@ -97,7 +98,7 @@ internal static class GetterReceiverChanges
         foreach (var operation in root.DescendantsAndSelf())
         {
             if (IsInstanceReference(operation, type) &&
-                VariableUses.MayChange(operation, GetterChanges, unlisted: true))
+                VariableUses.Follow(operation, GetterChanges, out _) != VariableUse.Read)
             {
                 return true;
             }
