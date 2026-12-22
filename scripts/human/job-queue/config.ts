@@ -94,6 +94,12 @@ export interface CompilerMemoryConfig {
   grant?: boolean;
 }
 
+/** The priorities of the chats (job-queue.js priority). */
+export interface PrioritiesConfig {
+  /** The share of each priority in the run time, from priority 1; their number is the number of priorities. */
+  shares?: number[];
+}
+
 export interface QueueConfig {
   /** Config format version. Currently 1. */
   version: 1;
@@ -114,6 +120,7 @@ export interface QueueConfig {
   remotes?: Record<string, RemoteWorkerConfig>;
   legacyClients?: LegacyClientsConfig;
   compilerMemory?: CompilerMemoryConfig;
+  priorities?: PrioritiesConfig;
 }
 
 export interface LoadConfigOptions {
@@ -149,6 +156,7 @@ const TopLevelKeys = new Set([
   "remotes",
   "legacyClients",
   "compilerMemory",
+  "priorities",
 ]);
 const PluginKeys = new Set(["name", "options"]);
 const PoolsKeys = new Set(["coresPerSlot", "minimumSlots", "memoryShare", "defaultTestMemoryMb"]);
@@ -157,6 +165,7 @@ const LockKeys = new Set(["seats"]);
 const ProbeKeys = new Set(["argv", "min", "timeoutMs", "settleMs"]);
 const LegacyClientsKeys = new Set(["testPattern", "testMemoryMb"]);
 const CompilerMemoryKeys = new Set(["unknownMb", "reserveMb", "grant", "realizedRatio"]);
+const PrioritiesKeys = new Set(["shares"]);
 const RealizedRatioKeys = new Set(["quantile", "min"]);
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -200,6 +209,31 @@ export function defaultConfig(): QueueConfig {
       },
     },
   };
+}
+
+const MinPriorityShare = 0.001;
+const MaxPriorityShare = 1000;
+
+function validatePriorities(raw: unknown, warn: (message: string) => void): PrioritiesConfig {
+  if (!isPlainObject(raw)) {
+    throw new Error("config priorities must be an object");
+  }
+  warnUnknownKeys(raw, PrioritiesKeys, "priorities", warn);
+  const { shares } = raw;
+  if (shares === undefined) {
+    return {};
+  }
+  // The run time is divided by the share and added up: outside this range the sum loses the short jobs, or is infinite
+  const inRange = (value: unknown): value is number =>
+    typeof value === "number" && value >= MinPriorityShare && value <= MaxPriorityShare;
+  if (!Array.isArray(shares) || shares.length < 2 || !shares.every(inRange)) {
+    const range = `${MinPriorityShare} to ${MaxPriorityShare}`;
+    throw new Error(`config priorities.shares must be a list of at least two numbers from ${range}`);
+  }
+  if (shares.some((share, index) => index > 0 && share > (shares[index - 1] as number))) {
+    throw new Error("config priorities.shares must not rise: priority 1 comes first");
+  }
+  return { shares: [...shares] };
 }
 
 function validatePools(raw: unknown, warn: (message: string) => void): PoolsConfig {
@@ -550,6 +584,9 @@ export function validateConfig(raw: unknown, warn: (message: string) => void = (
   }
   if (raw.compilerMemory !== undefined) {
     config.compilerMemory = validateCompilerMemory(raw.compilerMemory, warn);
+  }
+  if (raw.priorities !== undefined) {
+    config.priorities = validatePriorities(raw.priorities, warn);
   }
   return config;
 }
