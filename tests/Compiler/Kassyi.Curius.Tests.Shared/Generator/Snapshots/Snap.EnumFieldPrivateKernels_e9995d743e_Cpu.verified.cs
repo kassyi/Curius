@@ -1050,6 +1050,7 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldPrivateJob), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.EnumFieldPrivateJob));
 __curius_alias_held.CopiesBack = true;
 __curius_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.Curius.Tests.Shared.Marshaling.EnumFieldPrivateKernels.AotContexts.AliasHeldArrays_EnumFieldPrivateJob(ref job, __curius_alias_held);
@@ -1064,11 +1065,6 @@ __curius_alias_ranges[3] = sizeof(global::Kassyi.Curius.Tests.Shared.Marshaling.
 __curius_alias_ranges[4] = 8;
 __curius_alias_ranges[5] = 1;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), __curius_alias_held.Combine(new byte[] {3}), __curius_alias_held.Combine("job"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1}));
-}
-}
-finally
-{
-__curius_alias_held?.Free();
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -1196,6 +1192,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 1, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref job))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
@@ -1269,6 +1266,11 @@ __curius_host_arrays.ThrowIfUnresolved("EnumFieldPrivateKernels.WritePrivateEnum
 finally
 {
 foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500

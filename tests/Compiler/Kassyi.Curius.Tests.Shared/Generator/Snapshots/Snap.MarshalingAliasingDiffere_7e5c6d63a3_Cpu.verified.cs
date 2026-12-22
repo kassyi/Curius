@@ -1054,6 +1054,7 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffNestedDeep), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffNestedDeep));
 __curius_alias_held.CopiesBack = true;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffNestedDeep(ref byVal, __curius_alias_held);
 __curius_alias_held.CopiesBack = true;
@@ -1083,11 +1084,6 @@ __curius_alias_ranges[15] = sizeof(global::System.Single);
 __curius_alias_ranges[16] = 4;
 __curius_alias_ranges[17] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)), __curius_alias_held.Combine(new byte[] {5, 3, 11}), __curius_alias_held.Combine("byIn,byRef,outSums"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, -1, 4}));
-}
-}
-finally
-{
-__curius_alias_held?.Free();
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -1228,6 +1224,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 3, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in byIn)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref byRef), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(outSums))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[18];
@@ -1346,6 +1343,11 @@ __curius_host_arrays.ThrowIfUnresolved("MarshalingAliasingDifferentialKernels.De
 finally
 {
 foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500
@@ -1647,6 +1649,7 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag));
 __curius_alias_held.CopiesBack = true;
 __curius_alias_held.ViewsMayBeWritten = false;
 for (int __curius_alias_index = 0; __curius_alias_index < arrBags.Length; __curius_alias_index++)
@@ -1778,11 +1781,6 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKe
 immBags = global::System.Collections.Immutable.ImmutableArray.Create(__curius_copy_5);
 }
 }
-}
-}
-finally
-{
-__curius_alias_held?.Free();
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -1933,6 +1931,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 7, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arrBags), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(spanBags), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(roSpanBags), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(segBags.AsSpan()), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(memBags.Span), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(immBags.AsSpan()), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(outTotals))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[42];
@@ -2188,6 +2187,11 @@ if (__curius_shadow_3 != null) global::System.Buffers.ArrayPool<byte>.Shared.Ret
 if (__curius_shadow_4 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_4);
 if (__curius_shadow_5 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_5);
 foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500
@@ -2447,6 +2451,7 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffPrimaryCtorBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffPrimaryCtorBag));
 __curius_alias_held.CopiesBack = true;
 __curius_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffPrimaryCtorBag(ref byVal, __curius_alias_held);
@@ -2482,11 +2487,6 @@ __curius_alias_ranges[15] = sizeof(global::System.Single);
 __curius_alias_ranges[16] = 4;
 __curius_alias_ranges[17] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)), __curius_alias_held.Combine(new byte[] {3, 11, 11}), __curius_alias_held.Combine("byRef,arr,outEval"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, -1, 4}));
-}
-}
-finally
-{
-__curius_alias_held?.Free();
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -2628,6 +2628,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 3, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref byRef), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(outEval))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[18];
@@ -2756,6 +2757,11 @@ finally
 {
 if (__curius_shadow_2 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_2);
 foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500
@@ -5093,6 +5099,8 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffArrayPair), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffArrayPair));
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag), 2, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag));
 __curius_alias_held.CopiesBack = true;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffArrayPair(ref pair, __curius_alias_held);
 __curius_alias_held.CopiesBack = true;
@@ -5127,11 +5135,6 @@ __curius_alias_ranges[15] = sizeof(global::System.Int32);
 __curius_alias_ranges[16] = 4;
 __curius_alias_ranges[17] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 18)), __curius_alias_held.Combine(new byte[] {3, 11, 11}), __curius_alias_held.Combine("pair,bagArray,observed"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, -1, 4}));
-}
-}
-finally
-{
-__curius_alias_held?.Free();
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -5277,6 +5280,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 3, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref pair), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(bagArray), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[18];
@@ -5433,6 +5437,11 @@ finally
 {
 if (__curius_shadow_3 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_3);
 foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500
@@ -5674,6 +5683,7 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffDeepBag));
 __curius_alias_held.CopiesBack = true;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffDeepBag(ref bagByVal, __curius_alias_held);
 __curius_alias_held.CopiesBack = true;
@@ -5728,11 +5738,6 @@ topReadOnly = (global::System.Int32[])topReadOnly.Clone();
 }
 }
 }
-}
-}
-finally
-{
-__curius_alias_held?.Free();
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -5875,6 +5880,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 4, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_0 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(topReadOnly), __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(topWritable), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref bagByRef), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[24];
@@ -5994,6 +6000,11 @@ __curius_host_arrays.ThrowIfUnresolved("MarshalingAliasingDifferentialKernels.Cr
 finally
 {
 foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500
@@ -9936,6 +9947,7 @@ try
 {
 // Find the arguments that overlap: the [In] members of a group share one copy
 __curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffNullableDeepBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.DiffNullableDeepBag));
 __curius_alias_held.CopiesBack = true;
 __curius_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingAliasingDifferentialKernels.AotContexts.AliasHeldArrays_DiffNullableDeepBag(ref bagByVal, __curius_alias_held);
@@ -9959,11 +9971,6 @@ __curius_alias_ranges[9] = sizeof(global::System.Int32);
 __curius_alias_ranges[10] = 4;
 __curius_alias_ranges[11] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {3, 11}), __curius_alias_held.Combine("bagByRef,output"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, 4}));
-}
-}
-finally
-{
-__curius_alias_held?.Free();
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -10102,6 +10109,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = __curius_host_arrays;
+__curius_alias_held.AddStagedRegions(__curius_aliases, 2, __curius_host_arrays);
 fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref bagByRef), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(output))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
@@ -10193,6 +10201,11 @@ __curius_host_arrays.ThrowIfUnresolved("MarshalingAliasingDifferentialKernels.St
 finally
 {
 foreach (global::System.IntPtr __curius_handle in __curius_host_arrays) global::System.Runtime.InteropServices.GCHandle.FromIntPtr(__curius_handle).Free();
+}
+}
+finally
+{
+__curius_alias_held?.Free();
 }
 }
 #pragma warning restore CS8500

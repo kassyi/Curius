@@ -68,6 +68,12 @@ internal readonly struct LaunchAliasPlan
     /// <summary>Whether a candidate's elements are converted, so that its group may be converted as a whole.</summary>
     public bool HasConversions => !Conversions.IsDefaultOrEmpty;
 
+    /// <summary>
+    /// Whether a held array or view can be a member of a group of converted elements that the launcher converts as a
+    /// whole: some candidate gives the conversion of its element type.
+    /// </summary>
+    public bool MayConvertHeldArrays => HasHeldArrays && HasConversions;
+
     /// <summary>The plan of the CUDA launcher that copies arguments; the <c>IntPtr</c> one copies nothing.</summary>
     public static LaunchAliasPlan ForCuda(in ArraySharingPlan sharing, bool isDevicePtr)
     {

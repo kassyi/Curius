@@ -71,26 +71,41 @@ internal static class CpuHostLaunchEmitter
                 AliasGroupEmitter.WriteCpuInReferenceDeclarations(writer, sharing);
                 HeldArrayWriteBack.WriteCpuOriginals(writer, kernel.Host, sharing);
                 CpuArrayCopyEmitter.WriteCopyTableDeclaration(writer, sharing);
+                var keepsHeldPinned = AliasGroupEmitter.SharesStagedHeldArrays(sharing);
                 using (AliasGroupEmitter.WriteCpuHeldTry(writer, sharing.Aliases))
                 {
                     using (AliasGroupEmitter.WriteCpuGroups(writer, sharing))
                     {
                         CpuArrayCopyEmitter.WriteKernelCopies(writer, sharing);
                     }
+
+                    if (keepsHeldPinned)
+                    {
+                        WriteCpuExecution(writer, kernel, sharing, arguments, useStack);
+                    }
                 }
 
                 AliasGroupEmitter.WriteCpuHeldRelease(writer, sharing.Aliases);
-
-                ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
-
-                // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
-                WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
-                WriteCpuDelegateGetOrCompile(writer, kernel);
-                WriteCpuFixedBlocksAndInvoke(writer, kernel.Host, sharing, arguments.WithAliases(sharing.Aliases));
+                if (!keepsHeldPinned)
+                {
+                    WriteCpuExecution(writer, kernel, sharing, arguments, useStack);
+                }
             }
 
             ArrayReferenceWriteBack.WriteOutPendingCatch(writer, kernel.Host);
         }
+    }
+
+    // <the managed execution, which returns>; <the layout checks>; <the load of the native kernel>; <the native launch>
+    private static void WriteCpuExecution(SourceWriter writer, in KernelEmission kernel, in ArraySharingPlan sharing,
+        in CpuNativeArgumentPlan arguments, bool useStack)
+    {
+        ManagedFallbackEmitter.WriteManagedExecutionFallback(writer, kernel.Host, sharing, useStack);
+
+        // [WHY] Only the native launcher reads the host bytes as the C++ layout; the managed fallback uses the values
+        WrapperEmitter.WriteLayoutGuards(writer, kernel.Host.CpuLayoutGuards, kernel.MemberKey);
+        WriteCpuDelegateGetOrCompile(writer, kernel);
+        WriteCpuFixedBlocksAndInvoke(writer, kernel.Host, sharing, arguments.WithAliases(sharing.Aliases));
     }
 
     // [UnmanagedFunctionPointer(Cdecl)] private unsafe delegate void <delegate>(<launch dimensions>, <arguments>);

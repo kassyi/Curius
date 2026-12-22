@@ -38,27 +38,36 @@ public class HostAliasHeldArraysTests
         }
     }
 
-    private sealed class ReferenceHolder
+    // An element that holds a reference, so GCHandle and Memory<T>.Pin refuse to pin an array of it
+    private struct ReferenceElement
     {
-        public int Value;
+        public int Tag;
+        public int[] Items;
     }
+
+    private const int ReferenceElementDeviceSize = 24;
+
+    private static ReferenceElement[] CreateReferenceElements() =>
+    [
+        new() { Tag = 1, Items = [10] },
+        new() { Tag = 2, Items = [20] },
+        new() { Tag = 3, Items = [30] },
+    ];
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.Boundary)]
-    public void AddView_EmptyDefaultAndReferenceElements_AreIgnored()
+    public void AddView_EmptyAndDefaultViews_AreIgnored()
     {
         var held = new HostAliasHeldArrays();
         try
         {
             ReadOnlyMemory<int> emptyDefault = default;
             ReadOnlyMemory<int> emptyArray = Array.Empty<int>();
-            ReadOnlyMemory<ReferenceHolder?> refs = new[] { new ReferenceHolder { Value = 1 } };
 
             held.AddView(emptyDefault, writable: true, deviceAlignment: 4);
             held.AddView(emptyArray, writable: true, deviceAlignment: 4);
-            held.AddView(refs, writable: true, deviceAlignment: 0);
 
             Assert.Equal(0, held.Count);
         }
@@ -67,6 +76,151 @@ public class HostAliasHeldArraysTests
             held.Free();
         }
     }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Pin_ArrayAndSliceOfReferenceElements_GivesTheAddressesOfOneConvertedArray()
+    {
+        var backing = CreateReferenceElements();
+        var held = new HostAliasHeldArrays { CopiesBack = true };
+        try
+        {
+            held.Add(backing, deviceAlignment: 8, deviceSize: ReferenceElementDeviceSize);
+            held.AddView<ReferenceElement>(backing.AsMemory(1, 2), writable: true, deviceAlignment: 8,
+                deviceSize: ReferenceElementDeviceSize);
+            held.Pin();
+
+            var ranges = held.Combine(ReadOnlySpan<nint>.Empty);
+            Assert.Equal(2, held.Count);
+            Assert.Equal(AddressOfFirst(backing), ranges[0]);
+            Assert.Equal(ranges[0] + Unsafe.SizeOf<ReferenceElement>(), ranges[HostAliasGroups.RangeFields]);
+
+            // The bytes of a reference never reach the device, so the elements count as converted without being told
+            Assert.Equal((nint)HostAliasHeldArrays.HeldConversionKey, ranges[5]);
+            Assert.Equal((nint)HostAliasHeldArrays.HeldConversionKey, ranges[HostAliasGroups.RangeFields + 5]);
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.HappyPath)]
+    public void AddStagedRegions_ConvertedGroup_RecordsTheGroupBufferForTheArrayAndTheView()
+    {
+        var backing = CreateReferenceElements();
+        var held = new HostAliasHeldArrays { CopiesBack = true };
+        try
+        {
+            held.MapConversion(typeof(ReferenceElement), key: 1, deviceSize: ReferenceElementDeviceSize);
+            held.Add(backing, deviceAlignment: 8);
+            held.AddView<ReferenceElement>(backing.AsMemory(1, 2), writable: true, deviceAlignment: 8);
+            held.Pin();
+            var groups = HostAliasGroups.Find(held.Combine(ReadOnlySpan<nint>.Empty),
+                held.Combine(Array.Empty<byte>()), held.Combine(""));
+            Assert.NotNull(groups);
+
+            var arrays = new HostArrayRegions();
+            held.AddStagedRegions(groups, 0, arrays);
+
+            Assert.True(arrays.TryGetData(backing, IntPtr.Zero, out var array));
+            Assert.Equal(HostAliasStaging.GetBufferPointer(groups, 0), array);
+            Assert.True(arrays.TryGetViewRegion<ReferenceElement>(backing.AsSpan(1, 2), out var view));
+            Assert.Equal(array + ReferenceElementDeviceSize, view);
+            Assert.False(arrays.TryGetViewRegion<ReferenceElement>(backing.AsSpan(1, 1), out _));
+
+            // The launcher converts the group back once, so no holder may do it again
+            Assert.False(arrays.TryClaimCopyBack(backing));
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void AddStagedRegions_GroupReadInPlace_RecordsNothing()
+    {
+        int[] backing = [1, 2, 3];
+        var held = new HostAliasHeldArrays { CopiesBack = true };
+        try
+        {
+            held.Add(backing, deviceAlignment: 4);
+            held.AddView<int>(backing.AsMemory(1, 2), writable: true, deviceAlignment: 4);
+            held.Pin();
+            var groups = HostAliasGroups.Find(held.Combine(ReadOnlySpan<nint>.Empty),
+                held.Combine(Array.Empty<byte>()), held.Combine(""));
+            Assert.NotNull(groups);
+
+            var arrays = new HostArrayRegions();
+            held.AddStagedRegions(groups, 0, arrays);
+
+            Assert.False(arrays.TryGetData(backing, IntPtr.Zero, out _));
+            Assert.False(arrays.TryGetViewRegion<int>(backing.AsSpan(1, 2), out _));
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void ShareCopies_ReferenceElementsInAllInGroup_ConvertsFromTheCopyAndCopiesTheirArrays()
+    {
+        var backing = CreateReferenceElements();
+        var held = new HostAliasHeldArrays { CopiesBack = false };
+        HostArrayElementCopy<ReferenceElement> copyArrays =
+            static (ref ReferenceElement element, HostArrayCopies table) => table.Copy(ref element.Items);
+        try
+        {
+            held.MapConversion(typeof(ReferenceElement), key: 1, deviceSize: ReferenceElementDeviceSize);
+            held.Add(backing, deviceAlignment: 8, copyArrays: copyArrays);
+            held.AddView<ReferenceElement>(backing.AsMemory(1, 2), writable: true, deviceAlignment: 8,
+                copyArrays: copyArrays);
+            held.Pin();
+            var ranges = held.Combine(ReadOnlySpan<nint>.Empty);
+            var groups = HostAliasGroups.Find(ranges, held.Combine(Array.Empty<byte>()), held.Combine(""));
+            Assert.NotNull(groups);
+
+            var copies = new HostArrayCopies();
+            held.ShareCopies(groups, 0, ranges, copies);
+
+            var array = backing;
+            var view = backing.AsMemory(1, 2);
+            Assert.False(copies.Copy(ref array));
+            Assert.False(copies.CopyView(ref view));
+            Assert.NotSame(backing, array);
+
+            // Both holders pass the copy, so the conversion must read it and not the caller's elements
+            var rebased = held.Combine(ReadOnlySpan<nint>.Empty);
+            Assert.Equal(AddressOfFirst(array), rebased[0]);
+            Assert.Equal(rebased[0] + Unsafe.SizeOf<ReferenceElement>(), rebased[HostAliasGroups.RangeFields]);
+
+            Assert.NotSame(backing[1].Items, array[1].Items);
+            view.Span[0].Items[0] = 99;
+            Assert.Equal(99, array[1].Items[0]);
+            Assert.Equal(20, backing[1].Items[0]);
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    // The address of the first element of an array that the caller keeps pinned
+    private static unsafe nint AddressOfFirst<T>(T[] array) =>
+        (nint)Unsafe.AsPointer(ref MemoryMarshal.GetArrayDataReference(array));
 
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]

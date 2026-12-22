@@ -104,7 +104,8 @@ internal static class StructArrayHelperEmitter
             writer.AppendLine($"if ({value} != null)");
             using (writer.Scope())
             {
-                writer.AppendLine($"{HeldParameter}.Add({value}, {alignment}, 0, {converted}{cuda});");
+                var copyArrays = CopyArraysArgument(element, dialect, names);
+                writer.AppendLine($"{HeldParameter}.Add({value}, {alignment}, 0, {converted}{cuda}{copyArrays});");
                 if (!HoldsArrays(element))
                 {
                     return;
@@ -153,6 +154,13 @@ internal static class StructArrayHelperEmitter
     internal static string CudaAlignmentArgument(int alignment, int cudaAlignment) =>
         cudaAlignment == 0 || cudaAlignment == alignment ? "" : $", cudaAlignment: {cudaAlignment}";
 
+    // , copyArrays: CopyArrays_<E>   on the CPU, for an element that holds arrays: the copy that a group of [In] arguments
+    // gets of its elements must not keep the caller's arrays, as for an argument (AliasGroupEmitter.WriteCpuMemberCopy)
+    private static string CopyArraysArgument(ITypeSymbol element, ITranspilerDialect dialect, AotShadowNames names) =>
+        !dialect.IsCuda && ArrayFieldView.PlanCopyArraysStep(element, names) is CopyArraysMethodStep { MethodName: var method }
+            ? $", copyArrays: {method}"
+            : "";
+
     private static void WriteAliasHeldArraysView(SourceWriter writer, AotShadowNames names, string value,
         ITypeSymbol viewType, ArrayFieldView view, ITranspilerDialect dialect, int depth)
     {
@@ -168,7 +176,7 @@ internal static class StructArrayHelperEmitter
         var cuda = CudaAlignmentArgument(alignment, HeldCudaAlignment(element, dialect));
         writer.AppendLine(
             $"{HeldParameter}.AddView<{view.ElementTypeName}>({view.MemoryExpression(value)}, {writable}, " +
-            $"{alignment}, 0, {converted}{typedArray}{cuda});");
+            $"{alignment}, 0, {converted}{typedArray}{cuda}{CopyArraysArgument(element, dialect, names)});");
         if (!HoldsArrays(element))
         {
             return;

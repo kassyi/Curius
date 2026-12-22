@@ -36,7 +36,7 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     private Dictionary<object, Entry>? _byArray;
     // The first array recorded at each region, built only when a launch with many arrays looks a region up
     private Dictionary<IntPtr, object>? _byRegion;
-    private List<(IntPtr HostAddress, nint ByteLength, IntPtr Region)>? _sharedViews;
+    private SharedViewRegions? _sharedViews;
     private string? _unresolvedField;
     private string? _reassignedViewField;
     // The writable views recorded before the launch (RecordView), created on the first one
@@ -144,15 +144,8 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     /// <param name="hostAddress">The pinned start address of the view.</param>
     /// <param name="byteLength">The length of the view in bytes.</param>
     /// <param name="region">The device address of the view's first element.</param>
-    public void AddSharedView(IntPtr hostAddress, nint byteLength, IntPtr region)
-    {
-        _sharedViews ??= [];
-        var entry = (hostAddress, byteLength, region);
-        if (!_sharedViews.Contains(entry))
-        {
-            _sharedViews.Add(entry);
-        }
-    }
+    public void AddSharedView(IntPtr hostAddress, nint byteLength, IntPtr region) =>
+        (_sharedViews ??= new SharedViewRegions()).Add(hostAddress, byteLength, region);
 
     /// <summary>
     /// Gets the shared group region recorded for <paramref name="view"/> by its pinned host address and byte length.
@@ -161,30 +154,15 @@ public sealed class DeviceArrayRegions : ILaunchArrayRegions
     /// <param name="region">The device region of the view, or <see cref="IntPtr.Zero"/>.</param>
     /// <typeparam name="T">The element type of the view.</typeparam>
     /// <returns>Whether <paramref name="view"/> has a shared group region.</returns>
-    public unsafe bool TryGetViewRegion<T>(ReadOnlySpan<T> view, out IntPtr region)
+    public bool TryGetViewRegion<T>(ReadOnlySpan<T> view, out IntPtr region)
     {
-        if (_sharedViews is null || view.IsEmpty || RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (_sharedViews is null)
         {
             region = IntPtr.Zero;
             return false;
         }
 
-        fixed (byte* ptr = &Unsafe.As<T, byte>(ref MemoryMarshal.GetReference(view)))
-        {
-            var hostAddress = (IntPtr)ptr;
-            var byteLength = (nint)view.Length * Unsafe.SizeOf<T>();
-            foreach (var entry in _sharedViews)
-            {
-                if (entry.HostAddress == hostAddress && entry.ByteLength == byteLength)
-                {
-                    region = entry.Region;
-                    return true;
-                }
-            }
-        }
-
-        region = IntPtr.Zero;
-        return false;
+        return _sharedViews.TryGet(view, out region);
     }
 
     /// <summary>

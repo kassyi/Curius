@@ -3,8 +3,8 @@ namespace Kassyi.Curius.Tests.Shared.Generator;
 /// <summary>
 /// Verifies that only a kernel whose caller can see an array it assigns (a <c>ref</c> / <c>out</c> struct that holds an
 /// array, an array of such structs, a struct that holds an array of such elements, or a <c>ref</c> array of the element
-/// type a struct argument holds) gets the launch code that records and resolves the arrays of the
-/// launch, and that every other launch is the one without it.
+/// type a struct argument holds), or whose arguments can hold one array of converted elements twice, gets the launch
+/// code that records and resolves the arrays of the launch, and that every other launch is the one without it.
 /// </summary>
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
@@ -30,10 +30,8 @@ public class HeldArrayGateTests
     [InlineData("Cuda", "ReadOnlyHolders")]
     [InlineData("Cpu", "InConverted")]
     [InlineData("Cuda", "InConverted")]
-    [InlineData("Cpu", "ByValueConverted")]
-    [InlineData("Cuda", "ByValueConverted")]
-    [InlineData("Cpu", "NullableConverted")]
-    [InlineData("Cuda", "NullableConverted")]
+    [InlineData("Cpu", "OneConvertedArray")]
+    [InlineData("Cuda", "OneConvertedArray")]
     public void UnobservableAssignment_AnyDialect_WritesNoResolution(string dialect, string kernelClass)
     {
         var wrapper = Wrapper(dialect, kernelClass);
@@ -56,6 +54,12 @@ public class HeldArrayGateTests
     [InlineData("Cuda", "RefArrayHeld")]
     [InlineData("Cpu", "DeepRef")]
     [InlineData("Cuda", "DeepRef")]
+    [InlineData("Cpu", "ByValueConverted")]
+    [InlineData("Cuda", "ByValueConverted")]
+    [InlineData("Cpu", "NullableConverted")]
+    [InlineData("Cuda", "NullableConverted")]
+    [InlineData("Cpu", "TwoConvertedFields")]
+    [InlineData("Cuda", "TwoConvertedFields")]
     public void ObservableAssignment_AnyDialect_ResolvesHeldArrays(string dialect, string kernelClass)
     {
         var launcher = LauncherBody(Wrapper(dialect, kernelClass), "LaunchRun(");

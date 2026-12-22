@@ -16,7 +16,8 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// (<see cref="AddView{T}"/>) of each struct argument, <see cref="Pin"/> pins them for the launch, and every method
 /// that takes the range list takes the one of <see cref="Combine(ReadOnlySpan{nint})"/>, which appends one entry per
 /// held array or view to the entries of the arguments. A held array or view that lands in a group takes the group's
-/// region (<see cref="AddRegions"/>), so the <c>Marshal_</c> of its struct finds it instead of allocating another one.
+/// region (<see cref="AddRegions"/>), or on the CPU the group's buffer of converted elements
+/// (<see cref="AddStagedRegions"/>), so the <c>Marshal_</c> of its struct finds it instead of allocating another one.
 /// The launcher calls <see cref="Free"/> in its <c>finally</c> block.
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
@@ -28,7 +29,9 @@ public sealed class HostAliasHeldArrays
     internal const int HeldConversionKey = 1000;
 
     private readonly List<HeldEntry> _entries = [];
-    private readonly List<GCHandle> _pins = [];
+    // [WHY] PinnedGCHandle also pins an array whose elements hold references, which GCHandle.Alloc refuses. The address
+    // is only compared and offset; the elements are read and written as managed elements, never as bytes
+    private readonly List<PinnedGCHandle<object>> _pins = [];
     private readonly List<MemoryHandle> _viewPins = [];
     private readonly List<string> _convertedTypes = [];
     private Dictionary<Type, (int Key, int DeviceSize)>? _mappedConversions;
@@ -38,9 +41,13 @@ public sealed class HostAliasHeldArrays
     private string _heldNames = "";
     private nint[]? _combined;
 
-    // Gives the held array or view the copy of its group, typed by its element type
-    private delegate void CopySharer(HostAliasGroups groups, int member, ReadOnlySpan<nint> ranges,
-        HostArrayCopies copies, in HeldEntry entry);
+    // The copies of groups whose elements still hold the caller's arrays (ShareCopies)
+    private List<Action>? _elementCopies;
+
+    // Gives the held array or view the copy of its group, typed by its element type, and returns the pinned address of
+    // the entry in that copy when its group is converted, whose conversion then reads the copy; otherwise 0
+    private delegate nint CopySharer(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
+        ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry);
 
     private enum ShareEntryKind
     {
@@ -63,6 +70,9 @@ public sealed class HostAliasHeldArrays
         public bool ReadOnly;
         public bool RequiresTypedArray;
         public CopySharer Sharer;
+
+        // The CopyArrays_ of the element (HostArrayElementCopy<T>), for elements that hold arrays
+        public Delegate? CopyArrays;
     }
 
     /// <summary>The number of arrays and views held.</summary>
@@ -95,8 +105,9 @@ public sealed class HostAliasHeldArrays
     }
 
     /// <summary>
-    /// Adds an array that a struct argument holds. A null or empty array, an array that was added already (two fields
-    /// that hold one array), and an array whose elements hold references (no address can be kept of it) are left out.
+    /// Adds an array that a struct argument holds. A null or empty array and an array that was added already (two
+    /// fields that hold one array) are left out. Elements that hold references always count as converted: the device
+    /// never reads their bytes.
     /// </summary>
     /// <param name="array">The array held in a field.</param>
     /// <param name="deviceAlignment">The device alignment of the element.</param>
@@ -106,11 +117,15 @@ public sealed class HostAliasHeldArrays
     /// The alignment of the element on CUDA when it differs from <paramref name="deviceAlignment"/> (a CPU launcher);
     /// 0 when it is the same.
     /// </param>
+    /// <param name="copyArrays">
+    /// The generated <c>CopyArrays_</c> of an element that holds arrays (a CPU launcher), for the copy of a group of
+    /// <c>[In]</c> arguments; otherwise null.
+    /// </param>
     /// <typeparam name="T">The element type.</typeparam>
     public void Add<T>(T[]? array, int deviceAlignment, int deviceSize = 0, bool converted = false,
-        int cudaAlignment = 0)
+        int cudaAlignment = 0, HostArrayElementCopy<T>? copyArrays = null)
     {
-        if (array is null || array.Length == 0 || RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (array is null || array.Length == 0)
         {
             return;
         }
@@ -125,7 +140,8 @@ public sealed class HostAliasHeldArrays
         }
 
         var hostSize = Unsafe.SizeOf<T>();
-        var (conversionKey, resolvedDeviceSize) = ResolveConversion(typeof(T), deviceSize, hostSize, converted);
+        var (conversionKey, resolvedDeviceSize) = ResolveConversion(typeof(T), deviceSize, hostSize,
+            converted || RuntimeHelpers.IsReferenceOrContainsReferences<T>());
         _entries.Add(new HeldEntry
         {
             Array = array,
@@ -136,15 +152,17 @@ public sealed class HostAliasHeldArrays
             CudaAlignment = cudaAlignment == 0 ? deviceAlignment : cudaAlignment,
             Conversion = conversionKey,
             CopiesBack = CopiesBack,
-            Sharer = ShareCopy<T>
+            Sharer = ShareCopy<T>,
+            CopyArrays = copyArrays
         });
     }
 
     /// <summary>
     /// Adds a non-array view (<c>Memory&lt;T&gt;</c>, <c>ReadOnlyMemory&lt;T&gt;</c>, <c>ArraySegment&lt;T&gt;</c>,
-    /// <c>ImmutableArray&lt;T&gt;</c>) that a struct argument holds. An empty view and a view whose elements hold
-    /// references are left out; every other view is pinned and kept as its own entry so that identical views form a
-    /// group in <see cref="HostAliasGroups"/> and register their element type in <see cref="HostArrayCopies"/>.
+    /// <c>ImmutableArray&lt;T&gt;</c>) that a struct argument holds. An empty view is left out; every other view is
+    /// pinned and kept as its own entry so that identical views form a group in <see cref="HostAliasGroups"/> and
+    /// register their element type in <see cref="HostArrayCopies"/>. Elements that hold references always count as
+    /// converted, as in <see cref="Add{T}"/>.
     /// </summary>
     /// <param name="view">The view held in a field.</param>
     /// <param name="writable">Whether the view itself is writable (<see langword="false"/> for read-only views).</param>
@@ -159,24 +177,24 @@ public sealed class HostAliasHeldArrays
     /// The alignment of the element on CUDA when it differs from <paramref name="deviceAlignment"/> (a CPU launcher);
     /// 0 when it is the same.
     /// </param>
+    /// <param name="copyArrays">As for <see cref="Add{T}"/>.</param>
     /// <typeparam name="T">The element type.</typeparam>
-    public unsafe void AddView<T>(ReadOnlyMemory<T> view, bool writable, int deviceAlignment, int deviceSize = 0,
-        bool converted = false, bool requiresTypedArray = false, int cudaAlignment = 0)
+    public void AddView<T>(ReadOnlyMemory<T> view, bool writable, int deviceAlignment, int deviceSize = 0,
+        bool converted = false, bool requiresTypedArray = false, int cudaAlignment = 0,
+        HostArrayElementCopy<T>? copyArrays = null)
     {
-        if (view.IsEmpty || RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (view.IsEmpty)
         {
             return;
         }
 
         var hostSize = Unsafe.SizeOf<T>();
-        var (conversionKey, resolvedDeviceSize) = ResolveConversion(typeof(T), deviceSize, hostSize, converted);
-        var byteLength = (nint)view.Length * hostSize;
-        var handle = view.Pin();
-        _viewPins.Add(handle);
+        var (conversionKey, resolvedDeviceSize) = ResolveConversion(typeof(T), deviceSize, hostSize,
+            converted || RuntimeHelpers.IsReferenceOrContainsReferences<T>());
         _entries.Add(new HeldEntry
         {
-            Address = (nint)handle.Pointer,
-            Length = byteLength,
+            Address = PinView(view),
+            Length = (nint)view.Length * hostSize,
             HostSize = hostSize,
             DeviceSize = resolvedDeviceSize,
             Alignment = deviceAlignment,
@@ -185,8 +203,33 @@ public sealed class HostAliasHeldArrays
             CopiesBack = CopiesBack && writable,
             ReadOnly = !writable && !ViewsMayBeWritten,
             RequiresTypedArray = requiresTypedArray,
-            Sharer = ShareCopyView<T>
+            Sharer = ShareCopyView<T>,
+            CopyArrays = copyArrays
         });
+    }
+
+    // The address of the array's first element, pinned until Free
+    private unsafe nint PinArray(Array array)
+    {
+        _pins.Add(new PinnedGCHandle<object>(array));
+        return (nint)Unsafe.AsPointer(ref MemoryMarshal.GetArrayDataReference(array));
+    }
+
+    // The address of the view's first element, pinned until Free
+    // [WHY] Memory<T>.Pin refuses an array whose elements hold references, as GCHandle does, so the array behind such a
+    // view is pinned itself. A memory manager over such elements pins them its own way, or throws: an address that may
+    // move would miss an overlap
+    private unsafe nint PinView<T>(ReadOnlyMemory<T> view)
+    {
+        if (RuntimeHelpers.IsReferenceOrContainsReferences<T>() &&
+            MemoryMarshal.TryGetArray(view, out var segment) && segment.Array is { } array)
+        {
+            return PinArray(array) + ((nint)segment.Offset * Unsafe.SizeOf<T>());
+        }
+
+        var handle = view.Pin();
+        _viewPins.Add(handle);
+        return (nint)handle.Pointer;
     }
 
     private (int Key, nint DeviceSize) ResolveConversion(Type element, int deviceSize, nint hostSize, bool converted)
@@ -220,28 +263,65 @@ public sealed class HostAliasHeldArrays
 
     // A copy that starts at the array and covers it is the array's copy; a group of writers has none, and its holders
     // then use the array itself, as they use the memory that the writer writes
-    private static void ShareCopy<T>(HostAliasGroups groups, int member, ReadOnlySpan<nint> ranges,
-        HostArrayCopies copies, in HeldEntry entry)
+    private static nint ShareCopy<T>(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
+        ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry)
     {
         if (entry.Array is not { } held)
+        {
+            return 0;
+        }
+
+        var isFirst = !HasCopy(groups, member);
+        if (!HostAliasCopies.TryGetHostCopy<T>(groups, member, ranges, out var copy, out var start))
+        {
+            copies.Keep(held);
+            return 0;
+        }
+
+        owner.CopyElementArrays(isFirst, copy, copies, entry.CopyArrays as HostArrayElementCopy<T>);
+        if (start != 0 || copy.Length != held.Length)
+        {
+            return 0;
+        }
+
+        copies.Share(held, copy);
+        if (entry.Conversion == 0)
+        {
+            return 0;
+        }
+
+        entry.Array = copy;
+        return owner.PinArray(copy);
+    }
+
+    private static bool HasCopy(HostAliasGroups groups, int member) =>
+        groups.GroupAt(groups.GetGroup(member)).HostCopy is not null;
+
+    // Gives the elements of a group's new copy copies of the arrays that they hold, once every group has its copy
+    // [WHY] An array that the elements hold may be a member of a group itself, whose copy must be in the table first:
+    // CopyArrays_ would make another one otherwise
+    private void CopyElementArrays<T>(bool isFirst, T[] copy, HostArrayCopies copies,
+        HostArrayElementCopy<T>? copyArrays)
+    {
+        if (!isFirst || copyArrays is null)
         {
             return;
         }
 
-        if (!HostAliasCopies.TryGetHostCopy<T>(groups, member, ranges, out var copy, out var start))
+        (_elementCopies ??= []).Add(() =>
         {
-            copies.Keep(held);
-        }
-        else if (start == 0 && copy.Length == held.Length)
-        {
-            copies.Share(held, copy);
-        }
+            for (var i = 0; i < copy.Length; i++)
+            {
+                copyArrays(ref copy[i], copies);
+            }
+        });
     }
 
     // A view in a group of [In] arguments takes a view over the group's copy; a group with a writer keeps the original
-    private static void ShareCopyView<T>(HostAliasGroups groups, int member, ReadOnlySpan<nint> ranges,
-        HostArrayCopies copies, in HeldEntry entry)
+    private static nint ShareCopyView<T>(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
+        ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry)
     {
+        var isFirst = !HasCopy(groups, member);
         // [WHY] An ArraySegment<T> or ImmutableArray<T> view takes a view over a T[] copy (HostArrayCopies.CopyView),
         // so it asks for one rather than for the bytes that a Memory<T> view may take
         Memory<T> memory;
@@ -259,11 +339,22 @@ public sealed class HostAliasHeldArrays
         if (!found)
         {
             copies.KeepView<T>(entry.Address, entry.Length);
+            return 0;
         }
-        else
+
+        if (groups.GroupAt(groups.GetGroup(member)).HostCopy is T[] whole)
         {
-            copies.ShareView(entry.Address, entry.Length, memory);
+            owner.CopyElementArrays(isFirst, whole, copies, entry.CopyArrays as HostArrayElementCopy<T>);
         }
+
+        copies.ShareView(entry.Address, entry.Length, memory);
+        if (entry.Conversion == 0)
+        {
+            return 0;
+        }
+
+        entry.Address = owner.PinView<T>(memory);
+        return entry.Address;
     }
 
     /// <summary>
@@ -290,9 +381,7 @@ public sealed class HostAliasHeldArrays
             if (entry.Array is { } array)
             {
                 names.Append("an array held by a struct argument");
-                var handle = GCHandle.Alloc(array, GCHandleType.Pinned);
-                _pins.Add(handle);
-                address = handle.AddrOfPinnedObject();
+                address = PinArray(array);
                 whole = HostAliasGroups.WholeArray;
             }
             else
@@ -422,6 +511,39 @@ public sealed class HostAliasHeldArrays
     }
 
     /// <summary>
+    /// CPU: records the buffer (<see cref="HostAliasStaging"/>) of each held array or view that is a member of a group of
+    /// converted elements in <paramref name="arrays"/>, so that the <c>Marshal_</c> of its struct takes the group's
+    /// buffer instead of converting the elements into a shadow of its own. The CPU counterpart of
+    /// <see cref="AddRegions"/>; a group of elements that are read as they are needs none, as every member is the
+    /// caller's memory.
+    /// </summary>
+    /// <param name="groups">The groups of the launch.</param>
+    /// <param name="first">The number of arguments, which is the member number of the first held entry.</param>
+    /// <param name="arrays">The launch's table of arrays.</param>
+    public void AddStagedRegions(HostAliasGroups groups, int first, HostArrayRegions arrays)
+    {
+        for (var i = 0; i < _entries.Count; i++)
+        {
+            var member = first + i;
+            if (!groups.IsMember(member) || groups.GetGroupLayout(groups.GetGroup(member)).ConversionKey == 0)
+            {
+                continue;
+            }
+
+            var buffer = HostAliasStaging.GetBufferPointer(groups, member);
+            ref readonly var entry = ref CollectionsMarshal.AsSpan(_entries)[i];
+            if (entry.Array is { } array)
+            {
+                arrays.RecordShared(array, buffer);
+            }
+            else
+            {
+                arrays.AddSharedView(entry.Address, entry.Length, buffer);
+            }
+        }
+    }
+
+    /// <summary>
     /// CPU: gives each held array or view that is a member of a group of [In] arguments the copy of its group in
     /// <paramref name="copies"/>, so that the copies of the struct arguments that hold it take it.
     /// </summary>
@@ -436,6 +558,15 @@ public sealed class HostAliasHeldArrays
         ShareCopiesPass(groups, first, ranges, copies, ShareEntryKind.WholeArray);
         ShareCopiesPass(groups, first, ranges, copies, ShareEntryKind.TypedArrayView);
         ShareCopiesPass(groups, first, ranges, copies, ShareEntryKind.MemoryView);
+        if (_elementCopies is not null)
+        {
+            foreach (var copyElements in _elementCopies)
+            {
+                copyElements();
+            }
+
+            _elementCopies = null;
+        }
     }
 
     private void ShareCopiesPass(HostAliasGroups groups, int first, ReadOnlySpan<nint> ranges,
@@ -448,7 +579,7 @@ public sealed class HostAliasHeldArrays
                 continue;
             }
 
-            ref readonly var entry = ref CollectionsMarshal.AsSpan(_entries)[i];
+            ref var entry = ref CollectionsMarshal.AsSpan(_entries)[i];
             var entryKind = entry.Array is not null
                 ? ShareEntryKind.WholeArray
                 : entry.RequiresTypedArray
@@ -456,7 +587,13 @@ public sealed class HostAliasHeldArrays
                     : ShareEntryKind.MemoryView;
             if (entryKind == kind)
             {
-                entry.Sharer(groups, first + i, ranges, copies, in entry);
+                var address = entry.Sharer(this, groups, first + i, ranges, copies, ref entry);
+                if (address != 0)
+                {
+                    // [WHY] The holder passes the copy now, so the conversion of the group starts from the copy too: the
+                    // caller's elements hold the arrays that the kernel must not write
+                    _heldRanges[i * HostAliasGroups.RangeFields] = address;
+                }
             }
         }
     }
@@ -470,7 +607,7 @@ public sealed class HostAliasHeldArrays
         GC.SuppressFinalize(this);
         foreach (var pin in _pins)
         {
-            pin.Free();
+            pin.Dispose();
         }
 
         foreach (var pin in _viewPins)
@@ -482,6 +619,7 @@ public sealed class HostAliasHeldArrays
         _viewPins.Clear();
         _entries.Clear();
         _mappedConversions?.Clear();
+        _elementCopies = null;
         _heldRanges = [];
         _heldTraits = [];
         _heldCudaAlignments = [];

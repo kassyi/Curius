@@ -314,7 +314,7 @@ public sealed class HostArrayCopies
 
     private unsafe bool TryGetSharedView<T>(ReadOnlySpan<T> span, out bool hasShared, out Memory<T> shared)
     {
-        if (_viewCopies is null || span.IsEmpty || RuntimeHelpers.IsReferenceOrContainsReferences<T>())
+        if (_viewCopies is null || span.IsEmpty)
         {
             hasShared = false;
             shared = default;

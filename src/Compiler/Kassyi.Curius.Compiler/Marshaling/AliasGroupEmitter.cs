@@ -133,10 +133,10 @@ internal static class AliasGroupEmitter
         }
 
         writer.AppendLine($"{Held} = new();");
-        // [WHY] On CPU, struct field Marshal_ allocates a fresh shadow without HostAliasStaging lookup and
-        // WriteCpuHeldRelease frees Held before WriteCpuConversions, so CPU keeps HeldConversionKey to reject
-        // overlapping CPU-converted held elements explicitly rather than staging them with candidates
-        if (isCuda)
+        // [WHY] A held array of an element type that no argument has keeps a number of its own (HeldConversionKey), and a
+        // group that holds it throws: the launcher has no conversion for it. So does every held array of converted
+        // elements in a CPU launch without the table in which its Marshal_ would find the group's buffer
+        if (isCuda || SharesStagedHeldArrays(sharing))
         {
             foreach (var conversion in plan.Conversions)
             {
@@ -213,7 +213,15 @@ internal static class AliasGroupEmitter
         writer.AppendLine($"{HostTypeNames.GCHandle}.FromIntPtr({Handle}).Free();");
     }
 
-    // if (__curius_aliases != null) { <pins> { <conversion of the converted groups> } }
+    /// <summary>
+    /// CPU: whether the held arrays and views that overlap an argument of converted elements take the buffer of its group
+    /// (<c>HostAliasHeldArrays.AddStagedRegions</c>), which <c>Marshal_</c> finds in the launch's
+    /// <c>HostArrayRegions</c> (<see cref="HeldArrayGate"/>). They then stay pinned until the group was converted back.
+    /// </summary>
+    public static bool SharesStagedHeldArrays(in ArraySharingPlan sharing) =>
+        sharing.Aliases.MayConvertHeldArrays && sharing.ResolvesHeldArrays;
+
+    // if (__curius_aliases != null) { [__curius_alias_held.AddStagedRegions(...);] <pins> { <conversion of the converted groups> } }
     /// <summary>
     /// CPU: converts the groups of converted elements into their buffers before the native call
     /// (<paramref name="toDevice"/>), or back into the host elements after it, pinning the arguments again.
@@ -236,6 +244,9 @@ internal static class AliasGroupEmitter
         using (writer.Scope())
         {
             writer.AppendLineIf(toDevice, $"{Handles} = {hostArrays ?? "new()"};");
+            // [WHY] Before any element is converted: an element may hold an array of the group itself
+            writer.AppendLineIf(toDevice && plan.MayConvertHeldArrays && hostArrays is not null,
+                $"{Held}.AddStagedRegions({Aliases}, {plan.Ranges.Length}, {hostArrays});");
             using (AliasRangeEmitter.WritePinnedRanges(writer, plan.Ranges))
             {
                 WriteConversions(writer, plan, toDevice, isCuda: false, resolves: hostArrays is not null, hostArrays);
@@ -337,7 +348,8 @@ internal static class AliasGroupEmitter
         $"{Aliases}.GetDevicePointer({plan.MemberIndexOf(parameterIndex)})";
 
     // <declarations> [try {]   (CPU, around WriteCpuGroups and the copies)
-    // [WHY] The held arrays stay pinned until the arguments took their copies; a launch that throws on the way (an
+    // [WHY] The held arrays stay pinned until the arguments took their copies, or, when they share the buffer of a
+    // converted group (SharesStagedHeldArrays), until the launch ends; a launch that throws on the way (an
     // overlap that no address aligns, a view that cannot share its group's copy) unpins them in the finally block
     // (WriteCpuHeldRelease) instead of leaving them to the finalizer
     /// <summary>
@@ -443,7 +455,10 @@ internal static class AliasGroupEmitter
     }
 
     // finally { __curius_alias_held?.Free(); }   closing WriteCpuHeldTry
-    /// <summary>CPU: unpins the held arrays, after the arguments took their copies or when the launch threw.</summary>
+    /// <summary>
+    /// CPU: unpins the held arrays, after the arguments took their copies (or after the launch, see
+    /// <see cref="WriteCpuHeldTry"/>) or when the launch threw.
+    /// </summary>
     public static void WriteCpuHeldRelease(SourceWriter writer, in LaunchAliasPlan plan)
     {
         if (!plan.HasHeldArrays)

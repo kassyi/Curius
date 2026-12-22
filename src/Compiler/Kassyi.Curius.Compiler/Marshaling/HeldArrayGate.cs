@@ -4,6 +4,8 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// Whether the caller of a kernel can see an array that the kernel assigned to a <c>T[]</c> field of a struct, or one
 /// that a struct argument holds and the kernel assigned to a <c>ref</c> / <c>out</c> array parameter: only then do its
 /// launchers record the arrays of the launch and resolve such an assignment against them (<see cref="HeldArrayWriteBack"/>).
+/// The CPU launcher also needs the record to give the holders of one array of converted elements one shadow, so a kernel
+/// that has two such holders counts as well.
 /// </summary>
 /// <remarks>
 /// The decision reads the parameter types only, never the kernel's body: a body analysis misses writes through an
@@ -13,7 +15,8 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 internal static class HeldArrayGate
 {
     /// <summary>
-    /// Whether a parameter of <paramref name="kernel"/> lets the caller see an array the kernel assigned:
+    /// Whether a parameter of <paramref name="kernel"/> lets the caller see an array the kernel assigned, or its arguments
+    /// can hold one memory of converted elements twice:
     /// <list type="bullet">
     /// <item>a <c>ref</c> / <c>out</c> struct, or <c>Nullable</c> of one, that holds a <c>T[]</c> or a writable view
     /// (<c>Memory&lt;T&gt;</c>, <c>ArraySegment&lt;T&gt;</c>) at any depth of struct fields;</item>
@@ -23,7 +26,10 @@ internal static class HeldArrayGate
     /// <item>a struct of any ref kind that holds such an array of elements that hold arrays (the caller shares the
     /// elements);</item>
     /// <item>a <c>ref</c> / <c>out</c> array-like parameter whose element type is that of a <c>T[]</c> that another
-    /// parameter holds, which the kernel may assign to it.</item>
+    /// parameter holds, which the kernel may assign to it;</item>
+    /// <item>a struct of any ref kind that holds an array or a view of elements that the CPU launcher converts, beside
+    /// another field or parameter of that element type (<see cref="ConvertedFields"/>): in C# the two may be one memory,
+    /// so the kernel must see one shadow for both.</item>
     /// </list>
     /// The result is not one of them: a launchable result type is unmanaged and holds no array.
     /// </summary>
@@ -44,7 +50,7 @@ internal static class HeldArrayGate
             }
         }
 
-        return false;
+        return ConvertedFields.MayShareMemory(kernel);
     }
 
     /// <summary>
@@ -91,6 +97,93 @@ internal static class HeldArrayGate
         }
 
         return false;
+    }
+
+    // The element types that the CPU launcher converts and that the struct arguments of a kernel hold in array-like
+    // fields, and whether two holders of one of them may be one memory. A read-only view counts: it must see what the
+    // kernel writes through the other holder
+    private sealed class ConvertedFields
+    {
+        private const int MaxDepth = 16;
+
+        private readonly HashSet<ITypeSymbol> _elements = new(SymbolEqualityComparer.Default);
+        private readonly HashSet<ITypeSymbol> _structs = new(SymbolEqualityComparer.Default);
+        private bool _repeats;
+        private bool _isCut;
+
+        // Whether a held element type is held again by another field, or is the element of an array-like parameter or the
+        // type of a parameter passed by reference (one element of an array)
+        public static bool MayShareMemory(IMethodSymbol kernel)
+        {
+            var fields = new ConvertedFields();
+            foreach (var parameter in kernel.Parameters)
+            {
+                var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
+                var isArray = type.TryGetArrayLikeElementType(out var element);
+                fields.Visit(isArray ? element : type, isRepeated: isArray, 0);
+            }
+
+            // A type that the depth bound cut off may hold anything
+            if (fields._isCut || (fields._repeats && fields._elements.Count > 0))
+            {
+                return true;
+            }
+
+            foreach (var parameter in kernel.Parameters)
+            {
+                var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
+                if (type.TryGetArrayLikeElementType(out var element)
+                        ? fields._elements.Contains(element)
+                        : parameter.RefKind != RefKind.None && fields._elements.Contains(type))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // [WHY] Each struct type is walked once, which also ends the walk of a struct that holds itself. A type met again
+        // may hold a converted element a second time, so it counts as a repeat, whatever it holds: a repeat costs only
+        // the record of the launch's arrays, a missed one loses a write
+        private void Visit(ITypeSymbol? type, bool isRepeated, int depth)
+        {
+            if (type?.UnwrapNullable() is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named ||
+                !TypeLayoutCalculator.IsUserStruct(named))
+            {
+                return;
+            }
+
+            if (depth > MaxDepth)
+            {
+                _isCut = true;
+                return;
+            }
+
+            if (!_structs.Add(named))
+            {
+                _repeats = true;
+                return;
+            }
+
+            foreach (var member in StructAbiMembers.Get(named))
+            {
+                var isMemberRepeated = isRepeated || member.Kind == StructAbiMemberKind.InlineArrayElement;
+                var memberType = member.Type.UnwrapNullableArrayLike() ?? member.Type;
+                if (!memberType.TryGetArrayLikeElementType(out var element))
+                {
+                    Visit(memberType, isMemberRepeated, depth + 1);
+                    continue;
+                }
+
+                if (KernelParameterShape.IsConverted(element, HostDialects.Cpu))
+                {
+                    _repeats |= !_elements.Add(element) || isMemberRepeated;
+                }
+
+                Visit(element, isRepeated: true, depth + 1);
+            }
+        }
     }
 
     // [WHY] Each query visits a struct type once per ofHolders value: a struct that holds itself (CS0523, which the IDE
