@@ -966,6 +966,28 @@ public class CrossAssemblyDiagnosticsTests
         Assert.Equal([(Analyzer, 10, 28, 10, 33)], diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id));
     }
 
+    // A built library is searched by the method names of its metadata, a project reference, which has none, by its
+    // symbols. The consumer references the library alone, so that no other assembly gives the answer
+    // mutant: DeclaresTruthOperator returns false for a module without metadata
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    [Scenario(TestScenario.HappyPath)]
+    public void HasImportedTruthOperators_ProjectOrBuiltLibrary_FindsTheDeclaredOperator(bool isProject, bool declares)
+    {
+        var source = declares ? s_truthLibrary : "namespace XasmLib { public struct Plain { public int V; } }";
+        var reference = isProject
+            ? RoslynTestUtility.CreateCompilationAt("XasmLib_0.cs", source)
+                .WithAssemblyName("XasmLib")
+                .ToMetadataReference()
+            : BuildWithoutCurius(source);
+        var consumer = CSharpCompilation.Create("Consumer", references: [reference]);
+
+        Assert.Equal(declares, ImportedStructMembers.HasImportedTruthOperators(consumer));
+    }
+
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

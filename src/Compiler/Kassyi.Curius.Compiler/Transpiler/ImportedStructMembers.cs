@@ -68,9 +68,7 @@ internal static class ImportedStructMembers
     public static bool HasImportedTruthOperators(Compilation compilation) =>
         AnyReferenceDeclares(compilation, s_hasTruthOperatorsByAssembly, static assembly =>
             !IsFrameworkOrCore(assembly.Identity.Name) &&
-            ContainsType(assembly.GlobalNamespace, static type =>
-                type.GetMembers(WellKnownMemberNames.TrueOperatorName).Length > 0 ||
-                type.GetMembers(WellKnownMemberNames.FalseOperatorName).Length > 0));
+            DeclaresTruthOperator(assembly));
 
     private static bool AnyReferenceDeclares(Compilation compilation,
         ConditionalWeakTable<IAssemblySymbol, StrongBox<bool>> cache, Func<IAssemblySymbol, bool> declares)
@@ -81,6 +79,35 @@ internal static class ImportedStructMembers
                 cache.GetValue(assembly, a => new StrongBox<bool>(declares(a))).Value)
             {
                 return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Read from the method names of the metadata: GetMembers on every type would make a symbol of each member of the
+    // assembly, which its symbol keeps for as long as a compilation references it. A reference to a project has no
+    // metadata, and its symbols are walked
+    private static bool DeclaresTruthOperator(IAssemblySymbol assembly)
+    {
+        foreach (var module in assembly.Modules)
+        {
+            if (module.GetMetadata() is not { } metadata)
+            {
+                return ContainsType(assembly.GlobalNamespace, static type =>
+                    type.GetMembers(WellKnownMemberNames.TrueOperatorName).Length > 0 ||
+                    type.GetMembers(WellKnownMemberNames.FalseOperatorName).Length > 0);
+            }
+
+            var reader = metadata.GetMetadataReader();
+            foreach (var handle in reader.MethodDefinitions)
+            {
+                var name = reader.GetMethodDefinition(handle).Name;
+                if (reader.StringComparer.Equals(name, WellKnownMemberNames.TrueOperatorName) ||
+                    reader.StringComparer.Equals(name, WellKnownMemberNames.FalseOperatorName))
+                {
+                    return true;
+                }
             }
         }
 
