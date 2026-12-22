@@ -4425,9 +4425,10 @@ global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gri
 }
 return __curius_auto_result;
 }
+ref readonly global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed __curius_alias_ref_1 = ref inVal;
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 // Find the arguments that overlap: the [In] members of a group share one copy
-fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in inVal)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref refVal), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref outVal), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref nested), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(probe))
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_alias_ref_1)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref refVal), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref outVal), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref nested), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(probe))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[36];
 __curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
@@ -4467,6 +4468,10 @@ __curius_alias_ranges[33] = sizeof(global::System.Int64);
 __curius_alias_ranges[34] = 8;
 __curius_alias_ranges[35] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 36), new byte[] {5, 3, 3, 11, 3, 11}, "inVal,refVal,outVal,arr,nested,probe", stackalloc int[] {-1, -1, -1, -1, -1, 8});
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_alias_ref_1 = ref global::Kassyi.Curius.Runtime.Interop.HostAliasCopies.GetHostReference<global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed>(__curius_aliases, 0, new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 36), in __curius_alias_ref_1);
+}
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -4479,19 +4484,17 @@ for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.
 __curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel();
 }
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
-fixed (global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed* __curius_race_pin_0 = &inVal)
-fixed (global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed* __curius_race_pin_1 = &refVal)
-fixed (global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed* __curius_race_pin_2 = arr)
-fixed (global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoNested* __curius_race_pin_3 = &nested)
-fixed (global::System.Int64* __curius_race_pin_4 = probe)
+fixed (global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed* __curius_race_pin_0 = &refVal)
+fixed (global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed* __curius_race_pin_1 = arr)
+fixed (global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoNested* __curius_race_pin_2 = &nested)
+fixed (global::System.Int64* __curius_race_pin_3 = probe)
 {
 global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
 [
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)1 * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), "inVal"),
-new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)1 * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), "refVal"),
-new((global::System.IntPtr)__curius_race_pin_2, (global::System.IntPtr)(arr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), "arr"),
-new((global::System.IntPtr)__curius_race_pin_3, (global::System.IntPtr)1 * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoNested), sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoNested), "nested"),
-new((global::System.IntPtr)__curius_race_pin_4, (global::System.IntPtr)(probe?.Length ?? 0) * sizeof(global::System.Int64), sizeof(global::System.Int64), "probe")
+new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)1 * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), "refVal"),
+new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(arr?.Length ?? 0) * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoMixed), "arr"),
+new((global::System.IntPtr)__curius_race_pin_2, (global::System.IntPtr)1 * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoNested), sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffAutoNested), "nested"),
+new((global::System.IntPtr)__curius_race_pin_3, (global::System.IntPtr)(probe?.Length ?? 0) * sizeof(global::System.Int64), sizeof(global::System.Int64), "probe")
 ];
 global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
@@ -4540,7 +4543,7 @@ try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel(val, in inVal, ref refVal, ref outVal, arr, ref nested, probe, __curius_contexts[__curius_linear_tid], ref __curius_auto_result[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__AutoLayoutAllPositionsKernel(val, in __curius_alias_ref_1, ref refVal, ref outVal, arr, ref nested, probe, __curius_contexts[__curius_linear_tid], ref __curius_auto_result[__curius_linear_tid]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("MarshalingBoundaryDifferentialKernels.AutoLayoutAllPositionsKernel");
@@ -4621,7 +4624,7 @@ try
 if (__curius_aliases != null)
 {
 __curius_alias_handles = new();
-fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in inVal)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref refVal), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref outVal), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref nested), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(probe))
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_alias_ref_1)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref refVal), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref outVal), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref nested), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(probe))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[36];
 __curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
@@ -4752,7 +4755,7 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingBoundaryDifferentialKe
 }
 if (__curius_aliases != null)
 {
-fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in inVal)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref refVal), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref outVal), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref nested), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(probe))
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref global::System.Runtime.CompilerServices.Unsafe.AsRef(in __curius_alias_ref_1)), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref refVal), __curius_alias_pin_3 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref outVal), __curius_alias_pin_4 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(arr), __curius_alias_pin_5 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref nested), __curius_alias_pin_6 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(probe))
 {
 global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[36];
 __curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;

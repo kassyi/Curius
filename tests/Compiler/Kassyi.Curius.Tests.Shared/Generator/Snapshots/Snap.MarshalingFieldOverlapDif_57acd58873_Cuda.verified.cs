@@ -4144,8 +4144,9 @@ global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferenti
 }
 else
 {
-for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+if (__curius_aliases.GetGroup(0) == __curius_alias_group)
 {
+int __curius_alias_index = (int)(__curius_aliases.GetOffset(0) / sizeof(global::Kassyi.Curius.Tests.Shared.Differential.DiffDeepBag));
 global::Kassyi.Curius.Tests.Shared.Differential.MarshalingFieldOverlapDifferentialKernels.AotContexts.UnmarshalArrays_DiffDeepBag(in __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], hStream);
 }
 }

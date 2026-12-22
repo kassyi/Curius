@@ -1853,11 +1853,17 @@
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoArrayFieldAndArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoArrayFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InAutoArrayFieldAndInElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InAutoArrayFieldAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InAutoSliceAndInArrayFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayFieldAndInElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayFieldAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefArrayFieldAndWrittenInElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefMemoryFieldAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.InRefOptMemoryFieldAndInSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefArrayFieldAndAssignedElementArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefArrayFieldAndInTagKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefArrayFieldAndRefElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefArrayFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.RefMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}

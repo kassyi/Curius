@@ -7230,6 +7230,12 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrFieldReference/Field": {matched: 2, unobservable: 4}
     "IrVariableReference/Parameter": {matched: 6}
+  "HeldAliasDifferentialKernels.InAutoArrayFieldAndInElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 3}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "HeldAliasDifferentialKernels.InAutoArrayFieldAndInSliceKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 11}
@@ -7242,13 +7248,39 @@
     "IrElementReference/NullChecked": {matched: 6}
     "IrFieldReference/Field": {matched: 4, unobservable: 2}
     "IrVariableReference/Parameter": {matched: 6}
+  "HeldAliasDifferentialKernels.InRefArrayAndInElementKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 5}
+  "HeldAliasDifferentialKernels.InRefArrayFieldAndInElementKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 6}
+    "IrFieldReference/Field": {matched: 4, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 5}
   "HeldAliasDifferentialKernels.InRefArrayFieldAndInSliceKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 13}
     "IrElementReference/NullChecked": {matched: 7, unobservable: 1}
     "IrFieldReference/Field": {matched: 4, unobservable: 2}
     "IrVariableReference/Parameter": {matched: 6}
+  "HeldAliasDifferentialKernels.InRefArrayFieldAndWrittenInElementKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 4, unobservable: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
   "HeldAliasDifferentialKernels.InRefMemoryFieldAndInSliceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrElementReference/NullChecked": {matched: 4, unobservable: 2}
+    "IrFieldReference/Field": {matched: 2, unobservable: 4}
+    "IrVariableReference/Parameter": {matched: 6}
+  "HeldAliasDifferentialKernels.InRefOptMemoryFieldAndInSliceKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 13}
     "IrElementReference/NullChecked": {matched: 4, unobservable: 2}
@@ -7260,6 +7292,13 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrFieldReference/Field": {matched: 2, unobservable: 2}
     "IrVariableReference/Parameter": {matched: 5}
+  "HeldAliasDifferentialKernels.RefArrayFieldAndInTagKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "HeldAliasDifferentialKernels.RefArrayFieldAndRefElementKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 7}

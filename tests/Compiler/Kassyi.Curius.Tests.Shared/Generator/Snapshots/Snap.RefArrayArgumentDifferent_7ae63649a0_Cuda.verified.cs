@@ -10974,8 +10974,9 @@ global::Kassyi.Curius.Tests.Shared.Differential.RefArrayArgumentDifferentialKern
 }
 else
 {
-for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+if (__curius_aliases.GetGroup(0) == __curius_alias_group)
 {
+int __curius_alias_index = (int)(__curius_aliases.GetOffset(0) / sizeof(global::Kassyi.Curius.Tests.Shared.Differential.RefArrayHolder));
 global::Kassyi.Curius.Tests.Shared.Differential.RefArrayArgumentDifferentialKernels.AotContexts.UnmarshalArrays_RefArrayHolder(in __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
 }
 }
@@ -11424,8 +11425,9 @@ global::Kassyi.Curius.Tests.Shared.Differential.RefArrayArgumentDifferentialKern
 }
 else
 {
-for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+if (__curius_aliases.GetGroup(0) == __curius_alias_group)
 {
+int __curius_alias_index = (int)(__curius_aliases.GetOffset(0) / sizeof(global::Kassyi.Curius.Tests.Shared.Differential.RefArrayHolder));
 global::Kassyi.Curius.Tests.Shared.Differential.RefArrayArgumentDifferentialKernels.AotContexts.UnmarshalArrays_RefArrayHolder(in __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
 }
 }
@@ -12326,8 +12328,9 @@ global::Kassyi.Curius.Tests.Shared.Differential.RefArrayArgumentDifferentialKern
 }
 else
 {
-for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+if (__curius_aliases.GetGroup(0) == __curius_alias_group)
 {
+int __curius_alias_index = (int)(__curius_aliases.GetOffset(0) / sizeof(global::Kassyi.Curius.Tests.Shared.Differential.PrivateItemsHolder));
 global::Kassyi.Curius.Tests.Shared.Differential.RefArrayArgumentDifferentialKernels.AotContexts.UnmarshalArrays_PrivateItemsHolder(in __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
 }
 }
