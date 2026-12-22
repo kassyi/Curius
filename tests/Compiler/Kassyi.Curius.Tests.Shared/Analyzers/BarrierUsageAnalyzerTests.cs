@@ -1367,11 +1367,13 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     }
 
     // A kernel that both CPU paths run on stacks keeps the reference and the span on the thread's stack, so only the
-    // device function, which a kernel that falls back may run as a state machine, is reported then
+    // device function, which a kernel that falls back may run as a state machine, is reported then. An unset switch of
+    // one path lets that path move the kernel to stacks too; the compilation has no native stacks unless asked for
     // mutant: reporting without the eligibility of the kernel keeps 4 reports with both models set to Stack
     [Theory]
     [InlineData("", "", 4)]
-    [InlineData("Stack", "", 4)]
+    [InlineData("Stack", "", 2)]
+    [InlineData("Stack", "StateMachine", 4)]
     [InlineData("", "Stack", 4)]
     [InlineData("Stack", "Stack", 2)]
     [Scenario(TestScenario.Boundary)]

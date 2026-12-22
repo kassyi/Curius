@@ -152,7 +152,11 @@ public class RefLocalAcrossSplitDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task RefLocal_HeldAcrossSplit_StateMachineThrowsWithoutAFrameField()
     {
-        var generated = GeneratedSource(await RunAsync(TestCase, "Cpu"));
+        var onStateMachine = new Dictionary<string, string>
+        {
+            ["build_property.CuriusManagedBarrierModel"] = "StateMachine"
+        };
+        var generated = GeneratedSource(await RunAsync(TestCase, "Cpu", onStateMachine));
 
         Assert.Contains(
             "throw new global::System.NotSupportedException(\"HeldAcrossSyncThreads cannot run on the CPU: the ref " +
@@ -183,11 +187,14 @@ public class RefLocalAcrossSplitDiagnosticsTests
             StringComparison.Ordinal);
     }
 
-    private static async Task<KernelDiagnosticsRun> RunAsync(string testCase, string dialect)
+    private static async Task<KernelDiagnosticsRun> RunAsync(
+        string testCase,
+        string dialect,
+        Dictionary<string, string>? options = null)
     {
         var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", testCase);
         var compilation = RoslynTestUtility.CreateCompilationAt(path, RoslynTestUtility.ReadTestCase(testCase));
-        return await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+        return await KernelDiagnostics.RunCompilationAsync(compilation, dialect, options);
     }
 
     private static IEnumerable<SyntaxTree> GeneratedTrees(KernelDiagnosticsRun run) =>

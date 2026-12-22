@@ -405,11 +405,11 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
                 work.SourcePath,
                 artifacts.ObjPath,
                 work.Arch,
+                work.RunsOnNativeStacks,
                 Log,
                 CancellationToken,
                 _sanitizers,
-                artifacts.VcPdbPath,
-                work.RunsOnNativeStacks))
+                artifacts.VcPdbPath))
         {
             return false;
         }
@@ -442,10 +442,10 @@ public class CompileCppToNativeTask : CompileKernelTaskBase
                     target.UnitObjectPaths,
                     target.OutputDllPath,
                     target.Arch,
+                    target.RunsOnNativeStacks,
                     Log,
                     CancellationToken,
-                    _sanitizers,
-                    target.RunsOnNativeStacks))
+                    _sanitizers))
             {
                 return false;
             }

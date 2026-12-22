@@ -107,8 +107,8 @@ internal enum FormSupport
 /// <param name="LiftedOnStacks">
 /// Whether the diagnostic is dropped today when the CPU paths run the method on stacks. Most rows ask
 /// <see cref="CpuModelChoice.RunsOnStacksOnEveryPath"/> for the method. <see cref="StateMachineOnlyForm.StackOnlyImport"/>
-/// (CURI0089) asks the configuration alone: it is dropped when both paths are configured for stacks, whatever the
-/// method. <see cref="StateMachineOnlyForm.StackArrayAcrossBarrier"/> is reported by the state machine lowering of a
+/// (CURI0089) is dropped when both paths are configured for stacks, whatever the method, or when the method runs on
+/// stacks on every path. <see cref="StateMachineOnlyForm.StackArrayAcrossBarrier"/> is reported by the state machine lowering of a
 /// path, so a path that writes the method on stacks never reports it.
 /// </param>
 /// <param name="NativeStack">What the native stack form does with it.</param>

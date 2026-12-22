@@ -139,10 +139,32 @@ internal static class NativeModuleAssembler
     /// Whether the native module of a build runs the GPU threads of a block on native stacks, as the prelude
     /// (<see cref="GetPreludeSource(in GeneratorConfig, bool)"/>) and the line that the module carries for the build
     /// task (<c>NativeStacksLine</c>) read it; the task adds the compile and link flags the stacks need from that line.
-    /// Today it is the project property (<see cref="GeneratorConfig.RunsOnNativeStacks"/>), which the lowering of the
-    /// kernels and device functions still reads by itself.
+    /// It does when a kernel of <paramref name="kernels"/> was written in its stack form, and always under the project
+    /// switch <c>Stack</c>.
     /// </summary>
-    public static bool DecideRunsOnNativeStacks(in GeneratorConfig config) => config.RunsOnNativeStacks;
+    public static bool DecideRunsOnNativeStacks(in GeneratorConfig config,
+        ImmutableArray<TranspiledKernelResult> kernels)
+    {
+#pragma warning disable RS0030 // Under the project switch the module keeps the runtime even when every kernel falls back
+        if (config.RunsOnNativeStacks)
+#pragma warning restore RS0030
+        {
+            return true;
+        }
+
+        if (!kernels.IsDefault)
+        {
+            foreach (var kernel in kernels)
+            {
+                if (kernel.RunsOnNativeStack)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>
     /// The prelude that precedes the device code in the dialect's native module, with the native stack runtime header

@@ -8,6 +8,7 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 internal sealed class GpuKernelValidationWalker : PooledWalker<GpuKernelValidationWalker>
 {
     private ValidationContext _context;
+    private ImmutableArray<SyntaxNode>.Builder? _visited;
     internal ValidationContext Context => _context;
 
     public static GpuKernelValidationWalker Rent(ValidationContext context)
@@ -17,7 +18,22 @@ internal sealed class GpuKernelValidationWalker : PooledWalker<GpuKernelValidati
         return walker;
     }
 
-    protected override void OnReturn() => _context = default;
+    /// <summary>
+    /// A walker that runs no rule and adds to <paramref name="visited"/> the nodes that the rules are run on, so that a
+    /// finder that has to look where a rule reports walks as the report does.
+    /// </summary>
+    internal static GpuKernelValidationWalker RentToCollect(ImmutableArray<SyntaxNode>.Builder visited)
+    {
+        var walker = RentCore();
+        walker._visited = visited;
+        return walker;
+    }
+
+    protected override void OnReturn()
+    {
+        _context = default;
+        _visited = null;
+    }
 
     public override void VisitMethodDeclaration(MethodDeclarationSyntax node)
     {
@@ -240,6 +256,12 @@ internal sealed class GpuKernelValidationWalker : PooledWalker<GpuKernelValidati
 
     private void Analyze<TNode>(TNode node) where TNode : SyntaxNode
     {
+        if (_visited is { } visited)
+        {
+            visited.Add(node);
+            return;
+        }
+
         foreach (var rule in SyntaxValidationRules<TNode>.All)
         {
             rule.Analyze(node, ref _context);

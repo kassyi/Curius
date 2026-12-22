@@ -54,7 +54,8 @@ public class CpuModelChoiceTests
         {
             Assert.Equal(
                 FormerFindStateMachineReason(method, models),
-                CpuModelChoice.FindStateMachineReason(method.Symbol, method.Declaration, method.Model, models));
+                CpuModelChoice.FindStateMachineReason(method.Symbol, method.Declaration, method.Model, models,
+                    CpuAnalysisStage.Source));
         }
     }
 
@@ -78,7 +79,8 @@ public class CpuModelChoiceTests
 
             Assert.Equal(
                 expected,
-                CpuModelChoice.RunsOnStacksOnEveryPath(method.Symbol, method.Declaration, method.Model, models));
+                CpuModelChoice.RunsOnStacksOnEveryPath(method.Symbol, method.Declaration, method.Model, models,
+                    CpuAnalysisStage.Source));
         }
     }
 
@@ -95,9 +97,9 @@ public class CpuModelChoiceTests
         foreach (var method in s_methods.Value)
         {
             var nativeDecision = CpuModelChoice.Decide(
-                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native);
+                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native, CpuAnalysisStage.Source);
             var managedDecision = CpuModelChoice.Decide(
-                method.Symbol, method.Declaration, method.Model, models, CpuPath.Managed);
+                method.Symbol, method.Declaration, method.Model, models, CpuPath.Managed, CpuAnalysisStage.Source);
 
             AssertDecision(nativeDecision, nativeOnStack, buildsCpuPaths,
                 method.NativeReason);
@@ -132,7 +134,7 @@ public class CpuModelChoiceTests
         foreach (var method in s_methods.Value)
         {
             var decision = CpuModelChoice.Decide(
-                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native);
+                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native, CpuAnalysisStage.Source);
 
             Assert.Equal(new CpuModelDecision(CpuModel.StateMachine, StackOnlyExecution.DefaultStateMachine), decision);
             Assert.NotEqual(StackOnlyExecution.DefaultStateMachine, method.NativeReason);

@@ -317,10 +317,27 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
     private static void Check(ISymbol symbol, ISymbol named, Location location, ref ValidationContext context)
     {
         foreach (var problem in FindProblems(symbol, named, context.SemanticModel.Compilation, context.Dialect.IsCuda,
-                     context.NeedsManagedStateMachines, context.BothOnStacks))
+                     context.NeedsManagedStateMachines, context.BothOnStacks || RunsOnStacksOnBothPaths(in context)))
         {
             ReportProblem(problem, location, ref context);
         }
+    }
+
+    // Whether the method being checked runs on stacks on both CPU paths whatever the project switches ask for: its own
+    // attribute or, with no switch, the forms it holds move it there (CpuModelChoice)
+    private static bool RunsOnStacksOnBothPaths(in ValidationContext context)
+    {
+        if (context.BarrierModels is not { } models ||
+            !context.MethodSymbol.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration) ||
+            declaration.SyntaxTree != context.SemanticModel.SyntaxTree)
+        {
+            return false;
+        }
+
+        var (bodyDeclaration, bodyModel) = GpuKernelGenerator.GetBodyDeclaration(
+            declaration, context.MethodSymbol, context.SemanticModel);
+        return CpuModelChoice.RunsOnStacksOnEveryPath(
+            context.MethodSymbol, bodyDeclaration, bodyModel, models, CpuAnalysisStage.Source);
     }
 
     /// <summary>
@@ -371,8 +388,8 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
 
     /// <summary>
     /// The uses in <paramref name="method"/> of a function of another assembly that has only a stack form
-    /// (<see cref="IsStackOnlyUse"/>), at the places this rule reports them: the walk of
-    /// <see cref="GpuKernelValidationWalker"/> over the same nodes, asking <see cref="FindUses"/> at each.
+    /// (<see cref="IsStackOnlyUse"/>), at the places this rule reports them: the nodes that
+    /// <see cref="GpuKernelValidationWalker"/> visits, asking <see cref="FindUses"/> at each.
     /// </summary>
     /// <param name="method">The kernel or device function.</param>
     /// <param name="model">The semantic model of its tree.</param>
@@ -389,7 +406,13 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
 
         var found = ImmutableArray.CreateBuilder<StackOnlyUse>();
-        foreach (var node in method.DescendantNodesAndSelf())
+        var nodes = ImmutableArray.CreateBuilder<SyntaxNode>();
+        using (var walker = GpuKernelValidationWalker.RentToCollect(nodes))
+        {
+            walker.Visit(method);
+        }
+
+        foreach (var node in nodes)
         {
             foreach (var use in FindUses(node, model))
             {

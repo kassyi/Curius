@@ -101,7 +101,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var assignment = (AssignmentExpressionSyntax)context.Node;
         if (StateMachineOnlyFormFinder.FindRefReturnTargetValue(
                 assignment, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnlyKernel(context, models))
+            !IsStackOnly(context, models))
         {
             ReportFrameUnholdable(context, finding);
         }
@@ -119,7 +119,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
         if (StateMachineOnlyFormFinder.FindAfterRefStructValue(invocation, context.SemanticModel,
                 models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnlyKernel(context, models))
+            !IsStackOnly(context, models))
         {
             ReportFrameUnholdable(context, finding);
         }
@@ -127,28 +127,43 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
     // [WHY] A kernel that both CPU paths run on stacks keeps the reference or the span in a local of the thread's stack
     // and is translated in place as on CUDA; it never falls back to the state machine, whose frame cannot carry them
-    // (#2105). A device function stays reported: one that is eligible itself still runs as a state machine when a kernel
-    // that falls back calls it, which only the generator sees (HeldRefLocalReports). Asked only once a report is found,
-    // as the eligibility walks the body
-    private static bool IsStackOnlyKernel(SyntaxNodeAnalysisContext context, CpuBarrierModels models) =>
-        CpuModelConfiguration.MayRunOnStacksOnEveryPath(models) &&
-        context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } declaration &&
-        context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
-        method.HasAttribute(KnownAttributes.GpuKernel) &&
-        CpuModelChoice.RunsOnStacksOnEveryPath(method, declaration, context.SemanticModel, models) &&
-        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel);
+    // (#2105). Under a project switch of Stack a device function stays reported: one that is eligible itself still runs
+    // as a state machine when a kernel that falls back calls it, which only the generator sees (HeldRefLocalReports).
+    // With no switch no kernel falls back, so the kernels that reach the function decide. Asked only once a report is
+    // found, as the eligibility walks the body
+    private static bool IsStackOnly(SyntaxNodeAnalysisContext context, CpuBarrierModels models)
+    {
+        if (context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is not { } declaration ||
+            context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is not { } method)
+        {
+            return false;
+        }
+
+        var isKernel = method.HasAttribute(KnownAttributes.GpuKernel);
+        if (!isKernel &&
+            (!method.HasDeviceFunctionAttribute() ||
+             CpuModelConfiguration.ProjectRequest(models, CpuPath.Native) != CpuModelRequest.Auto ||
+             CpuModelConfiguration.ProjectRequest(models, CpuPath.Managed) != CpuModelRequest.Auto))
+        {
+            return false;
+        }
+
+        return CpuModelChoice.RunsOnStacksOnEveryPath(
+                   method, declaration, context.SemanticModel, models, CpuAnalysisStage.Source) &&
+               KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, !isKernel);
+    }
 
     // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
     // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
     // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
     // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
-    private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol kernel, MethodDeclarationSyntax declaration,
-        SemanticModel model) =>
-        !SuspensionAnalysis.ReachesActiveMaskOnStack(kernel, model.Compilation) ||
+    private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol method, MethodDeclarationSyntax declaration,
+        SemanticModel model, bool isDeviceFunction) =>
+        !SuspensionAnalysis.ReachesActiveMaskOnStack(method, model.Compilation) ||
         (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
-         StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&
+         StackBodies.Get(declaration, model, method.OriginalDefinition, isDeviceFunction).Body is { } body &&
          body.IrLoweredStatements.Contains(statement.Span));
 
     private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context, StateMachineOnlyFinding finding) =>

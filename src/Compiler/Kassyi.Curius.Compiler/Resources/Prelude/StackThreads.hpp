@@ -33,7 +33,7 @@
 // [WHY] The stack range that the sanitizer is told about is read from the thread information block, which is known for
 // x64
 #if defined(__CURIUS_STACK_ASAN) && defined(_WIN32) && !defined(_M_X64)
-#error "CuriusNativeBarrierModel=Stack with AddressSanitizer on Windows is supported for x64 only"
+#error "A kernel of this module runs on CPU stacks, which AddressSanitizer on Windows supports for x64 only"
 #endif
 
 // An instrumented local of the frame that leaves a stack for good would stay poisoned: the code that runs after the
@@ -90,7 +90,7 @@ __asm__(
     "  movq %r13, %rdi\n  callq *%r12\n  ud2\n.size __curius_stack_trampoline,.-__curius_stack_trampoline\n"
     ".popsection\n");
 #else
-#error "CuriusNativeBarrierModel=Stack supports Windows and x86-64 Linux only"
+#error "A kernel of this module runs on CPU stacks, which only Windows and x86-64 Linux support"
 #endif
 
 struct __curius_stack_block_base;

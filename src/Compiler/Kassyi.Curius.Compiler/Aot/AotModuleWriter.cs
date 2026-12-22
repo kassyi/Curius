@@ -29,7 +29,7 @@ internal static class AotModuleWriter
         var commonDeviceSource = imports.Source + NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, isCuda);
         var symbolSites = CollectSymbolSites(context, kernelMethods);
         var kernelSources = CollectKernelSources(kernelMethods, isCuda, out var kernelItems);
-        var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config);
+        var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config, kernelMethods);
         // The headers a module needs are chosen from its device code and its kernels
         var preludeSource = BuildPreludeSource(config, runsOnNativeStacks,
             commonDeviceSource + " " + NativeModuleAssembler.FindOnDemandMarks(kernelMethods, isCuda));

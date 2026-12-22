@@ -33,19 +33,27 @@ internal readonly record struct ManagedStackDeviceForm(string Id, HostClassHeade
 internal static class ManagedStackFormCollector
 {
     /// <summary>
-    /// The stack forms of <paramref name="compilation"/> under <paramref name="model"/>: kernels and device functions
-    /// when <paramref name="model"/> is <see cref="ManagedBarrierModel.Stack"/>, device functions only when
-    /// <paramref name="exportDeviceCode"/> is <see langword="true"/>, and none otherwise.
+    /// The stack forms of <paramref name="compilation"/>: those of the kernels that <see cref="CpuModelChoice"/> runs
+    /// on stacks on the managed path, and those of the device functions when such a kernel or the project switch
+    /// <c>Stack</c> may call them, or <paramref name="exportDeviceCode"/> is <see langword="true"/>.
     /// </summary>
-    public static ManagedStackForms Collect(Compilation compilation, ManagedBarrierModel model,
-        bool exportDeviceCode, CancellationToken cancellationToken) =>
-        model == ManagedBarrierModel.Stack || exportDeviceCode
-            ? Collect(compilation, includeKernels: model == ManagedBarrierModel.Stack, cancellationToken)
+    public static ManagedStackForms Collect(Compilation compilation, CpuBarrierModels models, bool exportDeviceCode,
+        CancellationToken cancellationToken)
+    {
+        var projectStack = CpuModelConfiguration.ProjectRequest(models, CpuPath.Managed) == CpuModelRequest.Stack;
+        var kernels = new List<IMethodSymbol>();
+        var devices = new List<IMethodSymbol>();
+        // Only the project switch Stack lists what stays on the state machine
+        var fallbacks = projectStack ? ImmutableArray.CreateBuilder<StateMachineFallback>() : null;
+        CollectFunctions(compilation, models, kernels, devices, fallbacks, cancellationToken);
+        return projectStack || kernels.Count > 0 || exportDeviceCode
+            ? Generate(compilation, kernels, devices, fallbacks, cancellationToken)
             : default;
+    }
 
     /// <summary>
-    /// The kernels with their stack forms attached: a kernel whose managed path runs a copy of its body and that has a
-    /// stack form supports the stack model (<see cref="KernelHostModel.SupportsManagedStack"/>).
+    /// The kernels with their stack forms attached: a kernel that has one supports the stack model
+    /// (<see cref="KernelHostModel.SupportsManagedStack"/>).
     /// </summary>
     public static ImmutableArray<TranspiledKernelResult> Attach(ImmutableArray<TranspiledKernelResult> kernels,
         ManagedStackForms forms)
@@ -64,26 +72,19 @@ internal static class ManagedStackFormCollector
         var attached = ImmutableArray.CreateBuilder<TranspiledKernelResult>(kernels.Length);
         foreach (var kernel in kernels)
         {
-            var host = kernel.Host with { SupportsManagedStack = true };
-            // A launcher that cannot pass the arguments to the stack form keeps the state machine
-            attached.Add(kernel.Host.ManagedMode == ManagedKernelMode.Copy &&
-                         byName.TryGetValue(kernel.Host.KernelName, out var source) &&
-                         CSharpExecutionPlan.CreateForStack(host).CannotRunReason is null
-                ? kernel with { ManagedStackSource = source, Host = host }
+            attached.Add(byName.TryGetValue(kernel.Host.KernelName, out var source)
+                ? kernel with { ManagedStackSource = source, Host = kernel.Host with { SupportsManagedStack = true } }
                 : kernel);
         }
 
         return attached.MoveToImmutable();
     }
 
-    private static ManagedStackForms Collect(Compilation compilation, bool includeKernels,
+    private static ManagedStackForms Generate(Compilation compilation, List<IMethodSymbol> kernels,
+        List<IMethodSymbol> candidates, ImmutableArray<StateMachineFallback>.Builder? fallbacks,
         CancellationToken cancellationToken)
     {
-        var kernels = new List<IMethodSymbol>();
-        var devices = new List<IMethodSymbol>();
-        var fallbacks = includeKernels ? ImmutableArray.CreateBuilder<StateMachineFallback>() : null;
-        CollectFunctions(compilation, kernels, devices, fallbacks, cancellationToken);
-
+        var devices = FilterDevices(compilation, candidates, fallbacks, cancellationToken);
         var deviceSources = new Dictionary<IMethodSymbol, string>(SymbolEqualityComparer.Default);
         foreach (var device in devices)
         {
@@ -123,21 +124,18 @@ internal static class ManagedStackFormCollector
         }
 
         var kernelForms = ImmutableArray.CreateBuilder<ManagedStackKernelForm>();
-        if (includeKernels)
+        foreach (var kernel in kernels)
         {
-            foreach (var kernel in kernels)
+            cancellationToken.ThrowIfCancellationRequested();
+            if (CallsFunctionWithoutForm(kernel, compilation, deviceSources, out var fallbackReason))
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (CallsFunctionWithoutForm(kernel, compilation, deviceSources, out var fallbackReason))
-                {
-                    fallbacks?.Add(new StateMachineFallback(KernelHostNames.GetMessageName(kernel), fallbackReason));
-                    continue;
-                }
+                fallbacks?.Add(new StateMachineFallback(KernelHostNames.GetMessageName(kernel), fallbackReason));
+                continue;
+            }
 
-                if (TryGenerate(kernel, compilation, isKernel: true, fallbacks) is { } source)
-                {
-                    kernelForms.Add(new ManagedStackKernelForm(GlobalCppNames.GetKernelName(kernel), source));
-                }
+            if (TryGenerate(kernel, compilation, isKernel: true, fallbacks) is { } source)
+            {
+                kernelForms.Add(new ManagedStackKernelForm(GlobalCppNames.GetKernelName(kernel), source));
             }
         }
 
@@ -147,10 +145,10 @@ internal static class ManagedStackFormCollector
             fallbacks is not null ? fallbacks.ToImmutable().AsEquatableArray() : default);
     }
 
-    // The kernels and device functions that can have a stack form, each once (a partial method by its defining part),
-    // in the order of their first declaration; when collecting fallbacks, those that stay on the managed state machine
-    // go to <fallbacks> with the reason (ManagedStackEligibility)
-    private static void CollectFunctions(Compilation compilation, List<IMethodSymbol> kernels,
+    // The kernels that run on managed stacks and the device functions of the compilation, each once (a partial method
+    // by its defining part), in the order of their first declaration; when collecting fallbacks, the kernels that stay
+    // on the managed state machine go to <fallbacks> with the reason (ManagedStackEligibility)
+    private static void CollectFunctions(Compilation compilation, CpuBarrierModels models, List<IMethodSymbol> kernels,
         List<IMethodSymbol> devices, ImmutableArray<StateMachineFallback>.Builder? fallbacks,
         CancellationToken cancellationToken)
     {
@@ -175,42 +173,77 @@ internal static class ManagedStackFormCollector
                     continue;
                 }
 
-                var isKernel = method.HasAttribute(KnownAttributes.GpuKernel);
-                if (fallbacks is not null && isKernel &&
-                    KernelDeclaration.IsLaunchable(method, compilation, cancellationToken))
+                if (method.HasAttribute(KnownAttributes.GpuKernel))
                 {
-                    // Kernels whose ManagedMode is Unavailable (CURI0119) or UserMethod do not run as a managed state machine
-                    if (IsManagedCopyExcluded(method, compilation))
-                    {
-                        continue;
-                    }
-
-                    if (ManagedStackEligibility.FindKernelReason(method, compilation) is not { } reason)
-                    {
-                        kernels.Add(method);
-                    }
-                    else if (reason.Name != nameof(NativeStackObstacle.NoBlockBarrier))
-                    {
-                        fallbacks.Add(new StateMachineFallback(KernelHostNames.GetMessageName(method), reason));
-                    }
+                    CollectKernel(compilation, models, method, kernels, fallbacks, cancellationToken);
                 }
-                else if (!isKernel &&
-                         method.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
+                else if (method.HasAttribute(KnownAttributes.GpuDeviceFunction) &&
                          !method.IsPartialWithoutImplementation())
                 {
-                    if (ManagedStackEligibility.FindFunctionReason(method, compilation) is not { } reason)
-                    {
-                        devices.Add(method);
-                    }
-                    else if (fallbacks is not null &&
-                             SuspensionAnalysis.IsSuspendingFunction(method, compilation) &&
-                             reason.Name != nameof(NativeStackObstacle.NoBlockBarrier))
-                    {
-                        fallbacks.Add(new StateMachineFallback(KernelHostNames.GetMessageName(method), reason));
-                    }
+                    devices.Add(method);
                 }
             }
         }
+    }
+
+    private static void CollectKernel(Compilation compilation, CpuBarrierModels models, IMethodSymbol method,
+        List<IMethodSymbol> kernels, ImmutableArray<StateMachineFallback>.Builder? fallbacks,
+        CancellationToken cancellationToken)
+    {
+        var (request, fromAttribute) = CpuModelChoice.GetRequest(method, models, CpuPath.Managed);
+        // A CUDA-only project runs no CPU path, so only its project switch Stack asks for forms. Kernels whose
+        // ManagedMode is Unavailable (CURI0119) or UserMethod do not run a copy that a stack form could replace
+        if (request == CpuModelRequest.StateMachine ||
+            (!models.BuildsCpuPaths && (request != CpuModelRequest.Stack || fromAttribute)) ||
+            !KernelDeclaration.IsLaunchable(method, compilation, cancellationToken) ||
+            IsManagedCopyExcluded(method, compilation) ||
+            !KernelCallClosure.GetKernels(compilation)
+                .TryGetValue(GlobalCppNames.GetKernelName(method), out var kernel))
+        {
+            return;
+        }
+
+        var onStacks = CpuModelChoice.Decide(method, kernel.Declaration, kernel.Model, models, CpuPath.Managed,
+            CpuAnalysisStage.Lowered).Model == CpuModel.Stack;
+        if (!onStacks && fallbacks is null)
+        {
+            return;
+        }
+
+        if (ManagedStackEligibility.FindKernelReason(method, compilation) is not { } reason)
+        {
+            if (onStacks)
+            {
+                kernels.Add(method);
+            }
+        }
+        else if (reason.Name != nameof(NativeStackObstacle.NoBlockBarrier))
+        {
+            fallbacks?.Add(new StateMachineFallback(KernelHostNames.GetMessageName(method), reason));
+        }
+    }
+
+    // The device functions that can have a stack form
+    private static List<IMethodSymbol> FilterDevices(Compilation compilation, List<IMethodSymbol> candidates,
+        ImmutableArray<StateMachineFallback>.Builder? fallbacks, CancellationToken cancellationToken)
+    {
+        var devices = new List<IMethodSymbol>(candidates.Count);
+        foreach (var method in candidates)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (ManagedStackEligibility.FindFunctionReason(method, compilation) is not { } reason)
+            {
+                devices.Add(method);
+            }
+            else if (fallbacks is not null &&
+                     SuspensionAnalysis.IsSuspendingFunction(method, compilation) &&
+                     reason.Name != nameof(NativeStackObstacle.NoBlockBarrier))
+            {
+                fallbacks.Add(new StateMachineFallback(KernelHostNames.GetMessageName(method), reason));
+            }
+        }
+
+        return devices;
     }
 
     // [WHY] A stack form is an addition of the Stack model: when it cannot be made, the function keeps its state

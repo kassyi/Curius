@@ -54,6 +54,13 @@ public class GpuKernelGenerator : IIncrementalGenerator
     public const string HeldRefLocalsTrackingName = "GpuHeldRefLocalsInput";
 
     /// <summary>
+    /// The tracking name of the input of the output that reports the kernels that cannot get the CPU model they ask for
+    /// (CURI0132, CURI0133). It reads the compilation for the closure of each kernel, so it runs again on every edit; it
+    /// only reports.
+    /// </summary>
+    public const string KernelModelReportsTrackingName = "GpuKernelModelReportsInput";
+
+    /// <summary>
     /// The tracking name of the input of the output that reports the target architectures without launch limits in
     /// the table of the compiler (CURI0114). It reads only the build options and whether there are kernels.
     /// </summary>
@@ -139,13 +146,16 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 options.GlobalOptions.TryGetValue("build_property.CuriusNativeStackBytes", out var stackBytesStr);
                 uint? nativeStackBytes = ParseNativeStackBytes(stackBytesStr);
 
+#pragma warning disable RS0030 // Writes the project switches that only CpuModelChoice reads
                 return new GeneratorConfig(dialect, emitSource, intermediatePath, exportDeviceCode, isCheckedBuild,
                     targetLimits)
                 {
                     ManagedBarrierModel = managedBarrierModel,
                     NativeBarrierModel = NativeBarrierModels.Read(options.GlobalOptions),
+                    NativeStacksAvailable = CpuBarrierModels.ReadNativeStacksAvailable(options.GlobalOptions),
                     NativeStackBytes = nativeStackBytes
                 };
+#pragma warning restore RS0030
             });
 
         // The wrappers take only the module name from the compilation, so this value compares equal across edits and
@@ -201,7 +211,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
         var allKernels = kernelMethods.Collect();
         var allDevices = deviceMethods.Collect();
-        var stackForms = ManagedStackPipeline.Forms(context.CompilationProvider, configProvider);
+        var stackForms = ManagedStackPipeline.Forms(context.CompilationProvider, allKernels, configProvider);
         var kernelsWithStackForms = ManagedStackPipeline.AttachToKernels(allKernels, stackForms);
 
         // [WHY] A ref local that the CPU state machine would keep in its frame and CURI0039 does not report is the
@@ -255,7 +265,8 @@ public class GpuKernelGenerator : IIncrementalGenerator
         // The imported text is resolved once for all outputs; an edit that reaches the same records leaves it equal
         var importedCode = allKernels.Combine(allDevices).Combine(deviceImports).Combine(configProvider)
             .Select(static (input, _) => ResolveImports(input.Left.Right, input.Left.Left.Left,
-                GetDistinctDeviceMethods(input.Left.Left.Right), input.Right.IsCuda, input.Right.RunsOnNativeStacks));
+                GetDistinctDeviceMethods(input.Left.Left.Right), input.Right.IsCuda,
+                NativeModuleAssembler.DecideRunsOnNativeStacks(input.Right, input.Left.Left.Left)));
         var kernelModule = kernelsWithStackForms.Combine(configProvider.Select(static (config, _) => config.EmitSource))
             .Combine(allDevices).Combine(importedCode)
             .Select(static (input, _) => KernelModuleModel.Create(input.Left.Left.Left, input.Left.Left.Right,
@@ -272,10 +283,18 @@ public class GpuKernelGenerator : IIncrementalGenerator
             .SelectMany(static (input, _) =>
                 DeviceStateMachineGroups.Create(GetDistinctDeviceMethods(input.Left), input.Right.Devices));
         StateMachineFallbackPipeline.Register(context, allKernels, allDevices, stackForms, configProvider);
+        context.RegisterSourceOutput(
+            kernelsWithStackForms.Combine(configProvider).Combine(context.CompilationProvider)
+                .WithTrackingName(KernelModelReportsTrackingName),
+            static (spc, input) =>
+                KernelModelReports.Report(spc, input.Right, input.Left.Right.Models, input.Left.Left));
 
         // The on-demand prelude headers that the kernel sources need (a string, for one); equal across edits that keep them
+        // With the marks, whether the module of the kernels runs on native stacks, which the shared prelude follows
         var kernelMarks = allKernels.Combine(configProvider)
-            .Select(static (input, _) => NativeModuleAssembler.FindOnDemandMarks(input.Left, input.Right.IsCuda));
+            .Select(static (input, _) =>
+                (Marks: NativeModuleAssembler.FindOnDemandMarks(input.Left, input.Right.IsCuda),
+                    RunsOnNativeStacks: NativeModuleAssembler.DecideRunsOnNativeStacks(input.Right, input.Left)));
         context.RegisterSourceOutput(
             allDevices.Combine(importedCode).Combine(configProvider).Combine(hasKernels).Combine(kernelMarks)
                 .WithTrackingName(SharedSourcesTrackingName),
@@ -431,6 +450,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             var structExports = DeviceExportEmitter.CreateStructRecords(context.SemanticModel.Compilation, cudaStructs,
                 cppStructs);
             var heldRefLocalSites = HeldRefLocalSite.Collect(plan.Lowered, plan.SemanticModel, plan.Declaration);
+            StateMachineKeeping.RecordLowered(in plan);
             var cppText = NativeStackTranslator.ForKernel(context, in plan, cppSource, requiredIncludesCpp, errorSites);
 
             var spill = new KernelSpillScope(
@@ -536,12 +556,15 @@ public class GpuKernelGenerator : IIncrementalGenerator
         );
         var plan = MethodEmissionPlan.Create(bodyDeclaration, bodyModel, isKernel: false);
         var texts = DeviceFunctionTexts.Transpile(in plan);
+        StateMachineKeeping.RecordLowered(in plan);
         var stackForm = NativeStackTranslator.TranslateDeviceStackForm(context, in plan, methodDeclaration);
         var forms = DeviceFunctionForms.Create(in plan, bodyDeclaration, methodSymbol, compilation);
         var (export, structExports) = DeviceFunctionRecords.Create(
-            in plan, methodSymbol, compilation, texts, forms, in stackForm);
+            in plan, methodSymbol, compilation, texts, forms, in stackForm,
+            plan.Kind == MethodEmissionKind.SuspendingDeviceFunction &&
+            CpuModelChoice.OmitsExportedStateMachines(methodSymbol, bodyDeclaration, bodyModel, context.Models));
 
-        var cpp = NativeStackTranslator.ForDeviceFunction(context,
+        var cpp = NativeStackTranslator.ForDeviceFunction(context, in plan,
             new DeviceCppText(texts.Cpp.Signature, texts.Cpp.Failures.Apply(texts.Cpp.Source), texts.Cpp.Includes,
                 texts.Sites),
             in stackForm);
@@ -678,7 +701,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
     // otherwise only see CURI0088 for a function that has no record
     private static void EmitSharedSources(SourceProductionContext context,
         ImmutableArray<TranspiledDeviceMethodResult> deviceMethods, ImportedDeviceCode imports, GeneratorConfig config,
-        bool hasKernels, string kernelMarks)
+        bool hasKernels, (string Marks, bool RunsOnNativeStacks) kernels)
     {
         if (!hasKernels && !config.ExportDeviceCode)
         {
@@ -704,9 +727,8 @@ public class GpuKernelGenerator : IIncrementalGenerator
         // The device code of other assemblies comes first; the JIT path compiles the same text as the AOT artifact
         var commonDeviceSource = imports.Source +
                                  NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, config.IsCuda);
-        var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config);
-        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, runsOnNativeStacks,
-            commonDeviceSource + " " + kernelMarks);
+        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, kernels.RunsOnNativeStacks,
+            commonDeviceSource + " " + kernels.Marks);
 
         using var preludeWriter = new SourceWriter();
         preludeWriter.AppendGeneratedFileHeader(enableNullable: false);
@@ -771,7 +793,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             return;
         }
 
-        if (ManagedStackPipeline.DeviceSources(group, config) is not { } sources)
+        if (ManagedStackPipeline.DeviceSources(group) is not { } sources)
         {
             return;
         }

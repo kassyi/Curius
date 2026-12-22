@@ -75,7 +75,8 @@ public class NativeStacksLineTests
             NativeBarrierModel = stackProperty ? NativeBarrierModel.Stack : NativeBarrierModel.StateMachine
         };
 
-        Assert.Equal(expected, NativeModuleAssembler.DecideRunsOnNativeStacks(in config));
+        Assert.Equal(expected,
+            NativeModuleAssembler.DecideRunsOnNativeStacks(in config, ImmutableArray<TranspiledKernelResult>.Empty));
     }
 
     // The prelude reads the value of the module, not the property of the project
@@ -160,6 +161,62 @@ public class NativeStacksLineTests
             emittedPrelude.Contains(CuriusPreludeResources.CppStackThreads, StringComparison.Ordinal));
         var lines = LinesOf(module);
         Assert.Equal(NativeStacksLine.Format(model == "Stack"), lines[1] + "\n");
+    }
+
+    // A kernel on native stacks makes the module run on them, and the state machine of the kernel beside it is written
+    // as it is without that kernel on stacks
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void CpuModule_OneKernelOnEachModel_RunsOnNativeStacksAndKeepsTheStateMachine()
+    {
+        var source = File.ReadAllText(RepositoryPaths.Combine(
+            "tests", "Compiler", "Kassyi.Curius.Tests.Cpu", "Generator", "Cases", "CpuModelMixedCases.cs"));
+        const string StackAttribute = "[GpuKernel(CpuExecutionModel.Stack)]";
+        var at = source.IndexOf(StackAttribute, StringComparison.Ordinal);
+        var allMachine = string.Concat(source.AsSpan(0, at), "[GpuKernel]", source.AsSpan(at + StackAttribute.Length));
+
+        var mixed = GenerateUnderAuto(source, out var mixedTrees);
+        var machine = GenerateUnderAuto(allMachine, out var machineTrees);
+
+        Assert.Equal(NativeStacksLine.Format(true), LinesOf(mixed)[1] + "\n");
+        Assert.Contains(CuriusPreludeResources.CppStackThreads, mixed, StringComparison.Ordinal);
+        Assert.Equal(NativeStacksLine.Format(false), LinesOf(machine)[1] + "\n");
+        Assert.Equal(MachineKernelTrees(machineTrees), MachineKernelTrees(mixedTrees));
+    }
+
+    private static string GenerateUnderAuto(string source, out GeneratorDriverRunResult trees)
+    {
+        var directory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var options = new Dictionary<string, string>
+            {
+                ["build_property.CuriusNativeStacksAvailable"] = "true",
+                ["build_property.IntermediateOutputPath"] = ".",
+                ["build_property.MSBuildProjectDirectory"] = directory
+            };
+            var (driver, _, diagnostics) = GeneratorTestRunner.RunGenerator(
+                RoslynTestUtility.CreateCompilation(source), "Cpu", options);
+            Assert.Empty(diagnostics.Where(static d => d.Severity == DiagnosticSeverity.Error));
+            trees = driver.GetRunResult();
+            return File.ReadAllText(Path.Combine(directory, $"Kassyi.Curius.Kernels_{AssemblyName}.g.cpp"));
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
+    private static string MachineKernelTrees(GeneratorDriverRunResult result)
+    {
+        var trees = result.GeneratedTrees
+            .Where(static t => Path.GetFileName(t.FilePath).Contains("MachineKernels", StringComparison.Ordinal))
+            .OrderBy(static t => t.FilePath, StringComparer.Ordinal)
+            .Select(static t => t.GetText().ToString())
+            .ToArray();
+        Assert.NotEmpty(trees);
+        return string.Join("\n", trees);
     }
 
     private static List<string> LinesOf(string text)
