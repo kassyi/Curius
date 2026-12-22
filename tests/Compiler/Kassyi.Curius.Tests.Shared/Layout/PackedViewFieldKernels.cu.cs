@@ -143,14 +143,14 @@ public static partial class PackedViewFieldKernels
     }
 
     [GpuDeviceFunction]
-    private static int SumOfVolatile(PackedViewVolatileArray p) => p.A[0] + p.A.Length;
+    private static int SumOfVolatile(in PackedViewVolatileArray p) => p.A[0] + p.A.Length;
 
-    // The argument check reads the array field as well
+    // The argument check reads the array field as well. By in: C++ cannot copy a struct with a volatile view
     [GpuKernel]
     public static void VolatileArrayArgumentKernel(PackedViewVolatileArray[] p, int[] o)
     {
         int k = ThreadIndex.X;
-        o[k] = SumOfVolatile(p[k]);
+        o[k] = SumOfVolatile(in p[k]);
     }
 
     [GpuKernel]
