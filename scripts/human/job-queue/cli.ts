@@ -4,6 +4,7 @@
 import * as path from "node:path";
 import {
   DefaultPolicy,
+  DefaultFixedJobs,
   DefaultPort,
   MemoryVariable,
   MemoryHeadroomVariable,
@@ -25,6 +26,7 @@ import { run, usageError, type RunOptions } from "./client.ts";
 import {
   accuracy,
   cancel,
+  changeMode,
   pause,
   place,
   resolveJobRef,
@@ -34,6 +36,7 @@ import {
   stop,
   wait,
 } from "./client-commands.ts";
+import { isGrantModeName, type GrantModeName } from "./grant-mode.ts";
 import { gpuSlotsProblem, loadConfig } from "./config.ts";
 import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
@@ -57,6 +60,7 @@ const Usage = [
   "  node scripts/human/job-queue.js start <id>",
   "  node scripts/human/job-queue.js pause [--until-idle]",
   "  node scripts/human/job-queue.js resume",
+  "  node scripts/human/job-queue.js mode [auto | fixed [<n>]]",
   "  node scripts/human/job-queue.js stop",
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
   "  node scripts/human/job-queue.js serve [--slots <n>] [--memory-mb <n>] [--policy hrrn|backfill|fifo]",
@@ -110,6 +114,10 @@ const Usage = [
   "            job queued meanwhile waits in its place. start <id> still works, a GPU turn too. The pause survives a",
   "            scheduler restart. --until-idle then waits until no job runs and exits 0 (pause --until-idle && stop).",
   "resume      Lifts the pause; the waiting jobs are granted as usual.",
+  "mode        How many jobs that take memory (builds, test runs) run at once, within the slots. fixed <n>: always at",
+  `            most n (without a number the last one, at first ${DefaultFixedJobs}). auto (the default): as many as the free memory`,
+  "            allows by what this machine's jobs were measured to take; until enough is measured, the fixed number.",
+  "            Neither starts a job while less than the reserve is free. Kept across restarts; alone it shows the mode.",
   "stop        Stops the scheduler; running jobs keep running and register with the next one.",
   "remote-reset",
   "            Terminates stuck build/test processes on a remote worker (or all enabled remotes) over SSH and clears",
@@ -146,6 +154,7 @@ const Modes = [
   "start",
   "pause",
   "resume",
+  "mode",
   "stop",
   "remote-reset",
   "serve",
@@ -163,6 +172,10 @@ interface Options extends RunOptions {
   here: boolean;
   accuracy: boolean;
   untilIdle: boolean;
+  /** mode: what to switch to; "" to show it. */
+  grantMode: GrantModeName | "";
+  /** mode fixed <n>; 0 for the number kept by the scheduler. */
+  fixedJobs: number;
   /** serve --gpu-slots: the shared slots of the GPU resource; 0 for the configuration's. */
   gpuSlots: number;
   /** serve --no-memory-watch: the scheduler samples no build servers. */
@@ -254,6 +267,8 @@ export function parseArgs(argv: string[]): Options {
     here: false,
     accuracy: false,
     untilIdle: false,
+    grantMode: "",
+    fixedJobs: 0,
     jobRef: null,
     jobId: 0,
     after: 0,
@@ -292,6 +307,13 @@ export function parseArgs(argv: string[]): Options {
     if (options.mode === "status" && options.jobRef === null && parseJobRef(arg) !== null) {
       options.jobRef = parseRef("status", arg); // status <id>, before or after the options
       options.jobId = options.jobRef.kind === "exact" ? options.jobRef.id : 0;
+      continue;
+    }
+    if (options.mode === "mode" && options.grantMode === "" && isGrantModeName(arg)) {
+      options.grantMode = arg;
+      if (arg === "fixed" && own[i + 1] !== undefined && !(own[i + 1] as string).startsWith("--")) {
+        options.fixedJobs = parsePositive("mode fixed", own[++i]);
+      }
       continue;
     }
     if (options.mode === "remote-reset" && options.remoteTarget === "" && !arg.startsWith("-")) {
@@ -586,6 +608,9 @@ export async function main(argv: string[]): Promise<void> {
         break;
       case "resume":
         await resume(options.port);
+        break;
+      case "mode":
+        await changeMode(options.port, options.grantMode, options.fixedJobs);
         break;
       case "stop":
         await stop(options.port);

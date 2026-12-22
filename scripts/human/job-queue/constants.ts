@@ -47,8 +47,13 @@ export const DefaultRealizedRatioQuantile = 0.9;
  * nothing of what they owed (test budgets left unused) says little about the next jobs, which may all compile at once.
  */
 export const DefaultRealizedRatioMin = 0.5;
-/** A reading is measured for the ratio only when the running jobs owed at least this much then, in MB. */
-export const RatioMinOwedMb = 1024;
+/** The jobs that take memory and run at once in fixed mode, and in auto mode until the ratio is learned. */
+export const DefaultFixedJobs = 5;
+/**
+ * A reading is measured for the ratio only when the running jobs owed at least this share of the machine's memory then:
+ * the ratio matters only when much is owed, and with little owed the jobs granted later make up most of a drop.
+ */
+export const RatioMinOwedShare = 0.25;
 /** How often the scheduler records the machine's free memory for the ratio of the memory headroom, in ms. */
 export const FreeMemorySampleMs = 30 * 1000;
 /** How long the record of free memory is kept, in ms. */

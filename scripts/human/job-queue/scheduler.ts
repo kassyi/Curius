@@ -9,6 +9,7 @@ import {
   UnknownTypicalMs,
   HeadroomDrainMs,
   DefaultPolicy,
+  DefaultFixedJobs,
   type Policy,
 } from "./constants.ts";
 import {
@@ -159,7 +160,8 @@ export interface MemoryHeadroom<J extends SchedulerJob = SchedulerJob> {
   /**
    * The share of what the running jobs still owe that they take at once, in (0, 1], learned from this machine's record
    * (the server's FreeMemoryRecord): the sum of the outstanding is counted at this share, the largest single one and a
-   * new job's charge in full. Undefined, or absent: 1, the whole sum.
+   * new job's charge in full. Undefined while it is being learned: a fixed number of jobs runs (Scheduler.fixedJobs).
+   * Absent, or a value outside (0, 1]: 1, the whole sum.
    */
   ratio?(): number | undefined;
 }
@@ -178,6 +180,13 @@ export interface HeadroomReading {
   sumMb: number;
   /** The largest charge that fits (budgetOf), negative when none does: for the log line. */
   budgetMb: number;
+  /**
+   * Set when a fixed number of jobs runs (fixed mode, or the ratio is being learned): at most this many jobs with a
+   * charge run at once, whatever they take, while the free memory is above the reserve. Undefined: the ratio decides.
+   */
+  fixedJobs?: number;
+  /** The local jobs with a charge that run or were granted in this pass; a GPU turn is not one, its holder is. */
+  chargedJobs?: number;
 }
 
 /** The reading a job was granted on, and its charge: for the grant log line. */
@@ -188,6 +197,8 @@ export interface HeadroomNote {
   ratio: number;
   budgetMb: number;
   chargeMb: number;
+  /** The fixed number of jobs it was granted under (HeadroomReading.fixedJobs), when there was one. */
+  fixedJobs?: number;
 }
 
 /**
@@ -197,14 +208,22 @@ export interface HeadroomNote {
  */
 export function chargeFits(reading: HeadroomReading, chargeMb: number): boolean {
   const room = reading.availableMb - reading.reserveMb;
+  if (reading.fixedJobs !== undefined) {
+    return room >= 0; // the number of jobs is the limit (atFixedLimit); the reserve still holds every grant back
+  }
   return room >= Math.max(reading.largestMb, chargeMb, reading.ratio * (reading.sumMb + chargeMb));
+}
+
+/** True when as many jobs with a charge run as the fixed number allows. */
+function isFull(reading: HeadroomReading): boolean {
+  return reading.fixedJobs !== undefined && (reading.chargedJobs ?? 0) >= reading.fixedJobs;
 }
 
 /** True when the first job's charge still fits the reading once `chargeMb` is added to a copy of it. */
 function leavesFor(reading: HeadroomReading, chargeMb: number, firstChargeMb: number): boolean {
   const after = { ...reading };
   addCharge(after, chargeMb);
-  return chargeFits(after, firstChargeMb);
+  return chargeFits(after, firstChargeMb) && !isFull(after);
 }
 
 /**
@@ -217,8 +236,11 @@ export function budgetOf(reading: HeadroomReading): number {
   return Math.min(reading.largestMb > room ? room - reading.largestMb : room, byShare);
 }
 
-/** Adds a granted charge to the reading and refreshes its budgetMb. */
-export function addCharge(reading: HeadroomReading, chargeMb: number): void {
+/** Adds a granted charge to the reading and refreshes its budgetMb; a GPU turn is no job of its own (`isJob` false). */
+export function addCharge(reading: HeadroomReading, chargeMb: number, isJob = true): void {
+  if (isJob && chargeMb > 0) {
+    reading.chargedJobs = (reading.chargedJobs ?? 0) + 1;
+  }
   reading.sumMb += chargeMb;
   reading.largestMb = Math.max(reading.largestMb, chargeMb);
   reading.budgetMb = budgetOf(reading);
@@ -266,6 +288,11 @@ export class Scheduler<J extends SchedulerJob> {
    */
   paused = false;
   pausedAt = 0;
+
+  /** True: a fixed number of jobs runs (mode fixed), whatever the ratio; false: the ratio decides once it is learned. */
+  fixedMode = false;
+  /** The jobs with a charge that run at once in fixed mode, and while the ratio is being learned. */
+  fixedJobs = DefaultFixedJobs;
   running: J[] = [];
   waiting: J[] = [];
   rotation: Rotation = { grants: 0, slots: new Map(), turns: new Map() };
@@ -559,55 +586,32 @@ export class Scheduler<J extends SchedulerJob> {
     const owed = this.owedByJob();
     const outstandingMb = owed.reduce((sum, mb) => sum + mb, 0);
     const largestMb = owed.reduce((largest, mb) => Math.max(largest, mb), 0);
-    // A share outside (0, 1] or none counts the whole sum, as without a record
+    // A share outside (0, 1], or a headroom that learns none, counts the whole sum
     const learned = headroom.ratio?.();
     const ratio = learned !== undefined && learned > 0 && learned <= 1 ? learned : 1;
     const reserveMb = headroom.reserveMb;
-    const reading = { availableMb, outstandingMb, reserveMb, ratio, largestMb, sumMb: outstandingMb, budgetMb: 0 };
+    const sumMb = outstandingMb;
+    const reading: HeadroomReading = { availableMb, outstandingMb, reserveMb, ratio, largestMb, sumMb, budgetMb: 0 };
     reading.budgetMb = budgetOf(reading);
+    if (this.fixedMode || (headroom.ratio !== undefined && learned === undefined)) {
+      reading.fixedJobs = this.fixedJobs;
+      reading.chargedJobs = this.running.filter((job) => job.gpuTurn !== true && this.chargeOf(job) > 0).length;
+    }
     return reading;
   }
 
-  /**
-   * What each running local job still owes, in MB (none without a headroom; a value that is not finite counts as 0).
-   * Also keeps the most each one has held (its charge less what it owes) for releasedMb.
-   */
+  /** What each running local job still owes, in MB (none without a headroom; a value that is not finite counts as 0). */
   private owedByJob(): number[] {
-    if (this.headroom === undefined) {
+    const headroom = this.headroom;
+    if (headroom === undefined) {
       return [];
     }
-    return this.running.filter((job) => this.takesLocalMemory(job)).map((job) => this.owedBy(job));
-  }
-
-  /** What a running local job still owes, in MB, keeping the most it has held in heldPeaks. */
-  private owedBy(job: J): number {
-    const outstanding = this.headroom?.outstandingMb(job) ?? 0;
-    const owed = Number.isFinite(outstanding) ? Math.max(0, outstanding) : 0;
-    const held = Math.max(0, this.chargeOf(job) - owed);
-    this.heldPeaks.set(job, Math.max(this.heldPeaks.get(job) ?? 0, held));
-    return owed;
-  }
-
-  /** The most each running local job has held, as owedBy saw it. */
-  private readonly heldPeaks = new WeakMap<J, number>();
-
-  /**
-   * The memory the local jobs that ended had held, in MB, summed since this scheduler started: the most each held while
-   * it ran (FreeMemoryRecord sets it against the free memory they gave back).
-   */
-  releasedMb = 0;
-
-  /**
-   * Counts what a running local job held into releasedMb: call it when its command has ended, before detach (not for a
-   * job that only moves, such as a downgrade or a new remote).
-   */
-  ended(job: J): void {
-    if (this.headroom === undefined || !this.running.includes(job) || !this.takesLocalMemory(job)) {
-      return;
-    }
-    this.owedBy(job);
-    this.releasedMb += this.heldPeaks.get(job) ?? 0;
-    this.heldPeaks.delete(job);
+    return this.running
+      .filter((job) => this.takesLocalMemory(job))
+      .map((job) => {
+        const owed = headroom.outstandingMb(job);
+        return Number.isFinite(owed) ? Math.max(0, owed) : 0;
+      });
   }
 
   /** The sum of what the running local jobs still owe, in MB, without reading the free memory. */
@@ -623,6 +627,11 @@ export class Scheduler<J extends SchedulerJob> {
   private fitsHeadroom(job: J, reading: HeadroomReading | undefined, alone = this.noLocalJobRuns()): boolean {
     const charge = this.chargeOf(job);
     return charge === 0 || alone || reading === undefined || chargeFits(reading, charge);
+  }
+
+  /** True when the job takes memory and as many such jobs run as the fixed number allows: it waits as for a slot. */
+  private atFixedLimit(job: J, reading: HeadroomReading | undefined): boolean {
+    return reading !== undefined && isFull(reading) && job.gpuTurn !== true && this.chargeOf(job) > 0;
   }
 
   /** True while another job has waited for the machine's free memory so long that nothing is granted ahead of it. */
@@ -641,9 +650,10 @@ export class Scheduler<J extends SchedulerJob> {
       return;
     }
     const chargeMb = this.chargeOf(job);
-    const { availableMb, outstandingMb, reserveMb, ratio, budgetMb } = reading;
-    this.headroomNotes.set(job, { availableMb, outstandingMb, reserveMb, ratio, budgetMb, chargeMb });
-    addCharge(reading, chargeMb);
+    const { availableMb, outstandingMb, reserveMb, ratio, budgetMb, fixedJobs } = reading;
+    const note: HeadroomNote = { availableMb, outstandingMb, reserveMb, ratio, budgetMb, chargeMb };
+    this.headroomNotes.set(job, fixedJobs === undefined ? note : { ...note, fixedJobs });
+    addCharge(reading, chargeMb, job.gpuTurn !== true);
   }
 
   /**
@@ -862,7 +872,9 @@ export class Scheduler<J extends SchedulerJob> {
     if (this.mustRunRemotely(job, now) || this.awaitsRemoteProbe(job, now)) {
       return "remote";
     }
-    if (this.used + job.weight > this.capacity) {
+    // One reading for the checks and backfilling, so that they never see different free memory
+    const reading = this.headroomReading();
+    if (this.used + job.weight > this.capacity || this.atFixedLimit(job, reading)) {
       // A spillover remote may still take it right now
       for (const state of this.remotes.values()) {
         if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
@@ -879,8 +891,6 @@ export class Scheduler<J extends SchedulerJob> {
       }
       return "memory";
     }
-    // One reading for the check and backfilling, so the two never see different free memory
-    const reading = this.headroomReading();
     if (!this.fitsHeadroom(job, reading) || this.drainHolds(job, now)) {
       for (const state of this.remotes.values()) {
         if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
@@ -1226,7 +1236,8 @@ export class Scheduler<J extends SchedulerJob> {
         break;
       }
       const lacksHeadroom = !this.fitsHeadroom(first, reading);
-      const heldBySlots = this.used + first.weight > this.capacity || !this.fitsMemory(first);
+      const heldBySlots =
+        this.used + first.weight > this.capacity || this.atFixedLimit(first, reading) || !this.fitsMemory(first);
       if (!lacksHeadroom) {
         fitting.add(first);
       } else if (!heldBySlots) {
@@ -1324,7 +1335,7 @@ export class Scheduler<J extends SchedulerJob> {
         continue;
       }
       const charge = this.chargeOf(job);
-      if (!this.fitsHeadroom(job, left, alone && chosen.length === 0)) {
+      if (this.atFixedLimit(job, left) || !this.fitsHeadroom(job, left, alone && chosen.length === 0)) {
         continue;
       }
       const endsInTime = job.estimate !== null && now + job.estimate.longestMs <= reserved;

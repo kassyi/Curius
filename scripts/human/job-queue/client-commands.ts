@@ -1,4 +1,4 @@
-// The client modes other than run: status, cancel, move and set-weight, start, pause and resume, wait and stop, and
+// The client modes other than run: status, cancel, move and set-weight, start, pause and resume, mode, wait and stop, and
 // how they print a job.
 
 import { CancelledExitCode, LostExitCode, UsageExitCode } from "./constants.ts";
@@ -16,6 +16,7 @@ import { prefix, resolveStateDirectory, worktreeKey } from "./system.ts";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { formatJobId, type JobRef } from "./job-id.ts";
+import { describeGrantMode, type GrantModeName, type GrantModeStatus } from "./grant-mode.ts";
 
 function gigabytes(mb: number): string {
   return (mb / 1024).toFixed(1);
@@ -285,6 +286,9 @@ export async function status(port: number, id: number, json: boolean, here: stri
         "starts below count from a resume now",
     );
   }
+  if (reply.grantMode !== undefined) {
+    lines.push(`mode ${describeGrantMode(reply.grantMode)}`);
+  }
   const where = here !== null ? ` in ${here}` : "";
   lines.push(`running${where} (${reply.running.length}):`);
   reply.running.forEach((job) => lines.push(formatJob(job, now)));
@@ -458,6 +462,35 @@ export async function resume(port: number): Promise<void> {
     return;
   }
   process.stdout.write(reply.changed === true ? "resumed\n" : "was not paused\n");
+}
+
+/** mode: switches how many jobs that take memory run at once, or with no mode shows it. */
+export async function changeMode(port: number, mode: GrantModeName | "", fixedJobs: number): Promise<void> {
+  const reply = await request(port, {
+    type: "mode",
+    ...(mode !== "" ? { mode } : {}),
+    ...(fixedJobs > 0 ? { fixedJobs } : {}),
+  });
+  if (reply === null) {
+    process.stdout.write("no scheduler running; the mode was not read or changed\n");
+    process.exitCode = 1;
+    return;
+  }
+  if (isOlderSchedulerReply(reply)) {
+    process.stdout.write(`scheduler: ${String(reply.message)}; ${OlderSchedulerHint}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  if (reply.type !== "mode-result") {
+    printReplyError(reply);
+    return;
+  }
+  const verb = mode === "" ? "mode" : reply.changed === true ? "mode now" : "mode already";
+  process.stdout.write(`${verb} ${describeGrantMode(reply.grantMode as GrantModeStatus)}\n`);
+  if (reply.kept !== true) {
+    process.stdout.write("the mode could not be saved (server.log says why): the next scheduler will not have it\n");
+    process.exitCode = 1;
+  }
 }
 
 /**

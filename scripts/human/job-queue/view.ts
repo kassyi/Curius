@@ -418,6 +418,11 @@ function headerLine(reply: StatusReply | null, jobs: ScreenJob[], columns: numbe
       }
     }
   }
+  // What limits the jobs that take memory, while it is a number: chosen by hand, or because auto is still learning
+  const mode = reply.grantMode;
+  if (mode !== undefined && (mode.mode === "fixed" || mode.learning !== undefined)) {
+    line.add(`  max ${mode.fixedJobs}${mode.mode === "auto" ? " (learning)" : ""}`, "dim");
+  }
   const keys = "  ?:keys";
   return line.width + keys.length <= columns ? line.padTo(columns - keys.length).add(keys, "dim") : line.padTo();
 }

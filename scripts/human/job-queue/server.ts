@@ -16,6 +16,7 @@ import {
   KeptOutcomes,
   OrphanPollMs,
   ProtocolVersion,
+  RatioMinOwedShare,
   RegrantMs,
   StartupGraceMs,
   UnknownTypicalMs,
@@ -23,7 +24,8 @@ import {
 } from "./constants.ts";
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
-import { FreeMemoryRecord } from "./free-memory.ts";
+import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
+import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
 import { errorMessage, RunHistory, type CompileMemory } from "./history.ts";
 import { learnedCompile } from "./memory-tracker.ts";
@@ -107,6 +109,11 @@ function shareFlag(job: ServerJob): string {
   return job.shareReason !== undefined ? `${share}(${job.shareReason})` : share;
 }
 
+/** What the headroom counted the owed memory at, for the log lines: a ratio, or not at all under a fixed number. */
+function countedAt({ ratio, fixedJobs }: { ratio: number; fixedJobs?: number }): string {
+  return fixedJobs !== undefined ? `fixed ${fixedJobs} jobs` : `ratio ${ratio.toFixed(2)}`;
+}
+
 /** The scheduler process: the job table, the outcomes, the settle step, the timers and the TCP server. */
 export class JobServer {
   readonly options: ServeOptions;
@@ -118,6 +125,8 @@ export class JobServer {
   private readonly stateDirectory: string;
   /** The machine's free memory, recorded for the realized ratio of the memory headroom (none without one). */
   private freeMemory: FreeMemoryRecord | undefined;
+  /** Where the mode of the grants is kept (job-queue.js mode), beside the state file of the jobs. */
+  private readonly grantModePath: string;
   readonly store: JobStore;
   private readonly legacyTestPattern: RegExp | null;
   nextId: number;
@@ -170,7 +179,11 @@ export class JobServer {
     });
     this.config = loaded.config;
     if (options.availableMb !== undefined && this.config.compilerMemory?.grant !== false) {
-      this.freeMemory = new FreeMemoryRecord(path.join(stateDirectory, "free-memory.json"), this.log);
+      this.freeMemory = new FreeMemoryRecord(
+        path.join(stateDirectory, "free-memory.json"),
+        this.log,
+        (RatioMinOwedShare * os.totalmem()) / 1048576,
+      );
     }
     this.legacyTestPattern = this.config.legacyClients?.testPattern
       ? new RegExp(this.config.legacyClients.testPattern)
@@ -193,6 +206,10 @@ export class JobServer {
       remotes,
       this.memoryHeadroom(),
     );
+    this.grantModePath = path.join(stateDirectory, "grant-mode.json");
+    const { mode, fixedJobs } = readGrantMode(this.grantModePath, this.log);
+    this.scheduler.fixedMode = mode === "fixed";
+    this.scheduler.fixedJobs = fixedJobs;
     this.history = new RunHistory(path.join(stateDirectory, "history.json"), this.log);
     this.nextId = this.history.nextId;
     for (const remote of remotes) {
@@ -337,7 +354,7 @@ export class JobServer {
     const left =
       reading !== undefined
         ? ` headroom ${Math.round(reading.budgetMb)} MB (available ${Math.round(reading.availableMb)} MB, ` +
-          `outstanding ${Math.round(reading.outstandingMb)} MB at ratio ${reading.ratio.toFixed(2)}, ` +
+          `outstanding ${Math.round(reading.outstandingMb)} MB at ${countedAt(reading)}, ` +
           `reserve ${Math.round(reading.reserveMb)} MB)`
         : "";
     this.log(`held ${formatJobId(job.id)} for memory headroom: charge ${Math.round(charge)} MB${left}: ${job.command}`);
@@ -432,12 +449,39 @@ export class JobServer {
       },
       reserveMb: compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
       // The share of the owed memory comes from this machine's own record of free memory
-      ratio: () =>
-        this.freeMemory?.ratio(
-          compilerMemory?.realizedRatio?.quantile ?? DefaultRealizedRatioQuantile,
-          compilerMemory?.realizedRatio?.min ?? DefaultRealizedRatioMin,
-        ),
+      ratio: () => this.learnedRatio(),
     };
+  }
+
+  private learnedRatio(): number | undefined {
+    const configured = this.config.compilerMemory?.realizedRatio;
+    return this.freeMemory?.ratio(
+      configured?.quantile ?? DefaultRealizedRatioQuantile,
+      configured?.min ?? DefaultRealizedRatioMin,
+    );
+  }
+
+  /** The mode of the grants and how far the learning is; undefined without a memory headroom, where it has no say. */
+  grantModeStatus(): GrantModeStatus | undefined {
+    const { headroom, fixedMode, fixedJobs } = this.scheduler;
+    if (headroom === undefined) {
+      return undefined;
+    }
+    if (fixedMode) {
+      return { mode: "fixed", fixedJobs };
+    }
+    const ratio = headroom.ratio?.();
+    return ratio !== undefined
+      ? { mode: "auto", fixedJobs, ratio }
+      : { mode: "auto", fixedJobs, learning: { measured: this.freeMemory?.measuredCount ?? 0, needed: WarmupRatios } };
+  }
+
+  /** Switches the mode of the grants and keeps it for the next scheduler; false when it could not be kept (logged). */
+  setGrantMode(mode: GrantMode): boolean {
+    this.scheduler.fixedMode = mode.mode === "fixed";
+    this.scheduler.fixedJobs = mode.fixedJobs;
+    this.log(`mode ${mode.mode}, fixed number ${mode.fixedJobs}`);
+    return saveGrantMode(this.grantModePath, mode, this.log);
   }
 
   /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */
@@ -476,7 +520,7 @@ export class JobServer {
       const headroom =
         note !== undefined && note.chargeMb > 0
           ? ` headroom ${Math.round(note.budgetMb)} MB (available ${Math.round(note.availableMb)} MB, ` +
-            `outstanding ${Math.round(note.outstandingMb)} MB at ratio ${note.ratio.toFixed(2)}, ` +
+            `outstanding ${Math.round(note.outstandingMb)} MB at ${countedAt(note)}, ` +
             `reserve ${Math.round(note.reserveMb)} MB), charge ${Math.round(note.chargeMb)} MB`
           : "";
       this.log(
@@ -657,7 +701,6 @@ export class JobServer {
         learned?.mayLower,
       );
     }
-    this.scheduler.ended(job);
     this.scheduler.detach(job);
     if (job.quarantine !== undefined) {
       this.recordQuarantine(job.id, job.quarantine);
@@ -683,7 +726,6 @@ export class JobServer {
    */
   freeSlots(job: ServerJob, why: string): void {
     this.log(`${formatJobId(job.id)}: ${why}; lost unless its client reports`);
-    this.scheduler.ended(job);
     this.scheduler.detach(job);
     job.phase = "ended";
     job.provisional = "lost";
@@ -868,8 +910,8 @@ export class JobServer {
       } catch (error) {
         this.log(`could not read the free memory: ${errorMessage(error)}`);
       }
-      // What the running jobs owed and the ended ones held, with the free memory they are set against
-      record.add(Date.now(), mb, this.scheduler.owedMb(), this.scheduler.releasedMb);
+      // What the running jobs owed, with the free memory it is set against
+      record.add(Date.now(), mb, this.scheduler.owedMb());
     };
     sample();
     setInterval(sample, FreeMemorySampleMs).unref();

@@ -1,5 +1,5 @@
 // The handlers of the messages that act on the queue rather than on the client's own job: status, cancel, move,
-// set-weight, start, pause, resume, await (wait) and stop.
+// set-weight, start, pause, resume, mode, await (wait) and stop.
 
 import type * as net from "node:net";
 import { idField, numberField, send, type Incoming, type ServerMessage } from "./protocol.ts";
@@ -9,6 +9,7 @@ import { describeRemote } from "./remote/spec.ts";
 import { describeResource } from "./resources.ts";
 import { describeJob, type ServerJob } from "./server-job.ts";
 import type { JobServer } from "./server.ts";
+import { isFixedJobs, isGrantModeName } from "./grant-mode.ts";
 
 function status(connection: Connection, message: Incoming): void {
   const server = connection.server;
@@ -17,6 +18,7 @@ function status(connection: Connection, message: Incoming): void {
   const forecast = scheduler.forecast();
   const view = (j: ServerJob) => ({ ...describeJob(j), ...server.outlook(j, forecast), ...server.compileView(j) });
   const remotes = scheduler.remoteStates().map((state) => describeRemote(state, scheduler.running));
+  const grantMode = server.grantModeStatus();
   const requestedId = idField(message, "id");
   const quarantine =
     requestedId !== null && server.find(requestedId) === undefined ? server.quarantines.get(requestedId) : undefined;
@@ -32,6 +34,7 @@ function status(connection: Connection, message: Incoming): void {
     memoryUsed: scheduler.memoryUsed,
     paused: scheduler.paused,
     ...(scheduler.paused ? { pausedAt: scheduler.pausedAt } : {}),
+    ...(grantMode !== undefined ? { grantMode } : {}),
     resources: scheduler.resourceStates().map((state) => describeResource(state, scheduler.running)),
     ...(remotes.length > 0 ? { remotes } : {}),
     running: scheduler.running.map(view),
@@ -209,6 +212,36 @@ function resume(connection: Connection): void {
   connection.reply(setPaused(connection.server, false));
 }
 
+/**
+ * mode: how many jobs that take memory run at once (grant-mode.ts). `fixed` without a number keeps the last one. The
+ * settle that follows every message grants by the new mode.
+ */
+function changeMode(server: JobServer, message: Incoming): ServerMessage {
+  const { mode, fixedJobs } = message;
+  const before = server.grantModeStatus();
+  if (before === undefined) {
+    return {
+      type: "error",
+      code: "no-headroom",
+      message: "this scheduler does not count the machine's memory (--no-memory-headroom): its slots alone decide",
+    };
+  }
+  if (mode === undefined && fixedJobs === undefined) {
+    return { type: "mode-result", grantMode: before, changed: false, kept: true };
+  }
+  if (!isGrantModeName(mode) || (fixedJobs !== undefined && (mode !== "fixed" || !isFixedJobs(fixedJobs)))) {
+    return { type: "error", code: "bad-mode", message: "mode needs auto, or fixed with a positive whole number" };
+  }
+  const next = { mode, fixedJobs: fixedJobs ?? before.fixedJobs };
+  const changed = next.mode !== before.mode || next.fixedJobs !== before.fixedJobs;
+  const kept = server.setGrantMode(next);
+  return { type: "mode-result", grantMode: server.grantModeStatus() ?? before, changed, kept };
+}
+
+function mode(connection: Connection, message: Incoming): void {
+  connection.reply(changeMode(connection.server, message));
+}
+
 function awaitEnd(connection: Connection, message: Incoming): void {
   const id = idField(message, "id");
   if (id === null) {
@@ -270,6 +303,7 @@ export const ControlMessages: Readonly<Record<string, MessageHandler>> = {
   start,
   pause,
   resume,
+  mode,
   await: awaitEnd,
   stop,
 };
