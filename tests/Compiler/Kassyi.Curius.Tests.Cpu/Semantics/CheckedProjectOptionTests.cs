@@ -13,25 +13,25 @@ namespace Kassyi.Curius.Tests.Shared.Semantics;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public partial class CheckedProjectOptionTests
 {
-    // The wrapper keeps the lines and the columns of the body, so the error sites of both sources are the same
-    private const string Body = """
-        int i = (int)ThreadIndex.X;
-        o[i] = a[i] + b[i] * 2;
-        o[i] -= a[i] / (b[i] | 1);
-        o[i] += (byte)a[i];
-        o[i] = -o[i] % 7;
-        """;
+    // The block (" checked {" and "} ") keeps the lines and the columns of the body, so the error sites of all sources are
+    // the same
+    private static string Kernel(string open = "", string close = "") =>
+        $$"""
+        using Kassyi.Curius.Core;
+        public static partial class K
+        {
+            [GpuKernel]
+            public static void Kernel(int[] a, int[] b, int[] o)
+            {{{open}}
+                int i = (int)ThreadIndex.X;
+                o[i] = a[i] + b[i] * 2;
+                o[i] -= a[i] / (b[i] | 1);
+                o[i] += (byte)a[i];
+                o[i] = -o[i] % 7;
+            {{close}}}
+        }
 
-    private static string Kernel(bool wrapped) =>
-        "using Kassyi.Curius.Core;\n" +
-        "public static partial class K\n" +
-        "{\n" +
-        "    [GpuKernel]\n" +
-        "    public static void Kernel(int[] a, int[] b, int[] o)\n" +
-        "    {" + (wrapped ? " checked {" : "") + "\n" +
-        string.Join("\n", Body.Split('\n').Select(static line => "        " + line)) + "\n" +
-        "    " + (wrapped ? "} " : "") + "}\n" +
-        "}\n";
+        """;
 
     private static string[] Generate(string source, bool projectOption, string dialect)
     {
@@ -66,8 +66,8 @@ public partial class CheckedProjectOptionTests
     [Scenario(TestScenario.HappyPath)]
     public void ProjectOption_Kernel_WritesTheSourceOfTheKernelInACheckedBlock(string dialect)
     {
-        var option = Generate(Kernel(wrapped: false), projectOption: true, dialect);
-        var wrapped = Generate(Kernel(wrapped: true), projectOption: false, dialect);
+        var option = Generate(Kernel(), projectOption: true, dialect);
+        var wrapped = Generate(Kernel(open: " checked {", close: "} "), projectOption: false, dialect);
 
         Assert.Contains(KernelSources(option), static source => source.Contains("__curius_add_checked_i32(", StringComparison.Ordinal));
         Assert.Equal(Statements(wrapped), Statements(option));
@@ -80,7 +80,7 @@ public partial class CheckedProjectOptionTests
     [Scenario(TestScenario.Boundary)]
     public void NoOptionNoBlock_Kernel_WritesNoCheckedFunction(string dialect)
     {
-        var plain = Generate(Kernel(wrapped: false), projectOption: false, dialect);
+        var plain = Generate(Kernel(), projectOption: false, dialect);
 
         Assert.NotEmpty(KernelSources(plain));
         Assert.DoesNotContain(KernelSources(plain), static source => source.Contains("_checked_", StringComparison.Ordinal));
@@ -93,8 +93,7 @@ public partial class CheckedProjectOptionTests
     [Scenario(TestScenario.Boundary)]
     public void ProjectOption_UncheckedBlock_WritesTheSourceOfTheUncheckedProject(string dialect)
     {
-        var uncheckedBlock = Kernel(wrapped: false).Replace("    {\n        int i", "    { unchecked {\n        int i", StringComparison.Ordinal)
-            .Replace("\n    }\n}", "\n    } }\n}", StringComparison.Ordinal);
+        var uncheckedBlock = Kernel(open: " unchecked {", close: "} ");
 
         var option = Generate(uncheckedBlock, projectOption: true, dialect);
         var plain = Generate(uncheckedBlock, projectOption: false, dialect);
