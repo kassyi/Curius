@@ -1,4 +1,5 @@
 #nullable enable
+using System.Runtime.InteropServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -7,6 +8,21 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 public struct EvalOrderFormHolder
 {
     public int X;
+}
+
+/// <summary>A struct whose fields have the names of an array length and of a collection count.</summary>
+public struct EvalOrderFormLengthAndCount
+{
+    public int Length;
+    public int Count;
+}
+
+/// <summary>A packed struct with a field named Length at an odd offset.</summary>
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct EvalOrderFormPackedLength
+{
+    public byte Head;
+    public EvalOrderFormLengthAndCount Length;
 }
 
 /// <summary>
@@ -209,4 +225,43 @@ public static partial class EvaluationOrderFormsDifferentialKernels
     [GpuKernel]
     public static void NestedDivisionOrderKernel(int[] o, int[]? a, int x, int y) =>
         o[0] = NestedDivisionOrder(a, x, y);
+
+    // --- Fields named Length and Count, which are not the length of an array ---
+
+    [GpuDeviceFunction]
+    private static int AddFive(ref int value)
+    {
+        value += 5;
+        return value;
+    }
+
+    // Each read of a field comes before the AddFive to its right writes Count
+    [GpuDeviceFunction]
+    private static int LengthFieldCompound(int length, int count)
+    {
+        EvalOrderFormLengthAndCount s = default;
+        s.Length = length;
+        s.Count = count;
+        s.Length += AddFive(ref s.Count);
+        return s.Length * 100 + s.Count + (s.Count + AddFive(ref s.Count)) * 1000;
+    }
+
+    [GpuKernel]
+    public static void LengthFieldCompoundKernel(int[] o, int x, int y) => o[0] = LengthFieldCompound(x, y);
+
+    [GpuDeviceFunction]
+    private static int SumOfFields(EvalOrderFormLengthAndCount value) => value.Length + value.Count;
+
+    // The field at the odd offset is read as a whole for the argument
+    [GpuDeviceFunction]
+    private static int UnalignedLengthField(int length, int count)
+    {
+        EvalOrderFormPackedLength p = default;
+        p.Length.Length = length;
+        p.Length.Count = count;
+        return SumOfFields(p.Length) * 100 + p.Length.Length;
+    }
+
+    [GpuKernel]
+    public static void UnalignedLengthFieldKernel(int[] o, int x, int y) => o[0] = UnalignedLengthField(x, y);
 }
