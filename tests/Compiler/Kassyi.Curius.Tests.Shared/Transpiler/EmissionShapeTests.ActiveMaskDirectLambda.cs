@@ -1,0 +1,88 @@
+namespace Kassyi.Curius.Tests.Shared.Transpiler;
+
+public partial class EmissionShapeTests
+{
+    private const string DirectLambdaCases = "ActiveMaskDirectLambdaKernels";
+    private const string HiddenMaskParameter = "unsigned int __curius_iteration_mask";
+
+    // A lambda whose local is only called takes the iteration of its caller, as a local function does: the call in the loop
+    // passes the keyed lanes, written read() or read.Invoke(), and the call outside passes 0
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public void ActiveMaskIterations_DirectLambda_TakesTheIterationOfItsCaller()
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), "DirectLambdaKernel");
+
+        Assert.Contains("_read = [&](unsigned int __curius_iteration_mask)", kernel, StringComparison.Ordinal);
+        Assert.Contains("__curius_same_iteration(__activemask(),__curius_iteration_mask)", kernel, StringComparison.Ordinal);
+        Assert.Equal(2, CountOccurrences(kernel, "_read(__curius_iteration_set(__match_any_sync(__activemask(),__curius_iteration_0)))"));
+        Assert.Equal(1, CountOccurrences(kernel, "_read(0u)"));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_DirectLambdaWithParameters_TakesTheMaskLast()
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), "DirectLambdaParametersKernel");
+
+        Assert.Equal(3, CountOccurrences(kernel, ", " + HiddenMaskParameter + ")"));
+        Assert.Contains("[&](auto, " + HiddenMaskParameter + ")", kernel, StringComparison.Ordinal);
+        Assert.Contains("_simple(1,0u)", kernel, StringComparison.Ordinal);
+        Assert.Contains("_two(2,3,0u)", kernel, StringComparison.Ordinal);
+        Assert.Contains("_unnamed(4,0u)", kernel, StringComparison.Ordinal);
+    }
+
+    // A callable that reaches the mask only through the call of a direct lambda takes the mask and passes it on
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_CallerOfDirectLambda_PassesItsMaskOn()
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), "DirectLambdaThroughCallersKernel");
+
+        Assert.Equal(3, CountOccurrences(kernel, "[&](" + HiddenMaskParameter + ")"));
+        Assert.Equal(2, CountOccurrences(kernel, "_read(__curius_iteration_mask)"));
+        Assert.Contains("_Via(0u)", kernel, StringComparison.Ordinal);
+        Assert.Contains("_outer(0u)", kernel, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_DirectLambdaWithoutScopedRead_TakesNoMask()
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), "DirectLambdaWithoutReadKernel");
+
+        AssertHasNoHiddenMask(kernel);
+        Assert.DoesNotContain("__match_any_sync", kernel, StringComparison.Ordinal);
+    }
+
+    // The gaps: a lambda with a use other than a call takes no mask anywhere, so no call misses the argument
+    [Theory]
+    [InlineData("PassedLambdaKernel")]
+    [InlineData("CopiedLambdaKernel")]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LambdaThatIsNotDirect_TakesNoMask(string name)
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), name);
+
+        Assert.Contains("__activemask()", kernel, StringComparison.Ordinal);
+        AssertHasNoHiddenMask(kernel);
+    }
+
+    // The CPU paths run the lanes of a warp together and count no iterations
+    [Theory]
+    [InlineData("Cpu")]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_DirectLambdaOnTheCpu_TakesNoMask(string dialect)
+    {
+        var generated = Generate(DirectLambdaCases, dialect);
+
+        Assert.Contains("DirectLambdaKernel", generated, StringComparison.Ordinal);
+        AssertHasNoHiddenMask(generated);
+    }
+
+    private static void AssertHasNoHiddenMask(string text)
+    {
+        Assert.DoesNotContain("__curius_iteration_mask", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_iteration_set", text, StringComparison.Ordinal);
+    }
+}

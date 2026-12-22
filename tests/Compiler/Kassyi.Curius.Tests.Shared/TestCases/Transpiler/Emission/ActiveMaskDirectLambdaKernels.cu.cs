@@ -1,0 +1,92 @@
+using System;
+using Kassyi.Curius.Core;
+
+namespace Kassyi.Curius.Tests.TestCases.Emission;
+
+[SkipSnapshotConsistency("The hidden iteration mask of direct lambdas is checked by EmissionShapeTests")]
+public static partial class ActiveMaskDirectLambdaKernels
+{
+    // A lambda held in a local that is only called: in a loop and outside it
+    [GpuKernel]
+    public static void DirectLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        int j = 0;
+        while (j <= (t & 3))
+        {
+            result[t + 32 * j] = read();
+            result[t + 32 * (j + 4)] = read.Invoke();
+            j++;
+        }
+
+        result[t + 256] = read();
+    }
+
+    // The hidden parameter follows the parameters of the lambda, in each way to write them
+    [GpuKernel]
+    public static void DirectLambdaParametersKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<int, uint> simple = s => Warp.ActiveMask() >> s;
+        Func<int, int, uint> two = (int a, int b) => Warp.ActiveMask() >> (a + b);
+        Func<int, uint> unnamed = delegate { return Warp.ActiveMask(); };
+        result[t] = simple(1) + two(2, 3) + unnamed(4);
+    }
+
+    // A local function and a lambda that reach the mask only through a direct lambda
+    [GpuKernel]
+    public static void DirectLambdaThroughCallersKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        uint Via() => read();
+        Func<uint> outer = () => read();
+        result[t] = Via() + outer();
+    }
+
+    // Two direct lambdas that never read the mask, or read it whatever the iteration: no hidden parameter
+    [GpuKernel]
+    public static void DirectLambdaWithoutReadKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> plain = () => (uint)t;
+        Func<uint> any = () => Warp.ActiveMask(ActiveMaskScope.AnyIteration);
+        for (int i = 0; i < 1 + (t & 3); i++)
+        {
+            result[t + 32 * i] = plain() + any();
+        }
+    }
+
+    // The gap: a lambda that is also passed on is not direct, so its calls in the loop pass nothing
+    [GpuKernel]
+    public static void PassedLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        int j = 0;
+        while (j <= (t & 3))
+        {
+            result[t + 32 * j] = read() + Call(read);
+            j++;
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static uint Call(Func<uint> function) => function();
+
+    // The gap: the local is copied to another one, so a call of the copy runs the lambda as well
+    [GpuKernel]
+    public static void CopiedLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        Func<uint> copy = read;
+        int j = 0;
+        while (j <= (t & 3))
+        {
+            result[t + 32 * j] = read() + copy();
+            j++;
+        }
+    }
+}

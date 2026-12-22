@@ -129,6 +129,9 @@ internal static class SuspensionAnalysis
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_localActiveMask = new();
 
+    private static readonly ConditionalWeakTable<
+        Compilation, ConcurrentDictionary<AnonymousFunctionExpressionSyntax, bool>> s_lambdaActiveMask = new();
+
     /// <summary>Whether <paramref name="method"/> is a device function that reaches a phase barrier.</summary>
     public static bool IsSuspendingFunction(IMethodSymbol method, Compilation compilation) =>
         Reaches(method, s_splitting, compilation);
@@ -277,7 +280,7 @@ internal static class SuspensionAnalysis
 
     /// <summary>
     /// Whether the body of <paramref name="localFunction"/> reaches <c>Warp.ActiveMask()</c>, directly or through
-    /// device functions and other local functions it calls.
+    /// device functions, other local functions and direct lambdas (<see cref="DirectLambdas"/>) it calls.
     /// </summary>
     /// <remarks>
     /// [WHY] A local function is not a device function, so <see cref="ReachesActiveMaskOnStack"/> does not ask about it;
@@ -298,16 +301,26 @@ internal static class SuspensionAnalysis
     }
 
     /// <summary>
-    /// Whether the body <paramref name="lambda"/> of a <c>Gpu.ForUnroll</c> or the like reaches
-    /// <c>Warp.ActiveMask()</c>, directly or through device functions and local functions it calls.
+    /// Whether the body of <paramref name="lambda"/> reaches <c>Warp.ActiveMask()</c>, directly or through device
+    /// functions, local functions and direct lambdas (<see cref="DirectLambdas"/>) it calls.
     /// </summary>
     /// <remarks>
-    /// [WHY] The body of such a macro is written in place, where the macro is called: a read of the mask in it is held by
-    /// the loops around the call, so the call stands for the read in the plan of those loops.
+    /// [WHY] The body of a <c>Gpu.ForUnroll</c> or the like is written in place, where the macro is called: a read of the
+    /// mask in it is held by the loops around the call, so the call stands for the read in the plan of those loops. The
+    /// CUDA dialect gives a direct lambda that reaches <c>Warp.ActiveMask()</c> the hidden iteration mask parameter.
     /// </remarks>
-    public static bool LambdaReachesActiveMask(LambdaExpressionSyntax lambda, Compilation compilation) =>
-        lambda.Body is { } body &&
-        BodyReaches(body, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+    public static bool LambdaReachesActiveMask(AnonymousFunctionExpressionSyntax lambda, Compilation compilation)
+    {
+        var answers = s_lambdaActiveMask.GetValue(
+            compilation, static _ => new ConcurrentDictionary<AnonymousFunctionExpressionSyntax, bool>());
+        if (!answers.TryGetValue(lambda, out var reaches))
+        {
+            reaches = BodyReaches(lambda.Body, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default));
+            answers.TryAdd(lambda, reaches);
+        }
+
+        return reaches;
+    }
 
     // One walk of the body of the local function
     private static bool LocalFunctionReaches(IMethodSymbol localFunction, Compilation compilation,
@@ -331,7 +344,8 @@ internal static class SuspensionAnalysis
         return false;
     }
 
-    // Warp.ActiveMask() answers at once; a device function the body calls is asked as a function, and a local function it
+    // Warp.ActiveMask() answers at once (its overload with ActiveMaskScope.AnyIteration tells no iterations apart, so it
+    // needs no mask); a device function the body calls is asked as a function, and a local function or a direct lambda it
     // calls is walked where it is called
     private static bool BodyReaches(SyntaxNode body, Compilation compilation, HashSet<IMethodSymbol> visited)
     {
@@ -340,13 +354,16 @@ internal static class SuspensionAnalysis
             return false;
         }
 
+        // The expression body of a lambda can be the call itself (() => Warp.ActiveMask()), and the walk gives only what is
+        // below its root: it starts at the lambda
+        var root = body.Parent is LambdaExpressionSyntax lambda ? lambda : body;
         var semanticModel = compilation.GetCachedSemanticModel(body.SyntaxTree);
-        if (RemovedCalls.DescendantNodesThatRun(body, semanticModel)
+        if (RemovedCalls.DescendantNodesThatRun(root, semanticModel)
             .AsStackEnumerable()
             .Any(semanticModel, static (node, model) =>
                 node is InvocationExpressionSyntax invocation &&
                 model.GetSymbol(invocation) is IMethodSymbol callee &&
-                SyncIntrinsicClassifier.Classify(callee).Shuffle == WarpShuffleKind.ActiveMask))
+                SyncIntrinsicClassifier.IsScopedActiveMask(callee)))
         {
             return true;
         }
@@ -363,8 +380,20 @@ internal static class SuspensionAnalysis
             }
         }
 
-        return false;
+        return CallsReachingLambda(root, semanticModel, visited);
     }
+
+    // Whether the code below the root calls a direct lambda, declared around it, whose body reaches Warp.ActiveMask()
+    private static bool CallsReachingLambda(SyntaxNode root, SemanticModel semanticModel, HashSet<IMethodSymbol> visited) =>
+        RemovedCalls.DescendantNodesThatRun(root, semanticModel)
+            .AsStackEnumerable()
+            .Any((semanticModel, visited), static (node, state) =>
+                node is InvocationExpressionSyntax invocation &&
+                DirectLambdas.TryGetCalled(invocation, state.semanticModel, out var lambda) &&
+                state.semanticModel.GetSymbol(lambda) is IMethodSymbol symbol &&
+                state.visited.Add(symbol) &&
+                BodyReaches(lambda.Body, state.semanticModel.Compilation, state.visited)
+            );
 
     /// <summary>
     /// Whether <paramref name="method"/> reaches a phase barrier and calls itself, directly or through other device
