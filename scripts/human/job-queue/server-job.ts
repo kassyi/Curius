@@ -90,6 +90,8 @@ export function describeJob(job: ServerJob): JobView {
     ...(job.share === "shared" ? { share: "shared" as const } : {}),
     ...(job.gpuTurn === true && job.shareReason !== undefined ? { shareReason: job.shareReason } : {}),
     ...(job.turn !== null ? { turn: job.turn } : {}),
+    ...(job.parent !== undefined ? { parent: job.parent } : {}),
+    ...(job.exclusive !== undefined ? { exclusive: job.exclusive } : {}),
     ...(job.remote !== undefined ? { remote: job.remote } : {}),
     ...(job.offload !== undefined ? { offload: job.offload } : {}),
   };

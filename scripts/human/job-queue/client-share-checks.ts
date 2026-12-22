@@ -796,7 +796,9 @@ async function checkBuildBeforeShareCheck(assert: AssertModule): Promise<void> {
       env: {},
       log: () => {},
     };
-    const done = runGpuTurn(runOptions(), { weight: 1, pin: null, before: null }, host, plugins, context);
+    // Exclusive too: the turn asks for the machine, the build before it does not
+    const exclusive = { reason: "timing" };
+    const done = runGpuTurn(runOptions({ exclusive }), { weight: 1, pin: null, before: null }, host, plugins, context);
     await until("the build job connects", () => host.connects.length === 1);
     host.connects[0]?.resolve(await scheduler.connect());
     await until("the build job registers", () => (scheduler.accepted[0]?.messages.length ?? 0) > 0);
@@ -804,6 +806,7 @@ async function checkBuildBeforeShareCheck(assert: AssertModule): Promise<void> {
     if (build === undefined) {
       throw new Error("no build connection");
     }
+    assert.strictEqual(build.messages[0]?.exclusive, undefined, "other jobs run beside the build");
     FakeScheduler.send(build, granted(80));
     await until("the build command runs", () => host.commands.length === 1);
     assert.strictEqual(host.commands[0]?.command, "dotnet build X");
@@ -822,6 +825,7 @@ async function checkBuildBeforeShareCheck(assert: AssertModule): Promise<void> {
     );
     const turn = scheduler.accepted[1]?.messages[0];
     assert.deepStrictEqual([turn?.resource, turn?.share, turn?.shareReason], ["gpu", "shared", "list:0"]);
+    assert.deepStrictEqual(turn?.exclusive, exclusive);
     scheduler.accepted[1]?.socket.destroy();
     void done;
   } finally {

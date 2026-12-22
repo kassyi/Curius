@@ -7,6 +7,7 @@ import { type ChildProcess } from "node:child_process";
 import {
   CancelledExitCode,
   DigestVariable,
+  JobVariable,
   ForecastNoticeMs,
   NoticeIntervalMs,
   ReasonNoticeMs,
@@ -23,6 +24,7 @@ import { commandEnd, type RunHost } from "./client-run-host.ts";
 import type { RunOptions } from "./client.ts";
 import { environmentHash, VolatileEnv, type EnvironmentHash } from "./environment-hash.ts";
 import { commandKeys, type CommandKeys, type PathPlace } from "./estimate-key.ts";
+import { isExclusiveText } from "./exclusive.ts";
 import { errorMessage } from "./history.ts";
 import { resolvePlaces } from "./path-places.ts";
 import type { ContentDigest } from "./plugin-api.ts";
@@ -159,6 +161,8 @@ export class QueuedRun {
   private receipts = false;
   /** The scheduler cancelled this job: the command is being stopped, and its end decides how it is reported. */
   private cancelRequested = false;
+  /** When the scheduler let other jobs run beside this exclusive one again (release-exclusive); null: it did not. */
+  private releasedAt: number | null = null;
   /** Active execution cancellation signal (covers pre-child remote sync/resync and artifact pull). */
   private abortController: AbortController | null = null;
   /** Remote transport failed before execution: waiting for server "queued" + fresh local "granted". */
@@ -215,6 +219,10 @@ export class QueuedRun {
     }
     const ran = this.state === "running";
     this.state = "done";
+    if (ran && this.releasedAt !== null) {
+      const at = new Date(this.releasedAt).toTimeString().slice(0, 5);
+      prefix(`${formatJobId(this.jobId)} did not run alone to its end: other jobs could run beside it from ${at} on`);
+    }
     const current = this.socket;
     const jobId = this.jobId;
     const quarantine = this.quarantine;
@@ -536,6 +544,9 @@ export class QueuedRun {
       case "updated":
         this.onUpdated(message);
         break;
+      case "released":
+        this.onReleased(message);
+        break;
       case "cancelled":
         this.onCancelled(message);
         break;
@@ -565,6 +576,33 @@ export class QueuedRun {
     if (message.paused === true) {
       this.tellPaused();
     }
+    if (this.options.exclusive !== undefined && this.releasedAt === null) {
+      this.onQueuedExclusive(message.exclusive);
+    }
+  }
+
+  /**
+   * Tells what the exclusive run makes others wait for. A scheduler that does not confirm it is older and would run
+   * other jobs beside it: the run leaves the queue instead.
+   */
+  private onQueuedExclusive(confirmed: unknown): void {
+    if (typeof confirmed !== "object" || confirmed === null) {
+      prefix(`the scheduler does not know --exclusive; ${OlderSchedulerHint}`);
+      this.finish(1);
+      return;
+    }
+    const { left, waiting } = confirmed as Record<string, unknown>;
+    prefix(
+      `${formatJobId(this.jobId)} runs alone: it starts once the running jobs (${Number(left)}) have ended, and ` +
+        `the jobs waiting now (${Number(waiting)}) and any queued later start after it`,
+    );
+  }
+
+  /** release-exclusive: the command goes on, but what it measures from now on is not a run of its own. */
+  private onReleased(message: Incoming): void {
+    this.releasedAt = Date.now();
+    const by = isExclusiveText(message.by) ? ` by ${message.by}` : "";
+    prefix(`WARNING: ${formatJobId(this.jobId)} was released${by}: other jobs may run beside it from now on`);
   }
 
   /** Once per run: the queue is paused, so the job starts only after "job-queue.js resume". */
@@ -673,7 +711,8 @@ export class QueuedRun {
       void this.requeueAsNewJob(); // an older scheduler, or a job that is not a granted shared turn
       return;
     }
-    if (this.gpuTurn && message.code === "version" && this.state === "waiting" && this.options.after === 0) {
+    const plainTurn = this.gpuTurn && this.options.exclusive === undefined;
+    if (plainTurn && message.code === "version" && this.state === "waiting" && this.options.after === 0) {
       // A scheduler of an older checkout has no GPU turns: take the GPU lock as such schedulers expect (the command
       // then registers as a GPU holder), without the fair order
       prefix("the scheduler of an older checkout has no GPU turns; waiting for the GPU lock directly");
@@ -689,7 +728,8 @@ export class QueuedRun {
       this.state = "done";
       this.socket?.destroy();
       this.socket = null;
-      this.host.exit(message.code === "unknown-job" || message.code === "remote-ineligible" ? UsageExitCode : 1);
+      const usage = ["unknown-job", "remote-ineligible", "bad-exclusive"].includes(String(message.code));
+      this.host.exit(usage ? UsageExitCode : 1);
       return;
     }
     if (message.code === "version") {
@@ -972,6 +1012,8 @@ export class QueuedRun {
       ...VolatileEnv,
       ...(this.plugins?.volatileEnv(context(this.plugins)) ?? []),
     ]));
+    // An exclusive run waits until this job has ended: the job whose command started this one must not wait for it
+    const parent = Number(process.env[JobVariable]) || 0;
     const registration: ClientMessage = {
       type: this.state === "running" ? "adopt" : "request",
       weight: placement.weight,
@@ -1005,6 +1047,8 @@ export class QueuedRun {
       gpuTurn: this.gpuTurn,
       // A GPU holder names the --gpu run that started it: a cancel of the holder cancels that run
       turn: this.inGpuLock ? Number(process.env[TurnVariable]) || null : null,
+      ...(parent > 0 ? { parent } : {}),
+      ...(options.exclusive !== undefined && this.releasedAt === null ? { exclusive: options.exclusive } : {}),
     };
     send(current, { version: wireVersion(registration), ...registration });
     if (this.fallingBackLocal) {

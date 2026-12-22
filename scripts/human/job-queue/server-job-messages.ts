@@ -14,6 +14,7 @@ import {
   shareReasonField,
   type Incoming,
 } from "./protocol.ts";
+import { exclusiveField } from "./exclusive.ts";
 import type { Connection, MessageHandler } from "./server-connection.ts";
 import type { ServerJob } from "./server-job.ts";
 import {
@@ -151,6 +152,15 @@ function request(connection: Connection, message: Incoming): void {
   if (connection.job !== null) {
     return;
   }
+  const exclusive = exclusiveField(message);
+  if (exclusive.kind === "bad" || (exclusive.kind === "run" && message.gpu === true)) {
+    connection.reply({
+      type: "error",
+      code: "bad-exclusive",
+      message: "an exclusive run needs a reason on one short line, and cannot start inside the GPU lock",
+    });
+    return;
+  }
   const id = register(connection, message, "request");
   if (id === null) {
     return;
@@ -189,6 +199,7 @@ function request(connection: Connection, message: Incoming): void {
   const environment = environmentField(message);
   server.log(
     `queue ${formatJobId(job.id)} weight ${job.weight}${job.gpu ? " gpu" : ""}` +
+      `${job.exclusive !== undefined ? ` exclusive (${job.exclusive.by ?? "no chat"}: ${job.exclusive.reason})` : ""}` +
       `${after !== null ? ` after ${formatJobId(after)}` : ""} pid ${job.pid} cwd ${job.cwd} worktree ${job.worktree}` +
       `${environment !== undefined ? ` env ${environment.hash}` : ""}: ${job.command}`,
   );
