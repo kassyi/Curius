@@ -164,12 +164,13 @@ internal static class CooperativeMegaKernelLauncher
     /// Allocates a <paramref name="words"/>-word device number whose only set bits are the <paramref name="bitCount"/>
     /// bits from <paramref name="lowestBit"/> upward.
     /// </summary>
-    internal static GpuBigUInt CreateBitRunConstant(GpuWorkspace workspace, int words, int lowestBit, int bitCount)
+    private static GpuBigUInt CreateBitRunConstant(GpuWorkspace workspace, int words, int lowestBit, int bitCount)
     {
         var constant = new GpuBigUInt(workspace, words);
         try
         {
-            // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer
+            // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer. A new
+            // number is zero already; the clear is for a graph, whose next launch starts from what the last one left
             constant.Clear();
             var end = lowestBit + bitCount;
             for (var bit = lowestBit; bit < end;)

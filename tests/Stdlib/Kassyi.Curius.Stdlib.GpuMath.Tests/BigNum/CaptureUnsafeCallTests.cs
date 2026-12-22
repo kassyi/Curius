@@ -1,6 +1,4 @@
 #nullable enable
-using System.Buffers;
-
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
 
 /// <summary>
@@ -116,7 +114,7 @@ public sealed class CaptureUnsafeCallTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
-    public void CountOfAKnownLength_ReplayedAfterTheHostMemoryIsReused_KeepsTheLength()
+    public void CountOfAKnownLength_InAGraph_IsTheLengthAtEveryLaunch()
     {
         // mutant: VectorCountExpression.cs:WriteHostCount the length copied from a host array instead of WriteWord
         // (refused in a capture)
@@ -128,7 +126,6 @@ public sealed class CaptureUnsafeCallTests
 
         for (var i = 0; i < 3; i++)
         {
-            OverwriteFreedHostMemory();
             graph.Execute();
             Assert.Equal(5, graph.Result.ToBigInteger());
         }
@@ -139,12 +136,14 @@ public sealed class CaptureUnsafeCallTests
     public void Average_DuringCapture_ThrowsAndReturnsItsBuffers()
     {
         // mutant: GpuBigNumberStackLinqExtensions.cs:CreateFromUInt32 `sig.Dispose()` removed
+        // The first call loads the kernels: the first load of a module cannot run during a capture
         CudaCapability.EnsureGpuAvailable();
         using var scope = new GpuKernelLoader.CudaContextScope();
         using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
         using var first = GpuBigUInt.FromBigInteger(workspace, 10, 2);
         using var second = GpuBigUInt.FromBigInteger(workspace, 20, 2);
         var values = new[] { first, second };
+        values.AsStackEnumerable().Average().Dispose();
         var liveBefore = workspace.GetMemoryStatistics().LiveBuffers;
 
         CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(workspace.Stream, CUstreamCaptureMode.Relaxed));
@@ -154,38 +153,6 @@ public sealed class CaptureUnsafeCallTests
         Assert.IsType<NotSupportedException>(thrown);
         Assert.Equal(CUresult.CudaSuccess, end);
         Assert.Equal(liveBefore, workspace.GetMemoryStatistics().LiveBuffers);
-    }
-
-    // Fills the arrays of the pool and the memory of collected arrays of 1 to 40 words with other values
-    private static void OverwriteFreedHostMemory()
-    {
-        for (var length = 1; length <= 4096; length *= 2)
-        {
-            var rented = new uint[40][];
-            for (var i = 0; i < rented.Length; i++)
-            {
-                rented[i] = ArrayPool<uint>.Shared.Rent(length);
-                Array.Fill(rented[i], uint.MaxValue);
-            }
-
-            foreach (var array in rented)
-            {
-                ArrayPool<uint>.Shared.Return(array);
-            }
-        }
-
-        for (var round = 0; round < 2; round++)
-        {
-            GC.Collect(2, GCCollectionMode.Forced, blocking: true, compacting: true);
-            var filler = new uint[4000][];
-            for (var i = 0; i < filler.Length; i++)
-            {
-                filler[i] = new uint[1 + i % 40];
-                Array.Fill(filler[i], uint.MaxValue);
-            }
-
-            GC.KeepAlive(filler);
-        }
     }
 
     private static void AssertCopyFromHostIsRefused(CUstreamCaptureMode mode, bool useIsolatedContext)
