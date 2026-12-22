@@ -52,9 +52,10 @@ internal static partial class Ntt35ConvolutionLauncher
         LaunchTablelessSharedRowRange(workspace, input, output, transformLength, 0, maxBlocks, currentL, isInverse,
             applyTwiddleAfter, rowsPerTransform: 0);
 
-    // Probe only (#2846, never committed): the rows [rowStart, rowEnd) of a launch that may hold several transforms of
-    // rowsPerTransform rows each (0: one transform, the twiddle after a row follows the row index of the launch).
-    // probeMutant selects a mutant of the twiddle state (Ntt35TablelessKernels.ProbeMutant*); 0 for every real use.
+    // The rows [rowStart, rowEnd) of a launch that may hold several transforms of rowsPerTransform rows each (0: one
+    // transform, the twiddle after a row follows the row index of the launch). A range may start and end anywhere,
+    // inside a transform included: the twiddle state of a row comes from its absolute row index, never from an
+    // earlier launch, so a pass split into ranges gives the words of the unsplit pass.
     internal static void LaunchTablelessSharedRowRange(
         GpuWorkspace workspace,
         GpuBigUInt[] input,
@@ -65,9 +66,10 @@ internal static partial class Ntt35ConvolutionLauncher
         int currentL,
         bool isInverse,
         bool applyTwiddleAfter,
-        int rowsPerTransform,
-        int probeMutant = 0)
+        int rowsPerTransform)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(rowStart);
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(rowEnd, rowStart);
         var threadsNeeded = currentL / 2;
         var blockDim = (uint)Math.Min(512, Math.Max(256, threadsNeeded));
         if (currentL == transformLength && currentL <= 512)
@@ -83,7 +85,6 @@ internal static partial class Ntt35ConvolutionLauncher
         var context = BuildRowResidues(input, output, transformLength, currentL, rowEnd, isInverse, applyTwiddleAfter);
         context.RowOffset = rowStart;
         context.RowsPerTransform = rowsPerTransform;
-        context.ProbeMutant = probeMutant;
         Ntt35TablelessKernels.LaunchMultiplyNttTablelessSharedRowResiduesKernelPtr(
             context,
             gridDimX: gridDim, gridDimY: PrimeRows, blockDimX: blockDim,
@@ -91,7 +92,7 @@ internal static partial class Ntt35ConvolutionLauncher
             hStream: workspace.Stream);
     }
 
-    // Probe only (#2846, never committed): one launch per prime, each matrix of the stack transposed by its own tiles.
+    // One launch per prime, each of the matrixCount matrices stored back to back transposed by its own tiles.
     internal static void LaunchTransposeBatches(
         GpuWorkspace workspace,
         GpuBigUInt[] input,

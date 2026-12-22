@@ -37,10 +37,9 @@ public static partial class Ntt35TablelessKernels
         public int MaxBlocks;
         public int CurrentL;
 
-        // Probe only (#2846, never committed): see NttTablelessRowContext
+        // See NttTablelessRowContext
         public int RowOffset;
         public int RowsPerTransform;
-        public int ProbeMutant;
     }
 
     /// <summary>The fused middle-pass arguments of the three primes, in the order of the primes.</summary>
@@ -111,8 +110,7 @@ public static partial class Ntt35TablelessKernels
             MaxBlocks = ctx.MaxBlocks,
             CurrentL = ctx.CurrentL,
             RowOffset = ctx.RowOffset,
-            RowsPerTransform = ctx.RowsPerTransform,
-            ProbeMutant = ctx.ProbeMutant
+            RowsPerTransform = ctx.RowsPerTransform
         };
         if (BlockIndex.Y == 1)
         {
