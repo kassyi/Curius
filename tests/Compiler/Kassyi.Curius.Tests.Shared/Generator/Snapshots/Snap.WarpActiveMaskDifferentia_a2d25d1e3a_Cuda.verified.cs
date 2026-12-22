@@ -384,7 +384,7 @@ return __ballot_sync(__curius_same_iteration(__activemask(),__curius_iteration_m
 }
 
 inline __device__ unsigned int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskThroughLambda(unsigned int __curius_iteration_mask){
-auto __curius_id_0_read = [&]() {
+auto __curius_id_0_read = [&]() -> unsigned int {
 return __curius_same_iteration(__activemask(),__curius_iteration_mask);
 }
 ;
@@ -24026,7 +24026,7 @@ public const string GotoLoopThroughConstantForLoopDifferentIterationsThroughLoca
 __curius_launch_epoch = __curius_epoch;
 unsigned long long __curius_iteration_0 = 0ull;
 int __curius_id_1_t = (int)threadIdx.x;
-auto __curius_id_2_MaskOfLocal = [&](unsigned int __curius_iteration_mask) {
+auto __curius_id_2_MaskOfLocal = [&](unsigned int __curius_iteration_mask) -> unsigned int {
 return __curius_same_iteration(__activemask(),__curius_iteration_mask);
 }
 ;

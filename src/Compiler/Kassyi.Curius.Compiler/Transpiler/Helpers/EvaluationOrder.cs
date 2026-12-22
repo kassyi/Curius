@@ -139,22 +139,31 @@ internal static class EvaluationOrder
     public static void AppendLocation(ref TranspileContext context, in LocationTemp location)
     {
         AppendTempName(context.Emitter.Writer, location.Temp);
-        if (location.Path is not { } path)
+        if (location.Path is { } path)
         {
-            return;
-        }
-
-        foreach (var member in path.Members)
-        {
-            // The name that an ordinary member access writes: a vector component is x, not X
-            var name = member.ContainingType is { } owner &&
-                       context.Emitter.Dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
-                       !isCall && mapped is not null
-                ? mapped
-                : StructMemberEmitter.GetMemberName(member, ref context);
-            context.Emitter.Writer.Append('.').Append(name);
+            AppendMembers(ref context, path.Members);
         }
     }
+
+    /// <summary>
+    /// Writes <c>.&lt;member&gt;</c> for each of <paramref name="members"/>, outermost first, under the name that an
+    /// ordinary member access writes (a vector component is <c>x</c>, not <c>X</c>).
+    /// </summary>
+    internal static void AppendMembers(ref TranspileContext context, ImmutableArray<ISymbol> members)
+    {
+        foreach (var member in members)
+        {
+            context.Emitter.Writer.Append('.').Append(GetMemberName(member, ref context));
+        }
+    }
+
+    // [WHY] A member of a struct that Curius emits is resolved before the dialect mapping, as an ordinary member access
+    // resolves it: the mapping takes any member named Length or Count for an array length, and a tuple element with such
+    // a name is the field Item1
+    private static string GetMemberName(ISymbol member, ref TranspileContext context) =>
+        UnalignedMemberPath.IsNullableValue(member)
+            ? member.Name
+            : MemberNameSpelling.Of(member, member.ContainingType, context.Emitter.Dialect);
 
     /// <summary>Writes <c>auto __curius_seq_&lt;n&gt; = &lt;location&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
     public static int DeclareCopy(ref TranspileContext context, in LocationTemp source)

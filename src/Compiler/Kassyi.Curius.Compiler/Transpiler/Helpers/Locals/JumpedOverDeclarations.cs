@@ -21,7 +21,10 @@ namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 /// is in unreachable code above the declaration of a local the function captures, the lambda would name the local
 /// before C++ declares it (C2065). Such a local, of any type that C++ can declare first and assign later
 /// (<see cref="SwitchSectionLocals.CanDeclareLocal"/>), is declared at the start of its C++ scope the same way, and its
-/// declaration becomes an assignment in place, so the order of its initializer is unchanged.
+/// declaration becomes an assignment in place, so the order of its initializer is unchanged. A stack array (<c>new T[N]</c>,
+/// an initializer, <c>stackalloc</c>) is declared as its storage and filled where C# evaluates it
+/// (<see cref="SplitStackArray"/>), and an expression variable (<c>out var</c>, <c>is T v</c>, a deconstruction) of a
+/// statement that leaks it into the list is declared as well (<see cref="ExpressionVariableScope"/>).
 /// </para>
 /// </remarks>
 internal static class JumpedOverDeclarations
@@ -49,7 +52,8 @@ internal static class JumpedOverDeclarations
     private static bool IsCapturedAhead(VariableDeclaratorSyntax declarator, LocalDeclarationStatementSyntax statement,
         SemanticModel semanticModel) =>
         semanticModel.GetDeclaredSymbol<ILocalSymbol>(declarator) is { } local &&
-        SwitchSectionLocals.CanDeclareLocal(local, declarator.Initializer?.Value) &&
+        (SwitchSectionLocals.CanDeclareLocal(local, declarator.Initializer?.Value) ||
+         SplitStackArray.TryCreate(declarator, semanticModel, out _)) &&
         LocalFunctionPlan.IsDeclaredAhead(statement, semanticModel);
 
     // An array alias (int[] a = input, a Span<T> over an array) is a CuriusArray<T>, which has a default constructor; a
@@ -65,6 +69,32 @@ internal static class JumpedOverDeclarations
 
         return semanticModel.GetDeclaredSymbol<ISymbol>(declarator) is ILocalSymbol local &&
                !StackArrayLocals.IsStackArray(local, out _);
+    }
+
+    /// <summary>Whether the expression variable <paramref name="designation"/> is declared at the start of its scope.</summary>
+    public static bool IsDeclaredAtScopeStart(SingleVariableDesignationSyntax designation, SemanticModel semanticModel)
+    {
+        return ExpressionVariableScope.FindLeakingStatement(designation) is { } statement &&
+               semanticModel.GetDeclaredSymbol<ILocalSymbol>(designation) is { } local &&
+               SwitchSectionLocals.CanDeclareLocal(local, initializer: null) &&
+               LocalFunctionPlan.IsDeclaredAhead(statement, semanticModel) &&
+               !SwitchSectionSharedNames.IsDeclaredBeforeSwitch(designation, semanticModel);
+    }
+
+    private static void WriteExpressionVariables(StatementSyntax statement, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        foreach (var node in statement.DescendantNodes(static n => n is not (BlockSyntax or AnonymousFunctionExpressionSyntax)))
+        {
+            if (node is SingleVariableDesignationSyntax designation && IsDeclaredAtScopeStart(designation, model) &&
+                model.GetDeclaredSymbol<ILocalSymbol>(designation) is { } local)
+            {
+                context.Emitter.Dialect.AppendType(ref context, local.Type);
+                context.Emitter.Writer.Append(' ');
+                CppNameResolver.AppendDeclaredName(designation, designation.Identifier, ref context);
+                context.Emitter.Writer.AppendLine(";");
+            }
+        }
     }
 
     /// <summary>
@@ -89,6 +119,11 @@ internal static class JumpedOverDeclarations
             else if (unlabeled is LocalDeclarationStatementSyntax declaration)
             {
                 WriteDeclarations(declaration, ref context);
+                WriteExpressionVariables(unlabeled, ref context);
+            }
+            else
+            {
+                WriteExpressionVariables(unlabeled, ref context);
             }
         }
     }
@@ -100,6 +135,13 @@ internal static class JumpedOverDeclarations
         {
             if (!IsDeclaredAtScopeStart(declarator, model))
             {
+                continue;
+            }
+
+            if (SplitStackArray.TryCreate(declarator, model, out var array))
+            {
+                array.WriteStorage(declarator, ref context);
+                context.Emitter.Writer.AppendLine(";");
                 continue;
             }
 

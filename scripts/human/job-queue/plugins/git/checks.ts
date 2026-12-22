@@ -96,6 +96,36 @@ async function checkDigest(assert: AssertModule): Promise<void> {
 }
 
 /**
+ * A file changed to the same size within the second in which the index was written: only its content tells, and git
+ * reads it only while the index looks no newer than the file. The times are set, so that no run depends on the clock.
+ * (Fails without the fix only where a copy of a file gets the current time, as on Linux.)
+ */
+async function checkSameSecond(assert: AssertModule): Promise<void> {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-git-second-"));
+  try {
+    const second = new Date((Math.floor(Date.now() / 1000) - 5) * 1000);
+    const file = path.join(repo, "a.txt");
+    const write = (text: string): void => {
+      fs.writeFileSync(file, text);
+      fs.utimesSync(file, second, second);
+    };
+    git(repo, "init", "-q");
+    // The change time cannot be set: leave it out of the comparison
+    git(repo, "config", "core.trustctime", "false");
+    write("one\n");
+    git(repo, "add", "-A");
+    const added = git(repo, "write-tree");
+    write("two\n");
+    fs.utimesSync(path.join(repo, ".git", "index"), second, second);
+    const changed = await worktreeDigest(repo, { ...process.env });
+    assert.match(changed ?? "", /^[0-9a-f]{40,64}$/, "a digest in the second of the index");
+    assert.notStrictEqual(changed, added, "a change of the same size in the second of the index");
+  } finally {
+    fs.rmSync(repo, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  }
+}
+
+/**
  * A repository whose settings write into .git on `git add`: a split index (a shared index next to the index) and a
  * required clean filter (as Git LFS, which stores objects under .git/lfs; here one that leaves a mark in .git). The
  * digest still works and leaves .git as it was.
@@ -176,6 +206,7 @@ function checkExitCleansUp(assert: AssertModule): void {
 
 export async function checks(assert: AssertModule): Promise<void> {
   await checkDigest(assert);
+  await checkSameSecond(assert);
   await checkWritingSettings(assert);
   checkExitCleansUp(assert);
 }

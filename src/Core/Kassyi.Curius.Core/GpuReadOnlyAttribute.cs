@@ -1,9 +1,9 @@
 namespace Kassyi.Curius.Core;
 
 /// <summary>
-/// Marks a kernel parameter, field, or property as read-only for the whole launch. An array, span or other
-/// array-like value is emitted with <c>const</c> elements, and any other value with the <c>const</c> qualifier, in the
-/// generated C++.
+/// Marks a kernel parameter, field, or property as read-only for the whole launch. On an array, span or other
+/// array-like value it is a promise about the array the host passed; the generated C++ declares the slot as it
+/// declares any other, so the slot can still be assigned.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -15,8 +15,8 @@ namespace Kassyi.Curius.Core;
 /// read-only data path of the GPU.
 /// </para>
 /// <para>
-/// The attribute does not place anything in constant memory and adds no <c>__restrict__</c> today; it changes the
-/// type of the C++ declaration only.
+/// The attribute does not place anything in constant memory and adds no <c>__restrict__</c> or <c>const</c> to the
+/// generated C++ today.
 /// </para>
 /// </remarks>
 [AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Field | AttributeTargets.Property)]

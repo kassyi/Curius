@@ -1,4 +1,5 @@
 #nullable enable
+using System.Runtime.InteropServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -7,6 +8,37 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 public struct EvalOrderFormHolder
 {
     public int X;
+}
+
+/// <summary>A struct whose fields have the names of an array length and of a collection count.</summary>
+public struct EvalOrderFormLengthAndCount
+{
+    public int Length;
+    public int Count;
+}
+
+/// <summary>A packed struct with a field named Length at an odd offset.</summary>
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct EvalOrderFormPackedLength
+{
+    public byte Head;
+    public EvalOrderFormLengthAndCount Length;
+}
+
+/// <summary>A packed struct with a tuple of elements named Length and Count at an odd offset.</summary>
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct EvalOrderFormPackedCounts
+{
+    public byte Head;
+    public (int Length, int Count) T;
+}
+
+/// <summary>A packed struct with a tuple whose array element is named Count at an odd offset.</summary>
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct EvalOrderFormPackedArray
+{
+    public byte Head;
+    public (int Start, int[] Count) T;
 }
 
 /// <summary>
@@ -209,4 +241,96 @@ public static partial class EvaluationOrderFormsDifferentialKernels
     [GpuKernel]
     public static void NestedDivisionOrderKernel(int[] o, int[]? a, int x, int y) =>
         o[0] = NestedDivisionOrder(a, x, y);
+
+    // --- Fields named Length and Count, which are not the length of an array ---
+
+    [GpuDeviceFunction]
+    private static int AddFive(ref int value)
+    {
+        value += 5;
+        return value;
+    }
+
+    // Each read of a field comes before the AddFive to its right writes Count
+    [GpuDeviceFunction]
+    private static int LengthFieldCompound(int length, int count)
+    {
+        EvalOrderFormLengthAndCount s = default;
+        s.Length = length;
+        s.Count = count;
+        s.Length += AddFive(ref s.Count);
+        return s.Length * 100 + s.Count + (s.Count + AddFive(ref s.Count)) * 1000;
+    }
+
+    [GpuKernel]
+    public static void LengthFieldCompoundKernel(int[] o, int x, int y) => o[0] = LengthFieldCompound(x, y);
+
+    [GpuDeviceFunction]
+    private static int SumOfFields(EvalOrderFormLengthAndCount value) => value.Length + value.Count;
+
+    // The field at the odd offset is read as a whole for the argument
+    [GpuDeviceFunction]
+    private static int UnalignedLengthField(int length, int count)
+    {
+        EvalOrderFormPackedLength p = default;
+        p.Length.Length = length;
+        p.Length.Count = count;
+        return SumOfFields(p.Length) * 100 + p.Length.Length;
+    }
+
+    [GpuKernel]
+    public static void UnalignedLengthFieldKernel(int[] o, int x, int y) => o[0] = UnalignedLengthField(x, y);
+
+    // --- Tuple elements named Length and Count, whose fields are Item1 and Item2 ---
+
+    [GpuDeviceFunction]
+    private static int AddHundredToBoth(ref EvalOrderFormPackedCounts p)
+    {
+        p.T.Length += 100;
+        p.T.Count += 100;
+        return 7;
+    }
+
+    // The element is read before the call to its right writes it
+    [GpuDeviceFunction]
+    private static int UnalignedTupleCompound(int length, int count)
+    {
+        EvalOrderFormPackedCounts p = default;
+        p.T.Length = length;
+        p.T.Count = count;
+        p.T.Length += AddHundredToBoth(ref p);
+        return p.T.Length * 1000 + p.T.Count;
+    }
+
+    [GpuKernel]
+    public static void UnalignedTupleCompoundKernel(int[] o, int x, int y) => o[0] = UnalignedTupleCompound(x, y);
+
+    [GpuDeviceFunction]
+    private static int FirstPlusLength(int[] values) => values[0] + values.Length;
+
+    // The array at the odd offset is read for an element, its length, a foreach and an argument
+    [GpuKernel]
+    public static void UnalignedTupleArrayKernel(int[] o, int[] a, int x)
+    {
+        EvalOrderFormPackedArray p = default;
+        p.T = (x, a);
+        int sum = 0;
+        foreach (int value in p.T.Count)
+        {
+            sum += value;
+        }
+
+        o[0] = p.T.Start * 10000 + p.T.Count[1] * 1000 + p.T.Count.Length * 100 + sum * 10 + FirstPlusLength(p.T.Count);
+    }
+
+    [GpuDeviceFunction]
+    private static int TupleWith(int length, int count)
+    {
+        (int Length, int Count) t = (length, count);
+        var u = t with { Count = 5 };
+        return t.Count * 100 + u.Length * 10 + u.Count;
+    }
+
+    [GpuKernel]
+    public static void TupleWithKernel(int[] o, int x, int y) => o[0] = TupleWith(x, y);
 }

@@ -4,10 +4,8 @@ namespace Kassyi.Curius.Tests.Shared.Syntax;
 
 public class AdvancedMemoryTests : TranspilerTestBase
 {
-    // fixed on a [GpuReadOnly] array, directly or through var locals, declares a pointer to const elements; before, the
-    // pointer was declared without const and the generated C++ did not compile
-    // mutant: VariableDeclarationTranspilerRule.cs PinsReadOnlyArray returning false -> the test project does not build
-    // mutant: HoldsReadOnlyArray without the ILocalSymbol case -> the test project does not build (pAlias)
+    // fixed on a [GpuReadOnly] array, directly or through var locals, declares an ordinary pointer, as the array is not
+    // const in the generated C++
     [SkippableTheory]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Syntax)]

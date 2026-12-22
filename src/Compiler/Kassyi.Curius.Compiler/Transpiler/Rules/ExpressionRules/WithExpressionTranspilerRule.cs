@@ -39,23 +39,6 @@ public sealed class WithExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
             return;
         }
 
-        var supported = true;
-        foreach (var expression in node.Initializer.Expressions)
-        {
-            if (expression is AssignmentExpressionSyntax { Left: { } left } &&
-                GpuCodeConstraints.GetWithMemberProblem(context.Query.SemanticModel.GetSymbol(left)) is { } problem)
-            {
-                context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, left, problem);
-                supported = false;
-            }
-        }
-
-        if (!supported)
-        {
-            context.Visitor.AppendUnsupportedPlaceholder(node);
-            return;
-        }
-
         // ([&]() { <type> __curius_tmp = <value>; __curius_tmp.<member> = <rhs>; ... return __curius_tmp; }())
         using (context.Emitter.Writer.ImmediatelyInvokedLambda())
         {
