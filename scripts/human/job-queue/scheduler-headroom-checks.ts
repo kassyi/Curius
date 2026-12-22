@@ -13,6 +13,7 @@ import {
   MemoryHeadroomVariable,
 } from "./constants.ts";
 import { parseArgs, withMemoryHeadroom } from "./cli.ts";
+import { testMemoryKey } from "./estimate-key.ts";
 import { validateConfig } from "./config.ts";
 import { Scheduler, type Estimate, type MemoryHeadroom, type SchedulerJob } from "./scheduler.ts";
 import { job, times } from "./scheduler-checks.ts";
@@ -703,11 +704,8 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
 
     // Test memory learned below the budget is charged in its place, and what the hosts hold is taken off that
     const tests = made("node scripts/tests.js", { compiles: false });
-    const teach = (mb: number): void =>
-      server.history.record("node scripts/tests.js", 1000, undefined, 1, context, undefined, undefined, true, {
-        mb,
-        mayLower: true,
-      });
+    const testsKey = testMemoryKey(tests.command, context, "node scripts/tests.js");
+    const teach = (mb: number): void => server.history.learnTestMemory(testsKey, { mb, mayLower: true });
     teach(50);
     assert.strictEqual(headroom.chargeMb(tests), 60, "the learned value and a fifth, not the budget of 100");
     assert.strictEqual(headroom.outstandingMb(tests), 60);

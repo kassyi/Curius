@@ -330,14 +330,16 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     known), so a job held for it may start later than the forecast says.
     The test memory is learned, since the budget of a whole-solution run is the sum of every project's budget, which its
     hosts never hold together: at its end a job records the largest sum, over the samples of its run, of the peaks of
-    its test hosts alive in the sample, as `testMb` of the command in `history.json` (`learnedTest`, `learnTestMb`: up at
-    once, down by a fifth). The charge is the largest `testMb` of the command and of those with the same normalized text,
-    times `TestMemoryMargin` (1.2), and at most the test budget (`memoryMb`); the budget itself while nothing was learned
-    (`RunHistory.testMemoryMb`). A command of the same shape or kind is not asked: it may run other tests. A failed run,
-    and one with a host that may be missing from the sum (`testPartial`: the sampler ended during the run, or a host
-    that started during it reached no job), may raise a learned value but neither lowers it nor gives the first one. The
-    test memory pool, `status` and the budget that fails the tests stay at `memoryMb`; `status --json` shows the learned
-    charge as `testMb` when it is below that.
+    its test hosts alive in the sample, in `testMemory` of `history.json` (`learnedTest`, `learnTestMb`: up at once, down
+    by a fifth). It is kept by the normalized text of the command and the directory of each of its steps in the worktree
+    (`testMemoryKey`; the plain text and the job's directory when the command cannot be read), since a bare
+    `dotnet test` runs the tests of its directory. The charge is the learned value times `TestMemoryMargin` (1.2), and at
+    most the test budget (`memoryMb`); the budget itself while nothing was learned (`RunHistory.testMemoryMb`). A command
+    of the same shape or kind is not asked: it may run other tests. A failed run, and one with a host that may be missing
+    from the sum (`testPartial`: the sampler ended during the run, or a host started during it whose parents were not
+    read or lead to no job, or whose own start is not known), may raise a learned value but neither lowers it nor gives
+    the first one. The test memory pool, `status` and the budget that fails the tests stay at `memoryMb`; `status --json`
+    shows the learned charge as `testMb` when it is below that.
     The charge of a local job is its test memory plus, when it compiles, its learned compile memory
     (`RunHistory.compileMemory`: its own value, a similar command's, else the largest learned, else
     `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test memory less what the test

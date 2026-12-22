@@ -13,8 +13,14 @@ import * as path from "node:path";
 import { PassThrough } from "node:stream";
 import { parseArgs } from "./cli.ts";
 import { SchedulerLauncher } from "./client-connect.ts";
-import { HeldHandleTrustMs, MemoryHeadroomVariable, MemoryWatchVariable, StateDirectoryVariable } from "./constants.ts";
-import type { KeyContext } from "./estimate-key.ts";
+import {
+  HeldHandleTrustMs,
+  HistoryCommands,
+  MemoryHeadroomVariable,
+  MemoryWatchVariable,
+  StateDirectoryVariable,
+} from "./constants.ts";
+import { commandKeys, testMemoryKey, type KeyContext } from "./estimate-key.ts";
 import { learnCompileMb, learnTestMb, RunHistory } from "./history.ts";
 import { MemorySampler, parseSampleLine, samplerScript, spawnPowerShell, type SpawnSampler } from "./memory-sampler.ts";
 import {
@@ -172,34 +178,60 @@ export function checkTestMemoryLearning(assert: AssertModule): void {
   withDirectory((directory) => {
     const file = path.join(directory, "history.json");
     const history = new RunHistory(file, () => {});
-    const record = (command: string, test: { mb: number; mayLower: boolean } | undefined): void =>
-      history.record(command, 1000, undefined, 1, Windows, undefined, undefined, true, test);
-    const memory = (command: string, budgetMb = 9920) => history.testMemoryMb(command, Windows, budgetMb);
-    const command = `node ${ScriptA} > a.log`;
-    assert.strictEqual(memory(command), 9920, "nothing learned: the budget");
-    record(command, part(500));
-    record(command, undefined);
-    record(command, whole(Number.NaN));
-    record(command, whole(-1));
-    assert.strictEqual(memory(command), 9920, "part of a run, none, NaN and a negative value teach nothing");
-    record(command, whole(4000));
-    assert.strictEqual(memory(command), 4800, "the learned value and a fifth");
-    assert.strictEqual(memory(command, 4500), 4500, "never more than the budget");
-    record(`node ${ScriptA} > b.log`, whole(1000));
-    record(`node ${ScriptA} > c.log`, whole(2000));
-    assert.strictEqual(memory(`node ${ScriptA} > new.log`), 4800, "the largest of the same text, not the median");
-    assert.strictEqual(memory(`node ${ScriptA} > b.log`), 4800, "also over a smaller value of its own");
-    assert.strictEqual(memory(`node ${ScriptA} --case B`), 9920, "another argument may run other tests: the budget");
-    assert.strictEqual(memory("node scripts/human/never-run.js"), 9920, "so may another script");
-    assert.strictEqual(new RunHistory(file, () => {}).testMemoryMb(command, Windows, 9920), 4800, "kept in the file");
-    assert.strictEqual(history.commands[RunHistory.key(command)]?.compileMb, undefined, "apart from compile memory");
-    const saved = JSON.parse(fs.readFileSync(file, "utf8")) as { commands: Record<string, { testMb?: unknown }> };
-    for (const entry of Object.values(saved.commands)) {
-      entry.testMb = -5;
+    const teach = (key: string, lesson: { mb: number; mayLower: boolean }): void => {
+      history.learnTestMemory(key, lesson);
+      history.record("dotnet test", 1000, undefined, 1, Windows);
+    };
+    assert.strictEqual(history.testMemoryMb("a", 9920), 9920, "nothing learned: the budget");
+    teach("a", part(500));
+    teach("a", whole(Number.NaN));
+    teach("a", whole(-1));
+    assert.strictEqual(history.testMemoryMb("a", 9920), 9920, "part of a run, NaN and a negative value teach nothing");
+    teach("a", whole(4000));
+    assert.strictEqual(history.testMemoryMb("a", 9920), 4800, "the learned value and a fifth");
+    assert.strictEqual(history.testMemoryMb("a", 4500), 4500, "never more than the budget");
+    assert.strictEqual(history.testMemoryMb("b", 9920), 9920, "another key keeps its budget");
+    assert.strictEqual(new RunHistory(file, () => {}).testMemoryMb("a", 9920), 4800, "kept in the file");
+    const saved = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+    fs.writeFileSync(file, JSON.stringify({ ...saved, testMemory: { a: -5, b: "lots", c: 100 } }));
+    const damaged = new RunHistory(file, () => {});
+    assert.deepStrictEqual([...damaged.testMemory], [["c", 100]], "damaged values are dropped");
+    fs.writeFileSync(file, JSON.stringify({ ...saved, testMemory: undefined }));
+    const older = new RunHistory(file, () => {});
+    assert.strictEqual(older.testMemory.size, 0, "an older file has none");
+    assert.strictEqual(older.estimate("dotnet test")?.typicalMs, 1000, "and its runs load");
+    for (let i = 1; i < HistoryCommands; i++) {
+      history.learnTestMemory(`k${i}`, whole(1));
     }
-    fs.writeFileSync(file, JSON.stringify(saved));
-    assert.strictEqual(new RunHistory(file, () => {}).testMemoryMb(command, Windows, 9920), 9920, "damaged: dropped");
+    history.learnTestMemory("a", whole(4000));
+    history.learnTestMemory("one more", whole(1));
+    assert.strictEqual(history.testMemory.size, HistoryCommands, "no more than the commands of the history");
+    assert.ok(history.testMemory.has("a") && !history.testMemory.has("k1"), "the least recently learned goes first");
   });
+}
+
+/** Which runs share their learned test memory: those that run the same tests, in any worktree. */
+export function checkTestMemoryKey(assert: AssertModule): void {
+  const root = "X:\\__dummy__\\w";
+  const key = (command: string, cwd = root, worktree = root): string =>
+    testMemoryKey(command, { cwd, worktree }, commandKeys(command, { cwd, worktree }).normalized);
+  const tools = `${root}\\tests\\Tools`;
+  const other = "X:\\__dummy__\\other";
+  assert.strictEqual(key("dotnet test > a.log"), key("dotnet  test > b.log"), "another log file");
+  assert.strictEqual(key("dotnet test"), key("dotnet test", other, other), "another worktree");
+  assert.strictEqual(key("dotnet test"), key("dotnet test", root.toLowerCase(), root), "Windows ignores case");
+  assert.strictEqual(key("dotnet test", tools), key("dotnet test", tools.toLowerCase()), "below the root too");
+  assert.notStrictEqual(key("dotnet test"), key("dotnet test", tools), "the tests of another directory");
+  assert.notStrictEqual(key("dotnet test"), key("cd tests/Tools && dotnet test"), "also after a cd");
+  assert.strictEqual(key("dotnet test", tools), key("cd tests/Tools && dotnet test"), "which is that directory");
+  assert.notStrictEqual(key("dotnet test"), key("dotnet test", other), "a directory outside the worktree");
+  assert.notStrictEqual(key("dotnet test && dotnet test"), key("dotnet test && cd tests && dotnet test"), "per step");
+  assert.notStrictEqual(key("dotnet test"), key("dotnet test --filter Name~X"), "another filter");
+  // Not readable: the text and the directory it starts in
+  const unread = "(cd tests; dotnet test)";
+  assert.strictEqual(key(unread), key(unread, other, other));
+  assert.notStrictEqual(key(unread), key(unread, tools));
+  assert.notStrictEqual(key(unread), key("(cd tools; dotnet test)"));
 }
 
 /** What the tracker saw of a job's test hosts: the most they held together, and whether one may be missing from it. */
@@ -259,6 +291,20 @@ export function checkTestHostsMeasured(assert: AssertModule): void {
     t.ingest(reading([host(600, 300), host(700, 50)], {}, under([600, 200], [700, 999]), at), [job(), later]);
     assert.strictEqual(t.finish(1)?.testPartial, true, "a host of nobody may be this job's");
     assert.strictEqual(t.finish(2)?.testPartial, false, "but not that of a job granted after it started");
+  }
+  {
+    // 601 is seen in one line without a table (its query failed) and is gone at the next
+    const t = made();
+    t.ingest(reading([host(600, 300)], {}, under([600, 200]), at), [job()]);
+    t.ingest(reading([host(600, 300), host(601, 900)], {}, undefined, at + 2000), [job()]);
+    t.ingest(reading([host(600, 300)], {}, under([600, 200]), at + 4000), [job()]);
+    assert.deepStrictEqual(end(t), { mb: 300, mayLower: false }, "a host whose parents were never read");
+  }
+  {
+    const t = made();
+    t.ingest(reading([], {}, chain(), at), [job()]);
+    t.ingest(reading([host(600, 300), host(601, 900, 900, -1)], {}, under([600, 200], [601, 200]), at), [job()]);
+    assert.deepStrictEqual(end(t), { mb: 300, mayLower: false }, "a host with no known start");
   }
   {
     const t = made();
@@ -2031,6 +2077,7 @@ export const MemoryChecks: Record<string, (assert: AssertModule) => void | Promi
   checkBudgetTaken,
   checkOwnCompilers,
   checkTestMemoryLearning,
+  checkTestMemoryKey,
   checkTestHostsMeasured,
   checkMemoryRestore,
   checkHolderValidation,

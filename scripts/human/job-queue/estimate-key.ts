@@ -219,13 +219,50 @@ export function isTrivialStep(step: ReadStep): boolean {
   );
 }
 
+/**
+ * The key a command's test memory is learned under: its normalized key and the directory of each step, as a path in the
+ * worktree. A step that names no project (`dotnet test`) runs the tests of its directory, which `normalized` does not
+ * say. A command without a normalized key is known by its own text and the job's directory.
+ */
+export function testMemoryKey(command: string, context: KeyContext, normalized: string): string {
+  const steps = normalized === "" ? null : readSteps(command, context);
+  return steps === null
+    ? JSON.stringify([placeOf(context.cwd, context), command.trim().replace(/\s+/g, " ")])
+    : JSON.stringify([...steps.map(({ directory }) => placeOf(directory, context)), normalized]);
+}
+
+/** A directory from the worktree's root, or as it is when it lies outside; in lower case on Windows, as its paths are. */
+function placeOf(directory: string, context: KeyContext): string {
+  const windows = WindowsPath.test(directory);
+  const relative =
+    context.worktree === "" || directory === ""
+      ? null
+      : inside(windows ? path.win32 : path.posix, context.worktree, directory);
+  const text = relative ?? slashes(directory);
+  return windows ? text.toLowerCase() : text;
+}
+
 /** The keys of a readable command, the steps walked in order with the directory they run in; null when unreadable. */
 function walk(command: string, context: WalkContext, plugins?: StepKeyProvider): CommandKeys | null {
+  const steps = readSteps(command, context)?.map(({ step, directory }) =>
+    stepKeys(step, { ...context, cwd: directory }, plugins),
+  );
+  return steps === undefined
+    ? null
+    : {
+        normalized: steps.map((step) => step.normalized).join(" ; "),
+        shape: steps.map((step) => step.shape).join("&"),
+        kind: steps.map((step) => step.kind).join("&"),
+      };
+}
+
+/** The steps of a command that do work of their own, each with the directory it runs in; null when unreadable. */
+function readSteps(command: string, context: KeyContext): { step: ReadStep; directory: string }[] | null {
   const read = readCommand(command);
   if (read === null) {
     return null;
   }
-  const steps: StepKeys[] = [];
+  const steps: { step: ReadStep; directory: string }[] = [];
   let directory = context.cwd;
   const pushed: string[] = [];
   for (const step of read) {
@@ -241,12 +278,8 @@ function walk(command: string, context: WalkContext, plugins?: StepKeyProvider):
     } else if (DirectoryReturns.has(program)) {
       directory = pushed.pop() ?? directory;
     } else if (!isTrivialStep(step)) {
-      steps.push(stepKeys(step, { ...context, cwd: directory }, plugins));
+      steps.push({ step, directory });
     }
   }
-  return {
-    normalized: steps.map((step) => step.normalized).join(" ; "),
-    shape: steps.map((step) => step.shape).join("&"),
-    kind: steps.map((step) => step.kind).join("&"),
-  };
+  return steps;
 }

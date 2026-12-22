@@ -425,9 +425,15 @@ export class MemoryTracker {
     const known = this.budgeted.has(id);
     // A test budget is the peak of one host: a host that a test of another one started is not in it
     this.ingestCounted(this.budgeted, id, item, table, running, hosts);
-    const isNew = !known && table !== undefined && this.budgeted.get(id)?.jobId === null;
-    // A host that reaches no job even past other hosts may be of any job that ran when it started
-    if (isNew && ownerJob(item.pid, table, measured(running)) === undefined) {
+    // A host counted for no job may be of any job that ran when it started: its parents are not known (no table; the
+    // next table may come after it ended), they lead to no job, or its own start is not known. Only a host that reaches
+    // its job through another host is known not to count.
+    const jobs = measured(running);
+    const nested =
+      table !== undefined &&
+      ownerJob(item.pid, table, jobs, hosts) === undefined &&
+      ownerJob(item.pid, table, jobs) !== undefined;
+    if (!known && (this.budgeted.get(id)?.jobId ?? null) === null && !nested) {
       for (const track of this.tracks.values()) {
         if (item.startMs < 0 || item.startMs >= track.job.grantedAt) {
           track.testPartial = true;

@@ -27,6 +27,7 @@ import { differingNames } from "./environment-hash.ts";
 import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
+import { commandKeys, testMemoryKey } from "./estimate-key.ts";
 import { errorMessage, RunHistory, type CompileMemory } from "./history.ts";
 import { learnedCompile, learnedTest } from "./memory-tracker.ts";
 import {
@@ -426,8 +427,20 @@ export class JobServer {
   /** The memory the headroom counts for the job's test hosts, in MB: learned, at most its test budget (testMemoryMb). */
   private testChargeMb(job: ServerJob): number {
     const budgetMb = job.memoryMb ?? 0;
-    const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return budgetMb > 0 ? this.history.testMemoryMb(job.command, context, budgetMb, job.keys) : 0;
+    return budgetMb > 0 ? this.history.testMemoryMb(this.testKeyOf(job), budgetMb) : 0;
+  }
+
+  private readonly testKeys = new WeakMap<ServerJob, string>();
+
+  /** The testMemoryKey of a job, made once: a grant pass asks for it again and again. */
+  private testKeyOf(job: ServerJob): string {
+    let key = this.testKeys.get(job);
+    if (key === undefined) {
+      const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
+      key = testMemoryKey(job.command, context, (job.keys ?? commandKeys(job.command, context)).normalized);
+      this.testKeys.set(job, key);
+    }
+    return key;
   }
 
   /**
@@ -705,6 +718,10 @@ export class JobServer {
       );
       const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
       const learned = learnedCompile(memory, outcome === "succeeded");
+      const tests = learnedTest(memory, outcome === "succeeded");
+      if (tests !== undefined) {
+        targetHistory.learnTestMemory(this.testKeyOf(job), tests);
+      }
       targetHistory.record(
         job.command,
         actualMs,
@@ -714,7 +731,6 @@ export class JobServer {
         job.keys,
         learned?.mb,
         learned?.mayLower,
-        learnedTest(memory, outcome === "succeeded"),
       );
     }
     this.scheduler.detach(job);

@@ -20,8 +20,6 @@ interface HistoryEntry {
   keys?: CommandKeys;
   /** The learned compile memory in MB (learnCompileMb); absent until a run with a measured compiler server ended. */
   compileMb?: number;
-  /** The learned memory of its test hosts in MB (learnTestMb); absent until a whole measured run succeeded. */
-  testMb?: number;
 }
 
 /** Where the compile memory of a command came from: its own entry, a fallback level, the largest learned, or the config. */
@@ -75,6 +73,11 @@ export class RunHistory {
    * Keyed by command text: a plain object without a prototype, so that "constructor" or "__proto__" stay plain keys.
    */
   commands: Record<string, HistoryEntry> = Object.create(null) as Record<string, HistoryEntry>;
+  /**
+   * What the test hosts of a command held together, in MB (learnTestMb), by its testMemoryKey: apart from `commands`,
+   * since the same text runs other tests in another directory. The least recently learned come first.
+   */
+  readonly testMemory = new Map<string, number>();
   nextId = 1;
   readonly accuracy: AccuracyLog;
   private readonly _fallback: FallbackIndex;
@@ -97,15 +100,19 @@ export class RunHistory {
             const lastUsed = isObject(entry) && Number.isFinite(entry.lastUsed) ? (entry.lastUsed as number) : 0;
             const keys = isObject(entry) ? readKeys(entry.keys) : undefined;
             const compileMb = isObject(entry) ? readMemoryMb(entry.compileMb) : undefined;
-            const testMb = isObject(entry) ? readMemoryMb(entry.testMb) : undefined;
             this.commands[key] = {
               runs: valid,
               lastUsed,
               ...(keys !== undefined ? { keys } : {}),
               ...(compileMb !== undefined ? { compileMb } : {}),
-              ...(testMb !== undefined ? { testMb } : {}),
             };
           }
+        }
+      }
+      for (const [key, value] of Object.entries(isObject(record?.testMemory) ? record.testMemory : {})) {
+        const mb = readMemoryMb(value);
+        if (mb !== undefined) {
+          this.testMemory.set(key, mb);
         }
       }
       const nextId = record !== null ? record.nextId : undefined;
@@ -169,23 +176,35 @@ export class RunHistory {
   }
 
   /**
-   * The memory to count for the test hosts of a command whose test budget is `budgetMb`: the most that a run of it, or
-   * of a command that differs only in redirections, paths and the like, taught (the largest, not the median: too little
-   * runs the machine out of memory), and TestMemoryMargin above it, but never more than the budget, at which the tests
-   * fail. The budget while nothing was learned: a wider likeness (same shape or kind) says nothing about the tests.
+   * The memory to count for the test hosts of the command with the testMemoryKey `key` and the test budget `budgetMb`:
+   * what its runs taught and TestMemoryMargin above it, but never more than the budget, at which the tests fail. The
+   * budget while nothing was learned: that of a command of the same shape or kind says nothing about these tests.
    */
-  testMemoryMb(command: string, context: KeyContext, budgetMb: number, keys?: CommandKeys): number {
-    const own = this.commands[RunHistory.key(command)]?.testMb;
-    const learned = this._fallback.normalizedValues(command, context, (entry) => entry.testMb, keys);
-    const values = own !== undefined ? [own, ...learned] : learned;
-    return values.length === 0 ? budgetMb : Math.min(budgetMb, Math.max(...values) * TestMemoryMargin);
+  testMemoryMb(key: string, budgetMb: number): number {
+    const learned = this.testMemory.get(key);
+    return learned === undefined ? budgetMb : Math.min(budgetMb, learned * TestMemoryMargin);
+  }
+
+  /** Learns from what the test hosts of a run held; `record` of the same run writes it to the file. */
+  learnTestMemory(key: string, lesson: MemoryLesson): void {
+    if (!Number.isFinite(lesson.mb) || lesson.mb < 0) {
+      return;
+    }
+    const mb = learnTestMb(this.testMemory.get(key), { ...lesson, mb: Math.min(lesson.mb, LargestCompileMb) });
+    if (mb === undefined) {
+      return;
+    }
+    this.testMemory.delete(key);
+    this.testMemory.set(key, mb);
+    while (this.testMemory.size > HistoryCommands) {
+      this.testMemory.delete(this.testMemory.keys().next().value as string);
+    }
   }
 
   /**
    * `context`: the directory and worktree the command ran in, in which its keys are made (none: paths as written).
    * `compileSampleMb`: how far the compiler server of its worktree grew while it ran (absent: nothing was measured).
    * `compileMayLower`: false for a run that did not succeed, whose sample may raise the learned value but not lower it.
-   * `test`: what its test hosts held (absent: none was seen).
    */
   record(
     command: string,
@@ -196,7 +215,6 @@ export class RunHistory {
     keys?: CommandKeys,
     compileSampleMb?: number,
     compileMayLower = true,
-    test?: MemoryLesson,
   ): void {
     this.nextId = Math.max(this.nextId, nextId);
     const key = RunHistory.key(command);
@@ -206,12 +224,6 @@ export class RunHistory {
     entry.keys = keys ?? entry.keys ?? commandKeys(command, context);
     if (compileSampleMb !== undefined && Number.isFinite(compileSampleMb) && compileSampleMb >= 0) {
       entry.compileMb = learnCompileMb(entry.compileMb, Math.min(compileSampleMb, LargestCompileMb), compileMayLower);
-    }
-    if (test !== undefined && Number.isFinite(test.mb) && test.mb >= 0) {
-      const testMb = learnTestMb(entry.testMb, { ...test, mb: Math.min(test.mb, LargestCompileMb) });
-      if (testMb !== undefined) {
-        entry.testMb = testMb;
-      }
     }
     this.commands[key] = entry;
     this._fallback.invalidate();
@@ -227,7 +239,14 @@ export class RunHistory {
     const temporary = `${this.file}.${process.pid}.tmp`;
     try {
       fs.mkdirSync(path.dirname(this.file), { recursive: true });
-      fs.writeFileSync(temporary, JSON.stringify({ nextId: this.nextId, commands: this.commands }));
+      fs.writeFileSync(
+        temporary,
+        JSON.stringify({
+          nextId: this.nextId,
+          commands: this.commands,
+          testMemory: Object.fromEntries(this.testMemory),
+        }),
+      );
       replaceFile(temporary, this.file);
     } catch (error) {
       this.log(`could not write ${this.file}: ${errorMessage(error)}`);
