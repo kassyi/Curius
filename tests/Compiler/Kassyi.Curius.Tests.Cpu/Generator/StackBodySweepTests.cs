@@ -11,14 +11,17 @@ namespace Kassyi.Curius.Tests.Cpu.Generator;
 // with the managed stack model: the stack form of each writes the body lowered for the stacks (the state machine's
 // passes up to its reconvergence regions), and none of those forms may hold a C# error. The shared compilation has
 // errors of its own (types of the test projects it does not reference); only the errors inside a stack form count.
-// The run of the generator over the whole corpus holds about 2 GB, so the test runs one after another with the other
-// whole-corpus tests.
+// The run of the generator over the whole corpus holds more than 1 GB, so the test runs one after another with the
+// other whole-corpus tests.
 [Collection(TestCollections.CorpusScan)]
 [Category(TestCategory.Compiler)]
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class StackBodySweepTests
 {
     private const string StackFormPrefix = "__curius_stackmodel_";
+
+    // How many generated trees one compilation checks. Fewer trees hold less memory but bind the corpus more often.
+    private const int TreesPerCheck = 100;
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -30,30 +33,48 @@ public class StackBodySweepTests
 
         var stackForms = 0;
         var errors = new List<string>();
-        foreach (var tree in generatedTrees)
+        foreach (var trees in generatedTrees.Chunk(TreesPerCheck))
         {
-            var forms = tree.GetRoot()
-                .DescendantNodes()
-                .OfType<MethodDeclarationSyntax>()
-                .Where(static m => m.Identifier.ValueText.StartsWith(StackFormPrefix, StringComparison.Ordinal))
-                .ToArray();
-            if (forms.Length == 0)
-            {
-                continue;
-            }
+            stackForms += CheckStackForms(output, trees, errors);
+        }
 
-            stackForms += forms.Length;
-            var model = output.GetSemanticModel(tree);
-            foreach (var form in forms)
+        Assert.True(stackForms > 1000, $"only {stackForms} stack forms were made");
+        Assert.True(errors.Count == 0, $"{errors.Count} errors in stack forms:\n" + string.Join("\n", errors.Take(40)));
+    }
+
+    // Adds the C# errors inside the stack forms of the trees to errors and returns the number of those forms.
+    // [WHY] A compilation keeps the symbols it binds, and a tree keeps its syntax nodes. Checking every tree in the one
+    // output compilation therefore grows the heap by about 800 MB until the last check. Copies of a few trees in a
+    // compilation of their own are free again when this method returns; the output itself is never bound.
+    private static int CheckStackForms(Compilation output, SyntaxTree[] trees, List<string> errors)
+    {
+        var compilation = output;
+        var copies = new List<SyntaxTree>(trees.Length);
+        foreach (var tree in trees)
+        {
+            var copy = CSharpSyntaxTree.Create((CSharpSyntaxNode)tree.GetRoot(), (CSharpParseOptions)tree.Options,
+                tree.FilePath, tree.Encoding);
+            compilation = compilation.ReplaceSyntaxTree(tree, copy);
+            copies.Add(copy);
+        }
+
+        var stackForms = 0;
+        foreach (var copy in copies)
+        {
+            var model = compilation.GetSemanticModel(copy);
+            foreach (var form in copy.GetRoot()
+                         .DescendantNodes()
+                         .OfType<MethodDeclarationSyntax>()
+                         .Where(static m => m.Identifier.ValueText.StartsWith(StackFormPrefix, StringComparison.Ordinal)))
             {
+                stackForms++;
                 errors.AddRange(model.GetDiagnostics(form.Span)
                     .Where(static d => d.Severity == DiagnosticSeverity.Error)
                     .Select(d => $"{d.Id} {form.Identifier.ValueText}: {d.GetMessage()}"));
             }
         }
 
-        Assert.True(stackForms > 1000, $"only {stackForms} stack forms were made");
-        Assert.True(errors.Count == 0, $"{errors.Count} errors in stack forms:\n" + string.Join("\n", errors.Take(40)));
+        return stackForms;
     }
 
     // What the generator makes of the corpus with the managed stack model: the compilation with the generated trees,
@@ -61,6 +82,8 @@ public class StackBodySweepTests
     // driver and the compilation it reads stay inside this method: a Debug build keeps a local alive to the end of its
     // method, and the error check over the output needs neither the generator state (about 280 MB) nor the symbols and
     // bodies that the generator bound in its input (about 250 MB).
+    // The C++ source constants, which the test options turn on for the snapshots, and the device code records for other
+    // assemblies stay off: no stack form uses them, and their text alone takes about 100 MB.
     private static (Compilation Output, ImmutableArray<SyntaxTree> GeneratedTrees, int Functions, Exception? Exception)
         RunWithStackModel()
     {
@@ -71,7 +94,12 @@ public class StackBodySweepTests
                 additionalTexts: null,
                 parseOptions: (CSharpParseOptions)compilation.SyntaxTrees.First().Options,
                 optionsProvider: new TestAnalyzerConfigOptionsProvider("Cpu",
-                    new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = "Stack" }))
+                    new Dictionary<string, string>
+                    {
+                        ["build_property.CuriusManagedBarrierModel"] = "Stack",
+                        ["build_property.CuriusEmitSource"] = "false",
+                        ["build_property.CuriusExportDeviceCode"] = "false"
+                    }))
             .RunGeneratorsAndUpdateCompilation(compilation, out var output, out _);
         return (output, [.. output.SyntaxTrees.Skip(compilation.SyntaxTrees.Length)], functions,
             driver.GetRunResult().Results.Single().Exception);
