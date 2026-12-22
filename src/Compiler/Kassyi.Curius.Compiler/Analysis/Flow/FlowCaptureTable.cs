@@ -9,8 +9,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <summary>
 /// Tracks CFG flow capture targets and their captured reads across conditional branches.
 /// </summary>
-/// <param name="aliases">The locals that hold a reference to a parameter.</param>
-internal sealed class FlowCaptureTable(ParameterAliases aliases)
+internal sealed class FlowCaptureTable
 {
     private readonly Dictionary<CaptureId, CapturedFlowTarget> _flowCaptures = new();
 
@@ -120,7 +119,7 @@ internal sealed class FlowCaptureTable(ParameterAliases aliases)
                 ? ParameterChanges.MayChangeThroughCapturedProperty(reference, property)
                 : captured.IsRefField
                     ? ParameterChanges.MayChangeCapturedRefField(reference)
-                    : ParameterChanges.MayChange(reference, aliases))
+                    : ParameterChanges.MayChange(reference))
             {
                 reportChange(captured.Parameter, reference.Syntax);
             }

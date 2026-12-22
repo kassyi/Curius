@@ -22,8 +22,7 @@ internal enum VariableUse
     Taken,
 
     /// <summary>
-    /// The parent keeps a reference to the variable in a local (<see cref="VariableUses.GetStore"/>): the uses of the local
-    /// decide.
+    /// The parent keeps a reference to the variable in a local: the uses of the local decide.
     /// </summary>
     Stored,
 
@@ -72,17 +71,6 @@ internal static class VariableUses
             use = parent;
         }
     }
-
-    /// <summary>
-    /// The local that keeps the reference when the parent of <paramref name="use"/> is <see cref="VariableUse.Stored"/>.
-    /// </summary>
-    public static ILocalSymbol? GetStore(IOperation use) => use.Parent switch
-    {
-        IVariableInitializerOperation { Parent: IVariableDeclaratorOperation declarator } => declarator.Symbol,
-        ISimpleAssignmentOperation { Target: ILocalReferenceOperation target } => target.Local,
-        IForEachLoopOperation { LoopControlVariable: IVariableDeclaratorOperation variable } => variable.Symbol,
-        _ => null
-    };
 
     /// <summary>What the parent of <paramref name="use"/> does with it.</summary>
     public static VariableUse Classify(IOperation use, Func<IMethodSymbol, bool> accessorChanges)

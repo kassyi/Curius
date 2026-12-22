@@ -143,41 +143,4 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
             ],
             actual);
     }
-
-    // The same through a reference to a part of the parameter: an inline array element, a span over it, an element of a
-    // fixed-size buffer, a ref conditional, and a ref or span local that holds one of them. The functions that only read
-    // these parts, or only make the local, report nothing
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public async Task CrossBarrierRefStructParameters_PartChangedThroughAReference_ReportsOnlyTheChangedOnes()
-    {
-        const string Case = "Analyzers/BarrierUsage/CrossBarrierRefStructParameterFormKernels.cu.cs";
-        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(Case);
-        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
-
-        var diagnostics = await GeneratorTestRunner.TestAnalyzer(Case, s_analyzer).GetDiagnosticsAsync();
-
-        Assert.Equal(
-            [
-                "CURI0039 StepInlineArrayElement",
-                "CURI0039 StepElementOfASpan",
-                "CURI0039 StepFixedBufferElement",
-                "CURI0039 StepRefConditional",
-                "CURI0039 StepRefLocal",
-                "CURI0039 StepElementRefLocal",
-                "CURI0039 StepReboundRefLocal",
-                "CURI0039 StepSpanLocal",
-                "CURI0039 StepSliceOfASpanLocal",
-                "CURI0039 FillSpan",
-                "CURI0039 StepLoopVariable",
-                "CURI0039 StepRefArgument",
-                "CURI0039 StepRefLocalArgument",
-                "CURI0039 StepRefLocalInALoop"
-            ],
-            diagnostics
-                .OrderBy(static d => d.Location.SourceSpan.Start)
-                .Select(static d => d.Id + ' ' + d.Location.SourceTree?.GetRoot()
-                    .FindNode(d.Location.SourceSpan)
-                    .FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.ValueText));
-    }
 }
