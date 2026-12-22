@@ -844,9 +844,9 @@ public const string Integer32IntrinsicsKernel_Source = @"#ifndef __CURIUS_STRUCT
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__Integer32IntrinsicOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__Integer32IntrinsicOperands
 {
-CuriusArray<const unsigned int> __curius_mb_FirstValues;
-CuriusArray<const unsigned int> __curius_mb_SecondValues;
-CuriusArray<const unsigned int> __curius_mb_Selectors;
+CuriusArray<unsigned int> __curius_mb_FirstValues;
+CuriusArray<unsigned int> __curius_mb_SecondValues;
+CuriusArray<unsigned int> __curius_mb_Selectors;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Integer32IntrinsicOperands)==48,""Kassyi.Curius.Tests.Shared.Differential.Integer32IntrinsicOperands: size"");
@@ -1224,10 +1224,10 @@ public const string Integer64IntrinsicsKernel_Source = @"#ifndef __CURIUS_STRUCT
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__Integer64IntrinsicOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__Integer64IntrinsicOperands
 {
-CuriusArray<const unsigned int> __curius_mb_FirstUInt32Values;
-CuriusArray<const unsigned int> __curius_mb_SecondUInt32Values;
-CuriusArray<const unsigned long long> __curius_mb_FirstUInt64Values;
-CuriusArray<const unsigned long long> __curius_mb_SecondUInt64Values;
+CuriusArray<unsigned int> __curius_mb_FirstUInt32Values;
+CuriusArray<unsigned int> __curius_mb_SecondUInt32Values;
+CuriusArray<unsigned long long> __curius_mb_FirstUInt64Values;
+CuriusArray<unsigned long long> __curius_mb_SecondUInt64Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Integer64IntrinsicOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.Integer64IntrinsicOperands: size"");
@@ -2621,9 +2621,9 @@ public const string Bits32Kernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt32BitOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt32BitOperands
 {
-CuriusArray<const unsigned int> __curius_mb_FirstValues;
-CuriusArray<const unsigned int> __curius_mb_SecondValues;
-CuriusArray<const unsigned int> __curius_mb_ThirdValues;
+CuriusArray<unsigned int> __curius_mb_FirstValues;
+CuriusArray<unsigned int> __curius_mb_SecondValues;
+CuriusArray<unsigned int> __curius_mb_ThirdValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt32BitOperands)==48,""Kassyi.Curius.Tests.Shared.Differential.UInt32BitOperands: size"");
@@ -2636,8 +2636,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__BitFieldSlices__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__BitFieldSlices
 {
-CuriusArray<const int> __curius_mb_Positions;
-CuriusArray<const int> __curius_mb_Lengths;
+CuriusArray<int> __curius_mb_Positions;
+CuriusArray<int> __curius_mb_Lengths;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__BitFieldSlices)==32,""Kassyi.Curius.Tests.Shared.Differential.BitFieldSlices: size"");
@@ -3089,8 +3089,8 @@ public const string Bits64Kernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64BitOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64BitOperands
 {
-CuriusArray<const unsigned long long> __curius_mb_FirstValues;
-CuriusArray<const unsigned long long> __curius_mb_SecondValues;
+CuriusArray<unsigned long long> __curius_mb_FirstValues;
+CuriusArray<unsigned long long> __curius_mb_SecondValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__UInt64BitOperands)==32,""Kassyi.Curius.Tests.Shared.Differential.UInt64BitOperands: size"");
@@ -3102,8 +3102,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__BitFieldSlices__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__BitFieldSlices
 {
-CuriusArray<const int> __curius_mb_Positions;
-CuriusArray<const int> __curius_mb_Lengths;
+CuriusArray<int> __curius_mb_Positions;
+CuriusArray<int> __curius_mb_Lengths;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__BitFieldSlices)==32,""Kassyi.Curius.Tests.Shared.Differential.BitFieldSlices: size"");
@@ -3495,10 +3495,10 @@ public const string CarryChainKernel_Source = @"#ifndef __CURIUS_STRUCT___curius
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CarryChainOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CarryChainOperands
 {
-CuriusArray<const unsigned int> __curius_mb_FirstValues;
-CuriusArray<const unsigned int> __curius_mb_SecondValues;
-CuriusArray<const unsigned long long> __curius_mb_CarryIns;
-CuriusArray<const long long> __curius_mb_BorrowIns;
+CuriusArray<unsigned int> __curius_mb_FirstValues;
+CuriusArray<unsigned int> __curius_mb_SecondValues;
+CuriusArray<unsigned long long> __curius_mb_CarryIns;
+CuriusArray<long long> __curius_mb_BorrowIns;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CarryChainOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.CarryChainOperands: size"");

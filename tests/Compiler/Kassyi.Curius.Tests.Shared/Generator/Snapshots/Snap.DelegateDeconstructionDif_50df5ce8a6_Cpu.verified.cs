@@ -80,11 +80,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_g = 0;
-std::function<int(int)> __curius_id_3_d = [&](int __curius_id_4_v) {
+std::function<int(int)> __curius_id_3_d = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,1);
 }
 ;
-std::function<int(int)> __curius_id_5_other = [&](int __curius_id_6_v) {
+std::function<int(int)> __curius_id_5_other = [&](int __curius_id_6_v) -> int {
 __curius_id_2_g=__curius_add_i32(__curius_id_1_x,4);
 return __curius_id_6_v;
 }
@@ -413,11 +413,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_g = 0;
-std::function<int(int)> __curius_id_3_a = [&](int __curius_id_4_v) {
+std::function<int(int)> __curius_id_3_a = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,1);
 }
 ;
-std::function<int(int)> __curius_id_5_b = [&](int __curius_id_6_v) {
+std::function<int(int)> __curius_id_5_b = [&](int __curius_id_6_v) -> int {
 __curius_id_2_g=__curius_add_i32(__curius_id_1_x,4);
 return __curius_id_6_v;
 }

@@ -125,14 +125,14 @@ int __curius_id_3_x = __curius_array_at(__curius_id_0_xs, __curius_id_2_tid, 865
 int __curius_id_4_o = __curius_mul_i32(__curius_id_2_tid,5);
 // [GpuUnroll] start=0, count=2
 {
-auto __curius_id_6_Square = [&](int __curius_id_7_i) {
+auto __curius_id_6_Square = [&](int __curius_id_7_i) -> int {
 return __curius_mul_i32(__curius_id_7_i,__curius_id_7_i);
 }
 ;
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,0), 2109595992u)=__curius_add_i32(__curius_id_6_Square(__curius_add_i32(__curius_id_3_x,3)),0);
 }
 {
-auto __curius_id_6_Square = [&](int __curius_id_7_i) {
+auto __curius_id_6_Square = [&](int __curius_id_7_i) -> int {
 return __curius_mul_i32(__curius_id_7_i,__curius_id_7_i);
 }
 ;
@@ -140,14 +140,14 @@ __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_id_4_o,1), 21095959
 }
 // [GpuUnroll] start=0, count=2
 {
-auto __curius_id_9_twice = [&](int __curius_id_10_i) {
+auto __curius_id_9_twice = [&](int __curius_id_10_i) -> int {
 return __curius_mul_i32(__curius_id_10_i,2);
 }
 ;
 __curius_array_at(__curius_id_1_r, __curius_add_i32(__curius_add_i32(__curius_id_4_o,2),0), 1416160348u)=__curius_add_i32(__curius_id_9_twice(__curius_add_i32(__curius_id_3_x,5)),0);
 }
 {
-auto __curius_id_9_twice = [&](int __curius_id_10_i) {
+auto __curius_id_9_twice = [&](int __curius_id_10_i) -> int {
 return __curius_mul_i32(__curius_id_10_i,2);
 }
 ;
@@ -158,7 +158,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffUnrollContext __cur
 ());
 // [GpuUnroll] start=1, count=2
 {
-auto __curius_id_14_Read = [&](__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffUnrollContext __curius_id_15_c) {
+auto __curius_id_14_Read = [&](__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffUnrollContext __curius_id_15_c) -> int {
 return __curius_mul_i32(__curius_id_15_c.__curius_mb_Base,7);
 }
 ;
@@ -167,7 +167,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffUnrollContext __cur
 ()))),__curius_id_11_ctx.__curius_mb_Base);
 }
 {
-auto __curius_id_14_Read = [&](__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffUnrollContext __curius_id_15_c) {
+auto __curius_id_14_Read = [&](__curius_ty_Kassyi__Curius__Tests__Shared__Differential__DiffUnrollContext __curius_id_15_c) -> int {
 return __curius_mul_i32(__curius_id_15_c.__curius_mb_Base,7);
 }
 ;

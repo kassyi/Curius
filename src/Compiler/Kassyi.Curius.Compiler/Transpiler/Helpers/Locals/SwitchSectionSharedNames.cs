@@ -159,29 +159,14 @@ internal static class SwitchSectionSharedNames
         [NotNullWhen(true)] out SwitchSectionSyntax? section)
     {
         section = null;
-        for (SyntaxNode? node = designation.Parent; node != null; node = node.Parent)
+        StatementSyntax? statement = ExpressionVariableScope.FindLeakingStatement(designation);
+        while (statement?.Parent is LabeledStatementSyntax labeled)
         {
-            if (node is AnonymousFunctionExpressionSyntax or BlockSyntax)
-            {
-                return false;
-            }
-
-            if (node is not StatementSyntax statement)
-            {
-                continue;
-            }
-
-            if (statement is not (ExpressionStatementSyntax or LocalDeclarationStatementSyntax) ||
-                statement.Parent is not SwitchSectionSyntax { Parent: SwitchStatementSyntax } found)
-            {
-                return false;
-            }
-
-            section = found;
-            return true;
+            statement = labeled;
         }
 
-        return false;
+        section = statement?.Parent is SwitchSectionSyntax { Parent: SwitchStatementSyntax } found ? found : null;
+        return section is not null;
     }
 
     // Another section names the declaration: C# forbids two locals of one name whose scopes overlap, so a matching
@@ -252,15 +237,10 @@ internal static class SwitchSectionSharedNames
         {
             foreach (var statement in section.Statements)
             {
-                if (statement is not (ExpressionStatementSyntax or LocalDeclarationStatementSyntax))
-                {
-                    continue;
-                }
-
                 foreach (var node in statement.DescendantNodes(static n => n is not AnonymousFunctionExpressionSyntax))
                 {
                     if (node is SingleVariableDesignationSyntax designation &&
-                        (designation.Parent is DeclarationExpressionSyntax ||
+                        (designation.Parent is DeclarationExpressionSyntax or DeclarationPatternSyntax ||
                          StatementPrelude.IsDeconstructionVariable(designation)) &&
                         TryGetSection(designation, out var own) &&
                         own == section)

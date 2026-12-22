@@ -73,14 +73,14 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasKernels__HolderOutsideCalledInInnerLoop(int __curius_id_0_t);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasKernels__RefLocalWrittenBeforeLambda(int __curius_id_0_t){
-auto __curius_id_1_k = [&]() {
+auto __curius_id_1_k = [&]() -> int {
 return (-1);
 }
 ;
 int __curius_id_2_x = __curius_id_0_t;
 int* __curius_id_3_r = &__curius_id_2_x;
 (*__curius_id_3_r)=__curius_add_i32(100,__curius_id_0_t);
-__curius_id_1_k=[&, __curius_id_2_x]() mutable {
+__curius_id_1_k=[&, __curius_id_2_x]() mutable -> int {
 return __curius_id_2_x;
 }
 ;
@@ -99,7 +99,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Cpu__LanguageFeatures__
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasBox,__curius_mb_X)==0,""Kassyi.Curius.Tests.Cpu.LanguageFeatures.LambdaCaptureAliasBox.X: offset"");
 #endif
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasKernels__RefFieldWrittenBeforeLambda(int __curius_id_0_t){
-auto __curius_id_1_k = [&]() {
+auto __curius_id_1_k = [&]() -> int {
 return (-1);
 }
 ;
@@ -107,7 +107,7 @@ __curius_ty_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasBox 
 __curius_id_2_s.__curius_mb_X=__curius_id_0_t;
 int* __curius_id_3_f = &__curius_id_2_s.__curius_mb_X;
 (*__curius_id_3_f)=__curius_add_i32(200,__curius_id_0_t);
-__curius_id_1_k=[&, __curius_id_2_s]() mutable {
+__curius_id_1_k=[&, __curius_id_2_s]() mutable -> int {
 return __curius_id_2_s.__curius_mb_X;
 }
 ;
@@ -115,7 +115,7 @@ return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invo
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasKernels__LocalFunctionConvertedBeforeDeclaration(int __curius_id_0_t){
-auto __curius_id_1_k = [&]() {
+auto __curius_id_1_k = [&]() -> int {
 return (-1);
 }
 ;
@@ -123,7 +123,7 @@ for(int __curius_id_2_i = 0;__curius_id_2_i<3;__curius_id_2_i++)
 {
 int __curius_id_3_j = __curius_add_i32(__curius_add_i32(10,__curius_id_0_t),__curius_id_2_i);
 __curius_id_3_j=__curius_add_i32(__curius_id_3_j,100);
-auto __curius_id_4_F = [&, __curius_id_3_j]() mutable {
+auto __curius_id_4_F = [&, __curius_id_3_j]() mutable -> int {
 return __curius_id_3_j;
 }
 ;
@@ -136,7 +136,7 @@ return __curius_delegate_call(__curius_id_1_k)(""Curius: a null delegate is invo
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasKernels__LocalFunctionCalledBeforeDeclaration(int __curius_id_0_t){
-auto __curius_id_1_k = [&]() {
+auto __curius_id_1_k = [&]() -> int {
 return (-1);
 }
 ;
@@ -145,7 +145,7 @@ for(int __curius_id_3_i = 0;__curius_id_3_i<3;__curius_id_3_i++)
 {
 int __curius_id_4_j = __curius_add_i32(__curius_add_i32(10,__curius_id_0_t),__curius_id_3_i);
 __curius_id_4_j=__curius_add_i32(__curius_id_4_j,100);
-auto __curius_id_5_F = [&, __curius_id_4_j]() mutable {
+auto __curius_id_5_F = [&, __curius_id_4_j]() mutable -> int {
 return __curius_id_4_j;
 }
 ;
@@ -163,7 +163,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasKernels__HolderOutsideCalledInIteration(int __curius_id_0_t){
-auto __curius_id_1_k = [&]() {
+auto __curius_id_1_k = [&]() -> int {
 return (-1);
 }
 ;
@@ -171,7 +171,7 @@ int __curius_id_2_sum = 0;
 for(int __curius_id_3_i = 0;__curius_id_3_i<3;__curius_id_3_i++)
 {
 int __curius_id_4_j = __curius_add_i32(__curius_id_0_t,__curius_id_3_i);
-__curius_id_1_k=[&]() {
+__curius_id_1_k=[&]() -> int {
 return __curius_id_4_j;
 }
 ;
@@ -187,7 +187,7 @@ return __curius_id_2_sum;
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Cpu__LanguageFeatures__LambdaCaptureAliasKernels__HolderOutsideCalledInInnerLoop(int __curius_id_0_t){
-auto __curius_id_1_k = [&]() {
+auto __curius_id_1_k = [&]() -> int {
 return (-1);
 }
 ;
@@ -195,7 +195,7 @@ int __curius_id_2_sum = 0;
 for(int __curius_id_3_i = 0;__curius_id_3_i<3;__curius_id_3_i++)
 {
 int __curius_id_4_j = __curius_add_i32(__curius_id_0_t,__curius_id_3_i);
-__curius_id_1_k=[&]() {
+__curius_id_1_k=[&]() -> int {
 return __curius_id_4_j;
 }
 ;

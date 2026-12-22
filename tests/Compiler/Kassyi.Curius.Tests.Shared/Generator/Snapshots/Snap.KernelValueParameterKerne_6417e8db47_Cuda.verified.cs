@@ -672,7 +672,7 @@ finally
 }
 }
 #pragma warning restore CS8500
-public const string ReadOnlyArrayParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel(CuriusArray<const int> __curius_id_0_values, CuriusArray<const int> __curius_id_1_replacement, CuriusArray<int> __curius_id_2_output, unsigned int __curius_epoch){
+public const string ReadOnlyArrayParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel(CuriusArray<int> __curius_id_0_values, CuriusArray<int> __curius_id_1_replacement, CuriusArray<int> __curius_id_2_output, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_tid = (int)threadIdx.x;
 __curius_id_0_values=__curius_id_1_replacement;

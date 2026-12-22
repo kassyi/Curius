@@ -47,10 +47,36 @@ public static partial class FrameKernels
     }
 
     [GpuDeviceFunction]
+    private static int Total(ReadOnlySpan<int> values) => values[0] + values[1];
+
+    [GpuDeviceFunction]
     private static int Step(int[] a, int tid)
     {
         int before = a[tid];
         Gpu.SyncThreads();
         return before + 1;
+    }
+
+    [GpuKernel]
+    public static void StorageKernel(int[] a)
+    {
+        int tid = ThreadIndex.X;
+        int[] arr = [tid, 1];
+        Gpu.SyncThreads();
+        a[tid] = arr[0] + arr[1];
+    }
+
+    [GpuKernel]
+    public static void NestedBodyKernel(int[] a)
+    {
+        int tid = ThreadIndex.X;
+        int Make(int x)
+        {
+            return Total([x, 2]);
+        }
+
+        int kept = Make(tid);
+        Gpu.SyncThreads();
+        a[tid] = kept;
     }
 }
