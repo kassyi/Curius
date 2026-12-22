@@ -150,27 +150,9 @@ public static class KnownDivergences
             };
         }
 
-        return (compilers & ~CompilersOn(hosts)) == 0
+        return (compilers & ~KnownDivergence.CompilersOn(hosts)) == 0
             ? compilers
             : throw Error(entry, "An entry names a compiler that does not build the native path on its hosts.");
-    }
-
-    /// <summary>The compilers that build the native path on <paramref name="hosts"/>; none for no host.</summary>
-    /// <param name="hosts">The hosts.</param>
-    internal static DiffCompiler CompilersOn(DiffHost hosts)
-    {
-        var compilers = DiffCompiler.None;
-        if ((hosts & DiffHost.Windows) != 0)
-        {
-            compilers |= DiffCompiler.Msvc | DiffCompiler.ClangCl;
-        }
-
-        if ((hosts & DiffHost.Unix) != 0)
-        {
-            compilers |= DiffCompiler.Gcc | DiffCompiler.Clang;
-        }
-
-        return compilers;
     }
 
     private static IEnumerable<YamlNode> ExpectSequence(YamlNode node, string what) =>

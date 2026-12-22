@@ -58,7 +58,25 @@ public sealed record KnownDivergence(
         Case == other.Case &&
         Column == other.Column &&
         (Paths & other.Paths) != 0 &&
-        (Compilers & other.Compilers & KnownDivergences.CompilersOn(Hosts & other.Hosts)) != 0;
+        (Compilers & other.Compilers & CompilersOn(Hosts & other.Hosts)) != 0;
+
+    /// <summary>The compilers that build the native path on <paramref name="hosts"/>; none for no host.</summary>
+    /// <param name="hosts">The hosts.</param>
+    internal static DiffCompiler CompilersOn(DiffHost hosts)
+    {
+        var compilers = DiffCompiler.None;
+        if ((hosts & DiffHost.Windows) != 0)
+        {
+            compilers |= DiffCompiler.Msvc | DiffCompiler.ClangCl;
+        }
+
+        if ((hosts & DiffHost.Unix) != 0)
+        {
+            compilers |= DiffCompiler.Gcc | DiffCompiler.Clang;
+        }
+
+        return compilers;
+    }
 
     /// <summary>Returns whether the entry covers a cell of <paramref name="column"/> in <paramref name="caseName"/> on <paramref name="path"/> for <paramref name="shape"/>.</summary>
     /// <param name="caseName">The case.</param>
