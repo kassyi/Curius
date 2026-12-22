@@ -209,11 +209,16 @@ internal sealed partial class ManagedExecutionRewriter
     private static (SeparatedSyntaxList<ArgumentSyntax> Single, SeparatedSyntaxList<ArgumentSyntax> Expanded)
         SplitExpandedArguments(SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol callee, int paramsOrdinal)
     {
-        var single = SyntaxFactory.SeparatedList<ArgumentSyntax>();
         var expanded = SyntaxFactory.SeparatedList<ArgumentSyntax>();
+        if (paramsOrdinal < 0)
+        {
+            return (arguments, expanded);
+        }
+
+        var single = SyntaxFactory.SeparatedList<ArgumentSyntax>();
         for (var i = 0; i < arguments.Count; i++)
         {
-            if (paramsOrdinal >= 0 && callee.FindParameter(arguments, i)?.Ordinal == paramsOrdinal)
+            if (callee.FindParameter(arguments, i)?.Ordinal == paramsOrdinal)
             {
                 expanded = expanded.Add(arguments[i]);
             }

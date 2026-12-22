@@ -135,6 +135,56 @@ public class TranspilerReachableFailureTests
         }
         """;
 
+    private const string ChainedConstructorParamsSource = """
+        using Kassyi.Curius.Core;
+
+        public struct Chained
+        {
+            public int S;
+
+            public Chained(int a, params int[] r)
+            {
+                S = a + r.Length;
+            }
+
+            public Chained(byte a)
+                : this(r: 25, a: 1)
+            {
+            }
+
+            public Chained(short a)
+                : this(1, 26, 3)
+            {
+            }
+
+            public Chained(int[] values)
+                : this(1, values)
+            {
+            }
+        }
+
+        public static partial class ChainedConstructorKernels
+        {
+            [GpuKernel]
+            public static void NamedKernel(int[] d)
+            {
+                d[0] = new Chained((byte)1).S;
+            }
+
+            [GpuKernel]
+            public static void ManyKernel(int[] d)
+            {
+                d[0] = new Chained((short)1).S;
+            }
+
+            [GpuKernel]
+            public static void ArrayKernel(int[] d, int[] values)
+            {
+                d[0] = new Chained(values).S;
+            }
+        }
+        """;
+
     private const string SuspendingParamsExpandedSource = """
         using Kassyi.Curius.Core;
 
@@ -339,6 +389,25 @@ public class TranspilerReachableFailureTests
             }.Order().ToArray(),
             reported.Select(static d => (d.StartLine, d.StartColumn)).Order().ToArray());
         Assert.All(reported, static d => Assert.Contains("'r'", d.Message, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ConstructorInitializer_WithExpandedParams_ReportsCURI0034AtTheFirstExtraArgument(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(ChainedConstructorParamsSource, dialect);
+
+        AssertNoInternalError(diagnostics);
+        var reported = diagnostics.Where(static d => d.Id == CuriusDiagnostics.ParamsModifierNotSupported.Id).ToList();
+        Assert.Equal(
+            new[]
+            {
+                FindPosition(ChainedConstructorParamsSource, "r: 25, a: 1)"),
+                FindPosition(ChainedConstructorParamsSource, "26, 3)")
+            }.Order().ToArray(),
+            reported.Select(static d => (d.StartLine, d.StartColumn)).Order().ToArray());
     }
 
     [Theory]

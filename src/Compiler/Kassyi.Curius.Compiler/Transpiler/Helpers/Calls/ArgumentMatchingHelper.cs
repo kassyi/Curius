@@ -87,8 +87,8 @@ internal static class ArgumentMatchingHelper
     }
 
     /// <summary>
-    /// The first argument that <paramref name="call"/> (a call or an object creation) writes for the <c>params</c>
-    /// parameter of <paramref name="callee"/> in its expanded form (<c>F(1, 2, 3)</c> for
+    /// The first argument that <paramref name="call"/> (a call, an object creation or <c>: this(...)</c>) writes for
+    /// the <c>params</c> parameter of <paramref name="callee"/> in its expanded form (<c>F(1, 2, 3)</c> for
     /// <c>F(params int[] values)</c>), or <see langword="null"/> when the call passes the collection
     /// itself, or no argument for it.
     /// </summary>

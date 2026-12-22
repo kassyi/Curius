@@ -105,6 +105,41 @@ public class SharedSpanWriteTests : TranspilerTestBase
             diagnostics.Ranges(CuriusDiagnostics.SharedSpanWrittenByEveryThread.Id));
     }
 
+    // The warning is the only report: a span of a pointer has a device form in any order of its arguments
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cuda")]
+    [InlineData("Cpu")]
+    public async Task SharedSpanWrite_PointerSpanWithReorderedArguments_ReportsTheSharedOneOnly(string dialect)
+    {
+        const string Source = """
+            using System;
+            using Kassyi.Curius.Core;
+
+            public static unsafe partial class PointerSpanKernels
+            {
+                [GpuKernel]
+                public static void SharedKernel(int* p)
+                {
+                    new Span<int>(length: 4, pointer: p).Fill(0);
+                }
+
+                [GpuKernel]
+                public static void OwnKernel(int* p)
+                {
+                    new Span<int>(length: 4, pointer: p + ThreadIndex.X * 4).Fill(0);
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+
+        var reported = Assert.Single(diagnostics);
+        Assert.Equal(
+            (CuriusDiagnostics.SharedSpanWrittenByEveryThread.Id, 9, 9, 9, 53),
+            (reported.Id, reported.StartLine, reported.StartColumn, reported.EndLine, reported.EndColumn));
+    }
+
     // Each variable names the one before it in both branches: following every branch doubles the work 28 times
     // mutant: SharedSpanRoots.Resolve does not count the resolved expressions (the run does not end)
     [Fact]
