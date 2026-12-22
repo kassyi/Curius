@@ -6,7 +6,8 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// parts, which only a stack keeps across a split (<see cref="IrSpillForm.Stack"/>).
 /// </summary>
 /// <param name="Node">The location: a call or a property that returns a reference, an inline array element, or a ref
-/// local or ref parameter that is a receiver, or a field of one.</param>
+/// local or ref parameter that is a receiver, or a field of one; the element of a span (a ref-returning indexer of a
+/// ref struct receiver), and a ref local or ref parameter that the statement rebinds.</param>
 /// <param name="Role">Why it is evaluated before the split.</param>
 /// <param name="IsReadOnly">
 /// Whether C# does not let the location be written (a <see langword="ref readonly"/> return, a read-only inline array):

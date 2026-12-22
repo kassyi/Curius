@@ -32,8 +32,9 @@ public class IrBodyEligibilityTests(ITestOutputHelper output)
 
     private static readonly string[] s_managedPopulation =
     [
-        "  population:   the device functions of DeviceFunction with a managed version, the only managed bodies Curius",
-        "                rewrites; the others keep their declarations"
+        "  population:   the device functions of DeviceFunction with a managed version and no directive in the body",
+        "                that the managed copy keeps, the only managed bodies Curius rewrites; the others keep their",
+        "                declarations"
     ];
 
     private static readonly string[] s_nativePopulation =

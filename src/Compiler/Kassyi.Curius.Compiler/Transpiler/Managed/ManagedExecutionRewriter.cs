@@ -530,17 +530,9 @@ internal sealed partial class ManagedExecutionRewriter(
     private const string SwitchExpressionExceptionMetadataName =
         "System.Runtime.CompilerServices.SwitchExpressionException";
 
-    // [WHY] The copied bodies keep only the active branch of each #if; its directives and the disabled text would be
-    // read again in the generated file, under its symbols (which define what a kept [Conditional] call needs,
-    // RemovedCalls.GetSymbolsToDefine) and without the #endif or #endregion of a block that ends at a brace the copy
-    // leaves out. Other directives (#pragma warning) stay as they were
+    // The copy leaves out the conditional compilation directives and keeps the others (ManagedCopiedTrivia)
     public override SyntaxTrivia VisitTrivia(SyntaxTrivia trivia) =>
-        IsConditionalCompilationTrivia(trivia) ? default : base.VisitTrivia(trivia);
-
-    private static bool IsConditionalCompilationTrivia(SyntaxTrivia trivia) =>
-        trivia.Kind() is SyntaxKind.IfDirectiveTrivia or SyntaxKind.ElifDirectiveTrivia
-            or SyntaxKind.ElseDirectiveTrivia or SyntaxKind.EndIfDirectiveTrivia or SyntaxKind.RegionDirectiveTrivia
-            or SyntaxKind.EndRegionDirectiveTrivia or SyntaxKind.DisabledTextTrivia;
+        ManagedCopiedTrivia.IsLeftOut(trivia) ? default : base.VisitTrivia(trivia);
 
     public override SyntaxNode? VisitGenericName(GenericNameSyntax node) =>
         RouteOrQualify(node, base.VisitGenericName(node));
