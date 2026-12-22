@@ -46,7 +46,10 @@ internal static class StreamCaptureGuard
         return status != CUstreamCaptureStatus.None;
     }
 
-    /// <summary>Creates the exception for a wait that was recorded while its stream captured.</summary>
+    /// <summary>
+    /// Creates the exception for a wait of the user that a capture cannot record: for a stream that is capturing now, or
+    /// for an event that was recorded while its stream captured.
+    /// </summary>
     /// <param name="operation">The name of the operation of the user, for the message.</param>
     public static NotSupportedException Refused(string operation) =>
         new(operation + " waits for a stream that is capturing a CUDA graph, which the capture cannot record. "
