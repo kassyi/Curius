@@ -32,6 +32,13 @@ public struct AliasSelfHolder
     public int Tag;
 }
 
+// Names its own construction in a property: every construction of it ends
+public struct AliasConstruction<T>
+{
+    public T Leaf;
+    public AliasConstruction<T> Me => this;
+}
+
 public static unsafe class AliasKernels
 {
     [GpuKernel]
@@ -112,6 +119,12 @@ public static unsafe class AliasKernels
 
     [GpuKernel]
     public static void RefReadOnlyBesideRef(ref readonly int q, ref float p)
+    {
+    }
+
+    // The writable region is in the second construction of the struct
+    [GpuKernel]
+    public static void SecondConstruction(in int q, ReadOnlySpan<AliasConstruction<int>> a, AliasConstruction<int[]> b)
     {
     }
 }

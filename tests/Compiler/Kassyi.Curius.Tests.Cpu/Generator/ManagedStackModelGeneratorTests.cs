@@ -551,7 +551,44 @@ public class ManagedStackModelGeneratorTests
     [Scenario(TestScenario.Boundary)]
     public void ScopedLocalWithoutValue_StackModel_FormDeclaresItWithTheDefaultOfItsType()
     {
-        var tree = RoslynTestUtility.GetTestCaseContext("Generators/StackBodyScopedCases.cs").Tree;
+        var (output, form) = GenerateStackForm(
+            "Generators/StackBodyScopedCases.cs", "StackBodyScopedCases__ScopedKernels__ScopedSpanKernel");
+        var declaration = form.DescendantNodes()
+            .OfType<VariableDeclaratorSyntax>()
+            .Single(static d => d.Identifier.ValueText == "s");
+        var initializer = Assert.IsType<DefaultExpressionSyntax>(declaration.Initializer?.Value);
+        Assert.IsNotType<ScopedTypeSyntax>(initializer.Type);
+        Assert.Empty(output.GetSemanticModel(form.SyntaxTree)
+            .GetDiagnostics(form.Span)
+            .Where(static d => d.Severity == DiagnosticSeverity.Error));
+    }
+
+    // Two locals that move in front of the same statement of a switch section: each gets its own declaration with its
+    // default, and the form holds no C# error
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void TwoOutLocalsOfOneCall_StackModel_FormDeclaresEachOnce()
+    {
+        var (output, form) = GenerateStackForm(
+            "Generators/StackBodyPairCases.cs", "StackBodyPairCases__PairKernels__PairInSwitchSectionKernel");
+
+        var declared = form.DescendantNodes()
+            .OfType<VariableDeclaratorSyntax>()
+            .Where(static d => d.Identifier.ValueText is "a" or "b")
+            .Select(static d => (d.Identifier.ValueText, Initializer: d.Initializer?.Value))
+            .ToArray();
+        Assert.Equal(["a", "b"], declared.Select(static d => d.ValueText));
+        Assert.All(declared, static d => Assert.NotNull(d.Initializer));
+        Assert.Empty(output.GetSemanticModel(form.SyntaxTree)
+            .GetDiagnostics(form.Span)
+            .Where(static d => d.Severity == DiagnosticSeverity.Error));
+    }
+
+    // The stack form of a kernel of a test case file, generated with the managed stack model
+    private static (Compilation Output, MethodDeclarationSyntax Form) GenerateStackForm(
+        string testCase, string formSuffix)
+    {
+        var tree = RoslynTestUtility.GetTestCaseContext(testCase).Tree;
         var compilation = CSharpCompilation.Create("ManagedStackModelCase")
             .WithOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, allowUnsafe: true))
             .AddReferences(RoslynTestUtility.BaseReferences)
@@ -566,17 +603,8 @@ public class ManagedStackModelGeneratorTests
 
         var form = output.SyntaxTrees
             .SelectMany(static t => t.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
-            .Single(static m => m.Identifier.ValueText ==
-                                CuriusInternalNames.StackModel.MethodPrefix +
-                                "StackBodyScopedCases__ScopedKernels__ScopedSpanKernel");
-        var declaration = form.DescendantNodes()
-            .OfType<VariableDeclaratorSyntax>()
-            .Single(static d => d.Identifier.ValueText == "s");
-        var initializer = Assert.IsType<DefaultExpressionSyntax>(declaration.Initializer?.Value);
-        Assert.IsNotType<ScopedTypeSyntax>(initializer.Type);
-        Assert.Empty(output.GetSemanticModel(form.SyntaxTree)
-            .GetDiagnostics(form.Span)
-            .Where(static d => d.Severity == DiagnosticSeverity.Error));
+            .Single(m => m.Identifier.ValueText == CuriusInternalNames.StackModel.MethodPrefix + formSuffix);
+        return (output, form);
     }
 
     // A device function whose own stack form fails (passes a warp-reaching function as a method group) cannot be

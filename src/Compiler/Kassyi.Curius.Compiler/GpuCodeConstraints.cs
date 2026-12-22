@@ -108,6 +108,60 @@ internal static class GpuCodeConstraints
     /// </summary>
     public static bool IsFunctionPointer(ITypeSymbol? type) => type is IFunctionPointerTypeSymbol;
 
+    /// <summary>The message of CURI0003 for <see cref="HasFunctionPointerTypeArgument"/>.</summary>
+    public const string FunctionPointerTypeArgument = "a function pointer type as a type argument";
+
+    /// <summary>
+    /// Whether <paramref name="type"/> is, or is an array or pointer of, a constructed type with a function pointer in a
+    /// type argument (<c>Tag&lt;delegate*&lt;int, int&gt;[]&gt;</c>): generated code has no name for it (CURI0003).
+    /// </summary>
+    public static bool HasFunctionPointerTypeArgument(ITypeSymbol? type)
+    {
+        while (true)
+        {
+            switch (type)
+            {
+                case IArrayTypeSymbol array:
+                    type = array.ElementType;
+                    break;
+                case IPointerTypeSymbol pointer:
+                    type = pointer.PointedAtType;
+                    break;
+                default:
+                    return type is INamedTypeSymbol named && HoldsFunctionPointerTypeArgument(named);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether <paramref name="type"/> or a type that contains it has a type argument that holds a function pointer, as
+    /// itself, as an array or pointer element, or in a type argument of its own.
+    /// </summary>
+    public static bool HoldsFunctionPointerTypeArgument(INamedTypeSymbol type)
+    {
+        for (var current = type; current is not null; current = current.ContainingType)
+        {
+            foreach (var argument in current.TypeArguments)
+            {
+                if (HoldsFunctionPointer(argument))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private static bool HoldsFunctionPointer(ITypeSymbol type) => type switch
+    {
+        IFunctionPointerTypeSymbol => true,
+        IPointerTypeSymbol pointer => HoldsFunctionPointer(pointer.PointedAtType),
+        IArrayTypeSymbol array => HoldsFunctionPointer(array.ElementType),
+        INamedTypeSymbol named => HoldsFunctionPointerTypeArgument(named),
+        _ => false
+    };
+
     /// <summary>
     /// The name of <paramref name="type"/> when only the .NET runtime can give it meaning, so device code cannot use it
     /// (CURI0003): <c>dynamic</c> (dynamic dispatch through the runtime binder), <see cref="TypedReference"/> (a

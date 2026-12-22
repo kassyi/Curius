@@ -260,7 +260,10 @@ internal static class TransferPlanner
 
         if (layout.Transfer == TransferClass.Identical)
         {
-            var displayName = isUserStruct ? GlobalCppNames.GetTypePath(structType).ToDisplayString() : null;
+            // A struct with a function pointer in a type argument has no name (CURI0003 reports where it is written)
+            var displayName = isUserStruct && GlobalCppNames.HasTypeName(structType)
+                ? GlobalCppNames.GetTypePath(structType).ToDisplayString()
+                : null;
             return new TransferPlan.Blit(layout.Host.Size, csharpType, displayName, members);
         }
 
