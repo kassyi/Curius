@@ -601,7 +601,7 @@ internal static class EvaluationOrder
             case ReceiverForm.Address:
                 if (receiver.Expression != null)
                 {
-                    RefSyntaxHelper.TranspileAsByRefArgument(ref context, receiver.Expression);
+                    RefSyntaxHelper.TranspileAsReceiver(ref context, receiver.Expression);
                 }
 
                 break;
@@ -631,7 +631,7 @@ internal static class EvaluationOrder
                 {
                     if (receiver.Expression is { } readOnlyTempExpr)
                     {
-                        RefSyntaxHelper.TranspileAsByRefArgument(ref context, readOnlyTempExpr);
+                        RefSyntaxHelper.TranspileAsReceiver(ref context, readOnlyTempExpr);
                     }
 
                     break;
@@ -695,7 +695,7 @@ internal static class EvaluationOrder
     {
         if (IsByReference(argument, parameter))
         {
-            RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression);
+            RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression, parameter);
             return;
         }
 
@@ -782,6 +782,8 @@ internal static class EvaluationOrder
         // itself, which auto&& would bind (RefSyntaxHelper.TranspileAsByRefArgument copies it for the same reason)
         if (IsPassedAsLocation(argument, parameter, model) && RefSyntaxHelper.NamesLocation(argument.Expression, model))
         {
+            // [WHY] No copy here, unlike for an argument written in the call: an argument after it may write the location
+            UnalignedReferenceEmitter.FailIfUnaligned(argument.Expression, ref context);
             writer.Append("auto&&");
         }
         // A SharedMemory<T> parameter is the pointer to the memory (T*), which auto keeps whatever the argument spells
@@ -1000,7 +1002,7 @@ internal static class EvaluationOrder
             {
                 // [WHY] An in or ref readonly parameter is a pointer in C++, as a ref parameter is, and C# accepts its
                 // argument with in, ref or no modifier; the C++ argument is the address whichever was written.
-                RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression);
+                RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression, parameter);
                 return;
             }
 

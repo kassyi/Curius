@@ -327,6 +327,11 @@ internal static class GpuOperatorMacroTranspiler
 
                     break;
                 case { Kind: MacroArgumentKind.Operand, Spills: true, Operand: { } operand }:
+                    if (argument.IsPassedByReference)
+                    {
+                        UnalignedReferenceEmitter.FailIfUnaligned(operand, ref context);
+                    }
+
                     temps[(int)argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand,
                         argument.IsPassedByReference);
                     break;
@@ -435,7 +440,7 @@ internal static class GpuOperatorMacroTranspiler
             // [WHY] An auto-property is stored directly as a field on device. Passing its storage address
             // preserves operator operand aliasing (when target and operand are the same property) and
             // avoids an unnecessary defensive copy on device, matching OperatorMacroArgumentTests.
-            RefSyntaxHelper.TranspileAsOperatorOperand(ref context, operand);
+            RefSyntaxHelper.TranspileAsOperatorOperand(ref context, operand, argument.Parameter);
             return;
         }
 

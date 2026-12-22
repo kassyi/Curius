@@ -138,7 +138,7 @@ internal readonly record struct UnalignedReceiver(
 
     // A value that may point into the copy, which ends with the call: a ref-like value (a span over a field) or a
     // pointer (the address of a field)
-    private static bool EscapesTheCopy(ITypeSymbol type) => type.IsRefLikeType || type is IPointerTypeSymbol;
+    internal static bool EscapesTheCopy(ITypeSymbol type) => type.IsRefLikeType || type is IPointerTypeSymbol;
 
     // An out or ref parameter through which such a value may leave the call
     private static bool HasEscapingParameter(IMethodSymbol callee) =>

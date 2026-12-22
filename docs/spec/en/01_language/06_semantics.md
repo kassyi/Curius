@@ -160,6 +160,20 @@ Remove the `Pack`, or order the fields so that the struct is aligned.
 
 The bytes the member changed are stored back when it returns, except on a copy that C# makes itself (a member that is not `readonly` called on a readonly variable), whose changes C# discards as well. When a check fails inside the member, the native CPU build and the managed path keep the changes it made before the check, as C# does, while the CUDA build does not store them back yet, as with the `Dispose` of a `using` around such a call.
 
+### References to Unaligned Members
+
+A `ref`, `out` or `in` to a member at such an offset (`ref p[i].I`, `ref p[i].Inner.X`) is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). The code that uses the reference reads and writes it with the alignment of its type, which faults on CUDA. This covers arguments, `ref` locals, `ref` returns and atomic operations.
+
+```csharp
+AddTo(ref p[i].I, 5);   // CURI0003
+
+int value = p[i].I;     // copy the member, pass the copy, assign it back
+AddTo(ref value, 5);
+p[i].I = value;
+```
+
+An `in` argument is passed as an aligned copy instead when the callee writes nothing, takes no address and returns no reference, pointer or ref-like value. A reference to a `byte` member, or to the packed struct itself, is not affected.
+
 ## 6.4 The cost of following C#
 
 Some C# definitions cost time on the GPU: bounds checks and division-by-zero checks add a test to each access or division. By default, Curius follows C# and emits the check. The compiler removes the check where it can prove the access is in range, as the .NET JIT does for loop indices.

@@ -508,6 +508,13 @@ internal static class GpuCodeConstraints
     public const string UnalignedStructIndexer =
         "indexer of a struct at an offset its alignment does not divide (a struct field of a [StructLayout(Pack = n)] struct: the accessor would read it with the struct's own alignment, CUDA error 716; copy the struct to a local, use the indexer there and assign the local back)";
 
+    /// <summary>
+    /// The CURI0003 text for a <c>ref</c>, <c>out</c> or <c>in</c> to a member that lies at an offset the alignment of
+    /// its type does not divide (a field of a <c>[StructLayout(Pack = n)]</c> struct).
+    /// </summary>
+    public const string UnalignedReference =
+        "reference to a member at an offset its alignment does not divide (a field of a [StructLayout(Pack = n)] struct: the code that uses the reference would read and write it with the type's own alignment, CUDA error 716; copy the member to a local, pass the local by reference and assign it back)";
+
     /// <summary>The CURI0003 text for a write to a struct indexer other than a simple assignment statement.</summary>
     public const string StructIndexerWrite =
         "write to a struct indexer other than a simple assignment statement (a compound assignment, an increment or decrement, or an assignment whose value is used)";

@@ -145,6 +145,66 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
     }
 
     /// <summary>
+    /// Whether a reference to <paramref name="location"/> (<c>ref p[i].I</c>) would be read and written at an address
+    /// that the alignment of its type does not divide: a link of its chain of fields and elements of inline arrays has a
+    /// lower alignment than the type of the whole location needs. A <c>byte</c> anywhere in a packed struct is aligned,
+    /// unlike in <see cref="LiesUnaligned"/>, which asks about the structs on the way too.
+    /// </summary>
+    /// <remarks>
+    /// A chain that starts at a <c>ref</c>, <c>out</c> or <c>in</c> variable starts at an aligned location: a reference
+    /// to an unaligned one is never made.
+    /// </remarks>
+    public static bool IsReferenceUnaligned(ExpressionSyntax location, SemanticModel model, ITranspilerDialect dialect)
+    {
+        var lowest = int.MaxValue;
+        var current = location.UnwrapParenthesesAndNullForgiving();
+        while (true)
+        {
+            if (current is ElementAccessExpressionSyntax element &&
+                model.GetTypeSymbol(element.Expression) is { IsValueType: true } array &&
+                array.HasAttribute(KnownAttributes.InlineArray))
+            {
+                current = element.Expression.UnwrapParenthesesAndNullForgiving();
+                continue;
+            }
+
+            var access = current as MemberAccessExpressionSyntax;
+            if ((access is null && current is not IdentifierNameSyntax) || model.GetSymbol(current) is not { } member ||
+                !(IsInstanceMember(member) || IsNullableValue(member)))
+            {
+                break;
+            }
+
+            var holder = access is null ? member.ContainingType : GetHolderType(access, member, model);
+            var throughPointer = access.IsKind(SyntaxKind.PointerMemberAccessExpression);
+            if (throughPointer)
+            {
+                holder = (holder as IPointerTypeSymbol)?.PointedAtType;
+            }
+
+            if (holder is not INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
+            {
+                break;
+            }
+
+            if (TryGetLayout(owner, member, dialect, out var field))
+            {
+                lowest = Math.Min(lowest, field.Layout.Alignment);
+            }
+
+            if (access is null || throughPointer)
+            {
+                break;
+            }
+
+            current = access.Expression.UnwrapParenthesesAndNullForgiving();
+        }
+
+        return lowest != int.MaxValue && model.GetTypeSymbol(location) is { } type &&
+               lowest < TypeLayoutCalculator.GetDeviceLayout(type, dialect).Alignment;
+    }
+
+    /// <summary>
     /// Whether a field of <paramref name="fields"/>, a chain from a struct to a field of it (each field the member of
     /// the struct that the one before it is the type of), sits at an offset that its alignment does not divide, under
     /// <paramref name="dialect"/>. The chain is then at such an offset as a whole, where it ends in an aligned field of
@@ -174,18 +234,24 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
     // The effective alignment in the owner's layout (lowered by Pack, kept for a CUDA vector) against the natural
     // alignment of the field's type
-    private static bool IsUnaligned(INamedTypeSymbol owner, ISymbol member, ITranspilerDialect dialect)
+    private static bool IsUnaligned(INamedTypeSymbol owner, ISymbol member, ITranspilerDialect dialect) =>
+        TryGetLayout(owner, member, dialect, out var field) &&
+        field.Layout.Alignment < TypeLayoutCalculator.GetDeviceLayout(field.Member.Type, dialect).Alignment;
+
+    private static bool TryGetLayout(INamedTypeSymbol owner, ISymbol member, ITranspilerDialect dialect,
+        out FieldLayout field)
     {
         foreach (var laidOut in TypeLayoutCalculator.GetStructLayout(owner, dialect).DeviceFields)
         {
             if (SymbolEqualityComparer.Default.Equals(laidOut.Member.StorageField, member) ||
                 SymbolEqualityComparer.Default.Equals(laidOut.Member.Symbol, member))
             {
-                return laidOut.Layout.Alignment <
-                       TypeLayoutCalculator.GetDeviceLayout(laidOut.Member.Type, dialect).Alignment;
+                field = laidOut;
+                return true;
             }
         }
 
+        field = default;
         return false;
     }
 
