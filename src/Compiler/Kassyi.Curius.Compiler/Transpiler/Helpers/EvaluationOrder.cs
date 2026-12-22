@@ -153,15 +153,27 @@ internal static class EvaluationOrder
     {
         foreach (var member in members)
         {
-            var name = UnalignedMemberPath.IsNullableValue(member)
-                ? member.Name
-                : member.ContainingType is { } owner &&
-                  context.Emitter.Dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
-                  !isCall && mapped is not null
-                    ? mapped
-                    : StructMemberEmitter.GetMemberName(member, ref context);
-            context.Emitter.Writer.Append('.').Append(name);
+            context.Emitter.Writer.Append('.').Append(GetMemberName(member, ref context));
         }
+    }
+
+    // [WHY] A member of a struct that Curius emits is resolved before the dialect mapping, as an ordinary member access
+    // resolves it: the mapping takes any member named Length or Count for an array length
+    private static string GetMemberName(ISymbol member, ref TranspileContext context)
+    {
+        if (UnalignedMemberPath.IsNullableValue(member))
+        {
+            return member.Name;
+        }
+
+        var dialect = context.Emitter.Dialect;
+        var name = CppNameResolver.Resolve(member, member.Name, dialect);
+        return name.Kind == CppNameKind.Verbatim &&
+               member.ContainingType is { } owner &&
+               dialect.TryMapMemberAccess(owner, member.Name, out var mapped, out var isCall) &&
+               !isCall && mapped is not null
+            ? mapped
+            : name.ToString();
     }
 
     /// <summary>Writes <c>auto __curius_seq_&lt;n&gt; = &lt;location&gt;;</c> (a read of a location) and returns <c>n</c>.</summary>
