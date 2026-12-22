@@ -603,7 +603,6 @@ public static class GpuBigNumberStackLinqExtensions
         var sig = new GpuBigUInt(workspace, numWords);
         try
         {
-            sig.Clear();
             workspace.Provider.WriteWord(sig.DevicePointer, 0, value, workspace.OperationStream);
             return T.Create(sig, 0, false);
         }

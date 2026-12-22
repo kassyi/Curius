@@ -370,6 +370,7 @@ public class GpuWorkspace : IGpuResourceScope
     /// An on-device correction did not converge, or the workspace stream is capturing a CUDA graph, which cannot wait.
     /// </exception>
     /// <exception cref="AggregateException">Both a domain error and a correction failure were reported.</exception>
+    /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
     public void ThrowIfDeviceErrors()
     {
         if (GpuKernelLoader.IsCpuFallbackMode)
@@ -377,6 +378,8 @@ public class GpuWorkspace : IGpuResourceScope
             return;
         }
 
+        // Before the context is entered: Dispose destroyed an isolated one
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
         using (ActivateContext())
         {
             if (CaptureGate.RunsDirectly(this))

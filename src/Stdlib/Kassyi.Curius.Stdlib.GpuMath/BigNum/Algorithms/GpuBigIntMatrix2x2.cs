@@ -183,13 +183,15 @@ public class GpuBigIntMatrix2x2 : IDisposable
     /// <para><b>Lifecycle:</b> The caller is responsible for disposing the returned matrix.</para>
     /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="v"/> and <paramref name="u"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
-    public static GpuBigIntMatrix2x2 Multiply(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2x2 u) =>
-        CaptureGate.Run(v.Workspace, v, u, MultiplyCore);
-
-    private static GpuBigIntMatrix2x2 MultiplyCore(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2x2 u)
+    public static GpuBigIntMatrix2x2 Multiply(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2x2 u)
     {
         ArgumentNullException.ThrowIfNull(v);
         ArgumentNullException.ThrowIfNull(u);
+        return CaptureGate.Run(v.Workspace, v, u, MultiplyCore);
+    }
+
+    private static GpuBigIntMatrix2x2 MultiplyCore(GpuBigIntMatrix2x2 v, GpuBigIntMatrix2x2 u)
+    {
         ObjectDisposedException.ThrowIf(v._disposed, v);
         ObjectDisposedException.ThrowIf(u._disposed, u);
 

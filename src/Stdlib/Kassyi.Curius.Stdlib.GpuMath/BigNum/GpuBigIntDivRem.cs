@@ -142,17 +142,29 @@ public static partial class GpuBigIntDivRem
             throw new ArgumentException("The quotient and remainder buffers must not overlap.", nameof(remainderBuffer));
         }
 
-        // The quotient is written before the dividend and the divisor are read again (Reduce, the power-of-two paths),
-        // so an operand that shares memory with an output is read from a copy
-        using var leftCopy = CopyIfOverlapsOutput(leftOperand, quotientBuffer, remainderBuffer);
-        using var rightCopy = CopyIfOverlapsOutput(rightOperand, quotientBuffer, remainderBuffer);
         CaptureGate.Run(
             leftOperand.Workspace,
-            leftCopy.Handle.IsDefault ? leftOperand.AsBorrowedBigUInt() : leftCopy,
-            rightCopy.Handle.IsDefault ? rightOperand.AsBorrowedBigUInt() : rightCopy,
+            leftOperand.AsBorrowedBigUInt(),
+            rightOperand.AsBorrowedBigUInt(),
             quotientBuffer.AsBorrowedBigUInt(),
             remainderBuffer.AsBorrowedBigUInt(),
-            DivRemCore
+            DivRemOfCopies
+        );
+    }
+
+    // The quotient is written before the dividend and the divisor are read again (Reduce, the power-of-two paths), so an
+    // operand that shares memory with an output is read from a copy. The copies are part of the operation: a capture that
+    // refuses the division drops them too.
+    private static void DivRemOfCopies(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
+        GpuBigUInt quotientBuffer, GpuBigUInt remainderBuffer)
+    {
+        using var leftCopy = CopyIfOverlapsOutput(leftOperand, quotientBuffer, remainderBuffer);
+        using var rightCopy = CopyIfOverlapsOutput(rightOperand, quotientBuffer, remainderBuffer);
+        DivRemCore(
+            leftCopy.Handle.IsDefault ? leftOperand : leftCopy,
+            rightCopy.Handle.IsDefault ? rightOperand : rightCopy,
+            quotientBuffer,
+            remainderBuffer
         );
     }
 
@@ -198,7 +210,7 @@ public static partial class GpuBigIntDivRem
         DeviceRanges.Overlaps(output, input0) || DeviceRanges.Overlaps(output, input1) ||
         DeviceRanges.Overlaps(output, input2);
 
-    // DivRem on the owned type; the public method above takes views and borrows them
+    // DivRem of operands that share no memory with an output
     private static void DivRemCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt quotientBuffer, GpuBigUInt remainderBuffer)
     {

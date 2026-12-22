@@ -65,7 +65,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
     public GpuBigIntMemoryHandle Allocate(int numWords)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
+        ThrowIfDisposed();
         if (numWords == 0)
         {
             return default;
@@ -73,6 +73,11 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
 
         return CaptureGate.Run(this, numWords, static (manager, words) => manager.AllocateBuffer(words), nameof(Allocate));
     }
+
+    /// <summary>Refuses an operation whose workspace is gone, before anything uses its stream or context.</summary>
+    /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
+    internal void ThrowIfDisposed() =>
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
 
     private GpuBigIntMemoryHandle AllocateBuffer(int numWords)
     {
@@ -135,8 +140,6 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <returns>A <see cref="ScopedBigIntMemory"/> managing the scoped allocation.</returns>
     public ScopedBigIntMemory AllocateTemp(int numWords)
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
-
         var handle = Allocate(numWords);
         return new ScopedBigIntMemory(handle);
     }
@@ -234,7 +237,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     }
 
     private void ClearOnGateStream(IntPtr pointer, int numWords) =>
-        provider.ClearMemoryAsync(pointer, numWords, CaptureGate.Take(this));
+        provider.ClearMemoryAsync(pointer, numWords, CaptureGate.TakeForManager(this));
 
     private void AddToPool(GpuBigIntDeviceBuffer buffer)
     {
@@ -364,7 +367,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     /// <exception cref="ObjectDisposedException">The manager (its workspace) has been disposed.</exception>
     internal void TrimPool()
     {
-        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
+        ThrowIfDisposed();
         if (CaptureGate.RunsDirectly(this))
         {
             DrainPool(null);
@@ -402,7 +405,7 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         {
             if (!immediate && CaptureGate.RunsDirectly(this))
             {
-                provider.FreeMemory(buffer.Pointer, CaptureGate.Take(this));
+                provider.FreeMemory(buffer.Pointer, CaptureGate.TakeForManager(this));
             }
             else
             {

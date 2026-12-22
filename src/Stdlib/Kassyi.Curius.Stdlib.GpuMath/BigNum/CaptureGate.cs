@@ -44,7 +44,18 @@ internal static class CaptureGate
     /// <exception cref="NotSupportedException">
     /// The user captures the workspace stream, and no record of an operation is open on this thread.
     /// </exception>
+    /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
     public static IntPtr Take(DefaultGpuMemoryManager manager)
+    {
+        manager.ThrowIfDisposed();
+        return TakeForManager(manager);
+    }
+
+    /// <summary>
+    /// <see cref="Take"/> for the manager itself, which clears and frees its buffers also while it is being disposed: the
+    /// workspace destroys the stream only after that.
+    /// </summary>
+    public static IntPtr TakeForManager(DefaultGpuMemoryManager manager)
     {
         if (IsOpen(manager) || IsConfirmedIdle(manager))
         {
@@ -62,9 +73,18 @@ internal static class CaptureGate
     /// Gets whether the work of the calling thread on <paramref name="workspace"/> runs at once: no capture of the user and
     /// none of GpuMath records it.
     /// </summary>
-    public static bool RunsDirectly(GpuWorkspace workspace) => RunsDirectly(ManagerOf(workspace));
+    /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
+    public static bool RunsDirectly(GpuWorkspace workspace)
+    {
+        var manager = ManagerOf(workspace);
+        manager.ThrowIfDisposed();
+        return RunsDirectly(manager);
+    }
 
-    /// <inheritdoc cref="RunsDirectly(GpuWorkspace)"/>
+    /// <summary>
+    /// <see cref="RunsDirectly(GpuWorkspace)"/> for the manager itself, which also asks while it is being disposed: the
+    /// workspace destroys the stream only after that.
+    /// </summary>
     public static bool RunsDirectly(DefaultGpuMemoryManager manager) =>
         manager.Sessions.Current is null && (ReferenceEquals(t_direct, manager) || IsConfirmedIdle(manager));
 
@@ -389,6 +409,8 @@ internal static class CaptureGate
 
     private static Scope Open(DefaultGpuMemoryManager manager, string name)
     {
+        // Before the driver is asked: a destroyed stream or context ends the process there
+        manager.ThrowIfDisposed();
         t_late?.Start(manager);
         var (direct, operation) = (t_direct, t_operation);
         if (IsOpen(manager) || IsConfirmedIdle(manager))

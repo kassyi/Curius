@@ -258,9 +258,19 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <paramref name="offsetWords"/> is negative or greater than <see cref="NumWords"/>, or
     /// <paramref name="numWords"/> is negative or reaches past the end of the buffer.
     /// </exception>
-    public void Clear(int offsetWords = 0, int? numWords = null) =>
-        CaptureGate.Run(Workspace, this, offsetWords, numWords,
-            static (self, offsetWords, numWords) => self.ClearCore(offsetWords, numWords));
+    public void Clear(int offsetWords = 0, int? numWords = null)
+    {
+        if (Handle.IsDefault)
+        {
+            // The default value has no words and no workspace: only the range is checked
+            ClearCore(offsetWords, numWords);
+        }
+        else
+        {
+            CaptureGate.Run(Workspace, this, offsetWords, numWords,
+                static (self, offsetWords, numWords) => self.ClearCore(offsetWords, numWords));
+        }
+    }
 
     private void ClearCore(int offsetWords, int? numWords)
     {
