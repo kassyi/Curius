@@ -167,8 +167,8 @@ public class IrSpellingTests
         var methods = IrTestCases.BuildAll(IrTestCases.BuilderCases, "IrCases.Ir")
             .Concat(IrTestCases.BuildAll(IrTestCases.OrderCases, "OrderCases.Order"))
             .Concat(IrTestCases.BuildAll(IrTestCases.WhileCases, "IrWhileCases.Loops"))
-            .Concat(IrTestCases.BuildAll(IrTestCases.LoopCases, "IrLoopCases.Loops"))
-            .Concat(IrTestCases.BuildAll(IrTestCases.JumpCases, "IrJumpCases.Jumps"))
+            .Concat(IrTestCases.BuildAll(IrTestCases.LoopCases, IrTestCases.LoopsType))
+            .Concat(IrTestCases.BuildAll(IrTestCases.JumpCases, IrTestCases.JumpsType))
             .ToList();
 
         Assert.NotEmpty(methods);
