@@ -16,7 +16,14 @@ import { prefix, resolveStateDirectory, worktreeKey } from "./system.ts";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { formatJobId, type JobRef } from "./job-id.ts";
-import { describePriorities, listPriorities, type PriorityStatus } from "./priority.ts";
+import {
+  describePriorities,
+  isPriorityText,
+  listPriorities,
+  readPriorities,
+  type PriorityEntry,
+  type PriorityStatus,
+} from "./priority.ts";
 import { clientContext } from "./client.ts";
 import type { NamedChat } from "./plugin-api.ts";
 import type { PluginHost } from "./plugin-host.ts";
@@ -501,10 +508,12 @@ export async function changeMode(port: number, mode: GrantModeName | "", fixedJo
   }
 }
 
-/** What `priority` asks for: a chat by its name or session id with its priority, `clear`, or nothing (a list). */
+/** What `priority` asks for: a chat by its name or session id with its priority, `clear`, `from` (the session
+ * whose priority the chat takes over), or nothing (a list). */
 export interface PriorityRequest {
   name?: string;
   session?: string;
+  from?: string;
   level?: number;
   clear?: true;
 }
@@ -527,19 +536,49 @@ export function findChat(name: string, chats: readonly NamedChat[]): NamedChat |
   return first;
 }
 
-/** priority: gives a chat a priority, takes them all away, or lists them; the plugins know the chats by name. */
+/** What a hand-over did, in one line. */
+export function describeHandOver(from: string, session: string, changed: boolean, status: PriorityStatus): string {
+  const level = status.entries.find((entry) => entry.session === session)?.level ?? status.shares.length;
+  return changed
+    ? `${from} has no priority of its own any more; ${session}, which takes over from it, has ${level}`
+    : `${from} has no priority of its own; nothing was handed over`;
+}
+
+/**
+ * What a hand-over without a scheduler comes to, from the kept priorities, which the next scheduler starts with: most
+ * chats have none, so that there is nothing to do; one that is there waits for a scheduler.
+ */
+export function handOverWithoutScheduler(
+  from: string,
+  session: string,
+  kept: readonly PriorityEntry[],
+): { text: string; done: boolean } {
+  const level = kept.find((entry) => entry.session === from)?.level;
+  return level === undefined
+    ? { text: `${from} has no priority of its own; nothing was handed over`, done: true }
+    : {
+        text:
+          `no scheduler running; ${from} still has priority ${level}. Ask again when a job has started one, ` +
+          `and before another chat takes over from ${session}`,
+        done: false,
+      };
+}
+
+/** priority: gives a chat a priority, hands one over, takes them all away, or lists them; the plugins know the names. */
 export async function changePriority(
   port: number,
   plugins: PluginHost | undefined,
-  { name, session, level, clear }: PriorityRequest,
+  { name, session, level, clear, from }: PriorityRequest,
 ): Promise<void> {
   const context =
-    plugins !== undefined && (level !== undefined || clear === true)
+    plugins !== undefined && (level !== undefined || clear === true || from !== undefined)
       ? clientContext("", plugins.configRoot, process.cwd())
       : undefined;
   const chats = context !== undefined && plugins !== undefined ? plugins.chats(context) : [];
   const caller = context !== undefined ? plugins?.session(context) : undefined;
-  const nameOf = (id: string | undefined): string | undefined => chats.find((chat) => chat.session === id)?.name;
+  // A name that the scheduler would refuse is left out: the session id is enough
+  const nameOf = (id: string | undefined): string | undefined =>
+    chats.find((chat) => chat.session === id && isPriorityText(chat.name))?.name;
   let chat: { session?: string; name?: string } = {};
   if (name !== undefined) {
     const found = findChat(name, chats);
@@ -559,8 +598,16 @@ export async function changePriority(
     ...chat,
     ...(level !== undefined ? { level } : {}),
     ...(clear === true ? { clear } : {}),
+    ...(from !== undefined ? { from } : {}),
     ...(by !== undefined ? { by } : {}),
   });
+  if (reply === null && from !== undefined && session !== undefined) {
+    const kept = readPriorities(path.join(resolveStateDirectory(), "priorities.json"), prefix);
+    const { text, done } = handOverWithoutScheduler(from, session, kept);
+    process.stdout.write(`${text}\n`);
+    process.exitCode = done ? 0 : 1;
+    return;
+  }
   if (reply === null) {
     process.stdout.write("no scheduler running; the priorities were not read or changed\n");
     process.exitCode = 1;
@@ -572,10 +619,20 @@ export async function changePriority(
     return;
   }
   if (reply.type !== "priority-result") {
+    if (from !== undefined && reply.code === "bad-priority") {
+      // A scheduler from before the hand-over asks for the level instead
+      process.stdout.write(`scheduler: ${String(reply.message)}; ${OlderSchedulerHint}\n`);
+      process.exitCode = 1;
+      return;
+    }
     printReplyError(reply);
     return;
   }
-  process.stdout.write(`${listPriorities(reply.priorities as PriorityStatus).join("\n")}\n`);
+  const status = reply.priorities as PriorityStatus;
+  if (from !== undefined && session !== undefined) {
+    process.stdout.write(`${describeHandOver(from, session, reply.changed === true, status)}\n`);
+  }
+  process.stdout.write(`${listPriorities(status).join("\n")}\n`);
   if (reply.kept !== true) {
     process.stdout.write(
       "the priorities could not be saved (server.log says why): the next scheduler will not have them\n",
