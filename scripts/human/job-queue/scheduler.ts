@@ -795,7 +795,7 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /** The waiting exclusive jobs that could run, in the order they will. */
-  private exclusiveWaiting(): J[] {
+  exclusiveWaiting(): J[] {
     return this.waiting
       .filter((job) => job.exclusive !== undefined && !this.awaitsPredecessor(job))
       .sort((a, b) => (a.pin ?? Infinity) - (b.pin ?? Infinity) || a.queuedAt - b.queuedAt || a.id - b.id);

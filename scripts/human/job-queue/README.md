@@ -215,7 +215,8 @@ sequenceDiagram
     It takes every slot, as does the command of an exclusive turn. The builds of its command run before, as a job of
     their own that is not exclusive. While one holds the queue, `pause`, `resume`, `start` and `stop` are refused with
     the code `exclusive`; `cancel` is not. `release-exclusive <id> --force` takes the mark off a running one and
-    leaves it one slot; its client warns at once and again at its end. A job whose command waits (`wait <id>`) for a job
+    leaves it one slot; its client warns at once (or once it is back) and again at its end. It is refused while another
+    exclusive job waits, which would hold the queue next. A job whose command waits (`wait <id>`) for a job
     that is held never ends by itself: `status` shows `draining` with one job left; cancel either of them.
 -   **Dependencies grant on evidence**: a job `--after` another is granted only when that job has a recorded outcome
     that lets it run (`succeeded`, or any outcome with `--keep-if-failed`), never because the other job is gone.

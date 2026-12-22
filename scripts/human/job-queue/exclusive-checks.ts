@@ -365,6 +365,12 @@ export async function checkExclusiveServer(assert: AssertModule): Promise<void> 
 
     assert.strictEqual(await code({ type: "release-exclusive", id }), "not-released", "only with force");
     assert.strictEqual(await code({ type: "release-exclusive", id: heldId, force: true }), "not-released");
+    // With another exclusive job next in line a release would let nothing start: it is refused, and spoils no timing
+    const second = await queue(first.port, "second", { exclusive: run });
+    const secondId = (await second.until("queued"))?.id as number;
+    assert.strictEqual(await code({ type: "release-exclusive", id, force: true }), "not-released", "another is next");
+    assert.strictEqual(await code({ type: "cancel", id: secondId }), "cancel-result");
+    assert.ok((await second.until("cancelled")) !== null);
     assert.strictEqual(alone.messages.filter((message) => message.type === "released").length, 0);
     assert.strictEqual(await code({ type: "release-exclusive", id, force: true, by: "Manager" }), "release-result");
     assert.strictEqual((await alone.until("released"))?.by, "Manager");
@@ -375,6 +381,18 @@ export async function checkExclusiveServer(assert: AssertModule): Promise<void> 
       lines.some((line) => /^release j\d+ by Manager/.test(line)),
       lines.join(" | "),
     );
+    // A client that was away during the release still asks to run alone when it is back, and is told then
+    const queuedAt = first.server.find(id)?.queuedAt;
+    for (const asks of [true, false]) {
+      const back = await queue(first.port, "alone", {
+        ...{ type: "adopt", id, queuedAt, commandPid: process.pid, spawnedAt: 1 },
+        ...(asks ? { exclusive: run } : {}),
+      });
+      assert.strictEqual((await back.until("adopted"))?.id, id);
+      back.send({ type: "no such message" }); // its answer comes after whatever the adopt was answered with
+      assert.ok((await back.until("error")) !== null);
+      assert.strictEqual(back.messages.filter((message) => message.type === "released").length, asks ? 1 : 0);
+    }
     assert.strictEqual(await code({ type: "pause" }), "pause-result");
     assert.strictEqual(checkRecords(first.server), null);
   } finally {

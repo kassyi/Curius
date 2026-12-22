@@ -116,7 +116,8 @@ function placeJob(server: JobServer, message: Incoming): ServerMessage {
       target === undefined
         ? `no waiting job ${formatJobId(targetId)}`
         : exclusive !== undefined
-          ? `${formatJobId(exclusive.id)} is exclusive: it goes before every other job (--first orders the exclusive ones)`
+          ? `${formatJobId(exclusive.id)} is exclusive: it goes before every other job ` +
+            "(--first orders the exclusive ones)"
           : scheduler.placeBefore(job, target);
     if (refusal !== null) {
       return { type: "error", code: "not-placed", message: refusal };
@@ -278,6 +279,14 @@ function release(server: JobServer, message: Incoming): ServerMessage {
   }
   if (message.force !== true) {
     return refuse(`${describeRefusal(held, formatJobId(id), "release")}`);
+  }
+  const next = server.scheduler.exclusiveWaiting().map((other) => formatJobId(other.id));
+  if (next.length > 0) {
+    // The next one would hold the queue at once: nothing would start, and the timing would be spoiled for nothing
+    return refuse(
+      `release refused: ${next.join(", ")} would hold the queue next, so no other job would start; ` +
+        `cancel ${next.length > 1 ? "them" : "it"} first`,
+    );
   }
   const by = isExclusiveText(message.by) ? message.by : undefined;
   server.scheduler.releaseExclusive(job);

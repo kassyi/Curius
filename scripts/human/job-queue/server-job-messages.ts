@@ -139,6 +139,10 @@ function rebind(
   } else {
     send(socket, { type: "adopted", id: job.id, protocol: ProtocolVersion });
   }
+  if (job.phase === "running" && job.exclusive === undefined && exclusiveField(message).kind !== "none") {
+    // It still asks to run alone: it was released (release-exclusive) while its client was away, which was not told
+    send(socket, { type: "released", id: job.id });
+  }
   if (plan.resendCancel) {
     send(socket, { type: "cancelled", id: job.id, reason: "cancel requested" });
   }
