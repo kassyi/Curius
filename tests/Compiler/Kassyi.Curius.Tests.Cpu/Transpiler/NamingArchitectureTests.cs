@@ -260,7 +260,7 @@ public partial class NamingArchitectureTests
         }
     }
 
-    // Every source file of the compiler project, parsed once for the test run
+    // Every source file of the compiler project; the compilation is shared while a test holds it
     private static IEnumerable<(string Path, SyntaxNode Root)> CompilerSources() =>
         RoslynTestUtility.CompilerSourceCompilation.SyntaxTrees.Select(static tree => (tree.FilePath, tree.GetRoot()));
 
