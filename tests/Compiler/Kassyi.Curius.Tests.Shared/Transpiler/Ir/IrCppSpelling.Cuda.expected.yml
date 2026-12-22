@@ -18629,8 +18629,12 @@
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.CompoundDivideSByteByMinusOneKernel":
     "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "CheckedArithmeticKernels.CompoundDivideShortByMinusOneKernel":
     "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
   "CheckedArithmeticKernels.CompoundDivideShortKernel":
     "IrConversion/Cast": {unobservable: 1}
   "CheckedArithmeticKernels.CompoundMultiplyByteKernel":
