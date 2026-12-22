@@ -142,6 +142,17 @@ public static partial class PackedViewFieldKernels
         p[k].A[1] = k + 100;
     }
 
+    [GpuDeviceFunction]
+    private static int SumOfVolatile(PackedViewVolatileArray p) => p.A[0] + p.A.Length;
+
+    // The argument check reads the array field as well
+    [GpuKernel]
+    public static void VolatileArrayArgumentKernel(PackedViewVolatileArray[] p, int[] o)
+    {
+        int k = ThreadIndex.X;
+        o[k] = SumOfVolatile(p[k]);
+    }
+
     [GpuKernel]
     public static void ElementWriteKernel(PackedViewArray[] p, int[] o)
     {

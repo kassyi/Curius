@@ -67,7 +67,7 @@ internal static class ArgumentNullCheckEmitter
             {
                 writer.Append(CuriusInternalNames.Prelude.UnalignedCopy).Append('<');
                 context.Emitter.Dialect.AppendType(ref context, fieldCheck.Path[^1].Type);
-                writer.Append(">(static_cast<const void*>(&");
+                writer.Append(">(").Append(UnalignedValueReadEmitter.GetAddressCast(fieldCheck.Path[^1]));
             }
 
             writer.Append('s');

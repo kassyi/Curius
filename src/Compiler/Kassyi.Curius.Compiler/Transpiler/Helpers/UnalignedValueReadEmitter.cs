@@ -35,9 +35,7 @@ internal static class UnalignedValueReadEmitter
     public static void AppendAddress(ref TranspileContext context, in UnalignedMemberPath path)
     {
         var writer = context.Emitter.Writer;
-        writer.Append(path.Members[path.Members.Length - 1] is IFieldSymbol { IsVolatile: true }
-            ? "static_cast<const volatile void*>(&"
-            : "static_cast<const void*>(&");
+        writer.Append(GetAddressCast(path.Members[path.Members.Length - 1]));
         if (path.Base is not { } holder)
         {
             Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
@@ -58,4 +56,12 @@ internal static class UnalignedValueReadEmitter
         EvaluationOrder.AppendMembers(ref context, path.Members);
         writer.Append(')');
     }
+
+    /// <summary>
+    /// The opening of the cast of the address of <paramref name="field"/> that <c>__curius_unaligned_copy</c> takes, up
+    /// to the <c>&amp;</c>: to <c>const void*</c>, or to <c>const volatile void*</c> for a <c>volatile</c> field.
+    /// </summary>
+    public static string GetAddressCast(ISymbol field) => field is IFieldSymbol { IsVolatile: true }
+        ? "static_cast<const volatile void*>(&"
+        : "static_cast<const void*>(&";
 }

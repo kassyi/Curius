@@ -21,6 +21,7 @@ internal static class PackedViewFieldScenarios
     [
         nameof(ElementAndLength),
         nameof(VolatileArray),
+        nameof(VolatileArrayArgument),
         nameof(ElementWrite),
         nameof(ElementRef),
         nameof(SegmentElementWrite),
@@ -68,6 +69,9 @@ internal static class PackedViewFieldScenarios
                 break;
             case nameof(VolatileArray):
                 VolatileArray(run);
+                break;
+            case nameof(VolatileArrayArgument):
+                VolatileArrayArgument(run);
                 break;
             case nameof(ElementWrite):
                 ElementWrite(run);
@@ -214,7 +218,7 @@ internal static class PackedViewFieldScenarios
         Assert.Equal([3, 13, 23, 33], o);
     }
 
-    internal static void VolatileArray(Action<Action> run)
+    private static PackedViewVolatileArray[] NewVolatileArrays()
     {
         var p = new PackedViewVolatileArray[Threads];
         for (int i = 0; i < p.Length; i++)
@@ -222,6 +226,20 @@ internal static class PackedViewFieldScenarios
             p[i].A = [i * 10, 1, 2];
         }
 
+        return p;
+    }
+
+    internal static void VolatileArrayArgument(Action<Action> run)
+    {
+        var p = NewVolatileArrays();
+        var o = Out();
+        run(() => PackedViewFieldKernels.LaunchVolatileArrayArgumentKernel(p, o, blockDimX: Threads));
+        Assert.Equal([3, 13, 23, 33], o);
+    }
+
+    internal static void VolatileArray(Action<Action> run)
+    {
+        var p = NewVolatileArrays();
         var o = Out();
         run(() => PackedViewFieldKernels.LaunchVolatileArrayKernel(p, o, blockDimX: Threads));
         Assert.Equal([3, 13, 23, 33], o);
