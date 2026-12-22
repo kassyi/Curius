@@ -1,0 +1,413 @@
+// Checks of job-queue.js tune: the number of jobs worked out from the record (job-limit.ts) against sums counted one by
+// one, the record itself (memory-use.ts) with its file, the budget and the answer (job-tuner.ts), and the command over
+// the wire with the mode that uses the number. Run by the self-test.
+
+import type * as Assert from "node:assert";
+import * as fs from "node:fs";
+import type * as net from "node:net";
+import * as os from "node:os";
+import * as path from "node:path";
+import { parseArgs } from "./cli.ts";
+import { request } from "./client-connect.ts";
+import { FreeMemorySampleMs } from "./constants.ts";
+import { readGrantMode } from "./grant-mode.ts";
+import {
+  BinMb,
+  cpuLimit,
+  drawShares,
+  jobsWithin,
+  measureSlowdown,
+  mergeHistograms,
+  settledJobs,
+  shortShares,
+  SlowdownRuns,
+  type MeasuredBlock,
+  type TimedRun,
+} from "./job-limit.ts";
+import {
+  chosenBudget,
+  DefaultBudgetMinutes,
+  describeTune,
+  JobTuner,
+  NeededHours,
+  NeededJobs,
+  parseBudget,
+  StartJobs,
+  stepTowards,
+  tuneScreen,
+  tuneStatusLines,
+} from "./job-tuner.ts";
+import { BlockMs, MemoryUseRecord, UseKeepMs } from "./memory-use.ts";
+import type { ClientMessage } from "./protocol.ts";
+import { JobServer } from "./server.ts";
+
+type AssertModule = typeof Assert;
+
+async function withDirectory(run: (directory: string) => void | Promise<void>): Promise<void> {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-tune-"));
+  try {
+    await run(directory);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+/** The share of all draws of n jobs and one rest that need more than `room` bins, counted one by one. */
+function countedShare(uses: number[], rests: number[], room: number, n: number): number {
+  let sums = [0];
+  for (let i = 0; i < n; i++) {
+    sums = sums.flatMap((so) => uses.map((use) => so + use));
+  }
+  const all = sums.flatMap((so) => rests.map((rest) => so + rest));
+  return all.filter((need) => need > room).length / all.length;
+}
+
+const histogram = (bins: number[]): number[] =>
+  Array.from({ length: Math.max(...bins) + 1 }, (_, bin) => bins.filter((one) => one === bin).length);
+
+export function checkShortShares(assert: AssertModule): void {
+  const uses = [0, 0, 1, 3, 3, 9]; // a long tail
+  const rests = [2, 4, 4, 5, 12];
+  for (const room of [0, 3, 10, 20, 100]) {
+    const shares = shortShares(histogram(uses), histogram(rests), room * BinMb, 5);
+    shares.forEach((share, index) => {
+      const wanted = countedShare(uses, rests, room, index + 1);
+      assert.ok(Math.abs(share - wanted) < 1e-12, `room ${room}, ${index + 1} jobs: ${share}, not ${wanted}`);
+    });
+    assert.strictEqual(shares.length, 5);
+  }
+  assert.deepStrictEqual(shortShares([1], [1], -1, 2), [1, 1], "less memory than the reserve: always short");
+  assert.deepStrictEqual(shortShares([1], [0, 1], 1.5 * BinMb, 1), [0], "exactly the room is not short");
+  assert.deepStrictEqual(shortShares([], [1], 1000, 3), [], "no job was measured");
+  assert.deepStrictEqual(shortShares([1], [0], 1000, 3), [], "nor the rest");
+}
+
+export function checkJobLimits(assert: AssertModule): void {
+  assert.strictEqual(jobsWithin([0, 0.001, 0.005, 0.0051], 0.005), 3, "a share at the budget keeps it");
+  assert.strictEqual(jobsWithin([0.5], 0.005), 1, "one job always runs");
+  assert.strictEqual(jobsWithin([0, 0], 0.005), 2);
+  // n / (1 + a)^(n - 1), tried for every n
+  for (const slowdown of [0.02, 0.092, 0.3, 1, 2]) {
+    const speeds = Array.from({ length: 60 }, (_, i) => (i + 1) / (1 + slowdown) ** i);
+    assert.strictEqual(cpuLimit(slowdown, 60), speeds.indexOf(Math.max(...speeds)) + 1, String(slowdown));
+  }
+  assert.strictEqual(cpuLimit(0.092, 60), 11);
+  assert.strictEqual(cpuLimit(0.092, 8), 8, "never over the slots");
+  assert.deepStrictEqual([stepTowards(2, 5), stepTowards(5, 2), stepTowards(4, 4)], [3, 4, 4]);
+}
+
+export function checkSlowdown(assert: AssertModule): void {
+  // Commands of very different length, each 10 % slower per other job
+  const runs = (count: number, noise = 0): TimedRun[] =>
+    Array.from({ length: count }, (_, i) => {
+      const others = Math.floor(i / 10) % 4;
+      return { key: `c${i % 10}`, ms: 60000 * ((i % 10) + 1) * 1.1 ** others * (i % 2 === 0 ? 1 + noise : 1), others };
+    });
+  const measured = measureSlowdown(runs(200));
+  assert.ok(measured !== undefined && Math.abs(measured.share - 0.1) < 1e-9, `10 %, not ${measured?.share}`);
+  assert.strictEqual(measured.runs, 200);
+  assert.strictEqual(measureSlowdown(runs(SlowdownRuns)), undefined, "a run of each command tells nothing alone");
+  const single = Array.from({ length: 300 }, (_, i) => ({ key: `c${i}`, ms: 1000 + i, others: i % 5 }));
+  assert.strictEqual(measureSlowdown(single), undefined, "no command ran twice");
+  // A slope of 0.2 % per job in a spread of a tenth: positive, and far within its error
+  const flat = runs(200).map((run, i) => ({
+    ...run,
+    ms: 60000 * 1.002 ** run.others * Math.exp(Math.floor(i / 40) % 2 === 0 ? 0.1 : -0.1),
+  }));
+  assert.strictEqual(measureSlowdown(flat), undefined, "a slope within its error is none");
+  assert.strictEqual(measureSlowdown(runs(200).map((run) => ({ ...run, others: 2 }))), undefined, "always as many");
+}
+
+const block = (use: number[], outside: number[]): MeasuredBlock => ({ use, outside });
+
+export function checkSettledJobs(assert: AssertModule): void {
+  assert.deepStrictEqual(mergeHistograms([[1, 2], [0, 1, 5], []]), [1, 3, 5]);
+  const even = Array.from({ length: 30 }, () => block([0, 0, 10], [10])); // each job holds 2 bins
+  const same = drawShares(even, 9 * BinMb, 10);
+  assert.strictEqual(settledJobs(same, 0.005), 4);
+  assert.strictEqual(same.drawn.length, 200);
+  // One block in 30 is much fuller: with it five jobs are over the budget, and only a third of the draws miss it
+  const one = [...even.slice(1), block([0, 0, 10], [0, 0, 0, 0, 10])];
+  const split = drawShares(one, 9 * BinMb, 10);
+  assert.strictEqual(jobsWithin(split.whole, 0.04), 4, "the whole record allows four");
+  assert.strictEqual(settledJobs(split, 0.04), 2, "but many draws take the full block twice");
+  assert.deepStrictEqual(drawShares(one, 9 * BinMb, 10), split, "the same record gives the same answer");
+  // Never more than the whole record allows, however many draws would
+  assert.strictEqual(settledJobs({ whole: [0, 1], drawn: [[0, 0, 0]] }, 0.005), 1);
+  assert.strictEqual(settledJobs({ whole: [], drawn: [] }, 0.005), 1);
+}
+
+const Start = 100 * BlockMs;
+
+export async function checkMemoryUseRecord(assert: AssertModule): Promise<void> {
+  await withDirectory((directory) => {
+    const lines: string[] = [];
+    const log = (text: string) => void lines.push(text);
+    const file = path.join(directory, "memory-use.json");
+    const record = new MemoryUseRecord(file, log, Start);
+    const read = (at: number, freeMb: number, held?: [number, number][]) =>
+      record.add({ at, totalMb: 10000, freeMb, reserveMb: 2000, held: held && new Map(held) });
+    assert.strictEqual(read(Start, 5000, [[1, 1000]]), true, "the first block begins");
+    assert.strictEqual(read(Start, 1, [[1, 1000]]), false);
+    const two: [number, number][] = [[1, 2000], [2, 0]]; // prettier-ignore
+    assert.strictEqual(read(Start + 30000, 4000, two), false);
+    read(Start + 60000, Number.NaN, [[3, 1]]);
+    read(Start + 90000, 1999, undefined); // what the jobs hold is not known: only the free memory counts
+    read(Start + 120000, 2000, []); // no job runs: not the state the number is for
+    assert.deepStrictEqual(record.counted(), { jobs: 2, hours: (2 * FreeMemorySampleMs) / 3600000 });
+    const [measured] = record.measured();
+    const bins = (mb: number) => Math.round(mb / BinMb);
+    assert.deepStrictEqual(measured?.use, histogram([bins(1000), bins(2000), 0]));
+    // 10000 less 5000 free less 1000 of the job; 10000 less 4000 less 2000
+    assert.deepStrictEqual(measured?.outside, histogram([Math.ceil(4000 / BinMb), Math.ceil(4000 / BinMb)]));
+    assert.deepStrictEqual(record.lastDay(Start + 150000), { belowMinutes: 0.5, hours: 4 / 120 });
+    assert.strictEqual(record.lastDay(Start + 25 * 3600000).belowMinutes, 0, "over a day ago");
+
+    // Runs: the mean of the other jobs beside it, a short or failed one and one never read left out
+    const ran = { command: "x", worktree: "w", ms: 90000 };
+    record.ended(1, ran, Start + 200000);
+    record.ended(2, undefined, Start + 200000);
+    record.ended(9, ran, Start + 200000);
+    assert.deepStrictEqual(
+      record.runs.map(({ ms, others }) => ({ ms, others })),
+      [{ ms: 90000, others: 0.5 }],
+    );
+    read(Start + 210000, 5000, [[4, 1]]);
+    record.ended(4, { ...ran, ms: 59999 }, Start + 220000);
+    assert.strictEqual(record.runs.length, 1, "under a minute");
+    assert.ok(!fs.existsSync(file) || !fs.readFileSync(file, "utf8").includes('"x"'), "no command in the file");
+
+    assert.strictEqual(read(Start + BlockMs, 5000, [[5, 1]]), true, "the next block");
+    record.save();
+    const again = new MemoryUseRecord(file, log, Start + BlockMs);
+    assert.deepStrictEqual([again.counted(), again.measured()], [record.counted(), record.measured()]);
+    assert.deepStrictEqual(again.runs, record.runs);
+    assert.strictEqual(new MemoryUseRecord(file, log, Start + UseKeepMs).measured().length, 1, "the old block is gone");
+    assert.strictEqual(new MemoryUseRecord(file, log, Start - 1).measured().length, 0, "blocks of the future too");
+    assert.deepStrictEqual(lines, []);
+    const good = JSON.parse(fs.readFileSync(file, "utf8")) as { blocks: object[] };
+    for (const bad of [
+      "{",
+      "null",
+      JSON.stringify({ ...good, version: 9 }),
+      JSON.stringify({ ...good, blocks: [good.blocks[1], good.blocks[0]] }),
+      JSON.stringify({ ...good, blocks: [{ ...good.blocks[0], use: [[1e9, 1]] }] }),
+      JSON.stringify({ ...good, blocks: [{ ...good.blocks[0], use: [[1, -1]] }] }),
+      JSON.stringify({ ...good, runs: [{ at: 1, key: "k", ms: 0, others: 1 }] }),
+    ]) {
+      lines.length = 0;
+      fs.writeFileSync(file, bad);
+      assert.strictEqual(new MemoryUseRecord(file, log, Start).measured().length, 0, bad.slice(0, 80));
+      assert.strictEqual(lines.length, 1, `${bad.slice(0, 80)} is reported`);
+    }
+  });
+}
+
+/** Fills a tuner with `blocks` full blocks: `jobs` new jobs in each, two of 2000 MB at a time beside 20000 MB. */
+function fill(tuner: JobTuner, blocks: number, jobs: number, from = Start): number {
+  let at = from;
+  for (let i = 0; i < blocks; i++) {
+    for (let k = 0; k < 60; k++, at += FreeMemorySampleMs) {
+      const id = 1000 * i + Math.min(k, jobs - 2);
+      tuner.read(at, 64000 - 20000 - 4000, new Map([id, id + 1].map((one) => [one, 2000])));
+    }
+  }
+  return at;
+}
+
+const tunerIn = (directory: string, totalMb = 64000, slots = 40, now = Start + 30 * BlockMs): JobTuner =>
+  new JobTuner({ directory, log: () => {}, totalMb, reserveMb: 2000, slots }, now);
+
+export async function checkJobTuner(assert: AssertModule): Promise<void> {
+  await withDirectory((directory) => {
+    const tuner = tunerIn(directory);
+    const empty = tuner.status(true, Start);
+    assert.deepStrictEqual([empty.jobs, empty.limit, empty.choices], [StartJobs, "start", []]);
+    assert.strictEqual(empty.memoryJobs, undefined);
+    assert.ok(tuneScreen(empty).some((line) => line.startsWith("Nothing is measured yet")));
+
+    // 19 blocks of an hour's half: enough jobs, not enough hours
+    let at = fill(tuner, 19, 30);
+    const early = tuner.status(true, at);
+    assert.ok(early.counted.jobs >= NeededJobs && early.counted.hours < NeededHours, JSON.stringify(early.counted));
+    assert.deepStrictEqual([early.jobs, early.limit], [StartJobs, "start"], "the number is only shown");
+    assert.strictEqual(early.memoryJobs, 20, "(64000 - 2000 - 20000 rounded up to 79 bins) / 8 bins");
+    at = fill(tuner, 1, 30, at);
+    const known = tuner.status(true, at + BlockMs);
+    assert.deepStrictEqual([known.jobs, known.limit, known.wholeJobs], [20, "memory", undefined]);
+    assert.deepStrictEqual(
+      known.choices.map(({ minutes }) => minutes),
+      [1, 7, 15, 30],
+    );
+
+    // The record says what the rest holds, not what was free: more memory counts at once, fewer slots limit
+    tuner.record.save();
+    assert.strictEqual(tunerIn(directory, 32000).status(true, at).jobs, 4);
+    assert.strictEqual(tunerIn(directory, 80000).status(true, at).jobs, 28);
+    const few = tunerIn(directory, 64000, 6).status(true, at);
+    assert.deepStrictEqual([few.jobs, few.limit], [6, "slots"]);
+
+    // One block of 20 with a much fuller rest: the record as a whole allows more than the draws agree on
+    const uneven = tunerIn(path.join(directory, "uneven"));
+    let then = fill(uneven, 40, 30);
+    for (let k = 0; k < 60; k++, then += FreeMemorySampleMs) {
+      uneven.read(then, 24000, new Map([[1, 2000]]));
+    }
+    uneven.budgetMinutes = 40; // 2.8 % of a day: one block of 41 is within it, two are not
+    const doubt = uneven.status(true, then);
+    assert.deepStrictEqual([doubt.wholeJobs, doubt.jobs, doubt.memoryJobs], [20, 11, 11]);
+
+    // The budget is kept, and offered as a line of its own
+    assert.strictEqual(tuner.setBudget(10), true);
+    const next = tunerIn(directory);
+    assert.strictEqual(next.budgetMinutes, 10);
+    assert.deepStrictEqual(
+      next.status(true, at).choices.map(({ minutes }) => minutes),
+      [1, 7, 10, 15, 30],
+    );
+    fs.writeFileSync(path.join(directory, "tune.json"), '{"budgetMinutes":0}');
+    assert.strictEqual(tunerIn(directory).budgetMinutes, DefaultBudgetMinutes, "a damaged file is the default");
+  });
+  await withDirectory((directory) => {
+    // Many jobs in little time are not enough either way round
+    const tuner = tunerIn(directory);
+    const at = fill(tuner, 24, 10);
+    const { counted, limit } = tuner.status(true, at);
+    assert.ok(counted.hours >= NeededHours && counted.jobs < NeededJobs && limit === "start", JSON.stringify(counted));
+  });
+  await withDirectory((directory) => {
+    // A measured slowdown limits below the memory
+    const tuner = tunerIn(directory);
+    const at = fill(tuner, 20, 30);
+    for (let i = 0; i < 300; i++) {
+      const id = 90000 + i;
+      const others = i % 3;
+      const held = new Map(Array.from({ length: others + 1 }, (_, k) => [id + 1000 * k, 2000] as const));
+      tuner.read(at + 1000 * (i + 1), 40000, held);
+      tuner.record.ended(id, { command: `c${i % 5}`, worktree: "w", ms: 100000 * 1.3 ** others }, at);
+    }
+    const status = tuner.status(true, at + 2 * BlockMs);
+    assert.deepStrictEqual([status.cpuJobs, status.jobs, status.limit], [cpuLimit(0.3, 40), 4, "cpu"]);
+    assert.ok(status.choices.every(({ jobs }) => jobs <= 4));
+    assert.match(describeTune(status).join("\n"), /slows the others by 30 % \(CPU limit 4\)/);
+    assert.match(describeTune({ ...status, measuring: false }).join("\n"), /nothing is being measured/);
+  });
+}
+
+export async function checkTuneText(assert: AssertModule): Promise<void> {
+  assert.deepStrictEqual(["10m", "1H", " 4h ", "240m"].map(parseBudget), [10, 60, 240, 240]);
+  for (const bad of ["", "10", "0m", "5h", "241m", "1.5h", "-1m", "10 m", "10s", "m"]) {
+    assert.strictEqual(parseBudget(bad), null, bad);
+  }
+  await withDirectory((directory) => {
+    const tuner = tunerIn(directory);
+    const at = fill(tuner, 20, 30);
+    const status = tuner.status(true, at);
+    const answers = ["", "1", "4", "5", "0", "10m", "x"].map((text) => chosenBudget(text, status));
+    assert.deepStrictEqual(answers, [DefaultBudgetMinutes, 1, 30, null, null, 10, null]);
+    const screen = tuneScreen(status).join("\n");
+    assert.match(screen, /the more memory Windows moves to the disk[^]*keyboard stops\nresponding[^]*tell the agents/);
+    assert.match(screen, /2\) 7 min a day .* 20 .*\(current, default\)/);
+    assert.match(tuneStatusLines(status, false)[0] ?? "", /^tune 20 jobs at once .*not in use, mode tuned uses it$/);
+    assert.ok(!(tuneStatusLines(status, true)[0] ?? "").includes("not in use"));
+    assert.match(describeTune({ ...status, wholeJobs: 21 })[0] ?? "", /21 is likely enough too/);
+  });
+  const parsed = (...args: string[]) => {
+    const { mode, budgetMinutes, grantMode } = parseArgs(args);
+    return [mode, budgetMinutes, grantMode];
+  };
+  assert.deepStrictEqual(parsed("tune"), ["tune", null, ""]);
+  assert.deepStrictEqual(parsed("tune", "--budget", "1h"), ["tune", 60, ""]);
+  assert.deepStrictEqual(parsed("mode", "tuned"), ["mode", null, "tuned"]);
+}
+
+/** tune and mode tuned over the wire: asked, set, refused, in status, followed a step at a time, and kept. */
+export async function checkTuneCommand(assert: AssertModule): Promise<void> {
+  await withDirectory(async (directory) => {
+    const start = async (headroom = true) => {
+      const server = new JobServer({
+        slots: 8,
+        memoryMb: 1e9,
+        policy: "fifo",
+        port: 0,
+        stateDir: directory,
+        noMemoryWatch: true,
+        log: () => {},
+        ...(headroom ? { availableMb: () => 60000 } : {}),
+      });
+      await new Promise<void>((resolve) => server.server.listen(0, "127.0.0.1", resolve));
+      const port = (server.server.address() as net.AddressInfo).port;
+      const close = async () => {
+        server.stopping = true;
+        await new Promise<void>((resolve) => server.server.close(() => resolve()));
+      };
+      return { server, close, ask: (message: ClientMessage) => request(port, message) };
+    };
+    const file = path.join(directory, "grant-mode.json");
+    const { server, ask, close } = await start();
+    try {
+      const shown = await ask({ type: "tune" });
+      const status = shown?.tune as { budgetMinutes: number; jobs: number; measuring: boolean };
+      assert.deepStrictEqual([status.budgetMinutes, status.jobs, status.measuring], [7, StartJobs, false]);
+      for (const budgetMinutes of [0, 1.5, 241, "7"]) {
+        const refused = await ask({ type: "tune", budgetMinutes } as ClientMessage);
+        assert.strictEqual(refused?.code, "bad-budget", String(budgetMinutes));
+      }
+      await ask({ type: "mode", mode: "fixed", fixedJobs: 5 });
+      const set = await ask({ type: "tune", budgetMinutes: 15 });
+      assert.deepStrictEqual([(set?.tune as typeof status).budgetMinutes, set?.kept], [15, true]);
+      assert.deepStrictEqual(set?.grantMode, { mode: "fixed", fixedJobs: 5 }, "a budget never switches the mode");
+      server["followTuner"]();
+      assert.strictEqual(server.scheduler.fixedJobs, 5, "a number set by a person stays");
+
+      assert.strictEqual((await ask({ type: "mode", mode: "tuned", fixedJobs: 3 }))?.code, "bad-mode");
+      const tuned = await ask({ type: "mode", mode: "tuned" });
+      const mode = { mode: "fixed", fixedJobs: StartJobs, tuned: true };
+      assert.deepStrictEqual([tuned?.grantMode, tuned?.changed, tuned?.kept], [mode, true, true]);
+      assert.strictEqual((await ask({ type: "mode", mode: "tuned" }))?.changed, false);
+      const whole = await ask({ type: "status" });
+      assert.deepStrictEqual([whole?.grantMode, (whole?.tune as typeof status).budgetMinutes], [mode, 15]);
+      server.scheduler.fixedJobs = 5;
+      server["followTuner"]();
+      assert.strictEqual(server.scheduler.fixedJobs, 4, "one job at a time");
+      assert.deepStrictEqual(
+        readGrantMode(file, () => {}),
+        { mode: "fixed", fixedJobs: 4, tuned: true },
+      );
+    } finally {
+      await close();
+    }
+    const next = await start();
+    try {
+      assert.strictEqual((await next.ask({ type: "tune" }))?.kept, true);
+      assert.strictEqual(next.server.tuner?.budgetMinutes, 15);
+      assert.deepStrictEqual(next.server.grantModeStatus(), { mode: "fixed", fixedJobs: 4, tuned: true });
+      const fixed = await next.ask({ type: "mode", mode: "fixed" });
+      assert.deepStrictEqual([fixed?.grantMode, fixed?.changed], [{ mode: "fixed", fixedJobs: 4 }, true]);
+      assert.deepStrictEqual(
+        readGrantMode(file, () => {}),
+        { mode: "fixed", fixedJobs: 4 },
+      );
+    } finally {
+      await next.close();
+    }
+    const without = await start(false);
+    try {
+      assert.strictEqual((await without.ask({ type: "tune" }))?.code, "no-headroom");
+      assert.strictEqual((await without.ask({ type: "mode", mode: "tuned" }))?.code, "no-headroom");
+    } finally {
+      await without.close();
+    }
+  });
+}
+
+export const TuneChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
+  checkShortShares,
+  checkJobLimits,
+  checkSlowdown,
+  checkSettledJobs,
+  checkMemoryUseRecord,
+  checkJobTuner,
+  checkTuneText,
+  checkTuneCommand,
+};

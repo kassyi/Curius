@@ -25,6 +25,7 @@ import {
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
+import { JobTuner, stepTowards, type TuneStatus } from "./job-tuner.ts";
 import { PriorityShares, readPriorities, savePriorities, type PriorityEntry } from "./priority.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
@@ -126,6 +127,10 @@ export class JobServer {
   private readonly stateDirectory: string;
   /** The machine's free memory, recorded for the realized ratio of the memory headroom (none without one). */
   private freeMemory: FreeMemoryRecord | undefined;
+  /** Works the number of jobs out from this machine's record (tune); undefined without a memory headroom. */
+  readonly tuner: JobTuner | undefined;
+  /** Fixed mode runs the tuner's number (mode tuned). */
+  private tuned = false;
   /** Where the mode of the grants is kept (job-queue.js mode), beside the state file of the jobs. */
   private readonly grantModePath: string;
   /** The mode is the one in that file, or none was ever set: the next scheduler will have it. */
@@ -214,9 +219,19 @@ export class JobServer {
       this.memoryHeadroom(),
     );
     this.grantModePath = path.join(stateDirectory, "grant-mode.json");
-    const { mode, fixedJobs } = readGrantMode(this.grantModePath, this.log);
+    const { mode, fixedJobs, tuned } = readGrantMode(this.grantModePath, this.log);
+    this.tuned = tuned === true;
     this.scheduler.fixedMode = mode === "fixed";
     this.scheduler.fixedJobs = fixedJobs;
+    if (this.freeMemory !== undefined) {
+      this.tuner = new JobTuner({
+        directory: stateDirectory,
+        log: this.log,
+        totalMb: os.totalmem() / 1048576,
+        reserveMb: this.config.compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
+        slots,
+      });
+    }
     this.prioritiesPath = path.join(stateDirectory, "priorities.json");
     this.scheduler.priorities = new PriorityShares(this.config.priorities?.shares);
     const { entries, last } = this.scheduler.priorities;
@@ -486,7 +501,7 @@ export class JobServer {
       return undefined;
     }
     if (fixedMode) {
-      return { mode: "fixed", fixedJobs };
+      return { mode: "fixed", fixedJobs, ...(this.tuned ? { tuned: true as const } : {}) };
     }
     const ratio = headroom.ratio?.();
     return ratio !== undefined
@@ -498,9 +513,44 @@ export class JobServer {
   setGrantMode(mode: GrantMode): boolean {
     this.scheduler.fixedMode = mode.mode === "fixed";
     this.scheduler.fixedJobs = mode.fixedJobs;
-    this.log(`mode ${mode.mode}, fixed number ${mode.fixedJobs}`);
+    this.tuned = mode.tuned === true;
+    this.log(`mode ${this.tuned ? "tuned" : mode.mode}, fixed number ${mode.fixedJobs}`);
     this.grantModeKept = saveGrantMode(this.grantModePath, mode, this.log);
     return this.grantModeKept;
+  }
+
+  /** What tune worked out, and whether the readings it needs are being taken; undefined without a memory headroom. */
+  tuneStatus(): TuneStatus | undefined {
+    return this.tuner?.status(this.memory.active);
+  }
+
+  /** The mode in which the tuner sets the number; it starts at the tuner's number at once. */
+  tunedMode(): GrantMode | undefined {
+    const status = this.tuneStatus();
+    return status === undefined ? undefined : { mode: "fixed", fixedJobs: status.jobs, tuned: true };
+  }
+
+  /** In tuned mode, moves the number in use one job towards the tuner's: more jobs may be granted (settle). */
+  private followTuner(): void {
+    const wanted = this.tuned ? this.tuneStatus()?.jobs : undefined;
+    if (wanted === undefined || wanted === this.scheduler.fixedJobs) {
+      return;
+    }
+    this.setGrantMode({ mode: "fixed", fixedJobs: stepTowards(this.scheduler.fixedJobs, wanted), tuned: true });
+    this.settle();
+  }
+
+  /** What each running job that the number counts holds now; undefined when that is not known now. */
+  private heldByJob(now: number): Map<number, number> | undefined {
+    const held = new Map<number, number>();
+    for (const job of this.scheduler.countedRunning()) {
+      const mb = this.memory.tracker.holdsNowMb(job.id, now);
+      if (mb === undefined) {
+        return undefined;
+      }
+      held.set(job.id, mb);
+    }
+    return held;
   }
 
   /** Gives a chat its priority, or takes it away with the last one; false when it could not be kept (logged). */
@@ -711,6 +761,12 @@ export class JobServer {
   finish(job: ServerJob, outcome: Outcome, why: string): void {
     this.log(`end ${formatJobId(job.id)}: ${outcome} (${why}${outcome === "failed" ? this.sharedWith(job) : ""})`);
     const compile = this.memory.tracker.finish(job.id);
+    this.tuner?.record.ended(
+      job.id,
+      outcome === "succeeded" && !job.adopted && job.grantedAt > 0
+        ? { command: job.command, worktree: job.worktree, ms: Date.now() - job.grantedAt }
+        : undefined,
+    );
     if (this.records.get(job.id) === job) {
       this.records.delete(job.id);
     }
@@ -963,7 +1019,11 @@ export class JobServer {
         this.log(`could not read the free memory: ${errorMessage(error)}`);
       }
       // What the running jobs owed, with the free memory it is set against
-      record.add(Date.now(), mb, this.scheduler.owedMb());
+      const now = Date.now();
+      record.add(now, mb, this.scheduler.owedMb());
+      if (this.tuner?.read(now, mb, this.heldByJob(now)) === true) {
+        this.followTuner();
+      }
     };
     sample();
     setInterval(sample, FreeMemorySampleMs).unref();

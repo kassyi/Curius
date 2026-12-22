@@ -6,6 +6,7 @@ import { BaseProtocolVersion, ProtocolVersion, type RemoteMode } from "./constan
 import { MaxEnvKeys } from "./environment-hash.ts";
 import type { CommandKeys, PathPlace } from "./estimate-key.ts";
 import type { GrantModeName, GrantModeStatus } from "./grant-mode.ts";
+import type { TuneStatus } from "./job-tuner.ts";
 import type { PriorityStatus } from "./priority.ts";
 import { isRemoteName, type OffloadPreference } from "./remote/spec.ts";
 import { isResourceName, type ShareMode } from "./resources.ts";
@@ -111,7 +112,9 @@ export type ClientMessage =
   | { type: "pause" }
   | { type: "resume" }
   /** Switches how many jobs that take memory run at once (grant-mode.ts); without `mode` it only asks. */
-  | { type: "mode"; mode?: GrantModeName; fixedJobs?: number }
+  | { type: "mode"; mode?: GrantModeName | "tuned"; fixedJobs?: number }
+  /** Sets the minutes a day that the free memory may be below the reserve (job-tuner.ts); without them it only asks. */
+  | { type: "tune"; budgetMinutes?: number }
   /**
    * Gives a chat a priority (priority.ts; the last one takes its entry away) or, with `clear`, takes away every
    * entry; without either it only asks. `by`: the chat that asks for it.
@@ -261,6 +264,8 @@ export interface StatusReply {
   pausedAt?: number;
   /** How many jobs that take memory run at once (absent without a memory headroom and from older schedulers). */
   grantMode?: GrantModeStatus;
+  /** The number of jobs worked out for this machine (absent as grantMode is). */
+  tune?: TuneStatus;
   /** The priorities of the chats and their shares (absent from older schedulers). */
   priorities?: PriorityStatus;
   /** The turn resources and who uses them (absent from older schedulers). */
@@ -317,6 +322,8 @@ export type ServerMessage =
   | { type: "pause-result"; paused: boolean; changed: boolean; running: number; waiting: number; pausedAt: number }
   /** The answer of mode: the mode now, whether this call changed it, and whether a later scheduler will keep it. */
   | { type: "mode-result"; grantMode: GrantModeStatus; changed: boolean; kept: boolean }
+  /** The answer of tune: what was worked out, the mode it is used in or not, and whether the budget is saved. */
+  | { type: "tune-result"; tune: TuneStatus; grantMode: GrantModeStatus; kept: boolean }
   /** The answer of priority: the priorities now, whether this call changed them, and whether they are saved. */
   | { type: "priority-result"; priorities: PriorityStatus; changed: boolean; kept: boolean }
   | { type: "ended"; id: number; outcome: Outcome }
@@ -339,6 +346,7 @@ export function wireVersion(message: ClientMessage): number {
     case "pause":
     case "resume":
     case "mode":
+    case "tune":
     case "priority":
     case "downgrade":
     case "fallback-local":

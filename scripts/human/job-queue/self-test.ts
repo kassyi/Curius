@@ -20,6 +20,7 @@ import { FairnessChecks } from "./scheduler-fairness-checks.ts";
 import { HeadroomChecks } from "./scheduler-headroom-checks.ts";
 import { PriorityChecks } from "./priority-checks.ts";
 import { RealizedRatioChecks } from "./realized-ratio-checks.ts";
+import { TuneChecks } from "./tune-checks.ts";
 import { StartTurnChecks, StartTurnServerChecks } from "./scheduler-start-turn-checks.ts";
 import { RemoteChecks } from "./remote/checks.ts";
 import { ResourceChecks } from "./resource-checks.ts";
@@ -271,6 +272,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
         ...SchedulerChecks,
         ...HeadroomChecks,
         ...RealizedRatioChecks,
+        ...TuneChecks,
         ...StartTurnChecks,
         ...RemoteChecks,
         ...ResourceChecks,

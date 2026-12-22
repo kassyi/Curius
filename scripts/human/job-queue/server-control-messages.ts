@@ -9,7 +9,8 @@ import { describeRemote } from "./remote/spec.ts";
 import { describeResource } from "./resources.ts";
 import { describeJob, type ServerJob } from "./server-job.ts";
 import type { JobServer } from "./server.ts";
-import { isFixedJobs, isGrantModeName } from "./grant-mode.ts";
+import { isFixedJobs, isGrantModeName, type GrantMode } from "./grant-mode.ts";
+import { BudgetForm, isBudget } from "./job-tuner.ts";
 import { isPriorityLevel, isPriorityText } from "./priority.ts";
 
 function status(connection: Connection, message: Incoming): void {
@@ -25,6 +26,7 @@ function status(connection: Connection, message: Incoming): void {
   });
   const remotes = scheduler.remoteStates().map((state) => describeRemote(state, scheduler.running));
   const grantMode = server.grantModeStatus();
+  const tuneStatus = server.tuneStatus();
   const requestedId = idField(message, "id");
   const quarantine =
     requestedId !== null && server.find(requestedId) === undefined ? server.quarantines.get(requestedId) : undefined;
@@ -41,6 +43,7 @@ function status(connection: Connection, message: Incoming): void {
     paused: scheduler.paused,
     ...(scheduler.paused ? { pausedAt: scheduler.pausedAt } : {}),
     ...(grantMode !== undefined ? { grantMode } : {}),
+    ...(tuneStatus !== undefined ? { tune: tuneStatus } : {}),
     priorities: scheduler.priorities.status(),
     resources: scheduler.resourceStates().map((state) => describeResource(state, scheduler.running)),
     ...(remotes.length > 0 ? { remotes } : {}),
@@ -219,6 +222,12 @@ function resume(connection: Connection): void {
   connection.reply(setPaused(connection.server, false));
 }
 
+const NoHeadroom: ServerMessage = {
+  type: "error",
+  code: "no-headroom",
+  message: "this scheduler does not count the machine's memory (--no-memory-headroom): its slots alone decide",
+};
+
 /**
  * mode: how many jobs that take memory run at once (grant-mode.ts). `fixed` without a number keeps the last one. The
  * settle that follows every message grants by the new mode.
@@ -227,22 +236,51 @@ function changeMode(server: JobServer, message: Incoming): ServerMessage {
   const { mode, fixedJobs } = message;
   const before = server.grantModeStatus();
   if (before === undefined) {
-    return {
-      type: "error",
-      code: "no-headroom",
-      message: "this scheduler does not count the machine's memory (--no-memory-headroom): its slots alone decide",
-    };
+    return NoHeadroom;
   }
   if (mode === undefined && fixedJobs === undefined) {
     return { type: "mode-result", grantMode: before, changed: false, kept: server.grantModeKept };
   }
-  if (!isGrantModeName(mode) || (fixedJobs !== undefined && (mode !== "fixed" || !isFixedJobs(fixedJobs)))) {
-    return { type: "error", code: "bad-mode", message: "mode needs auto, or fixed with a positive whole number" };
+  if (mode === "tuned" && fixedJobs === undefined) {
+    const tuned = server.tunedMode();
+    return tuned === undefined ? NoHeadroom : switchMode(server, before, tuned);
   }
-  const next = { mode, fixedJobs: fixedJobs ?? before.fixedJobs };
-  const changed = next.mode !== before.mode || next.fixedJobs !== before.fixedJobs;
+  if (!isGrantModeName(mode) || (fixedJobs !== undefined && (mode !== "fixed" || !isFixedJobs(fixedJobs)))) {
+    return {
+      type: "error",
+      code: "bad-mode",
+      message: "mode needs auto, tuned, or fixed with a positive whole number",
+    };
+  }
+  return switchMode(server, before, { mode, fixedJobs: fixedJobs ?? before.fixedJobs });
+}
+
+function switchMode(server: JobServer, before: GrantMode, next: GrantMode): ServerMessage {
+  const changed =
+    next.mode !== before.mode ||
+    next.fixedJobs !== before.fixedJobs ||
+    (next.tuned ?? false) !== (before.tuned ?? false);
   const kept = server.setGrantMode(next);
   return { type: "mode-result", grantMode: server.grantModeStatus() ?? before, changed, kept };
+}
+
+/** tune: what this machine's record says, with a new budget when one is given. It never switches the mode. */
+function tune(connection: Connection, { budgetMinutes }: Incoming): void {
+  const { server } = connection;
+  if (budgetMinutes !== undefined && !isBudget(budgetMinutes)) {
+    connection.reply({ type: "error", code: "bad-budget", message: `tune needs ${BudgetForm}` });
+    return;
+  }
+  if (budgetMinutes !== undefined) {
+    server.tuner?.setBudget(budgetMinutes);
+  }
+  const tuneStatus = server.tuneStatus();
+  const grantMode = server.grantModeStatus();
+  connection.reply(
+    tuneStatus === undefined || grantMode === undefined
+      ? NoHeadroom
+      : { type: "tune-result", tune: tuneStatus, grantMode, kept: server.tuner?.budgetKept ?? false },
+  );
 }
 
 function mode(connection: Connection, message: Incoming): void {
@@ -347,6 +385,7 @@ export const ControlMessages: Readonly<Record<string, MessageHandler>> = {
   pause,
   resume,
   mode,
+  tune,
   priority,
   await: awaitEnd,
   stop,

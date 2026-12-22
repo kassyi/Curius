@@ -604,9 +604,14 @@ export class Scheduler<J extends SchedulerJob> {
     const fixedJobs = this.fixedLimit(learned);
     if (fixedJobs !== undefined) {
       reading.fixedJobs = fixedJobs;
-      reading.chargedJobs = this.running.filter((job) => job.gpuTurn !== true && this.chargeOf(job) > 0).length;
+      reading.chargedJobs = this.countedRunning().length;
     }
     return reading;
+  }
+
+  /** The running jobs that the fixed number counts: local ones with a charge, without the GPU turns. */
+  countedRunning(): J[] {
+    return this.running.filter((job) => job.gpuTurn !== true && this.chargeOf(job) > 0);
   }
 
   /** The number of jobs with a charge that may run at once: in fixed mode, and while the ratio is being learned. */
