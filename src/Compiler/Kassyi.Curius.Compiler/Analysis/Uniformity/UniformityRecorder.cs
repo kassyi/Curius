@@ -108,6 +108,10 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         [NotNullWhen(true)] out IPropertyReferenceOperation? property) =>
         Values.TryGetCapturedProperty(graph, id, out property);
 
+    /// <summary>The value of every definition of the flow capture <paramref name="id"/> recorded so far.</summary>
+    public ImmutableArray<IOperation> GetCaptureDefinitions(ControlFlowGraph graph, CaptureId id) =>
+        Values.GetCaptureDefinitions(graph, id);
+
     /// <summary>The value index of a flow capture, given one on first use.</summary>
     public int ValueOf(ControlFlowGraph graph, CaptureId id) => Values.ValueOf(graph, id);
 
@@ -190,7 +194,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
 
         AddWrite(assignment, graph, node);
-        Memory.AddAssignment(assignment, node);
+        Memory.AddAssignment(assignment, graph, node);
     }
 
     public void OnIncrement(IIncrementOrDecrementOperation increment, ControlFlowGraph graph, int node)

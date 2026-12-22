@@ -246,7 +246,7 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
         }
 
         if (type is not INamedTypeSymbol named ||
-            GrowingGenericStructs.IsLargerConstruction(named, visited) ||
+            GrowingGenericStructs.IsLargerThroughTypeArguments(named, visited) ||
             !visited.Add(named))
         {
             return default;

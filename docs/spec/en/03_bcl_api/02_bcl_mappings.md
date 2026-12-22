@@ -133,7 +133,7 @@ float ignored    = float.MaxNumber(a, b); // 3.5f (single fmaxf instruction)
 
 ## 10.4 `System.MemoryExtensions.Sort`
 
-`Sort` sorts a span (and optional paired items) in place on the calling thread. It is **not** a cooperative sort: calling it from every thread on the same span causes a data race. Guard shared-span sorts so only one thread runs them (for example `if ((ThreadIndex.X | ThreadIndex.Y | ThreadIndex.Z | BlockIndex.X | BlockIndex.Y | BlockIndex.Z) == 0)`).
+`Sort` sorts a span (and optional paired items) in place on the calling thread. It is **not** a cooperative sort: calling it from every thread on the same span causes a data race. Guard shared-span sorts so only one thread runs them (for example `if ((ThreadIndex.X | ThreadIndex.Y | ThreadIndex.Z | BlockIndex.X | BlockIndex.Y | BlockIndex.Z) == 0)`). A call that every thread of the block makes on the same elements of an array or span parameter is reported by [CURI0132](diagnostics/CURI0132.md).
 
 Both the CUDA and CPU dialects use a zero-allocation port of .NET's introsort (`ArraySortHelper`, dotnet/runtime commit `e750854de9`, MIT License; see `THIRD-PARTY-NOTICES.txt`). Every path produces exactly the same order as .NET, including the order of equal keys, NaN keys first, and `-0.0 == 0.0`. A comparer struct is copied once and reused for the entire sort, matching .NET 10.
 

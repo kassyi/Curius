@@ -74,14 +74,16 @@ public partial class EmissionShapeTests
     [Scenario(TestScenario.HappyPath)]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    public void GpuReadOnlyMembers_AreConst(string dialect)
+    public void GpuReadOnlyMembers_AreNotConst(string dialect)
     {
         var source = Generate("StructShapeKernels", dialect);
 
         AssertContainsLines(source,
-            "const int __curius_mb_Limit;",
-            "CuriusArray<const int> __curius_mb_Table;",
+            "int __curius_mb_Limit;",
+            "CuriusArray<int> __curius_mb_Table;",
             "int __curius_mb_Plain;");
+        Assert.DoesNotContain("const int __curius_mb_Limit;", source, StringComparison.Ordinal);
+        Assert.DoesNotContain("CuriusArray<const int> __curius_mb_Table;", source, StringComparison.Ordinal);
     }
 
     // The result buffer follows the parameters with a comma only when something precedes it; an expression body
@@ -205,7 +207,7 @@ public partial class EmissionShapeTests
         AssertContainsLines(cuda,
             "__curius_id_4_sum=__curius_add_i32(__curius_id_4_sum," + "__curius_ctor_" + Ns +
             "EarlyReturnConstructor(__curius_id_3_tid).__curius_mb_A);",
-            "auto __curius_id_10_addFound = [&](int __curius_id_11_x) {",
+            "auto __curius_id_10_addFound = [&](int __curius_id_11_x) -> int {",
             "int __curius_id_13_found;",
             $"int __curius_id_12_r = ({Statements}TryGet(__curius_id_0_data,&__curius_id_13_found)?__curius_add_i32(__curius_id_13_found,__curius_id_11_x):__curius_id_11_x);");
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; counts the declarations of one local in a scope

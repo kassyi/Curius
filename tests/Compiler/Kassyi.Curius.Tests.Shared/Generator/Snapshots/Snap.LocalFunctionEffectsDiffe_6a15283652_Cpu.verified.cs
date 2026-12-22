@@ -94,7 +94,7 @@ auto __curius_id_3_WriteCaptured = [&]() {
 __curius_id_2_v=__curius_add_i32(__curius_id_1_x,9);
 }
 ;
-auto __curius_id_4_CallsWriter = [&]() {
+auto __curius_id_4_CallsWriter = [&]() -> int {
 __curius_id_3_WriteCaptured();
 return 1;
 }
@@ -423,7 +423,7 @@ auto __curius_id_3_WriteCaptured = [&]() {
 __curius_id_2_v=__curius_add_i32(__curius_id_1_x,9);
 }
 ;
-std::function<int()> __curius_id_4_call = [&]() {
+std::function<int()> __curius_id_4_call = [&]() -> int {
 __curius_id_3_WriteCaptured();
 return 1;
 }
@@ -747,7 +747,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_v = __curius_id_1_x;
-auto __curius_id_3_Bump = [&]() {
+auto __curius_id_3_Bump = [&]() -> int {
 __curius_id_2_v=__curius_add_i32(__curius_id_1_x,9);
 return 1;
 }
@@ -1071,7 +1071,7 @@ auto __curius_id_3_SetThrough = [&](int* __curius_id_4_target) {
 (*__curius_id_4_target)=__curius_add_i32(__curius_id_1_x,9);
 }
 ;
-auto __curius_id_5_CallsSetter = [&]() {
+auto __curius_id_5_CallsSetter = [&]() -> int {
 __curius_id_3_SetThrough(&__curius_id_2_v);
 return 1;
 }

@@ -25,9 +25,9 @@ public class CpuModelRuleTests
 
     private static string Curi0039 => CuriusDiagnostics.CrossBarrierRefStructProhibited.Id;
 
-    private static string Curi0132 => CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id;
+    private static string Curi0136 => CuriusDiagnostics.CpuStateMachineCannotKeepKernel.Id;
 
-    private static string Curi0133 => CuriusDiagnostics.CpuStacksCannotRunKernel.Id;
+    private static string Curi0137 => CuriusDiagnostics.CpuStacksCannotRunKernel.Id;
 
     // attribute ("" for none), project switch of both paths ("" for none), kernel, model on each path, diagnostics
     [Theory]
@@ -49,28 +49,28 @@ public class CpuModelRuleTests
     [InlineData("Auto", "Stack", "KeptRunsKernel", "Stack", "")]
     [InlineData("StateMachine", "", "KeptRunsKernel", "StateMachine", "")]
     [InlineData("StateMachine", "", "KeptCannotRunKernel", "StateMachine", "")]
-    [InlineData("StateMachine", "", "HeldRunsKernel", "Error", "CURI0039,CURI0132")]
-    [InlineData("StateMachine", "", "HeldCannotRunKernel", "Error", "CURI0039,CURI0132")]
+    [InlineData("StateMachine", "", "HeldRunsKernel", "Error", "CURI0039,CURI0136")]
+    [InlineData("StateMachine", "", "HeldCannotRunKernel", "Error", "CURI0039,CURI0136")]
     [InlineData("StateMachine", "StateMachine", "KeptRunsKernel", "StateMachine", "")]
     [InlineData("StateMachine", "StateMachine", "KeptCannotRunKernel", "StateMachine", "")]
-    [InlineData("StateMachine", "StateMachine", "HeldRunsKernel", "Error", "CURI0039,CURI0132")]
-    [InlineData("StateMachine", "StateMachine", "HeldCannotRunKernel", "Error", "CURI0039,CURI0132")]
+    [InlineData("StateMachine", "StateMachine", "HeldRunsKernel", "Error", "CURI0039,CURI0136")]
+    [InlineData("StateMachine", "StateMachine", "HeldCannotRunKernel", "Error", "CURI0039,CURI0136")]
     [InlineData("StateMachine", "Stack", "KeptRunsKernel", "StateMachine", "")]
     [InlineData("StateMachine", "Stack", "KeptCannotRunKernel", "StateMachine", "")]
-    [InlineData("StateMachine", "Stack", "HeldRunsKernel", "Error", "CURI0039,CURI0132")]
-    [InlineData("StateMachine", "Stack", "HeldCannotRunKernel", "Error", "CURI0039,CURI0132")]
+    [InlineData("StateMachine", "Stack", "HeldRunsKernel", "Error", "CURI0039,CURI0136")]
+    [InlineData("StateMachine", "Stack", "HeldCannotRunKernel", "Error", "CURI0039,CURI0136")]
     [InlineData("Stack", "", "KeptRunsKernel", "Stack", "")]
-    [InlineData("Stack", "", "KeptCannotRunKernel", "Error", "CURI0133")]
+    [InlineData("Stack", "", "KeptCannotRunKernel", "Error", "CURI0137")]
     [InlineData("Stack", "", "HeldRunsKernel", "Stack", "")]
-    [InlineData("Stack", "", "HeldCannotRunKernel", "Error", "CURI0039,CURI0133")]
+    [InlineData("Stack", "", "HeldCannotRunKernel", "Error", "CURI0039,CURI0137")]
     [InlineData("Stack", "StateMachine", "KeptRunsKernel", "Stack", "")]
-    [InlineData("Stack", "StateMachine", "KeptCannotRunKernel", "Error", "CURI0133")]
+    [InlineData("Stack", "StateMachine", "KeptCannotRunKernel", "Error", "CURI0137")]
     [InlineData("Stack", "StateMachine", "HeldRunsKernel", "Stack", "")]
-    [InlineData("Stack", "StateMachine", "HeldCannotRunKernel", "Error", "CURI0039,CURI0133")]
+    [InlineData("Stack", "StateMachine", "HeldCannotRunKernel", "Error", "CURI0039,CURI0137")]
     [InlineData("Stack", "Stack", "KeptRunsKernel", "Stack", "")]
-    [InlineData("Stack", "Stack", "KeptCannotRunKernel", "Error", "CURI0133")]
+    [InlineData("Stack", "Stack", "KeptCannotRunKernel", "Error", "CURI0137")]
     [InlineData("Stack", "Stack", "HeldRunsKernel", "Stack", "")]
-    [InlineData("Stack", "Stack", "HeldCannotRunKernel", "Error", "CURI0039,CURI0133")]
+    [InlineData("Stack", "Stack", "HeldCannotRunKernel", "Error", "CURI0039,CURI0137")]
     public async Task Decide_EachCellOfTheRule_GivesTheModelAndItsDiagnostics(
         string attribute,
         string project,
@@ -96,8 +96,8 @@ public class CpuModelRuleTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("", "KeptRunsKernel", "StateMachine", "StateMachine", "")]
     [InlineData("", "HeldRunsKernel", "Error", "Stack", "CURI0039")]
-    [InlineData("Stack", "KeptRunsKernel", "Error", "Stack", "CURI0133")]
-    [InlineData("Stack", "HeldRunsKernel", "Error", "Stack", "CURI0039,CURI0133")]
+    [InlineData("Stack", "KeptRunsKernel", "Error", "Stack", "CURI0137")]
+    [InlineData("Stack", "HeldRunsKernel", "Error", "Stack", "CURI0039,CURI0137")]
     public async Task Decide_BuildWithoutNativeStacks_KeepsTheNativePathOffTheStacks(
         string attribute,
         string kernel,
@@ -120,7 +120,6 @@ public class CpuModelRuleTests
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("ReboundRefLocalKernel")]
-    [InlineData("ArrayAcrossBarrierKernel")]
     public async Task Decide_FormThatOnlyTheLoweringShows_IsMovedByTheGeneratorAlone(string kernel)
     {
         var compilation = CompileCases(kernel, "");
@@ -137,6 +136,22 @@ public class CpuModelRuleTests
         var run = await KernelDiagnostics.RunCompilationAsync(
             compilation, "Cpu", new Dictionary<string, string> { [StacksProperty] = "true" });
         Assert.DoesNotContain(run.Analyzer.Concat(run.Generator), d => IsAbout(d, kernel));
+    }
+
+    // The state machine keeps an array of the thread in its frame, so no path moves the kernel
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Decide_ArrayAcrossTheBarrier_StaysOnTheStateMachine()
+    {
+        const string Kernel = "ArrayAcrossBarrierKernel";
+        var compilation = CompileCases(Kernel, "");
+        var models = Models("", nativeStacks: true);
+
+        foreach (var path in new[] { CpuPath.Native, CpuPath.Managed })
+        {
+            Assert.Equal(CpuModel.StateMachine,
+                Decide(compilation, Kernel, models, path, CpuAnalysisStage.Lowered).Model);
+        }
     }
 
     [Fact]
@@ -157,7 +172,7 @@ public class CpuModelRuleTests
 
         var reported = await RunDeviceCasesAsync(compilation);
 
-        Assert.DoesNotContain(reported, d => d.Id == Curi0039 || d.Id == Curi0132 || d.Id == Curi0133);
+        Assert.DoesNotContain(reported, d => d.Id == Curi0039 || d.Id == Curi0136 || d.Id == Curi0137);
     }
 
     // The kernel on stacks calls the stack form of the device function, the other one the state machine form
@@ -211,11 +226,11 @@ public class CpuModelRuleTests
         var stack = await ReportAsync(
             CompileCases("KeptCannotRunKernel", "Stack"), "", nativeStacks: true, "KeptCannotRunKernel");
 
-        var keep = Assert.Single(machine, d => d.Id == Curi0132).GetMessage(CultureInfo.InvariantCulture);
+        var keep = Assert.Single(machine, d => d.Id == Curi0136).GetMessage(CultureInfo.InvariantCulture);
         Assert.Contains("RuleKernels.HeldRunsKernel", keep, StringComparison.Ordinal);
         Assert.Contains("element", keep, StringComparison.Ordinal);
         Assert.Contains("struct member",
-            stack.First(d => d.Id == Curi0133).GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+            stack.First(d => d.Id == Curi0137).GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -297,7 +312,7 @@ public class CpuModelRuleTests
 
         var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
         return run.Analyzer.Concat(run.Generator)
-            .Where(d => (d.Id == Curi0039 || d.Id == Curi0132 || d.Id == Curi0133) && IsAbout(d, kernel))
+            .Where(d => (d.Id == Curi0039 || d.Id == Curi0136 || d.Id == Curi0137) && IsAbout(d, kernel))
             .OrderBy(static d => d.Id, StringComparer.Ordinal)
             .ToArray();
     }

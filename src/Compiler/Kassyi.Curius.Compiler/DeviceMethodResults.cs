@@ -63,16 +63,20 @@ internal static class DeviceMethodResults
             HostClassHeader.Create(methodSymbol.ContainingType, compilation),
             methodSymbol.Name,
             "", errorSource, "", errorSource,
-            default, default, "",
+            default, default, null,
             Export: export);
     }
 
-    /// <summary>A device function whose transpilation threw: the exception in both dialects (CURI0048).</summary>
+    /// <summary>
+    /// A device function whose transpilation threw: the exception in both dialects (CURI0048), reported at
+    /// <paramref name="site"/>, or at the name of the function when it is not given.
+    /// </summary>
     public static TranspiledDeviceMethodResult InternalError(IMethodSymbol methodSymbol, Compilation compilation,
-        Exception exception)
+        Exception exception, InternalErrorSite? site = null)
     {
-        var errorSource = $"/*\n{exception}\n*/\n#error \"Internal Compiler Error: Check comments for details\"\n";
-        var internalError = exception.ToString();
+        var errorSource = InternalErrorSite.CreateErrorSource(exception);
+        var internalError = site ?? InternalErrorSite.Create(methodSymbol.Name, exception,
+            methodSymbol.Locations.IsDefaultOrEmpty ? Location.None : methodSymbol.Locations[0], compilation);
         var header = default(HostClassHeader);
         try
         {
@@ -84,7 +88,11 @@ internal static class DeviceMethodResults
             // end the whole generator run (CS8785) and drop the code of every kernel, with the first failure unreported.
             // The class is read only for the managed forms of a function, which a failed one has none of, so the empty
             // header is never used; both failures go into the CURI0048 text.
-            internalError += $"\nThe class of the function could not be named either:\n{naming}";
+            internalError = internalError with
+            {
+                Message = internalError.Message + "; the class of the function could not be named either: " +
+                          InternalErrorSite.Describe(naming)
+            };
         }
 
         return new TranspiledDeviceMethodResult(

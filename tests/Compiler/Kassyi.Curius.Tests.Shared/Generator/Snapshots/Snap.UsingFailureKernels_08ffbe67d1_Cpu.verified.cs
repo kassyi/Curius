@@ -5605,7 +5605,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__FailingResource __curius_tmp{};
 ());
 try
 {
-std::function<int(int)> __curius_id_7_pick = [&](int __curius_id_8_v) {
+std::function<int(int)> __curius_id_7_pick = [&](int __curius_id_8_v) -> int {
 {
 int __curius_using_return{};
 auto __curius_id_9_q = ([&]() {
@@ -7391,7 +7391,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_5_x) {
+if (([&](auto __curius_id_5_x) -> bool {
 return __curius_id_5_x>5;
 }
 )(__curius_val_0))
@@ -7420,7 +7420,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_6_x) {
+if (([&](auto __curius_id_6_x) -> bool {
 return __curius_id_6_x>5;
 }
 )(__curius_val_0))
@@ -11489,7 +11489,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__FailingResource __curius_tmp{};
 ());
 try
 {
-std::function<int(int)> __curius_id_5_divide = [&](int __curius_id_6_v) {
+std::function<int(int)> __curius_id_5_divide = [&](int __curius_id_6_v) -> int {
 return __curius_div_i32(10,__curius_sub_i32(__curius_array_at(__curius_id_1_source, 1, 174261779u),__curius_id_6_v),139485762u);
 }
 ;
@@ -11890,7 +11890,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_5_v) {
+auto __curius_val_1 = ([&](auto __curius_id_5_v) -> int {
 return __curius_div_i32(10,__curius_sub_i32(__curius_array_at(__curius_id_1_source, 1, 678025071u),__curius_id_3_mode),968862505u);
 }
 )(__curius_val_0);
@@ -12286,7 +12286,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__FailingResource __curius_tmp{};
 ());
 try
 {
-std::function<int(int)> __curius_id_5_divide = [&](int __curius_id_6_v) {
+std::function<int(int)> __curius_id_5_divide = [&](int __curius_id_6_v) -> int {
 return __curius_div_i32(10,__curius_sub_i32(__curius_array_at(__curius_id_1_source, 1, 908417333u),__curius_id_3_mode),1826921007u);
 }
 ;
@@ -12693,7 +12693,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__FailingResource __curius_tmp{};
 ());
 try
 {
-std::function<int(int)> __curius_id_5_pick = [&](int __curius_id_6_v) {
+std::function<int(int)> __curius_id_5_pick = [&](int __curius_id_6_v) -> int {
 return ([&]() {
 switch(__curius_id_6_v)
 {
@@ -13108,7 +13108,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_5_v) {
+auto __curius_val_1 = ([&](auto __curius_id_5_v) -> int {
 return ([&]() {
 switch(__curius_id_3_mode)
 {
@@ -13518,7 +13518,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__FailingResource __curius_tmp{};
 ());
 try
 {
-std::function<int(int)> __curius_id_5_pick = [&](int __curius_id_6_v) {
+std::function<int(int)> __curius_id_5_pick = [&](int __curius_id_6_v) -> int {
 return ([&]() {
 switch(__curius_id_6_v)
 {
@@ -13959,7 +13959,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__FailingResource __curius_tmp{};
 ());
 try
 {
-std::function<int(int)> __curius_id_5_pick = [&](int __curius_id_6_v) {
+std::function<int(int)> __curius_id_5_pick = [&](int __curius_id_6_v) -> int {
 {
 int __curius_using_return{};
 auto __curius_id_7_c = ([&]() {

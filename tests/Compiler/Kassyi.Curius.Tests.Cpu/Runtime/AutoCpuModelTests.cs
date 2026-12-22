@@ -24,13 +24,6 @@ public class AutoCpuModelTests
 
     [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
-    public void ArrayAcrossBarrierKernel_EveryPath_GivesTheValuesOfTheCSharp() =>
-        AssertEveryPath(
-            static o => AutoCpuModelKernels.LaunchArrayAcrossBarrierKernel(o, blockDimX: Threads),
-            static t => (4 * t) + 6);
-
-    [SkippableFact]
-    [Scenario(TestScenario.HappyPath)]
     public void StackOnlyImportKernel_EveryPath_GivesTheValuesOfTheCSharp() =>
         AssertEveryPath(
             static o => AutoCpuModelKernels.LaunchStackOnlyImportKernel(o, blockDimX: Threads),

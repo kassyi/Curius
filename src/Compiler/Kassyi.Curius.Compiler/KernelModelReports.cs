@@ -3,7 +3,7 @@ using Kassyi.Curius.Compiler.Models;
 namespace Kassyi.Curius.Compiler;
 
 // The generator's reports of a CPU model that a kernel cannot get: the state machine or the stacks that its attribute
-// asks for (CURI0132, CURI0133), and a kernel that runs on stacks and whose stack form was not written (CURI0133). The
+// asks for (CURI0136, CURI0137), and a kernel that runs on stacks and whose stack form was not written (CURI0137). The
 // analyzer cannot report them: it does not run the lowering, which finds some of the forms and writes the stack forms.
 internal static class KernelModelReports
 {
@@ -24,7 +24,7 @@ internal static class KernelModelReports
         foreach (var entry in KernelCallClosure.GetKernels(compilation))
         {
             context.CancellationToken.ThrowIfCancellationRequested();
-            if (!results.TryGetValue(entry.Key, out var result) || result.InternalError.Length > 0)
+            if (!results.TryGetValue(entry.Key, out var result) || result.InternalError is not null)
             {
                 continue;
             }
@@ -108,7 +108,6 @@ internal static class KernelModelReports
     {
         StateMachineOnlyForm.HeldRefStruct => $"the ref or ref struct variable '{finding.Name}' across a barrier",
         StateMachineOnlyForm.HeldRefLocal => "a ref local from one state to another",
-        StateMachineOnlyForm.StackArrayAcrossBarrier => "a local array across a barrier",
         StateMachineOnlyForm.HeldStackPointer => $"the stack pointer '{finding.Name}' across a barrier",
         StateMachineOnlyForm.CapturedVariableOutlivesScope =>
             $"the captured variable '{finding.Name}' across a barrier",

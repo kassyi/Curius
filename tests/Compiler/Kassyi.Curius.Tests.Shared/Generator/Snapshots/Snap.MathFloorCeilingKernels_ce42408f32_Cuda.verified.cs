@@ -1068,7 +1068,7 @@ public const string FloorCeilingKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__DoubleFloorCeilingBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__DoubleFloorCeilingBuffers
 {
-CuriusArray<const double> __curius_mb_Inputs;
+CuriusArray<double> __curius_mb_Inputs;
 CuriusArray<double> __curius_mb_FloorResults;
 CuriusArray<double> __curius_mb_CeilingResults;
 }
@@ -1083,7 +1083,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Double
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SingleFloorCeilingBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SingleFloorCeilingBuffers
 {
-CuriusArray<const float> __curius_mb_Inputs;
+CuriusArray<float> __curius_mb_Inputs;
 CuriusArray<float> __curius_mb_FloorResults;
 CuriusArray<float> __curius_mb_CeilingResults;
 }
@@ -1205,8 +1205,8 @@ public const string PowKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kas
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__DoublePowBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__DoublePowBuffers
 {
-CuriusArray<const double> __curius_mb_Bases;
-CuriusArray<const double> __curius_mb_Exponents;
+CuriusArray<double> __curius_mb_Bases;
+CuriusArray<double> __curius_mb_Exponents;
 CuriusArray<double> __curius_mb_Results;
 }
 ;
@@ -1220,8 +1220,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Double
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SinglePowBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__SinglePowBuffers
 {
-CuriusArray<const float> __curius_mb_Bases;
-CuriusArray<const float> __curius_mb_Exponents;
+CuriusArray<float> __curius_mb_Bases;
+CuriusArray<float> __curius_mb_Exponents;
 CuriusArray<float> __curius_mb_Results;
 }
 ;

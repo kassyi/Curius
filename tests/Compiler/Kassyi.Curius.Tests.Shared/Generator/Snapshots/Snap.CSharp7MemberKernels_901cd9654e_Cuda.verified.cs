@@ -430,7 +430,7 @@ __curius_id_5_n=__curius_id_6_z;
 int __curius_discard_0{};
 bool __curius_id_7_ok = __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp7MemberKernels__TryDouble(__curius_sub_i32(__curius_id_1_t,2),&__curius_discard_0);
 int __curius_id_10_d;
-auto __curius_id_8_f = [&](int __curius_id_9_x) {
+auto __curius_id_8_f = [&](int __curius_id_9_x) -> int {
 int __curius_id_10_d;
 return (__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp7MemberKernels__TryDouble(__curius_id_9_x,&__curius_id_10_d)?__curius_id_10_d:(-1));
 }

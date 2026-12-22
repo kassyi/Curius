@@ -693,4 +693,14 @@ public static partial class StackLinqDifferentialKernels
             r[tid * 2 + 1] = filteredSum;
         }
     }
+
+    // The threshold is the thread index (the length of the input is more than 3), so each thread sums another subset
+    [GpuKernel]
+    public static void ParallelSumThroughConditionalKernel(int[] xs, int[] r)
+    {
+        int threshold = 0;
+        threshold = xs.Length > 3 ? ThreadIndex.X : 1;
+        int sum = xs.AsStackEnumerable().Where(x => x > threshold).AsParallel().Sum();
+        r[ThreadIndex.X] = sum;
+    }
 }

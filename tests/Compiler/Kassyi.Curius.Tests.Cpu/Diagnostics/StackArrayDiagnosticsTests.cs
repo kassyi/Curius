@@ -21,6 +21,7 @@ public class StackArrayDiagnosticsTests
     private const string ArrayLikeMultidimensionalField = "Analyzers/ArrayLikeMultidimensionalField.cu.cs";
     private const string CyclicStructParameter = "Analyzers/CyclicStructParameter.cu.cs";
     private const string CollectionSpanSpread = "Analyzers/StackArrays/CollectionSpanSpreadWithBarrier.cu.cs";
+    private const string SpreadAcrossJump = "Analyzers/StackArrays/SpreadAcrossJump.cu.cs";
     private const string RefLocalChain = "Analyzers/StackArrays/RefLocalChain.cu.cs";
     private const string CarrierStructs = "Analyzers/CarrierStructs.cs";
     private const string RefArrayParameter = "Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs";
@@ -444,5 +445,23 @@ public class StackArrayDiagnosticsTests
         Assert.Contains(
             run.Output.SyntaxTrees,
             tree => tree.ToString().Contains(expectedMessage, StringComparison.Ordinal));
+    }
+
+    // The declaration that a goto jumps over is written as its storage and a fill, which knows no length of a spread
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ArrayWithSpread_UnderAGoto_ReportsCuri0003AtSpread(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(SpreadAcrossJump, dialect);
+
+        Assert.Equal(
+            [(Analyzer, 17, 20, 17, 27)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'SpreadElement'"));
+
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(SpreadAcrossJump));
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+        Assert.Equal([("(17,20): CURI0003", true)], KernelDiagnostics.FindStatedFailures(run));
     }
 }
