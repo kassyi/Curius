@@ -397,7 +397,8 @@ public static class AstLoweringPipeline
                 ClassifySplitPoint(callee, bodyModel.Compilation) is { } annotation)
             {
                 if (annotation.Kind != LoweringAnnotations.SuspendingCallAnnotationKind ||
-                    SplitPointPlacement.FindUnsupportedContext(invocation, bodyModel, isWarpShuffle: false) == null)
+                    SplitPointPlacement.FindUnsupportedContext(
+                        invocation, bodyModel, SplitPointKind.SuspendingCall) == null)
                 {
                     splitPoints[invocation.Span] = annotation;
                 }

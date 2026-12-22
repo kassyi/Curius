@@ -185,7 +185,8 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
         }
 
         // The ranges this list opened; a goto loop closes at its gate statement or after its last statement
-        var ranges = new List<Region>(plan.Regions.Length);
+        // [WHY] Each region of the plan opens once, at its First statement, so the regions are an upper bound
+        var ranges = ImmutableArray.CreateBuilder<Region>(plan.Regions.Length);
         Region? pendingLatchToken = null;
         var pendingLatchIndex = -1;
         for (var i = 0; i < statements.Count; i++)
@@ -416,7 +417,7 @@ internal sealed class ReconvergenceInserter : IBlockLoweringPass
 
     private Region OpenJumpRegion(
         ImmutableArray<StatementSyntax>.Builder rewritten,
-        List<Region> ranges,
+        ImmutableArray<Region>.Builder ranges,
         SyntaxList<StatementSyntax> statements,
         JumpRegion region,
         bool includesFirstLabels)
