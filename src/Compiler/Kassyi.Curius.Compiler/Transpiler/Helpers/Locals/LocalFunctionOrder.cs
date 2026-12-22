@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Backends.Cpp;
+
 namespace Kassyi.Curius.Compiler.Transpiler.Helpers.Locals;
 
 /// <summary>Writes the local functions of a statement list in an order and a form that C++ accepts.</summary>
@@ -128,6 +130,24 @@ internal sealed class LocalFunctionOrder
         WriteGroup(_statements, group, ref context);
     }
 
+    // A member of a group names its result type, as no deduction can reach a result that the lambdas of the group
+    // return from each other. A type that has no C++ name (a StackLinq query, a delegate on the device) cannot be
+    // written, so the group is not translated (a type parameter is reported where the type is written)
+    private static void ReportResultWithoutSpelling(LocalFunctionStatementSyntax function, IMethodSymbol? method,
+        ref TranspileContext context)
+    {
+        if (method is not { ReturnType: { } returnType } ||
+            returnType.TypeKind is TypeKind.TypeParameter or TypeKind.Error ||
+            CppTypeWriter.HasCppSpelling(context.Emitter.Dialect, returnType))
+        {
+            return;
+        }
+
+        context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, function,
+            $"The result type '{returnType.ToDisplayString()}' of the local function '{MessageText.Name(method)}' has no C++ name, " +
+            "and a local function that calls itself or another local function needs one");
+    }
+
     // auto <impl> = <capture>(auto& <self a>, auto& <self b>, <parameters>) -> <return type> { <forwarders> <body> };
     // auto <name> = <capture>(<parameters>) -> <return type> { return <impl>(<impls>, <arguments>); };
     private static void WriteGroup(IReadOnlyList<StatementSyntax> statements, IReadOnlyList<int> group,
@@ -186,6 +206,7 @@ internal sealed class LocalFunctionOrder
         var writer = context.Emitter.Writer;
         var method = context.Query.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(function);
         var returnType = method?.ReturnType;
+        ReportResultWithoutSpelling(function, method, ref context);
         writer.Append("auto ");
         AppendGroupName(function, useSelves: false, ref context);
         writer.Append(" = ");

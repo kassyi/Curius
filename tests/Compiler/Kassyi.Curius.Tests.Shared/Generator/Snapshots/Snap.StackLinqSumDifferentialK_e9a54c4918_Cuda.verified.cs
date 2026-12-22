@@ -90,7 +90,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-__curius_fusion_res += ([&](float __curius_id_1_x) {
+__curius_fusion_res += ([&](float __curius_id_1_x) -> float {
 return __curius_id_1_x*1.0f;
 }
 )(__curius_val_0);
@@ -127,7 +127,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-__curius_fusion_res += ([&](double __curius_id_1_x) {
+__curius_fusion_res += ([&](double __curius_id_1_x) -> double {
 return __curius_id_1_x*1.0;
 }
 )(__curius_val_0);
@@ -280,7 +280,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-__curius_fusion_res += ([&](float __curius_id_4_x) {
+__curius_fusion_res += ([&](float __curius_id_4_x) -> float {
 return __curius_id_4_x*1.0f;
 }
 )(__curius_val_0);
@@ -295,7 +295,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](float __curius_id_5_x) {
+auto __curius_val_1 = ([&](float __curius_id_5_x) -> float {
 return __curius_id_5_x*1.0f;
 }
 )(__curius_val_0);
@@ -311,7 +311,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](float __curius_id_6_x) {
+if (([&](float __curius_id_6_x) -> bool {
 return __curius_id_6_x!=0.0f;
 }
 )(__curius_val_0))
@@ -514,7 +514,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-__curius_fusion_res += ([&](double __curius_id_4_x) {
+__curius_fusion_res += ([&](double __curius_id_4_x) -> double {
 return __curius_id_4_x*1.0;
 }
 )(__curius_val_0);
@@ -529,7 +529,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](double __curius_id_5_x) {
+auto __curius_val_1 = ([&](double __curius_id_5_x) -> double {
 return __curius_id_5_x*1.0;
 }
 )(__curius_val_0);
@@ -545,7 +545,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](double __curius_id_6_x) {
+if (([&](double __curius_id_6_x) -> bool {
 return __curius_id_6_x!=0.0;
 }
 )(__curius_val_0))

@@ -83,7 +83,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_doubleValue = [&](int __curius_id_3_x) {
+auto __curius_id_2_doubleValue = [&](int __curius_id_3_x) -> int {
 return __curius_mul_i32(__curius_id_3_x,2);
 }
 ;
@@ -391,7 +391,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-auto __curius_id_3_multiply = [&](int __curius_id_4_x) {
+auto __curius_id_3_multiply = [&](int __curius_id_4_x) -> int {
 return __curius_mul_i32(__curius_id_4_x,__curius_id_1_factor);
 }
 ;
@@ -700,7 +700,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_LocalAdd = [&](int __curius_id_3_a, int __curius_id_4_b) {
+auto __curius_id_2_LocalAdd = [&](int __curius_id_3_a, int __curius_id_4_b) -> int {
 return __curius_add_i32(__curius_id_3_a,__curius_id_4_b);
 }
 ;
@@ -1013,7 +1013,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
 int __curius_id_2_value = 50;
-auto __curius_id_3_calc = [&](int __curius_id_4_value) {
+auto __curius_id_3_calc = [&](int __curius_id_4_value) -> int {
 return __curius_mul_i32(__curius_id_4_value,2);
 }
 ;
@@ -1325,11 +1325,11 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-auto __curius_id_1_LocalAdd = [&](float __curius_id_2_a, float __curius_id_3_b) {
+auto __curius_id_1_LocalAdd = [&](float __curius_id_2_a, float __curius_id_3_b) -> float {
 return __curius_id_2_a+__curius_id_3_b;
 }
 ;
-auto __curius_id_4_doubleValue = [&](float __curius_id_5_x) {
+auto __curius_id_4_doubleValue = [&](float __curius_id_5_x) -> float {
 return __curius_id_5_x*2;
 }
 ;

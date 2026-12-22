@@ -1361,7 +1361,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Syntax__AdvancedMemoryKernels__R
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel(CuriusArray<const unsigned int> __curius_id_0_src, CuriusArray<const unsigned int> __curius_id_1_other, CuriusArray<unsigned int> __curius_id_2_dest, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel(CuriusArray<unsigned int> __curius_id_0_src, CuriusArray<unsigned int> __curius_id_1_other, CuriusArray<unsigned int> __curius_id_2_dest, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -1373,10 +1373,10 @@ __curius_switch_1_state_0:
 {
 auto __curius_id_3_alias = __curius_id_1_other;
 auto __curius_id_4_aliasOfAlias = __curius_id_3_alias;
-const unsigned int* __curius_id_5_pSrc = __curius_pinned_data(__curius_id_0_src);
-const unsigned int* __curius_id_6_pElement = &__curius_array_at(__curius_id_0_src, 1, 171712764u);
-const unsigned int* __curius_id_7_pOther = __curius_pinned_data(__curius_id_1_other);
-const unsigned int* __curius_id_8_pAlias = __curius_pinned_data(__curius_id_4_aliasOfAlias);
+unsigned int* __curius_id_5_pSrc = __curius_pinned_data(__curius_id_0_src);
+unsigned int* __curius_id_6_pElement = &__curius_array_at(__curius_id_0_src, 1, 171712764u);
+unsigned int* __curius_id_7_pOther = __curius_pinned_data(__curius_id_1_other);
+unsigned int* __curius_id_8_pAlias = __curius_pinned_data(__curius_id_4_aliasOfAlias);
 {
 __curius_array_at(__curius_id_2_dest, 0, 278506177u)=*__curius_id_5_pSrc+__curius_id_6_pElement[0]+__curius_id_8_pAlias[1];
 __curius_array_at(__curius_id_2_dest, 1, 381453289u)=(__curius_id_5_pSrc==__curius_id_7_pOther?1u:0u);
@@ -1389,7 +1389,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<const unsigned int> __curius_id_0_src, CuriusArray<const unsigned int> __curius_id_1_other, CuriusArray<unsigned int> __curius_id_2_dest)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Syntax__AdvancedMemoryKernels__ReadOnlyPinKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<unsigned int> __curius_id_0_src, CuriusArray<unsigned int> __curius_id_1_other, CuriusArray<unsigned int> __curius_id_2_dest)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;

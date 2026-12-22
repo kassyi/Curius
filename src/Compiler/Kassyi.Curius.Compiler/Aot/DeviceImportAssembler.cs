@@ -156,14 +156,15 @@ internal static class DeviceImportAssembler
     /// The calls of <see cref="ImportedDeviceCode.Calls"/> by caller, built once per module for
     /// <see cref="ExtendReach"/>.
     /// </summary>
-    public static Dictionary<string, List<string>> IndexCalls(EquatableArray<(string Name, string Callee)> calls)
+    public static Dictionary<string, ImmutableArray<string>.Builder> IndexCalls(
+        EquatableArray<(string Name, string Callee)> calls)
     {
-        var byCaller = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        var byCaller = new Dictionary<string, ImmutableArray<string>.Builder>(StringComparer.Ordinal);
         foreach (var (caller, callee) in calls)
         {
             if (!byCaller.TryGetValue(caller, out var callees))
             {
-                callees = [];
+                callees = ImmutableArray.CreateBuilder<string>();
                 byCaller[caller] = callees;
             }
 
@@ -179,7 +180,7 @@ internal static class DeviceImportAssembler
     /// the module's own call graph does not see.
     /// </summary>
     public static EquatableArray<string> ExtendReach(EquatableArray<string> names,
-        Dictionary<string, List<string>> callsByCaller)
+        Dictionary<string, ImmutableArray<string>.Builder> callsByCaller)
     {
         if (names.IsDefaultOrEmpty || callsByCaller.Count == 0)
         {
@@ -195,11 +196,11 @@ internal static class DeviceImportAssembler
                 continue;
             }
 
-            foreach (var callee in callees)
+            for (var i = 0; i < callees.Count; i++)
             {
-                if (reached.Add(callee))
+                if (reached.Add(callees[i]))
                 {
-                    pending.Push(callee);
+                    pending.Push(callees[i]);
                 }
             }
         }

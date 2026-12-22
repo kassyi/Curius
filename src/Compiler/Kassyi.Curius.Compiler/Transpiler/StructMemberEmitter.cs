@@ -223,16 +223,7 @@ internal static class StructMemberEmitter
     private static void WriteMemberDeclaration(ITypeSymbol type, string name, ISymbol memberSymbol,
         ref TranspileContext context)
     {
-        var isReadOnly = memberSymbol.HasAttribute(KnownAttributes.GpuReadOnly);
         var isArray = type.TryGetArrayLikeElementType(out var elementType);
-        // A [GpuReadOnly] SharedMemory<T> is a readonly handle whose elements stay writable: T* const, not const T*
-        // (#2406)
-        var isSharedMemory = type.IsSharedMemoryType();
-
-        if (isReadOnly && !isArray && !isSharedMemory)
-        {
-            context.Emitter.Writer.Append("const ");
-        }
 
         // C# 'volatile' forbids caching/reordering of the field access; C++ 'volatile' gives the same guarantee to
         // nvcc/cl.
@@ -244,11 +235,6 @@ internal static class StructMemberEmitter
         if (isArray)
         {
             context.Emitter.Writer.Append("CuriusArray<");
-            if (isReadOnly)
-            {
-                context.Emitter.Writer.Append("const ");
-            }
-
             context.Emitter.Dialect.AppendType(ref context, elementType);
             context.Emitter.Writer.Append(">");
         }
@@ -256,7 +242,6 @@ internal static class StructMemberEmitter
         {
             // A SharedMemory<T> field is the pointer to its memory, as a local is (#2163)
             context.Emitter.Dialect.AppendType(ref context, type);
-            context.Emitter.Writer.AppendIf(isReadOnly && isSharedMemory, " const");
         }
 
         context.Emitter.Writer.AppendLine($" {name};");

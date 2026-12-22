@@ -847,7 +847,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_3_Create = [&]() {
+auto __curius_id_3_Create = [&]() -> int* {
 return (int*)__curius_allocate_smem_static(0x5219ef1394933c2bull, (8) * sizeof(int), alignof(int));
 }
 ;

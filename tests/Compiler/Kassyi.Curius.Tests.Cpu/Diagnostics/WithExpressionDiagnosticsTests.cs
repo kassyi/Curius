@@ -4,7 +4,8 @@ namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
 /// A <c>with</c> on a struct is emitted (StructWithExpressionTests). The analyzer reports, once and at the construct
-/// (CURI0003), the <c>with</c> that the device cannot emit: on a class, which allocates, and on a [GpuReadOnly] member.
+/// (CURI0003), the <c>with</c> that the device cannot emit: on a class, which allocates. A [GpuReadOnly] member is
+/// assigned like any other member.
 /// </summary>
 [Category(TestCategory.Compiler)]
 public class WithExpressionDiagnosticsTests
@@ -36,15 +37,12 @@ public class WithExpressionDiagnosticsTests
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task WithAssigningGpuReadOnlyMember_ReadOnlyPropertyMutation_ReportsCuri0003AtMember(string dialect)
+    [Scenario(TestScenario.HappyPath)]
+    public async Task WithAssigningGpuReadOnlyMember_ReadOnlyFieldMutation_IsSupported(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/WithExpressionUnsupported.cu.cs", dialect);
 
-        // 'Free' on the same line is not reported
-        Assert.Equal(
-            [(Analyzer, 62, 44, 62, 49)],
-            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "the [GpuReadOnly] member 'Fixed'"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "[GpuReadOnly]"));
     }
 
     // Compound assignment, increment and chained assignment of a computed property are written as getter and setter
@@ -70,6 +68,6 @@ public class WithExpressionDiagnosticsTests
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/WithExpressionUnsupported.cu.cs", dialect);
 
-        Assert.Equal(2, diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id).Count);
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 }

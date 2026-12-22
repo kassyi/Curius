@@ -33,26 +33,31 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
     /// The methods that <paramref name="start"/> reaches (itself first), in the order of a breadth-first walk, each with
     /// whether it can call itself.
     /// </summary>
-    public List<(IMethodSymbol Method, bool Recursive)> Reach(IMethodSymbol start)
+    public (IMethodSymbol Method, bool Recursive)[] Reach(IMethodSymbol start)
     {
         lock (_gate)
         {
             var root = Settle(start);
-            var reached = new List<(IMethodSymbol, bool)>();
+
+            // The builder is the queue of the walk and its result: the node at index head is the next to expand
+            var order = ImmutableArray.CreateBuilder<Node>();
             var visited = new HashSet<Node> { root };
-            var pending = new Queue<Node>();
-            pending.Enqueue(root);
-            while (pending.Count > 0)
+            order.Add(root);
+            for (var head = 0; head < order.Count; head++)
             {
-                var node = pending.Dequeue();
-                reached.Add((node.Method, node.Recursive));
-                foreach (var next in node.Successors)
+                foreach (var next in order[head].Successors)
                 {
                     if (visited.Add(next))
                     {
-                        pending.Enqueue(next);
+                        order.Add(next);
                     }
                 }
+            }
+
+            var reached = new (IMethodSymbol Method, bool Recursive)[order.Count];
+            for (var i = 0; i < reached.Length; i++)
+            {
+                reached[i] = (order[i].Method, order[i].Recursive);
             }
 
             return reached;
@@ -106,7 +111,7 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
             {
                 frames.Push(new Frame(node, frame.Next + 1));
                 var target = GetTarget(node, node.Callees[frame.Next], path);
-                node.Successors.Add(target);
+                node.Successors[frame.Next] = target;
                 if (target == node)
                 {
                     node.CallsItself = true;
@@ -144,7 +149,7 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
         node.Number = node.Low = _nextNumber++;
         node.OnStack = true;
         node.Callees = getCallees(node.Method);
-        node.Successors = new List<Node>(node.Callees.Length);
+        node.Successors = new Node[node.Callees.Length];
         component.Push(node);
         frames.Push(new Frame(node, 0));
 
@@ -209,22 +214,17 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
 
     private static void SettleComponent(Node top, Stack<Node> component)
     {
-        var members = new List<Node>();
+        // The component is the nodes above top on the stack and top itself: more than one when top is not the first out
+        var recursive = component.Peek() != top || top.CallsItself;
         Node member;
         do
         {
             member = component.Pop();
             member.OnStack = false;
-            members.Add(member);
+            member.Recursive = recursive;
+            member.Settled = true;
         }
         while (member != top);
-
-        var recursive = members.Count > 1 || top.CallsItself;
-        foreach (var settled in members)
-        {
-            settled.Recursive = recursive;
-            settled.Settled = true;
-        }
     }
 
     private readonly record struct Frame(Node Node, int Next);
@@ -253,6 +253,6 @@ internal sealed class RecursionGraph(Compilation compilation, Func<IMethodSymbol
 
         public IMethodSymbol? Definition { get; set; }
 
-        public List<Node> Successors { get; set; } = [];
+        public Node[] Successors { get; set; } = [];
     }
 }

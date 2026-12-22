@@ -785,7 +785,7 @@ finally
 #pragma warning restore CS8500
 public const string LocalFunctionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Core__ManagedShadowedLocalKernels__LocalFunctionKernel(CuriusArray<int> __curius_id_0_result, int __curius_id_1_n, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_2_Hundred = [&]() {
+auto __curius_id_2_Hundred = [&]() -> int {
 return 100;
 }
 ;
@@ -797,7 +797,7 @@ for(unsigned int __curius_gsl_0 = __curius_grid_stride_start(); __curius_gsl_0 <
 {
 int __curius_id_4_i = (int)__curius_gsl_0;
 {
-auto __curius_id_5_v = [&]() {
+auto __curius_id_5_v = [&]() -> int {
 return __curius_mul_i32(__curius_id_4_i,3);
 }
 ;

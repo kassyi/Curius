@@ -27,7 +27,8 @@ internal static class StatementPrelude
             if (desc is DeclarationExpressionSyntax { Designation: SingleVariableDesignationSyntax singleVar } declExpr)
             {
                 // The block around the switch declares the variable that another switch section uses (#842)
-                if (SwitchSectionSharedNames.IsDeclaredBeforeSwitch(singleVar, context.Query.SemanticModel))
+                if (SwitchSectionSharedNames.IsDeclaredBeforeSwitch(singleVar, context.Query.SemanticModel) ||
+                    JumpedOverDeclarations.IsDeclaredAtScopeStart(singleVar, context.Query.SemanticModel))
                 {
                     continue;
                 }
@@ -51,7 +52,8 @@ internal static class StatementPrelude
             if (desc is SingleVariableDesignationSyntax { Parent: ParenthesizedVariableDesignationSyntax } variable &&
                 IsDeconstructionDeclaration(variable))
             {
-                if (SwitchSectionSharedNames.IsDeclaredBeforeSwitch(variable, context.Query.SemanticModel))
+                if (SwitchSectionSharedNames.IsDeclaredBeforeSwitch(variable, context.Query.SemanticModel) ||
+                    JumpedOverDeclarations.IsDeclaredAtScopeStart(variable, context.Query.SemanticModel))
                 {
                     continue;
                 }
@@ -72,6 +74,12 @@ internal static class StatementPrelude
                 TypeTests.PlanDeclaration(pattern, context.Query.SemanticModel) is not null &&
                 context.Query.SemanticModel.GetDeclaredSymbol<ILocalSymbol>(patternVariable) is { } patternLocal)
             {
+                if (SwitchSectionSharedNames.IsDeclaredBeforeSwitch(patternVariable, context.Query.SemanticModel) ||
+                    JumpedOverDeclarations.IsDeclaredAtScopeStart(patternVariable, context.Query.SemanticModel))
+                {
+                    continue;
+                }
+
                 context.Emitter.Dialect.AppendType(ref context, patternLocal.Type);
                 context.Emitter.Writer.Append(' ');
                 CppNameResolver.AppendDeclaredName(patternVariable, patternVariable.Identifier, ref context);

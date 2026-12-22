@@ -662,7 +662,7 @@ __curius_id_3_recorder.__curius_dispose();
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 CuriusArray<int> __curius_mb_Before;
 CuriusArray<int> __curius_mb_After;
 }
@@ -677,7 +677,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfte
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 CuriusArray<int> __curius_mb_Before;
 CuriusArray<int> __curius_mb_After;
 }
@@ -3068,7 +3068,7 @@ public const string FailureAfterBarrierKernel_Source = @"#ifndef __CURIUS_STRUCT
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers__
 struct __curius_ty_Kassyi__Curius__Tests__Cpu__Core__FailureAfterBarrierBuffers
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 CuriusArray<int> __curius_mb_Before;
 CuriusArray<int> __curius_mb_After;
 }

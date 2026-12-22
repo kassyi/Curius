@@ -136,7 +136,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverPacked __c
 __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter __curius_tmp{}; __curius_tmp.__curius_mb_X = 1000; return __curius_tmp; }
 ()); return __curius_tmp; }
 ());
-int __curius_id_3_a = __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter(((__curius_id_0_t>100?__curius_id_2_q.__curius_mb_Inner:__curius_id_1_p.__curius_mb_Inner))).__curius_mb_Counted();
+int __curius_id_3_a = __curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter(((__curius_id_0_t>100?__curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter>(static_cast<const void*>(&__curius_id_2_q.__curius_mb_Inner)):__curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__ValueReceiverCounter>(static_cast<const void*>(&__curius_id_1_p.__curius_mb_Inner))))).__curius_mb_Counted();
 return __curius_add_i32(__curius_mul_i32(__curius_id_3_a,100),__curius_id_1_p.__curius_mb_Inner.__curius_mb_X);
 }
 

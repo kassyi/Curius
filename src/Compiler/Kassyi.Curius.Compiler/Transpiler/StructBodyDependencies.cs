@@ -164,6 +164,7 @@ internal static class StructBodyDependencies
                 if (model.GetDeclaredSymbol(property) is { } propertySymbol &&
                     StructAbiMembers.HasAccessorFunctions(propertySymbol))
                 {
+                    AddIfStructLike(propertySymbol.Type, property.Type.GetLocation(), walk.Types);
                     AddTypes(property.ExpressionBody, model, walk);
                     foreach (var accessor in property.AccessorList?.Accessors ?? default)
                     {

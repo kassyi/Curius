@@ -314,6 +314,46 @@ public class EvaluationOrderFormsDifferentialTests
             _ => null,
         });
 
+    // C#: Length = 1 + (Count = 2 + 5) = 8 and Count = 7: 8 * 100 + 7 + (7 + 12) * 1000 = 19807
+    internal static readonly DifferentialCase s_lengthFieldCompound = Create(
+        nameof(K.LengthFieldCompoundKernel),
+        seeds: [0],
+        inputs: static _ => Scalars(19807).InScalar("x", 1).InScalar("y", 2),
+        launch: static (b, s) => K.LaunchLengthFieldCompoundKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: (3 + 4) * 100 + 3 = 703
+    internal static readonly DifferentialCase s_unalignedLengthField = Create(
+        nameof(K.UnalignedLengthFieldKernel),
+        seeds: [0],
+        inputs: static _ => Scalars(703).InScalar("x", 3).InScalar("y", 4),
+        launch: static (b, s) => K.LaunchUnalignedLengthFieldKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: Length = 1 + 7 = 8 (1 is read before the call adds 100) and Count = 2 + 100: 8 * 1000 + 102 = 8102
+    internal static readonly DifferentialCase s_unalignedTupleCompound = Create(
+        nameof(K.UnalignedTupleCompoundKernel),
+        seeds: [0],
+        inputs: static _ => Scalars(8102).InScalar("x", 1).InScalar("y", 2),
+        launch: static (b, s) => K.LaunchUnalignedTupleCompoundKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: a = { 5, 1, 2 }: 4 * 10000 + 1 * 1000 + 3 * 100 + (5 + 1 + 2) * 10 + (5 + 3) = 41388
+    internal static readonly DifferentialCase s_unalignedTupleArray = Create(
+        nameof(K.UnalignedTupleArrayKernel),
+        seeds: [0],
+        inputs: static _ => Scalars(41388).In("a", new[] { 5, 1, 2 }, OutputPolicy.Exact).InScalar("x", 4),
+        launch: static (b, s) => K.LaunchUnalignedTupleArrayKernel(
+            b.Get<int>("o"), b.Get<int>("a"), b.GetScalar<int>("x"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
+    // C#: t keeps Count = 2, u is (1, 5): 2 * 100 + 1 * 10 + 5 = 215
+    internal static readonly DifferentialCase s_tupleWith = Create(
+        nameof(K.TupleWithKernel),
+        seeds: [0],
+        inputs: static _ => Scalars(215).InScalar("x", 1).InScalar("y", 2),
+        launch: static (b, s) => K.LaunchTupleWithKernel(
+            b.Get<int>("o"), b.GetScalar<int>("x"), b.GetScalar<int>("y"), gridDimX: s.GridX, blockDimX: s.BlockX));
+
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void PostIncrement_ElementWhoseIndexMovesOn_IncrementsTheElementNamedFirst() =>
@@ -388,6 +428,31 @@ public class EvaluationOrderFormsDifferentialTests
     [Scenario(TestScenario.SadPath)]
     public void NestedDivision_ZeroDivisorLeftAndNullArrayRight_ThrowsTheLeftExceptionFirst() =>
         DifferentialRunner.Run(s_nestedDivisionOrder);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CompoundAssignment_FieldNamedLength_KeepsTheFieldOfTheStruct() =>
+        DifferentialRunner.Run(s_lengthFieldCompound);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Argument_UnalignedFieldNamedLength_ReadsTheFieldOfTheStruct() =>
+        DifferentialRunner.Run(s_unalignedLengthField);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void CompoundAssignment_UnalignedTupleElementNamedLength_ReadsTheElementFirst() =>
+        DifferentialRunner.Run(s_unalignedTupleCompound);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Read_UnalignedTupleArrayNamedCount_ReadsTheArray() =>
+        DifferentialRunner.Run(s_unalignedTupleArray);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void With_TupleElementNamedCount_ReplacesTheElement() =>
+        DifferentialRunner.Run(s_tupleWith);
 
     // A buffer o of the result, and the number C# gives for it
     private static DiffBuffers Scalars(int result) => new DiffBuffers()

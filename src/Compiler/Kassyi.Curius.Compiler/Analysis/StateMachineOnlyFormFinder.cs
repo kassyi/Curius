@@ -27,8 +27,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// </param>
 /// <param name="Node">
 /// For a form found after the lowering, the node of the lowered body that the finding stands for: the declarator of a
-/// held ref local or span local, the creation of an array in the frame; <see langword="null"/> for a form of the
-/// source.
+/// held ref local or span local; <see langword="null"/> for a form of the source.
 /// </param>
 internal readonly record struct StateMachineOnlyFinding(
     StateMachineOnlyForm Form,
@@ -58,7 +57,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 
 /// <summary>
 /// Finds the forms that only the CPU state machine cannot keep and that a stack form keeps, in one method, as data: the
-/// eight rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
+/// seven rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
 /// true. The report of each form reads what is found here; whether it is reported (the model of the method,
 /// <see cref="CpuModelChoice"/>) is decided where it was.
 /// </summary>
@@ -101,8 +100,7 @@ internal static class StateMachineOnlyFormFinder
     public static ImmutableArray<StateMachineOnlyForm> LoweringForms { get; } =
     [
         StateMachineOnlyForm.HeldRefStruct,
-        StateMachineOnlyForm.HeldRefLocal,
-        StateMachineOnlyForm.StackArrayAcrossBarrier
+        StateMachineOnlyForm.HeldRefLocal
     ];
 
     /// <summary>
@@ -286,29 +284,15 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="LoweringForms"/> in <paramref name="lowered"/>, the state machine of one method: the
-    /// held ref locals and spans first (<see cref="FindHeldRefForms"/>), then the arrays in the
-    /// frame.
+    /// held ref locals and spans (<see cref="FindHeldRefForms"/>). An array that lives across a barrier is not one of
+    /// them: the frame holds its elements (<c>FrameSlotKind.StackStorage</c>).
     /// </summary>
     /// <param name="lowered">The method lowered to a state machine.</param>
     /// <param name="model">The semantic model that maps the lowered body to the user's source.</param>
     public static ImmutableArray<StateMachineOnlyFinding> FindAfterLowering(
         LoweredStateMachine lowered,
-        SemanticModel model)
-    {
-        var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
-        found.AddRange(FindHeldRefForms(lowered, model));
-        foreach (var node in lowered.LoweredBody.DescendantNodes())
-        {
-            if (node is ArrayCreationExpressionSyntax creation &&
-                GpuCodeConstraints.IsStackArrayAcrossBarrier(creation, model))
-            {
-                found.Add(new StateMachineOnlyFinding(
-                    StateMachineOnlyForm.StackArrayAcrossBarrier, model.GetReportLocation(creation), Node: creation));
-            }
-        }
-
-        return found.ToImmutable();
-    }
+        SemanticModel model) =>
+        FindHeldRefForms(lowered, model);
 
     /// <summary>
     /// The ref locals that <paramref name="lowered"/> keeps in its frame and that the analyzer does not report as
