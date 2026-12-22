@@ -13,6 +13,9 @@
 #     paths:   Managed, Native, Cuda
 #     columns: the column names (DiffBuffer.ColumnNameOf), or $exception for an exception mismatch
 #     hosts:   optional, Windows or Unix; default: both
+#     compilers: optional, Msvc, Gcc, Clang or ClangCl; default: all. Only with paths: [Native], the one path a host C++
+#                compiler builds, and only compilers of its hosts (Msvc and ClangCl on Windows, Gcc and Clang on
+#                Unix). An entry for other compilers is ignored, also by the stale check
 #
 # KnownDivergencesTests checks that every case and column exists, and, where the gh CLI can reach GitHub, that every
 # issue is open and has this title.
@@ -202,13 +205,17 @@
 - issue: 2783
   title: "[Bug]: When two call arguments each check, the native CPU path can throw the later argument's exception first"
   entries:
-    # MSVC and g++ evaluate the arguments right to left
+    # MSVC, g++ and clang-cl evaluate the arguments right to left; clang++ on Linux and macOS evaluates them left to
+    # right, as C# does, so the column matches there
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullDivideKernel
       paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullConversionKernel
       paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]
     - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
       paths: [Native]
+      compilers: [Msvc, Gcc, ClangCl]
       columns: [$exception]
