@@ -96,6 +96,12 @@ internal sealed record ShadowCase(Func<int[]> Launch, int[] Expected)
             static r => ManagedShadowedLocalKernels.LaunchGridStrideLoopBarrierKernel(r, blockDimX: 1), 5, 10, 11, 0),
         ["SyncGridInForUnroll"] = Barrier(
             static r => ManagedShadowedLocalKernels.LaunchSyncGridInForUnrollKernel(r, 2, blockDimX: 1), 5, 7, 8, 1),
+        ["ForUnrollBarrierTupleName"] = Barrier(
+            static r => ManagedShadowedLocalKernels.LaunchForUnrollBarrierTupleNameKernel(r, blockDimX: 1), 5, 7, 8, 0),
+        ["ForUnrollTupleName"] = Barrier(
+            static r => ManagedShadowedLocalKernels.LaunchForUnrollTupleNameKernel(r, blockDimX: 1), 5, 7, 8, 0),
+        ["SyncGridTupleName"] = Barrier(
+            static r => ManagedShadowedLocalKernels.LaunchSyncGridTupleNameKernel(r, 2, blockDimX: 1), 5, 7, 8, 6),
     };
 
     private static ShadowCase Barrier(Action<int[]> launch, params int[] expected) =>
@@ -176,6 +182,9 @@ public partial class ManagedShadowedLocalTests : TranspilerTestBase
     [InlineData("ForUnrollBarrierTopLevel")]
     [InlineData("GridStrideLoopBarrier")]
     [InlineData("SyncGridInForUnroll")]
+    [InlineData("ForUnrollBarrierTupleName")]
+    [InlineData("ForUnrollTupleName")]
+    [InlineData("SyncGridTupleName")]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Scenario(TestScenario.HappyPath)]
     public void Barriers_LambdaLocalShadowsMethodLocal_PreservesOuterAndInnerValues(string name) =>

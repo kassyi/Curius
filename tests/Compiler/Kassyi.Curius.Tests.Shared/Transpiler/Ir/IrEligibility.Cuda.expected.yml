@@ -1056,6 +1056,12 @@
 - {file: "Differential/LanguageGenericsAndTypesDifferentialKernels.cu.cs", method: "LanguageGenericsAndTypesDifferentialKernels.StepCounter", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/M1DiffWarpExtraKernels.cu.cs", method: "SharedCalleeHelper.NonGenericCalleeBuffer", reason: "SharedMemoryLocal", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.Pick", reason: "None", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.SumTorture", reason: "None", count: 1}
 - {file: "Differential/MarshalingBoundaryDifferentialKernels.cu.cs", method: "MarshalingBoundaryDifferentialKernels.WeightAutoMixed", reason: "None", count: 1}
 - {file: "Differential/MarshalingOverlapDifferentialKernels.cu.cs", method: "MarshalingOverlapDifferentialKernels.PokeSecond", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
@@ -3502,6 +3508,15 @@
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.HelperMathAggressive", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.TryProcess", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/Tier1_IntegrationKernels.cu.cs", method: "Tier1IntegrationKernels.TryProcess", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadOther", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "Cuda:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNameValue.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNameValue.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/UIntNegationAndConditionalKernels.cu.cs", method: "UIntNegationAndConditionalKernels.Choose", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/UIntNegationAndConditionalKernels.cu.cs", method: "UIntNegationAndConditionalKernels.Choose", unsupported: "Cuda:IrAssignment/-", count: 3}
 - {file: "Syntax/UIntNegationAndConditionalKernels.cu.cs", method: "UIntNegationAndConditionalKernels.Negate", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}

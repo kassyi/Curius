@@ -790,6 +790,16 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "ManagedShadowedLocalKernels.ForUnrollBarrierTupleNameKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedShadowedLocalKernels.ForUnrollTupleNameKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "ManagedShadowedLocalKernels.GridStrideLoopBarrierKernel":
     "IrConstant/Literal": {matched: 3}
     "IrElementReference/NullChecked": {matched: 1}
@@ -866,6 +876,11 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "ManagedShadowedLocalKernels.SyncGridTupleNameKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "ManagedShadowedLocalKernels.SyncGridTwoLocalsKernel":
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {matched: 1}
@@ -10195,11 +10210,23 @@
     "IrPropertyReference/CheckedArrayLength": {matched: 2}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 4}
+  "ManagedParenthesizedComparisonDifferentialKernels.ParenthesizedWaitingCallInComparison":
+    "IrBinary/Helper": {matched: 2, unobservable: 2}
+    "IrBinary/Plain": {matched: 4, unobservable: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrPropertyReference/CheckedArrayLength": {matched: 2}
+    "IrVariableReference/Local": {matched: 10}
+    "IrVariableReference/Parameter": {matched: 4}
   "ManagedParenthesizedComparisonDifferentialKernels.Pick":
     "IrBinary/Helper": {matched: 1}
     "IrConditional/Plain": {matched: 2}
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
+  "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint":
+    "IrVariableReference/Parameter": {matched: 1}
 "Differential/MarshalingAliasingDifferentialKernels.cu.cs":
   "MarshalingAliasingDifferentialKernels.AliasInAndRwArrayKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 2}
@@ -31715,6 +31742,40 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+"Syntax/TupleElementNameKernels.cu.cs":
+  "TupleElementNameKernels.InferredNameKernel":
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 3}
+  "TupleNamePoint.ReadInferred":
+    "IrBinary/Helper": {unobservable: 4}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 4}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 1}
+  "TupleNamePoint.ReadNested":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "TupleNamePoint.ReadOther":
+    "IrBinary/Helper": {unobservable: 6}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "TupleNamePoint.Twice":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "TupleNameValue.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
 "Syntax/UIntNegationAndConditionalKernels.cu.cs":
   "UIntNegationAndConditionalKernels.Choose":
     "IrBinary/Helper": {matched: 3}

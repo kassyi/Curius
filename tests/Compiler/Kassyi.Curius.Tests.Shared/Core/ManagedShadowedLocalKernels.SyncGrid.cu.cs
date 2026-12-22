@@ -324,4 +324,55 @@ public static partial class ManagedShadowedLocalKernels
         });
         result[0] = acc;
     }
+
+    // A tuple element takes its name from the shadowing local, which is renamed: with a barrier in the lambda
+    [GpuKernel(Cooperative = true)]
+    public static void ForUnrollBarrierTupleNameKernel(int[] result)
+    {
+        int v = 5;
+        Gpu.ForUnroll(0, 2, i =>
+        {
+            Gpu.SyncThreads();
+            int v = i + 7;
+            var t = (v, 1);
+            result[1 + i] = t.v;
+        });
+        result[0] = v;
+    }
+
+    // The same tuple without a barrier
+    [GpuKernel]
+    public static void ForUnrollTupleNameKernel(int[] result)
+    {
+        int v = 5;
+        Gpu.ForUnroll(0, 2, i =>
+        {
+            int v = i + 7;
+            var t = (v, 1);
+            result[1 + i] = t.v;
+        });
+        result[0] = v;
+    }
+
+    // The same tuple at the top level of a Gpu.SyncGrid lambda and in a nested block
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridTupleNameKernel(int[] result, int k)
+    {
+        int v = 5;
+        int w = 6;
+        Gpu.SyncGrid(() =>
+        {
+            int v = 7;
+            var t = (v, 1);
+            result[1] = t.v;
+            if (k > 0)
+            {
+                int w = 8;
+                var u = (w, 1);
+                result[2] = u.w;
+            }
+        });
+        result[0] = v;
+        result[3] = w;
+    }
 }

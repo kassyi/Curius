@@ -64,6 +64,9 @@ public partial class ManagedShadowedLocalTests
     [InlineData("ForUnrollBarrierTopLevel")]
     [InlineData("GridStrideLoopBarrier")]
     [InlineData("SyncGridInForUnroll")]
+    [InlineData("ForUnrollBarrierTupleName")]
+    [InlineData("ForUnrollTupleName")]
+    [InlineData("SyncGridTupleName")]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Scenario(TestScenario.HappyPath)]
     public void Barriers_ManagedLambdaLocalShadowsMethodLocal_PreservesOuterAndInnerValues(string name) =>

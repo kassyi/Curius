@@ -17,6 +17,10 @@ public class ManagedParenthesizedComparisonDifferentialTests
         ManagedParenthesizedComparisonDifferentialKernels.LaunchParenthesizedMemberInComparisonAfterBarrier,
         static x => (x < 500 ? 1 : 0) + 2);
 
+    internal static readonly DifferentialCase s_parenthesizedWaitingCall = Case(
+        ManagedParenthesizedComparisonDifferentialKernels.LaunchParenthesizedWaitingCallInComparison,
+        static x => (x < 500 ? 1 : 0) + 2);
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -28,6 +32,12 @@ public class ManagedParenthesizedComparisonDifferentialTests
     [Category(TestCategory.Differential)]
     [Scenario(TestScenario.Boundary)]
     public void Comparison_ParenthesizedMemberAfterBarrier_ReadsAsTwoComparisons() => DifferentialRunner.Run(s_parenthesizedAfterBarrier);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void Comparison_ParenthesizedWaitingCall_ReadsAsTwoComparisons() => DifferentialRunner.Run(s_parenthesizedWaitingCall);
 
     // A case of a kernel (int[] inputs, int[] r) that logs one value per input, which the model computes from input % 1000
     private static DifferentialCase Case(

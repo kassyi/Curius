@@ -204,6 +204,8 @@
 - {file: "Core/ManagedQualificationKernels.cu.cs", method: "QualifyMath.Twice", reason: "None", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollBarrierTopLevelKernel", kind: "Kernel", count: 1}
+- {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollBarrierTupleNameKernel", kind: "Kernel", count: 1}
+- {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.ForUnrollTupleNameKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.GridStrideLoopBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridDeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridForVariableKernel", kind: "Kernel", count: 1}
@@ -219,6 +221,7 @@
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridPatternVariableKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridReturnKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridTopLevelKernel", kind: "Kernel", count: 1}
+- {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridTupleNameKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.SyncGridTwoLocalsKernel", kind: "Kernel", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.TryGrid", kind: "DeviceFunction", count: 1}
 - {file: "Core/ManagedShadowedLocalKernels.SyncGrid.cu.cs", method: "ManagedShadowedLocalKernels.TryGrid", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
@@ -2481,8 +2484,10 @@
 - {file: "Differential/MacroNamedArgumentDifferentialKernels.cu.cs", method: "MacroNamedArgumentDifferentialKernels.GridStrideLoopNamedArgumentsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.ParenthesizedMemberInComparison", kind: "Kernel", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.ParenthesizedMemberInComparisonAfterBarrier", kind: "Kernel", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.ParenthesizedWaitingCallInComparison", kind: "Kernel", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.Pick", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.Pick", reason: "None", count: 1}
+- {file: "Differential/ManagedParenthesizedComparisonDifferentialKernels.cu.cs", method: "ManagedParenthesizedComparisonDifferentialKernels.WaitPoint", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/MarshalingAliasingDifferentialKernels.cu.cs", method: "MarshalingAliasingDifferentialKernels.AliasInAndRwArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingAliasingDifferentialKernels.cu.cs", method: "MarshalingAliasingDifferentialKernels.AliasOutAndInArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/MarshalingAliasingDifferentialKernels.cu.cs", method: "MarshalingAliasingDifferentialKernels.AliasTwoInArraysKernel", kind: "Kernel", count: 1}
@@ -7970,6 +7975,21 @@
 - {file: "Syntax/TrailingDirectiveKernels.cu.cs", method: "TrailingDirectiveKernels.TrailingPragmaLoopWithBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/TrailingDirectiveKernels.cu.cs", method: "TrailingDirectiveKernels.TrailingPragmaNoBarrierKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/TrailingDirectiveKernels.cu.cs", method: "TrailingDirectiveKernels.TrailingPragmaWithBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleElementNameKernels.InferredNameKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadInferred", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadNested", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadOther", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.ReadOther", reason: "OpaqueNode", detail: "UnsupportedOperation/TupleExpression", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNamePoint.Twice", unsupported: "NativePlain:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNameValue.Add", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNameValue.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/TupleElementNameKernels.cu.cs", method: "TupleNameValue.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/UIntNegationAndConditionalKernels.cu.cs", method: "UIntNegationAndConditionalKernels.Choose", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/UIntNegationAndConditionalKernels.cu.cs", method: "UIntNegationAndConditionalKernels.Choose", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/UIntNegationAndConditionalKernels.cu.cs", method: "UIntNegationAndConditionalKernels.Choose", unsupported: "NativePlain:IrAssignment/-", count: 3}

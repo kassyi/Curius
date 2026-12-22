@@ -52,4 +52,27 @@ public static partial class ManagedParenthesizedComparisonDifferentialKernels
             r[tid] = Pick(a < (b).C, d > (e));
         }
     }
+
+    /// <summary>A device function that waits at a barrier and returns a point.</summary>
+    [GpuDeviceFunction]
+    public static DiffParenthesizedPoint WaitPoint(int c)
+    {
+        Gpu.SyncThreads();
+        return new DiffParenthesizedPoint { C = c };
+    }
+
+    // The member of a call that waits: the managed path reads it from a temporary of its own
+    [GpuKernel]
+    public static void ParenthesizedWaitingCallInComparison(int[] inputs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int a = tid < inputs.Length ? inputs[tid] % 1000 : 0;
+        int d = a + 3;
+        int e = a + 2;
+        int picked = Pick(a < (WaitPoint(500)).C, d > (e));
+        if (tid < inputs.Length)
+        {
+            r[tid] = picked;
+        }
+    }
 }
