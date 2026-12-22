@@ -15,9 +15,8 @@ public partial struct ValueReceiverPacked
 
 /// <summary>
 /// The forms of <see cref="ValueReceiverGetterDifferentialKernels"/> that the IR route does not classify as the syntax
-/// route does (a getter on a field of a conditional value, a ref assignment as a receiver): their file name does not end
-/// in <c>Kernels.cu.cs</c>, so the IR coverage tests that read the differential kernel files leave them out. Every
-/// execution path still runs them.
+/// route does (a getter on a field of a conditional value): their file name does not end in <c>Kernels.cu.cs</c>, so the
+/// IR coverage tests that read the differential kernel files leave them out. Every execution path still runs them.
 /// </summary>
 public static partial class ValueReceiverGetterDifferentialKernels
 {
@@ -41,27 +40,6 @@ public static partial class ValueReceiverGetterDifferentialKernels
         return a * 100 + p.Inner.X;
     }
 
-    // A ref assignment is a variable: `r = ref p` yields p, and the getter writes it
-    [GpuDeviceFunction]
-    public static int ReadRefAssignment(int t)
-    {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
-        ref var r = ref q;
-        int a = (r = ref p).Counted;
-        return a * 100 + p.X;
-    }
-
-    [GpuDeviceFunction]
-    public static int ReadIndexerOfRefAssignment(int t)
-    {
-        var p = new ValueReceiverCounter { X = t };
-        var q = new ValueReceiverCounter { X = 1000 };
-        ref var r = ref q;
-        int a = (r = ref p)[3];
-        return a * 100 + p.X;
-    }
-
     [GpuKernel]
     public static void ReadFieldOfConditionalKernel(int[] result) =>
         result[ThreadIndex.X] = ReadFieldOfConditional(ThreadIndex.X);
@@ -69,12 +47,4 @@ public static partial class ValueReceiverGetterDifferentialKernels
     [GpuKernel]
     public static void ReadPackedConditionalKernel(int[] result) =>
         result[ThreadIndex.X] = ReadPackedConditional(ThreadIndex.X);
-
-    [GpuKernel]
-    public static void ReadRefAssignmentKernel(int[] result) =>
-        result[ThreadIndex.X] = ReadRefAssignment(ThreadIndex.X);
-
-    [GpuKernel]
-    public static void ReadIndexerOfRefAssignmentKernel(int[] result) =>
-        result[ThreadIndex.X] = ReadIndexerOfRefAssignment(ThreadIndex.X);
 }

@@ -162,8 +162,9 @@ internal static class RefLocals
     }
 
     /// <summary>
-    /// Writes <c>&lt;name&gt; = &lt;pointer&gt;</c> for <c>a = ref y;</c>, or <see langword="false"/> when
-    /// <paramref name="node"/> is not the rebinding of a ref local.
+    /// Writes <c>&lt;name&gt; = &lt;pointer&gt;</c> for the statement <c>a = ref y;</c> and
+    /// <c>(*(&lt;name&gt; = &lt;pointer&gt;))</c> where the assignment is part of an expression, or returns
+    /// <see langword="false"/> when <paramref name="node"/> is not the rebinding of a ref local.
     /// </summary>
     public static bool TryWriteRebinding(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
@@ -175,31 +176,21 @@ internal static class RefLocals
             return false;
         }
 
-        // [WHY] `(r = ref p).Counted`: C# reads the variable that r now binds, and the C++ assignment yields the pointer
-        var isReceiver = IsReceiverOfMemberOrElementAccess(node);
-        context.Emitter.Writer.Append(isReceiver ? "(*(" : "");
+        // [WHY] In C# the assignment is the variable that r now binds, wherever it stands (a receiver, an argument, an
+        // initializer, a target); the C++ assignment yields the pointer, so the expression dereferences it
+        var isUsed = !IsStatement(node);
+        context.Emitter.Writer.Append(isUsed ? "(*(" : "");
         CppNameResolver.AppendSymbolName(local, ref context);
         context.Emitter.Writer.Append('=');
         context.Visitor.Visit(node.Right);
-        context.Emitter.Writer.Append(isReceiver ? "))" : "");
+        context.Emitter.Writer.Append(isUsed ? "))" : "");
         return true;
     }
 
-    private static bool IsReceiverOfMemberOrElementAccess(AssignmentExpressionSyntax node)
-    {
-        SyntaxNode current = node;
-        while (current.Parent is ParenthesizedExpressionSyntax parenthesized)
-        {
-            current = parenthesized;
-        }
-
-        return current.Parent switch
-        {
-            MemberAccessExpressionSyntax access => access.Expression == current,
-            ElementAccessExpressionSyntax element => element.Expression == current,
-            _ => false
-        };
-    }
+    // Whether nothing reads the value of the assignment: a statement, or an initializer or incrementor of a for
+    private static bool IsStatement(AssignmentExpressionSyntax node) =>
+        node.Parent is ExpressionStatementSyntax ||
+        (node.Parent is ForStatementSyntax loop && loop.Condition != node);
 
     /// <summary>
     /// Writes <c>{ &lt;type&gt;* e = &amp;__curius_foreach_e_&lt;n&gt;; &lt;body&gt; }</c>, the body of a

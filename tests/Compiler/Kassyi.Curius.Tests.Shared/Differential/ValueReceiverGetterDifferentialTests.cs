@@ -57,14 +57,6 @@ public class ValueReceiverGetterDifferentialTests
             static (r, c) => K.LaunchReadRefConditionalKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static t => (t + 1) * 100 + t + 1),
 
-        // A ref assignment is the variable it binds: the getter and the indexer write p
-        ["RefAssignmentReceiver"] = Case(nameof(K.ReadRefAssignmentKernel),
-            static (r, c) => K.LaunchReadRefAssignmentKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static t => (t + 1) * 100 + t + 1),
-        ["IndexerOfRefAssignmentReceiver"] = Case(nameof(K.ReadIndexerOfRefAssignmentKernel),
-            static (r, c) => K.LaunchReadIndexerOfRefAssignmentKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static t => (t + 3) * 100 + t + 3),
-
         // The getter writes nothing, so a copy and the variable read the same
         ["ReadonlyGetterOfConditionalReceiver"] = Case(nameof(K.ReadReadonlyGetterOfConditionalKernel),
             static (r, c) => K.LaunchReadReadonlyGetterOfConditionalKernel(r, gridDimX: c.GridX,

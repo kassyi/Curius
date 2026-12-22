@@ -233,6 +233,8 @@ internal static class RefSyntaxHelper
             ElementAccessExpressionSyntax element => ClassifyElementAccess(element, model),
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => CppLocation.Storage,
             ConditionalExpressionSyntax { WhenTrue: RefExpressionSyntax } or ConditionalExpressionSyntax { WhenFalse: RefExpressionSyntax } => CppLocation.Storage,
+            // [WHY] A ref assignment (r = ref p) is the variable it binds, and RefLocals writes it as that location
+            AssignmentExpressionSyntax { Right: RefExpressionSyntax } => CppLocation.Storage,
             InvocationExpressionSyntax invocation => ClassifyInvocation(invocation, model),
             var keyword when FieldKeywordExpression.TryGetBackingField(keyword, model, out var backingField) =>
                 ClassifySymbol(backingField),
@@ -394,7 +396,8 @@ internal static class RefSyntaxHelper
 
         // A ref conditional (c ? ref a : ref b) is a C# variable, the one of its branches, so a member chain on it is
         // that variable's location, not a value to copy
-        return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or AssignmentExpressionSyntax;
+        return current is ConditionalExpressionSyntax { WhenTrue: not RefExpressionSyntax } or
+            AssignmentExpressionSyntax { Right: not RefExpressionSyntax };
     }
 
     // [WHY] The prelude writes a property of an imported type (Value and HasValue of a Nullable<T>, Length of an array
