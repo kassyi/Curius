@@ -1,4 +1,6 @@
 #nullable enable
+using System;
+using System.Runtime.CompilerServices;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -29,6 +31,12 @@ public partial struct RefAssignmentCounter
         }
     }
 
+    public int Plain
+    {
+        get { return X; }
+        set { X = value; }
+    }
+
     [GpuDeviceFunction]
     public int Add(int step)
     {
@@ -37,11 +45,20 @@ public partial struct RefAssignmentCounter
     }
 }
 
+/// <summary>An inline array that a ref local selects.</summary>
+[InlineArray(4)]
+public struct RefAssignmentBuffer
+{
+    private int _element;
+}
+
 /// <summary>
 /// Kernels that use a ref assignment <c>(r = ref p)</c> as an expression: in C# it is the variable <c>p</c> that
 /// <c>r</c> now binds, in every position a variable can stand in. Each device function returns
 /// <c>read * 100 + variable</c> for the thread index <c>t</c>, with <c>p</c> at <c>t</c> and the variable that
-/// <c>r</c> bound before at 1000.
+/// <c>r</c> bound before at 1000. The functions named <c>Order...</c> use <c>r</c> first and bind it to <c>p</c> later in
+/// the same expression: C# finds the variable that the first use names before it runs the later operand, so that use is
+/// still <c>q</c>. They return <see cref="Pack"/> of the value read, <c>q</c> (at 40 before) and <c>p</c>.
 /// </summary>
 public static partial class RefAssignmentDifferentialKernels
 {
@@ -198,6 +215,17 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuKernel]
     public static void ValueKernel(int[] result) => result[ThreadIndex.X] = Value(ThreadIndex.X);
 
+    // As an operand it is the value of the element it binds
+    [GpuKernel]
+    public static void OperandKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> log = stackalloc int[2];
+        log[1] = t + 5;
+        ref int r = ref log[0];
+        result[t] = (r = ref log[1]) + 1;
+    }
+
     // A ref readonly local names p as readonly, so the getter writes a copy
     [GpuDeviceFunction]
     public static int ReadonlyGetter(int t)
@@ -225,4 +253,290 @@ public static partial class RefAssignmentDifferentialKernels
 
     [GpuKernel]
     public static void ReadonlyMethodKernel(int[] result) => result[ThreadIndex.X] = ReadonlyMethod(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    private static int Pack(int read, int q, int p) => read * 1000000 + q * 1000 + p;
+
+    [GpuDeviceFunction]
+    private static int AddTo(ref int target, int step)
+    {
+        target += step;
+        return target;
+    }
+
+    [GpuDeviceFunction]
+    private static int AddToCounter(ref RefAssignmentCounter counter, int step)
+    {
+        counter.X += step;
+        return counter.X;
+    }
+
+    [GpuDeviceFunction]
+    private static int Combine(in RefAssignmentCounter counter, int step) => counter.X * 3 + step;
+
+    [GpuDeviceFunction]
+    private static int BumpBy(this ref RefAssignmentCounter counter, int step)
+    {
+        counter.X += step;
+        return counter.X;
+    }
+
+    // The target of an assignment is found before its value: q.X is written
+    [GpuDeviceFunction]
+    public static int OrderFieldTarget(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        r.X = (r = ref p).X + 1;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderFieldTargetKernel(int[] result) => result[ThreadIndex.X] = OrderFieldTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderWholeTarget(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        r = (r = ref p);
+        q.X += 3;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderWholeTargetKernel(int[] result) => result[ThreadIndex.X] = OrderWholeTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderIntTarget(int t)
+    {
+        int p = t;
+        int q = 40;
+        ref int r = ref q;
+        r = (r = ref p) + 1;
+        return Pack(0, q, p);
+    }
+
+    [GpuKernel]
+    public static void OrderIntTargetKernel(int[] result) => result[ThreadIndex.X] = OrderIntTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderCompoundTarget(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        r.X += (r = ref p).X + 1;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderCompoundTargetKernel(int[] result) => result[ThreadIndex.X] = OrderCompoundTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderCoalesceTarget(int t)
+    {
+        int? p = t;
+        int? q = null;
+        ref int? r = ref q;
+        r ??= (r = ref p);
+        return Pack(0, q ?? 9, p ?? 9);
+    }
+
+    [GpuKernel]
+    public static void OrderCoalesceTargetKernel(int[] result) => result[ThreadIndex.X] = OrderCoalesceTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderDeconstruction(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        int a;
+        (r.X, a) = ((r = ref p).X + 1, 2);
+        return Pack(a, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderDeconstructionKernel(int[] result) => result[ThreadIndex.X] = OrderDeconstruction(ThreadIndex.X);
+
+    // So is the receiver of a setter
+    [GpuDeviceFunction]
+    public static int OrderSetterTarget(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        r.Plain = (r = ref p).X + 1;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderSetterTargetKernel(int[] result) => result[ThreadIndex.X] = OrderSetterTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderSetterCompound(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        r.Plain += (r = ref p).X + 1;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderSetterCompoundKernel(int[] result) => result[ThreadIndex.X] = OrderSetterCompound(ThreadIndex.X);
+
+    // An argument passed by reference is bound before the arguments after it
+    [GpuDeviceFunction]
+    public static int OrderRefFieldArgument(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        int a = AddTo(ref r.X, (r = ref p).X);
+        return Pack(a, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderRefFieldArgumentKernel(int[] result) => result[ThreadIndex.X] = OrderRefFieldArgument(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderRefArgument(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        int a = AddToCounter(ref r, (r = ref p).X);
+        return Pack(a, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderRefArgumentKernel(int[] result) => result[ThreadIndex.X] = OrderRefArgument(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderInArgument(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        int a = Combine(in r, (r = ref p).X);
+        return Pack(a, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderInArgumentKernel(int[] result) => result[ThreadIndex.X] = OrderInArgument(ThreadIndex.X);
+
+    // The receiver of a call is found before its arguments
+    [GpuDeviceFunction]
+    public static int OrderReceiver(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        int a = r.Add((r = ref p).X);
+        return Pack(a, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderReceiverKernel(int[] result) => result[ThreadIndex.X] = OrderReceiver(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderExtensionReceiver(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        int a = r.BumpBy((r = ref p).X);
+        return Pack(a, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderExtensionReceiverKernel(int[] result) => result[ThreadIndex.X] = OrderExtensionReceiver(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderIndexerReceiver(int t)
+    {
+        var p = new RefAssignmentCounter { X = t };
+        var q = new RefAssignmentCounter { X = 40 };
+        ref var r = ref q;
+        int a = r[(r = ref p).X];
+        return Pack(a, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderIndexerReceiverKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerReceiver(ThreadIndex.X);
+
+    // So is the inline array of an element
+    [GpuDeviceFunction]
+    public static int OrderInlineArrayTarget(int t)
+    {
+        var p = new RefAssignmentBuffer();
+        var q = new RefAssignmentBuffer();
+        p[0] = t % 3 + 1;
+        q[0] = 5;
+        ref var r = ref q;
+        r[(r = ref p)[0]] = 7;
+        return Pack(0, q[t % 3 + 1], p[t % 3 + 1]);
+    }
+
+    [GpuKernel]
+    public static void OrderInlineArrayTargetKernel(int[] result) => result[ThreadIndex.X] = OrderInlineArrayTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderInlineArrayRead(int t)
+    {
+        var p = new RefAssignmentBuffer();
+        var q = new RefAssignmentBuffer();
+        p[0] = t % 3 + 1;
+        q[0] = 5;
+        ref var r = ref q;
+        q[1] = 11;
+        q[2] = 12;
+        q[3] = 13;
+        int a = r[(r = ref p)[0]];
+        return Pack(a, r[0], p[0]);
+    }
+
+    [GpuKernel]
+    public static void OrderInlineArrayReadKernel(int[] result) => result[ThreadIndex.X] = OrderInlineArrayRead(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderSpanTarget(int t)
+    {
+        int[] first = new int[4];
+        int[] second = new int[4];
+        Span<int> p = first;
+        Span<int> q = second;
+        p[0] = t % 3 + 1;
+        q[t % 3 + 1] = 5;
+        ref var r = ref q;
+        r[(r = ref p)[0]] = 7;
+        return Pack(0, q[t % 3 + 1], p[t % 3 + 1]);
+    }
+
+    [GpuKernel]
+    public static void OrderSpanTargetKernel(int[] result) => result[ThreadIndex.X] = OrderSpanTarget(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    public static int OrderSpanRead(int t)
+    {
+        int[] first = new int[4];
+        int[] second = new int[4];
+        Span<int> p = first;
+        Span<int> q = second;
+        p[0] = t % 3 + 1;
+        q[0] = 5;
+        ref var r = ref q;
+        q[1] = 11;
+        q[2] = 12;
+        q[3] = 13;
+        int a = r[(r = ref p)[0]];
+        return Pack(a, r[0], p[0]);
+    }
+
+    [GpuKernel]
+    public static void OrderSpanReadKernel(int[] result) => result[ThreadIndex.X] = OrderSpanRead(ThreadIndex.X);
 }

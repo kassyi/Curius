@@ -56,6 +56,13 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
             return;
         }
 
+        // C++17 sequences E1[E2], but MSVC does not when operator[] is a member function (an [InlineArray], a span)
+        if (RefBindings.IsReceiverRebound(node, context.Query.SemanticModel))
+        {
+            AppendElementOfBoundReceiver(node, ref context);
+            return;
+        }
+
         // An element of a stack array or an [InlineArray] goes through the check of its index (ElementBounds)
         context.Visitor.Visit(node.Expression);
         using (context.Emitter.Writer.Brackets())
@@ -65,5 +72,31 @@ public sealed class ElementAccessExpressionTranspilerRule : SyntaxNodeTranspiler
                 ElementBoundsEmitter.AppendIndex(node, ref context);
             }
         }
+    }
+
+    // ([&]() -> decltype(auto) { auto&& __curius_seq_0 = <receiver>; auto __curius_seq_1 = <index>;
+    //   return __curius_seq_0[__curius_seq_1]; }())
+    // An array is a reference whose value is read before the index; any other receiver is the variable itself
+    private static void AppendElementOfBoundReceiver(ElementAccessExpressionSyntax node, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        var index = node.ArgumentList.Arguments[0].Expression;
+        if (ArrayNullCheck.IsIndexOrRange(index, model))
+        {
+            DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerReceiverInterference, ref context);
+            return;
+        }
+
+        var plan = ArrayNullCheckEmitter.PlanElementStore(node, model, context.Emitter.ErrorSites,
+            context.Emitter.CurrentMemberName);
+        var writer = context.Emitter.Writer;
+        using var sequence = EvaluationOrder.BeginSequence(writer, "decltype(auto)");
+        var receiver = EvaluationOrder.DeclareTemp(ref context, node.Expression,
+            reference: plan.BindsArrayByReference || model.GetTypeSymbol(node.Expression) is not IArrayTypeSymbol);
+        var indexTemp = EvaluationOrder.BeginDeclaration(ref context);
+        ArrayElementIndex.Append(index, ref context);
+        writer.AppendLine(";");
+        sequence.Return();
+        ArrayNullCheckEmitter.AppendElementOfTemps(in plan, receiver, indexTemp, writer);
     }
 }

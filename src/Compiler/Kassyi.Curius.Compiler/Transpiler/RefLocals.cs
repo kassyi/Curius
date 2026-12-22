@@ -178,7 +178,7 @@ internal static class RefLocals
 
         // [WHY] In C# the assignment is the variable that r now binds, wherever it stands (a receiver, an argument, an
         // initializer, a target); the C++ assignment yields the pointer, so the expression dereferences it
-        var isUsed = !IsStatement(node);
+        var isUsed = !RefBindings.IsStatement(node);
         context.Emitter.Writer.Append(isUsed ? "(*(" : "");
         CppNameResolver.AppendSymbolName(local, ref context);
         context.Emitter.Writer.Append('=');
@@ -186,11 +186,6 @@ internal static class RefLocals
         context.Emitter.Writer.Append(isUsed ? "))" : "");
         return true;
     }
-
-    // Whether nothing reads the value of the assignment: a statement, or an initializer or incrementor of a for
-    private static bool IsStatement(AssignmentExpressionSyntax node) =>
-        node.Parent is ExpressionStatementSyntax ||
-        (node.Parent is ForStatementSyntax loop && loop.Condition != node);
 
     /// <summary>
     /// Writes <c>{ &lt;type&gt;* e = &amp;__curius_foreach_e_&lt;n&gt;; &lt;body&gt; }</c>, the body of a

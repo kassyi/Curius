@@ -140,6 +140,18 @@
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderDeconstruction", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", reason: "known, an initializer writes the new value", count: 2}
@@ -414,6 +426,7 @@
 - {file: "TestCases/Analyzers/StackLinqState/StackLinqStructSumKernels.cu.cs", method: "StackLinqMoney.op_Addition", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/StackLinqState/StackLinqStructSumKernels.cu.cs", method: "TestKernelContainer.StackLinqStructSumKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "TestCases/Analyzers/StaticMemberAccess_HappyPath.cs", method: "KHappy.HappyKernel", reason: "known, a nameof is a constant", count: 1}
+- {file: "TestCases/Analyzers/StructIndexerUnsupported.cu.cs", method: "StructIndexerUnsupported.ReboundReceiverKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/StructSizeDiagnostics.cs", method: "StructSizeDiagnosticKernels.AtLimitKernel", reason: "known, a discard is written by no one", count: 1}
 - {file: "TestCases/Analyzers/StructSizeDiagnostics.cs", method: "StructSizeDiagnosticKernels.GridScratchKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/StructSizeDiagnostics.cs", method: "StructSizeDiagnosticKernels.OverLimitKernel", reason: "known, a discard is written by no one", count: 1}
