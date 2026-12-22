@@ -196,11 +196,25 @@ internal static class StructTranspiler
             return;
         }
 
+        // [WHY] The analyzer transpiles the kernels concurrently, so which of the two types came first differs between
+        // runs: the message names them in a fixed order
+        var (first, second) = IsNamedBefore(other, type) ? (other, type) : (type, other);
         context.Reporter.Fail(CuriusDiagnostics.DeviceExportNameCollision,
-            type.Locations.AsStackEnumerable().FirstOrDefault(static l => l.IsInSource) ?? Location.None,
-            type.ToDisplayString(), type.ContainingAssembly.Name, other.ContainingAssembly.Name, cppName);
+            FindSourceLocation(context.Emitter.MethodSymbol) ?? FindSourceLocation(first) ?? FindSourceLocation(second) ??
+            Location.None, first.ToDisplayString(), first.ContainingAssembly.Name, second.ContainingAssembly.Name, cppName);
         context.Emitter.Writer.AppendLine("#error \"two types share one C++ name\"");
     }
+
+    private static bool IsNamedBefore(INamedTypeSymbol a, INamedTypeSymbol b)
+    {
+        var byAssembly = string.CompareOrdinal(a.ContainingAssembly.Name, b.ContainingAssembly.Name);
+        return byAssembly != 0
+            ? byAssembly < 0
+            : string.CompareOrdinal(a.ToDisplayString(), b.ToDisplayString()) < 0;
+    }
+
+    private static Location? FindSourceLocation(ISymbol? symbol) =>
+        symbol?.Locations.AsStackEnumerable().FirstOrDefault(static l => l.IsInSource);
 
     /// <summary>
     /// Writes into <see cref="StructSourceCollector.Discovered"/> the definitions of the structs that

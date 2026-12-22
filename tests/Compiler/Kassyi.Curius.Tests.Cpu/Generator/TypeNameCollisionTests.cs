@@ -81,8 +81,8 @@ public class TypeNameCollisionTests
         return image.ToArray();
     }
 
-    // The text that the generator writes in place of the kernel source where two types reach one C++ name
-    private const string SharedNameError = "#error \"\"<no original span>: CURI0090: ";
+    // Part of the text, after the place, that the generator writes where two types reach one C++ name
+    private const string SharedNameError = "): CURI0090: ";
 
     // A library that declares the types and no device function, so it has no device export record
     private const string TypesOnlyLibrarySource = """
@@ -343,6 +343,52 @@ public class TypeNameCollisionTests
         Assert.True(run.Analyzer.Concat(run.Generator).Any(static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id),
             string.Join(";", run.Analyzer.Concat(run.Generator).Select(static d => d.Id)));
         Assert.Contains(SharedNameError, GeneratedText(run.Output, input), StringComparison.Ordinal);
+    }
+
+    // The type that a kernel uses first is not the one that the message names first: that would differ between runs,
+    // because the analyzer transpiles the kernels concurrently
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu", "X", "Y")]
+    [InlineData("Cpu", "Y", "X")]
+    [InlineData("Cuda", "X", "Y")]
+    [InlineData("Cuda", "Y", "X")]
+    public async Task Analyze_TwoReferencedTypesInEitherOrder_ReportsOneMessageAtTheKernel(string dialect, string first,
+        string second)
+    {
+        var x = MetadataReference.CreateFromImage(BuildLibrary("AliasedLibX")).WithAliases(["X"]);
+        var y = MetadataReference.CreateFromImage(BuildLibrary("AliasedLibY")).WithAliases(["Y"]);
+        var source = $$"""
+            extern alias X;
+            extern alias Y;
+            using Kassyi.Curius.Core;
+            namespace CollisionRun
+            {
+                public static partial class OrderedPairKernels
+                {
+                    [GpuKernel]
+                    public static void OrderedPairKernel(int[] o)
+                    {
+                        var a = new {{first}}::N.T { V = 1 };
+                        var b = new {{second}}::N.T { V = 2 };
+                        o[ThreadIndex.X] = a.V + b.V;
+                    }
+                }
+            }
+            """;
+        var input = RoslynTestUtility.CreateCompilation(source).AddReferences(x, y);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
+
+        var reported = Assert.Single(run.Analyzer.Where(static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id));
+        Assert.StartsWith("'N.T' of 'AliasedLibX' and the same path in 'AliasedLibY'", reported.GetMessage(),
+            StringComparison.Ordinal);
+        Assert.True(reported.Location.IsInSource);
+        Assert.Equal("OrderedPairKernel",
+            reported.Location.SourceTree?.GetText().ToString(reported.Location.SourceSpan));
+        // The generated source states the same failure at the same place
+        Assert.Contains(KernelDiagnostics.FindStatedFailures(run),
+            static f => f.Failure.EndsWith(": CURI0090", StringComparison.Ordinal) && f.IsReported);
     }
 
     // A namespace path that equals the path of a nested type of a reference: N.O.I of the source and N.O+I of X
