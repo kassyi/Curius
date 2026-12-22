@@ -88,7 +88,9 @@ internal static class ImportedStructMembers
     // Read from the method names of the metadata: GetMembers on every type would make a symbol of each member of the
     // assembly, which its symbol keeps for as long as a compilation references it. Measured on an assembly of about
     // 18,000 tests: 1.5 ms and no memory kept, against 400 ms or more and 40 MB for the symbols. A reference to a
-    // project has no metadata, and its symbols are walked
+    // project has no metadata, and its symbols are walked.
+    // [WHY] An exception to the ban on reflection: the search runs only inside the compiler, at build time. The
+    // generated code and the runtime libraries do not contain it, so it has no effect on the speed of a kernel or launch
     private static bool DeclaresTruthOperator(IAssemblySymbol assembly)
     {
         foreach (var module in assembly.Modules)
