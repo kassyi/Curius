@@ -135,12 +135,14 @@ Four overlapping forms that include a writable argument cannot share one device 
 
 | Overlapping Form | Reason | Mitigation |
 | :--- | :--- | :--- |
-| Converted members of different element types, or a converted member overlapping a raw-byte member | Host-to-device layouts differ incompatibly. | Use an element type whose device layout matches its host layout, or copy one argument. |
+| Converted members of different element types, or a converted member overlapping a raw-byte member (such as one `int` field of an element passed by `in`) | Host-to-device layouts differ incompatibly. | Use an element type whose device layout matches its host layout, or copy one argument. |
 | Converted members that do not start at each other's element boundaries | Element-wise conversion cannot align both views. | Use an element type whose device layout matches its host layout, or copy one argument. |
-| Views in struct fields of converted elements (any element that holds a reference counts as converted) that overlap only each other or a `T[]` field, with no argument of that element type | Only an argument tells the launcher how to convert the group as a whole. Two `T[]` fields that hold one array are not affected: they share it. | Pass the array as an argument as well, or hold it in `T[]` fields. |
+| Views in struct fields of converted elements (any element that holds a reference counts as converted) that overlap only each other or a `T[]` field, with no array, view, `ref` or `in` argument of that element type (a struct that holds such elements is not one) | Only such an argument tells the launcher how to convert the group as a whole. Two `T[]` fields that hold one array are not affected: they share it. | Pass the array as an argument as well, or hold it in `T[]` fields. |
 | Members overlapping at offsets no device address can align for all element types (by device alignment, not size) | C# leaves misaligned views (`MemoryMarshal.Cast`) platform-defined; throws on CUDA and CPU paths alike. | Pass views whose offsets differ by a multiple of the element alignment, or copy one view. |
 
 On CPU paths, an all-`[In]` overlapping group receives one shared copy: `Span<T>` / `ReadOnlySpan<T>` reinterprets bytes, `Memory<T>` / `ReadOnlyMemory<T>` views them through `MemoryManager<T>`, and same-size arrays (`int[]` as `uint[]`) share the copy. The copy is typed by array-backed members (`T[]`, `ArraySegment<T>`, `ImmutableArray<T>`), which must agree on element size and never reinterpret reference-holding elements; otherwise CPU paths throw `NotSupportedException`.
+
+To compare a view that a struct argument holds, the launcher pins it, also when nothing overlaps. If the view comes from a `MemoryManager<T>` whose `Pin` throws, the launch throws that exception.
 
 ### `in` / `ref readonly` Parameters Beside Writable Arguments
 
@@ -161,7 +163,7 @@ A kernel can receive an `in` / `ref readonly` parameter by address. It does so w
 
 The launcher decides at run time. It compares the `in` argument against the other by-reference arguments and copies it in only. It runs the by-address kernel form only when an overlap exists; without an alias, it runs the by-value form.
 
-Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back.
+Writes through an `in` struct to arrays it holds reach the caller's arrays. The struct itself is not written back. This also holds when the struct is an element of an `[In]` array argument: the arrays of that one element are the caller's, and the other elements hold copies.
 
 On the launcher, every `in` / `ref readonly` kernel parameter that is not an array or a `ref struct` is emitted as `in T`, whatever the other parameters are. Callers may omit `in`, which passes a copy for literals, conversions, or properties. But method groups of such launchers do not convert to delegates without `in`.
 

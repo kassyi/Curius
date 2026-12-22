@@ -134,13 +134,15 @@ public static class HostAliasCopies
     /// The range list of <see cref="HostAliasGroups.Find"/>, with the arguments still pinned.
     /// </param>
     /// <param name="current">The caller's reference to fall back to when the group passes the caller's memory.</param>
+    /// <param name="copies">As for <see cref="TryGetHostCopy{T}"/>.</param>
+    /// <param name="copyArrays">As for <see cref="TryGetHostCopy{T}"/>.</param>
     /// <typeparam name="T">The type of the <c>in</c> parameter.</typeparam>
     /// <exception cref="NotSupportedException">
     /// The group's copy holds references of another element type, or the member has references and does not start at
     /// an element boundary.
     /// </exception>
     public static ref readonly T GetHostReference<T>(HostAliasGroups groups, int index, ReadOnlySpan<nint> ranges,
-        in T current)
+        in T current, HostArrayCopies? copies = null, HostArrayElementCopy<T>? copyArrays = null)
     {
         if (!groups.IsMember(index))
         {
@@ -153,17 +155,17 @@ public static class HostAliasCopies
             return ref current;
         }
 
-        return ref GetHostElement<T>(ref group, groups, index, ranges);
+        return ref GetHostElement(ref group, groups, index, ranges, copies, copyArrays);
     }
 
     // The first element of member <index> inside a KernelGetsCopy group's host copy, typed as T
     private static ref T GetHostElement<T>(ref HostAliasGroup group, HostAliasGroups groups, int index,
-        ReadOnlySpan<nint> ranges)
+        ReadOnlySpan<nint> ranges, HostArrayCopies? copies = null, HostArrayElementCopy<T>? copyArrays = null)
     {
         if (RuntimeHelpers.IsReferenceOrContainsReferences<T>())
         {
             // Elements with references are never reinterpreted: one typed copy serves every member
-            if (!TryGetHostCopy<T>(groups, index, ranges, out var copy, out var start))
+            if (!TryGetHostCopy(groups, index, ranges, out var copy, out var start, copies, copyArrays))
             {
                 throw new InvalidOperationException("Expected a copy for a KernelGetsCopy group member.");
             }

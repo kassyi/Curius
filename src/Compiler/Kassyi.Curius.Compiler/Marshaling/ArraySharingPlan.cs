@@ -208,12 +208,25 @@ internal readonly struct ArraySharingPlan
 
     /// <summary>
     /// CPU: whether <c>in</c> parameter <paramref name="index"/> keeps a <c>ref readonly</c> local in the launcher
-    /// that rebinds to its group's copy when every member of the group is copied in only. Converted structs stay on
-    /// <c>HostAliasStaging</c> instead.
+    /// that rebinds to its group's copy when every member of the group is copied in only.
     /// </summary>
     public bool TakesInReferenceGroupCopy(int index) =>
-        _parameters[index] is { IsInReference: true, IsCpuConvertedStruct: false } &&
+        _parameters[index].IsInReference &&
+        (!_parameters[index].IsCpuConvertedStruct || TakesConvertedInReferenceGroupCopy(index)) &&
         Aliases.MayTakeGroupCopy(index);
+
+    /// <summary>
+    /// CPU: whether <see cref="TakesInReferenceGroupCopy"/> holds for a struct that the launcher converts, when it is a
+    /// candidate. The managed kernel reads the copy, and the conversion of the group for the native one starts from it
+    /// (<see cref="LaunchAliasPlan.ForCpu"/>).
+    /// </summary>
+    /// <remarks>
+    /// A copy of a struct that holds arrays needs the launch's table for them. Without the table no <c>[In]</c> argument
+    /// has elements that hold arrays, so no member of the group writes it and the caller's struct serves as well.
+    /// </remarks>
+    public bool TakesConvertedInReferenceGroupCopy(int index) =>
+        _parameters[index] is { IsInReference: true, IsCpuConvertedStruct: true } shape &&
+        (shape.CpuCopyArraysMethodName is null || UsesCopyTable);
 
     /// <summary>
     /// CPU: whether <paramref name="other"/> is an <c>[In]</c> <c>T[]</c> before <c>[In]</c> <c>T[]</c>

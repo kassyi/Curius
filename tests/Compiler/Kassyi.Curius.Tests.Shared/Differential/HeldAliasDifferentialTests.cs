@@ -217,4 +217,70 @@ public sealed class HeldAliasDifferentialTests
     public void WriteThroughSecondField_SameArrayOfAutoLayoutElements_OneMemory() =>
         RunAuto(static (leaves, seen) => K.LaunchTwoAutoArrayFieldsKernel(
             new HeldAutoLeafTwin { First = leaves, Second = leaves }, seen, blockDimX: 1));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughInHolders_NullableMemoryFieldAndSlice_OneCopyThatTheCallerNeverSees() =>
+        RunRef(static (bags, seen) => K.LaunchInRefOptMemoryFieldAndInSliceKernel(
+            [new HeldRefBagOptMemory { Bags = bags.AsMemory() }], bags.AsSpan(1, 2), seen, blockDimX: 1),
+            [1, 2, 3, 4], [12, 102]);
+
+    // The in argument is the first element, at the address of the array itself, or an element inside the array
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughInHolder_InElementOfTheSameArray_OneCopyThatTheCallerNeverSees(int index) =>
+        RunRef((bags, seen) => K.LaunchInRefArrayFieldAndInElementKernel(
+            [new HeldRefBagHolder { Bags = bags }], in bags[index], index, seen, blockDimX: 1),
+            [1, 2, 3, 4], [index + 11]);
+
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughInArray_InElementOfTheSameArray_OneCopyThatTheCallerNeverSees(int index) =>
+        RunRef((bags, seen) => K.LaunchInRefArrayAndInElementKernel(
+            bags, in bags[index], index, seen, blockDimX: 1),
+            [1, 2, 3, 4], [index + 11]);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughInElement_ArrayThatTheElementHolds_TheCallerGetsTheWrite() =>
+        RunRef(static (bags, seen) => K.LaunchInRefArrayFieldAndWrittenInElementKernel(
+            [new HeldRefBagHolder { Bags = bags }], in bags[1], seen, blockDimX: 1),
+            [1, 2, 3, 4], [101], [0, 101, 2, 3]);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughInHolder_InElementOfAutoLayout_OneCopyThatTheCallerNeverSees()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var leaves = Enumerable.Range(1, 4).Select(static i => new HeldAutoLeaf { Tag = i }).ToArray();
+            var seen = new int[1];
+            path.Run(() => K.LaunchInAutoArrayFieldAndInElementKernel(
+                [new HeldAutoLeafHolder { Leaves = leaves }], in leaves[1], seen, blockDimX: 1));
+
+            AssertValues(path, "observed", [12], seen);
+            AssertValues(path, "tags", [1, 2, 3, 4], leaves.Select(static l => l.Tag).ToArray());
+        }
+    }
+
+    // The in argument is a field of an element, so no element type covers the memory that both arguments share
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void OverlapOfArrayField_InFieldOfAnElement_ThrowsNotSupported()
+    {
+        foreach (var path in Paths())
+        {
+            path.Preflight?.Invoke();
+            var bags = NewBags();
+            var exception = Assert.Throws<NotSupportedException>(() => path.Run(() => K.LaunchRefArrayFieldAndInTagKernel(
+                new HeldRefBagHolder { Bags = bags }, in bags[0].Tag, new int[1], blockDimX: 1)));
+
+            Assert.Contains("'tag'", exception.Message, StringComparison.Ordinal);
+        }
+    }
 }

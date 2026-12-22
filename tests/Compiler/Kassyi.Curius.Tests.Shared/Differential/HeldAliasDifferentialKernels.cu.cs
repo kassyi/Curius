@@ -51,6 +51,12 @@ public struct HeldRefBagSegment
     public ArraySegment<HeldRefBag> Bags;
 }
 
+/// <summary>A struct that holds a nullable <see cref="Memory{T}"/> of <see cref="HeldRefBag"/>.</summary>
+public struct HeldRefBagOptMemory
+{
+    public Memory<HeldRefBag>? Bags;
+}
+
 /// <summary>An element whose layout the host chooses (auto layout), so the launcher converts it; it holds no reference.</summary>
 [StructLayout(LayoutKind.Auto)]
 public struct HeldAutoLeaf
@@ -311,6 +317,88 @@ public static partial class HeldAliasDifferentialKernels
             observed[0] = t.Second[1].Tag;
             t.Second[2].Tag += 100;
             observed[1] = t.First[2].Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void InRefOptMemoryFieldAndInSliceKernel(
+        [In] HeldRefBagOptMemory[] holders,
+        [In] Span<HeldRefBag> slice,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            holders[0].Bags.GetValueOrDefault().Span[1].Tag += 10;
+            observed[0] = slice[0].Tag;
+            slice[1].Data[0] += 100;
+            observed[1] = holders[0].Bags.GetValueOrDefault().Span[2].Data[0];
+        }
+    }
+
+    // The other argument is one element of the array, passed by in; the kernel writes the array of the next element
+    [GpuKernel]
+    public static void InRefArrayFieldAndInElementKernel(
+        [In] HeldRefBagHolder[] holders,
+        in HeldRefBag element,
+        int index,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            holders[0].Bags[index + 1].Data[0] += 100;
+            holders[0].Bags[index].Tag += 10;
+            observed[0] = element.Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void InAutoArrayFieldAndInElementKernel(
+        [In] HeldAutoLeafHolder[] holders,
+        in HeldAutoLeaf element,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            holders[0].Leaves[1].Tag += 10;
+            observed[0] = element.Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void InRefArrayAndInElementKernel(
+        [In] HeldRefBag[] bags,
+        in HeldRefBag element,
+        int index,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            bags[index + 1].Data[0] += 100;
+            bags[index].Tag += 10;
+            observed[0] = element.Tag;
+        }
+    }
+
+    // The kernel writes the array that the in argument itself holds
+    [GpuKernel]
+    public static void InRefArrayFieldAndWrittenInElementKernel(
+        [In] HeldRefBagHolder[] holders,
+        in HeldRefBag element,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            element.Data[0] += 100;
+            observed[0] = holders[0].Bags[1].Data[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void RefArrayFieldAndInTagKernel(HeldRefBagHolder h, in int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = tag + h.Bags[1].Tag;
         }
     }
 }

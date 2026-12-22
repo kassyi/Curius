@@ -123,6 +123,13 @@ internal readonly record struct KernelParameterShape
     public string? CpuHoldsArrayMethodName { get; init; }
 
     /// <summary>
+    /// <c>AotContexts.CopyArrays_{key}</c> of a user struct or <c>Nullable&lt;T&gt;</c> that holds arrays or views,
+    /// otherwise <see langword="null"/>: the CPU method that gives a copy of the struct copies of its arrays. For the
+    /// element of an array-like parameter see <see cref="ParameterTransfer.ConvertedElementCopyArraysMethodName"/>.
+    /// </summary>
+    public string? CpuCopyArraysMethodName { get; init; }
+
+    /// <summary>
     /// <c>AotContexts.AliasHeldArrays_{key}</c> of a user struct with <see cref="HasArrayFields"/>, or of the element
     /// of an array-like parameter whose element is such a struct, otherwise <see langword="null"/>: the method that
     /// adds the arrays that the argument (or any of its elements) holds in its fields to the launcher's comparison by
@@ -506,6 +513,10 @@ internal readonly record struct KernelParameterShape
             CpuHoldsArrayMethodName = hasArrayFields
                 ? AotHostNames.GetQualifiedHoldsArrayMethodName(marshaledType, kernelClass)
                 : null,
+            CpuCopyArraysMethodName = marshaledType is INamedTypeSymbol structType &&
+                StructHelperMethods.Of(structType, HostDialects.Cpu).Has(StructHelpers.CopyArrays)
+                    ? AotHostNames.GetQualifiedCopyArraysMethodName(marshaledType, kernelClass)
+                    : null,
             HeldArraysMethodName = hasArrayFields
                 ? AotHostNames.GetQualifiedAliasHeldArraysMethodName(marshaledType, kernelClass)
                 : null,

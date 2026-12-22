@@ -218,6 +218,85 @@ public class HostAliasHeldArraysTests
         }
     }
 
+    // The array and the view of a writable argument that overlap nothing else: an element that holds them as well, in the
+    // copy of a group of [In] arguments, keeps the caller's memory
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void ShareCopies_WritableEntriesInNoGroup_AreKept()
+    {
+        int[] grouped = [1, 2, 3, 4];
+        int[] array = [5, 6];
+        int[] viewed = [7, 8];
+        int[] readOnly = [9];
+        var held = new HostAliasHeldArrays { CopiesBack = false };
+        try
+        {
+            held.Add(grouped, deviceAlignment: 4);
+            held.AddView<int>(grouped.AsMemory(1, 2), writable: true, deviceAlignment: 4);
+            held.Add(readOnly, deviceAlignment: 4);
+            held.CopiesBack = true;
+            held.Add(array, deviceAlignment: 4);
+            held.AddView<int>(viewed.AsMemory(), writable: true, deviceAlignment: 4);
+            held.Pin();
+            var ranges = held.Combine(ReadOnlySpan<nint>.Empty);
+            var groups = HostAliasGroups.Find(ranges, held.Combine(Array.Empty<byte>()), held.Combine(""));
+            Assert.NotNull(groups);
+
+            var copies = new HostArrayCopies();
+            held.ShareCopies(groups, 0, ranges, copies);
+
+            var keptArray = array;
+            var keptView = viewed.AsMemory();
+            var copied = readOnly;
+            Assert.False(copies.Copy(ref keptArray));
+            Assert.False(copies.CopyView(ref keptView));
+            Assert.True(copies.Copy(ref copied));
+            Assert.Same(array, keptArray);
+            Assert.True(viewed.AsMemory().Equals(keptView));
+            Assert.NotSame(readOnly, copied);
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    // The in argument asks for the group's copy first: its elements get copies of their arrays all the same
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void GetHostReference_FirstRequestOfReferenceElements_CopiesTheirArrays()
+    {
+        var backing = CreateReferenceElements();
+        var held = new HostAliasHeldArrays { CopiesBack = false };
+        try
+        {
+            held.MapConversion(typeof(ReferenceElement), key: 1, deviceSize: ReferenceElementDeviceSize);
+            held.AddView<ReferenceElement>(backing.AsMemory(1, 1), writable: true, deviceAlignment: 8);
+            held.AddView<ReferenceElement>(backing.AsMemory(), writable: true, deviceAlignment: 8);
+            held.Pin();
+            var ranges = held.Combine(ReadOnlySpan<nint>.Empty);
+            var groups = HostAliasGroups.Find(ranges, held.Combine(Array.Empty<byte>()), held.Combine(""));
+            Assert.NotNull(groups);
+
+            ref readonly var element = ref HostAliasCopies.GetHostReference(groups, 0, ranges, in backing[1],
+                new HostArrayCopies(),
+                static (ref ReferenceElement item, HostArrayCopies table) => table.Copy(ref item.Items));
+
+            Assert.Equal(2, element.Tag);
+            Assert.False(Unsafe.AreSame(ref backing[1], ref Unsafe.AsRef(in element)));
+            Assert.NotSame(backing[1].Items, element.Items);
+            Assert.Equal([20], element.Items);
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
     // The address of the first element of an array that the caller keeps pinned
     private static unsafe nint AddressOfFirst<T>(T[] array) =>
         (nint)Unsafe.AsPointer(ref MemoryMarshal.GetArrayDataReference(array));

@@ -129,7 +129,8 @@ internal readonly struct LaunchAliasPlan
             // refers to the same variable (#1841) and is cleared otherwise, which only the groups can tell
             copies |= IsConverted(shape, HostDialects.Cpu) || (shape.IsArray && sharing.NeedsKernelCopy(i)) ||
                 shape.HeldArraysMethodName is not null || (shape.RefKind == RefKind.Out && shape.HasArrayFields);
-            builder.Add(i, GetTraits(shape, copiesIn: true, copiesBack: !readOnly && !shape.IsInReference, spanView));
+            var traits = GetTraits(shape, copiesIn: true, copiesBack: !readOnly && !shape.IsInReference, spanView);
+            builder.Add(i, traits, sharing.TakesConvertedInReferenceGroupCopy(i));
         }
 
         return builder.ToPlan(checksAlignmentOnly: !copies && GetHeldSources(parameters).IsEmpty);
@@ -232,16 +233,27 @@ internal readonly struct LaunchAliasPlan
         private readonly ImmutableArray<AliasConversion>.Builder _conversions =
             ImmutableArray.CreateBuilder<AliasConversion>();
 
-        public void Add(int index, byte traits)
+        // <readsLocal>: a converted in struct whose range is read through the launcher's local, which refers to the
+        // group's copy once the launcher made it, so that the group is converted from the copy, not the caller's struct
+        public void Add(int index, byte traits, bool readsLocal = false)
         {
             var shape = parameters[index];
             var element = GetElement(shape);
             var pinned = KernelHostNames.GetLocal(LauncherLocal.AliasPinned, shape);
             _candidates.Add(index);
             _traits.Add(traits);
-            _ranges.Add(shape.IsArray
-                ? AliasRange.ForArray(pinned, shape.SpanExpression, shape.LengthExpression, element, traits, shape.Name)
-                : AliasRange.ForReference(pinned, shape.ReferenceExpression, element, traits, shape.Name));
+            if (shape.IsArray)
+            {
+                _ranges.Add(AliasRange.ForArray(pinned, shape.SpanExpression, shape.LengthExpression, element, traits,
+                    shape.Name));
+                return;
+            }
+
+            var reference = readsLocal
+                ? $"{HostTypeNames.Unsafe}.AsRef(in {KernelHostNames.GetLocal(LauncherLocal.AliasReference, shape)})"
+                : shape.ReferenceExpression;
+            _ranges.Add(AliasRange.ForReference(pinned, reference, element, traits, shape.Name,
+                shape.IsInReference ? shape.UnmarshalArraysMethodName : null));
         }
 
         public LaunchAliasPlan ToPlan(bool checksAlignmentOnly = false) =>
@@ -289,33 +301,12 @@ internal readonly struct LaunchAliasPlan
                     ConvertedArrayEmitter.GetElementShadowPath(shape, transfer),
                     transfer.ConvertedElementMarshalMethodName ?? Missing(shape),
                     transfer.ConvertedElementUnmarshalMethodName ?? Missing(shape),
-                    allocations,
-                    FindInStructUnmarshalArraysMethod(host))
+                    allocations)
                 : new AliasConversion(key, host,
                     shape.AotStructPath ?? Missing(shape),
                     shape.MarshalMethodName ?? Missing(shape),
                     shape.UnmarshalMethodName ?? Missing(shape),
-                    allocations,
-                    FindInStructUnmarshalArraysMethod(host));
-        }
-
-        private string? FindInStructUnmarshalArraysMethod(string host)
-        {
-            foreach (var parameter in parameters)
-            {
-                if (parameter is
-                    {
-                        IsCustomStruct: true,
-                        IsInReference: true,
-                        UnmarshalArraysMethodName: { } methodName
-                    } &&
-                    parameter.TypeName == host)
-                {
-                    return methodName;
-                }
-            }
-
-            return null;
+                    allocations);
         }
 
         private static string Missing(in KernelParameterShape shape) =>

@@ -261,13 +261,19 @@ public sealed class HostAliasHeldArrays
         return HeldConversionKey + index;
     }
 
-    // A copy that starts at the array and covers it is the array's copy; a group of writers has none, and its holders
-    // then use the array itself, as they use the memory that the writer writes
+    // A copy that starts at the array and covers it is the array's copy; a group of writers and a writable array in no
+    // group have none, and their holders then use the array itself, as they use the memory that the writer writes
     private static nint ShareCopy<T>(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
         ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry)
     {
         if (entry.Array is not { } held)
         {
+            return 0;
+        }
+
+        if (!groups.IsMember(member))
+        {
+            copies.Keep(held);
             return 0;
         }
 
@@ -317,10 +323,17 @@ public sealed class HostAliasHeldArrays
         });
     }
 
-    // A view in a group of [In] arguments takes a view over the group's copy; a group with a writer keeps the original
+    // A view in a group of [In] arguments takes a view over the group's copy; a group with a writer and a writable view
+    // in no group keep the original
     private static nint ShareCopyView<T>(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
         ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry)
     {
+        if (!groups.IsMember(member))
+        {
+            copies.KeepView<T>(entry.Address, entry.Length);
+            return 0;
+        }
+
         var isFirst = !HasCopy(groups, member);
         // [WHY] An ArraySegment<T> or ImmutableArray<T> view takes a view over a T[] copy (HostArrayCopies.CopyView),
         // so it asks for one rather than for the bytes that a Memory<T> view may take
@@ -545,7 +558,8 @@ public sealed class HostAliasHeldArrays
 
     /// <summary>
     /// CPU: gives each held array or view that is a member of a group of [In] arguments the copy of its group in
-    /// <paramref name="copies"/>, so that the copies of the struct arguments that hold it take it.
+    /// <paramref name="copies"/>, so that the copies of the struct arguments that hold it take it. One that a writable
+    /// argument holds and that is in no group is kept: no copy of an element that holds it as well replaces it.
     /// </summary>
     /// <param name="groups">The groups of the launch.</param>
     /// <param name="first">The number of arguments, which is the member number of the first held entry.</param>
@@ -574,12 +588,14 @@ public sealed class HostAliasHeldArrays
     {
         for (var i = 0; i < _entries.Count; i++)
         {
-            if (!groups.IsMember(first + i))
+            ref var entry = ref CollectionsMarshal.AsSpan(_entries)[i];
+            // [WHY] The arrays of an in struct are the caller's, whose elements the kernel may write, though the element
+            // that the in argument refers to is copied with its group
+            if (!groups.IsMember(first + i) && !entry.CopiesBack)
             {
                 continue;
             }
 
-            ref var entry = ref CollectionsMarshal.AsSpan(_entries)[i];
             var entryKind = entry.Array is not null
                 ? ShareEntryKind.WholeArray
                 : entry.RequiresTypedArray
