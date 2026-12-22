@@ -58,6 +58,32 @@ public class SplitOperandOrderTargetDifferentialTests
         ["LaterTargetSplitWithMask"] = LaterTargetResult(nameof(K.LaterTargetSplitWithMaskKernel),
             static (a, b, r, c) => K.LaunchLaterTargetSplitWithMaskKernel(a, b, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX)),
+        ["RefCallBeforeLaterSplit"] = RefTargetResult(nameof(K.RefCallBeforeLaterSplitKernel), 3, 0,
+            static (a, b, r, c) => K.LaunchRefCallBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefCallBeforeLaterSplitWithMaskKernel), 3, 0,
+            static (a, b, r, c) => K.LaunchRefCallBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallBeforePlainAndSplitTargets"] = RefTargetResult(nameof(K.RefCallBeforePlainAndSplitTargetsKernel), 3, 7,
+            static (a, b, r, c) => K.LaunchRefCallBeforePlainAndSplitTargetsKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallBeforePlainAndSplitTargetsWithMask"] = RefTargetResult(nameof(K.RefCallBeforePlainAndSplitTargetsWithMaskKernel), 3, 7,
+            static (a, b, r, c) => K.LaunchRefCallBeforePlainAndSplitTargetsWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefConditionalBeforeLaterSplit"] = RefTargetResult(nameof(K.RefConditionalBeforeLaterSplitKernel), 3, 0,
+            static (a, b, r, c) => K.LaunchRefConditionalBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefConditionalBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefConditionalBeforeLaterSplitWithMaskKernel), 3, 0,
+            static (a, b, r, c) => K.LaunchRefConditionalBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallBeforeLaterBarrier"] = RefTargetResult(nameof(K.RefCallBeforeLaterBarrierKernel), 3, 0,
+            static (a, b, r, c) => K.LaunchRefCallBeforeLaterBarrierKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallBeforeLaterBarrierWithMask"] = RefTargetResult(nameof(K.RefCallBeforeLaterBarrierWithMaskKernel), 3, 0,
+            static (a, b, r, c) => K.LaunchRefCallBeforeLaterBarrierWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallAfterElementBeforeLaterSplit"] = RefTargetResult(nameof(K.RefCallAfterElementBeforeLaterSplitKernel), 2, 3,
+            static (a, b, r, c) => K.LaunchRefCallAfterElementBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallAfterElementBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefCallAfterElementBeforeLaterSplitWithMaskKernel), 2, 3,
+            static (a, b, r, c) => K.LaunchRefCallAfterElementBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallFieldBeforeLaterSplit"] = RefTargetResult(nameof(K.RefCallFieldBeforeLaterSplitKernel), 3, 0,
+            static (a, b, r, c) => LaunchOnCells(a, cells =>
+                K.LaunchRefCallFieldBeforeLaterSplitKernel(cells, b, r, gridDimX: c.GridX, blockDimX: c.BlockX))),
+        ["RefCallFieldBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefCallFieldBeforeLaterSplitWithMaskKernel), 3, 0,
+            static (a, b, r, c) => LaunchOnCells(a, cells =>
+                K.LaunchRefCallFieldBeforeLaterSplitWithMaskKernel(cells, b, r, gridDimX: c.GridX, blockDimX: c.BlockX))),
         ["LocalTargets"] = new(CaseName(nameof(K.LocalTargetsKernel)))
         {
             Shape = s_shape,
@@ -153,6 +179,42 @@ public class SplitOperandOrderTargetDifferentialTests
                 {
                     b.Get<int>("a")[t] = 1;
                     b.Get<int>("b")[t] = 2;
+                    b.Get<int>("result")[t] = t + 1;
+                }
+            },
+        };
+
+    // Launches on cells and reads the field of each into the array, the one the kernel stores into
+    private static void LaunchOnCells(int[] a, Action<RefTargetCell[]> launch)
+    {
+        var cells = new RefTargetCell[a.Length];
+        launch(cells);
+        for (var t = 0; t < a.Length; t++)
+        {
+            a[t] = cells[t].F;
+        }
+    }
+
+    // a[t] gets low and a[t + 32] gets high (0: not a target), b[t + 1] gets the 1 of lane t, and the result of a
+    // lane is its i + 1. A later target evaluated before the reference would store into b[t] instead
+    private static DifferentialCase RefTargetResult(string kernel, int low, int high,
+        Action<int[], int[], int[], LaunchShape> launch) =>
+        new(CaseName(kernel))
+        {
+            Shape = s_shape,
+            Seeds = [0],
+            Inputs = static (_, shape) => new DiffBuffers()
+                .Out<int>("a", 2 * Rows, OutputPolicy.Exact)
+                .Out<int>("b", 2 * Rows, OutputPolicy.Exact)
+                .Out<int>("result", shape.Rows, OutputPolicy.Exact),
+            Launch = (b, shape) => launch(b.Get<int>("a"), b.Get<int>("b"), b.Get<int>("result"), shape),
+            Reference = (b, shape) =>
+            {
+                for (var t = 0; t < shape.Rows; t++)
+                {
+                    b.Get<int>("a")[t] = low;
+                    b.Get<int>("a")[t + Rows] = high;
+                    b.Get<int>("b")[t + 1] = 1;
                     b.Get<int>("result")[t] = t + 1;
                 }
             },

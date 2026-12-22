@@ -215,4 +215,169 @@ public static partial class SplitOperandOrderTargetDifferentialKernels
         (x, y) = (Warp.ShuffleSync(Full, t, t), 2);
         result[t] = x * 10 + y;
     }
+    // [WHY] The state machine leaves a reference target in place; a later target with a split must not be
+    // evaluated before it. Every shuffle reads the calling lane, so result[t] ends as t + 1 in each kernel
+
+    // A reference target writes the index of a later target that holds a split: a[t] gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallBeforeLaterSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Element(a, i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforeLaterSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Element(a, i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // The same with a target without a split between them: a[t] gets the 3, b[t + 1] the 1, a[t + 32] the 7
+    [GpuKernel]
+    public static void RefCallBeforePlainAndSplitTargetsKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Element(a, i++), b[i * 1], a[t + 32 + Warp.ShuffleSync(Full, 0, t)]) = (3, 1, 7);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforePlainAndSplitTargetsWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Element(a, i++), b[i * 1], a[t + 32 + Warp.ShuffleSync(Full, 0, t)]) = (3, 1, 7);
+        result[t] = i;
+    }
+
+    // A field of a reference target: cells[t].F gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallFieldBeforeLaterSplitKernel(RefTargetCell[] cells, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (CellAt(cells, i++).F, b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallFieldBeforeLaterSplitWithMaskKernel(RefTargetCell[] cells, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (CellAt(cells, i++).F, b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // A ref conditional target whose condition writes the index of a later target: a[t] gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefConditionalBeforeLaterSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        ((i++ >= 0 ? ref a[t] : ref b[t]), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalBeforeLaterSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        ((i++ >= 0 ? ref a[t] : ref b[t]), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // The later split is a call that reaches a barrier: a[t] gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallBeforeLaterBarrierKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Element(a, i++), b[i + BarrierThenReturn(0)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforeLaterBarrierWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Element(a, i++), b[i + BarrierThenReturn(0)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // An element target before the reference: a[t] gets the 2, a[t + 32] the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallAfterElementBeforeLaterSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (a[i], Element(a, 32 + i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (2, 3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallAfterElementBeforeLaterSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (a[i], Element(a, 32 + i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (2, 3, 1);
+        result[t] = i;
+    }
+
+    [GpuDeviceFunction]
+    private static ref int Element(int[] array, int index) => ref array[index];
+
+    [GpuDeviceFunction]
+    private static ref RefTargetCell CellAt(RefTargetCell[] cells, int index) => ref cells[index];
+
+    [GpuDeviceFunction]
+    private static int BarrierThenReturn(int value)
+    {
+        Gpu.SyncThreads();
+        return value;
+    }
+}
+
+/// <summary>A cell whose field a reference target selects.</summary>
+public struct RefTargetCell
+{
+    public int F;
 }
