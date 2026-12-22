@@ -20,6 +20,35 @@ internal static class ManagedCopiedTrivia
             or SyntaxKind.EndRegionDirectiveTrivia or SyntaxKind.DisabledTextTrivia;
 
     /// <summary>
+    /// <paramref name="node"/> without the trivia that the managed copy leaves out (<see cref="IsLeftOut"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The rewriter leaves that trivia out of the tokens it visits, but a node it writes anew (a routed call, an
+    /// expanded operator macro) takes the trivia of the user's node, so the trivia is removed once more from the whole
+    /// copy. An <c>#endif</c> before a call would otherwise stay in the generated file without its <c>#if</c>.
+    /// </remarks>
+    public static TNode RemoveLeftOut<TNode>(TNode node)
+        where TNode : SyntaxNode
+    {
+        if (!node.ContainsDirectives)
+        {
+            return node;
+        }
+
+        // A loop: StackLinq does not take a trivia enumerable
+        var leftOut = ImmutableArray.CreateBuilder<SyntaxTrivia>();
+        foreach (var trivia in node.DescendantTrivia())
+        {
+            if (IsLeftOut(trivia))
+            {
+                leftOut.Add(trivia);
+            }
+        }
+
+        return leftOut.Count == 0 ? node : node.ReplaceTrivia(leftOut.ToImmutable(), static (_, _) => default);
+    }
+
+    /// <summary>
     /// Whether the body of <paramref name="declaration"/> holds a directive that the managed copy keeps (a
     /// <c>#pragma</c>, a <c>#nullable</c>, ...): in the block or expression body, or before the <c>;</c> of an
     /// expression body.
