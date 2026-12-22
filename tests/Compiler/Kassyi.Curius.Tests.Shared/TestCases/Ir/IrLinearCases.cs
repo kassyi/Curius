@@ -92,15 +92,15 @@ public static class IrLinearCases
         if (c) Trace(Warp.ShuffleSync(0xFFFFFFFFu, v, 0));
     }
 
-    public static void BreakInLoop(bool d, int n)
+    public static void CheckedBlockInLoop(int n)
     {
         int i = 0;
-        while (i < n) { if (d) break; Gpu.SyncThreads(); i++; }
+        while (i < n) { checked { i++; } Gpu.SyncThreads(); }
     }
 
-    public static void ForWithBarrier(int n)
+    public static void ConvertingForEachWithBarrier(int[] data)
     {
-        for (int k = 0; k < n; k++) { Gpu.SyncThreads(); }
+        foreach (long value in data) { Gpu.SyncThreads(); }
     }
 
     public static int SyncWarpDefault(int v)

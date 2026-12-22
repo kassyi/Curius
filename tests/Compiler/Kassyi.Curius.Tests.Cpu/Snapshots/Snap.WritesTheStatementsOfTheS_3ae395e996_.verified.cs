@@ -125,7 +125,6 @@
 }
 
     // result[l] = a[l] + Suspend(); -> written by the IR
-    // for (int k = 0; k < 2; k++) { result[k] = a[k] + Suspend(); } -> fallback OpaqueHoldsSplit
     public void MixedIrAndLoopSplits()
 {
     int l = ThreadIndex.X;

@@ -12,8 +12,8 @@ internal static class StackArraySizeQuery
     internal static bool TryGetStackArraySize(ILocalSymbol local, Compilation compilation, out StackArraySize size)
     {
         size = default;
-        return local.TryGetDeclaringSyntax<VariableDeclaratorSyntax>(out var declarator) &&
-               TryGetDeclaredSize(local, compilation.GetCachedSemanticModel(declarator.SyntaxTree), out size);
+        return StackArrayLocals.IsStackArray(local, out var declarator) &&
+               TryGetDeclaredSize(declarator, compilation.GetCachedSemanticModel(declarator.SyntaxTree), out size);
     }
 
     internal static bool TryGetStackArraySize(MemberAccessExpressionSyntax node, SemanticModel semanticModel,
@@ -22,14 +22,18 @@ internal static class StackArraySizeQuery
         size = default;
         return node.Name.Identifier.Text == "Length" &&
                semanticModel.GetSymbol(node.Expression) is ILocalSymbol local &&
-               TryGetDeclaredSize(local, semanticModel, out size);
+               StackArrayLocals.IsStackArray(local, out var declarator) &&
+               TryGetDeclaredSize(declarator, semanticModel, out size);
     }
 
-    private static bool TryGetDeclaredSize(ILocalSymbol local, SemanticModel semanticModel, out StackArraySize size)
+    // The declarator comes from StackArrayLocals.IsStackArray, so that every reader of the size (the syntax writer,
+    // the IR decision) takes the same locals as stack arrays: a declarator outside a local declaration statement is not
+    // one
+    private static bool TryGetDeclaredSize(VariableDeclaratorSyntax declarator, SemanticModel semanticModel,
+        out StackArraySize size)
     {
         size = default;
-        if (!local.TryGetDeclaringSyntax<VariableDeclaratorSyntax>(out var declarator) ||
-            declarator.Initializer == null ||
+        if (declarator.Initializer == null ||
             !InitializationSyntaxExtractor.TryGetArrayInitialization(declarator.Initializer.Value, out var count,
                 out var sizeExpression, out _))
         {

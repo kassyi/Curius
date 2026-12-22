@@ -18,7 +18,7 @@ import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
 import { FairnessChecks } from "./scheduler-fairness-checks.ts";
 import { HeadroomChecks } from "./scheduler-headroom-checks.ts";
-import { ExtraGrantChecks } from "./extra-grant-checks.ts";
+import { RealizedRatioChecks } from "./realized-ratio-checks.ts";
 import { StartTurnChecks, StartTurnServerChecks } from "./scheduler-start-turn-checks.ts";
 import { RemoteChecks } from "./remote/checks.ts";
 import { ResourceChecks } from "./resource-checks.ts";
@@ -54,6 +54,7 @@ import { checkView } from "./self-test-view.ts";
 import { checkLib } from "./lib-checks.ts";
 import { checkPlugins } from "./plugin-checks.ts";
 import { runPluginChecks } from "./plugin-host.ts";
+import { SelfTestPortChecks } from "./self-test-port-checks.ts";
 import { SelfTestWaitChecks } from "./self-test-wait-checks.ts";
 
 /** Where the self-test is: the unit check that runs, or the part of the end-to-end checks; named when it times out. */
@@ -267,12 +268,13 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
         ...FairnessChecks,
         ...SchedulerChecks,
         ...HeadroomChecks,
-        ...ExtraGrantChecks,
+        ...RealizedRatioChecks,
         ...StartTurnChecks,
         ...RemoteChecks,
         ...ResourceChecks,
         ...JobStateChecks,
         ...SelfTestWaitChecks,
+        ...SelfTestPortChecks,
       })) {
         await named(name, () => check(assert));
       }
@@ -310,7 +312,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
     try {
       // 1. At most 2 jobs at once, in arrival order; a client killed with its command frees its slot.
       fixture.part = "part 1 (at most 2 jobs at once, in arrival order)";
-      const port = firstTestPort();
+      const port = await firstTestPort();
       ports.push(port);
       await startScheduler(port, 2);
       await delay(StartupGraceMs);

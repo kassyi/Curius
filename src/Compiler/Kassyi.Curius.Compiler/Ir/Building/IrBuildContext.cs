@@ -1,6 +1,8 @@
 namespace Kassyi.Curius.Compiler.Ir.Building;
 
-/// <summary>The state of one build of a method body: the compilation, the variables, the tree ordinals.</summary>
+/// <summary>
+/// The state of one build of a method body: the compilation, the variables, the labels, the tree ordinals.
+/// </summary>
 /// <remarks>Lives within one generator transform or analyzer callback, like the IR it builds.</remarks>
 internal sealed class IrBuildContext
 {
@@ -20,6 +22,7 @@ internal sealed class IrBuildContext
         CancellationToken = cancellationToken;
         VoidType = compilation.GetSpecialType(SpecialType.System_Void);
         Variables = new IrVariableTable(this);
+        Labels = new IrLabelTable();
         DeclarationSource = SourceOf(declaration, synthesized: false);
         This = method.IsStatic ? null : IrVariable.CreateThis(method, Region, DeclarationSource);
     }
@@ -38,6 +41,9 @@ internal sealed class IrBuildContext
 
     /// <summary>The locals and parameters of the build.</summary>
     public IrVariableTable Variables { get; }
+
+    /// <summary>The labels of the build: those of the labeled statements and of the loops it builds.</summary>
+    public IrLabelTable Labels { get; }
 
     /// <summary>The variable of <see langword="this"/> in an instance member.</summary>
     public IrVariable? This { get; }
