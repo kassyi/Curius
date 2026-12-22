@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler.Backends.Cpp.Support;
 using Kassyi.Curius.Compiler.Ir;
+using Kassyi.Curius.Compiler.Ir.Decisions;
 using Kassyi.Curius.Compiler.Ir.Expressions;
 using Kassyi.Curius.Compiler.Ir.Statements;
 
@@ -58,6 +59,13 @@ internal static class IrCppSequenceSites
                 return;
             case IrBinary { Decided.Site: { } site } binary when IrCppBinaryShapes.Of(binary) == IrCppBinaryShape.Helper:
                 context.Outputs.PlanSite(site);
+                break;
+            // The check of an array is planned on entering the element or the Length, before the array and the index
+            case IrElementReference { Decided.Site: { } elementSite }:
+                context.Outputs.PlanSite(elementSite);
+                break;
+            case IrPropertyReference { Decided: { Form: IrMemberForm.ArrayMember, ReceiverSite: { } memberSite } }:
+                context.Outputs.PlanSite(memberSite);
                 break;
         }
 

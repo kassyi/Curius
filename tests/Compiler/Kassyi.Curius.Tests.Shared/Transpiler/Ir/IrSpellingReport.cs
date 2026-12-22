@@ -18,6 +18,7 @@ internal sealed class IrSpellingReport
     private readonly Dictionary<IrSupportKey, int> _legacyFailures = [];
     private readonly Dictionary<IrSupportKey, int> _unobservable = [];
     private readonly List<IrSpellingMismatch> _mismatches = [];
+    private readonly List<IrSpellingMismatch> _comparisons = [];
 
     /// <summary>The keys that were compared, ordered by their text.</summary>
     public IEnumerable<IrSupportKey> Keys =>
@@ -28,6 +29,12 @@ internal sealed class IrSpellingReport
 
     /// <summary>The first differences, up to <see cref="MaxMismatches"/>.</summary>
     public IReadOnlyList<IrSpellingMismatch> Mismatches => _mismatches;
+
+    /// <summary>
+    /// Every expression this report compared itself, with both texts, in the order compared; the reports that
+    /// <see cref="Add"/> adds keep theirs, so a report of one method holds the texts of that method only.
+    /// </summary>
+    public IReadOnlyList<IrSpellingMismatch> Comparisons => _comparisons;
 
     /// <summary>How many expressions of <paramref name="key"/> the writers spelled both ways.</summary>
     public int Compared(IrSupportKey key) => _compared.GetValueOrDefault(key);
@@ -44,6 +51,7 @@ internal sealed class IrSpellingReport
     public void AddComparison(IrSupportKey key, string legacy, string ir, string method)
     {
         _compared[key] = Compared(key) + 1;
+        _comparisons.Add(new IrSpellingMismatch(key, legacy, ir, method));
         if (string.Equals(legacy, ir, StringComparison.Ordinal))
         {
             _matched[key] = Matched(key) + 1;
@@ -92,7 +100,7 @@ internal sealed class IrSpellingReport
     }
 }
 
-/// <summary>An expression the two routes spelled as different text.</summary>
+/// <summary>An expression and the text each route spelled it as (different texts, in a mismatch).</summary>
 /// <param name="Key">The key of the expression.</param>
 /// <param name="Legacy">The text of the syntax route.</param>
 /// <param name="Ir">The text of the IR writer.</param>

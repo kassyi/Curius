@@ -23,4 +23,16 @@ internal interface IIrCppEnvironment
     /// value.
     /// </summary>
     int Advance(IrCppCounter counter, int count = 1);
+
+    /// <summary>
+    /// Writes the receiver of the method: <c>(*__curius_this)</c> in an instance device function,
+    /// <c>__curius_self</c> in a lowered constructor, <c>(*this)</c> in a member function.
+    /// </summary>
+    void AppendThis();
+
+    /// <summary>
+    /// Whether a member of the receiver read without <c>this.</c> is written after the receiver; false in a member
+    /// function, where C++ finds the member by itself.
+    /// </summary>
+    bool QualifiesImplicitThis { get; }
 }
