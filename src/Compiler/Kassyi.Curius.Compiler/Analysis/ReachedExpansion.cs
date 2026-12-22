@@ -21,8 +21,8 @@ internal static class ReachedExpansion
     public static bool ReachesExpansiveCycle(IMethodSymbol root, Compilation compilation,
         Func<IMethodSymbol, bool> isWrittenWithStruct)
     {
-        var successors = new Dictionary<Node, List<Node>>();
-        var expansive = new List<(Node From, Node To)>();
+        var successors = new Dictionary<Node, ImmutableArray<Node>.Builder>();
+        ImmutableArray<(Node From, Node To)>.Builder? expansive = null;
         var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
         var pending = new Stack<IMethodSymbol>();
         PushReached(GenericExpansion.GetCanonicalDefinition(root), compilation, isWrittenWithStruct, pending);
@@ -49,15 +49,20 @@ internal static class ReachedExpansion
                     AddSuccessor(successors, from, to);
                     if (edge.Expansive)
                     {
-                        expansive.Add((from, to));
+                        (expansive ??= ImmutableArray.CreateBuilder<(Node From, Node To)>()).Add((from, to));
                     }
                 }
             }
         }
 
-        foreach (var (from, to) in expansive)
+        if (expansive is null)
         {
-            if (Reaches(successors, to, from))
+            return false;
+        }
+
+        for (var i = 0; i < expansive.Count; i++)
+        {
+            if (Reaches(successors, expansive[i].To, expansive[i].From))
             {
                 return true;
             }
@@ -115,17 +120,17 @@ internal static class ReachedExpansion
         }
     }
 
-    private static void AddSuccessor(Dictionary<Node, List<Node>> successors, Node from, Node to)
+    private static void AddSuccessor(Dictionary<Node, ImmutableArray<Node>.Builder> successors, Node from, Node to)
     {
         if (!successors.TryGetValue(from, out var list))
         {
-            successors.Add(from, list = []);
+            successors.Add(from, list = ImmutableArray.CreateBuilder<Node>());
         }
 
         list.Add(to);
     }
 
-    private static bool Reaches(Dictionary<Node, List<Node>> successors, Node start, Node goal)
+    private static bool Reaches(Dictionary<Node, ImmutableArray<Node>.Builder> successors, Node start, Node goal)
     {
         var seen = new HashSet<Node> { start };
         var pending = new Stack<Node>();
@@ -143,11 +148,11 @@ internal static class ReachedExpansion
                 continue;
             }
 
-            foreach (var successor in next)
+            for (var i = 0; i < next.Count; i++)
             {
-                if (seen.Add(successor))
+                if (seen.Add(next[i]))
                 {
-                    pending.Push(successor);
+                    pending.Push(next[i]);
                 }
             }
         }

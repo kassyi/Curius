@@ -91,7 +91,7 @@ public class WarmupRelayPlanTests
             CudaSource: "",
             CppSource: "",
             ManagedCSharpSource: "",
-            InternalError: "");
+            InternalError: null);
 
     private static INamedTypeSymbol GetType(string metadataName) =>
         s_compilation.GetTypeByMetadataName(metadataName)

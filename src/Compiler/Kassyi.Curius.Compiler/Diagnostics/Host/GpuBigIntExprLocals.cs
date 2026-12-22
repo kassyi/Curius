@@ -11,8 +11,11 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
     private readonly HashSet<ILocalSymbol> _tracked = new(SymbolEqualityComparer.Default);
     private readonly HashSet<ILocalSymbol> _kept = new(SymbolEqualityComparer.Default);
     private readonly Queue<ILocalSymbol> _newlyKept = new();
-    private readonly Dictionary<ILocalSymbol, List<ILocalSymbol>> _copiedFrom = new(SymbolEqualityComparer.Default);
-    private readonly List<(ILocalSymbol Local, Location Location)> _declared = [];
+    private readonly Dictionary<ILocalSymbol, ImmutableArray<ILocalSymbol>.Builder> _copiedFrom =
+        new(SymbolEqualityComparer.Default);
+
+    // Created by the first declaration: most blocks declare none
+    private ImmutableArray<(ILocalSymbol Local, Location Location)>.Builder? _declared;
 
     /// <summary>The <c>GpuBigIntExpr</c> types of the compilation.</summary>
     public GpuBigIntExprTypes Types => types;
@@ -28,7 +31,8 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
 
     /// <summary>Records <paramref name="local"/> as declared at <paramref name="location"/>, where CURI0005 goes.
     /// </summary>
-    public void Declare(ILocalSymbol local, Location location) => _declared.Add((local, location));
+    public void Declare(ILocalSymbol local, Location location) =>
+        (_declared ??= ImmutableArray.CreateBuilder<(ILocalSymbol Local, Location Location)>()).Add((local, location));
 
     /// <summary>Records that <paramref name="local"/> keeps its value.</summary>
     public void Keep(ILocalSymbol local)
@@ -44,7 +48,7 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
     {
         if (!_copiedFrom.TryGetValue(target, out var sources))
         {
-            sources = [];
+            sources = ImmutableArray.CreateBuilder<ILocalSymbol>();
             _copiedFrom.Add(target, sources);
         }
 
@@ -65,9 +69,9 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
                 continue;
             }
 
-            foreach (var source in sources)
+            for (var i = 0; i < sources.Count; i++)
             {
-                Keep(source);
+                Keep(sources[i]);
             }
         }
     }
@@ -75,8 +79,14 @@ internal sealed class GpuBigIntExprLocals(GpuBigIntExprTypes types)
     /// <summary>Reports CURI0005 at each declared local that does not keep its value.</summary>
     public void ReportDropped(OperationBlockAnalysisContext context)
     {
-        foreach (var (local, location) in _declared)
+        if (_declared is null)
         {
+            return;
+        }
+
+        for (var i = 0; i < _declared.Count; i++)
+        {
+            var (local, location) = _declared[i];
             if (!_kept.Contains(local))
             {
                 context.ReportDiagnostic(Diagnostic.Create(

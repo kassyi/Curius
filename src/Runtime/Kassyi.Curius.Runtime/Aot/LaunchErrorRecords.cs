@@ -116,7 +116,7 @@ public static unsafe class LaunchErrorRecords
 
         Volatile.Write(ref s_host, IntPtr.Zero);
         s_device = 0;
-        CudaDriverApi.cuMemFreeHost(host);
+        RelaxedDriverCalls.MemFreeHost(host);
     }
 
     /// <summary>
@@ -507,7 +507,7 @@ public static unsafe class LaunchErrorRecords
         uint word = 0u;
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2((IntPtr)(&word),
             words + (int)(epoch % count * sizeof(uint)), sizeof(uint), stream));
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
         return word;
     }
 
@@ -584,7 +584,7 @@ public static unsafe class LaunchErrorRecords
         // synchronization and the read touch only this stream, which is not being captured, so they run in relaxed mode
         using (RelaxedCaptureMode.Enter())
         {
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
             return TakeLaunchError(launchEpoch, stream, function, kernel);
         }
     }

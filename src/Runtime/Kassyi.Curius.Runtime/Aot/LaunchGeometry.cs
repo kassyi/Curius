@@ -43,9 +43,10 @@ internal readonly struct LaunchGeometry
     {
         var block = id / _threadsPerBlock;
         var t = id % _threadsPerBlock;
+        var (blockX, blockY, blockZ) = LaunchLimits.GetBlockIndex(block, (uint)_gridX, (uint)_gridY);
         return new GpuThreadContext(
             (int)(t % _blockX), (int)(t / _blockX % _blockY), (int)(t / (_blockX * _blockY)),
-            (int)(block % _gridX), (int)(block / _gridX % _gridY), (int)(block / (_gridX * _gridY)),
+            blockX, blockY, blockZ,
             (int)_blockX, (int)_blockY, (int)_blockZ,
             (int)_gridX, (int)_gridY, (int)_gridZ
         );
