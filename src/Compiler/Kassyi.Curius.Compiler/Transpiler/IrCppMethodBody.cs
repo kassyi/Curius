@@ -10,7 +10,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <param name="body">The IR body, lowered for the route that is written.</param>
 /// <param name="names">The C++ names of its variables.</param>
 /// <param name="returnForm">How a <c>return</c> of the body is spelled: the kind of callable it belongs to.</param>
-internal sealed class IrCppMethodBody(IrBody body, IrCppNames names, IrCppReturnForm returnForm)
+/// <param name="pointers">Which parameters the signature of the form being written declares as pointers.</param>
+internal sealed class IrCppMethodBody(IrBody body, IrCppNames names, IrCppReturnForm returnForm,
+    IrCppParameterPointers pointers)
 {
     /// <summary>
     /// Writes the statements of the body into the writer of <paramref name="context"/>, inside the braces the caller
@@ -23,7 +25,7 @@ internal sealed class IrCppMethodBody(IrBody body, IrCppNames names, IrCppReturn
         var outputs = new IrEmissionOutputs(context.Query.SemanticModel.Compilation, body.Sequenced.Symbol.Name,
             context.Emitter.ErrorSites, context.Emitter.RequiredIncludes, context.Emitter.DisposedStructs,
             context.Emitter.SortComparisons);
-        var writerContext = new IrCppContext(environment, names, outputs, body, returnForm);
+        var writerContext = new IrCppContext(environment, names, outputs, body, returnForm, pointers);
         using (IrBodyProbe.Measure(IrBodyStage.Write))
         {
             IrCppBodyWriter.Write(in writerContext);

@@ -55,6 +55,10 @@
     ir:     spill(k++) check(items[k++]) split(Warp.ShuffleSync(0xFu, k, 0))
     syntax: spill(k++) split(Warp.ShuffleSync(0xFu, k, 0))
 #991 a location C# checks before the split
+  IrElementBindingCases.cs Cases.PlainSpanTarget: v[0] = Warp.ShuffleSync(Full, 5, 0);
+    ir:     check(v[0]) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: split(Warp.ShuffleSync(Full, 5, 0))
+#991 a location C# checks before the split
   IrReceiverOrderCases.cs Cases.IndexWritesAnotherVariable: SetAfterBarrier(ref d[u = t], 5);
     ir:     spill(u = t) check(d[u = t]) split(SetAfterBarrier(ref d[u = t], 5))
     syntax: spill(u = t) split(SetAfterBarrier(ref d[u = t], 5))
@@ -195,6 +199,10 @@
     ir:     spill(i) check(data[i]) spill(i++) split(AddAfterBarrier(ref data[i], i++))
     syntax: spill(i) spill(i++) split(AddAfterBarrier(ref data[i], i++))
 #991 a location C# checks before the split + #991 a part of a target location that the split may change
+  IrElementBindingCases.cs Cases.IndexVariableWritten: v[i] = (i = 0) + Warp.ShuffleSync(Full, 5, 0);
+    ir:     spill(i) check(v[i]) spill(i = 0) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill(i = 0) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a location C# checks before the split + #991 a part of a target location that the split may change
   IrReceiverMatrixCases.cs Cases.LocalVarIndexValueThrough: v[(v = log.AsSpan(t, 1)).Length - 1] = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
     ir:     spill((v = log.AsSpan(t, 1)).Length - 1) check(v[(v = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
     syntax: split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))
@@ -283,6 +291,10 @@
     ir:     spill(Pick(b)) split(Bar())
     syntax: split(Bar())
 #991 a part of a target location that the split may change
+  IrElementBindingCases.cs Cases.Array: a[t] = (a = log).Length * Warp.ShuffleSync(Full, 5, 0);
+    ir:     spill(a) spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
+#991 a part of a target location that the split may change
   IrSpillPlannerCases.cs Cases.IndexArrayRead: r[idx[0]] = Suspend();
     ir:     spill(idx[0]) split(Suspend())
     syntax: split(Suspend())
@@ -362,6 +374,10 @@
   IrDecisionSiteOracleCases.cu.cs SiteOracleKernels.ShuffleKernel: Gpu.NotNull(a)[1] += Warp.ShuffleSync(m, v, 1);
     ir:     spill(Gpu.NotNull(a)) spill(Gpu.NotNull(a)[1]) split(Warp.ShuffleSync(m, v, 1))
     syntax: split(Warp.ShuffleSync(m, v, 1))
+#991 a part of a target location that the split may change + #991 the read of a compound assignment target
+  IrElementBindingCases.cs Cases.ArrayCompound: a[t] += (a = log).Length * Warp.ShuffleSync(Full, 5, 0);
+    ir:     spill(a) spill(a[t]) spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill((a = log).Length) split(Warp.ShuffleSync(Full, 5, 0))
 #991 an earlier operand of an operation that does not split
   GenericDeviceFunction.cu.cs GenericDeviceFunctionCases.K: xs[tid] = Pick(xs[tid], AfterSync(tid), true) + GenericDeviceFunctionHolder<long>.Twice(tid);
     ir:     spill(xs[tid]) split(AfterSync(tid))
@@ -554,6 +570,10 @@
   IrSpillPlannerCases.cs Cases.ReadOnlyReceiverOfAMutatingMethod: => c.Add(Suspend())
     ir:     spill(c) split(Suspend())
     syntax: split(Suspend())
+#991 the read of a compound assignment target
+  IrElementBindingCases.cs Cases.RefLocalReboundCompound: r += (r = ref log[t]) + Warp.ShuffleSync(Full, 5, 0);
+    ir:     spill(r) spill(r = ref log[t]) split(Warp.ShuffleSync(Full, 5, 0))
+    syntax: spill(r = ref log[t]) split(Warp.ShuffleSync(Full, 5, 0))
 #991 the read of a compound assignment target
   IrSpillPlannerCases.cs Cases.CompoundElementTarget: a[l] += Warp.ShuffleSync(0xffffffffu, Bump(a, l), 0);
     ir:     spill(a[l]) spill(Bump(a, l)) split(Warp.ShuffleSync(0xffffffffu, Bump(a, l), 0))

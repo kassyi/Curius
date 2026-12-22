@@ -1,4 +1,5 @@
 using Kassyi.Curius.Compiler.Models;
+using Kassyi.Curius.Cpu;
 
 namespace Kassyi.Curius.Compiler.Aot;
 
@@ -28,8 +29,9 @@ internal static class AotModuleWriter
         var commonDeviceSource = imports.Source + NativeModuleAssembler.AssembleDeviceSource(distinctDeviceMethods, isCuda);
         var symbolSites = CollectSymbolSites(context, kernelMethods);
         var kernelSources = CollectKernelSources(kernelMethods, isCuda, out var kernelItems);
+        var runsOnNativeStacks = NativeModuleAssembler.DecideRunsOnNativeStacks(in config);
         // The headers a module needs are chosen from its device code and its kernels
-        var preludeSource = BuildPreludeSource(config,
+        var preludeSource = BuildPreludeSource(config, runsOnNativeStacks,
             commonDeviceSource + " " + NativeModuleAssembler.FindOnDemandMarks(kernelMethods, isCuda));
 
         var dialectName = isCuda ? "Cuda" : "Cpu";
@@ -43,8 +45,13 @@ internal static class AotModuleWriter
             .AddTo(requiredIncludes);
         var moduleStem = AotModuleNames.GetArtifactFileStem(target.ModuleName);
         var splitPlan = NativeModuleSplitter.Plan(moduleStem, isCuda, partitionPlan);
+        // Every unit of the CPU module starts with the line that tells the build task whether the module runs on native
+        // stacks (line 2 of the file, below the hash header), written as the unit is assembled so that no unit body is
+        // copied. The shared header of a split module has none: the task compiles the units, and the header's prelude
+        // follows the same value
+        var unitFirstLine = isCuda ? "" : NativeStacksLine.Format(runsOnNativeStacks);
         var moduleFiles = NativeModuleSplitter.Emit(
-            splitPlan, requiredIncludes, preludeSource, commonDeviceSource, kernelSources);
+            splitPlan, unitFirstLine, requiredIncludes, preludeSource, commonDeviceSource, kernelSources);
         if (isCuda)
         {
             moduleFiles = AddSpillSuppressionLine(moduleFiles, kernelMethods, imports);
@@ -88,9 +95,9 @@ internal static class AotModuleWriter
         return scopes;
     }
 
-    private static string BuildPreludeSource(GeneratorConfig config, string deviceSource)
+    private static string BuildPreludeSource(GeneratorConfig config, bool runsOnNativeStacks, string deviceSource)
     {
-        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, deviceSource);
+        var preludeSource = NativeModuleAssembler.GetPreludeSource(in config, runsOnNativeStacks, deviceSource);
         if (config.IsCuda && config.IsCheckedBuild)
         {
             preludeSource = "#define CURIUS_CHECKED 1\n" + preludeSource;

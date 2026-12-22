@@ -60,7 +60,8 @@ internal sealed class IrCppSpellingScene(Compilation compilation, IrBody body)
         using var environment = new RecordingCppEnvironment(body.Profile);
         var outputs = new IrEmissionOutputs(compilation, "Method", null, [],
             ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
-        write(new IrCppContext(environment, Names, outputs, body, IrCppReturnForm.DeviceFunction));
+        write(new IrCppContext(environment, Names, outputs, body, IrCppReturnForm.DeviceFunction,
+            IrCppParameterPointers.ByRefKind));
         return environment.Text;
     }
 }

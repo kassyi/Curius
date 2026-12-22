@@ -188,17 +188,23 @@ public class CrossAssemblyDiagnosticsTests
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
     }
 
-    // Nit 5 (2nd review): a using of a struct whose record failed for the dialect is CURI0089, not CURI0003
+    // Nit 5 (2nd review): a using of a struct whose record failed for the dialect is CURI0089, not CURI0003, both for a
+    // using declaration and for a using statement
     [Theory]
-    [InlineData("Cpu", 1)]
-    [InlineData("Cuda", 0)]
+    [InlineData("Cpu", "LeaseConsumer.cs", 1)]
+    [InlineData("Cuda", "LeaseConsumer.cs", 0)]
+    [InlineData("Cpu", "LeaseStatementConsumer.cs", 1)]
+    [InlineData("Cuda", "LeaseStatementConsumer.cs", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task UsingOfStructThatFailedInTheDialect_FailedTypeUsage_ReportsCuri0089(string dialect, int expected)
+    public async Task UsingOfStructThatFailedInTheDialect_FailedTypeUsage_ReportsCuri0089(
+        string dialect,
+        string consumer,
+        int expected)
     {
         var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport,
             HandWrittenExportRecords.Read(Folder + "HandWrittenLease.cs"));
 
-        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "LeaseConsumer.cs"), library);
+        var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + consumer), library);
 
         Assert.Equal(expected, diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id).Count);
         Assert.All(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id),
