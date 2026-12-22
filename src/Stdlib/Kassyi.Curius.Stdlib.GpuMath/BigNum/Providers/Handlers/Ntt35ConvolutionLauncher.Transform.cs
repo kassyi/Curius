@@ -8,7 +8,7 @@ internal static partial class Ntt35ConvolutionLauncher
     // The grid rows of a launch: one per prime.
     private const uint PrimeRows = 3;
 
-    private static void LaunchTablelessNttHost(
+    internal static void LaunchTablelessNttHost(
         GpuWorkspace workspace,
         GpuBigUInt[] buffers,
         GpuBigUInt[] tempBuffers,
@@ -40,7 +40,7 @@ internal static partial class Ntt35ConvolutionLauncher
             isInverse, applyTwiddleAfter: false);
     }
 
-    private static void LaunchTablelessSharedRow(
+    internal static void LaunchTablelessSharedRow(
         GpuWorkspace workspace,
         GpuBigUInt[] input,
         GpuBigUInt[] output,
@@ -48,19 +48,65 @@ internal static partial class Ntt35ConvolutionLauncher
         int maxBlocks,
         int currentL,
         bool isInverse,
-        bool applyTwiddleAfter)
+        bool applyTwiddleAfter) =>
+        LaunchTablelessSharedRowRange(workspace, input, output, transformLength, 0, maxBlocks, currentL, isInverse,
+            applyTwiddleAfter, rowsPerTransform: 0);
+
+    // Probe only (#2846, never committed): the rows [rowStart, rowEnd) of a launch that may hold several transforms of
+    // rowsPerTransform rows each (0: one transform, the twiddle after a row follows the row index of the launch).
+    // probeMutant selects a mutant of the twiddle state (Ntt35TablelessKernels.ProbeMutant*); 0 for every real use.
+    internal static void LaunchTablelessSharedRowRange(
+        GpuWorkspace workspace,
+        GpuBigUInt[] input,
+        GpuBigUInt[] output,
+        int transformLength,
+        int rowStart,
+        int rowEnd,
+        int currentL,
+        bool isInverse,
+        bool applyTwiddleAfter,
+        int rowsPerTransform,
+        int probeMutant = 0)
     {
         var threadsNeeded = currentL / 2;
         var blockDim = (uint)Math.Min(512, Math.Max(256, threadsNeeded));
+        if (currentL == transformLength && currentL <= 512)
+        {
+            // the single-row transform of LaunchTablelessNttHost
+            blockDim = (uint)Math.Max(32, currentL / 2);
+        }
+
         var persistentBlocks = RowGridBlocks(workspace, currentL);
-        var gridDim = Math.Min(persistentBlocks, (uint)maxBlocks);
+        var gridDim = Math.Min(persistentBlocks, (uint)(rowEnd - rowStart));
         var padLen = currentL + (currentL >> 5);
 
+        var context = BuildRowResidues(input, output, transformLength, currentL, rowEnd, isInverse, applyTwiddleAfter);
+        context.RowOffset = rowStart;
+        context.RowsPerTransform = rowsPerTransform;
+        context.ProbeMutant = probeMutant;
         Ntt35TablelessKernels.LaunchMultiplyNttTablelessSharedRowResiduesKernelPtr(
-            BuildRowResidues(input, output, transformLength, currentL, maxBlocks, isInverse, applyTwiddleAfter),
+            context,
             gridDimX: gridDim, gridDimY: PrimeRows, blockDimX: blockDim,
             sharedMemBytes: (uint)((padLen + currentL) * 4),
             hStream: workspace.Stream);
+    }
+
+    // Probe only (#2846, never committed): one launch per prime, each matrix of the stack transposed by its own tiles.
+    internal static void LaunchTransposeBatches(
+        GpuWorkspace workspace,
+        GpuBigUInt[] input,
+        GpuBigUInt[] output,
+        int width,
+        int height,
+        int matrixCount)
+    {
+        var tiles = (uint)(((width + 31) / 32) * ((height + 31) / 32) * matrixCount);
+        for (var i = 0; i < input.Length; i++)
+        {
+            Ntt35TablelessKernels.LaunchTransposeBatchesKernelPtr(
+                input[i].ToProxy(), output[i].ToProxy(), width, height, matrixCount,
+                gridDimX: tiles, blockDimX: 256, hStream: workspace.Stream);
+        }
     }
 
     private static void LaunchFusedSquareNttHost(
@@ -168,7 +214,7 @@ internal static partial class Ntt35ConvolutionLauncher
 
     // One launch per prime: the three 32 x 32 tile transposes of a batched launch took far longer than three launches
     // of one matrix each.
-    private static void LaunchTransposeResidues(
+    internal static void LaunchTransposeResidues(
         GpuWorkspace workspace,
         GpuBigUInt[] input,
         GpuBigUInt[] output,

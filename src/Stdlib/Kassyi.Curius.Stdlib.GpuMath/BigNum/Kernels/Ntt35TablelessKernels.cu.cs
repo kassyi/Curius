@@ -23,7 +23,23 @@ public static partial class Ntt35TablelessKernels
         public bool ApplyTwiddleAfter;
         public int MaxBlocks;
         public int CurrentL;
+
+        // Probe only (#2846, never committed): the rows [RowOffset, MaxBlocks) of the launch, and the rows of one
+        // transform when a launch holds several back to back (0: one transform, the row index is the row of the whole
+        // launch). The twiddle after a row is a power of the root by the row index inside its own transform.
+        public int RowOffset;
+        public int RowsPerTransform;
+
+        // Probe only (#2846, never committed): a mutant of the twiddle state, read once per launch at its start
+        // (0 none, ProbeMutantNoBoundaryCorrection, ProbeMutantRowStartIgnored); the library launches pass 0
+        public int ProbeMutant;
     }
+
+    /// <summary>Probe only (#2846): the twiddle step never takes the correction for crossing into the next transform.</summary>
+    public const int ProbeMutantNoBoundaryCorrection = 1;
+
+    /// <summary>Probe only (#2846): the twiddle state of a row range starts from the block index, ignoring the range start.</summary>
+    public const int ProbeMutantRowStartIgnored = 2;
 
     public struct NttFusedMiddleSquareContext
     {
@@ -66,6 +82,13 @@ public static partial class Ntt35TablelessKernels
         public uint WRowStep;
         public uint WHalfL;
         public uint WHalfLStep;
+
+        // Probe only: the step when the row index passes the end of its transform, and the row bookkeeping
+        public uint WRowWrap;
+        public uint WHalfLWrap;
+        public int Local;
+        public int RowsPer;
+        public int StepRows;
     }
 
     [GpuDeviceFunction]
@@ -327,14 +350,75 @@ public static partial class Ntt35TablelessKernels
         };
     }
 
+    // Probe only (#2846): the twiddle state of the row pass of a launch that holds several transforms back to back, or
+    // that starts at a row other than 0. The power of the root of a row is taken by the row index inside its own
+    // transform, and stepped from row to row by the grid size with one multiplication, by the root to the grid size
+    // modulo the rows per transform, or by that power times the root to the power of minus the rows per transform
+    // when the step crosses into the next transform (the root has order m = rows * row length).
+    [GpuDeviceFunction]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static TwiddleAfterState InitTwiddleAfterRows(
+        bool enabled, uint rootM, int maxLog2Length, NttPrimeModulus modulus, int firstRow, int rowsPerTransform,
+        int currentLength, int probeMutant)
+    {
+        if (!enabled)
+        {
+            return InitTwiddleAfter(false, rootM, maxLog2Length, modulus);
+        }
+
+        int startRow = probeMutant == ProbeMutantRowStartIgnored ? BlockIndex.X : firstRow;
+        int local = rowsPerTransform > 0 ? startRow % rowsPerTransform : startRow;
+        int stepRows = rowsPerTransform > 0 ? GridDimension.X % rowsPerTransform : GridDimension.X;
+        uint wRow = ModPow(rootM, (uint)local, modulus);
+        uint wRowStep = ModPow(rootM, (uint)stepRows, modulus);
+        uint wRowWrap = wRowStep;
+        if (rowsPerTransform > 0)
+        {
+            int order = rowsPerTransform * currentLength;
+            wRowWrap = ModPow(rootM, (uint)(stepRows + order - rowsPerTransform), modulus);
+        }
+
+        if (probeMutant == ProbeMutantNoBoundaryCorrection)
+        {
+            wRowWrap = wRowStep;
+        }
+
+        return new TwiddleAfterState
+        {
+            Enabled = true,
+            WRow = wRow,
+            WRowStep = wRowStep,
+            WRowWrap = wRowWrap,
+            WHalfL = RepeatedSquare(wRow, maxLog2Length - 1, modulus),
+            WHalfLStep = RepeatedSquare(wRowStep, maxLog2Length - 1, modulus),
+            WHalfLWrap = RepeatedSquare(wRowWrap, maxLog2Length - 1, modulus),
+            Local = local,
+            RowsPer = rowsPerTransform,
+            StepRows = stepRows
+        };
+    }
+
     [GpuDeviceFunction]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void StepTwiddleAfter(ref TwiddleAfterState twiddleAfter, NttPrimeModulus modulus)
     {
         if (twiddleAfter.Enabled)
         {
-            twiddleAfter.WRow = ModMul(twiddleAfter.WRow, twiddleAfter.WRowStep, modulus);
-            twiddleAfter.WHalfL = ModMul(twiddleAfter.WHalfL, twiddleAfter.WHalfLStep, modulus);
+            uint step = twiddleAfter.WRowStep;
+            uint halfStep = twiddleAfter.WHalfLStep;
+            if (twiddleAfter.RowsPer > 0)
+            {
+                twiddleAfter.Local += twiddleAfter.StepRows;
+                if (twiddleAfter.Local >= twiddleAfter.RowsPer)
+                {
+                    twiddleAfter.Local -= twiddleAfter.RowsPer;
+                    step = twiddleAfter.WRowWrap;
+                    halfStep = twiddleAfter.WHalfLWrap;
+                }
+            }
+
+            twiddleAfter.WRow = ModMul(twiddleAfter.WRow, step, modulus);
+            twiddleAfter.WHalfL = ModMul(twiddleAfter.WHalfL, halfStep, modulus);
         }
     }
 
@@ -391,9 +475,10 @@ public static partial class Ntt35TablelessKernels
         var sRow = new SharedMemory<uint>(twOffset + args.CurrentL);
 
         InitStagePackedTwiddles(sRow, twOffset, args.CurrentL, maxLog2Length, args.RowRoot, modulus);
-        var twiddleAfter = InitTwiddleAfter(args.ApplyTwiddleAfter, args.RootM, maxLog2Length, modulus);
+        var twiddleAfter = InitTwiddleAfterRows(args.ApplyTwiddleAfter, args.RootM, maxLog2Length, modulus,
+            args.RowOffset + BlockIndex.X, args.RowsPerTransform, args.CurrentL, args.ProbeMutant);
 
-        for (int rowIndex = BlockIndex.X; rowIndex < args.MaxBlocks; rowIndex += GridDimension.X)
+        for (int rowIndex = args.RowOffset + BlockIndex.X; rowIndex < args.MaxBlocks; rowIndex += GridDimension.X)
         {
             ExecuteNttTablelessLoad(sRow, rowIndex, args.CurrentL, maxLog2Length, args.InputBuffer);
             Gpu.SyncThreads();
@@ -480,6 +565,16 @@ public static partial class Ntt35TablelessKernels
 
             Gpu.SyncThreads();
         }
+    }
+
+    /// <summary>
+    /// Probe only (#2846, never committed): transposes <paramref name="matrixCount"/> matrices of one prime, stored back
+    /// to back, each by its own tiles. Launch with one block of 256 threads per tile.
+    /// </summary>
+    [GpuKernel]
+    public static void TransposeBatchesKernel(uint[] input, uint[] output, int width, int height, int matrixCount)
+    {
+        GpuBigIntFermatKernels.TransposeTileBatches(input, output, width, height, matrixCount);
     }
 }
 
