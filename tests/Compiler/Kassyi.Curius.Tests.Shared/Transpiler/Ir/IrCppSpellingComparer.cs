@@ -57,7 +57,7 @@ internal static class IrCppSpellingComparer
         var outputs = new IrEmissionOutputs(compilation, method.Name, null, [],
             ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         var context = new IrCppContext(new TranspilationCppEnvironment(visitor, profile), names, outputs, body,
-            IrCppReturnForm.DeviceFunction);
+            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind);
 
         var where = method.ContainingType.Name + "." + method.Name;
         Walk(sequenced.Body, null, null, new Spelling(declaration.SyntaxTree.GetRoot(), visitor, context, profile, where,

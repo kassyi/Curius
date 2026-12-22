@@ -178,12 +178,9 @@
     int log = 0;
     var __curius_arg_temp_0 = result.AsSpan(t - log);
     var __curius_arg_temp_1 = Bump(ref log) - 1;
-    {
-        var __curius_arg_temp_2 = __curius_arg_temp_0[__curius_arg_temp_1];
-    }
-
+    ref var __curius_ref_temp_2 = ref __curius_arg_temp_0[__curius_arg_temp_1];
     var __curius_warp_temp_3 = Warp.ShuffleSync(0xFFFFFFFFu, log, 0);
-    __curius_arg_temp_0[__curius_arg_temp_1] = __curius_warp_temp_3;
+    __curius_ref_temp_2 = __curius_warp_temp_3;
 }
 
     // GetCounter(counters, log, t).Add(ReduceLog(log, t)); -> written by the IR
@@ -210,12 +207,9 @@
     int t = ThreadIndex.X;
     Span<int> s = result.AsSpan(t, 1);
     var __curius_arg_temp_0 = (s = log.AsSpan(t, 1)).Length - 1;
-    {
-        var __curius_arg_temp_1 = s[__curius_arg_temp_0];
-    }
-
+    ref var __curius_ref_temp_1 = ref s[__curius_arg_temp_0];
     var __curius_warp_temp_2 = Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
-    s[__curius_arg_temp_0] = __curius_warp_temp_2;
+    __curius_ref_temp_1 = __curius_warp_temp_2;
 }
 
     // s.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(0xFFFFFFFFu, 1, 0), 1)[0] = 5; -> written by the IR
