@@ -9,8 +9,8 @@ using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
-// Throwaway probe for #2846, not committed: the unsigned probe levels of the old block-chain probe (HalfGcdBlockChainProbeTests
-// of the gcd-2843 worktree), ported to main. SmallLevel: 8 products of 2^13 .. 2^18 bits by the fused or the tiled
+// Timing baselines of the device divstep tree (#2846 big-integer gcd): the unsigned levels of the earlier block-chain
+// measurement, which the timing tests compare the library tree against. SmallLevel: 8 products of 2^13 .. 2^18 bits by the fused or the tiled
 // kernels. TransformNode: one transform-domain node of unsigned operands, unbatched, or "batched" in the old way (a
 // timing-only batching whose values are wrong: the four transforms of a step share one row pass whose twiddles run on
 // the row index of the whole launch and one transpose of the whole stack).

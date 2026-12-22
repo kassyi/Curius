@@ -3,9 +3,9 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
-// Throwaway probe kernels (#2846), not committed: count products of n words each in one launch pair (one thread per
+// Timing baseline kernels of the device divstep tree (#2846): count products of n words each in one launch pair (one thread per
 // column, then one block per product for the carries)
-[SkipSnapshotConsistency("Throwaway node-cost probe")]
+[SkipSnapshotConsistency("Timing baseline of the device divstep tree")]
 [ExcludeFromCodeCoverage]
 public static partial class HalfGcdNodeProbeKernels
 {

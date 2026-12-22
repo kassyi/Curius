@@ -3,11 +3,11 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
-// Throwaway probe kernels (#2846), not committed: count products of n words each, as tiles of (K columns) x (C rows of
+// Timing baseline kernels of the device divstep tree (#2846): count products of n words each, as tiles of (K columns) x (C rows of
 // i). A block loads a[i0, i0 + C) and the b words its columns need into shared memory (zero outside [0, n)), and each
 // thread sums C word products for its column, branch-free. Partial column sums go to a scratch array; a second kernel
 // adds the partials of each column into the 96-bit column format of HalfGcdNodeProbeKernels.BatchColumnCarryKernel.
-[SkipSnapshotConsistency("Throwaway tiled multiply probe")]
+[SkipSnapshotConsistency("Timing baseline of the device divstep tree")]
 [ExcludeFromCodeCoverage]
 public static partial class HalfGcdTiledMulProbeKernels
 {

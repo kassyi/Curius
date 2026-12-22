@@ -4,9 +4,9 @@ using Kassyi.Curius.Stdlib.GpuMath.BigNum.Kernels;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 
-// Throwaway probe kernels (#2846), not committed: the pointwise step of a 2 x 2 matrix product kept in the NTT
+// Timing baseline kernels of the device divstep tree (#2846): the pointwise step of a 2 x 2 matrix product kept in the NTT
 // transform domain. For one prime, every point k gets out_ij[k] = l_i0[k] r_0j[k] + l_i1[k] r_1j[k] (mod p).
-[SkipSnapshotConsistency("Throwaway transform-domain node probe")]
+[SkipSnapshotConsistency("Timing baseline of the device divstep tree")]
 [ExcludeFromCodeCoverage]
 public static partial class HalfGcdTransformNodeProbeKernels
 {
