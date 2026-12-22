@@ -366,4 +366,47 @@ public static partial class CapturedAssignmentTargetKernels
 
         Gpu.SyncThreads();
     }
+
+    // The ref local names itself or another variable at every turn, and is written and read after the loop
+    [GpuKernel]
+    public static void RefLocalReboundInLoopKernel(int n, bool c)
+    {
+        Gpu.SyncThreads();
+        int x = 0;
+        int y = 0;
+        ref int r = ref x;
+        for (int i = 0; i < n; i++)
+        {
+            r = ref (c ? ref r : ref y);
+        }
+
+        r = ThreadIndex.X;
+        if (r < 2)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
+
+    // The other variable holds a per-thread value before the loop, so the ref local may name it after the loop
+    [GpuKernel]
+    public static void RefLocalReboundToPerThreadKernel(int n, bool c)
+    {
+        Gpu.SyncThreads();
+        int x = 0;
+        int y = ThreadIndex.X;
+        ref int r = ref x;
+        for (int i = 0; i < n; i++)
+        {
+            r = ref (c ? ref r : ref y);
+        }
+
+        if (r < 2)
+        {
+            Gpu.SyncThreads();
+        }
+
+        Gpu.SyncThreads();
+    }
 }
