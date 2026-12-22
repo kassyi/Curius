@@ -8,6 +8,8 @@
 // Usage:
 //   node scripts/agent/chat-registry.js --hook                       SessionStart hook: tells the chat to register; writes nothing
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call <call> --topic <topic> [--state <s>]
+//   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <topic>]
+//                                                                    takes over from another chat: its row moves to the archive
 //   node scripts/agent/chat-registry.js resolve <call>               prints the ref; exit 1 when unknown, 2 when ambiguous
 //   node scripts/agent/chat-registry.js archive <live ref>... [--ended <session>[,<session>...]]
 //                                                                    moves the rows of ended chats to chat-registry-archive.md
@@ -21,7 +23,7 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> '
-    + '--topic <topic> [--state <s>] | resolve <call> '
+    + '--topic <topic> [--state <s>] [--replace <old ref>] | resolve <call> '
     + '| archive <live ref>... [--ended <session>[,<session>...]] | show | --help | --self-test)';
 
 const header = [
@@ -232,6 +234,37 @@ function archiveRows(file, live, ended, ownSession) {
     });
 }
 
+function sameCall(a, b) {
+    return a.toLowerCase() === b.toLowerCase();
+}
+
+// Records a chat. With "replace", the chat takes over from the chat with that ref: the old row moves to the archive
+// whatever its call name is, and gives the call name and the topic that "fields" leaves out. Two rows never get one call
+// name here, because "resolve" could not choose between them.
+function registerRow(file, session, fields, replace) {
+    return withLock(file, () => {
+        const model = load(file);
+        const replaced = replace === undefined ? []
+            : model.rows.filter((r) => hasRef(r) && r.ref === replace && r.session !== session);
+        if (replace !== undefined) {
+            if (replaced.length === 0) throw new Error(`no other chat has the ref ${replace}; nothing was changed`);
+            if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
+        }
+        const old = replaced[replaced.length - 1];
+        const call = fields.call || old.call;
+        const others = model.rows.filter((r) => !replaced.includes(r) && r.session !== session && hasRef(r) && sameCall(r.call, call));
+        if (others.length > 0) {
+            throw new Error([`the call name "${call}" is taken; nothing was changed:`,
+                ...others.map((r) => `  [${r.ref}] ${r.topic} (${r.state})`),
+                'If this chat takes over from it, add --replace <its ref>. Otherwise choose another call name.'].join('\n'));
+        }
+        if (replaced.length > 0) appendToArchive(archivePath(file), replaced);
+        const kept = { ...model, rows: model.rows.filter((r) => !replaced.includes(r)) };
+        save(file, upsert(kept, session, { ...fields, call, topic: fields.topic || old.topic }));
+        return { call, replaced };
+    });
+}
+
 function pendingRow(session) {
     return { call: '(not set)', ref: '-', session, topic: '-', state: 'pending registration' };
 }
@@ -249,6 +282,7 @@ function registerContext(session) {
         'In your first reply, summarize this chat\'s topic in one or two lines and ask the user to confirm the topic name.',
         'After the user agrees, get your own ref from ListAgents (the first line says "This session is ... [ref]"), then run:',
         `node scripts/agent/chat-registry.js set --session ${session} --ref <ref> --call "<call name>" --topic "<topic>"`,
+        'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, and its call name and topic are kept when you leave out --call and --topic.',
         'When asked to call another chat, resolve the call name to a ref (chat-registry.js resolve "<call name>"), find the row with that ref in ListAgents, and send with SendMessage to "<name shown there> [ref]". No row means the chat has ended.',
     ].join('\n');
 }
@@ -285,18 +319,20 @@ function runHook() {
 
 function runSet(opts) {
     // --name of older instructions is accepted and ignored: the session name is read from ListAgents when sending.
-    for (const k of ['session', 'ref', 'call', 'topic']) {
+    const replaces = opts.replace !== undefined;
+    for (const k of ['session', 'ref', ...(replaces ? ['replace'] : ['call', 'topic'])]) {
         if (typeof opts[k] !== 'string' || !opts[k]) { console.error(`missing --${k}\n${usage}`); return 1; }
     }
-    const file = registryPath();
-    withLock(file, () => {
-        const model = upsert(load(file), opts.session, {
-            ref: opts.ref, call: opts.call, topic: opts.topic,
-            state: typeof opts.state === 'string' ? opts.state : 'active, confirmed',
-        });
-        save(file, model);
-    });
-    console.log(`registered: ${opts.call} -> [${opts.ref}]`);
+    // Only a takeover may leave these out. An option without its value is a mistake, not a request to inherit.
+    for (const k of ['call', 'topic']) {
+        if (opts[k] !== undefined && (typeof opts[k] !== 'string' || !opts[k])) { console.error(`--${k} needs a value\n${usage}`); return 1; }
+    }
+    const { call, replaced } = registerRow(registryPath(), opts.session, {
+        ref: opts.ref, call: opts.call, topic: opts.topic,
+        state: typeof opts.state === 'string' ? opts.state : 'active, confirmed',
+    }, opts.replace);
+    console.log(`registered: ${call} -> [${opts.ref}]`);
+    for (const r of replaced) console.log(`archived: ${r.call} [${r.ref}] ${r.session}`);
     return 0;
 }
 
@@ -304,7 +340,7 @@ function runResolve(call) {
     if (typeof call !== 'string' || !call) { console.error(usage); return 1; }
     // Rows still waiting for their call name or ref are not callable.
     const hits = load(registryPath()).rows.filter((r) => r.ref !== '-' && r.call !== '(not set)'
-        && r.call.toLowerCase() === String(call || '').toLowerCase());
+        && sameCall(r.call, call));
     if (hits.length === 0) { console.error(`no chat is registered as "${call}"`); return 1; }
     if (hits.length > 1) {
         console.error(`"${call}" is ambiguous:`);
@@ -430,6 +466,55 @@ function archiveSelfTest(dir) {
     return failed;
 }
 
+// Returns the names of the failed checks of "set", on files in dir.
+function setSelfTest(dir) {
+    const failed = [];
+    const check = (name, passed) => { if (!passed) failed.push(name); };
+    const file = path.join(dir, 'set-case.md');
+    const archive = path.join(dir, 'set-case-archive.md');
+    const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
+    const rowsOf = (f) => (fs.existsSync(f) ? parse(read(f)).rows : []);
+    const list = (f) => rowsOf(f).map((r) => `${r.session}=${r.call}/${r.ref}`).join();
+    const set = (...args) => spawnSync(process.execPath, [__filename, 'set', ...args], {
+        encoding: 'utf8', env: { ...process.env, CHAT_REGISTRY_FILE: file },
+    });
+    const start = () => {
+        fs.rmSync(archive, { force: true });
+        const row = (call, ref, session) => ({ call, ref, session, topic: `topic ${call}`, state: 'active' });
+        save(file, { before: [], rows: [row('Alpha', 'r1', 's1'), row('Beta', 'r2', 's2'), pendingRow('p1')], after: [] });
+    };
+    const refuses = (name, ...args) => {
+        const before = [read(file), read(archive)];
+        const run = set(...args);
+        check(name, run.status === 1 && read(file) === before[0] && read(archive) === before[1]);
+        return run.stderr;
+    };
+    const chat = ['--session', 'n1', '--ref', 'r9'];
+
+    start();
+    check('a taken call name shows the ref of its row',
+        refuses('a taken call name in another case', ...chat, '--call', 'ALPHA', '--topic', 't').includes('[r1]'));
+    refuses('an unknown ref to replace', ...chat, '--call', 'New', '--topic', 't', '--replace', 'gone');
+    refuses('a pending row to replace', ...chat, '--replace', '-');
+    refuses('--replace without a ref', ...chat, '--call', 'New', '--topic', 't', '--replace');
+    refuses('--call without a name', ...chat, '--replace', 'r1', '--call');
+    refuses('a chat that replaces itself', '--session', 's1', '--ref', 'r1', '--replace', 'r1');
+    refuses('a takeover with the name of a third chat', ...chat, '--replace', 'r1', '--call', 'beta');
+    refuses('no call name without --replace', ...chat, '--topic', 't');
+
+    check('a takeover keeps the call name and the topic', set(...chat, '--replace', 'r1').status === 0
+        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Alpha/r9' && rowsOf(file)[2].topic === 'topic Alpha'
+        && list(archive) === 's1=Alpha/r1');
+    start();
+    check('a takeover under another name archives the old row too',
+        set(...chat, '--replace', 'r1', '--call', 'Gamma', '--topic', 't').status === 0
+        && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Gamma/r9' && list(archive) === 's1=Alpha/r1');
+    start();
+    check('a chat may set its own row again', set('--session', 's1', '--ref', 'r7', '--call', 'alpha', '--topic', 'new').status === 0
+        && list(file) === 's1=alpha/r7,s2=Beta/r2,p1=(not set)/-' && read(archive) === null);
+    return failed;
+}
+
 function selfTest() {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chat-registry-'));
     const file = path.join(dir, 'chat-registry.md');
@@ -469,7 +554,7 @@ function selfTest() {
     fs.utimesSync(legacy, earlier, earlier);
     const kept = load(file).rows;
     ok = ok && kept.length === 1 && kept[0].call === 'delta';
-    const failed = archiveSelfTest(dir);
+    const failed = [...archiveSelfTest(dir), ...setSelfTest(dir)];
     for (const name of failed) console.error(`failed: ${name}`);
     ok = ok && failed.length === 0;
     fs.rmSync(dir, { recursive: true, force: true });
