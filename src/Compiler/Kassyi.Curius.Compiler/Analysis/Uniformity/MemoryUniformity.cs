@@ -62,12 +62,12 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     public void AddAssignment(IAssignmentOperation assignment, ControlFlowGraph graph, int node)
     {
         if (assignment.Target is IFlowCaptureReferenceOperation capture &&
-            recorder.GetCapturedTargets(graph, capture.Id) is { Count: > 0 } places &&
+            recorder.GetCaptureDefinitions(graph, capture.Id) is { IsEmpty: false } places &&
             IsOnlyLocals(places))
         {
-            for (var i = 0; i < places.Count; i++)
+            foreach (var place in places)
             {
-                AddAssignmentTo(assignment, places[i], node);
+                AddAssignmentTo(assignment, place, node);
             }
 
             return;
@@ -77,18 +77,10 @@ internal sealed class MemoryUniformity(UniformityRecorder recorder)
     }
 
     // The places are variables of the thread that hold a reference (an array, a span), not locations of memory
-    private static bool IsOnlyLocals(IReadOnlyList<IOperation> places)
-    {
-        for (var i = 0; i < places.Count; i++)
-        {
-            if (places[i] is not ILocalReferenceOperation { Local.IsRef: false })
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
+    private static bool IsOnlyLocals(ImmutableArray<IOperation> places) =>
+        places
+            .AsStackEnumerable()
+            .All(static place => place is ILocalReferenceOperation { Local.IsRef: false });
 
     private void AddAssignmentTo(IAssignmentOperation assignment, IOperation target, int node)
     {

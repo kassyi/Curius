@@ -1071,6 +1071,20 @@
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.BumpAt", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.BumpAt", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/ReceiverGetterOrderDifferentialKernels.cu.cs", method: "ReceiverGetterOrderDifferentialKernels.BumpAt", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "CapturedItemsHolder.First", reason: "OpaqueNode", detail: "UnsupportedShape/IdentifierName", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "Managed:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "NestedPrivateItemsHolder.First", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.First", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", unsupported: "Managed:IrVariableReference/This", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "Managed:IrConstant/Null", count: 1}
@@ -1310,6 +1324,10 @@
 - {file: "Differential/TypeTestDifferentialKernels.cu.cs", method: "TypeTestDifferentialKernels.Step", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/TypeTestDifferentialKernels.cu.cs", method: "TypeTestDifferentialKernels.Step", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Differential/TypeTestDifferentialKernels.cu.cs", method: "TypeTestDifferentialKernels.Step", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetOut", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetOut", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetOut", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "LanguageFeatures/CSharp10To12SyntaxFeatureKernels.cu.cs", method: "CSharp10To12SyntaxFeatureKernels.CollectionExpressions", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "LanguageFeatures/CSharp10To12SyntaxFeatureKernels.cu.cs", method: "CSharp10To12SyntaxFeatureKernels.IncrementScoped", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "LanguageFeatures/CSharp10To12SyntaxFeatureKernels.cu.cs", method: "CSharp10To12SyntaxFeatureKernels.IncrementScoped", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
@@ -3296,6 +3314,12 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", unsupported: "Managed:IrFieldReference/-", count: 2}
@@ -3960,6 +3984,8 @@
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "TestCases/Transpiler/Emission/TwoFormStorageShapeKernels.cu.cs", method: "TwoFormStorageShapeKernels.WriteLane", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Transpiler/Emission/UniformityWritePointerKernels.cu.cs", method: "UniformityWritePointerKernels.SetThroughHolder", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Transpiler/Emission/UniformityWritePointerKernels.cu.cs", method: "UniformityWritePointerKernels.SetThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/Emission/UnrollPragmaKernels.cu.cs", method: "UnrollPragmaKernels.TryNext", unsupported: "Managed:IrBinary/-", count: 1}

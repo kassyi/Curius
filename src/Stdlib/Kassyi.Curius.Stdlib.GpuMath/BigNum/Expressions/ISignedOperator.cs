@@ -4,7 +4,7 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// A signed operator node: its operands are evaluated by <see cref="SignedTree"/>, which walks the tree without
 /// recursion.
 /// </summary>
-internal interface ISignedOperator : IGpuBigIntExpression
+internal interface ISignedOperator : IGpuBigIntExpression, IGpuMathExpressionNode
 {
     /// <summary>Gets the number of operands, 1 or 2.</summary>
     int OperandCount { get; }

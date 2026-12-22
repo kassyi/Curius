@@ -13,6 +13,7 @@ internal sealed class UniformityState
         Method = method;
         Graph = graph;
         Recorder = recorder;
+        recorder.Complete();
         CalleesInProgress = calleesInProgress;
         Successors = graph.GetSuccessors();
         PostDominators = new PostDominatorTree(Successors, graph.Exit);

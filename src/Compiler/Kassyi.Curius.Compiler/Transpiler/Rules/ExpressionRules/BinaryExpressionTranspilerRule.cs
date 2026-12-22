@@ -106,8 +106,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         // unspecified, so interfering operands go through temporaries
         if (operation != null && IntegerSemantics.GetBinaryHelper(operation) is { } helper)
         {
-            var site = DivisorCheckEmitter.PlanSite(helper, node, ref context);
-            IntegerSemanticsEmitter.AppendCall(helper, node.Left, node.Right, site, ref context);
+            var sites = DivisorCheckEmitter.PlanSites(helper, node, ref context);
+            IntegerSemanticsEmitter.AppendCall(helper, node.Left, node.Right, sites, ref context);
             return;
         }
 
@@ -134,12 +134,17 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
 
         if (narrowEnumType != null)
         {
-            ArithmeticConversionsEmitter.AppendConversion(narrowEnumType, ref context);
+            // e + 1 of a byte enum computes in int, and throws in a checked context when the result does not fit the enum
+            var narrowEnumSite = operation != null && IntegerSemantics.IsNarrowEnumChecked(operation)
+                ? DivisorCheckEmitter.PlanOverflowSite(node, ref context)
+                : (NullCheckSite?)null;
+            IntegerSemanticsEmitter.AppendNarrowing(narrowEnumType, narrowEnumSite, ref context);
             using (context.Emitter.Writer.Parentheses())
             {
                 context.Visitor.Visit(node.Left);
                 AppendOperator(node, node.Right, ref context);
                 context.Visitor.Visit(node.Right);
+                IntegerSemanticsEmitter.AppendNarrowingSite(narrowEnumSite, ref context);
             }
 
             return;
@@ -289,7 +294,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         // <left> <op> <right>, with the promotion or the narrow enum conversion of the operator
         Operator,
 
-        // <helper>(<left>,<right>[,<site>])
+        // <helper>(<left>,<right>[,<site>[,<site>]])
         Call,
 
         // fmod(<left>,<right>), each temporary declared as the type of the operation
@@ -308,6 +313,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         ITypeSymbol? Type = null,
         ITypeSymbol? NarrowEnumType = null,
         NullCheckSite? Site = null,
+        NullCheckSite? SecondSite = null,
+        NullCheckSite? NarrowEnumSite = null,
         SequencedBinary? Left = null,
         SequencedBinary? Right = null);
 
@@ -404,7 +411,8 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
                  : ((PostfixUnaryExpressionSyntax)node).Operand)
         {
             if (UserDefinedConversionHelper.HasImplicitConversion(node, ref context) ||
-                SpilledExpressionInterceptor.TryGetSpilled(node, in context, out _))
+                SpilledExpressionInterceptor.TryGetSpilled(node, in context, out _) ||
+                CheckedArithmetic.GetUnsupportedReason(context.Query.SemanticModel.GetSafeOperation(node)) != null)
             {
                 return true;
             }
@@ -431,11 +439,21 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
         AppendCombination(node, plan, left, right, ref context);
     }
 
-    // The integer helper plans the site of its error check when the expression is visited
-    private static SequencedBinary PlanSite(BinaryExpressionSyntax node, SequencedBinary plan, ref TranspileContext context) =>
-        plan is { Form: SequencedForm.Call, Function: { } helper }
-            ? plan with { Site = DivisorCheckEmitter.PlanSite(helper, node, ref context) }
+    // The integer helper plans the sites of its error checks when the expression is visited, and so does the narrowing
+    // of an enum operation in a checked context
+    private static SequencedBinary PlanSite(BinaryExpressionSyntax node, SequencedBinary plan, ref TranspileContext context)
+    {
+        if (plan is { Form: SequencedForm.Call, Function: { } helper })
+        {
+            var (first, second) = DivisorCheckEmitter.PlanSites(helper, node, ref context);
+            return plan with { Site = first, SecondSite = second };
+        }
+
+        return plan is { Form: SequencedForm.Operator, NarrowEnumType: not null } &&
+               GetOperation(node, ref context) is { } operation && IntegerSemantics.IsNarrowEnumChecked(operation)
+            ? plan with { NarrowEnumSite = DivisorCheckEmitter.PlanOverflowSite(node, ref context) }
             : plan;
+    }
 
     private static (int Left, int Right) DeclareOperands(BinaryExpressionSyntax node, SequencedBinary plan,
         ref TranspileContext context)
@@ -482,7 +500,7 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
                 EvaluationOrder.AppendTempName(writer, left);
                 writer.Append(',');
                 EvaluationOrder.AppendTempName(writer, right);
-                NullCheckSiteWriter.AppendSiteArgument(writer, plan.Site);
+                NullCheckSiteWriter.AppendSiteArguments(writer, (plan.Site, plan.SecondSite));
             }
 
             return;
@@ -490,12 +508,13 @@ public sealed class BinaryExpressionTranspilerRule : SyntaxNodeTranspilerRuleBas
 
         if (plan.NarrowEnumType != null)
         {
-            ArithmeticConversionsEmitter.AppendConversion(plan.NarrowEnumType, ref context);
+            IntegerSemanticsEmitter.AppendNarrowing(plan.NarrowEnumType, plan.NarrowEnumSite, ref context);
             using (writer.Parentheses())
             {
                 EvaluationOrder.AppendTempName(writer, left);
                 AppendOperator(node, right: null, ref context);
                 EvaluationOrder.AppendTempName(writer, right);
+                IntegerSemanticsEmitter.AppendNarrowingSite(plan.NarrowEnumSite, ref context);
             }
 
             return;
