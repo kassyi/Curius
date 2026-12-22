@@ -159,6 +159,13 @@ export interface ContentDigest {
   ms: number;
 }
 
+/** An agent chat by the name people use for it. */
+export interface NamedChat {
+  readonly name: string;
+  /** What `session` returns for the jobs of that chat. */
+  readonly session: string;
+}
+
 export interface PanelJob {
   readonly id: number;
   readonly worktree: string;
@@ -398,6 +405,9 @@ export interface QueuePlugin {
 
   /** [first] Returns the agent chat session id for the job. */
   session?(context: ClientContext): string | undefined;
+
+  /** [all] Returns the chats a person can name, for `priority "<name>" <n>`; undefined when they cannot be read. */
+  chats?(context: ClientContext): readonly NamedChat[] | undefined;
 
   /** [sequential] Rewrites the command, injects env vars, and adds grant-line notes. */
   prepareCommand?(command: string, grant: GrantInfo, context: ClientContext): PreparedCommand | undefined;

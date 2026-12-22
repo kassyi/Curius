@@ -56,7 +56,7 @@ export function usageError(message: string): never {
   process.exit(UsageExitCode);
 }
 
-function clientContext(shell: ShellName | "", configRoot: string, worktree: string): BaseClientContext {
+export function clientContext(shell: ShellName | "", configRoot: string, worktree: string): BaseClientContext {
   return {
     cwd: process.cwd(),
     worktree,
