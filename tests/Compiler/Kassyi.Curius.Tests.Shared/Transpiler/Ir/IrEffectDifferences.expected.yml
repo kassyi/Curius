@@ -122,6 +122,7 @@
 - {file: "Differential/NullableFieldOrderDifferentialKernels.cu.cs", method: "NullableFieldOrderDifferentialKernels.ReadNullableStructFieldKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedCompoundDivisionAtTheMinimumKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.LiftedUserConversionKernel", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectAcrossABarrierKernel", reason: "known, an initializer writes the new value", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectKernel", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/PendingBugsDifferentialKernels.cu.cs", method: "PendingBugsDifferentialKernels.SelectTakeZeroSideEffectKernel", reason: "known, a by-value extension receiver is not written", count: 3}
 - {file: "Differential/PropertyValueArgumentDifferentialKernels.cu.cs", method: "PropertyValueArgumentDifferentialKernels.ElementOfValueKernel", reason: "known, an initializer writes the new value", count: 1}
@@ -313,11 +314,16 @@
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.EarlyExitKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.ExtensionDeviceCallKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.FloatKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.ForIncrementorKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.GotoRegionKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.IfElseDivergentKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.InDeviceFunction", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.LambdaBlockIndexKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.LambdaDeviceCallKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.LambdaThreadIndexKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.LoopBreakKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.LoopContinueKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.LoopReturnAfterCallKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.OrderDependentKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.PrivateSourceKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Analyzers/ParallelAggregate/ParallelAggregateWarnings.cs", method: "ParallelAggregateWarnings.SharedKernel", reason: "known, a by-value extension receiver is not written", count: 1}

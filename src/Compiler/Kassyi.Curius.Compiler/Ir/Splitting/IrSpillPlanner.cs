@@ -28,8 +28,11 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// </para>
 /// <para>
 /// A statement whose split cannot be planned stays on the syntax-based lowering (<see cref="IrSpillFallback"/>).
-/// A <see langword="while"/> loop plans its condition and then its body; other loops, switches and lambdas are opaque
-/// in the IR, so their statements are such fallbacks for now.
+/// A <see langword="while"/> loop plans its condition and then its body. A <see langword="do"/>, <see langword="for"/>
+/// or <see langword="foreach"/> loop gets one plan without steps, keyed by the loop, when a part of its header holds
+/// a split; nothing applies it (<see cref="IrSpillApplySkip.LoopCondition"/>), since code moved out of the header
+/// would run in the wrong place for a <see langword="continue"/>. Its body is planned statement by statement. Switches
+/// and lambdas are opaque in the IR, so their statements are such fallbacks for now.
 /// </para>
 /// </remarks>
 internal sealed class IrSpillPlanner
@@ -84,7 +87,8 @@ internal sealed class IrSpillPlanner
         IrNodeChildren.Exists(_root, node => node is IrAssignment { IsRef: true, Target: IrVariableReference target } &&
                                              target.Variable == variable);
 
-    // A block, an if and a while hold statements of their own; the condition is evaluated before them
+    // A block, an if, a loop and a labeled statement hold statements of their own; the condition is evaluated before
+    // them
     private static void PlanStatement(IrStatement statement, Compilation compilation, IMethodSymbol enclosing,
         IrSpillForm form, ImmutableArray<IrStatementSpillPlan>.Builder plans)
     {
@@ -110,12 +114,73 @@ internal sealed class IrSpillPlanner
                 PlanExpression(@while, @while.Condition, compilation, enclosing, form, plans);
                 PlanStatement(@while.Body, compilation, enclosing, form, plans);
                 return;
+            case IrDoWhile or IrFor or IrForEach:
+                var loop = (IrLoop)statement;
+                PlanLoopHeader(loop, compilation, plans);
+                PlanStatement(loop.Body, compilation, enclosing, form, plans);
+                return;
+            case IrLabeledStatement labeled:
+                if (labeled.Statement is { } labeledStatement)
+                {
+                    PlanStatement(labeledStatement, compilation, enclosing, form, plans);
+                }
+
+                return;
+            case IrJump:
+                return;
             case IrOpaqueStatement opaque:
                 PlanOpaque(opaque, plans);
                 return;
             default:
                 PlanExpression(statement, ExpressionOf(statement), compilation, enclosing, form, plans);
                 return;
+        }
+    }
+
+    // [WHY] One plan per loop: the plans are kept by statement, so two plans of one loop would replace each other
+    private static void PlanLoopHeader(IrLoop loop, Compilation compilation,
+        ImmutableArray<IrStatementSpillPlan>.Builder plans)
+    {
+        var trees = SemanticModelExtensions.GetSyntaxTrees(compilation);
+        foreach (var part in HeaderOf(loop))
+        {
+            if (IrSplitMarks.Of(part, trees[part.Source.TreeOrdinal]).Holds(part))
+            {
+                plans.Add(new IrStatementSpillPlan(loop, IrSpillFallback.None, ImmutableArray<IrSpillStep>.Empty));
+                return;
+            }
+        }
+    }
+
+    // The expressions of the header of a loop other than a while
+    private static ImmutableArray<IrExpression> HeaderOf(IrLoop loop)
+    {
+        switch (loop)
+        {
+            case IrDoWhile doWhile:
+                return [doWhile.Condition];
+            case IrForEach forEach:
+                return [forEach.Collection];
+            case IrFor @for:
+                var parts = ImmutableArray.CreateBuilder<IrExpression>();
+                foreach (var initializer in @for.Before)
+                {
+                    if (ExpressionOf(initializer) is { } expression)
+                    {
+                        parts.Add(expression);
+                    }
+                }
+
+                if (@for.Condition is { } condition)
+                {
+                    parts.Add(condition);
+                }
+
+                parts.AddRange(@for.Incrementors);
+                return parts.ToImmutable();
+            default:
+                throw new InvalidOperationException(
+                    $"The split pass has no header for a loop of kind {loop.GetType().Name}.");
         }
     }
 
