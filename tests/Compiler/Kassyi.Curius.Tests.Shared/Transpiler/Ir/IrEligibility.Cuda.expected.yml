@@ -7049,6 +7049,17 @@
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ReadByValue", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ReadByValue", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", reason: "UnsupportedForm", detail: "Cuda:IrForEach/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", unsupported: "Cuda:IrForEach/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ValueOfPair", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ValueOfPair", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ValueOfPair", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "OddHolder.First", reason: "UnsupportedForm", detail: "Cuda:IrFieldReference/PackedLayout", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "OddHolder.First", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyOp", reason: "None", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyShiftOp", reason: "None", count: 1}
 - {file: "TestCases/MacroOperatorTranspilation.cu.cs", method: "DummyKernels.DummyUnaryOp", reason: "None", count: 1}
