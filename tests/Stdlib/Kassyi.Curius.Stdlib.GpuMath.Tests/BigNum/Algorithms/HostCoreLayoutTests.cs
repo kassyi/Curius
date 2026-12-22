@@ -324,7 +324,7 @@ public class HostCoreLayoutTests
         var root = Path.Combine(Path.GetTempPath(), "HostCoreLayoutTests-" + Guid.NewGuid().ToString("N"));
         try
         {
-            // cpu0 and cpu2 are siblings, cpu1 and cpu3 are siblings; cpu0..cpu1 share one L3, cpu2..cpu3 another
+            // cpu0 and cpu2 are siblings, cpu1 and cpu3 are siblings; cpu0..cpu1 share one level 3 cache, cpu2..cpu3 another
             WriteCpu(root, 0, "0,2", "0-1");
             WriteCpu(root, 1, "1,3", "0-1");
             WriteCpu(root, 2, "0,2", "2-3");
@@ -412,7 +412,7 @@ public class HostCoreLayoutTests
     [Scenario(TestScenario.HappyPath)]
     public void ParseWindowsBuffer_CoresAndCaches_GivesTheCoresAndTheL3Domains()
     {
-        // Cores {0,1}, {2,3}, {4,5}, {6,7}; a level 2 cache that must be ignored; L3 domains {0..3} and {4..7}
+        // Cores {0,1}, {2,3}, {4,5}, {6,7}; a level 2 cache that must be ignored; level 3 cache domains {0..3} and {4..7}
         var buffer = new[]
         {
             CoreEntry(0b0000_0011), CoreEntry(0b0000_1100), CoreEntry(0b0011_0000), CoreEntry(0b1100_0000),
