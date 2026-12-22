@@ -20,6 +20,11 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
 - In the first reply, summarize the topic in one or two lines and ask the user to confirm the topic name.
 - After the user agrees, get your own reference from `ListAgents` (the first line says `This session is <name> [<ref>]`),
   then run `node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call "<call name>" --topic "<topic>"`.
+- A chat that takes over the work of another chat adds `--replace <ref of that chat>` to `set`, whatever call name it uses.
+  The old row moves to the archive. Leave out `--call` and `--topic` to keep the old call name and topic.
+- `set` changes nothing and exits 1 when another chat has the call name. Use `--replace` for a takeover, or another name.
+- A chat that hands its work over writes its own ref and this `--replace` command into the handoff.
+  When it is resumed later, it does not register again.
 
 ## 2. Calling a chat
 
