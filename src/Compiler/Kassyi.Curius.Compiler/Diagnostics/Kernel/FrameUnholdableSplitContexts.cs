@@ -59,34 +59,62 @@ internal static class FrameUnholdableSplitContexts
     }
 
     // The first split that runs after a target is selected by reference: in what the target evaluates after the
-    // selection, in a later target or in the value
+    // selection, in a later target or in the value. A split in a later target is let through where the state machine
+    // keeps the C# result (KeepsOrderAfterHeldTargets)
     private static SplitCall? FindTargetSplit(IAssignmentOperation assignment, SemanticModel model,
         bool buildsCpuPaths)
     {
         var leaves = ImmutableArray.CreateBuilder<IOperation>();
         CollectTargets(assignment.Target, leaves);
         var isSelected = false;
+        // What the targets from the first selected one on read and write where they stand, or null once one of them is
+        // not held in place by a form that the check below knows
+        ExpressionEffects? held = default(ExpressionEffects);
         for (var i = 0; i < leaves.Count; i++)
         {
-            if (isSelected)
+            if (isSelected && FindFirstSplit(leaves[i], model, buildsCpuPaths) is { } later &&
+                !(held is { } inPlace && KeepsOrderAfterHeldTargets(leaves[i], inPlace, model, buildsCpuPaths)))
             {
-                if (FindFirstSplit(leaves[i], model, buildsCpuPaths) is { } later)
-                {
-                    return later;
-                }
-
-                continue;
+                return later;
             }
 
             var place = new TargetPlace(assignment, GetFollowing(assignment, leaves, i, model), model);
-            isSelected = SelectsVariableByReference(leaves[i], place) || IsUnknownTarget(leaves[i], model);
-            if (isSelected && FindSplitAfterSelection(leaves[i], place, buildsCpuPaths) is { } own)
+            var selects = SelectsVariableByReference(leaves[i], place) || IsUnknownTarget(leaves[i], model);
+            if (selects && FindSplitAfterSelection(leaves[i], place, buildsCpuPaths) is { } own)
             {
                 return own;
             }
+
+            if (selects || isSelected)
+            {
+                held = held is { } earlier && InPlaceEffects(leaves[i], selects, model) is { } effects
+                    ? earlier.Union(effects)
+                    : null;
+            }
+
+            isSelected |= selects;
         }
 
         return isSelected ? FindFirstSplit(assignment.Value, model, buildsCpuPaths) : null;
+    }
+
+    // What a target that stands in place after a held one reads and writes: the selection of a held target, the parts
+    // of the location of any other. Null for a selected target that is not held (a setter, an unknown form)
+    private static ExpressionEffects? InPlaceEffects(IOperation leaf, bool selects, SemanticModel model)
+    {
+        if (leaf.Syntax is not ExpressionSyntax target)
+        {
+            return null;
+        }
+
+        if (!selects)
+        {
+            return ExpressionEffects.OfLocation(target, model);
+        }
+
+        return DeconstructionTargets.Classify(target, model) == DeconstructionTargetKind.Reference
+            ? SelectionEffects(leaf, model)
+            : null;
     }
 
     // The targets of a deconstruction in the order C# evaluates them, or the one target of another assignment
@@ -155,6 +183,142 @@ internal static class FrameUnholdableSplitContexts
     private static bool IsUnknownTarget(IOperation leaf, SemanticModel model) =>
         leaf.Parent is ITupleOperation or ICoalesceAssignmentOperation && leaf.Syntax is ExpressionSyntax target &&
         DeconstructionTargets.Classify(target, model) == DeconstructionTargetKind.Unknown;
+
+    // What selecting a target that DeconstructionTargets binds as a reference reads and writes: a call without a
+    // receiver or a ref conditional, or a field of one; null for any other selection
+    private static ExpressionEffects? SelectionEffects(IOperation target, SemanticModel model) =>
+        target switch
+        {
+            IParenthesizedOperation parenthesized => SelectionEffects(parenthesized.Operand, model),
+            IFieldReferenceOperation { Field.IsStatic: false, Instance: { } instance } =>
+                SelectionEffects(instance, model),
+            IInvocationOperation
+            {
+                Instance: null, TargetMethod.RefKind: not RefKind.None, Syntax: ExpressionSyntax call
+            } invocation => CallSelectionEffects(invocation, call, model),
+            IConditionalOperation { IsRef: true, Syntax: ConditionalExpressionSyntax conditional } =>
+                ExpressionEffects.Of(conditional.Condition, model)
+                    .Union(PlaceEffects(conditional.WhenTrue, model))
+                    .Union(PlaceEffects(conditional.WhenFalse, model)),
+            _ => null
+        };
+
+    // [WHY] The place that a call returns is compared by its arguments, by value or by reference: every split writes
+    // memory (ExpressionEffects counts a warp collective and a barrier as a write) and every callee reads it, so
+    // counting the reads of the callee would refuse every call target. What the call itself writes is kept
+    private static ExpressionEffects CallSelectionEffects(IInvocationOperation invocation, ExpressionSyntax call,
+        SemanticModel model)
+    {
+        var reads = default(VariableSet);
+        foreach (var argument in invocation.Arguments)
+        {
+            if (argument.Value.Syntax is not ExpressionSyntax value)
+            {
+                continue;
+            }
+
+            var effects = argument.Parameter is { RefKind: not RefKind.None }
+                ? ExpressionEffects.OfLocation(value, model)
+                : ExpressionEffects.Of(value, model);
+            reads = reads.Union(effects.Reads);
+        }
+
+        return new ExpressionEffects(reads, ExpressionEffects.Of(call, model).Writes);
+    }
+
+    // [WHY] The state machine leaves a held target in place and hoists each split of a later target in front of the
+    // statement, with the operands that C# evaluates before the split and that cannot be read after it
+    // (SpilledArguments): those run before the selection. The order is kept when they write nothing the selection reads
+    // and read and write nothing it writes. A split under any operation outside the list below is reported
+    private static bool KeepsOrderAfterHeldTargets(IOperation leaf, in ExpressionEffects selections,
+        SemanticModel model, bool buildsCpuPaths)
+    {
+        var moved = default(ExpressionEffects);
+        foreach (var operation in leaf.DescendantsAndSelf())
+        {
+            if (operation is IInvocationOperation call && ClassifySplit(call, model, buildsCpuPaths) != null &&
+                !TryAddMoved(call.Syntax, leaf.Syntax, model, ref moved))
+            {
+                return false;
+            }
+        }
+
+        return !selections.DataInterferesWith(moved);
+    }
+
+    // Adds the split and the operands that C# evaluates before it on its way up to the target: the left operand of a
+    // binary operator, the array and the earlier indices of an element
+    private static bool TryAddMoved(SyntaxNode split, SyntaxNode target, SemanticModel model,
+        ref ExpressionEffects moved)
+    {
+        if (split is not ExpressionSyntax call)
+        {
+            return false;
+        }
+
+        moved = moved.Union(ExpressionEffects.Of(call, model));
+        for (var child = split; child != target;)
+        {
+            if (child.Parent is not { } parent)
+            {
+                return false;
+            }
+
+            switch (parent)
+            {
+                case ParenthesizedExpressionSyntax:
+                case ArgumentSyntax { Parent: BracketedArgumentListSyntax }:
+                    break;
+                case BinaryExpressionSyntax binary when
+                    !binary.IsKind(SyntaxKind.LogicalAndExpression, SyntaxKind.LogicalOrExpression,
+                        SyntaxKind.CoalesceExpression) &&
+                    model.GetOperation(binary) is IBinaryOperation { OperatorMethod: null }:
+                    if (child == binary.Right)
+                    {
+                        AddEarlier(binary.Left, model, ref moved);
+                    }
+
+                    break;
+                case BracketedArgumentListSyntax { Parent: ElementAccessExpressionSyntax element } indices when
+                    model.GetOperation(element) is IArrayElementReferenceOperation:
+                    AddEarlier(element.Expression, model, ref moved);
+                    foreach (var index in indices.Arguments)
+                    {
+                        if (index == child)
+                        {
+                            break;
+                        }
+
+                        AddEarlier(index.Expression, model, ref moved);
+                    }
+
+                    break;
+                case ElementAccessExpressionSyntax element when
+                    model.GetOperation(element) is IArrayElementReferenceOperation:
+                    break;
+                default:
+                    return false;
+            }
+
+            child = parent;
+        }
+
+        return true;
+    }
+
+    // An operand that the lowering reads after the split stays out: a literal, a constant, or a local or parameter
+    // that no other name reaches (SpilledArguments.CanStayInPlace), which C# reads after the selection too
+    private static void AddEarlier(ExpressionSyntax operand, SemanticModel model, ref ExpressionEffects moved)
+    {
+        var effects = ExpressionEffects.Of(operand, model);
+        var staysInPlace = operand is LiteralExpressionSyntax ||
+                           model.GetSafeConstantValue(operand).HasValue ||
+                           (operand is IdentifierNameSyntax && !effects.Reads.Memory && !effects.Reads.AllLocals);
+        if (!staysInPlace)
+        {
+            moved = moved.Union(effects);
+        }
+    }
 
     // [WHY] The index of an element of the selected variable, and the arguments of an indexer of it, run after the
     // variable is selected: GetSlot(i)[Shuffle(x)] calls GetSlot first
