@@ -5824,6 +5824,7 @@
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractUIntKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.SubtractULongKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TruthOfCheckedSumKernel", kind: "Kernel", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleDeconstructDiscardToByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleDeconstructToByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleLiteralToByteKernel", kind: "Kernel", count: 1}
 - {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.TupleNullableToByteKernel", kind: "Kernel", count: 1}
@@ -10616,6 +10617,17 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CheckedForEachNullable.cu.cs", method: "CheckedForEachNullableKernels.NullableElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CheckedForEachNullable.cu.cs", method: "CheckedForEachNullableKernels.NullableTupleElementKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CheckedForEachNullable.cu.cs", method: "CheckedForEachNullableKernels.NullableVariableKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.PointerSumBeforeCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.NullableAddKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.NullableAddUncheckedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CheckedUnsupportedForms.cu.cs", method: "CheckedUnsupportedFormKernels.NullableNarrowShiftKernel", kind: "Kernel", count: 1}
@@ -14659,12 +14671,14 @@
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughConditionalInBranchKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughConditionalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefConditionalKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefLocalChainKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefReturnKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformConditionalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformPatternDeclarationKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformPatternInLambdaKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformPatternOnLambdaParameterKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformRefLocalChainKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWritePointerKernels.cu.cs", method: "UniformityWritePointerKernels.ReadThroughPointerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWritePointerKernels.cu.cs", method: "UniformityWritePointerKernels.SetThroughHolder", kind: "DeviceFunction", count: 1}

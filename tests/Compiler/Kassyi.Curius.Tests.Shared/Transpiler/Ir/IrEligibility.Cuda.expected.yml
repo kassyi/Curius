@@ -4840,6 +4840,11 @@
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Increment", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharpFormsUnsupported.cu.cs", method: "StringCounter.Peek", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Advance", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CheckedPointerOperand.cu.cs", method: "CheckedPointerOperandKernels.Next", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "ItemStoreBag.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Diagnostics/CollectionExpressionAddAnalyses.cu.cs", method: "QuietAddBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}

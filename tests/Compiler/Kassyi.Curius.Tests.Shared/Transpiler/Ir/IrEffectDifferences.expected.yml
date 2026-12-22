@@ -677,12 +677,14 @@
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughConditionalInBranchKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughConditionalKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefConditionalKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefLocalChainKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefLocalKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.ThroughRefReturnKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformConditionalKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformPatternDeclarationKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformPatternInLambdaKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformPatternOnLambdaParameterKernel", reason: "known, a by-value extension receiver is not written", count: 1}
+- {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformRefLocalChainKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWriteKernels.cu.cs", method: "UniformityWriteKernels.UniformRefLocalKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWritePointerKernels.cu.cs", method: "UniformityWritePointerKernels.ReadThroughPointerKernel", reason: "known, a by-value extension receiver is not written", count: 1}
 - {file: "TestCases/Transpiler/Emission/UniformityWritePointerKernels.cu.cs", method: "UniformityWritePointerKernels.ThroughPointerArgumentKernel", reason: "known, a by-value extension receiver is not written", count: 1}
