@@ -27,6 +27,7 @@ import {
   accuracy,
   cancel,
   changeMode,
+  changePriority,
   pause,
   place,
   resolveJobRef,
@@ -61,6 +62,7 @@ const Usage = [
   "  node scripts/human/job-queue.js pause [--until-idle]",
   "  node scripts/human/job-queue.js resume",
   "  node scripts/human/job-queue.js mode [auto | fixed [<n>]]",
+  '  node scripts/human/job-queue.js priority ["<chat>" <n> | --session <id> <n> | --clear]',
   "  node scripts/human/job-queue.js stop",
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
   "  node scripts/human/job-queue.js serve [--slots <n>] [--memory-mb <n>] [--policy hrrn|backfill|fifo]",
@@ -121,6 +123,11 @@ const Usage = [
   "            take; until enough is measured, the fixed number.",
   "            Neither starts such a job while less than the reserve is free, unless no local job runs. Kept across",
   "            restarts; mode alone shows it.",
+  "priority    Which chats go first: 1 is the first priority, and a chat that was given none has the last. While jobs of",
+  "            several priorities wait, they share the run time (priorities.shares of the configuration, 6:3:1 when it",
+  "            names none), slots and GPU turns apart; none starves, a job moved by hand still goes first, and running",
+  "            jobs are left alone. The last priority takes a chat's own away, --clear every chat's. Kept across",
+  "            restarts; priority alone lists them with who set them. --session takes a session id for the name.",
   "stop        Stops the scheduler; running jobs keep running and register with the next one.",
   "remote-reset",
   "            Terminates stuck build/test processes on a remote worker (or all enabled remotes) over SSH and clears",
@@ -158,6 +165,7 @@ const Modes = [
   "pause",
   "resume",
   "mode",
+  "priority",
   "stop",
   "remote-reset",
   "serve",
@@ -179,6 +187,12 @@ interface Options extends RunOptions {
   grantMode: GrantModeName | "";
   /** mode fixed <n>; 0 for the number kept by the scheduler. */
   fixedJobs: number;
+  /** priority: the chat and its priority; empty to list them. */
+  priorityArgs: string[];
+  /** priority --session: the chat by its session id; empty when it is named. */
+  prioritySession: string;
+  /** priority --clear: takes every chat's priority away. */
+  clearPriorities: boolean;
   /** serve --gpu-slots: the shared slots of the GPU resource; 0 for the configuration's. */
   gpuSlots: number;
   /** serve --no-memory-watch: the scheduler samples no build servers. */
@@ -272,6 +286,9 @@ export function parseArgs(argv: string[]): Options {
     untilIdle: false,
     grantMode: "",
     fixedJobs: 0,
+    priorityArgs: [],
+    prioritySession: "",
+    clearPriorities: false,
     jobRef: null,
     jobId: 0,
     after: 0,
@@ -293,6 +310,11 @@ export function parseArgs(argv: string[]): Options {
   };
   for (let i = 0; i < own.length; i++) {
     const arg = own[i] as string;
+    // Before the modes: a chat may be named like one
+    if (options.mode === "priority" && !arg.startsWith("-")) {
+      options.priorityArgs.push(arg);
+      continue;
+    }
     if (isMode(arg)) {
       if (options.mode !== "") {
         usageError(`Unexpected ${arg}.`);
@@ -341,6 +363,15 @@ export function parseArgs(argv: string[]): Options {
         if (options.screenshotDir === "") {
           usageError("--screenshots needs a directory.");
         }
+        break;
+      case "--session":
+        options.prioritySession = own[++i] ?? "";
+        if (options.prioritySession === "") {
+          usageError("--session needs a session id.");
+        }
+        break;
+      case "--clear":
+        options.clearPriorities = true;
         break;
       case "--weight":
         options.weight = parsePositive("--weight", own[++i]);
@@ -479,6 +510,19 @@ export function parseArgs(argv: string[]): Options {
   if (options.untilIdle && options.mode !== "pause") {
     usageError("--until-idle goes with pause alone.");
   }
+  if (options.mode !== "priority" && (options.prioritySession !== "" || options.clearPriorities)) {
+    usageError("--session and --clear go with priority alone.");
+  }
+  if (options.mode === "priority") {
+    const { priorityArgs, prioritySession, clearPriorities } = options;
+    const wanted = clearPriorities ? [0] : prioritySession !== "" ? [1] : [0, 2];
+    if (!wanted.includes(priorityArgs.length) || (clearPriorities && prioritySession !== "")) {
+      usageError('priority takes "<chat>" <n>, --session <id> <n>, --clear, or nothing.');
+    }
+    if (priorityArgs.length > 0) {
+      parsePositive("priority", priorityArgs[priorityArgs.length - 1]);
+    }
+  }
   if (options.clean && options.mode !== "remote-reset") {
     usageError("--clean goes with remote-reset alone.");
   }
@@ -530,6 +574,7 @@ export async function main(argv: string[]): Promise<void> {
     options.remotes = remoteSpecsFromConfig(loaded.config);
     if (
       options.mode === "run" ||
+      options.mode === "priority" ||
       (options.mode === "status" && options.watch) ||
       options.mode === "screenshots" ||
       options.mode === "remote-reset"
@@ -615,6 +660,17 @@ export async function main(argv: string[]): Promise<void> {
       case "mode":
         await changeMode(options.port, options.grantMode, options.fixedJobs);
         break;
+      case "priority": {
+        const [name, level] =
+          options.prioritySession !== "" ? [undefined, ...options.priorityArgs] : options.priorityArgs;
+        await changePriority(options.port, plugins, {
+          ...(name !== undefined ? { name } : {}),
+          ...(options.prioritySession !== "" ? { session: options.prioritySession } : {}),
+          ...(level !== undefined ? { level: Number(level) } : {}),
+          ...(options.clearPriorities ? { clear: true as const } : {}),
+        });
+        break;
+      }
       case "stop":
         await stop(options.port);
         break;
