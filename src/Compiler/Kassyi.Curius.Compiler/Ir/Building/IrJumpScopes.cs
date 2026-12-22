@@ -74,25 +74,16 @@ internal static class IrJumpScopes
     // A using declaration before the child disposes its resource when the jump leaves the block
     private static bool HasUsingDeclarationBefore(IBlockOperation block, IOperation child)
     {
-        foreach (var operation in block.Operations)
-        {
-            if (operation == child)
-            {
-                return false;
-            }
-
-            var unwrapped = operation;
-            while (unwrapped is ILabeledOperation { Operation: { } labeled })
-            {
-                unwrapped = labeled;
-            }
-
-            if (unwrapped is IUsingDeclarationOperation)
-            {
-                return true;
-            }
-        }
-
-        return true;
+        var position = block.Operations.IndexOf(child);
+        return position < 0 ||
+               block.Operations
+                   .AsStackEnumerable()
+                   .Take(position)
+                   .Any(IsUsingDeclaration);
     }
+
+    // Through a chain of labels: A: B: using var x = ...;
+    private static bool IsUsingDeclaration(IOperation operation) =>
+        operation is IUsingDeclarationOperation ||
+        operation is ILabeledOperation { Operation: { } labeled } && IsUsingDeclaration(labeled);
 }

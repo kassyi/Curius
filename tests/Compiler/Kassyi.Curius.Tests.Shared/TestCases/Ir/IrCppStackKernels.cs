@@ -2,6 +2,11 @@ using Kassyi.Curius.Core;
 
 namespace IrCppCases;
 
+public struct StackReadPoint
+{
+    public int X;
+}
+
 public static partial class IrCppStackKernels
 {
     [GpuKernel] public static void StackBarrierOnly(int n) { Gpu.SyncThreads(); }
@@ -55,6 +60,17 @@ public static partial class IrCppStackKernels
     public static void StackRefReadonlyByAddress(ref readonly int n, int[] data) { Gpu.SyncThreads(); int y = n + 1; }
     [GpuKernel] public static void StackRefScalarRead(ref int r) { Gpu.SyncThreads(); int y = r; }
     [GpuKernel] public static void StackRefArrayByValue(ref int[] a) { Gpu.SyncThreads(); int[] b = a; }
+    [GpuKernel] public static void StackRefArrayReads(ref int[] a) { Gpu.SyncThreads(); int y = a[0] + a.Length; }
+    [GpuKernel]
+    public static void StackInStructByAddressField(in StackReadPoint s, int[] d)
+    {
+        Gpu.SyncThreads();
+        int y = s.X + d.Length;
+    }
+
+    [GpuKernel] public static void StackInStructByValueField(in StackReadPoint s) { Gpu.SyncThreads(); int y = s.X; }
+    [GpuKernel]
+    public static void StackInArrayElement(in int[] a, int[] d) { Gpu.SyncThreads(); int y = a[1] + d[0]; }
     [GpuDeviceFunction] public static int StackFormResult(int n) { int x = n + 1; Gpu.SyncThreads(); return x; }
     [GpuDeviceFunction] public static void StackFormInParameter(in int n) { Gpu.SyncThreads(); int y = n; }
     [GpuDeviceFunction] public static void StackFormEarlyReturn(bool flag) { if (flag) return; Gpu.SyncThreads(); }
