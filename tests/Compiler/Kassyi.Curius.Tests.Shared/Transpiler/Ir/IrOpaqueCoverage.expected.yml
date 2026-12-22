@@ -2697,6 +2697,7 @@
 - {file: "TestCases/Ir/IrClassifierCases.cs", method: "Cases.BarrierInLoop", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "TestCases/Ir/IrClassifierCases.cs", method: "Cases.FenceInLoop", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "TestCases/Ir/IrClassifierCases.cs", method: "Cases.RemovedBarrierInLoop", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
+- {file: "TestCases/Ir/IrCppReadCases.cs", method: "IrCppReadCases.PointerMemberField", node: "expression", reason: "UnsupportedOperation", operation: "None", syntax: "IdentifierName", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormCaseNaN", node: "statement", reason: "UnsupportedOperation", operation: "Switch", syntax: "SwitchStatement", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "StackLengthOracleKernels.StackLengthKernel", node: "statement", reason: "UnsupportedOperation", operation: "Loop", syntax: "ForStatement", count: 1}
 - {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.SpanFromStackalloc", node: "expression", reason: "UnsupportedOperation", operation: "None", syntax: "StackAllocArrayCreationExpression", count: 2}
