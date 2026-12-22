@@ -201,6 +201,42 @@ public static partial class SharedSpanWriteSafe
         data.AsSpan().Sort();
     }
 
+    [GpuKernel]
+    public static void ArrayFillOwnRangeKernel(int[] data)
+    {
+        Array.Fill(data, 1, ThreadIndex.X * 4, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayClearOwnRangeKernel(int[] data)
+    {
+        Array.Clear(data, ThreadIndex.X * 4, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayReverseOwnRangeKernel(int[] data)
+    {
+        Array.Reverse(data, ThreadIndex.X * 4, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayCopyOwnRangeKernel(int[] source, int[] target)
+    {
+        Array.Copy(source, 0, target, ThreadIndex.X * 4, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayCopyOwnLengthKernel(int[] source, int[] target)
+    {
+        Array.Copy(source, target, ThreadIndex.X);
+    }
+
+    [GpuKernel]
+    public static void ArrayClearNamedOwnRangeKernel(int[] data)
+    {
+        Array.Clear(length: 4, index: ThreadIndex.X * 4, array: data);
+    }
+
     private static int[] Pick(int[] source) => source;
 
     private static void Replace(out int[] array) => array = new int[4];

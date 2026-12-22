@@ -116,7 +116,7 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
     {
         foreach (var operand in WrittenSpanOperands.Of(invocation, method, model))
         {
-            foreach (var write in Report(roots, operand, invocation, WritingMethod))
+            foreach (var write in Report(roots, operand.Expression, invocation, WritingMethod))
             {
                 yield return write;
             }

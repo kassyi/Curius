@@ -142,6 +142,36 @@ public static partial class SharedSpanWriteForms
     {
         new Span<int>(data, 8).Fill(0);
     }
+
+    [GpuKernel]
+    public static void ArrayFillRangeKernel(int[] data)
+    {
+        Array.Fill(data, ThreadIndex.X, BlockIndex.X * 4, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayClearRangeKernel(int[] data, int start)
+    {
+        Array.Clear(data, start, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayReverseRangeKernel(int[] data)
+    {
+        Array.Reverse(data, 0, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayCopyFromOwnSourceKernel(int[] source, int[] target)
+    {
+        Array.Copy(source, ThreadIndex.X * 4, target, 0, 4);
+    }
+
+    [GpuKernel]
+    public static void ArrayCopyNamedArgumentsKernel(int[] source, int[] target)
+    {
+        Array.Copy(destinationArray: target, length: 8, sourceArray: source);
+    }
 }
 
 public struct SharedSpanArgs

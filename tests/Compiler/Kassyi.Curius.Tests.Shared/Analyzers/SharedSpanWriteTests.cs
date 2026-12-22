@@ -40,6 +40,11 @@ public class SharedSpanWriteTests : TranspilerTestBase
             (130, 8, 130, 19, "Sort", "data"),
             (136, 8, 136, 33, "Sort", "args.Data"),
             (142, 8, 142, 38, "Fill", "data"),
+            (148, 8, 148, 60, "Fill", "data"),
+            (154, 8, 154, 35, "Clear", "data"),
+            (160, 8, 160, 33, "Reverse", "data"),
+            (166, 8, 166, 59, "Copy", "target"),
+            (172, 8, 172, 76, "Copy", "target"),
         ];
         Assert.Equal(expected, reported);
     }

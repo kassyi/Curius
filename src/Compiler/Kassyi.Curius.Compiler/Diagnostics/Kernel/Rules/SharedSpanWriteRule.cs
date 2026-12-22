@@ -19,9 +19,10 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 ///   <item><description>The call writes an operand (<see cref="WrittenSpanOperands"/>).</description></item>
 ///   <item><description>The operand is a span, array or pointer parameter of the kernel, or a slice of one
 ///   (<see cref="SharedSpanRoots"/>).</description></item>
-///   <item><description>The slice bounds and the choices that lead to the operand are the same in every thread of the
-///   block (<see cref="ThreadVariance.Block"/> excluded), so that <c>AsSpan(ThreadIndex.X * n, n)</c> is not
-///   reported.</description></item>
+///   <item><description>The slice bounds, the choices that lead to the operand and the start and length that the call
+///   takes (<see cref="WrittenSpanOperand.Bounds"/>) are the same in every thread of the block
+///   (<see cref="ThreadVariance.Block"/> excluded), so that <c>AsSpan(ThreadIndex.X * n, n)</c> and
+///   <c>Array.Clear(data, ThreadIndex.X * n, n)</c> are not reported.</description></item>
 ///   <item><description>Every thread of the block reaches the call, so that <c>if (ThreadIndex.X == 0)</c> and an early
 ///   <c>return</c> of some threads are not reported, and it is not in the body of <c>Gpu.SingleThread</c>.</description></item>
 /// </list>
@@ -77,9 +78,10 @@ internal sealed class SharedSpanWriteRule : ISyntaxValidationRule<MethodDeclarat
         {
             foreach (var operand in operands)
             {
-                if (roots.TryGetRoot(operand, out var root, out var ranges))
+                if (roots.TryGetRoot(operand.Expression, out var root, out var ranges))
                 {
-                    shared.Add(new SharedWrite(call, method.Name, SharedSpanRoots.NameOf(root), ranges));
+                    shared.Add(new SharedWrite(call, method.Name, SharedSpanRoots.NameOf(root),
+                        ranges.AddRange(operand.Bounds)));
                 }
             }
         }
@@ -115,10 +117,10 @@ internal sealed class SharedSpanWriteRule : ISyntaxValidationRule<MethodDeclarat
 
     // The calls of the kernel that write an operand, outside the bodies that run on one thread or that C# runs elsewhere
     private static ImmutableArray<(InvocationExpressionSyntax Call, IMethodSymbol Method,
-        ImmutableArray<ExpressionSyntax> Operands)> FindWritingCalls(MethodDeclarationSyntax kernel, SemanticModel model)
+        ImmutableArray<WrittenSpanOperand> Operands)> FindWritingCalls(MethodDeclarationSyntax kernel, SemanticModel model)
     {
         var found = ImmutableArray.CreateBuilder<(InvocationExpressionSyntax, IMethodSymbol,
-            ImmutableArray<ExpressionSyntax>)>();
+            ImmutableArray<WrittenSpanOperand>)>();
         foreach (var node in RemovedCalls.DescendantNodesThatRun(kernel, model))
         {
             if (node is InvocationExpressionSyntax invocation &&
