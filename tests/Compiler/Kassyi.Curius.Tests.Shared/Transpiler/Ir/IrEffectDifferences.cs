@@ -134,7 +134,8 @@ internal static class IrEffectDifferences
                                          (creation.Constructor is { } constructor &&
                                           DeviceFunctionEffects.Classify(constructor, compilation) ==
                                           DeviceFunctionEffect.Memory),
-            IrPropertyReference => true,
+            // An intrinsic (ThreadIndex.X) calls nothing
+            IrPropertyReference property => !MemberEffects.IsIntrinsicProperty(property.Property),
             _ => false
         });
 }

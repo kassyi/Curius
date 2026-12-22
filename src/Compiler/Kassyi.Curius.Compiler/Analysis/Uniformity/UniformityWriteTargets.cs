@@ -21,7 +21,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <item><term>Ref local written through</term><description>The ref local and every variable it is bound to (weak)</description></item>
 /// <item><term>Parameter, <c>this</c> of a struct</term><description>The parameter or the struct type (strong)</description></item>
 /// <item><term>Field or property of a struct</term><description>The struct variable it is in, or the capture of it (weak)</description></item>
-/// <item><term>Flow capture</term><description>What each of its definitions refers to (strong when it has one, which is strong)</description></item>
+/// <item><term>Flow capture</term><description>What each of its definitions refers to (strong when it has one, which is strong); none for a value that C# copies (the operand of <c>with</c>, a branch of a conditional that is not by reference)</description></item>
 /// <item><term>Call that returns by reference</term><description>The variables passed to it by reference, and its receiver when that is a struct (weak)</description></item>
 /// <item><term>Element, discard, static field, field of a class</term><description>None: memory, or no value of the analysis</description></item>
 /// <item><term>Anything else</term><description>Unresolved</description></item>
@@ -139,10 +139,29 @@ internal static class UniformityWriteTargets
         var allStrong = true;
         foreach (var definition in definitions)
         {
+            if (IsCopy(definition))
+            {
+                allStrong = false;
+                continue;
+            }
+
             allStrong &= Collect(definition, graph, isRebind: false, walk);
         }
 
         return definitions.Length == 1 && allStrong && walk.Symbols.Count - before == 1;
+    }
+
+    // The operand of a with expression, and a branch of a conditional or switch expression that is not a ref conditional,
+    // are captured as values: a member written through the capture changes the copy, not the variable it was read from
+    private static bool IsCopy(IOperation definition)
+    {
+        var parent = definition.Syntax.Parent;
+        while (parent is ParenthesizedExpressionSyntax)
+        {
+            parent = parent.Parent;
+        }
+
+        return parent is WithExpressionSyntax or ConditionalExpressionSyntax or SwitchExpressionArmSyntax;
     }
 
     // Pick(ref k) = v: the variable that the callee returns a reference to is one of those passed to it by reference

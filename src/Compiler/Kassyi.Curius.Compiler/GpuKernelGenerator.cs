@@ -16,6 +16,9 @@ public class GpuKernelGenerator : IIncrementalGenerator
     /// <summary>The tracking name of the step that transpiles each <c>[GpuDeviceFunction]</c>.</summary>
     public const string DeviceFunctionTrackingName = "GpuDeviceFunction";
 
+    /// <summary>The tracking name of the step that collects the internal errors (CURI0048) to report.</summary>
+    public const string InternalErrorsTrackingName = "GpuInternalErrorsInput";
+
     /// <summary>The tracking name of the step that builds the model of each kernel class, which its wrapper is emitted from.</summary>
     public const string KernelClassTrackingName = "GpuKernelClass";
 
@@ -176,7 +179,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
         // ForAttributeWithMetadataName resolves the attribute through the symbol, so an alias of it is found as well; the
         // predicate only checks the node kind
-        var kernelMethods = NativeStackPipeline.Translate(
+        var translatedKernels = NativeStackPipeline.Translate(
                 context.SyntaxProvider.ForAttributeWithMetadataName(
                     KnownAttributes.GpuKernelMetadataName,
                     predicate: static (node, _) => node is MethodDeclarationSyntax,
@@ -186,6 +189,10 @@ public class GpuKernelGenerator : IIncrementalGenerator
             .WithTrackingName(KernelTrackingName)
             .Where(static m => m.HasValue)
             .Select(static (m, _) => m.GetValueOrDefault());
+
+        // A kernel whose host members could not be built only has its error to report (InternalErrorReports); no other
+        // step takes it, so the generator keeps the code of the other kernels
+        var kernelMethods = translatedKernels.Where(static kernel => kernel.HasHost);
 
         var deviceMethods = NativeStackPipeline.Translate(
                 context.SyntaxProvider.ForAttributeWithMetadataName(
@@ -201,6 +208,13 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
         var allKernels = kernelMethods.Collect();
         var allDevices = deviceMethods.Collect();
+
+        // [WHY] The generator reports its own failures (CURI0048) at the node that failed, which needs the compilation. They
+        // go out with the ref local reports below, which already take the compilation, so that no step that writes code
+        // is run again for an edit and the empty list of a project without failures costs nothing
+        var internalErrors = translatedKernels.Collect().Combine(allDevices).Combine(configProvider)
+            .Select(static (input, _) => InternalErrorReports.Collect(input.Left.Left, input.Left.Right, input.Right))
+            .WithTrackingName(InternalErrorsTrackingName);
         var stackForms = ManagedStackPipeline.Forms(context.CompilationProvider, configProvider);
         var kernelsWithStackForms = ManagedStackPipeline.AttachToKernels(allKernels, stackForms);
 
@@ -223,16 +237,22 @@ public class GpuKernelGenerator : IIncrementalGenerator
             .Combine(configProvider)
             .Combine(context.CompilationProvider)
             .Combine(stackSafetyNetInput)
+            .Combine(internalErrors)
             .WithTrackingName(HeldRefLocalsTrackingName);
         context.RegisterSourceOutput(heldRefLocalSites,
-            static (spc, input) => HeldRefLocalReports.ReportHeldRefLocals(
-                spc,
-                input.Left.Left.Left.Left,
-                input.Left.Left.Left.Right,
-                input.Left.Left.Right,
-                input.Left.Right,
-                input.Right.KernelStatuses,
-                input.Right.ManagedFallbacks));
+            static (spc, input) =>
+            {
+                var held = input.Left;
+                InternalErrorReports.Report(spc, input.Right, held.Left.Right);
+                HeldRefLocalReports.ReportHeldRefLocals(
+                    spc,
+                    held.Left.Left.Left.Left,
+                    held.Left.Left.Left.Right,
+                    held.Left.Left.Right,
+                    held.Left.Right,
+                    held.Right.KernelStatuses,
+                    held.Right.ManagedFallbacks);
+            });
 
         // The structs that other assemblies can name and whose device definition a consumer cannot build from metadata;
         // the structs that device code uses come with the functions
@@ -386,25 +406,31 @@ public class GpuKernelGenerator : IIncrementalGenerator
             return null;
         }
 
-        // The values that the host wrappers need are read here, from this compilation, so that a result taken from the
-        // cache never refers to an earlier one (#383)
-        var header = HostClassHeader.CreateForKernels(methodSymbol.ContainingType, context.SemanticModel.Compilation);
-        var host = KernelHostModel.Create(methodSymbol, StructMarshalingEmitter.RenderStructs(methodSymbol),
-            context.SemanticModel);
-
-        // An async kernel has no copy in any dialect (AsyncDefinitions); the analyzer reports CURI0046 at the same places
-        if (AsyncDefinitions.IsLeftOut(methodSymbol, context.SemanticModel.Compilation))
-        {
-            var errorSource = NativeModuleAssembler.FormatTranspileFailures(
-                DeviceMethodResults.CreateAsyncFailures(methodSymbol)
-                    .AsStackEnumerable()
-                    .Select(static failure => failure.Format())
-                    .ToArray());
-            return new TranspiledKernelResult(header, host, errorSource, errorSource, "", default, default, "");
-        }
-
+        // What a failure of the host members leaves: no class and no host model. The result then has no host
+        // (TranspiledKernelResult.HasHost), which no step that writes host members takes, and only reports the error
+        var failureNode = new FailureNode();
+        var header = default(HostClassHeader);
+        var host = default(KernelHostModel);
         try
         {
+            // The values that the host wrappers need are read here, from this compilation, so that a result taken from
+            // the cache never refers to an earlier one (#383)
+            header = HostClassHeader.CreateForKernels(methodSymbol.ContainingType, context.SemanticModel.Compilation);
+            host = KernelHostModel.Create(methodSymbol, StructMarshalingEmitter.RenderStructs(methodSymbol),
+                context.SemanticModel);
+
+            // An async kernel has no copy in any dialect (AsyncDefinitions); the analyzer reports CURI0046 at the same
+            // places
+            if (AsyncDefinitions.IsLeftOut(methodSymbol, context.SemanticModel.Compilation))
+            {
+                var errorSource = NativeModuleAssembler.FormatTranspileFailures(
+                    DeviceMethodResults.CreateAsyncFailures(methodSymbol)
+                        .AsStackEnumerable()
+                        .Select(static failure => failure.Format())
+                        .ToArray());
+                return new TranspiledKernelResult(header, host, errorSource, errorSource, "", default, default, null);
+            }
+
             var cudaFailures = new FailureCollector();
             var cppFailures = new FailureCollector();
             var cudaDialect = new CuriusCudaDialect();
@@ -415,7 +441,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 methodSymbol,
                 context.SemanticModel
             );
-            var plan = MethodEmissionPlan.Create(bodyDeclaration, bodyModel, isKernel: true);
+            var plan = MethodEmissionPlan.Create(bodyDeclaration, bodyModel, isKernel: true, failureNode);
 
             var cudaStructs = new StructSourceCollector();
             var cppStructs = new StructSourceCollector();
@@ -448,7 +474,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
                 managedCSharpSource,
                 ToIncludes(requiredIncludesCuda),
                 cppText.Includes,
-                "",
+                cppText.InternalError,
                 structExports,
                 cppText.ErrorSites,
                 heldRefLocalSites,
@@ -459,11 +485,16 @@ public class GpuKernelGenerator : IIncrementalGenerator
         }
         catch (Exception ex)
         {
+            // [WHY] Not swallowed: the kernel states the failure as #error in its output and CURI0048 reports it at the
+            // node that failed. Every exception ends here, whatever its type: the exception filters of the visitors only
+            // record the node (FailureNode) and never choose a handler
+            var site = InternalErrorSite.Create(methodSymbol.Name, ex, failureNode, context.SemanticModel,
+                methodDeclaration.Identifier.GetLocation());
             return new TranspiledKernelResult(
                 header,
                 host,
-                "", "", $"/*\n{ex}\n*/\n#error \"Internal Compiler Error: Check comments for details\"\n",
-                default, default, ex.ToString());
+                "", "", InternalErrorSite.CreateErrorSource(ex),
+                default, default, site);
         }
     }
 
@@ -506,9 +537,10 @@ public class GpuKernelGenerator : IIncrementalGenerator
             return DeviceMethodResults.LeftOutGeneric(methodSymbol, bodyDeclaration, compilation);
         }
 
+        var failureNode = new FailureNode();
         try
         {
-            return TranspileDeviceMethodBody(context, methodDeclaration, methodSymbol);
+            return TranspileDeviceMethodBody(context, methodDeclaration, methodSymbol, failureNode);
         }
         catch (InsufficientExecutionStackException)
         {
@@ -519,14 +551,16 @@ public class GpuKernelGenerator : IIncrementalGenerator
         }
         catch (Exception ex)
         {
-            return DeviceMethodResults.InternalError(methodSymbol, compilation, ex);
+            var site = InternalErrorSite.Create(methodSymbol.Name, ex, failureNode, context.SemanticModel,
+                methodDeclaration.Identifier.GetLocation());
+            return DeviceMethodResults.InternalError(methodSymbol, compilation, ex, site);
         }
     }
 
     // The transpilation of a device function in both dialects (DeviceFunctionTexts), its frame and managed forms
     // (DeviceFunctionForms), its export records (DeviceFunctionRecords) and its native-stack C++ form
     private static TranspiledDeviceMethodResult TranspileDeviceMethodBody(NativeStackContext context,
-        MethodDeclarationSyntax methodDeclaration, IMethodSymbol methodSymbol)
+        MethodDeclarationSyntax methodDeclaration, IMethodSymbol methodSymbol, FailureNode failureNode)
     {
         var compilation = context.SemanticModel.Compilation;
         var (bodyDeclaration, bodyModel) = GetBodyDeclaration(
@@ -534,7 +568,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             methodSymbol,
             context.SemanticModel
         );
-        var plan = MethodEmissionPlan.Create(bodyDeclaration, bodyModel, isKernel: false);
+        var plan = MethodEmissionPlan.Create(bodyDeclaration, bodyModel, isKernel: false, failureNode);
         var texts = DeviceFunctionTexts.Transpile(in plan);
         var stackForm = NativeStackTranslator.TranslateDeviceStackForm(context, in plan, methodDeclaration);
         var forms = DeviceFunctionForms.Create(in plan, bodyDeclaration, methodSymbol, compilation);
@@ -555,7 +589,7 @@ public class GpuKernelGenerator : IIncrementalGenerator
             cpp.Body,
             ToIncludes(texts.Cuda.Includes),
             ToIncludes(cpp.Includes),
-            "",
+            stackForm.InternalError,
             forms.FrameName,
             forms.Frames,
             forms.ManagedSource,
@@ -673,33 +707,30 @@ public class GpuKernelGenerator : IIncrementalGenerator
     }
 
     // The prelude and the device functions shared by every kernel, as C# constants for the JIT path
-    // [WHY] The generator's own failures (CURI0048) of the device functions are reported with the shared sources of a
-    // module with kernels, and also by an assembly without kernels that exports its device code: its consumers would
-    // otherwise only see CURI0088 for a function that has no record
-    private static void EmitSharedSources(SourceProductionContext context,
+    internal static void EmitSharedSources(SourceProductionContext context,
         ImmutableArray<TranspiledDeviceMethodResult> deviceMethods, ImportedDeviceCode imports, GeneratorConfig config,
         bool hasKernels, string kernelMarks)
     {
-        if (!hasKernels && !config.ExportDeviceCode)
+        if (!hasKernels || !config.EmitSource)
         {
             return;
         }
 
+        try
+        {
+            WriteSharedSources(context, deviceMethods, imports, config, kernelMarks);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            InternalErrorReports.ReportEmission(context, config.SharedDeviceCodeClassName, exception);
+        }
+    }
+
+    private static void WriteSharedSources(SourceProductionContext context,
+        ImmutableArray<TranspiledDeviceMethodResult> deviceMethods, ImportedDeviceCode imports, GeneratorConfig config,
+        string kernelMarks)
+    {
         var distinctDeviceMethods = GetDistinctDeviceMethods(deviceMethods);
-        foreach (var method in distinctDeviceMethods)
-        {
-            ReportInternalError(context, method.InternalError);
-        }
-
-        if (!hasKernels)
-        {
-            return;
-        }
-
-        if (!config.EmitSource)
-        {
-            return;
-        }
 
         // The device code of other assemblies comes first; the JIT path compiles the same text as the AOT artifact
         var commonDeviceSource = imports.Source +
@@ -747,15 +778,17 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
     // The wrapper of one kernel class. KernelClassAnalyzer reports the overloads and structs that it leaves out (CURI0059,
     // CURI0058)
-    private static void EmitKernelClass(SourceProductionContext context, KernelClassModel model, HostEmitOptions options)
+    internal static void EmitKernelClass(SourceProductionContext context, KernelClassModel model, HostEmitOptions options)
     {
-        foreach (var kernel in model.Kernels)
+        try
         {
-            ReportInternalError(context, kernel.InternalError);
+            var wrapperSource = WrapperEmitter.GenerateKernelExtensions(model, options.Config, options.ModuleName);
+            context.AddSource(model.Class.HintName, SourceText.From(wrapperSource, Encoding.UTF8));
         }
-
-        var wrapperSource = WrapperEmitter.GenerateKernelExtensions(model, options.Config, options.ModuleName);
-        context.AddSource(model.Class.HintName, SourceText.From(wrapperSource, Encoding.UTF8));
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            InternalErrorReports.ReportEmission(context, model.Class.FullyQualifiedName, exception);
+        }
     }
 
     // The managed fallback runs the state machines of the device functions that may suspend and the managed versions of
@@ -771,14 +804,21 @@ public class GpuKernelGenerator : IIncrementalGenerator
             return;
         }
 
-        if (ManagedStackPipeline.DeviceSources(group, config) is not { } sources)
+        try
         {
-            return;
-        }
+            if (ManagedStackPipeline.DeviceSources(group, config) is not { } sources)
+            {
+                return;
+            }
 
-        context.AddSource(group.Class.HintName[..^".g.cs".Length] + ".DeviceStateMachines.g.cs",
-            SourceText.From(WrapperEmitter.GenerateDeviceStateMachines(group.Class, sources, referencesStackLinq),
-                Encoding.UTF8));
+            context.AddSource(group.Class.HintName[..^".g.cs".Length] + ".DeviceStateMachines.g.cs",
+                SourceText.From(WrapperEmitter.GenerateDeviceStateMachines(group.Class, sources, referencesStackLinq),
+                    Encoding.UTF8));
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            InternalErrorReports.ReportEmission(context, group.Class.FullyQualifiedName, exception);
+        }
     }
 
     private static bool ReferencesAssembly(Compilation compilation, string assemblyName)
@@ -859,17 +899,6 @@ public class GpuKernelGenerator : IIncrementalGenerator
     private static ImmutableArray<TranspiledDeviceMethodResult>.Builder GetDistinctDeviceMethods(
         ImmutableArray<TranspiledDeviceMethodResult> deviceMethods) =>
         NativeModuleAssembler.GetDistinctDeviceMethods(deviceMethods);
-
-    // The generator reports its own failure (CURI0048) and the ref locals that only the lowering finds
-    // (ReportHeldRefLocals); the analyzers report the user's errors, and a construct the transpiler could not emit is
-    // stated in the output as #error
-    private static void ReportInternalError(SourceProductionContext context, string internalError)
-    {
-        if (internalError.Length > 0)
-        {
-            context.ReportDiagnostic(Diagnostic.Create(CuriusDiagnostics.InternalCompilerError, Location.None, internalError));
-        }
-    }
 
     internal static EquatableArray<string> ToIncludes(HashSet<string> includes)
     {
