@@ -805,8 +805,8 @@ export class Scheduler<J extends SchedulerJob> {
    * Why an exclusive job keeps this waiting job back: "drain" for the exclusive job itself while anything still runs
    * (a remote job and a GPU turn too), "exclusive" for every other job, undefined for one it does not keep back. Not
    * kept back is what the running jobs need to end: a job that one of their commands registered (`parent`, `turn`),
-   * and a command that already holds the GPU lock from outside the queue, whose lock an exclusive turn waits for. That
-   * last one does wait while an exclusive job without the GPU runs.
+   * and a command that already holds the GPU lock from outside the queue, whose lock the exclusive command may wait
+   * for. One that starts beside a running exclusive job spoils its timing, which companyOf reports.
    */
   exclusiveHold(job: SchedulerJob): "drain" | "exclusive" | undefined {
     const head = this.exclusiveJob();
@@ -819,11 +819,29 @@ export class Scheduler<J extends SchedulerJob> {
     if (job.parent !== undefined && this.running.some((other) => other.id === job.parent)) {
       return undefined;
     }
-    if (job.gpu && !job.gpuTurn) {
-      const cpuRun = head.gpuTurn !== true && this.running.includes(head);
-      return this.turnOf(job) === undefined && cpuRun ? "exclusive" : undefined;
-    }
-    return "exclusive";
+    return job.gpu && !job.gpuTurn ? undefined : "exclusive";
+  }
+
+  /**
+   * A job that runs beside the running exclusive one and is no part of it, if any: a command that holds the GPU lock
+   * from outside the queue, or a job that registered late with a scheduler that did not know it. Not counted while an
+   * exclusive turn still waits for the lock such a command holds: its own command has not started.
+   */
+  companyOf(exclusive: SchedulerJob): J | undefined {
+    const byId = new Map(this.running.map((job) => [job.id, job]));
+    const isOwn = (job: SchedulerJob): boolean => {
+      const seen = new Set<number>();
+      for (let one: SchedulerJob | undefined = job; one !== undefined && !seen.has(one.id); ) {
+        if (one === exclusive) {
+          return true;
+        }
+        seen.add(one.id);
+        one = byId.get((one.gpu ? one.turn : null) ?? one.parent ?? 0);
+      }
+      return false;
+    };
+    const awaitsLock = exclusive.gpuTurn === true && !this.running.some((job) => job.gpu && job.turn === exclusive.id);
+    return this.running.find((job) => !isOwn(job) && !(awaitsLock && job.gpu));
   }
 
   /**

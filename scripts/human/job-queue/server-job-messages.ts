@@ -13,6 +13,7 @@ import {
   shareField,
   shareReasonField,
   type Incoming,
+  type ServerMessage,
 } from "./protocol.ts";
 import { exclusiveField } from "./exclusive.ts";
 import type { Connection, MessageHandler } from "./server-connection.ts";
@@ -82,6 +83,11 @@ function register(connection: Connection, message: Incoming, type: "request" | "
   }
 }
 
+function adoptedMessage(job: ServerJob): ServerMessage {
+  const alone = job.exclusive !== undefined ? { exclusive: true as const } : {};
+  return { type: "adopted", id: job.id, protocol: ProtocolVersion, ...alone };
+}
+
 /** The client's own record gets the new connection; its weight, place and dependency stay the server's. */
 function rebind(
   connection: Connection,
@@ -131,17 +137,21 @@ function rebind(
     server.log(`re-bind ${formatJobId(job.id)}: remote ${previousRemote ?? "local"} -> ${incomingRemote ?? "local"}`);
   }
   server.log(`re-bind ${formatJobId(job.id)} (${job.phase}) pid ${job.pid}: ${job.command}`);
+  if (job.phase === "running" && job.exclusive === undefined && exclusiveField(message).kind !== "none") {
+    // It still asks to run alone: it was released (release-exclusive) while its client was away, which was not told.
+    // Before the answer, whose missing `exclusive` would mean an older scheduler
+    send(socket, { type: "released", id: job.id });
+  }
+  if (job.company !== undefined) {
+    send(socket, { type: "not-alone", id: job.id, other: job.company });
+  }
   if (job.phase === "waiting") {
     job.lastPosition = -1;
     send(socket, server.queuedMessage(job));
   } else if (plan.resendGrant) {
     send(socket, server.grantMessage(job));
   } else {
-    send(socket, { type: "adopted", id: job.id, protocol: ProtocolVersion });
-  }
-  if (job.phase === "running" && job.exclusive === undefined && exclusiveField(message).kind !== "none") {
-    // It still asks to run alone: it was released (release-exclusive) while its client was away, which was not told
-    send(socket, { type: "released", id: job.id });
+    send(socket, adoptedMessage(job));
   }
   if (plan.resendCancel) {
     send(socket, { type: "cancelled", id: job.id, reason: "cancel requested" });
@@ -236,7 +246,7 @@ function adopt(connection: Connection, message: Incoming): void {
   server.log(
     `adopt ${formatJobId(job.id)} weight ${job.weight} pid ${job.pid} command ${job.commandPid}: ${job.command}`,
   );
-  send(socket, { type: "adopted", id: job.id, protocol: ProtocolVersion });
+  send(socket, adoptedMessage(job));
   server.idleSince = Date.now();
 }
 

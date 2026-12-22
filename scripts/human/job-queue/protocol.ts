@@ -321,12 +321,17 @@ export type ServerMessage =
       downgrade?: true;
       /** Set when the job was granted on a configured remote CPU worker instead of a local CPU slot. */
       remote?: string;
+      /** The job runs alone; a client that asked for it and reads no such field talks to an older scheduler. */
+      exclusive?: true;
     }
-  | { type: "adopted"; id: number; protocol?: number }
+  /** exclusive: as in "granted". */
+  | { type: "adopted"; id: number; protocol?: number; exclusive?: true }
   | { type: "cancelled"; id: number; reason?: string }
   | ({ type: "updated"; id: number } & Placement)
   /** The running exclusive job was released (release-exclusive): other jobs may run beside it from now on. */
   | { type: "released"; id: number; by?: string }
+  /** Another job runs beside the running exclusive job, which the scheduler could not prevent. */
+  | { type: "not-alone"; id: number; other: number }
   /** The answer of release-exclusive. */
   | { type: "release-result"; id: number }
   | { type: "error"; code?: string; message: string }

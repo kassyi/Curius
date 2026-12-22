@@ -103,7 +103,7 @@ export function checkExclusiveHoldsEveryGrant(assert: AssertModule): void {
     memoryMb: 1000,
     mode: "prefer-remote",
     workspaceRoot: "/w",
-    probe: null,
+    probe: { argv: ["x"], min: 0, timeoutMs: 1, settleMs: 0 },
   };
   type Remotes = ConstructorParameters<typeof Scheduler>[5];
   const s = new Scheduler<SchedulerJob>(8, 0, "hrrn", Infinity, undefined, [spec] as unknown as Remotes);
@@ -112,13 +112,10 @@ export function checkExclusiveHoldsEveryGrant(assert: AssertModule): void {
   others().forEach((one) => s.add(one));
   assert.deepStrictEqual(s.grant(1000), []);
   assert.deepStrictEqual(s.remoteProbesWanted(1000), [], "nothing is measured for a held job");
-  // A command that took the GPU lock outside the queue waits for a CPU run: it is no part of it
-  const outside = of(7, { gpu: true, turn: null });
-  s.add(outside);
-  assert.deepStrictEqual(s.grant(1000), []);
   s.detach(s.running[0] as SchedulerJob);
-  const freed = ids(s.grant(1000)).sort();
-  assert.deepStrictEqual(freed, [2, 4, 5, 6, 7], "they start after it (3 waits for the lock that 7 has)");
+  assert.deepStrictEqual(s.remoteProbesWanted(1000), ["worker"], "it is measured once nothing holds the job");
+  s.recordRemoteProbe("worker", { ok: true, at: 1000 } as Parameters<typeof s.recordRemoteProbe>[1]);
+  assert.deepStrictEqual(ids(s.grant(1000)).sort(), [2, 3, 4, 5, 6], "they start after it");
 }
 
 /** What the running work needs to end is not held, or nothing would ever end. */
@@ -157,6 +154,37 @@ export function checkExclusiveOwnWork(assert: AssertModule): void {
   cpu.releaseExclusive(cpu.running[0] as SchedulerJob);
   assert.strictEqual(cpu.used, 1);
   assert.deepStrictEqual(ids(cpu.grant(1000)), [2]);
+}
+
+/**
+ * A command that holds the GPU lock from outside the queue is never held: the exclusive command may wait for that lock.
+ * What then runs beside the exclusive job is found, and nothing that belongs to it is.
+ */
+export function checkExclusiveCompany(assert: AssertModule): void {
+  const alone = of(1, { exclusive: Alone });
+  const cpu = scheduler(alone);
+  cpu.grant(1000);
+  cpu.add(of(2, { gpuTurn: true, parent: 1 }));
+  assert.deepStrictEqual(ids(cpu.grant(1000)), [2]);
+  cpu.add(of(3, { gpu: true, turn: 2 }));
+  assert.deepStrictEqual(ids(cpu.grant(1000)), [3]);
+  assert.strictEqual(cpu.companyOf(alone), undefined, "its own turn and the command of that turn");
+  cpu.add(of(4, { gpu: true, turn: null }));
+  assert.deepStrictEqual(ids(cpu.grant(1000)), [4], "held, both would wait for each other");
+  assert.strictEqual(cpu.companyOf(alone)?.id, 4);
+
+  const turn = of(1, { gpuTurn: true, exclusive: Alone });
+  const gpu = scheduler(turn);
+  gpu.grant(1000);
+  gpu.add(of(2, { gpu: true, turn: null }));
+  gpu.grant(1000);
+  assert.strictEqual(gpu.companyOf(turn), undefined, "its command still waits for the lock");
+  gpu.adopt(of(3, { gpu: true, turn: 1 }));
+  assert.strictEqual(gpu.companyOf(turn)?.id, 2);
+  const late = scheduler(turn);
+  late.grant(1000);
+  late.adopt(of(5));
+  assert.strictEqual(late.companyOf(turn)?.id, 5, "a job of the CPU that registered late");
 }
 
 /** A pause keeps an exclusive job back too, and it then holds nothing; a client away for a moment keeps the hold. */
@@ -355,6 +383,15 @@ export async function checkExclusiveServer(assert: AssertModule): Promise<void> 
       const restored = next.server.find(id);
       assert.deepStrictEqual([restored?.exclusive, restored?.weight], [run, 4]);
       assert.strictEqual(next.server.scheduler.used, 4);
+      // One that ran unknown to the scheduler registers: the exclusive client is told once, also when it was away
+      const stray = await queue(next.port, "stray", { type: "adopt", commandPid: process.pid, spawnedAt: 1 });
+      const strayId = (await stray.until("adopted"))?.id;
+      const queuedAt = restored?.queuedAt;
+      const back = await queue(next.port, "alone", {
+        ...{ type: "adopt", id, queuedAt, commandPid: process.pid, spawnedAt: 1, exclusive: run },
+      });
+      assert.strictEqual((await back.until("not-alone"))?.other, strayId);
+      assert.strictEqual((await back.until("adopted"))?.exclusive, true, "confirmed, so no older scheduler");
       const late = await queue(next.port, "late");
       assert.strictEqual((await late.until("queued"))?.waitFor, "exclusive");
       assert.strictEqual(checkRecords(next.server), null);
@@ -438,6 +475,7 @@ export const ExclusiveChecks: Record<string, (assert: AssertModule) => void | Pr
   checkExclusiveSeveral,
   checkExclusiveHoldsEveryGrant,
   checkExclusiveOwnWork,
+  checkExclusiveCompany,
   checkExclusivePauseAndAway,
   checkExclusiveForecast,
   checkExclusiveKeepsOrder,

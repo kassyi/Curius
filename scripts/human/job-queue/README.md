@@ -209,8 +209,10 @@ sequenceDiagram
     stored, so it ends with the job, however that ends. `exclusiveHold(job)`, read through `isBlocked`, keeps every
     other waiting job back from every kind of grant, and the exclusive one while anything runs (remote jobs too). Not
     kept back is what the running jobs need to end, or the queue would deadlock: a job that a running job's command
-    registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (it waits only for an
-    exclusive run without the GPU). One that waits for its `--after` job holds nothing yet, and nor does any while the
+    registered (`turn`, `parent`), and a command that holds the GPU lock from outside the queue (the exclusive command may
+    wait for that lock). `Scheduler.companyOf` finds what then runs beside the exclusive job without being part of it, and
+    a job that registers late with a scheduler that did not know it; the client is told once (`not-alone`), and warns at
+    once and again at its end, as after a release. One that waits for its `--after` job holds nothing yet, and nor does any while the
     queue is paused; one whose client is away holds the queue until it is back or counts as lost (`ClientGraceMs`).
     It takes every slot, as does the command of an exclusive turn. The builds of its command run before, as a job of
     their own that is not exclusive. While one holds the queue, `pause`, `resume`, `start` and `stop` are refused with
@@ -718,8 +720,9 @@ optional, and send a higher version only on the messages that need it (`wireVers
 answers `unknown message type` (the client prints the hint to stop it), and ignores `paused` in the state file.
 
 `exclusive` in `request` and `adopt` must not be ignored: a scheduler that knows it answers with `exclusive` in
-`queued`, and a client that gets none leaves the queue with the hint to stop the older scheduler, without running the
-command. `parent` is optional: without it (an older client) a `run --gpu` inside a queued job waits until the exclusive
+`queued`, `granted` and `adopted`. A client that gets none before its command runs leaves the queue with the hint to stop
+the older scheduler; one whose command runs already (an older scheduler took over) goes on and warns that it may not be
+alone. `parent` is optional: without it (an older client) a `run --gpu` inside a queued job waits until the exclusive
 run is over, which waits for that job; cancel one of them.
 
 A shared GPU turn is the same kind of addition: `share`, `shareReason` and `resource` in `request` and `adopt`, `share` in `granted`,

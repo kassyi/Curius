@@ -35,9 +35,15 @@ export async function checkExclusiveRuns(fixture: QueueFixture, port: number): P
   const before = gate();
   const running = client(port, before.command);
   await runningWith(port, before.command);
+  const asks = gate();
+  const nesting = client(port, `${asks.command} && ${nestedRun(port)}`);
+  await runningWith(port, `${asks.command} && ${nestedRun(port)}`);
   const failing = path.join(dir, "gate-18-fail");
   const alone = exclusive(gated(3, failing));
   const { id } = await jobWith(port, gated(3, failing));
+  // A turn that the command of a running job asks for is not held: that job could never end
+  open(asks.file);
+  assert.strictEqual(await nesting.done, 0, nesting.said?.());
   const after = gate();
   const later = client(port, after.command);
   await jobWith(port, after.command);
@@ -63,7 +69,7 @@ export async function checkExclusiveRuns(fixture: QueueFixture, port: number): P
   assert.strictEqual((await statusOf(port)).running.length, 1);
   open(failing);
   assert.strictEqual(await alone.done, 3, alone.said?.());
-  assert.match(alone.said?.() ?? "", /runs alone: it starts once the running jobs \(1\) have ended/);
+  assert.match(alone.said?.() ?? "", /runs alone: it starts once the running jobs \(2\) have ended/);
   await runningWith(port, after.command);
   open(after.file);
   assert.strictEqual(await later.done, 0, "the queue goes on after a failure");
@@ -111,7 +117,54 @@ export async function checkExclusiveRuns(fixture: QueueFixture, port: number): P
     assert.strictEqual(cli("run", ...args, "--", "exit 0").status, 2, args.join(" "));
   }
   await checkOlderScheduler(fixture, port + 1);
+  await checkOlderSuccessor(fixture, port + 1);
   assert.strictEqual(cli("stop").status, 0);
+}
+
+const nestedRun = (port: number): string =>
+  `"${process.execPath}" "${EntryScript}" run --gpu-exclusive --port ${port} -- "exit 0"`;
+
+/**
+ * The scheduler goes away while the exclusive command runs, and an older one takes the job over: the command goes on,
+ * and the caller is told. A release told before that is not asked for again.
+ */
+async function checkOlderSuccessor(fixture: QueueFixture, port: number): Promise<void> {
+  for (const release of [false, true]) {
+    const adopts: unknown[] = [];
+    const file = path.join(fixture.dir, `gate-18-older-${release}`);
+    const server = net.createServer((socket) => {
+      const say = (message: object) => socket.write(`${JSON.stringify(message)}\n`);
+      socket.on("error", () => socket.destroy());
+      onMessages(socket, (message) => {
+        if (message.type === "request") {
+          say({ type: "queued", id: 7, exclusive: { left: 0, waiting: 0 } });
+          say({ type: "granted", id: 7, cpus: 1, capacity: 2, protocol: 3, exclusive: true });
+        } else if (message.type === "started") {
+          if (release) {
+            say({ type: "released", id: 7 });
+          }
+          socket.end();
+        } else if (message.type === "adopt") {
+          adopts.push(message.exclusive !== undefined);
+          say({ type: "adopted", id: 7, protocol: 2 });
+          fixture.open(file);
+        }
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(port, "127.0.0.1", resolve));
+    try {
+      const run = fixture.client(port, fixture.gated(0, file), ["--exclusive", "--reason", "x"], false);
+      assert.strictEqual(await run.done, 0, run.said?.());
+      assert.match(
+        run.said?.() ?? "",
+        release ? /WARNING: j0007 was released/ : /WARNING: .*does not know --exclusive/,
+      );
+      assert.match(run.said?.() ?? "", /did not run alone to its end/);
+      assert.deepStrictEqual(adopts, [!release]);
+    } finally {
+      await new Promise<void>((resolve) => server.close(() => resolve()));
+    }
+  }
 }
 
 /** A scheduler that answers without confirming the exclusive run, as an older one does: the client does not run it. */

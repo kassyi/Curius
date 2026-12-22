@@ -161,8 +161,10 @@ export class QueuedRun {
   private receipts = false;
   /** The scheduler cancelled this job: the command is being stopped, and its end decides how it is reported. */
   private cancelRequested = false;
-  /** When the scheduler let other jobs run beside this exclusive one again (release-exclusive); null: it did not. */
-  private releasedAt: number | null = null;
+  /** This exclusive job was released (release-exclusive): it asks for the machine no more. */
+  private released = false;
+  /** Since when other jobs may have run beside this exclusive one, whatever let them; null: none did. */
+  private notAloneSince: number | null = null;
   /** Active execution cancellation signal (covers pre-child remote sync/resync and artifact pull). */
   private abortController: AbortController | null = null;
   /** Remote transport failed before execution: waiting for server "queued" + fresh local "granted". */
@@ -219,8 +221,8 @@ export class QueuedRun {
     }
     const ran = this.state === "running";
     this.state = "done";
-    if (ran && this.releasedAt !== null) {
-      const at = new Date(this.releasedAt).toTimeString().slice(0, 5);
+    if (ran && this.notAloneSince !== null) {
+      const at = new Date(this.notAloneSince).toTimeString().slice(0, 5);
       prefix(`${formatJobId(this.jobId)} did not run alone to its end: other jobs could run beside it from ${at} on`);
     }
     const current = this.socket;
@@ -440,7 +442,7 @@ export class QueuedRun {
       {
         jobId,
         cpus,
-        weight: placement.weight,
+        weight: this.asksAlone() ? numberField(granted, "capacity", placement.weight) : placement.weight,
         waitedSec: waited,
         cwd,
         worktree,
@@ -532,7 +534,11 @@ export class QueuedRun {
       case "granted":
         this.receipts = numberField(message, "protocol") >= 3;
         if (this.state === "waiting" && !this.downgrading && !this.fallingBackLocal) {
-          void this.start(message);
+          if (this.asksAlone() && message.exclusive !== true) {
+            this.leaveOlderScheduler();
+          } else {
+            void this.start(message);
+          }
         }
         break;
       case "done-ok":
@@ -546,6 +552,9 @@ export class QueuedRun {
         break;
       case "released":
         this.onReleased(message);
+        break;
+      case "not-alone":
+        this.warnNotAlone(`${formatJobId(numberField(message, "other"))} runs beside ${formatJobId(this.jobId)}`);
         break;
       case "cancelled":
         this.onCancelled(message);
@@ -576,7 +585,7 @@ export class QueuedRun {
     if (message.paused === true) {
       this.tellPaused();
     }
-    if (this.options.exclusive !== undefined && this.releasedAt === null) {
+    if (this.asksAlone()) {
       this.onQueuedExclusive(message.exclusive);
     }
   }
@@ -587,8 +596,7 @@ export class QueuedRun {
    */
   private onQueuedExclusive(confirmed: unknown): void {
     if (typeof confirmed !== "object" || confirmed === null) {
-      prefix(`the scheduler does not know --exclusive; ${OlderSchedulerHint}`);
-      this.finish(1);
+      this.leaveOlderScheduler();
       return;
     }
     const { left, waiting } = confirmed as Record<string, unknown>;
@@ -598,11 +606,29 @@ export class QueuedRun {
     );
   }
 
+  /** The run is exclusive and was not released: each scheduler it registers with has to confirm that. */
+  private asksAlone(): boolean {
+    return this.options.exclusive !== undefined && !this.released;
+  }
+
+  private leaveOlderScheduler(): void {
+    prefix(`the scheduler does not know --exclusive; ${OlderSchedulerHint}`);
+    this.finish(1);
+  }
+
   /** release-exclusive: the command goes on, but what it measures from now on is not a run of its own. */
   private onReleased(message: Incoming): void {
-    this.releasedAt = Date.now();
+    this.released = true;
     const by = isExclusiveText(message.by) ? ` by ${message.by}` : "";
-    prefix(`WARNING: ${formatJobId(this.jobId)} was released${by}: other jobs may run beside it from now on`);
+    this.warnNotAlone(`${formatJobId(this.jobId)} was released${by}: other jobs may run beside it from now on`);
+  }
+
+  /** What the command measures is spoiled: told now, once per run, and again at its end (finish). */
+  private warnNotAlone(what: string): void {
+    if (this.notAloneSince === null) {
+      this.notAloneSince = Date.now();
+      prefix(`WARNING: ${what}`);
+    }
   }
 
   /** Once per run: the queue is paused, so the job starts only after "job-queue.js resume". */
@@ -668,6 +694,12 @@ export class QueuedRun {
       prefix(`re-registered the running job as ${formatJobId(id)} (was ${formatJobId(this.jobId)})`);
     }
     this.jobId = id;
+    if (this.asksAlone() && message.exclusive !== true) {
+      // The command runs already: it goes on, as after a release
+      this.warnNotAlone(
+        `the scheduler that ${formatJobId(id)} is now with does not know --exclusive: other jobs may run beside it`,
+      );
+    }
   }
 
   private onUpdated(message: Incoming): void {
@@ -1048,7 +1080,7 @@ export class QueuedRun {
       // A GPU holder names the --gpu run that started it: a cancel of the holder cancels that run
       turn: this.inGpuLock ? Number(process.env[TurnVariable]) || null : null,
       ...(parent > 0 ? { parent } : {}),
-      ...(options.exclusive !== undefined && this.releasedAt === null ? { exclusive: options.exclusive } : {}),
+      ...(options.exclusive !== undefined && !this.released ? { exclusive: options.exclusive } : {}),
     };
     send(current, { version: wireVersion(registration), ...registration });
     if (this.fallingBackLocal) {

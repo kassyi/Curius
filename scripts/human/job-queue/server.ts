@@ -449,6 +449,7 @@ export class JobServer {
       // Told only of a turn that counts as shared: the client then takes the lock as shared, so that both agree
       ...(job.gpuTurn === true && job.share === "shared" ? { share: "shared" as const, downgrade: true as const } : {}),
       ...(job.remote !== undefined ? { remote: job.remote } : {}),
+      ...(job.exclusive !== undefined ? { exclusive: true as const } : {}),
     };
   }
 
@@ -862,8 +863,21 @@ export class JobServer {
       }
     }
     this.announce(scheduler.grant());
+    this.noteCompany();
     this.store.persist();
     this.startProbes();
+  }
+
+  /** Tells the client of the running exclusive job, once, that another job runs beside it. */
+  private noteCompany(): void {
+    const job = this.scheduler.running.find((other) => other.exclusive !== undefined);
+    const other = job !== undefined && job.company === undefined ? this.scheduler.companyOf(job) : undefined;
+    if (job === undefined || other === undefined) {
+      return;
+    }
+    job.company = other.id;
+    this.log(`${formatJobId(job.id)} is exclusive, but ${formatJobId(other.id)} runs beside it: ${other.command}`);
+    this.tell(job, { type: "not-alone", id: job.id, other: other.id });
   }
 
   /**
