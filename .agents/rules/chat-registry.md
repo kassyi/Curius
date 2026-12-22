@@ -15,7 +15,8 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
 ## 1. Starting a chat
 
 - A SessionStart hook (`scripts/agent/chat-registry.js --hook`, `.claude/settings.json`) gives the chat its
-  session ID and tells it what to do. It writes no row: `set` adds the row, so a chat closed before it registers leaves none.
+  session ID and tells it what to do. It writes no row. `set` adds the row, so a chat closed before it registers leaves
+  none.
 - In the first reply, summarize the topic in one or two lines and ask the user to confirm the topic name.
 - After the user agrees, get your own reference from `ListAgents` (the first line says `This session is <name> [<ref>]`),
   then run `node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call "<call name>" --topic "<topic>"`.
@@ -41,6 +42,8 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
 - To move the rows of ended chats to `tmp/status/chat-registry-archive.md`, call `ListAgents` and pass the ref of every live
   chat that has a row, your own included: `node scripts/agent/chat-registry.js archive <ref> <ref> ...`.
   - Every other registered row moves. No row is deleted, and `resolve` does not read the archive.
+  - Run it right after `ListAgents`, and read the `archived:` lines: a chat that registered in between moves as well. Such
+    a chat runs `set` again.
   - It changes nothing and exits 1 when a ref has no row, or when the row of the calling chat would move. Leave out live
     chats that never registered, and check the refs of the rest again.
   - A `pending registration` row (written by older versions of the hook) stays, because its chat may have just started. When
