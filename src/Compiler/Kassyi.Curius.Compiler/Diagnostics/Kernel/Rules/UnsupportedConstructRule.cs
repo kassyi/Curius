@@ -191,39 +191,12 @@ internal sealed class UnsupportedConstructRule :
                       OperatorMacroAssignment.GetUnassignedTargetFailure(node, macro, context.SemanticModel) ??
                       OperatorMacroAssignment.GetUnassignedContextFailure(node, macro, context.SemanticModel) ??
                       (context.NeedsManagedStateMachines && context.MethodSymbol.ContainingType is { } within
-                          ? GetUnreachableTargetFailure(macro, within, context.SemanticModel.Compilation)
+                          ? ManagedAccessorSet.FindUnreachableTarget(macro, within, context.SemanticModel.Compilation)
                           : null);
         if (failure is not null)
         {
             context.ReportDiagnostic(CuriusDiagnostics.UnsupportedSyntax, node, failure);
         }
-    }
-
-    // The first target of <macro> or of an operator macro nested in it that the managed expansion cannot call
-    // (ManagedAccessorSet.GetUnreachableTargetFailure)
-    private static string? GetUnreachableTargetFailure(OperatorMacroResolver.OperatorMacro macro,
-        INamedTypeSymbol within, Compilation compilation)
-    {
-        if (macro.TargetMethod is { } target &&
-            ManagedAccessorSet.GetUnreachableTargetFailure(target, within, compilation) is { } failure)
-        {
-            return failure;
-        }
-
-        if (macro.Nested.IsDefaultOrEmpty)
-        {
-            return null;
-        }
-
-        foreach (var nested in macro.Nested)
-        {
-            if (GetUnreachableTargetFailure(nested.Inner, within, compilation) is { } innerFailure)
-            {
-                return innerFailure;
-            }
-        }
-
-        return null;
     }
 
     internal static bool IsInSignature(SyntaxNode node)

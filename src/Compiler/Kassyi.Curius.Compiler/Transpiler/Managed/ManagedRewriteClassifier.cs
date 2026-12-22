@@ -66,6 +66,22 @@ internal static class ManagedRewriteClassifier
     };
 
     /// <summary>
+    /// Whether a body that holds <paramref name="node"/> must run as a copy on the managed path: C# computes another value
+    /// than the GPU there, or throws, without the rewrite. Two kinds are left out. C# computes the GPU's value of an
+    /// integer division, except that the minimum divided by -1 throws, and CURI0128 reports a member of a generic
+    /// struct with SharedMemory&lt;T&gt; that is used where nothing opens its scope.
+    /// </summary>
+    /// <remarks>
+    /// A device function is copied for a division too (<see cref="IsSemanticRewrite"/>); a struct member that C# runs
+    /// itself (<see cref="ManagedMemberCopies"/>) is copied only for the other kinds. A new kind counts as one of these.
+    /// </remarks>
+    public static bool NeedsMemberCopy(SyntaxNode node, SemanticModel semanticModel) =>
+        ManagedDivision.Plan(node, semanticModel) is null &&
+        ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is null &&
+        (node is not ExpressionSyntax use || ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) is null) &&
+        IsSemanticRewrite(node, semanticModel);
+
+    /// <summary>
     /// The operator macro that the managed path expands at <paramref name="assignment"/>: a simple assignment statement
     /// whose right side is an operator macro with a target (<see cref="OperatorMacroResolver.TryResolve"/>). A macro
     /// that cannot be expanded (CURI0003) is left as written.

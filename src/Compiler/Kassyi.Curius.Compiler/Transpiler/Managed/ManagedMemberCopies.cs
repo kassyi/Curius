@@ -1,0 +1,816 @@
+using Kassyi.Curius.Compiler.Instantiation;
+using Microsoft.CodeAnalysis.Operations;
+
+namespace Kassyi.Curius.Compiler.Transpiler;
+
+/// <summary>
+/// Decides which struct members the managed path copies although no <c>[GpuDeviceFunction]</c> call runs them: the
+/// <c>Dispose</c> of a <c>using</c>, the <c>CompareTo</c> or <c>Compare</c> of a <c>Sort</c> and the accessors of a
+/// property (#1073). The generator writes the copies (<see cref="ManagedMemberCopyWriter"/>) and routes to them, and the
+/// analyzer reports the members that need a copy and have none (CURI0135), both by this class.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A member needs a copy when the user's body does not run correctly on the managed path
+/// (<see cref="RunsWrong"/>): it holds a managed-only rewrite
+/// (<see cref="ManagedRewriteClassifier.NeedsMemberCopy"/>) or an operator macro that nothing expands, or runs a member
+/// that does. A member that only divides integers needs none: C# computes the same value except for the minimum divided
+/// by -1, where it throws.
+/// </para>
+/// <para>
+/// A member has a copy only when <see cref="CanCopy"/> confirms every part of it (its form, its modifiers, the types that
+/// contain it, its body), and a use runs the copy only when <see cref="RunsCopy"/> confirms that. Everything else is
+/// reported: the reason (<see cref="Explain"/>) is looked up after the decision and never makes it, so a form that nobody
+/// thought of gets a general reason and not a silent copy.
+/// </para>
+/// <para>
+/// CURI0135 is a warning and the managed launch still runs the user's member: an operator that an operator macro replaces
+/// may have a C# body that computes the same value, and code that relies on it keeps working.
+/// </para>
+/// </remarks>
+internal static class ManagedMemberCopies
+{
+    /// <summary>The prefix of the nested type whose <c>Dispose</c> runs the copy of the struct's <c>Dispose</c>.</summary>
+    public const string DisposerPrefix = "__curius_managed_using_";
+
+    /// <summary>The prefix of the nested <c>IComparer&lt;T&gt;</c> that runs the copy of a comparison member.</summary>
+    public const string ComparerPrefix = "__curius_managed_comparer_";
+
+    /// <summary>The prefix of the copy of a property.</summary>
+    public const string PropertyPrefix = "__curius_managed_property_";
+
+    private const string DeviceFunctionAdvice =
+        "Move the code into a [GpuDeviceFunction] method and call that method by its name.";
+
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, ImmutableArray<ManagedMemberUse>> s_uses = new();
+
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_runsWrong = new();
+
+    /// <summary>Whether <paramref name="member"/> is the generated copy of a property, which the device does not have.</summary>
+    public static bool IsPropertyCopy(ISymbol member) =>
+        member is IPropertySymbol && member.Name.StartsWith(PropertyPrefix, StringComparison.Ordinal);
+
+    /// <summary>
+    /// Whether the user's body of <paramref name="member"/> does not compute on the managed path what C# defines and the
+    /// GPU computes: it holds a rewrite other than an integer division or an operator macro that nothing expands, or runs a
+    /// member or device function that does.
+    /// </summary>
+    /// <remarks>
+    /// A device function that suspends is run as a state machine or on a stack, never as the user wrote it, so it is
+    /// not one.
+    /// </remarks>
+    public static bool RunsWrong(IMethodSymbol member, Compilation compilation)
+    {
+        var definition = GetBodyPart(ManagedVersionAnalysis.GetDefinition(member));
+        var cache = s_runsWrong.For(compilation);
+        return cache.TryGetValue(definition, out var known)
+            ? known
+            // [WHY] Only the answer of the member asked about is kept: inside a cycle, a member that stops at one
+            // already visited would keep a wrong 'false'
+            : cache.GetOrAdd(definition,
+                FindsRewrite(definition, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default)));
+    }
+
+    private static bool FindsRewrite(IMethodSymbol definition, Compilation compilation, HashSet<IMethodSymbol> visited)
+    {
+        if (!visited.Add(definition))
+        {
+            return false;
+        }
+
+        if (s_runsWrong.For(compilation).TryGetValue(definition, out var known))
+        {
+            return known;
+        }
+
+        if (DeviceExportTable.IsOutside(definition, compilation))
+        {
+            return RunsWrongOutside(definition, compilation);
+        }
+
+        if (definition.HasDeviceFunctionAttribute() && SuspensionAnalysis.IsSuspendingFunction(definition, compilation))
+        {
+            return false;
+        }
+
+        foreach (var body in GetBodies(definition, compilation))
+        {
+            var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
+            foreach (var node in body.DescendantNodesAndSelf())
+            {
+                if (ManagedRewriteClassifier.NeedsMemberCopy(node, model) ||
+                    GetMacroFailure(node, definition.ContainingType, model) is not null)
+                {
+                    return true;
+                }
+            }
+        }
+
+        foreach (var use in GetUses(definition, compilation))
+        {
+            if (FindsRewrite(GetBodyPart(use.Definition), compilation, visited))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // A device function of another assembly says so in its record; a struct member by the helper that its assembly wrote
+    // for the copy, or by the list of the members without one in the record of the struct
+    // [WHY] The record of a generic struct is that of its construction (Box<float>), so its list is found only with the
+    // member as constructed; the helper type is a member of the definition
+    private static bool RunsWrongOutside(IMethodSymbol member, Compilation compilation)
+    {
+        var definition = ManagedVersionAnalysis.GetDefinition(member);
+        if (definition.HasDeviceFunctionAttribute())
+        {
+            return DeviceExportTable.TryFindFunction(definition, compilation, out var function) &&
+                   function.Record.Traits is { ReachesGeneratedMeaning: true, Suspends: false };
+        }
+
+        return member.ContainingType is { TypeKind: TypeKind.Struct } type &&
+               (DeviceExportTable.TryFind(type, out var record)
+                   ? HasImportedHelper(definition) ||
+                     IsListed(record.Record.Traits.MembersWithoutManagedCopy, definition)
+                   : type.IsGenericType && HasImportedHelper(definition));
+    }
+
+    private static bool IsListed(EquatableArray<string> members, IMethodSymbol definition) =>
+        !members.IsDefaultOrEmpty && definition.GetDocumentationCommentId() is { } id &&
+        members.AsImmutableArray().Contains(id);
+
+    /// <summary>
+    /// The members of <paramref name="type"/> that need a copy which a consuming assembly cannot call, as documentation
+    /// comment IDs, for the record of an exported struct. The device functions are left out: their own records say it.
+    /// </summary>
+    public static EquatableArray<string> ListMembersWithoutCopy(INamedTypeSymbol type, Compilation compilation)
+    {
+        var members = ImmutableArray.CreateBuilder<string>();
+        foreach (var member in type.OriginalDefinition.GetMembers())
+        {
+            // A property copy is internal (ManagedCSharpTranspiler.GenerateManagedProperty): no consumer can name it
+            if (member is IMethodSymbol { IsImplicitlyDeclared: false } method &&
+                !method.HasDeviceFunctionAttribute() &&
+                (method.AssociatedSymbol is not null || !HasCopy(method, compilation)) &&
+                RunsWrong(method, compilation) &&
+                method.GetDocumentationCommentId() is { } id)
+            {
+                members.Add(id);
+            }
+        }
+
+        return members.Count == 0 ? default : members.ToImmutable().AsEquatableArray();
+    }
+
+    /// <summary>
+    /// Whether the managed bodies that Curius emits run a copy of <paramref name="member"/> where C# itself runs it (a
+    /// <c>using</c>, a <c>Sort</c>, a property): it needs one, and <see cref="CanCopy"/> confirms that it can have one.
+    /// </summary>
+    public static bool HasCopy(IMethodSymbol member, Compilation compilation)
+    {
+        var definition = ManagedVersionAnalysis.GetDefinition(member);
+        return NeedsCopy(definition, compilation) && CanCopy(definition, compilation);
+    }
+
+    /// <summary>The name of the copy of <paramref name="symbol"/> when it is a property that has one.</summary>
+    public static string? FindPropertyCopyName(ISymbol? symbol, Compilation compilation) =>
+        symbol is IPropertySymbol { ContainingType.TypeKind: TypeKind.Struct } property &&
+        (property.GetMethod ?? property.SetMethod) is { } accessor && HasCopy(accessor, compilation)
+            ? PropertyPrefix + property.Name
+            : null;
+
+    // Both accessors are in the copy of a property, so it is needed when one of them runs wrongly
+    private static bool NeedsCopy(IMethodSymbol definition, Compilation compilation) =>
+        definition.AssociatedSymbol is IPropertySymbol property
+            ? (property.GetMethod is { } get && RunsWrong(get, compilation)) ||
+              (property.SetMethod is { } set && RunsWrong(set, compilation))
+            : RunsWrong(definition, compilation);
+
+    // Confirms that a copy of the member exists or can be written, with the helper type through which C# runs it. A form
+    // that is not confirmed here has no copy
+    private static bool CanCopy(IMethodSymbol definition, Compilation compilation)
+    {
+        if (DeviceExportTable.IsOutside(definition, compilation))
+        {
+            return HasImportedHelper(definition);
+        }
+
+        if (definition.AssociatedSymbol is { } associated)
+        {
+            return associated is IPropertySymbol property && IsCopyableProperty(property, compilation) &&
+                   ManagedStateMachineAvailability.AreContainingTypesPartial(definition) &&
+                   ExpandsMacros(definition, compilation);
+        }
+
+        return IsRunByUsingOrSort(definition, compilation) &&
+               (definition.HasDeviceFunctionAttribute()
+                   ? ManagedVersionAnalysis.HasManagedVersion(definition, compilation)
+                   : IsCopyableMethod(definition, compilation));
+    }
+
+    private static bool IsCopyableMethod(IMethodSymbol definition, Compilation compilation) =>
+        GetBodyPart(definition).TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration) &&
+        IsCopyableDeclaration(declaration, definition, compilation) &&
+        declaration.GetBodyNode() is not null &&
+        ManagedStateMachineAvailability.AreContainingTypesPartial(definition) &&
+        ExpandsMacros(definition, compilation);
+
+    // An instance property of a struct whose accessors all have bodies of their own. The copy has another name, so a
+    // backing field, a required member or an interface implementation is not the user's
+    private static bool IsCopyableProperty(IPropertySymbol property, Compilation compilation) =>
+        property is { IsStatic: false, IsIndexer: false, ContainingType.TypeKind: TypeKind.Struct } &&
+        property.ExplicitInterfaceImplementations.IsEmpty &&
+        TryGetDeclaration(property, out var declaration) &&
+        (property.GetMethod ?? property.SetMethod) is { } accessor &&
+        IsCopyableDeclaration(declaration, accessor, compilation) &&
+        HasOwnAccessors(declaration);
+
+    // The declaration is one that the copy can repeat: only modifiers whose meaning the copy keeps, no async code, and
+    // no file-local type, which generated code cannot name
+    private static bool IsCopyableDeclaration(MemberDeclarationSyntax declaration, IMethodSymbol member,
+        Compilation compilation) =>
+        compilation.ContainsSyntaxTree(declaration.SyntaxTree) &&
+        declaration.Modifiers.AsStackEnumerable().All(static modifier => IsCopyableModifier(modifier)) &&
+        !AsyncDefinitions.HasAsync(declaration) &&
+        FileLocalNames.FindOwnName(member, declaration, compilation) is null;
+
+    private static bool IsCopyableModifier(SyntaxToken modifier) =>
+        modifier.Kind() is SyntaxKind.PublicKeyword or SyntaxKind.InternalKeyword or SyntaxKind.PrivateKeyword
+            or SyntaxKind.ReadOnlyKeyword or SyntaxKind.UnsafeKeyword or SyntaxKind.PartialKeyword;
+
+    // Every accessor has a body, and none of them uses the backing field
+    private static bool HasOwnAccessors(PropertyDeclarationSyntax declaration) =>
+        declaration.Initializer is null &&
+        (declaration.ExpressionBody is not null ||
+         (declaration.AccessorList is { } list && list.Accessors
+             .AsStackEnumerable()
+             .All(static accessor => accessor.Body is not null || accessor.ExpressionBody is not null))) &&
+        !declaration.DescendantNodes()
+            .AsStackEnumerable()
+            .Any(static node => node.IsKind(SyntaxKind.FieldExpression));
+
+    private static bool ExpandsMacros(IMethodSymbol definition, Compilation compilation) =>
+        FindMacroFailure(definition, compilation) is null;
+
+    // Why a member that needs a copy has none, for CURI0135. [WHY] This only words a decision that CanCopy has made: a
+    // form with no words of its own gets the last ones
+    private static ManagedMemberObstacle Explain(IMethodSymbol definition, Compilation compilation)
+    {
+        if (DeviceExportTable.IsOutside(definition, compilation))
+        {
+            return new ManagedMemberObstacle(
+                $"the assembly '{definition.ContainingAssembly.Name}' holds no copy of it that this one can call",
+                DeviceFunctionAdvice);
+        }
+
+        if (DescribeForm(definition, compilation) is { } form)
+        {
+            return form;
+        }
+
+        if (FindTypeWithoutPartial(definition) is { } type)
+        {
+            var name = TypeLayoutCalculator.FormatTypeName(type);
+            return new ManagedMemberObstacle($"'{name}' is not partial, so no copy can be written into it",
+                $"Declare '{name}' as partial.");
+        }
+
+        if (FindFileLocalName(definition, compilation) is { } fileLocal)
+        {
+            return new ManagedMemberObstacle(
+                $"its body names the file-local type '{TypeLayoutCalculator.FormatTypeName(fileLocal)}', which " +
+                "generated code cannot name",
+                "Declare that type without 'file'.");
+        }
+
+        return FindMacroFailure(definition, compilation) is { } failure
+            ? new ManagedMemberObstacle("its copy cannot expand an operator macro", failure + ".")
+            : new ManagedMemberObstacle("Curius cannot copy a member of this form (async code, for example)",
+                DeviceFunctionAdvice);
+    }
+
+    // The form that keeps the member from being copied, or null when it is one that is copied
+    private static ManagedMemberObstacle? DescribeForm(IMethodSymbol definition, Compilation compilation)
+    {
+        if (definition.AssociatedSymbol is IPropertySymbol { IsIndexer: false } property)
+        {
+            return IsCopyableProperty(property, compilation)
+                ? null
+                : property switch
+                {
+                    not { IsStatic: false, ContainingType.TypeKind: TypeKind.Struct } =>
+                        Copies("a property that is not an instance property of a struct"),
+                    { ExplicitInterfaceImplementations.IsEmpty: false } =>
+                        Copies("an explicit interface implementation"),
+                    { IsRequired: true } => Copies("a required property"),
+                    _ when TryGetDeclaration(property, out var declaration) && !HasOwnAccessors(declaration) =>
+                        Copies("a property with a backing field"),
+                    _ => null
+                };
+        }
+
+        if ((definition.HasDeviceFunctionAttribute() &&
+             definition.MethodKind is MethodKind.Ordinary or MethodKind.ExplicitInterfaceImplementation) ||
+            IsRunByUsingOrSort(definition, compilation))
+        {
+            return null;
+        }
+
+        return Runs(definition switch
+        {
+            { AssociatedSymbol: IPropertySymbol } => "an indexer",
+            { MethodKind: MethodKind.Constructor } => "a constructor",
+            { MethodKind: MethodKind.Conversion } => "a conversion operator",
+            { MethodKind: MethodKind.UserDefinedOperator } => "an operator",
+            _ => "this method"
+        });
+    }
+
+    private static ManagedMemberObstacle Runs(string member) =>
+        new($"C# itself runs {member}, and no generated copy can take its place", DeviceFunctionAdvice);
+
+    private static ManagedMemberObstacle Copies(string property) =>
+        new($"Curius cannot copy {property}", DeviceFunctionAdvice);
+
+    // Why the operator macro <node> is not expanded: it is not the right side of an assignment statement, or its target
+    // cannot take the operands or the result; null for any other node and for one that is expanded
+    private static string? GetMacroFailure(SyntaxNode node, INamedTypeSymbol within, SemanticModel model)
+    {
+        if (node is not ExpressionSyntax expression)
+        {
+            return null;
+        }
+
+        if (expression is AssignmentExpressionSyntax { Parent: ExpressionStatementSyntax } assignment &&
+            OperatorMacroResolver.TryResolve(assignment, model, out var macro))
+        {
+            return macro.Failure ??
+                   OperatorMacroAssignment.GetUnassignedTargetFailure(assignment, macro, model) ??
+                   OperatorMacroAssignment.GetUnassignedContextFailure(assignment, macro, model) ??
+                   ManagedAccessorSet.FindUnreachableTarget(macro, within, model.Compilation);
+        }
+
+        return expression is BinaryExpressionSyntax or AssignmentExpressionSyntax or PrefixUnaryExpressionSyntax
+                   or PostfixUnaryExpressionSyntax &&
+               GpuCodeConstraints.GetUserDefinedOperator(expression, model) is var (method, _) &&
+               method.HasAttribute(KnownAttributes.GpuOperatorMacro)
+            ? OperatorMacroPosition.GetPositionFailure(expression, model)
+            : null;
+    }
+
+    // Why the copy of the member cannot expand an operator macro of it, or null when it expands them all. The analyzer
+    // reports such a macro in a kernel or device function (CURI0003, UnsupportedConstructRule); a struct member is not
+    // analyzed on its own
+    private static string? FindMacroFailure(IMethodSymbol definition, Compilation compilation)
+    {
+        if (definition.HasDeviceFunctionAttribute())
+        {
+            return null;
+        }
+
+        return definition.AssociatedSymbol is IPropertySymbol property
+            ? Find(property.GetMethod) ?? Find(property.SetMethod)
+            : Find(definition);
+
+        string? Find(IMethodSymbol? method)
+        {
+            if (method is null)
+            {
+                return null;
+            }
+
+            foreach (var body in GetBodies(GetBodyPart(method), compilation))
+            {
+                var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
+                foreach (var node in body.DescendantNodesAndSelf())
+                {
+                    if (GetMacroFailure(node, method.ContainingType, model) is { } failure)
+                    {
+                        return failure;
+                    }
+                }
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>The declaration of <paramref name="property"/> that holds its accessors: the implementing one of a partial property.</summary>
+    public static bool TryGetDeclaration(IPropertySymbol property,
+        [NotNullWhen(true)] out PropertyDeclarationSyntax? declaration) =>
+        (property.PartialImplementationPart ?? property).TryGetDeclaringSyntax(out declaration);
+
+    /// <summary>
+    /// Whether <paramref name="definition"/> is the method of a struct that a <c>using</c> or a
+    /// <c>MemoryExtensions.Sort</c> runs, for which <see cref="ManagedMemberCopyWriter"/> writes a helper type.
+    /// </summary>
+    public static bool IsRunByUsingOrSort(IMethodSymbol definition, Compilation compilation) =>
+        definition is
+        {
+            MethodKind: MethodKind.Ordinary or MethodKind.ExplicitInterfaceImplementation,
+            IsStatic: false,
+            ContainingType: { TypeKind: TypeKind.Struct } type
+        } &&
+        (IsDispose(definition, type, compilation) || IsComparison(definition, type, compilation));
+
+    private static bool IsDispose(IMethodSymbol method, INamedTypeSymbol type, Compilation compilation) =>
+        method is { Parameters.Length: 0, ReturnsVoid: true } &&
+        UsingDisposeLookup.Find(type, compilation) is { } dispose && dispose.OriginalDefinition.IsEqualTo(method);
+
+    // [WHY] A comparer of two key types has one Compare per key; its helper would need two names, so it has none
+    private static bool IsComparison(IMethodSymbol method, INamedTypeSymbol type, Compilation compilation) =>
+        (method.Parameters.Length == 1 &&
+         SortComparisonMembers.TryGetCompareTo(type, compilation, out var compareTo) && compareTo.IsEqualTo(method)) ||
+        (method.Parameters.Length == 2 &&
+         SortComparisonMembers.TryGetUniqueComparerKey(type, out var key) &&
+         SortComparisonMembers.TryGetCompare(type, key, compilation, out var compare) && compare.IsEqualTo(method));
+
+    private static INamedTypeSymbol? FindTypeWithoutPartial(IMethodSymbol method)
+    {
+        for (var type = ExtensionBlocks.GetHostType(method); type != null; type = type.ContainingType)
+        {
+            if (!type.IsDeclaredPartial())
+            {
+                return type;
+            }
+        }
+
+        return null;
+    }
+
+    // The copy of a property holds both accessors
+    private static INamedTypeSymbol? FindFileLocalName(IMethodSymbol definition, Compilation compilation)
+    {
+        if (definition.HasDeviceFunctionAttribute())
+        {
+            return FileLocalNames.FindOwnName(definition, compilation) ??
+                   FileLocalNames.FindBlock(definition, compilation)?.Type;
+        }
+
+        return definition.AssociatedSymbol is IPropertySymbol property &&
+               TryGetDeclaration(property, out var declaration)
+            ? FileLocalNames.FindOwnName(definition, declaration, compilation)
+            : FileLocalNames.FindOwnName(GetBodyPart(definition), compilation);
+    }
+
+    // The helper type that another assembly wrote next to its copy
+    private static bool HasImportedHelper(IMethodSymbol definition) =>
+        definition is { AssociatedSymbol: null, ContainingType: { TypeKind: TypeKind.Struct } type } &&
+        ((definition.Parameters.Length == 0 && HasNestedType(type, GetHelperName(DisposerPrefix, definition))) ||
+         (definition.Parameters.Length is 1 or 2 && HasNestedType(type, GetHelperName(ComparerPrefix, definition))));
+
+    private static bool HasNestedType(INamedTypeSymbol type, string name) => !type.GetTypeMembers(name).IsEmpty;
+
+    /// <summary>The name of the helper type of <paramref name="member"/> with <paramref name="prefix"/>.</summary>
+    public static string GetHelperName(string prefix, IMethodSymbol member) =>
+        GlobalCppNames.GetKernelDerivedName(prefix, ManagedVersionAnalysis.GetDefinition(member));
+
+    /// <summary>
+    /// The members and device functions that the body of <paramref name="method"/> runs directly, with their type
+    /// parameters not replaced; empty when it has no body in the compilation.
+    /// </summary>
+    public static ImmutableArray<ManagedMemberUse> GetUses(IMethodSymbol method, Compilation compilation)
+    {
+        var definition = GetBodyPart(ManagedVersionAnalysis.GetDefinition(method));
+        var cache = s_uses.For(compilation);
+        return cache.TryGetValue(definition, out var known)
+            ? known
+            : cache.GetOrAdd(definition, FindUses(GetBodies(definition, compilation), compilation));
+    }
+
+    // The bodies that run when the method is called. DeviceFunctionBodies has only the functions of the device; a kernel and
+    // a member that is none (an accessor of an extension block without [GpuDeviceFunction]) run on the managed path too
+    private static ImmutableArray<SyntaxNode> GetBodies(IMethodSymbol definition, Compilation compilation)
+    {
+        if (DeviceFunctionBodies.TryGet(definition, compilation, out var bodies))
+        {
+            return bodies;
+        }
+
+        return definition.TryGetDeclaringSyntax<SyntaxNode>(out var declaration) &&
+               compilation.ContainsSyntaxTree(declaration.SyntaxTree) &&
+               DeviceFunctionBodies.GetBody(declaration) is { } body
+            ? ImmutableArray.Create(body)
+            : ImmutableArray<SyntaxNode>.Empty;
+    }
+
+    // The symbol whose declaration has the body: the implementing part of a partial method or accessor
+    private static IMethodSymbol GetBodyPart(IMethodSymbol method)
+    {
+        if (method.PartialImplementationPart is { } implementation)
+        {
+            return implementation;
+        }
+
+        if (method.AssociatedSymbol is IPropertySymbol { PartialImplementationPart: { } property })
+        {
+            return (method.MethodKind == MethodKind.PropertyGet ? property.GetMethod : property.SetMethod) ?? method;
+        }
+
+        return method;
+    }
+
+    private static ImmutableArray<ManagedMemberUse> FindUses(ImmutableArray<SyntaxNode> bodies, Compilation compilation)
+    {
+        var calls = ImmutableArray.CreateBuilder<CalleeSite>();
+        DirectCallees.AddBodyCalls(bodies, TypeArgumentMap.None, compilation, calls);
+        var uses = ImmutableArray.CreateBuilder<ManagedMemberUse>();
+        foreach (var call in calls)
+        {
+            // The body of a local function or lambda is part of the body that declares it; a macro's target is called
+            // by the code that replaces the operator (ManagedOperatorMacroExpander)
+            if (call.Callee.MethodKind is MethodKind.LocalFunction or MethodKind.LambdaMethod
+                    or MethodKind.DelegateInvoke or MethodKind.BuiltinOperator ||
+                IsMacroOperator(call, compilation) ||
+                (call.Callee.IsImplicitlyDeclared && call.Callee.AssociatedSymbol is null))
+            {
+                continue;
+            }
+
+            var callee = call.Callee.GetConstructedReducedFrom() ?? call.Callee;
+            uses.Add(new ManagedMemberUse(callee, Classify(callee, call.Site, compilation), call.Site));
+        }
+
+        var hidden = ImmutableArray.CreateBuilder<IMethodSymbol>();
+        foreach (var body in bodies)
+        {
+            var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
+            foreach (var node in body.DescendantNodesAndSelf())
+            {
+                if (node is InvocationExpressionSyntax sort && FindSortMember(sort, model) is { } member)
+                {
+                    uses.Add(new ManagedMemberUse(member, ManagedMemberUseKind.Sort, sort));
+                }
+
+                hidden.Clear();
+                AddHiddenCalls(node, model, hidden);
+                foreach (var method in hidden)
+                {
+                    uses.Add(new ManagedMemberUse(method, ManagedMemberUseKind.Other, node));
+                }
+            }
+        }
+
+        return uses.ToImmutable();
+    }
+
+    // The members that C# runs for a statement or pattern and that DirectCallees does not list: those of a foreach, a
+    // Deconstruct, and the length, indexer and slice of an implicit index or a list pattern
+    private static void AddHiddenCalls(SyntaxNode node, SemanticModel model,
+        ImmutableArray<IMethodSymbol>.Builder methods)
+    {
+        switch (node)
+        {
+            case CommonForEachStatementSyntax loop:
+                var info = model.GetForEachStatementInfo(loop);
+                Add(info.GetEnumeratorMethod);
+                Add(info.MoveNextMethod);
+                Add(info.CurrentProperty?.GetMethod);
+                Add(info.DisposeMethod);
+                Add(info.CurrentConversion.MethodSymbol);
+                Add(info.ElementConversion.MethodSymbol);
+                if (loop is ForEachVariableStatementSyntax variables)
+                {
+                    AddDeconstruction(model.GetDeconstructionInfo(variables), methods);
+                }
+
+                break;
+            case AssignmentExpressionSyntax { Left: TupleExpressionSyntax or DeclarationExpressionSyntax } assignment:
+                AddDeconstruction(model.GetDeconstructionInfo(assignment), methods);
+                break;
+            case PatternSyntax:
+                AddPattern(model.GetOperation(node));
+                break;
+            case ElementAccessExpressionSyntax or ElementBindingExpressionSyntax
+                when model.GetOperation(node) is IImplicitIndexerReferenceOperation indexer:
+                AddSymbol(indexer.LengthSymbol);
+                AddSymbol(indexer.IndexerSymbol);
+                break;
+        }
+
+        void AddPattern(IOperation? pattern)
+        {
+            switch (pattern)
+            {
+                case IRecursivePatternOperation recursive:
+                    AddSymbol(recursive.DeconstructSymbol);
+                    break;
+                case IListPatternOperation list:
+                    AddSymbol(list.LengthSymbol);
+                    AddSymbol(list.IndexerSymbol);
+                    break;
+                case ISlicePatternOperation slice:
+                    AddSymbol(slice.SliceSymbol);
+                    break;
+            }
+        }
+
+        void AddSymbol(ISymbol? symbol) => Add(symbol switch
+        {
+            IMethodSymbol method => method,
+            IPropertySymbol property => property.GetMethod,
+            _ => null
+        });
+
+        void Add(IMethodSymbol? method)
+        {
+            if (method is not null)
+            {
+                methods.Add(method.GetConstructedReducedFrom() ?? method);
+            }
+        }
+    }
+
+    private static void AddDeconstruction(DeconstructionInfo info, ImmutableArray<IMethodSymbol>.Builder methods)
+    {
+        if (info.Method is { } method)
+        {
+            methods.Add(method.GetConstructedReducedFrom() ?? method);
+        }
+
+        if (info.Conversion is { MethodSymbol: { } conversion })
+        {
+            methods.Add(conversion);
+        }
+
+        if (info.Nested.IsDefaultOrEmpty)
+        {
+            return;
+        }
+
+        foreach (var nested in info.Nested)
+        {
+            AddDeconstruction(nested, methods);
+        }
+    }
+
+    // The operator of a macro, which the managed path never calls where it expands the macro, and its target
+    private static bool IsMacroOperator(CalleeSite call, Compilation compilation) =>
+        CalleeSite.IsOperatorMacro(call, compilation) ||
+        (call.Callee.MethodKind == MethodKind.UserDefinedOperator &&
+         OperatorMacroSyntax.GetMacroAttribute(call.Callee) is not null);
+
+    private static ManagedMemberUseKind Classify(IMethodSymbol callee, SyntaxNode site, Compilation compilation)
+    {
+        if (IsUsing(site))
+        {
+            return ManagedMemberUseKind.Using;
+        }
+
+        var definition = ManagedVersionAnalysis.GetDefinition(callee);
+        var model = compilation.GetCachedSemanticModel(site.SyntaxTree);
+        if (callee.AssociatedSymbol is IPropertySymbol { IsIndexer: false } property)
+        {
+            return site is IdentifierNameSyntax or MemberAccessExpressionSyntax or MemberBindingExpressionSyntax &&
+                   model.GetSymbol(site) is IPropertySymbol named &&
+                   named.OriginalDefinition.IsEqualTo(property.OriginalDefinition)
+                ? ManagedMemberUseKind.Property
+                : ManagedMemberUseKind.Other;
+        }
+
+        if (!definition.HasDeviceFunctionAttribute() || callee.MethodKind is not MethodKind.Ordinary)
+        {
+            return ManagedMemberUseKind.Other;
+        }
+
+        var isNamed = site is InvocationExpressionSyntax
+            ? model.GetSymbol(site) is IMethodSymbol called &&
+              ManagedVersionAnalysis.GetDefinition(called).IsEqualTo(definition)
+            : DirectCallees.IsMethodGroupSite(site, callee, model);
+        return isNamed ? ManagedMemberUseKind.Call : ManagedMemberUseKind.Other;
+    }
+
+    // The site of DirectCallees for a using statement or declaration
+    private static bool IsUsing(SyntaxNode site) =>
+        site is UsingStatementSyntax or LocalDeclarationStatementSyntax { UsingKeyword.RawKind: not 0 };
+
+    /// <summary>
+    /// The <c>Compare</c> or <c>CompareTo</c> that the <c>MemoryExtensions.Sort</c> call <paramref name="node"/> runs, or
+    /// <see langword="null"/> when it is no such call or takes a lambda.
+    /// </summary>
+    public static IMethodSymbol? FindSortMember(InvocationExpressionSyntax node, SemanticModel model)
+    {
+        if (model.GetSymbol(node) is not IMethodSymbol symbol ||
+            SpanWriteClassifier.ClassifyMethod(symbol) != SpanMemberKind.Sort)
+        {
+            return null;
+        }
+
+        var method = symbol.GetConstructedReducedFrom() ?? symbol;
+        var last = method.Parameters[method.Parameters.Length - 1];
+        IMethodSymbol? member = null;
+        if (IsComparer(last))
+        {
+            return last.Type is INamedTypeSymbol { TypeKind: TypeKind.Struct } comparer &&
+                   SortComparisonMembers.TryGetCompare(comparer, method.TypeArguments[0], model.Compilation, out member)
+                ? member
+                : null;
+        }
+
+        return last.Name != "comparison" && method.TypeArguments[0] is INamedTypeSymbol key &&
+               SortComparisonMembers.TryGetCompareTo(key, model.Compilation, out member)
+            ? member
+            : null;
+    }
+
+    /// <summary>Whether <paramref name="parameter"/> is the comparer of a <c>MemoryExtensions.Sort</c>.</summary>
+    public static bool IsComparer(IParameterSymbol parameter) => parameter.Name == "comparer";
+
+    /// <summary>
+    /// The members that the body of the kernel or device function <paramref name="method"/> runs as the user wrote them
+    /// although they need a copy: directly or through a copied member.
+    /// </summary>
+    public static ImmutableArray<ManagedMemberBlock> FindBlocks(IMethodSymbol method, Compilation compilation)
+    {
+        var blocks = ImmutableArray.CreateBuilder<ManagedMemberBlock>();
+        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
+        var ownObstacle = FindOwnObstacle(method, compilation);
+        foreach (var use in GetUses(method, compilation))
+        {
+            visited.Clear();
+            if (FindBlock(use, ownObstacle, compilation, visited) is var (member, obstacle))
+            {
+                blocks.Add(new ManagedMemberBlock(use.Site, member, obstacle));
+            }
+        }
+
+        return blocks.ToImmutable();
+    }
+
+    // A kernel or device function whose body names a file-local type is not copied, so it runs no copies either
+    private static ManagedMemberObstacle? FindOwnObstacle(IMethodSymbol method, Compilation compilation) =>
+        FileLocalNames.FindOwnName(GetBodyPart(method.OriginalDefinition), compilation) is { } type
+            ? new ManagedMemberObstacle(
+                $"'{FileLocalNames.FormatMethod(method)}', which runs it, names the file-local type " +
+                $"'{TypeLayoutCalculator.FormatTypeName(type)}' and is not copied either",
+                "Declare that type without 'file'.")
+            : null;
+
+    private static (IMethodSymbol Member, ManagedMemberObstacle Obstacle)? FindBlock(ManagedMemberUse use,
+        ManagedMemberObstacle? ownObstacle, Compilation compilation, HashSet<IMethodSymbol> visited)
+    {
+        var definition = use.Definition;
+        if (!visited.Add(use.Member))
+        {
+            return null;
+        }
+
+        if (RunsWrong(definition, compilation) ||
+            (DeviceExportTable.IsOutside(definition, compilation) && RunsWrongOutside(use.Member, compilation)))
+        {
+            // CURI0119 reports the calls of a body that is not copied itself
+            if ((ownObstacle is not null && use.Kind != ManagedMemberUseKind.Call) ||
+                !RunsCopy(use, definition, compilation))
+            {
+                // CURI0119 reports a call of a device function that a file-local type keeps from being copied
+                if (use.Kind == ManagedMemberUseKind.Call && FileLocalNames.BlocksCopy(definition, compilation))
+                {
+                    return null;
+                }
+
+                return (definition, ExplainUse(use, definition, ownObstacle, compilation));
+            }
+
+            // A device function is asked about on its own; a copied member has no diagnostics of its own
+            if (!definition.HasDeviceFunctionAttribute())
+            {
+                foreach (var inner in GetUses(definition, compilation))
+                {
+                    if (FindBlock(inner, null, compilation, visited) is { } found)
+                    {
+                        return found;
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    // Confirms that the managed body runs a copy of the member at the use
+    private static bool RunsCopy(ManagedMemberUse use, IMethodSymbol definition, Compilation compilation) =>
+        use.Kind switch
+        {
+            ManagedMemberUseKind.Call => ManagedVersionAnalysis.HasManagedVersion(definition, compilation),
+            ManagedMemberUseKind.Using or ManagedMemberUseKind.Sort or ManagedMemberUseKind.Property =>
+                HasCopy(definition, compilation),
+            _ => false
+        };
+
+    private static ManagedMemberObstacle ExplainUse(ManagedMemberUse use, IMethodSymbol definition,
+        ManagedMemberObstacle? ownObstacle, Compilation compilation)
+    {
+        if (use.Kind == ManagedMemberUseKind.Other)
+        {
+            return DescribeForm(definition, compilation) ??
+                   new ManagedMemberObstacle("C# itself runs it here, where no generated copy can take its place",
+                       DeviceFunctionAdvice);
+        }
+
+        return ownObstacle is { } own && RunsCopy(use, definition, compilation)
+            ? own
+            : Explain(definition, compilation);
+    }
+}

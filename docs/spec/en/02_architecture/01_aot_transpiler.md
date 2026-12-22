@@ -147,6 +147,7 @@ The transpiler derives the C++ name of every user declaration from its symbol ra
 | Static `[GpuDeviceFunction]` method | `__curius_fn_{path}` |
 | `[GpuKernel]` entry point | `__curius_k_{path}`; the CPU dialect also emits `__curius_launch_{path}` (exported launcher) and `__curius_context_{path}` (per-thread context), and the managed CPU path `__curius_statemachine_{path}` |
 | `[GpuDeviceFunction]` on the managed CPU path | `__curius_statemachine_{path}` and `__curius_frame_{path}` for a function that suspends; `__curius_managed_{path}` (the managed version) for one that does not and expands an operator macro, directly or through a call |
+| Struct member that C# runs itself, on the managed CPU path | `__curius_managed_{path}` for the copy of a `Dispose`, `CompareTo` or `Compare`, with the nested types `__curius_managed_using_{path}` (a disposer for the `using`) and `__curius_managed_comparer_{path}` (an `IComparer<T>` for the `Sort`); `__curius_managed_property_{name}` for the copy of a property |
 | Members of dialect-mapped types (`float4.x`), prelude types, external names | unchanged |
 
 The ordinal keeps distinct symbols distinct even when lowering flattens their scopes, for example when the CPU dialect hoists locals into the per-thread context struct. [CURI0055](../03_bcl_api/diagnostics/CURI0055.md) rejects `__` in user identifiers, so these names cannot collide with user code. Because every name is derived, a C++ keyword is an ordinary method or type name ([CURI0056](../03_bcl_api/diagnostics/CURI0056.md) is retired).
@@ -612,7 +613,7 @@ A kernel can call a `[GpuDeviceFunction]` of a referenced assembly and use its s
 
 For the managed fallback, the library emits a managed state machine for each suspending function. It goes in the declaring `partial` class, with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private`. The library then exports `__curius_number_frame_` and `__curius_enter_` entry points (`PrivateManagedFrame`), which let consumers hold the frame as `object?`.
 
-A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [CURI0089](../03_bcl_api/diagnostics/CURI0089.md). Non-suspending functions that expand an operator macro emit `__curius_managed_{path}` (`ManagedVersion`) for managed callers.
+A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [CURI0089](../03_bcl_api/diagnostics/CURI0089.md). Non-suspending functions that expand an operator macro emit `__curius_managed_{path}` (`ManagedVersion`) for managed callers. An exported struct holds the copies of its `Dispose`, `CompareTo` and `Compare` even when no device code of the library runs them. The members that need a copy which a consumer cannot call are listed in the struct's record (`MembersWithoutManagedCopy`), and a consumer that runs one reports [CURI0135](../03_bcl_api/diagnostics/CURI0135.md).
 
 ## 1.8 Build Properties (`CuriusCheckedBuild`)
 

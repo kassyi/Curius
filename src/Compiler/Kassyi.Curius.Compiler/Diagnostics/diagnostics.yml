@@ -937,6 +937,14 @@
   defaultSeverity: Warning
   isEnabledByDefault: true
 
+- name: MemberWithoutManagedCopy
+  id: CURI0135
+  title: "The managed path runs a member without the rewrite that it needs"
+  messageFormat: "'{0}' runs as you wrote it on the managed path of the CPU dialect, where an operator macro in it calls its operator (which usually throws GpuOnlyException) and a floating-point StackLinq Sum may round differently: {1}. {2} This warning is about the managed path only."
+  category: CuriusCompiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"

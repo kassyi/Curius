@@ -280,4 +280,11 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// the size is not known. A kernel in another assembly adds them to its own static shared memory, each site once.
     /// </summary>
     public string[] StaticSharedMemorySites { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the documentation comment IDs of the members of a struct that the managed path would have to run as
+    /// a copy (an operator macro in a constructor, for one) and that another assembly can call no copy of. A kernel that
+    /// uses one is warned about it (CURI0135).
+    /// </summary>
+    public string[] MembersWithoutManagedCopy { get; set; } = [];
 }

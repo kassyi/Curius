@@ -57,7 +57,7 @@ internal static class CudaImportDeclaration
                        "cannot add the body to it.";
             }
 
-            if (!IsPartial(type))
+            if (!type.IsDeclaredPartial())
             {
                 return $"its containing type '{type.Name}' is not partial, so the generated part cannot add the body " +
                        "to it.";
@@ -77,10 +77,4 @@ internal static class CudaImportDeclaration
                 Body: null,
                 ExpressionBody: null,
             } declaration && declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
-
-    private static bool IsPartial(INamedTypeSymbol type) =>
-        type.DeclaringSyntaxReferences
-            .AsStackEnumerable()
-            .Any(static reference => reference.GetSyntax() is TypeDeclarationSyntax declaration &&
-                declaration.Modifiers.Any(SyntaxKind.PartialKeyword));
 }

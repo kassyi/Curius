@@ -256,13 +256,16 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             FieldDeclarationSyntax field when !field.Modifiers.Any(SyntaxKind.StaticKeyword) &&
                                               !field.Modifiers.Any(SyntaxKind.ConstKeyword) => MemberKind.OwnScope,
             MethodDeclarationSyntax method
-                when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol && IsCopied(symbol) =>
+                when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol &&
+                     IsCopied(symbol, model.Compilation) =>
                 MemberKind.Copied,
             _ => MemberKind.CallerScope
         };
 
-    private static bool IsCopied(IMethodSymbol method) =>
-        method.HasDeviceFunctionAttribute() || method.HasAttribute(KnownAttributes.GpuKernel);
+    // ManagedMemberCopies: a Dispose or a comparison member that is copied for another reason is scoped as well
+    private static bool IsCopied(IMethodSymbol method, Compilation compilation) =>
+        method.HasDeviceFunctionAttribute() || method.HasAttribute(KnownAttributes.GpuKernel) ||
+        ManagedMemberCopies.HasCopy(method, compilation);
 
     private static ISymbol? GetMemberSymbol(MemberDeclarationSyntax member, SemanticModel model,
         CancellationToken cancellationToken) =>
@@ -290,7 +293,8 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
             switch (ancestor)
             {
                 case MethodDeclarationSyntax method
-                    when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol && IsCopied(symbol):
+                    when model.GetDeclaredSymbol(method, cancellationToken) is { } symbol &&
+                         IsCopied(symbol, model.Compilation):
                     return true;
                 case StructDeclarationSyntax:
                 case RecordDeclarationSyntax record when record.IsKind(SyntaxKind.RecordStructDeclaration):

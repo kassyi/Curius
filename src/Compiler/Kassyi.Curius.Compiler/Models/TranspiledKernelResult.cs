@@ -51,7 +51,8 @@ internal readonly record struct TranspiledKernelResult(
     string ManagedStackSource = "",
     KernelSpillScope Spill = default,
     StateMachineFallback NativeFallback = default,
-    bool RunsOnNativeStack = false)
+    bool RunsOnNativeStack = false,
+    EquatableArray<ManagedMemberCopy> MemberCopies = default)
 {
     public string GetSource(bool isCuda) => isCuda ? CudaSource : CppSource;
 

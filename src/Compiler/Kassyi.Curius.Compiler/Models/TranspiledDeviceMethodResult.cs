@@ -52,7 +52,8 @@ internal readonly record struct TranspiledDeviceMethodResult(
     EquatableArray<DeviceExportRecord> StructExports = default,
     EquatableArray<HeldRefLocalSite> HeldRefLocalSites = default,
     EquatableArray<ErrorSiteEntry> ErrorSites = default,
-    StateMachineFallback NativeFallback = default)
+    StateMachineFallback NativeFallback = default,
+    EquatableArray<ManagedMemberCopy> MemberCopies = default)
 {
     public string GetSignature(bool isCuda) => isCuda ? CudaSignature : CppSignature;
 

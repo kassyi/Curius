@@ -1,0 +1,223 @@
+using Kassyi.Curius.Compiler.Models;
+
+namespace Kassyi.Curius.Compiler.Transpiler;
+
+/// <summary>
+/// Writes the copies of the struct members that a body reaches (<see cref="ManagedMemberCopies"/>), each with the nested
+/// type through which C# runs it: a disposer for a <c>using</c> and an <c>IComparer&lt;T&gt;</c> for a <c>Sort</c>.
+/// </summary>
+/// <remarks>
+/// [WHY] The copies are members of the user's own partial struct, so they read its private fields and properties with
+/// the meaning that C# gives them there (a readonly field, a field-backed property, <c>this</c>), and no value is
+/// copied to reach them.
+/// </remarks>
+internal static class ManagedMemberCopyWriter
+{
+    /// <summary>The method of a disposer that gives a variable to be read only: <c>ref readonly S AsReadOnly(in S)</c>.</summary>
+    public const string AsReadOnly = "AsReadOnly";
+
+    /// <summary>The method of the disposer of a ref struct that gives the resource it holds.</summary>
+    public const string GetValue = "GetValue";
+
+    private static readonly PerCompilationSymbolCache<ISymbol, ManagedMemberCopy> s_copies = new();
+
+    /// <summary>
+    /// The copies that the body of the kernel or device function <paramref name="method"/> runs, directly or through
+    /// other copies, in the order of their first use.
+    /// </summary>
+    public static EquatableArray<ManagedMemberCopy> Collect(IMethodSymbol method, Compilation compilation)
+    {
+        var copies = ImmutableArray.CreateBuilder<ManagedMemberCopy>();
+        AddReached(method, compilation, copies, new HashSet<ISymbol>(SymbolEqualityComparer.Default));
+        return ToArray(copies);
+    }
+
+    /// <summary>
+    /// The copies of the members of <paramref name="type"/> that C# itself runs, for a struct that another assembly can
+    /// use although no device code of this one does.
+    /// </summary>
+    public static EquatableArray<ManagedMemberCopy> CollectOf(INamedTypeSymbol type, Compilation compilation)
+    {
+        var copies = ImmutableArray.CreateBuilder<ManagedMemberCopy>();
+        var visited = new HashSet<ISymbol>(SymbolEqualityComparer.Default);
+        foreach (var member in type.OriginalDefinition.GetMembers())
+        {
+            if (member is IMethodSymbol method && ManagedMemberCopies.IsRunByUsingOrSort(method, compilation))
+            {
+                AddCopy(method, compilation, copies, visited);
+            }
+        }
+
+        return ToArray(copies);
+    }
+
+    private static EquatableArray<ManagedMemberCopy> ToArray(ImmutableArray<ManagedMemberCopy>.Builder copies) =>
+        copies.Count == 0 ? default : copies.ToImmutable().AsEquatableArray();
+
+    private static void AddReached(IMethodSymbol method, Compilation compilation,
+        ImmutableArray<ManagedMemberCopy>.Builder copies, HashSet<ISymbol> visited)
+    {
+        foreach (var use in ManagedMemberCopies.GetUses(method, compilation))
+        {
+            if (use.Kind is ManagedMemberUseKind.Using or ManagedMemberUseKind.Sort or ManagedMemberUseKind.Property)
+            {
+                AddCopy(use.Definition, compilation, copies, visited);
+            }
+        }
+    }
+
+    private static void AddCopy(IMethodSymbol definition, Compilation compilation,
+        ImmutableArray<ManagedMemberCopy>.Builder copies, HashSet<ISymbol> visited)
+    {
+        var member = definition.AssociatedSymbol ?? definition;
+        if (DeviceExportTable.IsOutside(member, compilation) ||
+            !ManagedMemberCopies.HasCopy(definition, compilation) ||
+            !visited.Add(member))
+        {
+            return;
+        }
+
+        var written = s_copies.For(compilation);
+        if (!written.TryGetValue(member, out var copy))
+        {
+            copy = written.GetOrAdd(member, new ManagedMemberCopy(
+                HostClassHeader.Create(definition.ContainingType, compilation),
+                member.GetDocumentationCommentId() ?? member.ToDisplayString(),
+                Write(definition, compilation)));
+        }
+
+        copies.Add(copy);
+        if (member is not IPropertySymbol property)
+        {
+            AddReached(definition, compilation, copies, visited);
+            return;
+        }
+
+        if (property.GetMethod is { } getter)
+        {
+            AddReached(getter, compilation, copies, visited);
+        }
+
+        if (property.SetMethod is { } setter)
+        {
+            AddReached(setter, compilation, copies, visited);
+        }
+    }
+
+    private static string Write(IMethodSymbol definition, Compilation compilation)
+    {
+        if (definition.AssociatedSymbol is IPropertySymbol property)
+        {
+            return ManagedCSharpTranspiler.GenerateManagedProperty(property,
+                ManagedMemberCopies.PropertyPrefix + property.Name, compilation);
+        }
+
+        if (!(definition.PartialImplementationPart ?? definition)
+                .TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration))
+        {
+            throw new InvalidOperationException($"'{definition}' has a managed copy but no declaration.");
+        }
+
+        using var writer = new SourceWriter();
+        // The generator writes the managed version of a device function with the function
+        if (!definition.HasDeviceFunctionAttribute())
+        {
+            writer.Append(ManagedCSharpTranspiler.GenerateMemberCopy(MethodEmissionPlan.Create(declaration,
+                compilation.GetCachedSemanticModel(declaration.SyntaxTree), isKernel: false)));
+        }
+
+        var copy = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.ManagedVersion.MethodPrefix, definition);
+        var type = definition.ContainingType.GetFullyQualifiedCsharpName();
+        writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
+        switch (definition.Parameters.Length)
+        {
+            case 0:
+                WriteDisposer(writer, definition, type, copy);
+                break;
+            case 1:
+                WriteDefaultComparer(writer, definition, type, copy);
+                break;
+            default:
+                WriteComparer(writer, definition, type, copy);
+                break;
+        }
+
+        return writer.ToString();
+    }
+
+    // public ref struct <disposer>
+    // {
+    //     private ref <S> _value;
+    //     public <disposer>(ref <S> value) { _value = ref value; }
+    //     public void Dispose() => _value.<copy>();
+    //     public static ref readonly <S> AsReadOnly(in <S> value) => ref value;
+    // }
+    // [WHY] A ref field cannot refer to a ref struct (CS9050), so the disposer of one holds the resource itself and
+    // gives a reference to it (GetValue): the body and the Dispose see one resource either way
+    private static void WriteDisposer(SourceWriter writer, IMethodSymbol dispose, string type, string copy)
+    {
+        var name = ManagedMemberCopies.GetHelperName(ManagedMemberCopies.DisposerPrefix, dispose);
+        var holdsValue = dispose.ContainingType.IsRefLikeType;
+        writer.AppendLine($"public ref struct {name}");
+        using (writer.Scope())
+        {
+            if (holdsValue)
+            {
+                writer.AppendLine($"private {type} _value;");
+                writer.AppendLine($"public {name}({type} value) {{ _value = value; }}");
+                writer.AppendLine("[global::System.Diagnostics.CodeAnalysis.UnscopedRef]");
+                writer.AppendLine($"public ref {type} {GetValue}() => ref _value;");
+            }
+            else
+            {
+                writer.AppendLine($"private ref {type} _value;");
+                writer.AppendLine($"public {name}(ref {type} value) {{ _value = ref value; }}");
+            }
+
+            writer.AppendLine($"public void Dispose() => _value.{copy}();");
+            writer.AppendLine($"public static ref readonly {type} {AsReadOnly}(in {type} value) => ref value;");
+        }
+
+        writer.AppendLine();
+    }
+
+    // public readonly struct <comparer> : IComparer<<S>> { int IComparer<<S>>.Compare(<S> x, <S> y) => x.<copy>(y); }
+    // [WHY] The interface member is implemented explicitly: a public method of a less accessible key type is an error
+    // (CS0051)
+    private static void WriteDefaultComparer(SourceWriter writer, IMethodSymbol compareTo, string type, string copy)
+    {
+        var name = ManagedMemberCopies.GetHelperName(ManagedMemberCopies.ComparerPrefix, compareTo);
+        var comparer = $"global::System.Collections.Generic.IComparer<{type}>";
+        writer.AppendLine($"public readonly struct {name} : {comparer}");
+        using (writer.Scope())
+        {
+            writer.AppendLine($"int {comparer}.Compare({type} x, {type} y) => x.{copy}(y);");
+        }
+
+        writer.AppendLine();
+    }
+
+    // public struct <comparer> : IComparer<<K>>
+    // {
+    //     private <S> _value;
+    //     public <comparer>(<S> value) { _value = value; }
+    //     int IComparer<<K>>.Compare(<K> x, <K> y) => _value.<copy>(x, y);
+    // }
+    private static void WriteComparer(SourceWriter writer, IMethodSymbol compare, string type, string copy)
+    {
+        var name = ManagedMemberCopies.GetHelperName(ManagedMemberCopies.ComparerPrefix, compare);
+        using var keyWriter = new SourceWriter();
+        keyWriter.AppendCsharpTypeName(compare.Parameters[0].Type);
+        var key = keyWriter.ToString();
+        var comparer = $"global::System.Collections.Generic.IComparer<{key}>";
+        writer.AppendLine($"public struct {name} : {comparer}");
+        using (writer.Scope())
+        {
+            writer.AppendLine($"private {type} _value;");
+            writer.AppendLine($"public {name}({type} value) {{ _value = value; }}");
+            writer.AppendLine($"int {comparer}.Compare({key} x, {key} y) => _value.{copy}(x, y);");
+        }
+
+        writer.AppendLine();
+    }
+}

@@ -342,7 +342,10 @@ internal static class DeviceExportEmitter
             names,
             BuildStructDialectText(cppName, names.DefinedNames, cuda),
             BuildStructDialectText(cppName, names.DefinedNames, cpp),
-            DeviceExportRecord.FunctionTraits.None,
+            DeviceExportRecord.FunctionTraits.None with
+            {
+                MembersWithoutManagedCopy = ManagedMemberCopies.ListMembersWithoutCopy(type, compilation)
+            },
             internalError);
     }
 
@@ -575,6 +578,8 @@ internal static class DeviceExportEmitter
             // [WHY] true is the attribute's default (a record of an older Curius has no key), so only false is written
             writer.AppendIf(!traits.MayThrow, $", {AttributeNames.Traits.MayThrow} = false");
             AppendArrayProperty(writer, AttributeNames.Traits.StaticSharedMemorySites, traits.StaticSharedMemorySites);
+            AppendArrayProperty(writer, AttributeNames.Traits.MembersWithoutManagedCopy,
+                traits.MembersWithoutManagedCopy);
         }
 
         writer.AppendLine("]");

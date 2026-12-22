@@ -44,7 +44,7 @@ internal static class AsyncDefinitions
     /// Whether <paramref name="declaration"/> itself is async, without a symbol: the question of a declaration that
     /// has none.
     /// </summary>
-    public static bool HasAsync(MethodDeclarationSyntax declaration) =>
+    public static bool HasAsync(MemberDeclarationSyntax declaration) =>
         declaration.Modifiers.Any(SyntaxKind.AsyncKeyword) ||
         declaration.DescendantNodes()
             .AsStackEnumerable()

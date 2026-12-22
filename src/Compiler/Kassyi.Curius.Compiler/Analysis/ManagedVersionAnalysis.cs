@@ -242,6 +242,14 @@ internal static class ManagedVersionAnalysis
             return known;
         }
 
+        // A function whose body runs a member with a managed copy (Transpiler.ManagedMemberCopies: the Dispose of a using,
+        // the comparison of a Sort, a property) runs the copy only from a copy of its own. The user's function stays what
+        // runs where no copy can be written, as on every other path of this method
+        if (Transpiler.ManagedMemberCopies.RunsWrong(method, compilation))
+        {
+            return true;
+        }
+
         var model = compilation.GetCachedSemanticModel(declaration.SyntaxTree);
         // A function that can call itself checks the stack in its copy (__curius_ensure_stack): like a report to the race
         // entries, that changes how the function fails and not what it computes
