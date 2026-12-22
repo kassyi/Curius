@@ -142,8 +142,12 @@ internal static class LoopStatementTranspilers
             : null;
         var targetType = ForEachElementConversion.GetTarget(node, sourceElementType, model);
         var conversionHelper = IntegerSemantics.GetConversionHelper(sourceElementType, targetType, out var needsCast);
+        // In a checked context the conversion throws OverflowException for an element that does not fit (#2265)
+        var isChecked = node.Type is not RefTypeSyntax && OverflowContext.IsChecked(model, node) &&
+            CheckedConversionEmitter.CanThrow(sourceElementType, targetType);
         var isRefElement = node.Type is RefTypeSyntax;
-        var rawElement = conversionHelper != null || isRefElement ? context.Emitter.ForEachElementCounter++ : -1;
+        var isConverted = conversionHelper != null || isChecked;
+        var rawElement = isConverted || isRefElement ? context.Emitter.ForEachElementCounter++ : -1;
 
         context.Emitter.Writer.Append("for");
         using (context.Emitter.Writer.Parentheses())
@@ -153,7 +157,7 @@ internal static class LoopStatementTranspilers
                 // The variable is a pointer to the element, declared in the body (RefLocals)
                 context.Emitter.Writer.Append($"auto& {CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
-            else if (conversionHelper != null)
+            else if (isConverted)
             {
                 context.Emitter.Writer.Append($"auto {CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
             }
@@ -185,18 +189,22 @@ internal static class LoopStatementTranspilers
             return;
         }
 
-        if (conversionHelper == null)
+        if (!isConverted)
         {
             LoopBodyWriter.Write(node, node.Statement, ref context);
             return;
         }
 
-        TranspileConvertedElementBody(node, targetType, conversionHelper, needsCast, rawElement, ref context);
+        TranspileConvertedElementBody(node, sourceElementType, targetType, isChecked, conversionHelper, needsCast,
+            rawElement, ref context);
     }
 
-    // { <type> x = <helper>(__curius_foreach_e_<n>); <body> }
-    private static void TranspileConvertedElementBody(ForEachStatementSyntax node, ITypeSymbol? targetType,
-        string conversionHelper, bool needsCast, int rawElement, ref TranspileContext context)
+    // { <type> x = <helper>(__curius_foreach_e_<n>); <body> }; in a checked context the element is converted by the
+    // function that tests it (__curius_narrow_checked<T,V>((V)(__curius_foreach_e_<n>),<site>)), which reads the value of
+    // a Nullable element and wraps the result for a Nullable variable
+    private static void TranspileConvertedElementBody(ForEachStatementSyntax node, ITypeSymbol? sourceType,
+        ITypeSymbol? targetType, bool isChecked, string? conversionHelper, bool needsCast, int rawElement,
+        ref TranspileContext context)
     {
         using (context.Emitter.Writer.Scope())
         {
@@ -204,18 +212,36 @@ internal static class LoopStatementTranspilers
             context.Emitter.Writer.Append(' ');
             CppNameResolver.AppendDeclaredName(node, node.Identifier, ref context);
             context.Emitter.Writer.Append(" = ");
-            if (needsCast)
+            if (isChecked)
             {
-                using (context.Emitter.Writer.Parentheses())
+                UserDefinedConversionHelper.WriteOperand writeElement = (ref TranspileContext c) =>
+                    c.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
+                if (sourceType is not null && targetType is not null &&
+                    CheckedConversionEmitter.IsTuple(sourceType, targetType, out _, out _))
                 {
-                    context.Emitter.Dialect.AppendType(ref context, targetType);
+                    TupleConversions.Append(sourceType, targetType, writeElement, ref context, node.Expression);
+                }
+                else
+                {
+                    CheckedConversionEmitter.TryAppend(sourceType, targetType, operandRange: null, node.Expression,
+                        writeElement, ref context);
                 }
             }
-
-            context.Emitter.Writer.Append(conversionHelper);
-            using (context.Emitter.Writer.Parentheses())
+            else
             {
-                context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
+                if (needsCast)
+                {
+                    using (context.Emitter.Writer.Parentheses())
+                    {
+                        context.Emitter.Dialect.AppendType(ref context, targetType);
+                    }
+                }
+
+                context.Emitter.Writer.Append(conversionHelper);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    context.Emitter.Writer.Append($"{CuriusInternalNames.Lowering.ForEachElementPrefix}{rawElement}");
+                }
             }
 
             context.Emitter.Writer.AppendLine(";");

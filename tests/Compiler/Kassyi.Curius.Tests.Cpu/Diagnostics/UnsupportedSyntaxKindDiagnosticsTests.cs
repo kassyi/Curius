@@ -13,27 +13,26 @@ public class UnsupportedSyntaxKindDiagnosticsTests
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task CheckedAndUnchecked_ExpressionsAndStatements_ReportsCuri0003AtNode(string dialect)
+    public async Task CheckedAndUnchecked_ExpressionsAndStatements_ReportsNothing(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/UnsupportedSyntaxNodes.cu.cs", dialect);
 
-        Assert.Equal([(Analyzer, 12, 19, 12, 39)], diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'CheckedExpression'"));
-        Assert.Equal([(Analyzer, 13, 9, 16, 10)], diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'UncheckedStatement'"));
+        // checked and unchecked set the overflow context of the operations in them (#2265)
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'CheckedExpression'"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'UncheckedStatement'"));
     }
 
-    // Line 47: unchecked inside a constant expression (unchecked((int)3e10) * 1), which is written as its value and so is
-    // never visited; line 48: the whole constant is unchecked
+    // Line 47: unchecked inside a constant expression (unchecked((int)3e10) * 1), which is written as its value; line 48:
+    // the whole constant is unchecked
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task UncheckedInsideAConstant_ConstantContext_ReportsCuri0003AtNode(string dialect)
+    public async Task UncheckedInsideAConstant_ConstantContext_ReportsNothing(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/UnsupportedSyntaxNodes.cu.cs", dialect);
 
-        Assert.Equal(
-            [(Analyzer, 47, 19, 47, 39), (Analyzer, 48, 19, 48, 46)],
-            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'UncheckedExpression'"));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "'UncheckedExpression'"));
     }
 
     [Theory]

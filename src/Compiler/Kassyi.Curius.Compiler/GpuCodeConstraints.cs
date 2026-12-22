@@ -428,6 +428,26 @@ internal static class GpuCodeConstraints
         "constant pattern on a value that is not a primitive, an enum or a string, or a null constant on a string";
 
     /// <summary>
+    /// The CURI0003 text for integer arithmetic, a step or a compound assignment on a <c>Nullable&lt;T&gt;</c> in a
+    /// checked context: its overflow check is not written yet, so the wrapping result would differ from C#.
+    /// </summary>
+    public const string CheckedNullableArithmetic =
+        "integer arithmetic on a nullable value in a checked context (use an unchecked context)";
+
+    /// <summary>
+    /// The CURI0003 text for an explicit user-defined conversion in a checked context whose standard conversion before
+    /// or after the operator involves a <c>Nullable&lt;T&gt;</c> and may not fit: its overflow check is not written yet.
+    /// </summary>
+    public const string CheckedNullableUserConversion =
+        "user-defined conversion of a nullable value with a narrowing conversion in a checked context (use an unchecked context)";
+
+    /// <summary>
+    /// The CURI0003 text for pointer arithmetic in a checked context: its overflow check is not written yet.
+    /// </summary>
+    public const string CheckedPointerArithmetic =
+        "pointer arithmetic in a checked context (use an unchecked context)";
+
+    /// <summary>
     /// The CURI0003 text for a store through the pointer of <c>fixed (char* p = "text")</c>: C# changes the interned
     /// string, which the device holds as a read-only constant.
     /// </summary>

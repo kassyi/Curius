@@ -5,6 +5,7 @@
 #include "Prelude/IntegerSemantics.hpp"
 #include "Prelude/ErrorChannel.hpp"
 #include "Prelude/IntegerDivision.hpp"
+#include "Prelude/CheckedArithmetic.hpp"
 #include "Prelude/ThreadAndMemory.hpp"
 #include "Prelude/Atomics.hpp"
 #include "Prelude/WarpAndHints.hpp"

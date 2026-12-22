@@ -3062,6 +3062,10 @@
 - {file: "Runtime/CSharpExecutionKernels.cu.cs", method: "CSharpExecutionKernels.Exchange", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "Runtime/CSharpExecutionKernels.cu.cs", method: "CSharpExecutionKernels.LinearThreadIndex", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "Runtime/CSharpExecutionKernels.cu.cs", method: "CSharpExecutionKernels.LinearThreadIndex", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 13}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.AddChecked", reason: "UnsupportedForm", detail: "Cuda:IrBinary/Checked", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.AddChecked", unsupported: "Cuda:CheckedExpressionSyntax/CheckedExpression", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.AddChecked", unsupported: "Cuda:IrBinary/Checked", count: 1}
+- {file: "Runtime/CheckedArithmeticKernels.cu.cs", method: "CheckedArithmeticKernels.AddUnchecked", reason: "None", count: 1}
 - {file: "Runtime/DeviceErrorChannelKernels.cu.cs", method: "DeviceErrorChannelKernels.ArmValue", reason: "OpaqueNode", detail: "UnsupportedOperation/SwitchExpression", count: 1}
 - {file: "Runtime/GotoLoopForwardExitExecutionKernels.cu.cs", method: "GotoLoopForwardExitExecutionKernels.ForwardGotoInIfHelper", reason: "OpaqueNode", detail: "UnsupportedOperation/LabeledStatement", count: 1}
 - {file: "Runtime/IntegerDivisionCheckKernels.cu.cs", method: "DivisionGenericHolder.Quotient", reason: "None", count: 1}
@@ -7062,6 +7066,7 @@
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfBinaryOperatorResult", unsupported: "Cuda:IrInitializedObject/-", count: 2}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfBinaryOperatorResult", unsupported: "Cuda:IrStructCreation/-", count: 2}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfCheckedOperatorResult", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfCheckedOperatorResult", unsupported: "Cuda:CheckedExpressionSyntax/CheckedExpression", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfCheckedOperatorResult", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfCheckedOperatorResult", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
 - {file: "TestCases/Ir/IrInvariantFormCases.cs", method: "IrInvariantForms.MemberOfCheckedOperatorResult", unsupported: "Cuda:IrFieldReference/-", count: 3}
