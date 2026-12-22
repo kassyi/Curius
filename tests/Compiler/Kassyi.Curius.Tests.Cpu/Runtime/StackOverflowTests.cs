@@ -97,10 +97,10 @@ public class StackOverflowTests
 
     // The stack that reached the guard region is freed at the end of its block, and the other three are kept for the
     // next launch. A thread that throws there must not make the runtime read the exception record on the freed stack.
-    // [WHY] CoreCLR reads that record only when the record of the new exception lies below it. The threads that fill the
-    // free gaps and the new launching thread make an address order in which one of the three stacks does. Only one GPU
-    // thread throws, as the first throw replaces the record. The overflow launch has one block: a second one could run
-    // on another OS thread, which has its own last exception, or take the freed addresses again
+    // [WHY] CoreCLR reads that record only when the record of the new exception lies below it. The threads that fill
+    // the free gaps and the new launching thread make an address order in which one of the three stacks does. Only one
+    // GPU thread throws, as the first throw replaces the record. The overflow launch has one block: a second one could
+    // run on another OS thread, which has its own last exception, or take the freed addresses again
     [SkippableTheory]
     [InlineData(0)]
     [InlineData(1)]
