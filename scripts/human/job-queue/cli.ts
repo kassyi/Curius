@@ -62,7 +62,7 @@ const Usage = [
   "  node scripts/human/job-queue.js pause [--until-idle]",
   "  node scripts/human/job-queue.js resume",
   "  node scripts/human/job-queue.js mode [auto | fixed [<n>]]",
-  '  node scripts/human/job-queue.js priority ["<chat>" <n> | --session <id> <n> | --clear]',
+  '  node scripts/human/job-queue.js priority ["<chat>" <n> | --session <id> <n> | --session <id> --from <id> | --clear]',
   "  node scripts/human/job-queue.js stop",
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
   "  node scripts/human/job-queue.js serve [--slots <n>] [--memory-mb <n>] [--policy hrrn|backfill|fifo]",
@@ -128,6 +128,8 @@ const Usage = [
   "            names none), slots and GPU turns apart; none starves, a job moved by hand still goes first, and running",
   "            jobs are left alone. The last priority takes a chat's own away, --clear every chat's. Kept across",
   "            restarts; priority alone lists them with who set them. --session takes a session id for the name.",
+  "            --from hands the priority of that session over to the one of --session, which keeps one of its own;",
+  "            chat-registry.js set --replace does this when a chat takes over from another.",
   "stop        Stops the scheduler; running jobs keep running and register with the next one.",
   "remote-reset",
   "            Terminates stuck build/test processes on a remote worker (or all enabled remotes) over SSH and clears",
@@ -191,6 +193,8 @@ interface Options extends RunOptions {
   priorityArgs: string[];
   /** priority --session: the chat by its session id; empty when it is named. */
   prioritySession: string;
+  /** priority --from: the session whose priority the chat of --session takes over; empty for none. */
+  priorityFrom: string;
   /** priority --clear: takes every chat's priority away. */
   clearPriorities: boolean;
   /** serve --gpu-slots: the shared slots of the GPU resource; 0 for the configuration's. */
@@ -288,6 +292,7 @@ export function parseArgs(argv: string[]): Options {
     fixedJobs: 0,
     priorityArgs: [],
     prioritySession: "",
+    priorityFrom: "",
     clearPriorities: false,
     jobRef: null,
     jobId: 0,
@@ -368,6 +373,12 @@ export function parseArgs(argv: string[]): Options {
         options.prioritySession = own[++i] ?? "";
         if (options.prioritySession === "") {
           usageError("--session needs a session id.");
+        }
+        break;
+      case "--from":
+        options.priorityFrom = own[++i] ?? "";
+        if (options.priorityFrom === "") {
+          usageError("--from needs a session id.");
         }
         break;
       case "--clear":
@@ -510,14 +521,17 @@ export function parseArgs(argv: string[]): Options {
   if (options.untilIdle && options.mode !== "pause") {
     usageError("--until-idle goes with pause alone.");
   }
-  if (options.mode !== "priority" && (options.prioritySession !== "" || options.clearPriorities)) {
-    usageError("--session and --clear go with priority alone.");
+  const { priorityArgs, prioritySession, priorityFrom, clearPriorities } = options;
+  if (options.mode !== "priority" && (prioritySession !== "" || priorityFrom !== "" || clearPriorities)) {
+    usageError("--session, --from and --clear go with priority alone.");
   }
   if (options.mode === "priority") {
-    const { priorityArgs, prioritySession, clearPriorities } = options;
-    const wanted = clearPriorities ? [0] : prioritySession !== "" ? [1] : [0, 2];
+    if (priorityFrom !== "" && (prioritySession === "" || prioritySession === priorityFrom)) {
+      usageError("--from needs --session with another session id, that of the chat that takes over.");
+    }
+    const wanted = clearPriorities || priorityFrom !== "" ? [0] : prioritySession !== "" ? [1] : [0, 2];
     if (!wanted.includes(priorityArgs.length) || (clearPriorities && prioritySession !== "")) {
-      usageError('priority takes "<chat>" <n>, --session <id> <n>, --clear, or nothing.');
+      usageError('priority takes "<chat>" <n>, --session <id> <n>, --session <id> --from <id>, --clear, or nothing.');
     }
     if (priorityArgs.length > 0) {
       parsePositive("priority", priorityArgs[priorityArgs.length - 1]);
@@ -667,6 +681,7 @@ export async function main(argv: string[]): Promise<void> {
           ...(name !== undefined ? { name } : {}),
           ...(options.prioritySession !== "" ? { session: options.prioritySession } : {}),
           ...(level !== undefined ? { level: Number(level) } : {}),
+          ...(options.priorityFrom !== "" ? { from: options.priorityFrom } : {}),
           ...(options.clearPriorities ? { clear: true as const } : {}),
         });
         break;
