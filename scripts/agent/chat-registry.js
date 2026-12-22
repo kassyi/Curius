@@ -9,7 +9,8 @@
 //   node scripts/agent/chat-registry.js --hook                       SessionStart hook: tells the chat to register; writes nothing
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call <call> --topic <topic> [--state <s>]
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <t>]
-//                                        takes over from another chat: its row moves to the archive
+//                                        takes over from another chat: its row moves to the archive, and its priority
+//                                        in the job queue goes to the new chat
 //   node scripts/agent/chat-registry.js resolve <call>               prints the ref; exit 1 when unknown, 2 when ambiguous
 //   node scripts/agent/chat-registry.js archive <live ref>... [--ended <session>[,<session>...]]
 //                                                                    moves the rows of ended chats to chat-registry-archive.md
@@ -288,6 +289,24 @@ function registerRow(file, session, fields, replace) {
     });
 }
 
+// The job queue gives a priority to a session (job-queue.js priority), so a chat that takes over would start without
+// one. Returns the line to show. The chat is registered already, so no failure here is an error of "set".
+function handOverPriority(replaced, session) {
+    const old = [...new Set(replaced.map((r) => r.session))].filter((id) => id && id !== '-');
+    if (old.length !== 1) return `priority: not handed over, because the ref belongs to ${old.length} sessions`;
+    // CHAT_REGISTRY_JOB_QUEUE names another script for tests. A scratch registry never reaches the real queue by itself.
+    const script = process.env.CHAT_REGISTRY_JOB_QUEUE
+        || (process.env.CHAT_REGISTRY_FILE ? '' : path.join(__dirname, '..', 'human', 'job-queue.js'));
+    if (!script) return 'priority: not handed over, because CHAT_REGISTRY_FILE names a scratch registry';
+    const args = ['priority', '--session', session, '--from', old[0]];
+    const run = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', timeout: 15000, windowsHide: true });
+    if (!run.error && run.status === 0) return `priority: ${run.stdout.split(/\r?\n/)[0]}`;
+    const reason = run.error ? run.error.message
+        : `${run.stdout}${run.stderr}`.trim() || `job-queue.js ended with ${run.signal || `exit code ${run.status}`}`;
+    return `priority: the hand-over failed: ${reason}\n`
+        + `  The chat is registered. To try again: node scripts/human/job-queue.js ${args.join(' ')}`;
+}
+
 function pendingRow(session) {
     return { call: '(not set)', ref: '-', session, topic: '-', state: 'pending registration' };
 }
@@ -366,6 +385,7 @@ function runSet(opts) {
     }, opts.replace);
     console.log(`registered: ${call} -> [${opts.ref}]`);
     for (const r of replaced) console.log(`archived: ${r.call} [${r.ref}] ${r.session}`);
+    if (replaced.length > 0) console.log(handOverPriority(replaced, opts.session));
     return 0;
 }
 
@@ -523,8 +543,17 @@ function setSelfTest(dir) {
     const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
     const rowsOf = (f) => (fs.existsSync(f) ? parse(read(f)).rows : []);
     const list = (f) => rowsOf(f).map((r) => `${r.session}=${r.call}/${r.ref}`).join();
+    // A stand-in for job-queue.js: it records its arguments and ends as its first line says. Never the real queue.
+    const queue = path.join(dir, 'queue.js');
+    const calls = path.join(dir, 'queue-calls.txt');
+    const queueEnds = (output, status) => {
+        fs.rmSync(calls, { force: true });
+        fs.writeFileSync(queue, `require('fs').appendFileSync(${JSON.stringify(calls)}, process.argv.slice(2).join(' ') + ';');\n`
+            + `console.log(${JSON.stringify(output)}); process.exitCode = ${status};\n`);
+    };
+    let env = {};
     const run = (...args) => spawnSync(process.execPath, [__filename, ...args], {
-        encoding: 'utf8', env: { ...process.env, CHAT_REGISTRY_FILE: file },
+        encoding: 'utf8', env: { ...process.env, CHAT_REGISTRY_FILE: file, CHAT_REGISTRY_JOB_QUEUE: '', ...env },
     });
     const set = (...args) => run('set', ...args);
     const start = () => {
@@ -577,6 +606,35 @@ function setSelfTest(dir) {
     check('a takeover under another name archives the old row too',
         set(...chat, '--replace', 'r1', '--call', 'Gamma', '--topic', 't').status === 0
         && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Gamma/r9' && list(archive) === 's1=Alpha/r1');
+    start();
+    // The priority follows a takeover, and what the queue answers never changes the registration.
+    env = { CHAT_REGISTRY_JOB_QUEUE: queue };
+    const taken = 's2=Beta/r2,p1=(not set)/-,n1=Alpha/r9';
+    for (const [name, output, status, shown] of [
+        ['a takeover hands the priority over', 'moved\nlist', 0, /^priority: moved$/m],
+        ['a queue that refuses does not stop a takeover', 'no scheduler', 1, /^priority: the hand-over failed: no scheduler$/m],
+        ['a refusal shows the command to try again', 'no', 1, /job-queue\.js priority --session n1 --from s1$/m],
+        ['a queue that says nothing gives a reason', '', 1, /^priority: the hand-over failed: .* exit code 1$/m],
+    ]) {
+        start();
+        queueEnds(output, status);
+        const result = set(...chat, '--replace', 'r1');
+        check(name, result.status === 0 && shown.test(result.stdout) && list(file) === taken
+            && read(calls) === 'priority --session n1 --from s1;' && result.stdout.includes('list') === false);
+    }
+    start();
+    fs.rmSync(calls);
+    save(file, { ...load(file), rows: load(file).rows.map((r) => (r.session === 's2' ? { ...r, ref: 'r1' } : r)) });
+    const shared = set(...chat, '--replace', 'r1');
+    check('a ref of two sessions hands nothing over', shared.status === 0 && shared.stdout.includes('belongs to 2 sessions')
+        && list(file) === 'p1=(not set)/-,n1=Beta/r9' && read(calls) === null);
+    start();
+    const fresh = set(...chat, '--call', 'New', '--topic', 't');
+    check('a new chat asks the queue for nothing', fresh.status === 0 && read(calls) === null
+        && !fresh.stdout.includes('priority'));
+    env = {};
+    start();
+    check('a scratch registry does not reach the real queue', set(...chat, '--replace', 'r1').stdout.includes('scratch registry'));
     start();
     check('a chat may set its own row again', set('--session', 's1', '--ref', 'r7', '--call', 'alpha', '--topic', 'new').status === 0
         && list(file) === 's1=alpha/r7,s2=Beta/r2,p1=(not set)/-' && read(archive) === null);
