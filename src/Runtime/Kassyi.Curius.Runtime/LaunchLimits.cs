@@ -12,7 +12,9 @@ namespace Kassyi.Curius.Runtime;
 /// <see cref="CheckLaunch"/> checks the dimension limits shared by every GPU, and
 /// <see cref="CheckTargetSharedMemory(uint, int, int, string, string)"/> checks the per-block shared memory limit of
 /// the target GPUs from <c>CuriusTargetArchitectures</c> (on CUDA, <see cref="Aot.DynamicSharedMemoryOptIn"/> checks
-/// the real device). The run time or the memory of the machine never adds a limit. The managed path still keeps a
+/// the real device). <see cref="CheckCooperativeLaunch"/> rejects a cooperative grid that not even the largest GPU of a
+/// target architecture holds (on CUDA, <see cref="Aot.CooperativeLaunchLimit"/> explains what the real device rejects).
+/// The run time or the memory of the machine never adds a limit. The managed path still keeps a
 /// context for every thread of the grid in one array (<see cref="GetManagedContextCount"/>), a limit of that
 /// implementation, not of the launch.
 /// </remarks>
@@ -33,6 +35,8 @@ public static class LaunchLimits
 
     /// <summary>The most threads in one block on every GPU.</summary>
     public const uint MaxThreadsPerBlock = 1024;
+
+    private const int WarpSize = 32;
 
     /// <summary>
     /// Throws when a launch dimension is 0 or above the limit of every GPU, and returns the number of blocks of the
@@ -166,6 +170,60 @@ public static class LaunchLimits
                 $"the {maxSharedMemoryPerBlock} bytes of shared memory per block of the target GPU {architecture} " +
                 $"(CuriusTargetArchitectures); the GPU rejects the launch with CUDA_ERROR_INVALID_VALUE{hint} " +
                 $"({kernelName}).");
+        }
+    }
+
+    /// <summary>
+    /// Checks the grid of a cooperative kernel against the largest GPU of one target architecture of
+    /// <c>CuriusTargetArchitectures</c>: every block of the grid is resident until the launch ends, so a grid that does
+    /// not fit on that GPU at once runs on no GPU of the architecture. For generated code only.
+    /// </summary>
+    /// <remarks>
+    /// The registers and the static shared memory of the kernel are not counted, so the GPU may reject a grid that
+    /// passes, and so may a smaller GPU of the same architecture.
+    /// </remarks>
+    /// <param name="gridDimX">The number of blocks in x.</param>
+    /// <param name="gridDimY">The number of blocks in y.</param>
+    /// <param name="gridDimZ">The number of blocks in z.</param>
+    /// <param name="blockDimX">The number of threads per block in x.</param>
+    /// <param name="blockDimY">The number of threads per block in y.</param>
+    /// <param name="blockDimZ">The number of threads per block in z.</param>
+    /// <param name="sharedMemBytes">The dynamic shared memory per block that the launch requests.</param>
+    /// <param name="kernelName">The kernel as <c>Type.Method</c>, for the exception message.</param>
+    /// <param name="architecture">The compute capability of the target GPU (such as <c>sm_86</c>).</param>
+    /// <param name="multiprocessors">The multiprocessors of the largest GPU of that compute capability.</param>
+    /// <param name="blocksPerMultiprocessor">The most resident blocks per multiprocessor.</param>
+    /// <param name="warpsPerMultiprocessor">The most resident warps per multiprocessor.</param>
+    /// <param name="threadsPerMultiprocessor">The most resident threads per multiprocessor.</param>
+    /// <param name="sharedMemoryPerMultiprocessor">The most shared memory per multiprocessor, in bytes.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    /// The grid has more blocks than fit at once; the parameter name is <c>gridDimX</c>.
+    /// </exception>
+    public static void CheckCooperativeLaunch(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX,
+        uint blockDimY, uint blockDimZ, uint sharedMemBytes, string kernelName, string architecture,
+        int multiprocessors, int blocksPerMultiprocessor, int warpsPerMultiprocessor, int threadsPerMultiprocessor,
+        int sharedMemoryPerMultiprocessor)
+    {
+        // Within the limits of CheckLaunch, which the launcher calls first, no product wraps and no dimension is 0
+        var blocks = (long)gridDimX * gridDimY * gridDimZ;
+        var threadsPerBlock = (long)blockDimX * blockDimY * blockDimZ;
+        var warpsPerBlock = (threadsPerBlock + WarpSize - 1) / WarpSize;
+        var fits = Math.Min(blocksPerMultiprocessor,
+            Math.Min(warpsPerMultiprocessor / warpsPerBlock, threadsPerMultiprocessor / threadsPerBlock));
+        if (sharedMemBytes > 0)
+        {
+            fits = Math.Min(fits, sharedMemoryPerMultiprocessor / sharedMemBytes);
+        }
+
+        if (blocks > fits * multiprocessors)
+        {
+            throw new ArgumentOutOfRangeException(nameof(gridDimX),
+                $"Curius: the cooperative launch has {blocks} blocks (gridDimX {gridDimX}, gridDimY {gridDimY}, " +
+                $"gridDimZ {gridDimZ}) of {threadsPerBlock} threads, but at most {fits * multiprocessors} fit at " +
+                $"once on the largest GPU of the target architecture {architecture} ({fits} per multiprocessor, " +
+                $"{multiprocessors} multiprocessors; CuriusTargetArchitectures); every block of a cooperative kernel " +
+                "is resident until the launch ends, so the GPU rejects the launch with " +
+                $"CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE ({kernelName}).");
         }
     }
 

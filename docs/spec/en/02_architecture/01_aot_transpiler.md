@@ -267,6 +267,19 @@ The CPU paths check against the target GPUs instead (`LaunchLimits.CheckTargetSh
 
 With `AllowOversizedSharedMemory`, the CPU check uses each target GPU's oversized limit when available (334848 bytes on compute capability 10.7). It raises the CPU constant only when every target GPU supports it. Kernels without the property keep the standard limit, and name the property in the error message whenever the two limits differ.
 
+#### Cooperative Capacity
+
+Every block of a cooperative grid is resident until the launch ends, so a GPU accepts only as many blocks as it holds at once. On the CUDA path the driver decides, and `CooperativeLaunchLimit` names the number that fits.
+
+The CPU paths call `LaunchLimits.CheckCooperativeLaunch` with the largest GPU of each target architecture (§1.5.1). The blocks that fit are the multiprocessors of that GPU times the smallest of four numbers:
+
+- the resident blocks per multiprocessor;
+- the resident warps per multiprocessor, divided by the warps of a block;
+- the resident threads per multiprocessor, divided by the threads of a block;
+- the shared memory per multiprocessor, divided by `sharedMemBytes`.
+
+A larger grid throws `ArgumentOutOfRangeException` (`ParamName: gridDimX`) before any thread runs. Registers and static shared memory are not counted, because only the CUDA compiler knows them. The number is therefore never below that of the driver, and the GPU may still reject a grid that the CPU paths run.
+
 ### 1.4.2 Ahead-Of-Time (AOT) Fatbin Loading
 
 The generated launcher method does **not** dynamically construct or compile C++ strings at runtime. Instead, it uses an Ahead-Of-Time (AOT) loading strategy: the launcher invokes `GpuKernelLoader.LoadAotKernel` to load a pre-compiled `.fatbin` or `.dll` payload directly from disk. The `macros` argument in the launcher signature (intended for dynamic `#define` injections) is unused in the current AOT implementation.
@@ -440,6 +453,21 @@ From `CuriusTargetArchitectures`, the generator finds every compute capability i
 | 8.6, 8.9 | 99 KB (101376 bytes) |
 | 9.0, 10.0, 10.3, 10.7, 11.0 | 227 KB (232448 bytes; on 10.7, the 327 KB oversized mode requires a kernel marker) |
 | 12.0, 12.1 | 99 KB (101376 bytes) |
+
+The same table holds the cooperative capacity (§1.4.1). The multiprocessors are those of the full chip, which no product exceeds, and of the smallest product:
+
+| Compute capability | Multiprocessors, largest | Multiprocessors, smallest | Blocks / warps / threads per multiprocessor | Shared memory per multiprocessor |
+| :--- | :--- | :--- | :--- | :--- |
+| 7.5 | 72 (TU102) | 6 (T400) | 16 / 32 / 1024 | 64 KB |
+| 8.0 | 128 (GA100) | not confirmed | 32 / 64 / 2048 | 164 KB |
+| 8.6 | 84 (GA102) | 6 (RTX A400) | 16 / 48 / 1536 | 100 KB |
+| 8.9 | 144 (AD102) | not confirmed | 24 / 48 / 1536 | 100 KB |
+| 9.0 | 144 (GH100) | not confirmed | 32 / 64 / 2048 | 228 KB |
+| 10.3 | 160 (Blackwell Ultra) | not confirmed | 32 / 64 / 2048 | 228 KB |
+| 12.0 | 192 (GB202) | not confirmed | 24 / 48 / 1536 | 100 KB |
+| 12.1 | 48 (GB10) | 48 (GB10) | 24 / 48 / 1536 | 100 KB |
+
+An architecture without a confirmed number (8.7, 10.0, 10.7 and 11.0 have none) is not checked. With the default setting, a grid of one-thread blocks may have 1152 blocks (`sm_121`).
 
 When `CuriusTargetArchitectures` names a compute capability that is not in the table, the generator reports warning [CURI0114](../03_bcl_api/diagnostics/CURI0114.md) once per project with kernels. If no known compute capability is reached, only the fixed dimension limits (`LaunchLimits.CheckLaunch`) are emitted.
 

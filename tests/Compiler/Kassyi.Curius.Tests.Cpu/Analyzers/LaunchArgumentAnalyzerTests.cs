@@ -443,6 +443,91 @@ public class LaunchArgumentAnalyzerTests
         }
     }
 
+    // The grid of a cooperative kernel against the smallest GPU (CURI0135) and, on the CPU dialect, against the largest
+    // one of each target architecture, which the CPU launch check rejects (CURI0130) (#799)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    // The GB10 (sm_121), the smallest and the largest GPU of its architecture, holds 1152 blocks; 6 multiprocessors of
+    // sm_86 hold 96
+    [InlineData("Cuda", null, "Grid", "gridDimX: 96", null, null)]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 97", "gridDimX: 97", "CURI0135")]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 100000", "gridDimX: 100000", "CURI0135")]
+    [InlineData("Cpu", null, "Grid", "gridDimX: 96", null, null)]
+    [InlineData("Cpu", null, "Grid", "gridDimX: 97", "gridDimX: 97", "CURI0135")]
+    [InlineData("Cpu", null, "Grid", "gridDimX: 1152", "gridDimX: 1152", "CURI0135")]
+    [InlineData("Cpu", null, "Grid", "gridDimX: 1153", "gridDimX: 1153", "CURI0130")]
+    [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1344", "gridDimX: 1344", "CURI0135")]
+    [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1345", "gridDimX: 1345", "CURI0130")]
+    // The blocks of all dimensions, reported at the largest one; the block size and the shared memory lower the
+    // capacity
+    [InlineData("Cuda", null, "Grid", "gridDimX: 7, gridDimY: 14", "gridDimY: 14", "CURI0135")]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 6, blockDimX: 1024", null, null)]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 7, blockDimX: 1024", "gridDimX: 7", "CURI0135")]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 13, sharedMemBytes: 40000", "gridDimX: 13", "CURI0135")]
+    // A value read at run time is at least 1
+    [InlineData("Cuda", null, "Grid", "gridDimX: n, blockDimX: 1024", null, null)]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 97, gridDimY: n", "gridDimX: 97", "CURI0135")]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 96, blockDimX: n, sharedMemBytes: n", null, null)]
+    // No confirmed smallest GPU, no known architecture, a kernel that is not cooperative
+    [InlineData("Cuda", "compute_90,sm_90", "Grid", "gridDimX: 100000", null, null)]
+    [InlineData("Cpu", "compute_90,sm_90", "Grid", "gridDimX: 4608", null, null)]
+    [InlineData("Cpu", "compute_90,sm_90", "Grid", "gridDimX: 4609", "gridDimX: 4609", "CURI0130")]
+    [InlineData("Cpu", "compute_130,sm_130", "Grid", "gridDimX: 100000", null, null)]
+    [InlineData("Cpu", null, "Fill", "gridDimX: 100000", null, null)]
+    // A dimension that every GPU rejects is reported alone
+    [InlineData("Cpu", null, "Grid", "gridDimX: 1153, gridDimY: 0", "gridDimY: 0", "CURI0130")]
+    public async Task LaunchArgument_CooperativeGrid_ReportsByTheCapacityOfTheTargets(string dialect,
+        string? architectures, string kernel, string arguments, string? reported, string? expectedId)
+    {
+        var source = KernelSource + $$"""
+
+            public static class Caller
+            {
+                public static void Run(uint n) => Kernels.Launch{{kernel}}(new int[1], {{arguments}});
+            }
+
+            """;
+
+        var diagnostics = await RunAsync(source, dialect, architectures);
+
+        if (expectedId is null)
+        {
+            Assert.Empty(diagnostics);
+            return;
+        }
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal(expectedId, diagnostic.Id);
+        Assert.Equal(Range(source, reported!), ToRange(diagnostic)); // An expected diagnostic names its argument
+        var expectedSeverity = expectedId == "CURI0130" ? DiagnosticSeverity.Error : DiagnosticSeverity.Warning;
+        Assert.Equal(expectedSeverity, diagnostic.Severity);
+    }
+
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("gridDimX: 1000",
+        "The cooperative launch of 'Kernels.Grid' has at least 1000 blocks, but at most 96 fit at once on a target " +
+        "GPU sm_86 with 6 multiprocessors (CuriusTargetArchitectures); that GPU rejects the launch")]
+    [InlineData("gridDimX: 2000",
+        "The launch of 'Kernels.Grid' always fails: the cooperative grid has at least 2000 blocks; the CPU paths " +
+        "allow at most 1344, as many as fit at once on the largest GPU of the target architecture sm_86 " +
+        "(CuriusTargetArchitectures)")]
+    public async Task LaunchArgument_CooperativeGridMessages_NameTheBlocksAndTheGpu(string arguments, string expected)
+    {
+        var source = KernelSource + $$"""
+
+            public static class Caller
+            {
+                public static void Run() => Kernels.LaunchGrid(new int[1], {{arguments}});
+            }
+
+            """;
+
+        var diagnostic = Assert.Single(await RunAsync(source, "Cpu"));
+
+        Assert.Equal(expected, diagnostic.GetMessage());
+    }
+
     private static string CallerSource(string kernel, string argument, string parameters = "") =>
         $$"""
 
@@ -480,7 +565,7 @@ public class LaunchArgumentAnalyzerTests
             .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new LaunchArgumentAnalyzer()), analyzerOptions)
             .GetAnalyzerDiagnosticsAsync();
         return diagnostics
-            .Where(static d => d.Id is "CURI0130" or "CURI0131")
+            .Where(static d => d.Id is "CURI0130" or "CURI0131" or "CURI0135")
             .OrderBy(static d => d.Location.SourceSpan.Start)
             .ToImmutableArray();
     }

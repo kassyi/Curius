@@ -75,6 +75,7 @@ internal static class CSharpExecutionEmitter
         {
             LaunchLimitEmitter.WriteTargetSharedMemoryCheck(writer, check.MaxBytes, check.Architecture,
                 plan.MessageName, check.HintMaxBytes);
+            LaunchLimitEmitter.WriteCooperativeChecks(writer, plan.CooperativeChecks, plan.MessageName);
         }
 
         WriteCopies(writer, plan);

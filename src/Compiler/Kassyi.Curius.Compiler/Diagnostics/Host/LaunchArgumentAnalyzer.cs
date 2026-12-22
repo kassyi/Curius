@@ -10,7 +10,9 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// limit of every GPU, a block of more than 1024 threads (CURI0130), and shared memory per block that the target GPUs do
 /// not have (CURI0130 when no target GPU has it, CURI0131 when only some do, when the targets include PTX or an unknown
 /// GPU, or when only the static shared memory of the kernel, with the bytes that Curius uses, brings it above the limit).
-/// The shared memory of a <c>[CudaImport]</c> method is not judged.
+/// The grid of a cooperative kernel is CURI0135 when the smallest GPU of a target architecture does not hold it at
+/// once, and CURI0130 on the CPU dialect when not even the largest does, which the CPU launch check rejects. Neither is
+/// judged for a <c>[CudaImport]</c> method.
 /// </summary>
 /// <remarks>
 /// The generated launchers already throw for these values (<c>LaunchLimits.CheckLaunch</c>, and
@@ -29,7 +31,8 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
         ImmutableArray.Create(
             CuriusDiagnostics.LaunchArgumentOutOfRange,
-            CuriusDiagnostics.LaunchSharedMemoryAboveTarget
+            CuriusDiagnostics.LaunchSharedMemoryAboveTarget,
+            CuriusDiagnostics.CooperativeGridAboveTarget
         );
 
     public override void Initialize(AnalysisContext context)
@@ -103,6 +106,7 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
         }
 
         var hasDimensionProblem = false;
+        var hasGridProblem = false;
         for (var axis = 0; axis < dimensions.Length; axis++)
         {
             if (dimensions[axis] < 0 || LaunchDimensionLimits.Describe(axis, dimensions[axis]) is not { } reason)
@@ -111,6 +115,7 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
             }
 
             hasDimensionProblem |= axis >= 3;
+            hasGridProblem |= axis < 3;
             if (written[axis] is { } argumentSyntax)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -130,10 +135,96 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
         // fatbin of its own and is checked against the device at run time, and a name that fits two kernels (Big and
         // BigPtr) leaves AllowOversizedSharedMemory unknown. A kernel of another assembly was built for the targets of
         // that assembly, and its private kernels, which a launcher may name, are not visible here
-        if (sharedMemArgument is { } sharedSyntax && sharedMemBytes >= 0 && limits.IsKnown && kernel is not null &&
-            SymbolEqualityComparer.Default.Equals(kernel.ContainingAssembly, context.Compilation.Assembly))
+        if (!limits.IsKnown || kernel is null ||
+            !SymbolEqualityComparer.Default.Equals(kernel.ContainingAssembly, context.Compilation.Assembly))
+        {
+            return;
+        }
+
+        if (sharedMemArgument is { } sharedSyntax && sharedMemBytes >= 0)
         {
             ReportSharedMemory(context, sharedSyntax, sharedMemBytes, kernel, name, limits, isCuda);
+        }
+
+        if (!hasDimensionProblem && !hasGridProblem && kernel.IsCooperativeKernel())
+        {
+            ReportCooperativeGrid(context, dimensions, written, sharedMemBytes, name, limits, isCuda);
+        }
+    }
+
+    // [WHY] A dimension that is not a constant is at least 1, so the constants give the fewest blocks of the grid and
+    // the fewest threads of a block: the launch has at least these blocks, and no more of them fit than counted here
+    private static void ReportCooperativeGrid(OperationAnalysisContext context, long[] dimensions,
+        ArgumentSyntax?[] written, long sharedMemBytes, string name, in TargetLimits limits, bool isCuda)
+    {
+        long blocks = 1;
+        long threadsPerBlock = 1;
+        ArgumentSyntax? argument = null;
+        long largest = 0;
+        for (var axis = 0; axis < dimensions.Length; axis++)
+        {
+            if (dimensions[axis] < 0)
+            {
+                continue;
+            }
+
+            if (axis >= 3)
+            {
+                threadsPerBlock *= dimensions[axis];
+                continue;
+            }
+
+            blocks *= dimensions[axis];
+            if (written[axis] is { } syntax && dimensions[axis] > largest)
+            {
+                largest = dimensions[axis];
+                argument = syntax;
+            }
+        }
+
+        if (argument is null || threadsPerBlock > LaunchDimensionLimits.MaxThreadsPerBlock)
+        {
+            return;
+        }
+
+        GpuArchitecture? tightest = null;
+        long tightestBlocks = 0;
+        foreach (var architecture in limits.Architectures)
+        {
+            var capacity = architecture.Cooperative;
+            var perMultiprocessor = capacity.MaxMultiprocessors > 0 || capacity.MinMultiprocessors > 0
+                ? capacity.GetBlocksPerMultiprocessor(threadsPerBlock, sharedMemBytes)
+                : 0;
+            if (!isCuda && capacity.MaxMultiprocessors > 0 && blocks > perMultiprocessor * capacity.MaxMultiprocessors)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    CuriusDiagnostics.LaunchArgumentOutOfRange,
+                    argument.GetLocation(),
+                    name,
+                    $"the cooperative grid has at least {blocks} blocks; the CPU paths allow at most " +
+                    $"{perMultiprocessor * capacity.MaxMultiprocessors}, as many as fit at once on the largest GPU " +
+                    $"of the target architecture {architecture.Name} (CuriusTargetArchitectures)"));
+                return;
+            }
+
+            var fits = perMultiprocessor * capacity.MinMultiprocessors;
+            if (capacity.MinMultiprocessors > 0 && (tightest is null || fits < tightestBlocks))
+            {
+                tightest = architecture;
+                tightestBlocks = fits;
+            }
+        }
+
+        if (tightest is { } smallest && blocks > tightestBlocks)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                CuriusDiagnostics.CooperativeGridAboveTarget,
+                argument.GetLocation(),
+                name,
+                blocks,
+                tightestBlocks,
+                smallest.Name,
+                smallest.Cooperative.MinMultiprocessors));
         }
     }
 

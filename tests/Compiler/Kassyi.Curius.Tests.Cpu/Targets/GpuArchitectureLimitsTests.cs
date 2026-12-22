@@ -250,6 +250,52 @@ public class GpuArchitectureLimitsTests
         Assert.Equal(hasPtx, limits.HasPtx);
     }
 
+    // The compute capabilities whose cooperative capacity a launch checks: one for each that no other covers, and none
+    // for one without a confirmed number of multiprocessors (#799)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(null, new[] { "sm_86", "sm_121" })]
+    [InlineData("compute_86,sm_86", new[] { "sm_86" })]
+    [InlineData("compute_75,compute_75", new[] { "sm_75", "sm_121" })]
+    [InlineData("compute_80,sm_80", new[] { "sm_86" })]
+    [InlineData("sm_90a", new[] { "sm_90" })]
+    [InlineData("compute_90,sm_90;compute_103a,sm_103a", new[] { "sm_90" })]
+    [InlineData("compute_120,sm_120", new[] { "sm_121" })]
+    [InlineData("sm_100a", new string[0])]
+    [InlineData("compute_87,sm_87", new string[0])]
+    [InlineData("compute_130,sm_130", new string[0])]
+    public void PlanCooperativeChecks_Setting_TakesTheCapacitiesNoOtherCovers(string? setting, string[] expected)
+    {
+        var checks = GpuArchitectureLimits.Resolve(setting).PlanCooperativeChecks();
+
+        Assert.Equal(expected, checks.Select(static row => row.Name).ToArray());
+    }
+
+    // The plan leaves rows out: whatever the block, the rows that stay give the smallest capacity of all of them
+    // mutant: CooperativeCapacity.Covers without one of its comparisons
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void PlanCooperativeChecks_EveryBlock_KeepsTheSmallestCapacity()
+    {
+        foreach (var setting in (string[])["compute_75,compute_75", "compute_80,sm_80", "compute_86,compute_86"])
+        {
+            var limits = GpuArchitectureLimits.Resolve(setting);
+            var checks = limits.PlanCooperativeChecks();
+            foreach (var threads in (int[])[1, 32, 33, 64, 96, 97, 128, 256, 512, 1000, 1024])
+            {
+                foreach (var shared in (int[])[0, 1024, 4000, 8192, 32768, 65536])
+                {
+                    Assert.Equal(Smallest(limits.Architectures.ToArray(), threads, shared),
+                        Smallest(checks.ToArray(), threads, shared));
+                }
+            }
+        }
+    }
+
+    private static long Smallest(GpuArchitecture[] rows, int threads, int shared) => rows
+        .Where(static row => row.Cooperative.MaxMultiprocessors > 0)
+        .Min(row => row.Cooperative.GetBlocksPerMultiprocessor(threads, shared) * row.Cooperative.MaxMultiprocessors);
+
     private static string[] Versions(TargetLimits limits) =>
         limits.Architectures.Select(row => $"{row.Major}.{row.Minor}").ToArray();
 }
