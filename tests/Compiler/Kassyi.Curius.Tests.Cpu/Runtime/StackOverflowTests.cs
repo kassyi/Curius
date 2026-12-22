@@ -15,6 +15,9 @@ public class StackOverflowTests
 {
     private const int Sentinel = -77;
 
+    // Far past any stack: the recursion ends at the floor of the stack, not at the end of the recursion
+    private const int Endless = 100_000_000;
+
     private static readonly string s_dllPath = DiffPaths.NativeLibraryPath(typeof(StackOverflowTests).Assembly);
 
     [SkippableFact]
@@ -33,6 +36,30 @@ public class StackOverflowTests
             input, output, gridDimX: blocks, blockDimX: threadsPerBlock);
 
         Assert.Equal(expected, output);
+    }
+
+    // Recursion is the one way to run out of stack that the floor catches before the guard region does
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void RecursionAfterBarrier_OnNativeStack_StopsAtTheFloorAndOtherThreadsFinish()
+    {
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
+        DiffPaths.EnsureNativeLibrary(s_dllPath);
+
+        const int Threads = 4;
+        int[] depths = [10, Endless, 20, 30];
+        var output = Enumerable.Repeat(Sentinel, Threads).ToArray();
+
+        var exception = Assert.Throws<InsufficientExecutionStackException>(() =>
+            StackModelKernels.LaunchRecursionAfterBarrierKernel(depths, output, blockDimX: Threads));
+
+        Assert.Equal("(1,0,0)", exception.Data["Curius.ThreadIndex"]);
+        Assert.Equal([10, 1, 20, 30], output);
+
+        // The stack of the thread that stopped is the same as the others' for the next launch
+        depths[1] = 40;
+        StackModelKernels.LaunchRecursionAfterBarrierKernel(depths, output, blockDimX: Threads);
+        Assert.Equal([10, 40, 20, 30], output);
     }
 
     // The frame that is larger than the whole stack jumps over the floor: the guard region at the low end stops it
@@ -64,6 +91,80 @@ public class StackOverflowTests
 
         StackModelKernels.LaunchNativeLargeLocalAcrossBarrierKernel(
             input, output, gridDimX: blocks, blockDimX: threadsPerBlock);
+
+        Assert.Equal(expected, output);
+    }
+
+    // The stack that reached the guard region is freed at the end of its block, and the other three are kept for the
+    // next launch. A thread that throws there must not make the runtime read the exception record on the freed stack.
+    // [WHY] CoreCLR reads that record only when the record of the new exception lies below it. The threads that fill the
+    // free gaps and the new launching thread make an address order in which one of the three stacks does. Only one GPU
+    // thread throws, as the first throw replaces the record. The overflow launch has one block: a second one could run
+    // on another OS thread, which has its own last exception, or take the freed addresses again
+    [SkippableTheory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [Scenario(TestScenario.Boundary)]
+    public void RecursionToTheFloor_AfterOverflowOnFreedStack_Throws(int throwingThread)
+    {
+        Skip.IfNot(NativeStackTests.IsStackBuild(), "Runs only when CuriusNativeBarrierModel=Stack.");
+        SkipWhereTheGuardEndsTheProcess();
+        DiffPaths.EnsureNativeLibrary(s_dllPath);
+
+        const int FillerThreads = 64;
+        const int StackBytes = 1024 * 1024;
+        using var release = new ManualResetEventSlim();
+        var fillers = new List<Thread>(FillerThreads);
+        Exception? failure = null;
+        var launcher = new Thread(() =>
+        {
+            try
+            {
+                AssertHugeLocalOverflow(blocks: 1);
+                AssertRecursionStops(throwingThread);
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+        }, StackBytes);
+        try
+        {
+            for (int i = 0; i < FillerThreads; i++)
+            {
+                var filler = new Thread(release.Wait, StackBytes);
+                filler.Start();
+                fillers.Add(filler);
+            }
+
+            launcher.Start();
+            launcher.Join();
+        }
+        finally
+        {
+            // Also when a thread does not start: the waiting ones would keep the test host alive
+            release.Set();
+            foreach (Thread filler in fillers)
+            {
+                filler.Join();
+            }
+        }
+
+        Assert.Null(failure);
+    }
+
+    private static void AssertRecursionStops(int throwingThread)
+    {
+        // The threads that run on the three stacks that the overflow launch left
+        int[] depths = [10, 20, 30];
+        int[] expected = [10, 20, 30];
+        depths[throwingThread] = Endless;
+        expected[throwingThread] = throwingThread;
+        var output = Enumerable.Repeat(Sentinel, depths.Length).ToArray();
+
+        Assert.Throws<InsufficientExecutionStackException>(() =>
+            StackModelKernels.LaunchRecursionAfterBarrierKernel(depths, output, blockDimX: (uint)depths.Length));
 
         Assert.Equal(expected, output);
     }
@@ -131,9 +232,8 @@ public class StackOverflowTests
         public int[] Values;
     }
 
-    private static void AssertHugeLocalOverflow()
+    private static void AssertHugeLocalOverflow(uint blocks = 2)
     {
-        const uint blocks = 2;
         const uint threadsPerBlock = 4;
         var output = Enumerable.Repeat(Sentinel, (int)(blocks * threadsPerBlock)).ToArray();
 
