@@ -123,7 +123,7 @@ internal static class StackArrayClassifier
             {
                 Type: ArrayTypeSyntax { RankSpecifiers: [{ Sizes: [var size] }, ..] }
             }:
-                if (model.GetSafeConstantValue(size) is not { HasValue: true, Value: int constant })
+                if (!StackArrayLocals.TryGetConstantSize(size, model, out var constant))
                 {
                     problemNode = size;
                     problem = GpuCodeConstraints.DynamicArraySize;
@@ -175,7 +175,7 @@ internal static class StackArrayClassifier
             return true;
         }
 
-        if (size is null || model.GetSafeConstantValue(size) is not { HasValue: true, Value: int constant })
+        if (size is null || !StackArrayLocals.TryGetConstantSize(size, model, out var constant))
         {
             problemNode = size ?? node;
             problem = GpuCodeConstraints.DynamicArraySize;

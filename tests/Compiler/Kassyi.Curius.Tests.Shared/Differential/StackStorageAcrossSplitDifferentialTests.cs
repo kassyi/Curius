@@ -48,6 +48,16 @@ public sealed class StackStorageAcrossSplitDifferentialTests
     [InlineData(1)]
     [InlineData(4)]
     [InlineData(40)]
+    [Scenario(TestScenario.Boundary)]
+    public void ArrayCreation_SizeOfUnsignedOrLongConstant_KeepsTheElementsOfEachThread(int blockDimX) =>
+        RunEveryPath(
+            static (o, n) => K.LaunchUnsignedAndLongSizeKernel(o, gridDimX: 1, blockDimX: n),
+            static t => t * 11 + 34000, blockDimX);
+
+    [SkippableTheory]
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(40)]
     [Scenario(TestScenario.HappyPath)]
     public void CollectionExpressionLocal_WrittenAroundBarriers_KeepsTheWrites(int blockDimX) =>
         RunEveryPath(

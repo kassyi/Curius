@@ -38,12 +38,21 @@ internal readonly struct SplitStackArray(ITypeSymbol elementType, ITypeSymbol lo
             return false;
         }
 
+        // A spread element has no length the syntax gives: the ordinary path reports it
+        if (elements is CollectionExpressionSyntax collection &&
+            collection.Elements
+                .AsStackEnumerable()
+                .Any(static e => e is not ExpressionElementSyntax))
+        {
+            return false;
+        }
+
         int length;
         if (count is { } c)
         {
             length = c;
         }
-        else if (size != null && model.GetSafeConstantValue(size) is { HasValue: true, Value: int constant })
+        else if (size != null && StackArrayLocals.TryGetConstantSize(size, model, out var constant))
         {
             length = constant;
         }

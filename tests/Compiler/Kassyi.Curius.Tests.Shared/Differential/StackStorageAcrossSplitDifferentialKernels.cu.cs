@@ -52,6 +52,19 @@ public static partial class StackStorageAcrossSplitDifferentialKernels
         return s;
     }
 
+    /// <summary>The constant sizes of the arrays are a uint and a long.</summary>
+    [GpuKernel]
+    public static void UnsignedAndLongSizeKernel(int[] o)
+    {
+        int t = ThreadIndex.X;
+        int[] a = new int[4u];
+        int[] b = new int[3L];
+        a[3] = t;
+        b[2] = t * 10;
+        Gpu.SyncThreads();
+        o[t] = a[3] + b[2] + a.Length * 1000 + b.Length * 10000;
+    }
+
     /// <summary>The device function holds its own array across a barrier.</summary>
     [GpuDeviceFunction]
     public static int KeepAcrossBarrier(int v)
