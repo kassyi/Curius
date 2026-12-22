@@ -814,7 +814,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 {
-auto __curius_id_2_Next = [&](int __curius_id_3_v) {
+auto __curius_id_2_Next = [&](int __curius_id_3_v) -> int {
 return __curius_add_i32(__curius_id_3_v,1);
 }
 ;
@@ -1146,7 +1146,7 @@ __curius_switch_1_state_0:
 {
 {
 int __curius_id_2_bonus;
-auto __curius_id_3_Add = [&](int __curius_id_4_v) {
+auto __curius_id_3_Add = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,__curius_id_2_bonus);
 }
 ;
@@ -1481,11 +1481,11 @@ case 0:
 __curius_switch_1_state_0:
 {
 {
-auto __curius_id_2_Inner = [&](int __curius_id_3_v) {
+auto __curius_id_2_Inner = [&](int __curius_id_3_v) -> int {
 return __curius_mul_i32(__curius_id_3_v,3);
 }
 ;
-auto __curius_id_4_Outer = [&](int __curius_id_5_v) {
+auto __curius_id_4_Outer = [&](int __curius_id_5_v) -> int {
 return __curius_add_i32(__curius_id_2_Inner(__curius_id_5_v),1);
 }
 ;
@@ -3183,7 +3183,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 {
-auto __curius_id_2_Twice = [&](int __curius_id_3_v) {
+auto __curius_id_2_Twice = [&](int __curius_id_3_v) -> int {
 return __curius_mul_i32(__curius_id_3_v,2);
 }
 ;
@@ -3514,7 +3514,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 {
-auto __curius_id_4_Times = [&](int __curius_id_5_v) {
+auto __curius_id_4_Times = [&](int __curius_id_5_v) -> int {
 return __curius_mul_i32(__curius_id_5_v,10);
 }
 ;
@@ -3523,7 +3523,7 @@ switch(__curius_id_1_mode)
 case 0:
 __curius_switch_2_state_0:
 {
-auto __curius_id_2_Add = [&](int __curius_id_3_v) {
+auto __curius_id_2_Add = [&](int __curius_id_3_v) -> int {
 return __curius_add_i32(__curius_id_4_Times(__curius_id_3_v),1);
 }
 ;

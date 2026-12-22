@@ -104,7 +104,7 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeature
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__WrittenAfterLambdaCalledInScope(int __curius_id_0_t){
 int __curius_id_1_j = __curius_id_0_t;
-auto __curius_id_2_k = [&]() {
+auto __curius_id_2_k = [&]() -> int {
 return __curius_id_1_j;
 }
 ;
@@ -127,7 +127,7 @@ int __curius_id_1_sum = 0;
 int __curius_id_2_eSource[2]={ __curius_id_0_t, 50 };
 for(int __curius_id_3_e : __curius_id_2_eSource)
 {
-auto __curius_id_4_g = [&]() {
+auto __curius_id_4_g = [&]() -> int {
 return __curius_id_3_e;
 }
 ;
@@ -138,7 +138,7 @@ return __curius_id_1_sum;
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambda(int __curius_id_0_t){
 auto __curius_id_1_mk = [&](int __curius_id_2_x) {
-return [&, __curius_id_2_x]() mutable {
+return [&, __curius_id_2_x]() mutable -> int {
 return __curius_id_2_x;
 }
 ;
@@ -156,7 +156,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaReturningLambdaWrittenLater(int __curius_id_0_t){
 int __curius_id_1_acc = 0;
 auto __curius_id_2_mk = [&]() {
-return [&]() {
+return [&]() -> int {
 return __curius_id_1_acc;
 }
 ;
@@ -169,7 +169,7 @@ return __curius_delegate_call(__curius_id_2_mk())(""Curius: a null delegate is i
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__NestedReturnedLambdaOfStackArray(int __curius_id_0_t){
 int __curius_id_1_arr[1]={ __curius_id_0_t };
 auto __curius_id_2_make = [&]() {
-return [&]() {
+return [&]() -> int {
 return __curius_id_1_arr[0];
 }
 ;
@@ -181,7 +181,7 @@ return __curius_delegate_call(__curius_id_2_make())(""Curius: a null delegate is
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaOfInnerLocalFunction(int __curius_id_0_t){
 auto __curius_id_1_Outer = [&](int __curius_id_2_p) {
 auto __curius_id_3_Inner = [&]() {
-return [&, __curius_id_2_p]() mutable {
+return [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;
@@ -202,7 +202,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__HeldLambdaOfInnerLocalFunction(int __curius_id_0_t){
 auto __curius_id_1_Outer = [&](int __curius_id_2_p) {
-auto __curius_id_3_k = [&, __curius_id_2_p]() mutable {
+auto __curius_id_3_k = [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;
@@ -226,7 +226,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__LambdaThroughTwoLocalFunctions(int __curius_id_0_t){
 auto __curius_id_1_Outer = [&](int __curius_id_2_p) {
 auto __curius_id_3_Last = [&]() {
-return [&, __curius_id_2_p]() mutable {
+return [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;
@@ -252,7 +252,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__ParameterWrittenBeforeReturnedLambda(int __curius_id_0_t){
 auto __curius_id_1_Outer = [&](int __curius_id_2_p) {
 __curius_id_2_p=__curius_add_i32(__curius_id_2_p,1);
-return [&, __curius_id_2_p]() mutable {
+return [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;
@@ -275,13 +275,13 @@ return __curius_id_4_f;
 }
 ;
 int __curius_id_5_j = __curius_id_2_p;
-auto __curius_id_6_b = [&]() {
+auto __curius_id_6_b = [&]() -> int {
 return __curius_id_5_j;
 }
 ;
 __curius_id_5_j=__curius_add_i32(__curius_id_5_j,10);
 int __curius_id_7_q = __curius_delegate_call(__curius_id_3_Wrap(__curius_id_6_b))(""Curius: a null delegate is invoked at LambdaCaptureScopeKernels.cs(222,25)"");
-return __curius_id_3_Wrap([&, __curius_id_7_q]() mutable {
+return __curius_id_3_Wrap([&, __curius_id_7_q]() mutable -> int {
 return __curius_id_7_q;
 }
 );
@@ -304,11 +304,11 @@ return __curius_id_4_f;
 }
 ;
 int __curius_id_5_a[3]={ __curius_id_2_p, 2, 3 };
-int __curius_id_6_q = __curius_delegate_call(__curius_id_3_Wrap([&]() {
+int __curius_id_6_q = __curius_delegate_call(__curius_id_3_Wrap([&]() -> int {
 return __curius_id_5_a[0];
 }
 ))(""Curius: a null delegate is invoked at LambdaCaptureScopeKernels.cs(247,25)"");
-return __curius_id_3_Wrap([&, __curius_id_6_q]() mutable {
+return __curius_id_3_Wrap([&, __curius_id_6_q]() mutable -> int {
 return __curius_id_6_q;
 }
 );
@@ -330,7 +330,7 @@ auto __curius_id_3_Wrap = [&](const auto* __curius_id_4_f) {
 return (*__curius_id_4_f);
 }
 ;
-auto __curius_id_5_b = [&, __curius_id_2_p]() mutable {
+auto __curius_id_5_b = [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;
@@ -351,13 +351,13 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeature
 auto __curius_id_1_Outer = [&](int __curius_id_2_p) {
 auto __curius_id_3_Wrap = [&](const auto* __curius_id_4_f) {
 auto __curius_id_5_g = (*__curius_id_4_f);
-return [&, __curius_id_5_g]() mutable {
+return [&, __curius_id_5_g]() mutable -> int {
 return __curius_add_i32(__curius_delegate_call(__curius_id_5_g)(""Curius: a null delegate is invoked at LambdaCaptureScopeKernels.cs(297,34)""),1);
 }
 ;
 }
 ;
-auto __curius_id_6_b = [&, __curius_id_2_p]() mutable {
+auto __curius_id_6_b = [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;
@@ -376,7 +376,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__RefLocalDelegate(int __curius_id_0_t){
 auto __curius_id_1_Outer = [&](int __curius_id_2_p) {
-auto __curius_id_3_b = [&, __curius_id_2_p]() mutable {
+auto __curius_id_3_b = [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;
@@ -396,7 +396,7 @@ return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaCaptureScopeKernels__RefReadonlyLocalDelegate(int __curius_id_0_t){
 auto __curius_id_1_Outer = [&](int __curius_id_2_p) {
-auto __curius_id_3_b = [&, __curius_id_2_p]() mutable {
+auto __curius_id_3_b = [&, __curius_id_2_p]() mutable -> int {
 return __curius_id_2_p;
 }
 ;

@@ -1375,11 +1375,11 @@ finally
 public const string LambdaInAndOutParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__LambdaInAndOutParameterKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-auto __curius_id_2_triple = [&](const int* __curius_id_3_x) {
+auto __curius_id_2_triple = [&](const int* __curius_id_3_x) -> int {
 return __curius_mul_i32((*__curius_id_3_x),3);
 }
 ;
-auto __curius_id_4_step = [&](int __curius_id_5_x, int* __curius_id_6_r) {
+auto __curius_id_4_step = [&](int __curius_id_5_x, int* __curius_id_6_r) -> bool {
 (*__curius_id_6_r)=__curius_add_i32(__curius_id_5_x,1);
 return __curius_id_5_x>0;
 }
@@ -1503,7 +1503,7 @@ finally
 public const string LambdaRefReadonlyParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp13To15FeatureKernels__LambdaRefReadonlyParameterKernel(CuriusArray<int> __curius_id_0_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_t = (int)threadIdx.x;
-auto __curius_id_2_read = [&](const int* __curius_id_3_x) {
+auto __curius_id_2_read = [&](const int* __curius_id_3_x) -> int {
 return __curius_add_i32((*__curius_id_3_x),1);
 }
 ;

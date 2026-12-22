@@ -37,7 +37,7 @@ inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaPa
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(int __curius_id_0_t);
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__ScopedSpan(int __curius_id_0_t){
-std::function<int(CuriusArray<int>)> __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) {
+std::function<int(CuriusArray<int>)> __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) -> int {
 return __curius_add_i32(__curius_id_2_values.length,__curius_id_2_values[0]);
 }
 ;
@@ -46,7 +46,7 @@ return __curius_id_1_read(__curius_id_3_data);
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__SimpleSpan(int __curius_id_0_t){
-std::function<int(CuriusArray<int>)> __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) {
+std::function<int(CuriusArray<int>)> __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) -> int {
 return __curius_add_i32(__curius_id_2_values.length,__curius_id_2_values[0]);
 }
 ;
@@ -55,7 +55,7 @@ return __curius_id_1_read(__curius_id_3_data);
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__SimpleReadOnlySpan(int __curius_id_0_t){
-std::function<int(CuriusArray<int>)> __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) {
+std::function<int(CuriusArray<int>)> __curius_id_1_read = [&](CuriusArray<int> __curius_id_2_values) -> int {
 return __curius_add_i32(__curius_id_2_values.length,__curius_id_2_values[0]);
 }
 ;
@@ -74,7 +74,7 @@ return __curius_id_3_number;
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__DoubleFromInt(int __curius_id_0_t){
-std::function<double(double)> __curius_id_1_half = [&](double __curius_id_2_x) {
+std::function<double(double)> __curius_id_1_half = [&](double __curius_id_2_x) -> double {
 return __curius_id_2_x/2;
 }
 ;
@@ -82,7 +82,7 @@ return __curius_to_i32(__curius_id_1_half(__curius_add_i32(7,__curius_id_0_t))*1
 }
 
 inline long long __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__LongFromInt(int __curius_id_0_t){
-std::function<long long(long long)> __curius_id_1_square = [&](long long __curius_id_2_x) {
+std::function<long long(long long)> __curius_id_1_square = [&](long long __curius_id_2_x) -> long long {
 return __curius_mul_i64(__curius_id_2_x,__curius_id_2_x);
 }
 ;
@@ -90,11 +90,11 @@ return __curius_id_1_square(__curius_sub_i32(2147483647,__curius_id_0_t));
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__DelegateArgument(int __curius_id_0_t){
-std::function<int(std::function<int()>)> __curius_id_1_call = [&](std::function<int()> __curius_id_2_g) {
+std::function<int(std::function<int()>)> __curius_id_1_call = [&](std::function<int()> __curius_id_2_g) -> int {
 return __curius_delegate_call(__curius_id_2_g)(""Curius: a null delegate is invoked at LambdaParameterTypeKernels.cs(121,37)"");
 }
 ;
-return __curius_id_1_call([&]() {
+return __curius_id_1_call([&]() -> int {
 return __curius_add_i32(4,__curius_id_0_t);
 }
 );
@@ -126,7 +126,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatur
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox,__curius_mb_H)==28,""Kassyi.Curius.Tests.Shared.LanguageFeatures.WideBox.H: offset"");
 #endif
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__LambdaParameterTypeKernels__WideStruct(int __curius_id_0_t){
-std::function<int(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox)> __curius_id_1_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_2_b) {
+std::function<int(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox)> __curius_id_1_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_2_b) -> int {
 return __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_2_b.__curius_mb_A,__curius_id_2_b.__curius_mb_B),__curius_id_2_b.__curius_mb_C),__curius_id_2_b.__curius_mb_D),__curius_id_2_b.__curius_mb_E),__curius_id_2_b.__curius_mb_F),__curius_id_2_b.__curius_mb_G),__curius_id_2_b.__curius_mb_H);
 }
 ;
@@ -2439,7 +2439,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_t = (int)threadIdx.x;
-std::function<int(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox)> __curius_id_3_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_4_b) {
+std::function<int(__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox)> __curius_id_3_sum = [&](__curius_ty_Kassyi__Curius__Tests__Shared__LanguageFeatures__WideBox __curius_id_4_b) -> int {
 return __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_id_4_b.__curius_mb_A,__curius_id_4_b.__curius_mb_B),__curius_id_4_b.__curius_mb_C),__curius_id_4_b.__curius_mb_D),__curius_id_4_b.__curius_mb_E),__curius_id_4_b.__curius_mb_F),__curius_id_4_b.__curius_mb_G),__curius_id_4_b.__curius_mb_H);
 }
 ;

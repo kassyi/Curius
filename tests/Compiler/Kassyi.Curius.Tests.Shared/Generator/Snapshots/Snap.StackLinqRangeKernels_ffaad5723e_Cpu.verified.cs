@@ -1231,7 +1231,7 @@ for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __cur
 {
 if (__curius_stage_1_count >= __curius_stage_1_n) { break; }
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_3_x) {
+if (([&](auto __curius_id_3_x) -> bool {
 return __curius_id_3_x%2==0;
 }
 )(__curius_val_0))
@@ -1252,7 +1252,7 @@ __curius_fusion_lo += __curius_clamp_count(__curius_stage_1_n, __curius_fusion_h
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_4_x) {
+auto __curius_val_1 = ([&](auto __curius_id_4_x) -> int {
 return __curius_mul_i32(__curius_id_4_x,10);
 }
 )(__curius_val_0);
@@ -1587,7 +1587,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_3_x) {
+auto __curius_val_1 = ([&](auto __curius_id_3_x) -> int {
 return __curius_add_i32(__curius_atomicAdd(&__curius_array_at(__curius_id_1_counter, 0, 927964796u),1)*0,__curius_id_3_x);
 }
 )(__curius_val_0);
@@ -1924,7 +1924,7 @@ __curius_fusion_lo += __curius_clamp_count(__curius_stage_1_n, __curius_fusion_h
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_2_x) {
+auto __curius_val_1 = ([&](auto __curius_id_2_x) -> int {
 return __curius_id_2_x/2;
 }
 )(__curius_val_0);
@@ -1942,7 +1942,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_3_x) {
+auto __curius_val_1 = ([&](auto __curius_id_3_x) -> int {
 return __curius_div_i32(10,__curius_id_3_x,304965155u);
 }
 )(__curius_val_0);
@@ -2275,7 +2275,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_3_x) {
+auto __curius_val_1 = ([&](auto __curius_id_3_x) -> int {
 return __curius_array_at(__curius_id_1_table, __curius_id_3_x, 868027064u);
 }
 )(__curius_val_0);
@@ -2613,7 +2613,7 @@ for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __cur
 {
 if (__curius_stage_1_count >= __curius_stage_1_n) { break; }
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_4_x) {
+auto __curius_val_1 = ([&](auto __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_atomicAdd(&__curius_array_at(__curius_id_1_counter, 0, 344582032u),1)*0,__curius_id_4_x);
 }
 )(__curius_val_0);
@@ -2633,7 +2633,7 @@ for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __cur
 {
 if (__curius_stage_1_count >= __curius_stage_1_n) { break; }
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_5_x) {
+if (([&](auto __curius_id_5_x) -> bool {
 return __curius_atomicAdd(&__curius_array_at(__curius_id_1_counter, 1, 1912936972u),1)>0&&__curius_id_5_x%2==0;
 }
 )(__curius_val_0))
@@ -2992,7 +2992,7 @@ for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __cur
 {
 if (__curius_stage_1_count >= __curius_stage_1_n) { break; }
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_6_x) {
+auto __curius_val_1 = ([&](auto __curius_id_6_x) -> int {
 return __curius_add_i32(__curius_atomicAdd(&__curius_array_at(__curius_id_1_counter, 0, 1534705858u),1)*0,__curius_id_6_x);
 }
 )(__curius_val_0);
@@ -3017,7 +3017,7 @@ for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __cur
 {
 if (__curius_stage_1_count >= __curius_stage_1_n) { break; }
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_7_x) {
+if (([&](auto __curius_id_7_x) -> bool {
 return __curius_atomicAdd(&__curius_array_at(__curius_id_1_counter, 1, 872384286u),1)>0&&__curius_id_7_x%2==0;
 }
 )(__curius_val_0))
@@ -3043,13 +3043,13 @@ for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __cur
 {
 if (__curius_stage_1_count >= __curius_stage_1_n) { break; }
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-auto __curius_val_1 = ([&](auto __curius_id_8_x) {
+auto __curius_val_1 = ([&](auto __curius_id_8_x) -> int {
 return __curius_add_i32(__curius_atomicAdd(&__curius_array_at(__curius_id_1_counter, 2, 424614780u),1)*0,__curius_id_8_x);
 }
 )(__curius_val_0);
 __curius_stage_1_count++;
 if (__curius_stage_2_skipping)
-{if (([&](auto __curius_id_9_x) {
+{if (([&](auto __curius_id_9_x) -> bool {
 return __curius_id_9_x<=__curius_id_5_skip;
 }
 )(__curius_val_1))

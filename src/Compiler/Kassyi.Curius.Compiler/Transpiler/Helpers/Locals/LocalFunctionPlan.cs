@@ -56,6 +56,7 @@ internal sealed class LocalFunctionPlan
         }
 
         var uses = FindUses(statements, model);
+        LocalFunctionWriteOrder.AddJumps(statements, isFunction, uses);
         var reach = FindReach(isFunction, uses);
         var groups = new int[count][];
         var recursive = new bool[count];
@@ -92,8 +93,13 @@ internal sealed class LocalFunctionPlan
     /// front of the statement (it is first used above it), so that the local is declared before that function and the
     /// declaration of the statement becomes an assignment (<see cref="JumpedOverDeclarations"/>).
     /// </summary>
-    public static bool IsDeclaredAhead(LocalDeclarationStatementSyntax statement, SemanticModel model)
+    public static bool IsDeclaredAhead(StatementSyntax statement, SemanticModel model)
     {
+        while (statement.Parent is LabeledStatementSyntax labeled)
+        {
+            statement = labeled;
+        }
+
         if (statement.Parent is not { } owner || owner is not (BlockSyntax or SwitchSectionSyntax))
         {
             return false;
@@ -138,8 +144,7 @@ internal sealed class LocalFunctionPlan
 
             for (var declaration = position[function] + 1; declaration < function; declaration++)
             {
-                if (statements[declaration] is LocalDeclarationStatementSyntax { IsConst: false } local &&
-                    Captures(statements[function], local, model))
+                if (Captures(statements[function], statements[declaration], model))
                 {
                     ahead[declaration] = true;
                 }
@@ -149,23 +154,43 @@ internal sealed class LocalFunctionPlan
         return ahead;
     }
 
-    private static bool Captures(StatementSyntax function, LocalDeclarationStatementSyntax declaration,
-        SemanticModel model)
+    private static bool Captures(StatementSyntax function, StatementSyntax statement, SemanticModel model)
     {
-        foreach (var declarator in declaration.Declaration.Variables)
+        while (statement is LabeledStatementSyntax labeled)
         {
-            var identity = SwitchSectionLocals.LocalIdentity.Of(declarator, declarator.Identifier.ValueText, model);
-            var found = function
-                .DescendantNodes()
-                .AsStackEnumerable()
-                .Any(identity, static (node, id) => id.IsReferencedBy(node));
-            if (found)
+            statement = labeled.Statement;
+        }
+
+        if (statement is LocalDeclarationStatementSyntax { IsConst: false } declaration)
+        {
+            foreach (var declarator in declaration.Declaration.Variables)
+            {
+                if (References(function, declarator, declarator.Identifier.ValueText, model))
+                {
+                    return true;
+                }
+            }
+        }
+
+        foreach (var node in statement.DescendantNodes(static n => n is not (BlockSyntax or AnonymousFunctionExpressionSyntax)))
+        {
+            if (node is SingleVariableDesignationSyntax designation &&
+                References(function, designation, designation.Identifier.ValueText, model))
             {
                 return true;
             }
         }
 
         return false;
+    }
+
+    internal static bool References(StatementSyntax function, SyntaxNode declaring, string name, SemanticModel model)
+    {
+        var identity = SwitchSectionLocals.LocalIdentity.Of(declaring, name, model);
+        return function
+            .DescendantNodes()
+            .AsStackEnumerable()
+            .Any(identity, static (node, id) => id.IsReferencedBy(node));
     }
 
     private static int[][] FindUses(IReadOnlyList<StatementSyntax> statements, SemanticModel model)

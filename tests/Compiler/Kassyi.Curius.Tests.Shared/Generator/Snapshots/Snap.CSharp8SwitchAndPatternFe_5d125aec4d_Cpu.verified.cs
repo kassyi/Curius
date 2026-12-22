@@ -116,7 +116,7 @@ case 0: return System_Nullable<int>(5);
 default: return __curius_type<System_Nullable<int>>();
 }
 }());
-auto __curius_id_3_Local = [&](int __curius_id_4_x) {
+auto __curius_id_3_Local = [&](int __curius_id_4_x) -> int {
 return ([&]() {
 switch(__curius_id_4_x)
 {

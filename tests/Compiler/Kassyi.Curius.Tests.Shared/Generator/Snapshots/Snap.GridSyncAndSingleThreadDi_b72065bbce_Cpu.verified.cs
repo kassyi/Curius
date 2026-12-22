@@ -2388,7 +2388,7 @@ __curius_array_at(__curius_ctx->__curius_id_0_counters, 1, 1110204274u)=__curius
 }
 if((threadIdx.x|threadIdx.y|threadIdx.z|blockIdx.x|blockIdx.y|blockIdx.z)==0)
 {
-auto __curius_id_8_LocalCombine = [&](int __curius_id_9_x, int __curius_id_10_y) {
+auto __curius_id_8_LocalCombine = [&](int __curius_id_9_x, int __curius_id_10_y) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_9_x,10),__curius_id_10_y);
 }
 ;
