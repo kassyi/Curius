@@ -69,9 +69,18 @@ internal static class SwitchStatementFlattener
         var caseTargets = ImmutableArray.CreateBuilder<SwitchCaseTarget>();
         string? defaultLabel = null;
 
-        // var <temp> = <expression>;
+        // var <temp> = <expression>; or <governing type> <temp> = <expression>;
+        // [WHY] C# converts the operand once, before the dispatch. A var would hold the operand before a user-defined
+        // conversion, and in managed C# every comparison with a case would then call the operator again (#2867)
+        var declaration = LoweringSyntax.DeclareLocal(temp.Identifier.ValueText, expression.WithoutTrivia());
+        if (semanticModel != null && SwitchGoverningType.GetConverted(node, semanticModel) is { } convertedType)
+        {
+            declaration = declaration.WithDeclaration(
+                declaration.Declaration.WithType(convertedType.ToCsharpTypeSyntax()));
+        }
+
         var dispatch = ImmutableArray.CreateBuilder<StatementSyntax>();
-        dispatch.Add(LoweringSyntax.DeclareLocal(temp.Identifier.ValueText, expression.WithoutTrivia()));
+        dispatch.Add(declaration);
         for (var i = 0; i < node.Sections.Count; i++)
         {
             sectionLabels[i] = $"{CuriusInternalNames.Lowering.LabelPrefix}SwitchSection_{id}_{i}";
