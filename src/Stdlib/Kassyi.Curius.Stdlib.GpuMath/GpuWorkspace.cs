@@ -245,8 +245,9 @@ public class GpuWorkspace : IGpuResourceScope
     /// Whether to create and use an isolated CUDA context instead of the shared global context. The calls that
     /// Curius makes for itself (allocations, frees, waits for its own streams) are made in relaxed capture mode, so
     /// they work while any stream captures in global or thread-local mode, with three exceptions: a wait for the
-    /// stream of Curius itself while that stream captures is refused with a <see cref="NotSupportedException"/>,
-    /// because a capture cannot record a wait; the first load of a module invalidates a capture; and the launch methods
+    /// stream of this workspace while that stream captures cannot be recorded, so an operation that reads a value back
+    /// throws <see cref="NotSupportedException"/> or, where it has no check of its own, fails with the error of the
+    /// driver and invalidates the capture; the first load of a module invalidates a capture; and the launch methods
     /// that Curius generates for kernels can call <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>,
     /// <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly, in Debug and Release builds, so call no generated
     /// launch method while another stream captures in global mode.
