@@ -13,5 +13,11 @@ internal enum IrSplitLoweringFailureKind
     OpaqueStatement,
 
     /// <summary>Applying a statement's split plan was skipped (<see cref="IrSpillApplySkip"/>).</summary>
-    Skip
+    Skip,
+
+    /// <summary>
+    /// The method body holds a statement the lowering has no rule for yet: a <see langword="do"/>,
+    /// <see langword="for"/> or <see langword="foreach"/> loop, a jump or a labeled statement.
+    /// </summary>
+    UnsupportedStatement
 }

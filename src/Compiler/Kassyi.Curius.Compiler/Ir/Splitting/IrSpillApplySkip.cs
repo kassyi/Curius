@@ -48,9 +48,10 @@ internal enum IrSpillApplySkip
     OverflowContextOperand,
 
     /// <summary>
-    /// The condition of a <see langword="while"/> loop holds a split: it is evaluated before every iteration, so what
-    /// it evaluates before the split goes where the loop is flattened, not before the statement; the syntax passes
-    /// lower it in their second round.
+    /// The header of a loop holds a split (the condition of a <see langword="while"/> or <see langword="do"/>, the
+    /// initializers, condition or incrementors of a <see langword="for"/>, the collection of a
+    /// <see langword="foreach"/>): what it evaluates before the split goes where the loop is flattened, not before the
+    /// statement; the syntax passes lower it in their second round.
     /// </summary>
     LoopCondition,
 

@@ -131,10 +131,11 @@ public static class Cases
         var result = data.AsSpan();
     }
 
+    // The loops below convert each element, a foreach shape that the IR keeps opaque
     [GpuKernel]
     public static void BarrierInLoop(int[] data)
     {
-        for (var i = 0; i < 2; i++)
+        foreach (long value in data)
         {
             Gpu.SyncThreads();
         }
@@ -156,7 +157,7 @@ public static class Cases
     [GpuKernel]
     public static void FenceInLoop(int[] data)
     {
-        for (var i = 0; i < 2; i++)
+        foreach (long value in data)
         {
             Gpu.ThreadFence();
         }
@@ -177,12 +178,12 @@ public static class Cases
     }
 
     [GpuKernel]
-    public static void RemovedBarrierInLoop(int[] data, int n)
+    public static void RemovedBarrierInLoop(int[] data)
     {
-        for (int i = 0; i < n; i++)
+        foreach (long value in data)
         {
             RemovedBarrier();
-            data[i] = i;
+            data[0] = (int)value;
         }
     }
 
