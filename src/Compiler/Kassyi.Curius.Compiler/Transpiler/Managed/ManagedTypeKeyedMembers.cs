@@ -98,7 +98,7 @@ internal static class ManagedTypeKeyedMembers
         var compilation = model.Compilation;
         if (use is CastExpressionSyntax cast &&
             model.GetSymbol(cast) is IMethodSymbol { MethodKind: MethodKind.Conversion } written &&
-            AsOperatorScopeStruct(written, compilation) is { } castStruct &&
+            GetScopeStruct(written, compilation) is { } castStruct &&
             model.GetTypeSymbol(cast) is { IsRefLikeType: false } castType)
         {
             into.Add(new TypeKeyedOperator(castStruct, castType));
@@ -115,14 +115,14 @@ internal static class ManagedTypeKeyedMembers
         {
             // C# takes no ref struct as a type argument, so no call can pass it through a scope (CURI0128)
             if (conversion.OperatorMethod is { } method && conversion.Type is { IsRefLikeType: false } type &&
-                AsOperatorScopeStruct(method, compilation) is { } converted)
+                GetScopeStruct(method, compilation) is { } converted)
             {
                 into.Add(new TypeKeyedOperator(converted, type));
             }
         }
 
         if (StructTruthOperatorEmitter.FindImplicitTest(operation) is { } test &&
-            AsOperatorScopeStruct(test, compilation) is { } tested)
+            GetScopeStruct(test, compilation) is { } tested)
         {
             into.Add(new TypeKeyedOperator(tested, null));
         }
@@ -152,16 +152,6 @@ internal static class ManagedTypeKeyedMembers
         FindOperatorScopes(node, model, scopes);
         return scopes.Count > 0;
     }
-
-    /// <summary>
-    /// The closed struct of a conversion or a truth operator, <paramref name="method"/>, whose code may reach a
-    /// <c>SharedMemory&lt;T&gt;</c> declaration (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
-    /// </summary>
-    public static INamedTypeSymbol? AsOperatorScopeStruct(IMethodSymbol method, Compilation compilation) =>
-        AsScopeStruct(method.ContainingType, compilation) is { } closedStruct &&
-        SharedMemoryReach.MayReach(method, compilation)
-            ? closedStruct
-            : null;
 
     // The closed structs whose members the targets of a deconstruction write, nested tuples and parentheses included:
     // the first one, and the first other one, which no one scope serves together with it
@@ -227,13 +217,14 @@ internal static class ManagedTypeKeyedMembers
     }
 
     /// <summary>
-    /// The closed struct whose type-key scope a use of <paramref name="property"/> needs: its containing type when that
-    /// is a generic struct that declares <c>SharedMemory&lt;T&gt;</c> and an accessor of the property may reach a
-    /// declaration (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
+    /// The closed struct whose type-key scope a use of <paramref name="member"/> (a property, a constructor, a
+    /// conversion or a truth operator) needs: its containing type when that is a generic struct that declares
+    /// <c>SharedMemory&lt;T&gt;</c> and the code of the member may reach a declaration
+    /// (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
     /// </summary>
-    public static INamedTypeSymbol? GetScopeStruct(IPropertySymbol property, Compilation compilation) =>
-        AsScopeStruct(property.ContainingType, compilation) is { } closedStruct &&
-        SharedMemoryReach.MayReach(property, compilation)
+    public static INamedTypeSymbol? GetScopeStruct(ISymbol member, Compilation compilation) =>
+        AsScopeStruct(member.ContainingType, compilation) is { } closedStruct &&
+        SharedMemoryReach.MayReach(member, compilation)
             ? closedStruct
             : null;
 
