@@ -1900,7 +1900,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_Memory_Int32(in global::System.Nullable<global::System.Memory<global::System.Int32>> host, ref AotContexts.__curius_nullable_of_Memory_Int32 native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
@@ -2361,7 +2361,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_PackedViewBag(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Layout.PackedViewBag> host, ref AotContexts.__curius_nullable_of_PackedViewBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
