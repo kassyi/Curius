@@ -6,9 +6,11 @@
 // versions of this script wrote tmp/status/registry.md with a "Display name" column; that file is read once to start
 // the new one and is never written, so a worktree that still runs an older version cannot erase the new rows.
 // Usage:
-//   node scripts/agent/chat-registry.js --hook                       SessionStart hook: adds a pending row, tells the chat to register
+//   node scripts/agent/chat-registry.js --hook                       SessionStart hook: tells the chat to register; writes nothing
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call <call> --topic <topic> [--state <s>]
 //   node scripts/agent/chat-registry.js resolve <call>               prints the ref; exit 1 when unknown, 2 when ambiguous
+//   node scripts/agent/chat-registry.js archive <live ref>... [--ended <session>[,<session>...]]
+//                                                                    moves the rows of ended chats to chat-registry-archive.md
 //   node scripts/agent/chat-registry.js show                         prints the registry
 //   node scripts/agent/chat-registry.js --self-test                  checks the parser and the writer on a temporary file
 'use strict';
@@ -16,10 +18,11 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> '
-    + '--topic <topic> [--state <s>] | resolve <call> | show | --self-test)';
+    + '--topic <topic> [--state <s>] | resolve <call> '
+    + '| archive <live ref>... [--ended <session>[,<session>...]] | show | --help | --self-test)';
 
 const header = [
     '# Chat registry (topics and send targets)',
@@ -52,17 +55,20 @@ function registryPath() {
     }
 }
 
-// Splits the file into the text before the table, the table rows (cells), and the text after it.
+// Splits the file into the text before the table, the table rows (cells), and the text after it. "dropped" counts the
+// rows and columns that the next write would lose.
 function parse(text) {
     const lines = text.split(/\r?\n/);
     const first = lines.findIndex((l) => l.startsWith('| Call name'));
-    if (first < 0) return { before: lines, rows: [], after: [] };
+    if (first < 0) return { before: lines, rows: [], after: [], dropped: 0 };
     let end = first;
     while (end < lines.length && lines[end].startsWith('|')) end++;
     const titles = lines[first].split('|').slice(1, -1).map((c) => c.trim());
     const keys = titles.map((t) => headerKeys[t]);
+    let dropped = 0;
     for (const t of titles.filter((t) => !headerKeys[t])) {
         process.stderr.write(`chat-registry: unknown column "${t}" is dropped on the next write\n`);
+        dropped++;
     }
     const rows = [];
     for (const line of lines.slice(first + 2, end)) {
@@ -70,20 +76,25 @@ function parse(text) {
         const cells = line.split('|').slice(1, -1).map((c) => unescapeCell(c.trim()));
         if (cells.length !== keys.length) {
             process.stderr.write(`chat-registry: a row with ${cells.length} cells instead of ${keys.length} is dropped on the next write: ${line}\n`);
+            dropped++;
             continue;
         }
         const row = {};
         keys.forEach((k, i) => { if (columns.includes(k)) row[k] = cells[i]; });
         rows.push(row);
     }
-    return { before: lines.slice(0, first), rows, after: lines.slice(end) };
+    return { before: lines.slice(0, first), rows, after: lines.slice(end), dropped };
+}
+
+function renderRow(row) {
+    return `| ${columns.map((k) => escapeCell(row[k] || '-')).join(' | ')} |`;
 }
 
 function render(model) {
     const table = [
         header[4],
         header[5],
-        ...model.rows.map((r) => `| ${columns.map((k) => escapeCell(r[k] || '-')).join(' | ')} |`),
+        ...model.rows.map(renderRow),
     ];
     const before = model.before.length ? model.before : header.slice(0, 4);
     return [...before, ...table, ...model.after].join('\n').replace(/\n*$/, '\n');
@@ -120,11 +131,15 @@ function unescapeCell(value) {
     return value.replace(/&(amp|#124);/g, (_, entity) => (entity === 'amp' ? '&' : '|'));
 }
 
-// Writes through a temporary file and a rename, so a reader never sees a half-written registry.
+// Both writers go through a temporary file and a rename, so a reader never sees a half-written registry.
 function save(file, model) {
+    writeWhole(file, render(model));
+}
+
+function writeWhole(file, text) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, render(model), 'utf8');
+    fs.writeFileSync(tmp, text, 'utf8');
     fs.renameSync(tmp, file);
 }
 
@@ -150,6 +165,71 @@ function withLock(file, fn) {
         fs.closeSync(fd);
         fs.rmSync(lock, { force: true });
     }
+}
+
+// The archive stands beside the registry and is only ever added to. No command reads its rows back.
+function archivePath(file) {
+    const { dir, name, ext } = path.parse(file);
+    return path.join(dir, `${name}-archive${ext}`);
+}
+
+const archiveHeader = [
+    '# Chat registry archive',
+    '',
+    'Rows of ended chats, moved out of the chat registry. For reference only: `resolve` does not read this file.',
+    '',
+    header[4],
+    header[5],
+];
+
+// Adds rows at the end of the archive and keeps every existing line as it is. A row that is already there is not added
+// again, so a run that failed between the two files can be repeated.
+function appendToArchive(file, rows) {
+    const text = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : archiveHeader.join('\n');
+    const eol = text.includes('\r\n') ? '\r\n' : '\n';
+    const lines = text.trimEnd().split(/\r?\n/);
+    const table = lines.indexOf(header[4]);
+    if (table < 0 || !lines.slice(table).every((l) => l.startsWith('|'))) {
+        throw new Error(`${file} does not end with the registry table; nothing was changed`);
+    }
+    const known = new Set(lines);
+    const added = rows.map(renderRow).filter((l) => !known.has(l));
+    writeWhole(file, [...lines, ...added, ''].join(eol));
+}
+
+function hasRef(row) {
+    return Boolean(row.ref) && row.ref !== '-';
+}
+
+// A row without a ref waits for its registration, unless its state already says that the chat has ended. No list of refs
+// can show that the chat of a waiting row has ended.
+function isWaiting(row) {
+    return !hasRef(row) && !/^ended\b/.test(row.state);
+}
+
+// Moves every registered row whose ref is not live, and the waiting rows whose session is in "ended". Every check comes
+// before the first write. The archive is written before the registry, so a failure in between never loses a row.
+function archiveRows(file, live, ended, ownSession) {
+    return withLock(file, () => {
+        const model = load(file);
+        if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
+        const missingRefs = [...live].filter((ref) => !model.rows.some((r) => hasRef(r) && r.ref === ref));
+        if (missingRefs.length > 0) throw new Error(`no row has the live ref ${missingRefs.join(', ')}; nothing was changed`);
+        const missingSessions = [...ended].filter((id) => !model.rows.some((r) => isWaiting(r) && r.session === id));
+        if (missingSessions.length > 0) {
+            throw new Error(`no row waiting for registration has the session ${missingSessions.join(', ')}; nothing was changed`);
+        }
+        const stays = (r) => (isWaiting(r) ? !ended.has(r.session) : live.has(r.ref));
+        const kept = model.rows.filter(stays);
+        const moved = model.rows.filter((r) => !stays(r));
+        const own = moved.find((r) => r.session === ownSession);
+        if (own) throw new Error(`the row of this chat [${own.ref}] would be archived: pass its ref too; nothing was changed`);
+        if (moved.length > 0) {
+            appendToArchive(archivePath(file), moved);
+            save(file, { ...model, rows: kept });
+        }
+        return { kept, moved };
+    });
 }
 
 function pendingRow(session) {
@@ -195,19 +275,8 @@ function runHook() {
     try { input = JSON.parse(readStdin() || '{}'); } catch (_) { return 0; }
     const session = input.session_id;
     if (typeof session !== 'string' || !session) return 0;
-    try {
-        const file = registryPath();
-        withLock(file, () => {
-            const model = load(file);
-            if (!model.rows.some((r) => r.session === session)) {
-                model.rows.push(pendingRow(session));
-                save(file, model);
-            }
-        });
-    } catch (err) {
-        // A hook must not break a session start: report on stderr and still give the chat its instructions.
-        process.stderr.write(`chat-registry: could not update the registry: ${err.message}\n`);
-    }
+    // No row is written here: "set" adds it. Most chats that never register are closed before their first prompt, and at
+    // this point they look like any new chat (the file of transcript_path does not exist yet), so their rows would pile up.
     process.stdout.write(JSON.stringify({
         hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: registerContext(session) },
     }));
@@ -244,6 +313,121 @@ function runResolve(call) {
     }
     console.log(hits[0].ref);
     return 0;
+}
+
+// Reads its own arguments: an unknown option must stop the command, because a misread list would move live rows.
+function runArchive(args) {
+    const live = new Set();
+    const ended = new Set();
+    for (let i = 0; i < args.length; i++) {
+        if (args[i] === '--ended') {
+            const ids = (args[++i] || '').split(',');
+            if (ids.some((id) => !id || id.startsWith('-'))) { console.error(`--ended needs session IDs\n${usage}`); return 1; }
+            ids.forEach((id) => ended.add(id));
+        } else if (!args[i] || args[i].startsWith('-')) {
+            console.error(`unknown argument "${args[i]}"\n${usage}`);
+            return 1;
+        } else live.add(args[i]);
+    }
+    if (live.size === 0) { console.error(`archive needs the refs of the live chats\n${usage}`); return 1; }
+    const { kept, moved } = archiveRows(registryPath(), live, ended, process.env.CLAUDE_CODE_SESSION_ID);
+    for (const r of moved) console.log(`archived: ${r.call} [${r.ref}] ${r.session}`);
+    for (const r of kept.filter(isWaiting)) console.log(`kept, waiting for registration: ${r.session}`);
+    console.log(`${moved.length} archived, ${kept.length} kept`);
+    return 0;
+}
+
+// Returns the names of the failed checks of "archive" and of the hook, on files in dir.
+function archiveSelfTest(dir) {
+    const failed = [];
+    const check = (name, passed) => { if (!passed) failed.push(name); };
+    const file = path.join(dir, 'archive-case.md');
+    const archive = path.join(dir, 'archive-case-archive.md');
+    const row = (call, ref, session) => ({ call, ref, session, topic: `a|b & ${call}`, state: 'active' });
+    const start = (...rows) => {
+        fs.rmSync(archive, { force: true });
+        save(file, { before: [], rows, after: ['', 'text after the table'] });
+    };
+    const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
+    const sessions = (f) => (fs.existsSync(f) ? parse(read(f)).rows.map((r) => r.session).join() : null);
+    const refuses = (name, live, ended, own) => {
+        const before = [read(file), read(archive)];
+        let threw = false;
+        try { archiveRows(file, new Set(live), new Set(ended), own); } catch (_) { threw = true; }
+        check(name, threw && read(file) === before[0] && read(archive) === before[1] && !fs.existsSync(`${file}.lock`));
+    };
+    const rows = [row('one', 'r1', 's1'), row('two', 'r2', 's2'), pendingRow('p1'), pendingRow('p2'), row('two', 'r3', 's3')];
+
+    start(...rows);
+    refuses('a live ref without a row', ['r1', 'gone'], []);
+    refuses('the ref of a waiting row', ['r1', '-'], []);
+    refuses('an ended session without a row', ['r1'], ['gone']);
+    refuses('an ended session that is registered', ['r1'], ['s2']);
+    refuses('the row of the calling chat', ['r1'], [], 's2');
+    refuses('the waiting row of the calling chat', ['r1'], ['p1'], 'p1');
+
+    archiveRows(file, new Set(['r1', 'r2', 'r3']), new Set(), 's1');
+    check('nothing to move creates no archive', read(archive) === null);
+    archiveRows(file, new Set(['r1', 'r3']), new Set(['p1']), 's1');
+    check('only ended rows move', sessions(file) === 's1,p2,s3' && sessions(archive) === 's2,p1');
+    check('cells survive the move', parse(read(archive)).rows[0].topic === 'a|b & two');
+    check('text after the table stays', read(file).includes('text after the table'));
+    const first = read(archive).trimEnd();
+    archiveRows(file, new Set(['r1']), new Set());
+    check('a second run adds to the archive', read(archive).startsWith(first) && sessions(archive) === 's2,p1,s3');
+    const settled = [read(file), read(archive)];
+    archiveRows(file, new Set(['r1']), new Set());
+    check('nothing to move changes nothing', read(file) === settled[0] && read(archive) === settled[1]);
+
+    // The registry cannot be written after the archive was: the row stays in both, and the next run adds no copy.
+    start(...rows);
+    const blocker = `${file}.${process.pid}.tmp`;
+    fs.mkdirSync(blocker);
+    let threw = false;
+    try { archiveRows(file, new Set(['r1', 'r3']), new Set()); } catch (_) { threw = true; }
+    check('a failed registry write loses no row', threw && sessions(file) === 's1,s2,p1,p2,s3' && sessions(archive) === 's2');
+    fs.rmSync(blocker, { recursive: true });
+    archiveRows(file, new Set(['r1', 'r3']), new Set());
+    check('the repeated run adds no copy', sessions(file) === 's1,p1,p2,s3' && sessions(archive) === 's2');
+
+    // A row without a ref moves when its state says that the chat has ended; any other state keeps it.
+    start(rows[0], { ...pendingRow('p3'), state: 'ended (never registered)' }, { ...pendingRow('p4'), state: 'unknown' });
+    archiveRows(file, new Set(['r1']), new Set());
+    check('a row marked as ended moves without a ref', sessions(file) === 's1,p4' && sessions(archive) === 'p3');
+
+    start(...rows);
+    fs.writeFileSync(archive, `${archiveHeader.join('\n')}\n\nnotes\n`);
+    refuses('an archive that does not end with the table', ['r1'], []);
+
+    // The command line. The environment of the caller must not decide the result.
+    const run = (args, input = '', own = '') => spawnSync(process.execPath, [__filename, ...args], {
+        encoding: 'utf8', input, env: { ...process.env, CHAT_REGISTRY_FILE: file, CLAUDE_CODE_SESSION_ID: own },
+    });
+    start(...rows);
+    const untouched = read(file);
+    for (const args of [[], ['--ended', 'p1'], ['r1', '--ended'], ['r1', '--ended', 'p1,'], ['r1', '--live', 'r2']]) {
+        check(`archive ${args.join(' ')} is refused`, run(['archive', ...args]).status === 1 && read(file) === untouched);
+    }
+    check('archive takes the calling chat from the environment', run(['archive', 'r2'], '', 's1').status === 1
+        && read(file) === untouched);
+    check('archive on the command line', run(['archive', 'r1', 'r2', '--ended', 'p1,p2'], '', 's1').status === 0
+        && sessions(file) === 's1,s2' && sessions(archive) === 'p1,p2,s3');
+
+    // The hook always exits 0 and writes no row.
+    const beforeHook = read(file);
+    const hook = run(['--hook'], JSON.stringify({ session_id: 'new-1', source: 'startup' }));
+    check('the hook tells the chat to register', hook.status === 0
+        && JSON.parse(hook.stdout).hookSpecificOutput.additionalContext.includes('--session new-1 '));
+    for (const input of ['', '{', 'null', '[]', '{"session_id":1}']) {
+        const bad = run(['--hook'], input);
+        check(`the hook exits 0 on the input "${input}"`, bad.status === 0 && bad.stdout === '');
+    }
+    check('the hook leaves the registry alone', read(file) === beforeHook);
+
+    fs.writeFileSync(file, `${header.join('\n')}\n| one | r1 | s1 | t | active |\n| two | r2 | broken |\n`);
+    fs.rmSync(archive, { force: true });
+    refuses('a registry with an unreadable row', ['r1'], []);
+    return failed;
 }
 
 function selfTest() {
@@ -285,6 +469,9 @@ function selfTest() {
     fs.utimesSync(legacy, earlier, earlier);
     const kept = load(file).rows;
     ok = ok && kept.length === 1 && kept[0].call === 'delta';
+    const failed = archiveSelfTest(dir);
+    for (const name of failed) console.error(`failed: ${name}`);
+    ok = ok && failed.length === 0;
     fs.rmSync(dir, { recursive: true, force: true });
     console.log(ok ? 'self-test passed' : 'self-test FAILED');
     return ok ? 0 : 1;
@@ -294,9 +481,11 @@ function main(argv) {
     const opts = readArgs(argv);
     if (opts.hook) return runHook();
     if (opts['self-test']) return selfTest();
+    if (opts.help) { console.log(usage); return 0; }
     const cmd = opts._[0];
     if (cmd === 'set') return runSet(opts);
     if (cmd === 'resolve') return runResolve(opts._[1]);
+    if (cmd === 'archive') return runArchive(argv.slice(argv.indexOf('archive') + 1));
     if (cmd === 'show') {
         // Through load, so that rows still only in the older registry.md are shown as resolve sees them.
         const model = load(registryPath());
