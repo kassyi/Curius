@@ -108,13 +108,15 @@ function load(file) {
     const legacy = path.join(path.dirname(file), 'registry.md');
     const hasLegacy = legacy !== file && fs.existsSync(legacy);
     if (!fs.existsSync(file)) {
-        const rows = hasLegacy ? parse(fs.readFileSync(legacy, 'utf8')).rows : [];
-        return { before: header.slice(0, 4), rows, after: [] };
+        const { rows, dropped } = hasLegacy ? parse(fs.readFileSync(legacy, 'utf8')) : { rows: [], dropped: 0 };
+        return { before: header.slice(0, 4), rows, after: [], dropped };
     }
     const model = parse(fs.readFileSync(file, 'utf8'));
     if (hasLegacy && fs.statSync(legacy).mtimeMs > fs.statSync(file).mtimeMs) {
         const known = new Set(model.rows.map((r) => r.session));
-        for (const r of parse(fs.readFileSync(legacy, 'utf8')).rows) {
+        const older = parse(fs.readFileSync(legacy, 'utf8'));
+        model.dropped += older.dropped;
+        for (const r of older.rows) {
             if (r.session && r.session !== '-' && !known.has(r.session)) model.rows.push(r);
         }
     }
@@ -214,16 +216,21 @@ function archiveRows(file, live, ended, ownSession) {
         const model = load(file);
         if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
         const missingRefs = [...live].filter((ref) => !model.rows.some((r) => hasRef(r) && r.ref === ref));
-        if (missingRefs.length > 0) throw new Error(`no row has the live ref ${missingRefs.join(', ')}; nothing was changed`);
+        if (missingRefs.length > 0) {
+            throw new Error(`no row has the live ref ${missingRefs.join(', ')}; nothing was changed`);
+        }
         const missingSessions = [...ended].filter((id) => !model.rows.some((r) => isWaiting(r) && r.session === id));
         if (missingSessions.length > 0) {
-            throw new Error(`no row waiting for registration has the session ${missingSessions.join(', ')}; nothing was changed`);
+            const list = missingSessions.join(', ');
+            throw new Error(`no row waiting for registration has the session ${list}; nothing was changed`);
         }
         const stays = (r) => (isWaiting(r) ? !ended.has(r.session) : live.has(r.ref));
         const kept = model.rows.filter(stays);
         const moved = model.rows.filter((r) => !stays(r));
         const own = moved.find((r) => r.session === ownSession);
-        if (own) throw new Error(`the row of this chat [${own.ref}] would be archived: pass its ref too; nothing was changed`);
+        if (own) {
+            throw new Error(`the row of this chat [${own.ref}] would be archived: pass its ref too; nothing was changed`);
+        }
         if (moved.length > 0) {
             appendToArchive(archivePath(file), moved);
             save(file, { ...model, rows: kept });
@@ -330,7 +337,10 @@ function runArchive(args) {
         } else live.add(args[i]);
     }
     if (live.size === 0) { console.error(`archive needs the refs of the live chats\n${usage}`); return 1; }
-    const { kept, moved } = archiveRows(registryPath(), live, ended, process.env.CLAUDE_CODE_SESSION_ID);
+    // Without the session of the caller, its own row could move unnoticed.
+    const own = process.env.CLAUDE_CODE_SESSION_ID;
+    if (!own) { console.error('archive runs inside a Claude chat: CLAUDE_CODE_SESSION_ID is not set'); return 1; }
+    const { kept, moved } = archiveRows(registryPath(), live, ended, own);
     for (const r of moved) console.log(`archived: ${r.call} [${r.ref}] ${r.session}`);
     for (const r of kept.filter(isWaiting)) console.log(`kept, waiting for registration: ${r.session}`);
     console.log(`${moved.length} archived, ${kept.length} kept`);
@@ -400,7 +410,7 @@ function archiveSelfTest(dir) {
     refuses('an archive that does not end with the table', ['r1'], []);
 
     // The command line. The environment of the caller must not decide the result.
-    const run = (args, input = '', own = '') => spawnSync(process.execPath, [__filename, ...args], {
+    const run = (args, input = '', own = 's1') => spawnSync(process.execPath, [__filename, ...args], {
         encoding: 'utf8', input, env: { ...process.env, CHAT_REGISTRY_FILE: file, CLAUDE_CODE_SESSION_ID: own },
     });
     start(...rows);
@@ -408,9 +418,12 @@ function archiveSelfTest(dir) {
     for (const args of [[], ['--ended', 'p1'], ['r1', '--ended'], ['r1', '--ended', 'p1,'], ['r1', '--live', 'r2']]) {
         check(`archive ${args.join(' ')} is refused`, run(['archive', ...args]).status === 1 && read(file) === untouched);
     }
-    check('archive takes the calling chat from the environment', run(['archive', 'r2'], '', 's1').status === 1
+    check('archive takes the calling chat from the environment', run(['archive', 'r2']).status === 1
         && read(file) === untouched);
-    check('archive on the command line', run(['archive', 'r1', 'r2', '--ended', 'p1,p2'], '', 's1').status === 0
+    check('archive without live refs says so', run(['archive']).stderr.includes('needs the refs'));
+    check('archive without the session of the caller is refused', run(['archive', 'r1'], '', '').status === 1
+        && read(file) === untouched);
+    check('archive on the command line', run(['archive', 'r1', 'r2', '--ended', 'p1,p2']).status === 0
         && sessions(file) === 's1,s2' && sessions(archive) === 'p1,p2,s3');
 
     // The hook always exits 0 and writes no row.
@@ -427,6 +440,15 @@ function archiveSelfTest(dir) {
     fs.writeFileSync(file, `${header.join('\n')}\n| one | r1 | s1 | t | active |\n| two | r2 | broken |\n`);
     fs.rmSync(archive, { force: true });
     refuses('a registry with an unreadable row', ['r1'], []);
+
+    // The rows of a newer registry.md are merged, so an unreadable row there stops the command as well.
+    start(...rows);
+    const legacy = path.join(dir, 'registry.md');
+    fs.writeFileSync(legacy, `${header.slice(4).join('\n')}\n| old | r8 | s8 | t | active |\n| two | r2 | broken |\n`);
+    const later = new Date(Date.now() + 60000);
+    fs.utimesSync(legacy, later, later);
+    refuses('an older registry with an unreadable row', ['r1'], []);
+    fs.rmSync(legacy);
     return failed;
 }
 
