@@ -199,7 +199,7 @@ sequenceDiagram
 -   **Dependencies grant on evidence**: a job `--after` another is granted only when that job has a recorded outcome
     that lets it run (`succeeded`, or any outcome with `--keep-if-failed`), never because the other job is gone.
 -   **Order**: response ratio (`hrrn`, the default), then two fairness rules (`fairOrder`): a job that has waited longer
-    than max(`OverdueMs`, its typical run time) goes ahead, oldest first, and the others are taken round-robin across
+    than max(`OverdueMs`, its typical run time) goes ahead (of the others of its priority), oldest first, and the others are taken round-robin across
     worktrees (one job per worktree per round, the worktree served longest ago first; the slots and the GPU turns keep
     separate rotations, in memory only). EASY backfilling reserves the start of the first job of that order; `move`
     and `--before` place jobs ahead of all of it. `backfill` and `fifo` keep arrival order without the fairness rules.
@@ -420,9 +420,11 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     priority whose clock is furthest behind goes next. No priority starves, however many jobs a higher one queues. The
     order mixes the policy's own order, which holds within a priority, so the ratio, the round-robin and the bound on
     the wait decide between jobs of the same priority alone. A priority that had nothing waiting starts where the
-    others are: it brings no credit, and one that had the queue alone owes nothing for it. The slots and the turns of
-    each resource have their own clocks. A manual place still goes first, and its grant counts. What a GPU holder, a job
-    of `start <id>` on slots and a remote worker run is not counted. Running jobs are never stopped. The entries are in
+    others are: it brings no credit, and one that had the queue alone owes nothing for it (a grant that no other
+    priority waited for, and everything once nothing waits or runs). The slots, the turns of each resource and the jobs
+    that only a remote worker takes (`--remote`, `remote-only`) have their own clocks. A manual place still goes first,
+    and its grant counts, and so does that of a job that backfills. What a GPU holder, a job of `start <id>` on slots
+    and a job of the slots that a remote worker took run is not counted. Running jobs are never stopped. The entries are in
     `priorities.json` of the state directory (a damaged file is none, and logged), the clocks in memory only, as the
     round-robin is. `server.log` has who set what. The names come from the plugins (`chats`).
 -   **A slot follows the command**: when a client dies while its command runs on, the scheduler keeps the slot and polls

@@ -99,11 +99,27 @@ export class PriorityShares {
     return result;
   }
 
-  /** Records a grant: its priority was given that much run time. */
-  charge(kind: string, session: string | undefined, cost: number): void {
-    const { times } = this.clocksOf(kind);
+  /**
+   * Records a grant: its priority was given that much run time. `alone`: no other priority waited for it, so it took
+   * nothing from them, and they start again where it is now.
+   */
+  charge(kind: string, session: string | undefined, cost: number, alone = false): void {
+    const clocks = this.clocksOf(kind);
     const index = this.levelOf(session) - 1;
-    times[index] = (times[index] as number) + cost / (this.shares[index] as number);
+    const time = (clocks.times[index] as number) + cost / (this.shares[index] as number);
+    clocks.times[index] = time;
+    if (alone) {
+      clocks.base = Math.max(clocks.base, time);
+    }
+  }
+
+  /** Lets every priority start even again in the kinds that nothing waits for or runs in: what was owed is over. */
+  settle(busy: ReadonlySet<string>): void {
+    for (const [kind, clocks] of this.clocks) {
+      if (!busy.has(kind)) {
+        clocks.base = Math.max(clocks.base, ...clocks.times);
+      }
+    }
   }
 
   /** A copy to play the queue forward on. */

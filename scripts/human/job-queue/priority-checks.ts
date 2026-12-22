@@ -234,12 +234,142 @@ export function checkPriorityUncharged(assert: AssertModule): void {
   remote.priorities.charge("slots", "c", 1);
   assert.deepStrictEqual(next(remote), [6, 5], "a remote grant");
 
+  // The same while another priority waits for the slot, when a grant of the slots would count
+  const full = new Scheduler<SchedulerJob>(1, 0, "hrrn", 0, [], [worker]);
+  full.remoteStates().forEach((state) => (state.assumeProbeOk = true));
+  full.priorities.entries.set("a", entry("a", 1));
+  full.adopt(of("z", 1), 1000);
+  full.add(of("a", 2, 6000, { offload: "auto" }));
+  full.add(of("c", 3));
+  assert.deepStrictEqual(ids(full.grant(1000)), [2]);
+  assert.deepStrictEqual(next(full), [6, 5], "a remote grant beside a waiting job");
+
   const waits = scheduler(1);
   waits.add(of("a", 1, 60, { offload: "force" }));
   waits.add(of("a", 2, 6000));
   waits.add(of("c", 3));
   waits.order(1000);
   assert.deepStrictEqual(ids(waits.waiting.filter((j) => j.id > 1)), [2, 3], "a job for a remote worker alone");
+}
+
+/** Jobs that only a remote worker takes share it like the slots, and a priority that waits for it saves up no slots. */
+export function checkPriorityRemote(assert: AssertModule): void {
+  const cases = [
+    { mode: "prefer-remote", offload: "force" },
+    { mode: "remote-only", offload: "auto" },
+  ] as const;
+  for (const { mode, offload } of cases) {
+    const worker = makeRemote({ slots: 1, memoryMb: 6144, mode });
+    const s = new Scheduler<SchedulerJob>(1, 0, "hrrn", 0, [], [worker]);
+    s.remoteStates().forEach((state) => (state.assumeProbeOk = true));
+    s.priorities.entries.set("a", entry("a", 1));
+    for (let i = 0; i < 40; i++) {
+      s.add(of("a", 1 + i, 60, { offload }));
+      s.add(of("c", 101 + i, 60, { offload }));
+    }
+    const order = drain(s, 14);
+    assert.deepStrictEqual([count(order, "a"), count(order, "c")], [12, 2], `${mode} ${offload}: ${order.join("")}`);
+    // The worker has no record of the job, so its local run time counts: a job of 6 minutes is worth 6 of one
+    const long = new Scheduler<SchedulerJob>(1, 0, "hrrn", 0, [], [worker]);
+    long.remoteStates().forEach((state) => (state.assumeProbeOk = true));
+    long.priorities.entries.set("a", entry("a", 1));
+    for (let i = 0; i < 20; i++) {
+      long.add(of("a", 1 + i, 360, { offload }));
+      long.add(of("c", 101 + i, 60, { offload }));
+    }
+    const mixed = drain(long, 20);
+    assert.deepStrictEqual([count(mixed, "a"), count(mixed, "c")], [10, 10], `${mode} ${offload}: ${mixed.join("")}`);
+
+    // The local slot meanwhile: the last priority uses it alone, and the first one then brings no credit
+    for (let i = 0; i < 20; i++) {
+      s.add(of("c", 201 + i));
+    }
+    const local = (): string | undefined => {
+      s.running.filter((j) => j.remote === undefined).forEach((j) => s.detach(j));
+      return s.grant(1000).find((j) => j.remote === undefined)?.session;
+    };
+    assert.deepStrictEqual(Array.from({ length: 12 }, local), Array(12).fill("c"));
+    for (let i = 0; i < 30; i++) {
+      s.add(of("a", 301 + i));
+    }
+    assert.ok(count(Array.from({ length: 8 }, local), "c") >= 1, `${mode}: no credit from waiting for the worker`);
+  }
+}
+
+/** What a priority was given while no other one waited, or before all was idle, is not held against it. */
+export function checkPriorityOwesNothing(assert: AssertModule): void {
+  /** How many jobs of priority 1 go before the first of the last priority. */
+  const before = (s: Scheduler<SchedulerJob>): number => {
+    for (let i = 0; i < 40; i++) {
+      s.add(of("a", 1001 + i, 600));
+    }
+    s.add(of("c", 2000, 600));
+    s.order(1000);
+    return s.waiting.findIndex((j) => j.session === "c");
+  };
+  const fresh = before(scheduler(4));
+  assert.ok(fresh <= 1, `${fresh}`);
+
+  const together = scheduler(4);
+  for (let i = 0; i < 4; i++) {
+    together.add(of("c", 1 + i, 1800));
+  }
+  assert.strictEqual(together.grant(1000).length, 4);
+  assert.strictEqual(before(together), fresh, "granted in one pass, still running");
+
+  // A job of another priority that cannot be granted does not compete
+  const blocked = scheduler(4);
+  blocked.add(of("a", 1, 60, { after: 900 }));
+  blocked.add(of("c", 2, 7200));
+  assert.deepStrictEqual(ids(blocked.grant(1000)), [2]);
+  assert.strictEqual(before(blocked) - 1, fresh, "one long job beside a blocked one");
+
+  // Nor does one that waits for the GPU turn, or one of the same priority
+  const others = scheduler(1);
+  others.adopt(of("z", 1, 60, { gpuTurn: true, weight: 0 }), 1000);
+  others.add(of("a", 2, 60, { gpuTurn: true, weight: 0 }));
+  others.add(of("c", 3, 7200));
+  others.add(of("c", 4, 7200));
+  assert.deepStrictEqual(ids(others.grant(1000)), [3]);
+  assert.strictEqual(before(others) - 1, fresh, "beside a turn and a job of its own priority");
+
+  // Nothing waits, but what was granted still runs: the debt stays
+  const runs = scheduler(2);
+  runs.add(of("c", 1, 7200, { pin: 1 }));
+  runs.add(of("a", 2));
+  assert.strictEqual(runs.grant(1000).length, 2);
+  runs.order(1000);
+  assert.strictEqual(before(runs), 40, "not settled while jobs run");
+
+  // A command without a record counts as one minute
+  const unknown = scheduler(1);
+  unknown.add(of("c", 1, 60, { estimate: null, pin: 1 }));
+  unknown.add(of("a", 2));
+  unknown.grant(1000);
+  assert.strictEqual(before(unknown), 1 + 1, "one minute owed is less than one job of priority 1");
+  const sixth = Array.from({ length: 10 }, (_, i) => of("a", 10 + i));
+  const paid = unknown.priorities.mix("slots", [of("c", 1), ...sixth], () => Minute);
+  const place = paid.findIndex((j) => j.session === "c");
+  // Six jobs of one minute pay it back; whether the tie then goes to the seventh is up to the rounding
+  assert.ok(place === 6 || place === 7, `${place}`);
+
+  const rivals = scheduler(1);
+  rivals.add(of("c", 1, 7200, { pin: 1 }));
+  rivals.add(of("a", 2, 60));
+  assert.deepStrictEqual(ids(rivals.grant(1000)), [1]);
+  const owing = rivals.priorities.copy();
+  const next = (from: PriorityShares) => from.mix("slots", [of("c", 5), of("a", 6)], () => Minute)[0]?.session;
+  assert.strictEqual(before(rivals), 41, "a grant that another priority waited for counts");
+  assert.strictEqual(next(owing), "a");
+
+  // The same debt, over once the queue was empty
+  const idle = scheduler(1);
+  idle.add(of("c", 1, 7200, { pin: 1 }));
+  idle.add(of("a", 2, 60));
+  while (idle.grant(1000).length > 0) {
+    [...idle.running].forEach((j) => idle.detach(j));
+  }
+  assert.strictEqual(before(idle), fresh, "an idle queue settles what is owed");
 }
 
 /** The forecast plays the shares forward from where they are, and on its own copy. */
@@ -339,7 +469,7 @@ export function checkPriorityConfig(assert: AssertModule): void {
 export async function checkPriorityCommand(assert: AssertModule): Promise<void> {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-priority-"));
   const lines: string[] = [];
-  const start = async () => {
+  const start = async (configPath?: string) => {
     const server = new JobServer({
       slots: 1,
       memoryMb: 1e9,
@@ -347,6 +477,7 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
       port: 0,
       stateDir: directory,
       noMemoryWatch: true,
+      ...(configPath !== undefined ? { configPath } : {}),
       log: (text) => void lines.push(text),
     });
     server.scheduler.holdUntil = 0;
@@ -445,6 +576,17 @@ export async function checkPriorityCommand(assert: AssertModule): Promise<void> 
     assert.strictEqual((await request(next.port, { type: "priority" }))?.kept, false);
   } finally {
     await next.close();
+  }
+  const configPath = path.join(directory, "config.json");
+  fs.writeFileSync(
+    configPath,
+    JSON.stringify({ version: 1, entry: "x.js", plugins: [], priorities: { shares: [9, 1] } }),
+  );
+  const configured = await start(configPath);
+  try {
+    assert.deepStrictEqual(configured.server.scheduler.priorities.shares, [9, 1], "the shares of the configuration");
+  } finally {
+    await configured.close();
     fs.rmSync(directory, { recursive: true, force: true });
   }
 }
@@ -486,6 +628,8 @@ export const PriorityChecks: Record<string, (assert: AssertModule) => void | Pro
   checkPriorityBlockedJobs,
   checkPriorityKindsAndManual,
   checkPriorityUncharged,
+  checkPriorityRemote,
+  checkPriorityOwesNothing,
   checkPriorityForecast,
   checkPrioritiesFile,
   checkPriorityConfig,

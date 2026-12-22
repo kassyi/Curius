@@ -264,7 +264,8 @@ export function addCharge(reading: HeadroomReading, chargeMb: number, isJob = tr
  *     in turn (one job per worktree per round, the worktree served longest ago first), separately for the CPU slots
  *     and for the GPU turns.
  * The priorities of the chats (priority.ts) then mix that order by their shares, under every policy, again separately for
- * the slots and the turns; within a priority the order stays, and while no chat has a priority all of it does.
+ * the slots, the turns and the jobs that only a remote worker takes; within a priority the order stays, and while no
+ * chat has a priority all of it does.
  * The manual places (move --first, --before) go ahead of all of that, under every policy. Backfilling reserves the
  * start of the first job of that order as if every running job took its longest recorded time, and backfills nothing
  * while a running job has no recorded time or has run longer than all of them. Nothing is granted before `holdUntil`
@@ -1011,29 +1012,39 @@ export class Scheduler<J extends SchedulerJob> {
     return job.gpuTurn === true ? `turn:${resourceOf(job)}` : "slots";
   }
 
+  /** What the priorities share: kindOf, and apart from the slots the workers, for the jobs that only a worker takes. */
+  private shareKind(job: J, now: number): string {
+    const kind = this.kindOf(job);
+    return kind === "slots" && this.mustRunRemotely(job, now) ? "remote" : kind;
+  }
+
   /**
    * The run time a grant of the job takes from the share of its priority. Nothing for a job that no grant from the
    * order can take now: one that waits for another job or its client (a GPU holder waits for nothing else, and never
-   * comes here), and one for a remote worker alone.
+   * comes here).
    */
   private shareCost(job: J): number {
-    if (job.offload === "force" || this.isBlocked(job)) {
+    if (this.isBlocked(job)) {
       return 0;
     }
-    return Math.max(Scheduler.estimateOf(job)?.typicalMs ?? UnknownTypicalMs, 1000);
+    // A worker without a record of the job: its local run time, as while it waited
+    const estimate = Scheduler.estimateOf(job) ?? job.estimate;
+    return Math.max(estimate?.typicalMs ?? UnknownTypicalMs, 1000);
   }
 
   /** The jobs not placed by hand with the priorities mixed by their shares, in the places their kind had. */
-  private shareOrder(manual: (job: J) => boolean): J[] {
+  private shareOrder(now: number, manual: (job: J) => boolean): J[] {
+    const running = this.running.map((job) => (job.remote === undefined ? this.kindOf(job) : "remote"));
+    this.priorities.settle(new Set([...running, ...this.waiting.map((job) => this.shareKind(job, now))]));
     const kinds = new Map<string, J[]>();
     for (const job of this.waiting.filter((other) => !manual(other))) {
-      const kind = this.kindOf(job);
+      const kind = this.shareKind(job, now);
       kinds.set(kind, [...(kinds.get(kind) ?? []), job]);
     }
     const mixed = new Map(
       [...kinds].map(([kind, jobs]) => [kind, this.priorities.mix(kind, jobs, (job) => this.shareCost(job))] as const),
     );
-    return this.waiting.map((job) => (manual(job) ? job : (mixed.get(this.kindOf(job))?.shift() as J)));
+    return this.waiting.map((job) => (manual(job) ? job : (mixed.get(this.shareKind(job, now))?.shift() as J)));
   }
 
   /** One job per worktree per round, the worktrees ordered by when they were last served (never: first). */
@@ -1058,10 +1069,15 @@ export class Scheduler<J extends SchedulerJob> {
   }
 
   /** Records a grant from the order (not a GPU holder or a start by hand) for the round-robin and the priorities. */
-  private serve(job: J): void {
-    // A remote worker's grant takes no local slot
-    if (job.remote === undefined) {
-      this.priorities.charge(this.kindOf(job), job.session, this.shareCost(job));
+  private serve(job: J, now: number): void {
+    const kind = this.shareKind(job, now);
+    // A worker that takes a job of the slots takes no slot
+    if (job.remote === undefined || kind === "remote") {
+      const { priorities } = this;
+      const level = priorities.levelOf(job.session);
+      const competes = (other: J): boolean =>
+        priorities.levelOf(other.session) !== level && this.shareKind(other, now) === kind && !this.isBlocked(other);
+      priorities.charge(kind, job.session, this.shareCost(job), !this.waiting.some(competes));
     }
     let served = this.rotation.slots;
     if (job.gpuTurn === true) {
@@ -1092,7 +1108,7 @@ export class Scheduler<J extends SchedulerJob> {
     } else {
       this.waiting.sort(arrival);
     }
-    this.waiting.splice(0, this.waiting.length, ...this.shareOrder(manual));
+    this.waiting.splice(0, this.waiting.length, ...this.shareOrder(now, manual));
     const target = (job: J): J | undefined => (job.before !== null ? ids.get(job.before) : undefined);
     // The jobs on a cycle of --before (placeBefore refuses one, but a restart can bring it back) keep the policy order
     const cyclic = new Set<J>();
@@ -1216,7 +1232,7 @@ export class Scheduler<J extends SchedulerJob> {
           break;
         }
         take(head);
-        this.serve(head);
+        this.serve(head, now);
         state.generation++;
       }
     }
@@ -1254,7 +1270,7 @@ export class Scheduler<J extends SchedulerJob> {
         }
         this.chargeHeadroom(head, reading);
         take(head);
-        this.serve(head);
+        this.serve(head, now);
         state.generation++;
       }
     }
@@ -1272,7 +1288,7 @@ export class Scheduler<J extends SchedulerJob> {
         }
         candidate.remote = state.spec.name;
         take(candidate);
-        this.serve(candidate);
+        this.serve(candidate, now);
       }
     }
     for (;;) {
@@ -1297,7 +1313,7 @@ export class Scheduler<J extends SchedulerJob> {
       }
       this.chargeHeadroom(first, reading);
       take(first);
-      this.serve(first);
+      this.serve(first, now);
     }
     // Spillover remotes take eligible jobs only after local CPU slots are full
     for (const state of this.remotes.values()) {
@@ -1313,7 +1329,7 @@ export class Scheduler<J extends SchedulerJob> {
         }
         candidate.remote = state.spec.name;
         take(candidate);
-        this.serve(candidate);
+        this.serve(candidate, now);
       }
     }
     if (this.policy !== "fifo") {
@@ -1321,7 +1337,7 @@ export class Scheduler<J extends SchedulerJob> {
         job.backfilled = true;
         this.chargeHeadroom(job, reading);
         take(job);
-        this.serve(job);
+        this.serve(job, now);
       });
     }
     this.noteHeadroomWaits(short, fitting, now);
