@@ -63,14 +63,17 @@ internal static class IrCppLeafWriter
 
     /// <summary>
     /// Writes the C++ name the plan of names gives the variable of <paramref name="reference"/>, dereferenced in
-    /// parentheses when it is a parameter passed by reference (a C++ pointer).
+    /// parentheses when it is a parameter that the table of pointers of the context says is a C++ pointer.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The plan has no name for the variable.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The plan has no name for the variable, or the table of pointers has no entry for a parameter of its method.
+    /// </exception>
     public static void WriteVariable(IrVariableReference reference, in IrCppContext context)
     {
         var writer = context.Environment.Writer;
         var name = context.Names[reference.Variable];
-        if (reference.Variable is not { Kind: IrVariableKind.Parameter, RefKind: not RefKind.None })
+        if (reference.Variable is not { Kind: IrVariableKind.Parameter } parameter ||
+            !context.ParameterPointers.IsPointer(parameter))
         {
             writer.Append(name);
             return;

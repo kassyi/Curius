@@ -351,7 +351,7 @@ internal static class ManagedCSharpTranspiler
     // switches when the compilation is mutated (#1191). A void expression body that is a null-conditional access
     // calling an extension method on a binding is a block body: its access is written as a statement on the receiver
     // in a pattern variable (ManagedConditionalAccess)
-    private static MethodDeclarationSyntax WriteBody(MethodDeclarationSyntax method,
+    internal static MethodDeclarationSyntax WriteBody(MethodDeclarationSyntax method,
         MethodDeclarationSyntax declaration, ManagedExecutionRewriter rewriter, SemanticModel semanticModel)
     {
         if (declaration.ExpressionBody is { } arrow &&
