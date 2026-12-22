@@ -190,7 +190,7 @@ async function checkConfig(assert: AssertModule): Promise<void> {
     assert.strictEqual(runResult.status, UsageExitCode, "run with broken config exits with code 2");
     assert.match(runResult.stderr, /config/i);
 
-    const unusedPort = 20000 + Math.floor(Math.random() * 10000);
+    const unusedPort = await firstTestPort();
     const statusResult = spawnSync(process.execPath, [EntryScript, "status", "--port", String(unusedPort)], {
       encoding: "utf8",
       windowsHide: true,

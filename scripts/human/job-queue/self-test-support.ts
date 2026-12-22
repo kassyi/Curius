@@ -158,9 +158,9 @@ const TestPortProbeMs = 5000;
  * and that program then answers the test's clients. Any other outcome (accepted, another error, no answer) counts as
  * taken.
  */
-function portTaken(port: number): Promise<string | undefined> {
+function portTaken(port: number, connectTo: (port: number) => net.Socket): Promise<string | undefined> {
   return new Promise((resolve) => {
-    const socket = net.connect({ host: "127.0.0.1", port });
+    const socket = connectTo(port);
     const done = (reason: string | undefined): void => {
       socket.destroy();
       resolve(reason);
@@ -183,11 +183,15 @@ export function randomFirstTestPort(): number {
 /**
  * The first port of a self-test run; the run uses this one and the ports after it, `TestPortSpan` in all, and none of
  * them is in use when it is chosen. A first port whose span holds a port in use is drawn again, up to `attempts`
- * times; after that it fails, naming the ports it found taken. `pick` draws a first port (a check gives its own).
+ * times; after that it fails, naming the ports it found taken. `pick` draws a first port and `connectTo` starts the
+ * connection to a port (a check gives its own).
  */
-export async function firstTestPort(options: { pick?: () => number; attempts?: number } = {}): Promise<number> {
+export async function firstTestPort(
+  options: { pick?: () => number; attempts?: number; connectTo?: (port: number) => net.Socket } = {},
+): Promise<number> {
   const pick = options.pick ?? randomFirstTestPort;
   const attempts = options.attempts ?? TestPortAttempts;
+  const connectTo = options.connectTo ?? ((port: number) => net.connect({ host: "127.0.0.1", port }));
   const refusals: string[] = [];
   for (let attempt = 0; attempt < attempts; attempt++) {
     const first = pick();
@@ -195,7 +199,7 @@ export async function firstTestPort(options: { pick?: () => number; attempts?: n
       throw new Error(`self-test port: ${first} is not the first of ${TestPortSpan} ports`);
     }
     const ports = Array.from({ length: TestPortSpan }, (_, i) => first + i);
-    const reasons = await Promise.all(ports.map(portTaken));
+    const reasons = await Promise.all(ports.map((port) => portTaken(port, connectTo)));
     const taken = ports.flatMap((port, i) => (reasons[i] === undefined ? [] : [`${port} (${reasons[i]})`]));
     if (taken.length === 0) {
       return first;
