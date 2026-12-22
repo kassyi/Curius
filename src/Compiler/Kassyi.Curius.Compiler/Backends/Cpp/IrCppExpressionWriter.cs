@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Backends.Cpp.Support;
 using Kassyi.Curius.Compiler.Ir;
 using Kassyi.Curius.Compiler.Ir.Bodies;
 using Kassyi.Curius.Compiler.Ir.Decisions;
@@ -65,6 +66,15 @@ internal static class IrCppExpressionWriter
                 break;
             case IrSequence sequence:
                 IrCppSequenceWriter.Write(sequence, in context);
+                break;
+            case IrElementReference element:
+                IrCppElementWriter.WriteElement(element, in context);
+                break;
+            case IrFieldReference field:
+                IrCppMemberWriter.WriteField(field, in context);
+                break;
+            case IrPropertyReference property when IrCppSupportMembers.IsArrayLength(property):
+                IrCppElementWriter.WriteArrayLength(property, in context);
                 break;
             case IrCall { Classification.Split: { IsSplit: true, Kind: IrSplitKind.BlockBarrier } } barrier
                 when context.Environment.Profile.Splits == IrSplitPolicy.BlockBarrierInPlace:

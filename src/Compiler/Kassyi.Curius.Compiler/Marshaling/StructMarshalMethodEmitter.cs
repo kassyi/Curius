@@ -124,7 +124,7 @@ internal static class StructMarshalMethodEmitter
         if (arrayLikeType is not IArrayTypeSymbol { ElementType: var elementType })
         {
             var view = ArrayFieldView.Create(arrayLikeType, dialect, names);
-            ArrayViewFieldEmitter.WriteMarshal(writer, view, host, native, dialect);
+            ArrayViewFieldEmitter.WriteMarshal(writer, view, host, native, dialect, resolves);
             return;
         }
 

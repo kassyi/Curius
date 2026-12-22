@@ -49,6 +49,14 @@ internal static class IrBodyScan
 
         foreach (var child in IrNodeChildren.Of(node))
         {
+            // [WHY] The initializers of a for loop are written in its header, where no statement can stand: a bare
+            // barrier there is another split, not one written in place
+            if (node is IrFor @for && child is IrExpressionStatement initializer && @for.Before.Contains(initializer))
+            {
+                Walk(initializer.Expression, compilation, collector, isStatementExpression: false);
+                continue;
+            }
+
             Walk(child, compilation, collector, isStatementExpression: node is IrExpressionStatement);
         }
     }

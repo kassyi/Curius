@@ -28,4 +28,5 @@
   </ItemGroup>
 
   <Import Project="..\..\Compiler\Kassyi.Curius.Compiler\build\Kassyi.Curius.Compiler.targets" />
+  <Import Project="native\HostProducts.targets" />
 </Project>

@@ -188,18 +188,6 @@ internal sealed class GpuKernelValidationWalker : PooledWalker<GpuKernelValidati
         base.VisitImplicitObjectCreationExpression(node);
     }
 
-    public override void VisitCheckedExpression(CheckedExpressionSyntax node)
-    {
-        Analyze(node);
-        base.VisitCheckedExpression(node);
-    }
-
-    public override void VisitCheckedStatement(CheckedStatementSyntax node)
-    {
-        Analyze(node);
-        base.VisitCheckedStatement(node);
-    }
-
     public override void VisitSwitchExpressionArm(SwitchExpressionArmSyntax node)
     {
         Analyze(node);

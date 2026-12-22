@@ -34,6 +34,7 @@ internal sealed class IrInvariants
         var checker = new IrInvariants(method, compilation);
         checker.CheckSource(method.Source, method.Source);
         checker.Node(method.Body, null, ImmutableStack<ImmutableArray<IrVariable>>.Empty);
+        IrJumpInvariants.Check(method.Body, checker.Report);
         return checker._violations.ToImmutable();
     }
 
@@ -87,18 +88,28 @@ internal sealed class IrInvariants
             CheckStatement(node, parent, scopes);
         }
 
-        var inner = node switch
-        {
-            IrBlock block => scopes.Push(block.Locals),
-            IrSequence sequence => scopes.Push(sequence.Locals),
-            IrWhile @while => scopes.Push(@while.Locals),
-            _ => scopes
-        };
         foreach (var child in IrNodeChildren.Of(node))
         {
-            Node(child, node, inner);
+            Node(child, node, ScopesOf(node, child, scopes));
         }
     }
+
+    // The scopes of <child>: a block, a sequence and a while declare for all their children; a for declares its
+    // initializer locals for the whole loop and its condition locals for one iteration; a do loop declares for its
+    // condition and a foreach for its body
+    private static ImmutableStack<ImmutableArray<IrVariable>> ScopesOf(IrNode node, IrNode child,
+        ImmutableStack<ImmutableArray<IrVariable>> scopes) => node switch
+    {
+        IrBlock block => scopes.Push(block.Locals),
+        IrSequence sequence => scopes.Push(sequence.Locals),
+        IrWhile @while => scopes.Push(@while.Locals),
+        IrFor @for => IrNodeChildren.LoopRoleOf(@for, child) == IrLoopRole.Once
+            ? scopes.Push(@for.Locals)
+            : scopes.Push(@for.Locals).Push(@for.ConditionLocals),
+        IrDoWhile doWhile when child == doWhile.Condition => scopes.Push(doWhile.ConditionLocals),
+        IrForEach forEach when child == forEach.Body => scopes.Push([forEach.Variable]),
+        _ => scopes
+    };
 
     private void Report(IrNode node, string? violation)
     {
@@ -143,7 +154,17 @@ internal sealed class IrInvariants
                 Report(@return, IrNodeChecks.Return(_method.Symbol, value));
                 break;
             case IrWhile @while:
-                Report(@while, IrNodeChecks.WhileCondition(@while.Condition));
+                Report(@while, IrNodeChecks.LoopCondition(@while.Condition));
+                break;
+            case IrDoWhile doWhile:
+                Report(doWhile, IrNodeChecks.LoopCondition(doWhile.Condition));
+                break;
+            case IrFor @for:
+                Report(@for, @for.Condition is { } condition ? IrNodeChecks.LoopCondition(condition) : null);
+                Report(@for, IrNodeChecks.ForBefore(@for));
+                break;
+            case IrForEach forEach:
+                Report(forEach, IrNodeChecks.ForEachCollection(forEach));
                 break;
         }
     }

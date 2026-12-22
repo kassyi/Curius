@@ -146,11 +146,13 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         }
 
         // A floating-point remainder whose value has another type than the target converts it first (fmod has no device
-        // overload for two types)
+        // overload for two types). A checked narrowing without a helper (short s; s /= -1 divides in int and needs no
+        // divisor check) is written only by the sequenced form: the in-place form x op= y has no place for the check
         if (compoundOperator is { } sequencedOperator &&
             (OperandsInterfere(node, readsTarget: true, ref context, out var rightEffects) ||
              (sequencedOperator.ConvertsValue && compound?.Target.Type is { } targetType &&
-              ArithmeticConversions.IsConverted(compound.Value, targetType))))
+              ArithmeticConversions.IsConverted(compound.Value, targetType)) ||
+             sequencedOperator is { NarrowSite: not null, Helper: null }))
         {
             TranspileSequencedCompoundAssignment(node, sequencedOperator, rightEffects, ref context);
             return;
@@ -163,9 +165,9 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
     private static void AppendCompoundInPlace(AssignmentExpressionSyntax node, ICompoundAssignmentOperation? compound,
         CompoundOperator? compoundOperator, ref TranspileContext context)
     {
-        if (compound != null && compoundOperator is { Helper: { } helper, Site: var site })
+        if (compound != null && compoundOperator is { Helper: not null } integerOperator)
         {
-            IntegerSemanticsEmitter.AppendCompound(compound, node, helper, site, ref context);
+            IntegerSemanticsEmitter.AppendCompound(compound, node, integerOperator, ref context);
             return;
         }
 
@@ -284,9 +286,18 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         sequence.Return();
         EvaluationOrder.AppendLocation(ref context, in target);
         writer.Append(" = ");
-        using (writer.Parentheses())
+        if (binaryOperator.NarrowSite != null)
         {
+            writer.Append(CuriusInternalNames.IntegerSemantics.NarrowChecked).Append('<');
             AppendTargetType(node.Left, current, ref context);
+            writer.Append('>').Append('(');
+        }
+        else
+        {
+            using (writer.Parentheses())
+            {
+                AppendTargetType(node.Left, current, ref context);
+            }
         }
 
         binaryOperator.AppendOperation(writer, current, value);
@@ -318,9 +329,18 @@ public sealed class AssignmentExpressionTranspilerRule : SyntaxNodeTranspilerRul
         sequence.Return();
         ArrayNullCheckEmitter.AppendElementOfTemps(plan, segment, index, writer);
         writer.Append(" = ");
-        using (writer.Parentheses())
+        if (binaryOperator.NarrowSite != null)
         {
+            writer.Append(CuriusInternalNames.IntegerSemantics.NarrowChecked).Append('<');
             AppendTargetType(node.Left, current, ref context);
+            writer.Append('>').Append('(');
+        }
+        else
+        {
+            using (writer.Parentheses())
+            {
+                AppendTargetType(node.Left, current, ref context);
+            }
         }
 
         binaryOperator.AppendOperation(writer, current, value);

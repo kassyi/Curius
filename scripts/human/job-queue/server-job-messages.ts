@@ -315,7 +315,6 @@ function fallbackLocal(connection: Connection, message: Incoming): void {
   job.lastStartAt = null;
   job.lastWaitFor = undefined;
   job.backfilled = undefined;
-  job.extra = undefined;
   job.startNow = undefined;
   job.adopted = undefined;
   server.scheduler.add(job);

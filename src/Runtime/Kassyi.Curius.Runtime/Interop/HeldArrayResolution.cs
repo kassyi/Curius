@@ -42,6 +42,83 @@ public static class HeldArrayResolution
     }
 
     /// <summary>
+    /// Records, before the launch, the address the kernel sees for the first element of a writable view that a struct
+    /// field holds (<c>Memory&lt;T&gt;</c>, or <c>ArraySegment&lt;T&gt;</c> as a memory). Nothing is recorded for a
+    /// view over no memory, or when the launch keeps no arrays.
+    /// </summary>
+    /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
+    /// <param name="view">The view the field holds.</param>
+    /// <param name="data">The address of the view's first element, or of the first element of its shadow.</param>
+    /// <typeparam name="T">The element type of the view.</typeparam>
+    public static void RecordView<T>(ILaunchArrayRegions? regions, Memory<T> view, IntPtr data)
+    {
+        if (regions is not null && TryGetOwner(view, out var owner, out var start, out var length))
+        {
+            regions.RecordView(owner, start, length, data);
+        }
+    }
+
+    /// <summary>
+    /// Gets the address the launch gave the first element of the view <paramref name="view"/>, which a struct field held
+    /// before the launch (<see cref="RecordView{T}"/>): <paramref name="fallback"/> when the launch recorded none.
+    /// </summary>
+    /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
+    /// <param name="view">The view the field held before the launch.</param>
+    /// <param name="fallback">The address the field holds after the launch.</param>
+    /// <typeparam name="T">The element type of the view.</typeparam>
+    /// <returns>The address.</returns>
+    public static IntPtr ViewDataBefore<T>(ILaunchArrayRegions? regions, Memory<T> view, IntPtr fallback) =>
+        regions is not null && TryGetOwner(view, out var owner, out var start, out var length) &&
+        regions.TryGetViewData(owner, start, length, fallback, out var data)
+            ? data
+            : fallback;
+
+    /// <summary>
+    /// Records that the kernel assigned to a view field a view other than <see langword="default"/>: the device cannot
+    /// create memory for the caller, so no host memory can be given to the field. The launcher reports it after the
+    /// launch's own error and after every other argument went back (<see cref="ILaunchArrayRegions.ThrowIfUnresolved"/>).
+    /// </summary>
+    /// <param name="regions">The arrays of the launch, or <see langword="null"/>.</param>
+    /// <param name="field">The field as the user wrote it, for the report.</param>
+    /// <exception cref="InvalidOperationException">
+    /// <paramref name="regions"/> is <see langword="null"/>: without the launch's arrays the report cannot wait.
+    /// </exception>
+    public static void MarkViewReassigned(ILaunchArrayRegions? regions, string field)
+    {
+        if (regions is null)
+        {
+            throw ArrayReferenceMatch.ViewFieldReassigned(null, field);
+        }
+
+        regions.MarkViewReassigned(field);
+    }
+
+    // The array or memory manager behind the view, with the view's start and length in it
+    private static bool TryGetOwner<T>(Memory<T> view, [NotNullWhen(true)] out object? owner, out int start, out int length)
+    {
+        ReadOnlyMemory<T> memory = view;
+        if (MemoryMarshal.TryGetArray(memory, out var segment) && segment.Array is not null)
+        {
+            owner = segment.Array;
+            start = segment.Offset;
+            length = segment.Count;
+            return true;
+        }
+
+        if (MemoryMarshal.TryGetMemoryManager<T, System.Buffers.MemoryManager<T>>(memory, out var manager, out start, out length) &&
+            manager is not null)
+        {
+            owner = manager;
+            return true;
+        }
+
+        owner = null;
+        start = 0;
+        length = 0;
+        return false;
+    }
+
+    /// <summary>
     /// Claims the copy of <paramref name="array"/>'s elements back to the host for one field: the launch copies each
     /// region (CUDA) or converted shadow (CPU) back once, whichever holder (argument or field) comes first, so that a
     /// second field that holds the same array does not copy and unmarshal its elements again.

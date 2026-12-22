@@ -69,6 +69,38 @@ public class IrCppSupportOperatorsTests
                                                                               IrVariableKind.Local), "RefLocal");
     }
 
+    // The Prelude function of a checked operation and the place of its check are chosen by the syntax route: the same
+    // node that is spelled in an unchecked context is not spelled in a checked one, on every route
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void Of_CheckedOperators_AreLeftToTheSyntaxRoute()
+    {
+        var binary = First<IrBinary>("Divide");
+        AssertSpelled(binary, "Helper");
+        AssertUnspelled(
+            new IrBinary(new IrOperator<BinaryOperatorKind>(binary.Operator.Kind, null, true), binary.Left,
+                    binary.Right, binary.Type, binary.Category, binary.ConstantValue, binary.Source)
+                .WithDecision(binary.Decided),
+            "Checked");
+
+        var unary = First<IrUnary>("Negate");
+        AssertSpelled(unary, "Helper");
+        AssertUnspelled(
+            new IrUnary(new IrOperator<UnaryOperatorKind>(unary.Operator.Kind, null, true), unary.Operand,
+                    unary.Type, unary.Category, unary.ConstantValue, unary.Source)
+                .WithDecision(unary.Decided),
+            "Checked");
+
+        var conversion = First<IrConversion>("ExplicitCast", Form(IrConversionForm.Cast));
+        AssertSpelled(conversion, "Cast");
+        AssertUnspelled(
+            new IrConversion(conversion.Operand, new IrOperator<IrConversionKind>(conversion.Conversion.Kind, null, true),
+                    conversion.IsImplicit, conversion.Type, conversion.Category, conversion.ConstantValue,
+                    conversion.Source)
+                .WithDecision(conversion.Decided),
+            "Checked");
+    }
+
     // The writer spells four forms; a form added to the decision stays with the syntax route until it is listed
     [Fact]
     [Scenario(TestScenario.Boundary)]

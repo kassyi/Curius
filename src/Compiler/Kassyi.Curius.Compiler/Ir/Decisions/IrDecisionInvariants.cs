@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler.Ir.Decisions.Invariants;
 using Kassyi.Curius.Compiler.Ir.Expressions;
+using Kassyi.Curius.Compiler.Ir.Statements;
 
 namespace Kassyi.Curius.Compiler.Ir.Decisions;
 
@@ -21,6 +22,36 @@ internal static class IrDecisionInvariants
     /// </summary>
     public static ImmutableArray<string> Verify(IrNode root, IrTemporaryInitializers temporaries) =>
         Collect(root, temporaries);
+
+    /// <summary>
+    /// I36: every foreach loop of the decided tree rooted at <paramref name="root"/> holds a decision, and only a loop
+    /// over an array has a check of its collection. Empty when it holds.
+    /// </summary>
+    /// <remarks>
+    /// Kept apart from <see cref="Verify(IrNode)"/> until the decision pass decides foreach loops; until then only
+    /// the tests call it.
+    /// </remarks>
+    public static ImmutableArray<string> VerifyForEachLoops(IrNode root)
+    {
+        var violations = ImmutableArray.CreateBuilder<string>();
+        foreach (var node in IrNodeChildren.DescendantsAndSelf(root))
+        {
+            switch (node)
+            {
+                case IrForEach { Decision: null } loop:
+                    Add(violations, "I36", loop.Source, "IrForEach: missing IrForEachDecision");
+                    break;
+                case IrForEach
+                {
+                    Decision.CollectionSite: not null, CollectionKind: not IrForEachCollection.Array
+                } loop:
+                    Add(violations, "I36", loop.Source, "IrForEach: a check of a collection that is not an array");
+                    break;
+            }
+        }
+
+        return violations.ToImmutable();
+    }
 
     private static ImmutableArray<string> Collect(IrNode root, IrTemporaryInitializers? temporaries)
     {
