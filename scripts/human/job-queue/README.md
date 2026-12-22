@@ -275,8 +275,9 @@ sequenceDiagram
     command with none takes the median of its fallback group, else the largest learned value, else
     `compilerMemory.unknownMb` (3800). An older history without the field loads as it is. `status --json` shows `compileMb`
     and `compileFrom` for a local job whose value was learned (its own, or the median of a fallback group) and, when it was
-    not (the `largest` or `default` guess), only for a job with a positive test `memoryMb`; a remote job and a GPU turn
-    never show them. A local job also shows the running `compileGrowthMb` once a sample has measured it. The `grant` line
+    not (the `largest` or `default` guess), only for a job that compiles or has a positive test `memoryMb`; a remote job
+    and a GPU turn never show them. A local job also shows the running `compileGrowthMb` once a sample has measured
+    it. The `grant` line
     names the worktree's server in MB. The state file keeps the worktree of each live server and the growth per running
     job (`memory`, `MemoryTracker.snapshot`), written once more when the scheduler is told to stop: the next scheduler
     cannot walk from a server to its job again once the process that started it is gone, and would count the whole
@@ -330,7 +331,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     known), so a job held for it may start later than the forecast says.
     The charge of a local job is its test budget (`memoryMb`) plus, when it compiles, its learned compile memory
     (`RunHistory.compileMemory`: its own value, a similar command's, else the largest learned, else
-    `compilerMemory.unknownMb`); what a running job still owes (`outstanding`) is the test budget less what the test
+    `compilerMemory.unknownMb`; for a job that compiles, a command recorded to compile nothing is left
+    out, one similar only in kind counts when it is recorded to compile, since the kind does not tell `--no-build`, and
+    unless a command of the same work has a value the charge is `unknownMb` at least); what a running job still owes (`outstanding`) is the test budget less what the test
     hosts of the job hold now (`MemoryTracker.budgetTakenMb`), plus the compile memory less how far the compiler servers
     of its worktree have grown (`MemoryTracker.creditedGrowthMb`; null, as for too few samples, counts as 0, so the
     whole learned value stays) and less what its own compilers hold now (`MemoryTracker.compileTakenMb`, counted as the
