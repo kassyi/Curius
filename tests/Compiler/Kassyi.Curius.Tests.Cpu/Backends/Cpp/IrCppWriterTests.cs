@@ -147,7 +147,7 @@ public class IrCppWriterTests
         var outputs = new IrEmissionOutputs(IrTestCases.Compile(DeviceFunctionCases), "Method", null, [],
             ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         return new IrCppContext(environment, IrCppNames.Create(body, new TranspilerCppNameSource()), outputs, body,
-            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind);
+            IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind, IrCppImplicitThis.Omitted);
     }
 
     // The body of a method with its decisions and sequences, as TryLower builds it before the support check
@@ -306,7 +306,7 @@ public class IrCppWriterTests
         var outputs = new IrEmissionOutputs(IrTestCases.Compile(IrSplitPolicyTests.StackKernelCases), "Method", null,
             [], ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
         return new IrCppContext(environment, IrCppNames.Create(body, new TranspilerCppNameSource()), outputs, body,
-            form, pointers ?? IrCppParameterPointers.ByRefKind);
+            form, pointers ?? IrCppParameterPointers.ByRefKind, IrCppImplicitThis.Omitted);
     }
 
     // What the writer wrote, the plan of names it wrote from, and the types it asked the environment for
