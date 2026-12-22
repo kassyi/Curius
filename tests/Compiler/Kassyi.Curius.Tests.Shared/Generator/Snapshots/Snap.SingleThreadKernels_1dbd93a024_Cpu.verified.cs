@@ -2462,7 +2462,7 @@ __curius_switch_1_state_0:
 int __curius_id_2_tid = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 if((threadIdx.x|threadIdx.y|threadIdx.z|blockIdx.x|blockIdx.y|blockIdx.z)==0)
 {
-auto __curius_id_3_Twice = [&](int __curius_id_4_v) {
+auto __curius_id_3_Twice = [&](int __curius_id_4_v) -> int {
 return __curius_mul_i32(__curius_id_4_v,2);
 }
 ;

@@ -1272,7 +1272,7 @@ public const string GridStrideLoopMetamorphicKernel_Source = @"#ifndef __CURIUS_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__GridStrideLoopInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__GridStrideLoopInputs
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 int __curius_mb_MultiPassCount;
 int __curius_mb_ShortPassCount;
 int __curius_mb_Bias;
@@ -1645,9 +1645,9 @@ public const string CrossAxisWarpShuffleAndActiveMaskKernel_Source = @"#ifndef _
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__CrossAxisShuffleInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__CrossAxisShuffleInputs
 {
-CuriusArray<const int> __curius_mb_Int32Values;
-CuriusArray<const float> __curius_mb_SingleValues;
-CuriusArray<const unsigned int> __curius_mb_UInt32Values;
+CuriusArray<int> __curius_mb_Int32Values;
+CuriusArray<float> __curius_mb_SingleValues;
+CuriusArray<unsigned int> __curius_mb_UInt32Values;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__CrossAxisShuffleInputs)==48,""Kassyi.Curius.Tests.Shared.Differential.CrossAxisShuffleInputs: size"");

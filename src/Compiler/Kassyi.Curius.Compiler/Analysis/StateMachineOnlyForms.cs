@@ -24,9 +24,6 @@ internal enum StateMachineOnlyForm
     /// </summary>
     HeldRefLocal,
 
-    /// <summary>A constant-size local array that the state machine moves into its context (CURI0003).</summary>
-    StackArrayAcrossBarrier,
-
     /// <summary>A pointer to a local or <c>stackalloc</c> block live across a split (CURI0041).</summary>
     HeldStackPointer,
 
@@ -108,8 +105,7 @@ internal enum FormSupport
 /// Whether the diagnostic is dropped today when the CPU paths run the method on stacks. Most rows ask
 /// <see cref="CpuModelChoice.RunsOnStacksOnEveryPath"/> for the method. <see cref="StateMachineOnlyForm.StackOnlyImport"/>
 /// (CURI0089) asks the configuration alone: it is dropped when both paths are configured for stacks, whatever the
-/// method. <see cref="StateMachineOnlyForm.StackArrayAcrossBarrier"/> is reported by the state machine lowering of a
-/// path, so a path that writes the method on stacks never reports it.
+/// method.
 /// </param>
 /// <param name="NativeStack">What the native stack form does with it.</param>
 /// <param name="ManagedStack">What the managed stack form does with it.</param>
@@ -190,10 +186,6 @@ internal static class StateMachineOnlyForms
         // (StackModelLiftDiagnosticsTests); no test runs a rebound ref local or one used in another switch section on
         // stacks
         StateMachineOnlyForm.HeldRefLocal => new(UnsupportedSyntaxId, null, true,
-            FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
-
-        // Reported by the state machine lowering where it writes the array into its context; no test runs it on stacks
-        StateMachineOnlyForm.StackArrayAcrossBarrier => new(UnsupportedSyntaxId, null, true,
             FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
 
         // Tests: the same test (LocalAddressAcrossBarrier, StackallocAcrossBarrier)

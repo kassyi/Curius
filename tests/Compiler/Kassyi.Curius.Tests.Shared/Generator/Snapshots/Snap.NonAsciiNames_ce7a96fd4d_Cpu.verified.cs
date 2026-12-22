@@ -161,7 +161,7 @@ __curius_id_4_p.__curius_mbx__x005909=__curius_idx_2__x005909_x006570;
 __curius_id_4_p.__curius_mbx__x005024(__curius_idx_3__x005909);
 auto __curius_id_5_q = __curius_ctor_NonAsciiTest__Paar(__curius_idx_2__x005909_x006570, __curius_idx_3__x005909);
 __curius_array_at(__curius_id_0_o, __curius_sub_i32(__curius_idx_3__x005909,2), 977876269u)=__curius_add_i32(__curius_mul_i32(__curius_fn_NonAsciiTest__Kernels___x008a08_x007b97(__curius_add_i32(__curius_id_4_p.__curius_mbx__x0000e9,__curius_id_4_p.__curius_mbx__x005909),__curius_idx_3__x005909),1000),__curius_id_4_p.__curius_mbx__x00548c());
-auto __curius_idx_6__x0088dc_x0052a9 = [&](int __curius_idx_7__x005024) {
+auto __curius_idx_6__x0088dc_x0052a9 = [&](int __curius_idx_7__x005024) -> int {
 return __curius_mul_i32(__curius_idx_7__x005024,3);
 }
 ;

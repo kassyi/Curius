@@ -6201,7 +6201,7 @@ for(auto __curius_resume_fill = 0;__curius_resume_fill<4;__curius_resume_fill++)
 __curius_stack___curius_id_2_p[__curius_resume_fill]={};
 }
 __curius_id_2_p[0]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
-__curius_ctx->__curius_id_3_f=[&]() {
+__curius_ctx->__curius_id_3_f=[&]() -> int {
 return __curius_id_2_p[0];
 }
 ;
@@ -6560,7 +6560,7 @@ int __curius_fusion_hi = __curius_fusion_src.length;
 for (int __curius_i = __curius_fusion_lo; __curius_i < __curius_fusion_hi; __curius_i++)
 {
 auto __curius_val_0 = __curius_fusion_src[__curius_i];
-if (([&](auto __curius_id_4_x) {
+if (([&](auto __curius_id_4_x) -> bool {
 return __curius_id_4_x>__curius_id_3_p[0];
 }
 )(__curius_val_0))
@@ -6913,7 +6913,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_2_v=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
-__curius_ctx->__curius_id_3_f=[&, __curius_ctx]() {
+__curius_ctx->__curius_id_3_f=[&, __curius_ctx]() -> int {
 return __curius_ctx->__curius_id_2_v;
 }
 ;
@@ -7237,7 +7237,7 @@ auto* __curius_root = __curius_ctx;
 if(__curius_state==0){
 __curius_ctx->__curius_id_0_result=__curius_in___curius_id_0_result;
 }
-auto __curius_id_3_Get = [&, __curius_ctx]() {
+auto __curius_id_3_Get = [&, __curius_ctx]() -> int {
 return __curius_ctx->__curius_id_2_v;
 }
 ;
