@@ -160,7 +160,7 @@ __curius_id_0_o[__curius_id_1_t]=__curius_add_i32(__curius_id_0_o[__curius_id_1_
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__StaticLocalFunctionKernels__Dev(int __curius_id_0_v){
 int __curius_id_1_k = __curius_id_0_v&3;
-auto __curius_id_2_Mul = [&](int __curius_id_3_a, int __curius_id_4_b) {
+auto __curius_id_2_Mul = [&](int __curius_id_3_a, int __curius_id_4_b) -> int {
 return __curius_mul_i32(__curius_id_3_a,__curius_id_4_b);
 }
 ;
@@ -176,15 +176,15 @@ return __curius_id_8_r;
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__NameShadowingNestedFunctionsKernels__Dev(int __curius_id_0_v){
 int __curius_id_1_x = __curius_id_0_v;
 int __curius_id_2_k = 3;
-auto __curius_id_3_Local = [&](int __curius_id_4_x) {
+auto __curius_id_3_Local = [&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_x,2),__curius_id_2_k);
 }
 ;
-auto __curius_id_5_lam = [&](int __curius_id_6_x) {
+auto __curius_id_5_lam = [&](int __curius_id_6_x) -> int {
 return __curius_sub_i32(__curius_id_6_x,1);
 }
 ;
-auto __curius_id_7_lam2 = [&](int __curius_id_8_k) {
+auto __curius_id_7_lam2 = [&](int __curius_id_8_k) -> int {
 return __curius_add_i32(__curius_id_8_k,100);
 }
 ;
@@ -273,15 +273,15 @@ int __curius_id_2_t = (int)threadIdx.x;
 int __curius_id_3_v = __curius_array_at(__curius_id_0_i, __curius_id_2_t, 825940793u);
 int __curius_id_4_x = __curius_id_3_v;
 int __curius_id_5_k = 3;
-auto __curius_id_6_Local = [&](int __curius_id_7_x) {
+auto __curius_id_6_Local = [&](int __curius_id_7_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_7_x,2),__curius_id_5_k);
 }
 ;
-auto __curius_id_8_lam = [&](int __curius_id_9_x) {
+auto __curius_id_8_lam = [&](int __curius_id_9_x) -> int {
 return __curius_sub_i32(__curius_id_9_x,1);
 }
 ;
-auto __curius_id_10_lam2 = [&](int __curius_id_11_k) {
+auto __curius_id_10_lam2 = [&](int __curius_id_11_k) -> int {
 return __curius_add_i32(__curius_id_11_k,100);
 }
 ;
@@ -1454,7 +1454,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
 int __curius_id_3_v = __curius_array_at(__curius_id_0_i, __curius_id_2_t, 307173833u);
 int __curius_id_4_k = __curius_id_3_v&3;
-auto __curius_id_5_Mul = [&](int __curius_id_6_a, int __curius_id_7_b) {
+auto __curius_id_5_Mul = [&](int __curius_id_6_a, int __curius_id_7_b) -> int {
 return __curius_mul_i32(__curius_id_6_a,__curius_id_7_b);
 }
 ;
@@ -1786,7 +1786,7 @@ __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
 int __curius_id_3_v = __curius_array_at(__curius_id_0_i, __curius_id_2_t, 1323819707u);
 int __curius_id_4_k = __curius_id_3_v&3;
-auto __curius_id_5_Mul = [&](int __curius_id_6_a, int __curius_id_7_b) {
+auto __curius_id_5_Mul = [&](int __curius_id_6_a, int __curius_id_7_b) -> int {
 return __curius_mul_i32(__curius_id_6_a,__curius_id_7_b);
 }
 ;

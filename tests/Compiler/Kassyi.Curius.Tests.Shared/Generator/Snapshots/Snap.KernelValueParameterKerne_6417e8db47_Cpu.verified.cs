@@ -928,12 +928,12 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-CuriusArray<const int> __curius_id_0_values;
-CuriusArray<const int> __curius_id_1_replacement;
+CuriusArray<int> __curius_id_0_values;
+CuriusArray<int> __curius_id_1_replacement;
 CuriusArray<int> __curius_id_2_output;
 int __curius_id_3_tid;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel(const CuriusArray<const int>& __curius_in___curius_id_0_values, const CuriusArray<const int>& __curius_in___curius_id_1_replacement, const CuriusArray<int>& __curius_in___curius_id_2_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel(const CuriusArray<int>& __curius_in___curius_id_0_values, const CuriusArray<int>& __curius_in___curius_id_1_replacement, const CuriusArray<int>& __curius_in___curius_id_2_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -970,7 +970,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<const int> __curius_id_0_values, CuriusArray<const int> __curius_id_1_replacement, CuriusArray<int> __curius_id_2_output)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Syntax__KernelValueParameterKernels__ReadOnlyArrayParameterKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_values, CuriusArray<int> __curius_id_1_replacement, CuriusArray<int> __curius_id_2_output)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;

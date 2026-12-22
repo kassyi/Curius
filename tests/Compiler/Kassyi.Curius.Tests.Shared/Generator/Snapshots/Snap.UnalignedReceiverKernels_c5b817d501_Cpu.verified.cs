@@ -1010,7 +1010,7 @@ return (*__curius_this).__curius_mb_Values[__curius_element_index((*__curius_thi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner
 {
-const int __curius_mb_Step;
+int __curius_mb_Step;
 int __curius_mb_X;
 __device__ inline int __curius_mb_Next() const {
 return __curius_add_i32(__curius_mb_X,__curius_mb_Step);
@@ -8981,7 +8981,7 @@ public const string ConstMemberKernel_Source = @"#ifndef __CURIUS_STRUCT___curiu
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedConstInner
 {
-const int __curius_mb_Step;
+int __curius_mb_Step;
 int __curius_mb_X;
 __device__ inline int __curius_mb_Next() const {
 return __curius_add_i32(__curius_mb_X,__curius_mb_Step);
@@ -13497,7 +13497,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-auto __curius_id_2_other = __curius_array_at(__curius_id_0_d, 1, 2135746651u).__curius_mb_Inner;
+auto __curius_id_2_other = __curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__UnalignedInner>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, 1, 2135746651u).__curius_mb_Inner));
 ([&]() {
 auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_d, 0, 206402724u);
 auto&& __curius_seq_1 = __curius_id_2_other;

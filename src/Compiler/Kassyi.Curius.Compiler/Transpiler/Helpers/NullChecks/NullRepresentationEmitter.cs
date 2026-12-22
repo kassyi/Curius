@@ -161,10 +161,14 @@ internal static class NullRepresentationEmitter
     /// <remarks>
     /// An array is tested by its <c>data</c> pointer and is the value itself (#880):
     /// <c>return t.data == nullptr ? (t = &lt;right&gt;) : t;</c>.
+    /// A target in a field at an unaligned offset of a packed struct is not bound by reference: the struct around it is
+    /// bound (<see cref="EvaluationOrder.DeclareLocation"/>) and the field is read and written through it, so that the
+    /// lambda returns a copy and the C++ never refers to the misaligned field; the value of the assignment is read from
+    /// the field again (<c>(t = &lt;right&gt;, t.Value)</c>), as the reference the assignment returns is taken to be
+    /// aligned.
     /// </remarks>
     public static void AppendCoalesceAssignment(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
-        const string target = CuriusInternalNames.Lowering.CoalesceTarget;
         var model = context.Query.SemanticModel;
         // No type, no shape: writing the nullable form for an unresolved type would fail the C++ build far from the cause
         var targetType = model.GetTypeSymbol(node.Left) ?? throw new InvalidOperationException(
@@ -173,23 +177,66 @@ internal static class NullRepresentationEmitter
             $"The type of the ??= expression '{node}' did not resolve.");
         var isArray = targetType.IsArrayLikeType();
         var valueIsUnderlying = NullRepresentation.CoalesceAssignmentReadsUnderlying(targetType, valueType);
-        var nullTest = isArray ? $"{target}.data == nullptr" : $"!{target}.HasValue";
         var valueSuffix = valueIsUnderlying ? ".Value" : "";
 
-        using (context.Emitter.Writer.ImmediatelyInvokedLambda(isArray ? "decltype(auto)" : null))
+        // [WHY] A target at an unaligned offset of a packed struct is not bound by a reference, which C++ reads and
+        // writes with the alignment of its type (CUDA error 716): the struct around it is bound, and the target is
+        // selected from it wherever it is read or written, as in a compound assignment. The value is a copy, for the
+        // same reason
+        var writer = context.Emitter.Writer;
+        var unaligned = UnalignedMemberPath.TryFind(node.Left, model, context.Emitter.Dialect, out var path) &&
+                        (path.Base is not null || context.Emitter.StructSelf.Type is not null);
+        using (writer.ImmediatelyInvokedLambda(isArray && !unaligned ? "decltype(auto)" : null))
         {
-            context.Emitter.Writer.Append($"auto& {target} = ");
-            context.Visitor.Visit(node.Left);
-            context.Emitter.Writer.AppendLine(";");
-
-            context.Emitter.Writer.Append($"return {nullTest} ? ");
-            using (context.Emitter.Writer.Parentheses())
+            var location = default(EvaluationOrder.LocationTemp);
+            if (unaligned)
             {
-                context.Emitter.Writer.Append($"{target} = ");
-                context.Visitor.Visit(node.Right);
+                location = EvaluationOrder.DeclareLocation(ref context, node.Left);
+            }
+            else
+            {
+                writer.Append($"auto& {CuriusInternalNames.Lowering.CoalesceTarget} = ");
+                context.Visitor.Visit(node.Left);
+                writer.AppendLine(";");
             }
 
-            context.Emitter.Writer.AppendLine($"{valueSuffix} : {target}{valueSuffix};");
+            writer.Append("return ");
+            writer.AppendIf(!isArray, "!");
+            AppendCoalesceTarget(ref context, unaligned, in location);
+            writer.Append(isArray ? ".data == nullptr" : ".HasValue").Append(" ? ");
+            using (writer.Parentheses())
+            {
+                AppendCoalesceTarget(ref context, unaligned, in location);
+                writer.Append(" = ");
+                context.Visitor.Visit(node.Right);
+                if (unaligned)
+                {
+                    // The assignment returns a reference that C++ takes to be aligned: the value is read from the
+                    // target
+                    writer.Append(", ");
+                    AppendCoalesceTarget(ref context, unaligned, in location);
+                    writer.Append(valueSuffix);
+                }
+            }
+
+            writer.AppendIf(!unaligned, valueSuffix);
+            writer.Append(" : ");
+            AppendCoalesceTarget(ref context, unaligned, in location);
+            writer.AppendLine($"{valueSuffix};");
+        }
+    }
+
+    // The reference that holds the target, or the target selected from the struct around it
+    private static void AppendCoalesceTarget(ref TranspileContext context, bool unaligned,
+        in EvaluationOrder.LocationTemp location)
+    {
+        if (unaligned)
+        {
+            EvaluationOrder.AppendLocation(ref context, in location);
+        }
+        else
+        {
+            context.Emitter.Writer.Append(CuriusInternalNames.Lowering.CoalesceTarget);
         }
     }
 }

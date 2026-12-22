@@ -89,7 +89,7 @@ Curius supports fixed-size, stack-allocated arrays inside structs for fast local
 
 Device code can instantiate structs with `new MyStruct()`, target-typed `new()`, object initializers, primary constructors, and `with` expressions. Arguments are evaluated in the written order, and `new S()` without a declared parameterless constructor evaluates to `default(S)`.
 
-`with` expressions copy the struct once, assign the specified fields or properties (calling `set`/`init` accessors where defined), and leave the original value unchanged. Using `with` on a `class`/`record class` or assigning a `[GpuReadOnly]` member reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md).
+`with` expressions copy the struct once, assign the specified fields or properties (calling `set`/`init` accessors where defined), and leave the original value unchanged. Using `with` on a `class`/`record class` reports [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). A `[GpuReadOnly]` member can be assigned like any other member.
 
 ```csharp
 // Execution Context: Device (GPU)
@@ -331,7 +331,7 @@ Curius supports `const` fields and local variables by evaluating compile-time co
 | :--- | :--- |
 | Class or struct `const` field (`public const uint MyConst = 42;`) | Substituted directly as a literal |
 | Local constant (`const int offset = 5;`) | A `const` variable, which enables standard `nvcc` constant folding |
-| Struct field marked `[GpuReadOnly]` | A `const` qualifier in the generated C++ struct definition |
+| Struct field marked `[GpuReadOnly]` | An ordinary member: no `const` is written, so the member can be assigned |
 
 ## See also
 
