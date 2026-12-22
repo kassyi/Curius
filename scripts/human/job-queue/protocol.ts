@@ -5,6 +5,7 @@ import { isMarker } from "./command-marker.ts";
 import { BaseProtocolVersion, ProtocolVersion, type RemoteMode } from "./constants.ts";
 import { MaxEnvKeys } from "./environment-hash.ts";
 import type { CommandKeys, PathPlace } from "./estimate-key.ts";
+import type { GrantModeName, GrantModeStatus } from "./grant-mode.ts";
 import { isRemoteName, type OffloadPreference } from "./remote/spec.ts";
 import { isResourceName, type ShareMode } from "./resources.ts";
 import type { WaitFor } from "./scheduler.ts";
@@ -108,6 +109,8 @@ export type ClientMessage =
   /** Grants nothing new until resume; the running jobs finish. */
   | { type: "pause" }
   | { type: "resume" }
+  /** Switches how many jobs that take memory run at once (grant-mode.ts); without `mode` it only asks. */
+  | { type: "mode"; mode?: GrantModeName; fixedJobs?: number }
   /**
    * A granted shared GPU turn gives up its share (the client's check that it may share no longer holds): the same
    * job, under the same id, waits again as an exclusive turn. Answered with "queued", or an error when the job is not
@@ -248,6 +251,8 @@ export interface StatusReply {
   paused?: boolean;
   /** When it was paused, ms since the epoch; present while paused. */
   pausedAt?: number;
+  /** How many jobs that take memory run at once (absent without a memory headroom and from older schedulers). */
+  grantMode?: GrantModeStatus;
   /** The turn resources and who uses them (absent from older schedulers). */
   resources?: ResourceStatus[];
   /** Configured remote CPU workers and who runs on them (absent when none are configured or from older schedulers). */
@@ -300,6 +305,8 @@ export type ServerMessage =
   | { type: "resolved"; id: number }
   /** The answer of pause and resume: the queue's state now, and whether this call changed it. */
   | { type: "pause-result"; paused: boolean; changed: boolean; running: number; waiting: number; pausedAt: number }
+  /** The answer of mode: the mode now, whether this call changed it, and whether a later scheduler will keep it. */
+  | { type: "mode-result"; grantMode: GrantModeStatus; changed: boolean; kept: boolean }
   | { type: "ended"; id: number; outcome: Outcome }
   | { type: "reported"; id: number }
   /** The scheduler has recorded and saved the outcome of a "done". */
@@ -319,6 +326,7 @@ export function wireVersion(message: ClientMessage): number {
     case "start":
     case "pause":
     case "resume":
+    case "mode":
     case "downgrade":
     case "fallback-local":
     case "await":
