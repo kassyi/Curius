@@ -44,6 +44,56 @@ internal static class ClangClLocator
         return null;
     }
 
+    /// <summary>
+    /// Returns the installation for a freestanding build: the override alone when it is set, else
+    /// <c>%ProgramFiles%\LLVM</c>. The Visual Studio component is not searched, because a freestanding build does not
+    /// start the Visual Studio environment that names it. A candidate needs <c>lld-link.exe</c> beside
+    /// <c>clang-cl.exe</c>.
+    /// </summary>
+    /// <param name="overridePath">The <c>CuriusClangClPath</c> value, or empty.</param>
+    /// <param name="probedDescription">The candidates tried, as <c>path (reason)</c> joined by <c>; </c>.</param>
+    public static FreestandingLlvmInstallation? FindFreestanding(string? overridePath, out string probedDescription)
+    {
+        var probed = new StringBuilder();
+        foreach (var candidate in EnumerateCandidates(overridePath, vcvarsEnvironment: null))
+        {
+            var reason = ProbeFreestanding(candidate, out var installation);
+            if (installation is not null)
+            {
+                probedDescription = probed.ToString();
+                return installation;
+            }
+
+            if (probed.Length > 0)
+            {
+                probed.Append("; ");
+            }
+
+            probed.Append(candidate).Append(" (").Append(reason).Append(')');
+        }
+
+        probedDescription = probed.ToString();
+        return null;
+    }
+
+    private static string ProbeFreestanding(string clangClPath, out FreestandingLlvmInstallation? installation)
+    {
+        installation = null;
+        if (!File.Exists(clangClPath))
+        {
+            return "not found";
+        }
+
+        var linker = Path.Combine(Path.GetDirectoryName(clangClPath) ?? string.Empty, "lld-link.exe");
+        if (!File.Exists(linker))
+        {
+            return "no lld-link.exe beside it";
+        }
+
+        installation = new FreestandingLlvmInstallation(clangClPath, linker);
+        return string.Empty;
+    }
+
     private static List<string> EnumerateCandidates(
         string? overridePath,
         Dictionary<string, string>? vcvarsEnvironment)

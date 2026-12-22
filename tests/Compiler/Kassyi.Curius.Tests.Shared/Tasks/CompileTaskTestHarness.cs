@@ -260,10 +260,10 @@ internal sealed class CompileTaskTestContext : IDisposable
         new(Runner, disableCache, FakeVswherePath);
 
     /// <summary>
-    /// Creates <c>TempDir\llvm\bin\clang-cl.exe</c> (an empty file), and by default <c>bin\libomp.dll</c> and
-    /// <c>lib\libomp.lib</c>; returns the path of <c>clang-cl.exe</c>.
+    /// Creates <c>TempDir\llvm\bin\clang-cl.exe</c> (an empty file), and by default <c>bin\libomp.dll</c>,
+    /// <c>bin\lld-link.exe</c> and <c>lib\libomp.lib</c>; returns the path of <c>clang-cl.exe</c>.
     /// </summary>
-    public string CreateFakeLlvm(bool withRuntime = true, bool withImportLibrary = true)
+    public string CreateFakeLlvm(bool withRuntime = true, bool withImportLibrary = true, bool withLldLink = true)
     {
         var bin = Path.Combine(TempDir, "llvm", "bin");
         var lib = Path.Combine(TempDir, "llvm", "lib");
@@ -271,6 +271,11 @@ internal sealed class CompileTaskTestContext : IDisposable
         Directory.CreateDirectory(lib);
         var clangCl = Path.Combine(bin, "clang-cl.exe");
         File.WriteAllText(clangCl, "");
+        if (withLldLink)
+        {
+            File.WriteAllText(Path.Combine(bin, "lld-link.exe"), "");
+        }
+
         if (withRuntime)
         {
             File.WriteAllText(Path.Combine(bin, "libomp.dll"), "fake libomp.dll");
@@ -292,6 +297,24 @@ internal sealed class CompileTaskTestContext : IDisposable
     public GccClangToolchain CreateGccClangToolchain(string? compilerExecutable = "g++",
         string? hostArchitecture = null) =>
         new(Runner, compilerExecutable, hostArchitecture);
+
+    /// <summary>
+    /// Creates a task that picks its toolchain itself from its properties, as MSBuild runs it (the other methods set
+    /// one).
+    /// </summary>
+    public CompileCppToNativeTask CreateCppTaskWithDefaultToolchain(string[] sourceFiles)
+    {
+        return new CompileCppToNativeTask
+        {
+            BuildEngine = BuildEngine,
+            CppSources = CreateTaskItems(sourceFiles),
+            OutputDirectory = TempDir,
+            ProcessRunner = Runner,
+            MockCompilation = false,
+            DisableVcvarsCache = true,
+            CuriusMultiTarget = false
+        };
+    }
 
     public CompileCudaToFatbinTask CreateCudaTask(
         string[] sourceFiles,
@@ -473,6 +496,7 @@ internal sealed class MockProcessRunner : IProcessRunner
     private static bool IsCompilerExecutable(string fileName) =>
         fileName.Contains("nvcc") ||
         fileName.Contains("cl.exe") ||
+        fileName.Contains("lld-link") ||
         fileName.Contains("g++") ||
         fileName.Contains("clang++") ||
         fileName.Contains("c++");
@@ -481,6 +505,7 @@ internal sealed class MockProcessRunner : IProcessRunner
     {
         if (TryExtractFlagPath(args, "-o ", out var outFile) ||
             TryExtractFlagPath(args, "/Fe:", out outFile) ||
+            TryExtractFlagPath(args, "/OUT:", out outFile) ||
             TryExtractFlagPath(args, "/Fo:", out outFile))
         {
             WriteMockArtifact(outFile);
