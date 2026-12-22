@@ -24,6 +24,7 @@ It keeps no session name: a person can rename a session (`/rename`), so the name
   The old row moves to the archive. Leave out `--call` and `--topic` to keep the old call name and topic.
 - `set` changes nothing and exits 1 when another chat has the call name. Use `--replace` for a takeover, or another name.
 - A chat that hands its work over writes its own ref and this `--replace` command into the handoff.
+  When it is resumed later, it does not register again.
 
 ## 2. Calling a chat
 

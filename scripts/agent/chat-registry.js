@@ -8,8 +8,8 @@
 // Usage:
 //   node scripts/agent/chat-registry.js --hook                       SessionStart hook: tells the chat to register; writes nothing
 //   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --call <call> --topic <topic> [--state <s>]
-//   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <topic>]
-//                                                                    takes over from another chat: its row moves to the archive
+//   node scripts/agent/chat-registry.js set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <t>]
+//                                        takes over from another chat: its row moves to the archive
 //   node scripts/agent/chat-registry.js resolve <call>               prints the ref; exit 1 when unknown, 2 when ambiguous
 //   node scripts/agent/chat-registry.js archive <live ref>... [--ended <session>[,<session>...]]
 //                                                                    moves the rows of ended chats to chat-registry-archive.md
@@ -22,8 +22,9 @@ const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
-const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> '
-    + '--topic <topic> [--state <s>] [--replace <old ref>] | resolve <call> '
+const usage = 'Usage: chat-registry.js (--hook | set --session <id> --ref <ref> --call <call> --topic <topic> '
+    + '[--state <s>] | set --session <id> --ref <ref> --replace <old ref> [--call <call>] [--topic <topic>] '
+    + '[--state <s>] | resolve <call> '
     + '| archive <live ref>... [--ended <session>[,<session>...]] | show | --help | --self-test)';
 
 const header = [
@@ -129,6 +130,11 @@ function load(file) {
 // and the encoding can be reversed exactly (no backslash escapes, which are easy to get wrong).
 function escapeCell(value) {
     return String(value).replace(/[\r\n]+/g, ' ').replace(/&/g, '&amp;').replace(/\|/g, '&#124;');
+}
+
+// The text of a cell as the next read returns it. Names are compared in this form.
+function storedCell(value) {
+    return unescapeCell(escapeCell(value).trim());
 }
 
 function unescapeCell(value) {
@@ -245,25 +251,29 @@ function sameCall(a, b) {
     return a.toLowerCase() === b.toLowerCase();
 }
 
-// Records a chat. With "replace", the chat takes over from the chat with that ref: the old row moves to the archive
+// Records a chat; "fields" and "replace" hold stored cells. With "replace", the chat takes over from the chat with that ref: the old row moves to the archive
 // whatever its call name is, and gives the call name and the topic that "fields" leaves out. Two rows never get one call
 // name here, because "resolve" could not choose between them.
 function registerRow(file, session, fields, replace) {
     return withLock(file, () => {
         const model = load(file);
+        // An unreadable row would be lost by this write, and it may hold the same call name.
+        if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
         const replaced = replace === undefined ? []
             : model.rows.filter((r) => hasRef(r) && r.ref === replace && r.session !== session);
-        if (replace !== undefined) {
-            if (replaced.length === 0) throw new Error(`no other chat has the ref ${replace}; nothing was changed`);
-            if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
+        if (replace !== undefined && replaced.length === 0) {
+            throw new Error(`no other chat has the ref ${replace}; nothing was changed. If its row is in the archive `
+                + 'already, leave out --replace and pass --call and --topic.');
         }
         const old = replaced[replaced.length - 1];
         const call = fields.call || old.call;
-        const others = model.rows.filter((r) => !replaced.includes(r) && r.session !== session && hasRef(r) && sameCall(r.call, call));
+        const others = model.rows.filter((r) => !replaced.includes(r) && r.session !== session && hasRef(r)
+            && sameCall(r.call, call));
         if (others.length > 0) {
             throw new Error([`the call name "${call}" is taken; nothing was changed:`,
                 ...others.map((r) => `  [${r.ref}] ${r.topic} (${r.state})`),
-                'If this chat takes over from it, add --replace <its ref>. Otherwise choose another call name.'].join('\n'));
+                'If this chat takes over from it, add --replace <its ref>. If this chat handed its work over to it, do not',
+                'register again. Otherwise choose another call name.'].join('\n'));
         }
         if (replaced.length > 0) appendToArchive(archivePath(file), replaced);
         const kept = { ...model, rows: model.rows.filter((r) => !replaced.includes(r)) };
@@ -289,7 +299,8 @@ function registerContext(session) {
         'In your first reply, summarize this chat\'s topic in one or two lines and ask the user to confirm the topic name.',
         'After the user agrees, get your own ref from ListAgents (the first line says "This session is ... [ref]"), then run:',
         `node scripts/agent/chat-registry.js set --session ${session} --ref <ref> --call "<call name>" --topic "<topic>"`,
-        'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, and its call name and topic are kept when you leave out --call and --topic.',
+        'If this chat takes over the work of another chat, add --replace <ref of that chat>: its row is archived, '
+            + 'and its call name and topic are kept when you leave out --call and --topic.',
         'When asked to call another chat, resolve the call name to a ref (chat-registry.js resolve "<call name>"), find the row with that ref in ListAgents, and send with SendMessage to "<name shown there> [ref]". No row means the chat has ended.',
     ].join('\n');
 }
@@ -324,15 +335,24 @@ function runHook() {
     return 0;
 }
 
+const setOptions = ['session', 'ref', 'call', 'topic', 'state', 'replace', 'name'];
+
 function runSet(opts) {
+    // A misspelled option must stop the command: a takeover without its --replace would leave the old row.
+    const unknown = [...Object.keys(opts).filter((k) => k !== '_' && !setOptions.includes(k)).map((k) => `--${k}`), ...opts._.slice(1)];
+    if (unknown.length > 0) { console.error(`unknown argument ${unknown.join(' ')}\n${usage}`); return 1; }
     // --name of older instructions is accepted and ignored: the session name is read from ListAgents when sending.
+    for (const k of Object.keys(opts)) if (typeof opts[k] === 'string') opts[k] = storedCell(opts[k]);
     const replaces = opts.replace !== undefined;
     for (const k of ['session', 'ref', ...(replaces ? ['replace'] : ['call', 'topic'])]) {
         if (typeof opts[k] !== 'string' || !opts[k]) { console.error(`missing --${k}\n${usage}`); return 1; }
     }
     // Only a takeover may leave these out. An option without its value is a mistake, not a request to inherit.
     for (const k of ['call', 'topic']) {
-        if (opts[k] !== undefined && (typeof opts[k] !== 'string' || !opts[k])) { console.error(`--${k} needs a value\n${usage}`); return 1; }
+        if (opts[k] !== undefined && (typeof opts[k] !== 'string' || !opts[k])) {
+            console.error(`--${k} needs a value\n${usage}`);
+            return 1;
+        }
     }
     const { call, replaced } = registerRow(registryPath(), opts.session, {
         ref: opts.ref, call: opts.call, topic: opts.topic,
@@ -347,7 +367,7 @@ function runResolve(call) {
     if (typeof call !== 'string' || !call) { console.error(usage); return 1; }
     // Rows still waiting for their call name or ref are not callable.
     const hits = load(registryPath()).rows.filter((r) => r.ref !== '-' && r.call !== '(not set)'
-        && sameCall(r.call, call));
+        && sameCall(r.call, storedCell(call)));
     if (hits.length === 0) { console.error(`no chat is registered as "${call}"`); return 1; }
     if (hits.length > 1) {
         console.error(`"${call}" is ambiguous:`);
@@ -497,9 +517,10 @@ function setSelfTest(dir) {
     const read = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null);
     const rowsOf = (f) => (fs.existsSync(f) ? parse(read(f)).rows : []);
     const list = (f) => rowsOf(f).map((r) => `${r.session}=${r.call}/${r.ref}`).join();
-    const set = (...args) => spawnSync(process.execPath, [__filename, 'set', ...args], {
+    const run = (...args) => spawnSync(process.execPath, [__filename, ...args], {
         encoding: 'utf8', env: { ...process.env, CHAT_REGISTRY_FILE: file },
     });
+    const set = (...args) => run('set', ...args);
     const start = () => {
         fs.rmSync(archive, { force: true });
         const row = (call, ref, session) => ({ call, ref, session, topic: `topic ${call}`, state: 'active' });
@@ -507,9 +528,9 @@ function setSelfTest(dir) {
     };
     const refuses = (name, ...args) => {
         const before = [read(file), read(archive)];
-        const run = set(...args);
-        check(name, run.status === 1 && read(file) === before[0] && read(archive) === before[1]);
-        return run.stderr;
+        const result = set(...args);
+        check(name, result.status === 1 && read(file) === before[0] && read(archive) === before[1]);
+        return result.stderr;
     };
     const chat = ['--session', 'n1', '--ref', 'r9'];
 
@@ -523,6 +544,25 @@ function setSelfTest(dir) {
     refuses('a chat that replaces itself', '--session', 's1', '--ref', 'r1', '--replace', 'r1');
     refuses('a takeover with the name of a third chat', ...chat, '--replace', 'r1', '--call', 'beta');
     refuses('no call name without --replace', ...chat, '--topic', 't');
+    refuses('a taken call name with spaces around it', ...chat, '--call', ' Alpha\n', '--topic', 't');
+    refuses('a call name of spaces', ...chat, '--call', '  ', '--topic', 't');
+    refuses('--replace=<ref>', ...chat, '--call', 'New', '--topic', 't', '--replace=r1');
+    refuses('a misspelled option', ...chat, '--call', 'New', '--topic', 't', '--replce', 'r1');
+    refuses('an extra argument', ...chat, '--call', 'New', '--topic', 't', 'r1');
+    check('resolve ignores spaces around the name', run('resolve', ' alpha ').stdout === 'r1\n');
+    fs.appendFileSync(file, '| Delta | r4 | broken |\n');
+    refuses('an unreadable row', ...chat, '--call', 'Delta', '--topic', 't');
+    refuses('an unreadable row in a takeover', ...chat, '--replace', 'r1');
+
+    // The registry cannot be written after the archive was: the old row stays in both, and the next run adds no copy.
+    start();
+    const blocker = `${file}.${process.pid}.tmp`;
+    fs.mkdirSync(blocker);
+    let threw = false;
+    try { registerRow(file, 'n1', { ref: 'r9' }, 'r1'); } catch (_) { threw = true; }
+    check('a failed registry write loses no row', threw && list(archive) === 's1=Alpha/r1'
+        && list(file) === 's1=Alpha/r1,s2=Beta/r2,p1=(not set)/-');
+    fs.rmSync(blocker, { recursive: true });
 
     check('a takeover keeps the call name and the topic', set(...chat, '--replace', 'r1').status === 0
         && list(file) === 's2=Beta/r2,p1=(not set)/-,n1=Alpha/r9' && rowsOf(file)[2].topic === 'topic Alpha'
