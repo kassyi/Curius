@@ -26,10 +26,10 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </para>
 /// <para>
 /// An operand passed by reference is passed as the storage it names, as the C++ emitter passes its address: a variable,
-/// an element or a call that returns by reference, a field of one, and an auto-property, which the device stores as a
-/// field (its backing field, through an <c>[UnsafeAccessor]</c> stub of <see cref="ManagedAccessorSet"/>). An operand
-/// without storage (a field or an auto-property of a value) passes to an <c>in</c> parameter as a value, for which C#
-/// makes a temporary.
+/// an element or a call that returns by reference, a field of one or of <c>this</c>, and an auto-property, which the
+/// device stores as a field (its backing field, through an <c>[UnsafeAccessor]</c> stub of
+/// <see cref="ManagedAccessorSet"/>). An operand without storage (a field or an auto-property of a value) passes to an
+/// <c>in</c> parameter as a value, for which C# makes a temporary.
 /// </para>
 /// </remarks>
 internal static class ManagedOperatorMacroExpander
@@ -416,8 +416,8 @@ internal static class ManagedOperatorMacroExpander
         }
 
         // The storage that <operand> names, spelled for a by-reference argument, or null when it names none (a value):
-        // a local, a parameter, an array element, a call or property that returns by reference, a field of a class or
-        // of storage, and an auto-property of storage (its backing field, which the device uses for it)
+        // a local, a parameter, an array element, a call or property that returns by reference, a field of a class, of
+        // 'this' or of storage, and an auto-property of storage (its backing field, which the device uses for it)
         private ExpressionSyntax? TryCreateReference(ExpressionSyntax operand)
         {
             switch (semanticModel.GetSafeOperation(operand))
@@ -425,12 +425,12 @@ internal static class ManagedOperatorMacroExpander
                 case ILocalReferenceOperation or IParameterReferenceOperation or IArrayElementReferenceOperation
                     or IInvocationOperation { TargetMethod.RefKind: not RefKind.None }
                     or IPropertyReferenceOperation { Property.RefKind: not RefKind.None }:
-                case IFieldReferenceOperation { Instance: null or { Type.IsValueType: false } }:
+                case IFieldReferenceOperation
+                    { Instance: null or { Type.IsValueType: false } or IInstanceReferenceOperation }:
                     return VisitStorage(operand);
-                case IFieldReferenceOperation { Field: var field }
-                    when operand is MemberAccessExpressionSyntax { Expression: var receiver }:
+                case IFieldReferenceOperation { Field: var field } when operand is MemberAccessExpressionSyntax access:
                     // <receiver storage>.<field>
-                    return TryCreateReference(receiver) is { } receiverReference
+                    return TryCreateReceiver(access) is { } receiverReference
                         ? SyntaxFactory.MemberAccessExpression(
                             SyntaxKind.SimpleMemberAccessExpression,
                             receiverReference,
@@ -438,15 +438,39 @@ internal static class ManagedOperatorMacroExpander
                         )
                         : null;
                 case IPropertyReferenceOperation { Property: var property, Instance.Type.IsValueType: true }
-                    when StructAbiMembers.IsAutoProperty(property) &&
-                         operand is MemberAccessExpressionSyntax { Expression: var receiver }:
-                    // <accessor>(in <receiver storage>)
-                    return TryCreateReference(receiver) is { } structReference
+                    when StructAbiMembers.IsAutoProperty(property):
+                    // <accessor>(in <receiver storage>), of 'this' when the property is named alone
+                    return (operand is MemberAccessExpressionSyntax propertyAccess
+                        ? TryCreateReceiver(propertyAccess)
+                        : SyntaxFactory.ThisExpression()) is { } structReference
                         ? accessors.SpellBackingField(property, structReference)
                         : null;
                 default:
                     return null;
             }
+        }
+
+        // The storage of the struct whose member <access> names: *<pointer> of <pointer>->, 'this',
+        // or the storage that the receiver names (TryCreateReference)
+        private ExpressionSyntax? TryCreateReceiver(MemberAccessExpressionSyntax access)
+        {
+            var receiver = access.Expression.UnwrapParentheses();
+            if (access.IsKind(SyntaxKind.PointerMemberAccessExpression))
+            {
+                // (*<pointer>)
+                return SyntaxFactory.ParenthesizedExpression(
+                    SyntaxFactory.PrefixUnaryExpression(
+                        SyntaxKind.PointerIndirectionExpression,
+                        SyntaxFactory.ParenthesizedExpression(Visit(receiver))
+                    )
+                );
+            }
+
+            return semanticModel.GetSafeOperation(receiver) switch
+            {
+                IInstanceReferenceOperation { Type.IsValueType: true } => SyntaxFactory.ThisExpression(),
+                _ => TryCreateReference(receiver)
+            };
         }
 
         // The operand passed by reference, which the function that uses it reports (ManagedExecutionRewriter.VisitAsReference)
