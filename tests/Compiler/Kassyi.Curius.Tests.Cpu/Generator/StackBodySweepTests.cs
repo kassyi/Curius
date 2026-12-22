@@ -66,7 +66,8 @@ public class StackBodySweepTests
             foreach (var form in copy.GetRoot()
                          .DescendantNodes()
                          .OfType<MethodDeclarationSyntax>()
-                         .Where(static m => m.Identifier.ValueText.StartsWith(StackFormPrefix, StringComparison.Ordinal)))
+                         .Where(static m =>
+                             m.Identifier.ValueText.StartsWith(StackFormPrefix, StringComparison.Ordinal)))
             {
                 stackForms++;
                 errors.AddRange(model.GetDiagnostics(form.Span)

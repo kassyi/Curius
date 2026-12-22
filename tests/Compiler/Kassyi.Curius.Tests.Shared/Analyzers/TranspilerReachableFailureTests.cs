@@ -381,13 +381,15 @@ public class TranspilerReachableFailureTests
         Assert.Equal(
             new[]
             {
-                FindPosition(ConstructorParamsSource, "20, 3).S"),
-                FindPosition(ConstructorParamsSource, "21).S"),
-                FindPosition(ConstructorParamsSource, "22, 3).S"),
-                FindPosition(ConstructorParamsSource, "r: 23).S"),
-                FindPosition(ConstructorParamsSource, "r: 24, a: 1).S")
+                FindRange(ConstructorParamsSource, "20, 3).S", "20"),
+                FindRange(ConstructorParamsSource, "21).S", "21"),
+                FindRange(ConstructorParamsSource, "22, 3).S", "22"),
+                FindRange(ConstructorParamsSource, "r: 23).S", "r: 23"),
+                FindRange(ConstructorParamsSource, "r: 24, a: 1).S", "r: 24")
             }.Order().ToArray(),
-            reported.Select(static d => (d.StartLine, d.StartColumn)).Order().ToArray());
+            reported.Select(static d => (d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+                .Order()
+                .ToArray());
         Assert.All(reported, static d => Assert.Contains("'r'", d.Message, StringComparison.Ordinal));
     }
 
@@ -404,10 +406,12 @@ public class TranspilerReachableFailureTests
         Assert.Equal(
             new[]
             {
-                FindPosition(ChainedConstructorParamsSource, "r: 25, a: 1)"),
-                FindPosition(ChainedConstructorParamsSource, "26, 3)")
+                FindRange(ChainedConstructorParamsSource, "r: 25, a: 1)", "r: 25"),
+                FindRange(ChainedConstructorParamsSource, "26, 3)", "26")
             }.Order().ToArray(),
-            reported.Select(static d => (d.StartLine, d.StartColumn)).Order().ToArray());
+            reported.Select(static d => (d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+                .Order()
+                .ToArray());
     }
 
     [Theory]
@@ -580,6 +584,15 @@ public class TranspilerReachableFailureTests
 
     private static void AssertNoInternalError(ImmutableArray<ReportedDiagnostic> diagnostics) =>
         Assert.DoesNotContain(diagnostics, static d => d.Id == CuriusDiagnostics.InternalCompilerError.Id);
+
+    // The range of the argument that starts where the text starts. The text goes on after it, so that it occurs once.
+    private static (int StartLine, int StartColumn, int EndLine, int EndColumn) FindRange(string source, string text,
+        string argument)
+    {
+        Assert.StartsWith(argument, text, StringComparison.Ordinal);
+        var (line, column) = FindPosition(source, text);
+        return (line, column, line, column + argument.Length);
+    }
 
     // The line and column of the character that is <paramref name="skip"/> characters into the first <paramref name="text"/>
     private static (int Line, int Column) FindPosition(string source, string text, int skip = 0)
