@@ -50,10 +50,8 @@
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumArray", kind: "DeviceFunction", count: 1}
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumArray", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumArray", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
-- {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumArray", unsupported: "NativePlain:IrElementReference/None", count: 1}
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumArray", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumArray", unsupported: "NativePlain:IrIncrement/-", count: 1}
-- {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumArray", unsupported: "NativePlain:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumSpan", kind: "DeviceFunction", count: 1}
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumSpan", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "Core/ConditionalStackArrayKernels.cu.cs", method: "ConditionalStackArrayKernels.SumSpan", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -66,10 +64,8 @@
 - {file: "Core/ConditionalStackArrayNullableDisabledKernels.cu.cs", method: "ConditionalStackArrayNullableDisabledKernels.SumArray", kind: "DeviceFunction", count: 1}
 - {file: "Core/ConditionalStackArrayNullableDisabledKernels.cu.cs", method: "ConditionalStackArrayNullableDisabledKernels.SumArray", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "Core/ConditionalStackArrayNullableDisabledKernels.cu.cs", method: "ConditionalStackArrayNullableDisabledKernels.SumArray", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
-- {file: "Core/ConditionalStackArrayNullableDisabledKernels.cu.cs", method: "ConditionalStackArrayNullableDisabledKernels.SumArray", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "Core/ConditionalStackArrayNullableDisabledKernels.cu.cs", method: "ConditionalStackArrayNullableDisabledKernels.SumArray", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Core/ConditionalStackArrayNullableDisabledKernels.cu.cs", method: "ConditionalStackArrayNullableDisabledKernels.SumArray", unsupported: "NativePlain:IrIncrement/-", count: 1}
-- {file: "Core/ConditionalStackArrayNullableDisabledKernels.cu.cs", method: "ConditionalStackArrayNullableDisabledKernels.SumArray", unsupported: "NativePlain:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Core/CopyAsyncKernels.cu.cs", method: "CopyAsyncKernels.CopyAsyncIntKernel", kind: "Kernel", count: 1}
 - {file: "Core/CopyAsyncKernels.cu.cs", method: "CopyAsyncKernels.CopyAsyncTwoGroupsKernel", kind: "Kernel", count: 1}
 - {file: "Core/CopyAsyncKernels.cu.cs", method: "CopyAsyncKernels.CopyAsyncVector4Kernel", kind: "Kernel", count: 1}
@@ -287,10 +283,8 @@
 - {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.Sum", kind: "DeviceFunction", count: 1}
 - {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.Sum", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.Sum", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
-- {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.Sum", unsupported: "NativePlain:IrElementReference/None", count: 1}
 - {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.Sum", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.Sum", unsupported: "NativePlain:IrIncrement/-", count: 1}
-- {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.Sum", unsupported: "NativePlain:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Core/ReadOnlyArrayConversionKernels.cu.cs", method: "ReadOnlyArrayConversionKernels.TypedLocalKernel", kind: "Kernel", count: 1}
 - {file: "Core/ReadOnlyArraySuspensionKernels.cu.cs", method: "ReadOnlyArraySuspensionKernels.ChainedLocalKernel", kind: "Kernel", count: 1}
 - {file: "Core/ReadOnlyArraySuspensionKernels.cu.cs", method: "ReadOnlyArraySuspensionKernels.CopyAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
@@ -1857,7 +1851,6 @@
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
-- {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "NativePlain:IrFieldReference/-", count: 2}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", unsupported: "NativePlain:IrPropertyReference/Other", count: 3}
@@ -4172,7 +4165,7 @@
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", reason: "UnsupportedForm", detail: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", unsupported: "NativePlain:IrAssignment/-", count: 1}
-- {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", unsupported: "NativePlain:IrElementReference/None", count: 2}
+- {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", unsupported: "NativePlain:IrElementReference/StackArray", count: 2}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "LanguageFeatures/CSharp1And2ArraysKernels.cu.cs", method: "ArrayNewLocalKernels.ArrayNewLocal", unsupported: "NativePlain:IrPropertyReference/StackArrayLength", count: 2}
@@ -5210,11 +5203,9 @@
 - {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
-- {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", unsupported: "NativePlain:IrFieldReference/-", count: 2}
 - {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
-- {file: "LanguageFeatures/CSharp7MemberKernels.cu.cs", method: "RefWindow.Sum", unsupported: "NativePlain:IrVariableReference/This", count: 2}
 - {file: "LanguageFeatures/CSharp7PatternKernels.cu.cs", method: "CSharp7PatternKernels.DeclarationPatternKernel", kind: "Kernel", count: 1}
 - {file: "LanguageFeatures/CSharp7TupleKernels.cu.cs", method: "CSharp7TupleKernels.Bump", kind: "DeviceFunction", count: 1}
 - {file: "LanguageFeatures/CSharp7TupleKernels.cu.cs", method: "CSharp7TupleKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
@@ -5908,7 +5899,7 @@
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
-- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "NativePlain:IrElementReference/None", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "NativePlain:IrElementReference/StackArray", count: 2}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimit", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.NearLimitKernel", kind: "Kernel", count: 1}
@@ -5934,7 +5925,7 @@
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "NativePlain:IrArrayCreation/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
-- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "NativePlain:IrElementReference/None", count: 2}
+- {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "NativePlain:IrElementReference/StackArray", count: 2}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.Wide", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "Runtime/RecursionStackKernels.cu.cs", method: "RecursionStackKernels.WideKernel", kind: "Kernel", count: 1}
@@ -6862,10 +6853,8 @@
 - {file: "Syntax/NullableStackArrayKernels.cu.cs", method: "NullableStackArrayKernels.SumArray", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/NullableStackArrayKernels.cu.cs", method: "NullableStackArrayKernels.SumArray", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "Syntax/NullableStackArrayKernels.cu.cs", method: "NullableStackArrayKernels.SumArray", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
-- {file: "Syntax/NullableStackArrayKernels.cu.cs", method: "NullableStackArrayKernels.SumArray", unsupported: "NativePlain:IrElementReference/None", count: 1}
 - {file: "Syntax/NullableStackArrayKernels.cu.cs", method: "NullableStackArrayKernels.SumArray", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Syntax/NullableStackArrayKernels.cu.cs", method: "NullableStackArrayKernels.SumArray", unsupported: "NativePlain:IrIncrement/-", count: 1}
-- {file: "Syntax/NullableStackArrayKernels.cu.cs", method: "NullableStackArrayKernels.SumArray", unsupported: "NativePlain:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Syntax/NumericsAndHwMathKernels.cu.cs", method: "NumericsAndHwMathKernels.BitOperationsTestKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/NumericsAndHwMathKernels.cu.cs", method: "NumericsAndHwMathKernels.PtxIntrinsicsExpansionKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ObjectLifecycleKernels.cu.cs", method: "ObjectLifecycleKernels.Kernel_FactoryInitialization", kind: "Kernel", count: 1}
@@ -7879,10 +7868,8 @@
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumArray", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumArray", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumArray", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
-- {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumArray", unsupported: "NativePlain:IrElementReference/NullChecked", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumArray", unsupported: "NativePlain:IrFor/-", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumArray", unsupported: "NativePlain:IrIncrement/-", count: 1}
-- {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumArray", unsupported: "NativePlain:IrPropertyReference/ArrayMember", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumSpan", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumSpan", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
 - {file: "Syntax/ZeroInitKernels.cu.cs", method: "ZeroInitKernels.SumSpan", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
