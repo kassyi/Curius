@@ -89,6 +89,15 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
         {
             Interlocked.Decrement(ref _pooledBuffers);
             Interlocked.Add(ref _pooledWords, -pooled.TotalWords);
+            if (session is { ForUser: true })
+            {
+                // The pool cleared the buffer once, but every launch of the graph allocates it again: what a node wrote
+                // into it must not be there at the next launch. Deferred meanwhile, so that a refused clear loses nothing
+                _deferred.TryAdd(pooled, 0);
+                ClearOnGateStream(pooled.Pointer, pooled.TotalWords);
+                _deferred.TryRemove(pooled, out _);
+            }
+
             return Lease(pooled, session);
         }
 

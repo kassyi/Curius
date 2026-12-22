@@ -36,6 +36,10 @@ internal static class CaptureGate
     [ThreadStatic]
     private static string? t_operation;
 
+    // The operation of this thread that has not met its workspace yet (RunOnFirstWorkspace)
+    [ThreadStatic]
+    private static LateOperation? t_late;
+
     /// <summary>Gets the stream that the calling thread enqueues the work of an operation on.</summary>
     /// <exception cref="NotSupportedException">
     /// The user captures the workspace stream, and no record of an operation is open on this thread.
@@ -364,8 +368,28 @@ internal static class CaptureGate
         return result;
     }
 
+    /// <summary>
+    /// <see cref="Run{T1}(GpuWorkspace, T1, Action{T1}, string)"/> for a body that learns its workspace while it runs, such
+    /// as a reduction over a sequence whose elements are computed one by one: the operation starts on the workspace of the
+    /// first operation inside it, before that one enqueues anything.
+    /// </summary>
+    public static TResult RunOnFirstWorkspace<T1, T2, T3, TResult>(T1 arg1, T2 arg2, T3 arg3,
+        Func<T1, T2, T3, TResult> operation, string name)
+        where T1 : allows ref struct
+        where T2 : allows ref struct
+        where T3 : allows ref struct
+        where TResult : allows ref struct
+    {
+        using var late = new LateOperation(name, t_late);
+        t_late = late;
+        var result = operation(arg1, arg2, arg3);
+        late.Commit();
+        return result;
+    }
+
     private static Scope Open(DefaultGpuMemoryManager manager, string name)
     {
+        t_late?.Start(manager);
         var (direct, operation) = (t_direct, t_operation);
         if (IsOpen(manager) || IsConfirmedIdle(manager))
         {
@@ -416,7 +440,7 @@ internal static class CaptureGate
     }
 
     // An open operation. Commit is called when its body has returned; without it, Dispose drops the record.
-    private readonly ref struct Scope(
+    private readonly struct Scope(
         DefaultGpuMemoryManager? direct, string? operation, UserCaptureRecord? record) : IDisposable
     {
         private readonly DefaultGpuMemoryManager? _direct = direct;
@@ -429,6 +453,32 @@ internal static class CaptureGate
             t_direct = _direct;
             t_operation = _operation;
             record?.Dispose();
+        }
+    }
+
+    // An operation whose scope opens with the first operation inside it. It is a part of the late operation around it, if
+    // there is one: Open starts that one first.
+    private sealed class LateOperation(string name, LateOperation? outer) : IDisposable
+    {
+        private Scope? _scope;
+
+        public void Start(DefaultGpuMemoryManager manager)
+        {
+            t_late = outer;
+            _scope = Open(manager, name);
+        }
+
+        public void Commit() => _scope?.Commit();
+
+        public void Dispose()
+        {
+            // Once started, neither this operation nor the one around it waits for a workspace any more
+            if (ReferenceEquals(t_late, this))
+            {
+                t_late = outer;
+            }
+
+            _scope?.Dispose();
         }
     }
 }

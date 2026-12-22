@@ -513,54 +513,34 @@ public static class GpuBigNumberStackLinqExtensions
         return Reduce<TEnumerator, T>(enumerator, (a, b) => ApplyOwned(func, a, b), balanced: false, nameof(Aggregate));
     }
 
-    // One reduction is one operation of CaptureGate. Its workspace is that of the first element, so that element is taken
-    // (and its projection run) before; the other elements and every combination belong to the operation.
+    // One reduction is one operation of CaptureGate: the projections that compute the elements and every combination. Its
+    // workspace is that of the elements, which are computed only inside it.
     private static T Reduce<TEnumerator, T>(TEnumerator enumerator, Func<T, T, T> combiner, bool balanced,
         [CallerMemberName] string name = "")
         where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
-        where T : struct, IGpuBigNumber<T>
-    {
-        var elements = TakeFirst<TEnumerator, T>(enumerator, out var workspace);
-        return CaptureGate.Run(workspace, elements, combiner, balanced,
+        where T : struct, IGpuBigNumber<T> =>
+        CaptureGate.RunOnFirstWorkspace(enumerator, combiner, balanced,
             static (elements, combiner, balanced) => ReduceClones(elements, combiner, balanced, out _), name);
-    }
 
     private static T ReduceToAverage<TEnumerator, T>(TEnumerator enumerator, bool balanced)
         where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
-        where T : struct, IGpuBigNumber<T>
-    {
-        var elements = TakeFirst<TEnumerator, T>(enumerator, out var workspace);
-        return CaptureGate.Run(workspace, elements, balanced,
-            static (elements, balanced) =>
+        where T : struct, IGpuBigNumber<T> =>
+        CaptureGate.RunOnFirstWorkspace<TEnumerator, Func<T, T, T>, bool, T>(enumerator, AddOwned, balanced,
+            static (elements, combiner, balanced) =>
             {
-                using var sum = ReduceClones<TEnumerator, T>(elements, AddOwned, balanced, out var count);
+                using var sum = ReduceClones(elements, combiner, balanced, out var count);
                 return DivideByCount(sum, count);
             },
             "Average");
-    }
 
-    private static ResumedStackEnumerator<TEnumerator, T> TakeFirst<TEnumerator, T>(TEnumerator enumerator,
-        out GpuWorkspace workspace)
-        where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
-        where T : struct, IGpuBigNumber<T>
-    {
-        if (!enumerator.TryGetNext(out var first))
-        {
-            throw new InvalidOperationException("Sequence contains no elements");
-        }
-
-        workspace = first.Workspace;
-        return new ResumedStackEnumerator<TEnumerator, T>(first, enumerator);
-    }
-
-    private static T ReduceClones<TEnumerator, T>(ResumedStackEnumerator<TEnumerator, T> elements,
-        Func<T, T, T> combiner, bool balanced, out int count)
+    private static T ReduceClones<TEnumerator, T>(TEnumerator elements, Func<T, T, T> combiner, bool balanced,
+        out int count)
         where TEnumerator : struct, IStackEnumerator<T>, allows ref struct
         where T : struct, IGpuBigNumber<T> =>
         balanced
-            ? StackLinqReductionCore.ReduceBalancedTree<ResumedStackEnumerator<TEnumerator, T>, T, T>(
+            ? StackLinqReductionCore.ReduceBalancedTree<TEnumerator, T, T>(
                 elements, static x => Clone(x), combiner, out count)
-            : StackLinqReductionCore.FoldLeft<ResumedStackEnumerator<TEnumerator, T>, T, T>(
+            : StackLinqReductionCore.FoldLeft<TEnumerator, T, T>(
                 elements, static x => Clone(x), combiner, out count);
 
     // a + b, releasing both operands (each is a clone or an intermediate the reduction owns).
