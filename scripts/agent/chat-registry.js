@@ -211,6 +211,12 @@ function hasRef(row) {
     return Boolean(row.ref) && row.ref !== '-';
 }
 
+// A write would lose the rows that could not be read. They stand in the registry or in the older registry.md beside it.
+function refuseUnreadable(file, model) {
+    if (model.dropped === 0) return;
+    throw new Error(`rows or columns cannot be read; repair them first in ${file} or in the older registry.md beside it`);
+}
+
 // A row without a ref waits for its registration, unless its state already says that the chat has ended. No list of refs
 // can show that the chat of a waiting row has ended.
 function isWaiting(row) {
@@ -222,7 +228,7 @@ function isWaiting(row) {
 function archiveRows(file, live, ended, ownSession) {
     return withLock(file, () => {
         const model = load(file);
-        if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
+        refuseUnreadable(file, model);
         const missingRefs = [...live].filter((ref) => !model.rows.some((r) => hasRef(r) && r.ref === ref));
         if (missingRefs.length > 0) {
             throw new Error(`no row has the live ref ${missingRefs.join(', ')}; nothing was changed`);
@@ -258,7 +264,7 @@ function registerRow(file, session, fields, replace) {
     return withLock(file, () => {
         const model = load(file);
         // An unreadable row would be lost by this write, and it may hold the same call name.
-        if (model.dropped > 0) throw new Error('the registry has rows or columns that cannot be read; repair them first');
+        refuseUnreadable(file, model);
         const replaced = replace === undefined ? []
             : model.rows.filter((r) => hasRef(r) && r.ref === replace && r.session !== session);
         if (replace !== undefined && replaced.length === 0) {
