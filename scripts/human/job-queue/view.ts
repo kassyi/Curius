@@ -572,6 +572,7 @@ function detailLine(job: ScreenJob | undefined, jobs: ScreenJob[], columns: numb
     job.memoryMb ? `${(job.memoryMb / 1024).toFixed(1)}GB` : "",
     job.gpu ? "gpu" : "",
     job.remote ? `remote:${job.remote}` : "",
+    job.priority !== undefined ? `priority ${job.priority}` : "",
     job.pin != null ? "pinned" : "",
     job.before != null ? `before ${formatJobId(job.before)}` : "",
     job.after != null ? `after ${formatJobId(job.after)}` : "",

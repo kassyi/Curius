@@ -25,6 +25,7 @@ import {
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
+import { PriorityShares, readPriorities, savePriorities, type PriorityEntry } from "./priority.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
 import { errorMessage, RunHistory, type CompileMemory } from "./history.ts";
@@ -129,6 +130,10 @@ export class JobServer {
   private readonly grantModePath: string;
   /** The mode is the one in that file, or none was ever set: the next scheduler will have it. */
   grantModeKept = true;
+  /** Where the priorities of the chats are kept (job-queue.js priority). */
+  private readonly prioritiesPath: string;
+  /** The priorities are those in that file, or none were ever set. */
+  prioritiesKept = true;
   readonly store: JobStore;
   private readonly legacyTestPattern: RegExp | null;
   nextId: number;
@@ -212,6 +217,11 @@ export class JobServer {
     const { mode, fixedJobs } = readGrantMode(this.grantModePath, this.log);
     this.scheduler.fixedMode = mode === "fixed";
     this.scheduler.fixedJobs = fixedJobs;
+    this.prioritiesPath = path.join(stateDirectory, "priorities.json");
+    this.scheduler.priorities = new PriorityShares(this.config.priorities?.shares);
+    for (const entry of readPriorities(this.prioritiesPath, this.log)) {
+      this.scheduler.priorities.entries.set(entry.session, entry);
+    }
     this.history = new RunHistory(path.join(stateDirectory, "history.json"), this.log);
     this.nextId = this.history.nextId;
     for (const remote of remotes) {
@@ -485,6 +495,37 @@ export class JobServer {
     this.log(`mode ${mode.mode}, fixed number ${mode.fixedJobs}`);
     this.grantModeKept = saveGrantMode(this.grantModePath, mode, this.log);
     return this.grantModeKept;
+  }
+
+  /** Gives a chat its priority, or takes it away with the last one; false when it could not be kept (logged). */
+  setPriority(entry: PriorityEntry): boolean {
+    const { entries, last } = this.scheduler.priorities;
+    if (entry.level >= last) {
+      entries.delete(entry.session);
+    } else {
+      entries.set(entry.session, entry);
+    }
+    return this.keepPriorities(`${entry.level} for ${entry.name ?? "a chat"} (${entry.session})`, entry.by);
+  }
+
+  /** Takes every chat's priority away; false when that could not be kept (logged). */
+  clearPriorities(by: string | undefined): boolean {
+    this.scheduler.priorities.entries.clear();
+    return this.keepPriorities("cleared for every chat", by);
+  }
+
+  private keepPriorities(change: string, by: string | undefined): boolean {
+    this.log(`priority ${change}${by !== undefined ? ` by ${by}` : ""}`);
+    const entries = [...this.scheduler.priorities.entries.values()];
+    this.prioritiesKept = savePriorities(this.prioritiesPath, entries, this.log);
+    return this.prioritiesKept;
+  }
+
+  /** The priority of the job's chat, as `status` shows it: only one that is not the last. */
+  priorityView(job: ServerJob): { priority?: number } {
+    const { priorities } = this.scheduler;
+    const priority = priorities.levelOf(job.session);
+    return priority < priorities.last ? { priority } : {};
   }
 
   /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */

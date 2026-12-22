@@ -34,6 +34,7 @@ import {
   type ShareMode,
 } from "./resources.ts";
 import { formatJobId } from "./job-id.ts";
+import { PriorityShares } from "./priority.ts";
 
 /** The run times of a command's earlier runs: the median and the longest. */
 export interface Estimate {
@@ -92,6 +93,8 @@ export interface SchedulerJob {
    * share the key "".
    */
   worktree?: string;
+  /** The chat that queued the job (the plugins' session): the key of its priority (priority.ts). */
+  session?: string;
   /**
    * Its client is away (the connection dropped, or the job was restored after a restart): a waiting job keeps its place
    * but is not granted, since nobody would receive the grant.
@@ -260,6 +263,8 @@ export function addCharge(reading: HeadroomReading, chargeMb: number, isJob = tr
  *     typical run time) goes ahead of every job that has not, oldest first; the others are taken worktree by worktree
  *     in turn (one job per worktree per round, the worktree served longest ago first), separately for the CPU slots
  *     and for the GPU turns.
+ * The priorities of the chats (priority.ts) then mix that order by their shares, under every policy, again separately for
+ * the slots and the turns; within a priority the order stays, and while no chat has a priority all of it does.
  * The manual places (move --first, --before) go ahead of all of that, under every policy. Backfilling reserves the
  * start of the first job of that order as if every running job took its longest recorded time, and backfills nothing
  * while a running job has no recorded time or has run longer than all of them. Nothing is granted before `holdUntil`
@@ -296,6 +301,8 @@ export class Scheduler<J extends SchedulerJob> {
   running: J[] = [];
   waiting: J[] = [];
   rotation: Rotation = { grants: 0, slots: new Map(), turns: new Map() };
+  /** The priorities of the chats, and the run time each priority was given. */
+  priorities = new PriorityShares();
   /** The turn resources by name: the configured ones, and those a turn named that the configuration does not. */
   private readonly resources = new Map<string, ResourceState>();
   /** The configured remote CPU workers by name. */
@@ -986,9 +993,7 @@ export class Scheduler<J extends SchedulerJob> {
     const arrival = (a: J, b: J): number => a.queuedAt - b.queuedAt || a.id - b.id;
     const overdue = this.waiting.filter((job) => !manual(job) && this.isOverdue(job, now)).sort(arrival);
     const rest = this.waiting.filter((job) => !overdue.includes(job));
-    // "manual", "slots", or "turn:<resource>": the turns of each resource rotate on their own
-    const kindOf = (job: J): string =>
-      manual(job) ? "manual" : job.gpuTurn === true ? `turn:${resourceOf(job)}` : "slots";
+    const kindOf = (job: J): string => (manual(job) ? "manual" : this.kindOf(job));
     const kinds = new Map<string, J[]>();
     for (const job of rest) {
       kinds.set(kindOf(job), [...(kinds.get(kindOf(job)) ?? []), job]);
@@ -999,6 +1004,36 @@ export class Scheduler<J extends SchedulerJob> {
       lists.set(kind, kind === "manual" ? jobs : this.rotate(jobs, served ?? new Map()));
     }
     return [...overdue, ...rest.map((job) => (lists.get(kindOf(job)) as J[]).shift() as J)];
+  }
+
+  /** What a job waits for: "slots", or "turn:<resource>" (the turns of each resource are ordered on their own). */
+  private kindOf(job: J): string {
+    return job.gpuTurn === true ? `turn:${resourceOf(job)}` : "slots";
+  }
+
+  /**
+   * The run time a grant of the job takes from the share of its priority. Nothing for a job that no grant from the
+   * order can take now: one that waits for another job or its client (a GPU holder waits for nothing else, and never
+   * comes here), and one for a remote worker alone.
+   */
+  private shareCost(job: J): number {
+    if (job.offload === "force" || this.isBlocked(job)) {
+      return 0;
+    }
+    return Math.max(Scheduler.estimateOf(job)?.typicalMs ?? UnknownTypicalMs, 1000);
+  }
+
+  /** The jobs not placed by hand with the priorities mixed by their shares, in the places their kind had. */
+  private shareOrder(manual: (job: J) => boolean): J[] {
+    const kinds = new Map<string, J[]>();
+    for (const job of this.waiting.filter((other) => !manual(other))) {
+      const kind = this.kindOf(job);
+      kinds.set(kind, [...(kinds.get(kind) ?? []), job]);
+    }
+    const mixed = new Map(
+      [...kinds].map(([kind, jobs]) => [kind, this.priorities.mix(kind, jobs, (job) => this.shareCost(job))] as const),
+    );
+    return this.waiting.map((job) => (manual(job) ? job : (mixed.get(this.kindOf(job))?.shift() as J)));
   }
 
   /** One job per worktree per round, the worktrees ordered by when they were last served (never: first). */
@@ -1022,8 +1057,12 @@ export class Scheduler<J extends SchedulerJob> {
     return result;
   }
 
-  /** Records a grant from the order (not a GPU holder or a start by hand) for the round-robin. */
+  /** Records a grant from the order (not a GPU holder or a start by hand) for the round-robin and the priorities. */
   private serve(job: J): void {
+    // A remote worker's grant takes no local slot
+    if (job.remote === undefined) {
+      this.priorities.charge(this.kindOf(job), job.session, this.shareCost(job));
+    }
     let served = this.rotation.slots;
     if (job.gpuTurn === true) {
       const name = resourceOf(job);
@@ -1035,12 +1074,13 @@ export class Scheduler<J extends SchedulerJob> {
 
   /**
    * Sorts the waiting jobs (also the positions the clients are told): the policy order (under hrrn with its fairness,
-   * fairOrder), then the pinned jobs ahead of it by their pin, then each job placed --before another right in front of
+   * fairOrder), mixed by the shares of the priorities (shareOrder), then the pinned jobs ahead of it by their pin, then each job placed --before another right in front of
    * that one.
    */
   order(now = Date.now()): void {
     const arrival = (a: J, b: J): number => a.queuedAt - b.queuedAt || a.id - b.id;
     const ids = new Map(this.waiting.map((job) => [job.id, job]));
+    const manual = (job: J): boolean => job.pin !== null || (job.before !== null && ids.has(job.before));
     if (this.policy === "hrrn") {
       const ratio = (job: J): number => {
         const typical = job.estimate ? Math.max(job.estimate.typicalMs, 1000) : UnknownTypicalMs;
@@ -1048,11 +1088,11 @@ export class Scheduler<J extends SchedulerJob> {
       };
       const ratios = new Map(this.waiting.map((job) => [job, ratio(job)]));
       this.waiting.sort((a, b) => (ratios.get(b) as number) - (ratios.get(a) as number) || arrival(a, b));
-      const manual = (job: J): boolean => job.pin !== null || (job.before !== null && ids.has(job.before));
       this.waiting.splice(0, this.waiting.length, ...this.fairOrder(now, manual));
     } else {
       this.waiting.sort(arrival);
     }
+    this.waiting.splice(0, this.waiting.length, ...this.shareOrder(manual));
     const target = (job: J): J | undefined => (job.before !== null ? ids.get(job.before) : undefined);
     // The jobs on a cycle of --before (placeBefore refuses one, but a restart can bring it back) keep the policy order
     const cyclic = new Set<J>();
@@ -1416,6 +1456,7 @@ export class Scheduler<J extends SchedulerJob> {
     const { grants, slots, turns } = this.rotation;
     const turnsCopy = new Map([...turns].map(([name, served]) => [name, new Map(served)] as const));
     simulation.rotation = { grants, slots: new Map(slots), turns: turnsCopy };
+    simulation.priorities = this.priorities.copy();
     // The replay counts every job it ends as succeeded, so that the jobs after it are forecast to start then
     const replayed = new Map(this.outcomes);
     simulation.outcomes = replayed;
