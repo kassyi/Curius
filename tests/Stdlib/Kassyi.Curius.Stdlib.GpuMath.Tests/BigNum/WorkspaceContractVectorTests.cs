@@ -96,6 +96,12 @@ public class WorkspaceContractVectorTests
             using var expression = left.AsVectorizedEnumerable().ZipAdd(right.AsVectorizedEnumerable());
             _ = expression.Evaluate(home);
         }),
+        // The length of an array is known on the host, so this count evaluates no vector node
+        new("Int.Count.Array", (home, other, mixed) =>
+        {
+            using var array = IntArray(mixed ? other : home);
+            using var result = array.AsVectorizedEnumerable().Count().Evaluate(home);
+        }),
         // The target of the caller on another workspace, for the roots that do not build a VectorScalarOperands
         new("Int.SelectSqrt.Target", (home, other, mixed) => IntRootTarget(home, other, mixed, a => a.SelectSqrt())),
         new("Int.SelectDivideByUInt32.Target",
@@ -219,9 +225,7 @@ public class WorkspaceContractVectorTests
         var row = Find(name);
         using var home = new GpuWorkspace(4096);
         using var other = new GpuWorkspace(4096);
-        var failure = Record.Exception(() => row.Run(home, other, false));
-        var rejected = failure is ArgumentException argument && argument.Message.Contains("GpuWorkspace");
-        Assert.False(rejected, failure?.Message);
+        Assert.Null(Record.Exception(() => row.Run(home, other, false)));
     }
 
     private static Row Find(string name)

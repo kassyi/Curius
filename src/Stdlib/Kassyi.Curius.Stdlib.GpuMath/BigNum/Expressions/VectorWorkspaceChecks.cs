@@ -22,6 +22,7 @@ internal static class VectorWorkspaceChecks
     internal static void ThrowIfOther(object root, GpuWorkspace workspace, GpuWorkspace? targetWorkspace = null)
     {
         WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), targetWorkspace, "targetResult");
+        var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
         var pending = new PooledStack<object>();
         try
         {
@@ -43,9 +44,14 @@ internal static class VectorWorkspaceChecks
                             scalar.ThrowIfScalarOnOtherWorkspace(workspace);
                         }
 
+                        // A node that several others share (dag = dag.ZipAdd(dag)) is entered once
                         for (var i = 0; i < op.OperandCount; i++)
                         {
-                            pending.Push(op.GetOperand(i));
+                            var operand = op.GetOperand(i);
+                            if (operand is not IVectorOperator || visited.Add(operand))
+                            {
+                                pending.Push(operand);
+                            }
                         }
 
                         break;

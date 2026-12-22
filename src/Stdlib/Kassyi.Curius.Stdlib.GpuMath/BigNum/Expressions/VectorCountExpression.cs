@@ -14,6 +14,8 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
     // so that no host synchronization is needed and a CUDA graph counts again on every launch
     public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null)
     {
+        // A count known on the host evaluates no node below it, so nothing else checks their workspaces
+        VectorWorkspaceChecks.ThrowIfOther(vector, workspace, targetResult?.Workspace);
         if (vector.TryGetLength(out var length))
         {
             DeviceCounted.EvaluateIfMayThrow(vector, workspace);
