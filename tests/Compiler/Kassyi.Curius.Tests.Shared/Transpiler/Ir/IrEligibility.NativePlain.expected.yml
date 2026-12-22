@@ -10392,6 +10392,8 @@
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.BlockSliceKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.BlockWideAssignmentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.BlockWideBranchKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.BlockWideLoopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.BlockWideMovedPointerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ClearKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ConditionalSameRootKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.CopyFromOwnSliceKernel", kind: "Kernel", count: 1}
@@ -10407,13 +10409,19 @@
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.SpanConstructorKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.StructFieldRootKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayClearNamedOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayClearOwnLengthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayClearOwnRangeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayCopyOwnLengthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayCopyOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayCopyRangeOwnLengthKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayFillOwnLengthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayFillOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayReverseOwnLengthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayReverseOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.AssignedInThreadDependentLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.AssignedPerThreadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ConvertedThreadIndexKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.CopiedHolderKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.CopyOwnLengthKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.CopyOwnLengthThroughLocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.CopyToStackKernel", kind: "Kernel", count: 1}
@@ -10422,6 +10430,7 @@
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ForUnrollThreadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.GridStrideKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.LocalOffsetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.MovedPointerParameterKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.OutArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ParameterReassignedPerThreadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ReadOnlyViewKernel", kind: "Kernel", count: 1}

@@ -38479,6 +38479,17 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedSpanWriteForms.BlockWideLoopKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SharedSpanWriteForms.BlockWideMovedPointerKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedSpanWriteForms.ClearKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
@@ -38528,6 +38539,9 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedSpanWriteSafe.ArrayClearOwnLengthKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedSpanWriteSafe.ArrayClearOwnRangeKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
@@ -38538,13 +38552,28 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "SharedSpanWriteSafe.ArrayCopyRangeOwnLengthKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SharedSpanWriteSafe.ArrayFillOwnLengthKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedSpanWriteSafe.ArrayFillOwnRangeKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedSpanWriteSafe.ArrayReverseOwnLengthKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedSpanWriteSafe.ArrayReverseOwnRangeKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedSpanWriteSafe.AssignedInThreadDependentLoopKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 5}
     "IrVariableReference/Parameter": {matched: 1}
   "SharedSpanWriteSafe.AssignedPerThreadKernel":
     "IrBinary/Plain": {unobservable: 1}
@@ -38556,6 +38585,12 @@
     "IrConstant/Literal": {matched: 2}
     "IrConversion/Cast": {unobservable: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedSpanWriteSafe.CopiedHolderKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
   "SharedSpanWriteSafe.CopyOwnLengthKernel":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Parameter": {matched: 3, unobservable: 3}
@@ -38584,6 +38619,10 @@
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedSpanWriteSafe.MovedPointerParameterKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrVariableReference/Local": {matched: 2}
   "SharedSpanWriteSafe.OutArgumentKernel":
     "IrVariableReference/Parameter": {matched: 2}
   "SharedSpanWriteSafe.ParameterReassignedPerThreadKernel":
