@@ -216,8 +216,11 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         InvocationExpressionSyntax invocation)
     {
         var (unsupportedContext, shuffleContext) = FindUnsupportedContexts(invocation, context.SemanticModel);
+        var gridContext = IsSyncGridName(invocation)
+            ? SplitPointPlacement.FindUnsupportedContext(invocation, context.SemanticModel, SplitPointKind.GridBarrier)
+            : null;
         var byReferenceArgument = FindNonVariableByReferenceArgument(invocation, context.SemanticModel);
-        if (unsupportedContext == null && shuffleContext == null && byReferenceArgument == null)
+        if (unsupportedContext == null && shuffleContext == null && gridContext == null && byReferenceArgument == null)
         {
             return;
         }
@@ -234,9 +237,13 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         {
             (unsupportedContext, shuffleContext) =
                 FindUnsupportedContexts(invocation, context.SemanticModel, allowsRefConditionalBranch: true);
+            gridContext = IsSyncGridName(invocation)
+                ? SplitPointPlacement.FindUnsupportedContext(invocation, context.SemanticModel,
+                    SplitPointKind.GridBarrier, allowsRefConditionalBranch: true)
+                : null;
         }
 
-        if (TryReportWarpShuffleContext(context, invocation, callee, shuffleContext) ||
+        if (TryReportSplitIntrinsicContext(context, invocation, callee, shuffleContext, gridContext) ||
             !SuspensionAnalysis.IsSuspendingFunction(callee, context.SemanticModel.Compilation))
         {
             return;
@@ -269,11 +276,11 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
             : null;
         var reselectedReceiverContext = FindReselectedReceiverCallContext(invocation, model);
         return (
-            SplitPointPlacement.FindUnsupportedContext(invocation, model, isWarpShuffle: false,
+            SplitPointPlacement.FindUnsupportedContext(invocation, model, SplitPointKind.SuspendingCall,
                     allowsRefConditionalBranch)
                 ?? initializerContext
                 ?? reselectedReceiverContext,
-            SplitPointPlacement.FindUnsupportedContext(invocation, model, isWarpShuffle: true,
+            SplitPointPlacement.FindUnsupportedContext(invocation, model, SplitPointKind.WarpShuffle,
                     allowsRefConditionalBranch)
                 ?? initializerContext
                 ?? reselectedReceiverContext);
@@ -338,26 +345,48 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     }
 
     // [WHY] A shuffle takes its arguments by value, so only where it stands matters. CUDA runs the shuffle where it
-    // stands, so a project built only for CUDA, which has no CPU path, accepts it there.
-    private static bool TryReportWarpShuffleContext(SyntaxNodeAnalysisContext context,
-        InvocationExpressionSyntax invocation, IMethodSymbol callee, string? shuffleContext)
+    // stands, so a project built only for CUDA, which has no CPU path, accepts it there. Gpu.SyncGrid is the same: it
+    // is a call that the state machine splits, and CUDA runs it where it stands. A cooperative kernel keeps its state
+    // machine on the native path even with both models set to Stack (NativeStackObstacle.Cooperative), so the grid
+    // barrier is asked for the eligibility of the kernel like a held reference, and the report goes away when the
+    // kernel runs on stacks
+    private static bool TryReportSplitIntrinsicContext(SyntaxNodeAnalysisContext context,
+        InvocationExpressionSyntax invocation, IMethodSymbol callee, string? shuffleContext, string? gridContext)
     {
         var intrinsic = SyncIntrinsicClassifier.Classify(callee);
-        if (intrinsic.Kind != SyncIntrinsicKind.WarpShuffle)
+        if (intrinsic.Kind is not (SyncIntrinsicKind.WarpShuffle or SyncIntrinsicKind.GridBarrier))
         {
             return false;
         }
 
-        if (shuffleContext != null &&
-            CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions).BuildsCpuPaths)
+        var isGridBarrier = intrinsic.Kind == SyncIntrinsicKind.GridBarrier;
+        var unsupportedContext = isGridBarrier ? gridContext : shuffleContext;
+        if (unsupportedContext == null)
         {
+            return true;
+        }
+
+        var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
+        if (models.BuildsCpuPaths && !(isGridBarrier && IsStackOnlyKernel(context, models)))
+        {
+            var calleeText = isGridBarrier
+                ? SplitPointPlacement.GridBarrierCallee
+                : SplitPointPlacement.GetWarpCallee(intrinsic.Shuffle);
             context.ReportDiagnostic(CuriusDiagnostics.SuspendingCallInUnsupportedContext,
-                invocation.GetLocation(), callee.Name, shuffleContext,
-                SplitPointPlacement.GetWarpCallee(intrinsic.Shuffle));
+                invocation.GetLocation(), callee.Name, unsupportedContext, calleeText);
         }
 
         return true;
     }
+
+    // A call named SyncGrid is resolved only when the name matches, as for Gpu.SyncThreads()
+    private static bool IsSyncGridName(InvocationExpressionSyntax invocation) =>
+        invocation.Expression switch
+        {
+            MemberAccessExpressionSyntax memberAccess => memberAccess.Name.Identifier.ValueText,
+            IdentifierNameSyntax identifier => identifier.Identifier.ValueText,
+            _ => null
+        } == TypeConstants.GpuMacros.SyncGrid;
 
     // [WHY] A suspending call is called again on every resume, and the lowering keeps a by-reference argument as the
     // location it names, evaluating only its array or pointer and its indices once. A reference that a call, a property

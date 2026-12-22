@@ -333,4 +333,13 @@ public static partial class ParallelAggregateWarnings
             result[0] = data.AsStackEnumerable().AsParallel().Sum();
         }
     }
+
+    // A variable that a conditional assigns holds the thread index in some runs: a lambda that reads it differs between threads
+    [GpuKernel]
+    public static void ThroughConditionalKernel(int[] data, int n, int[] result)
+    {
+        int k = 0;
+        k = n > 3 ? ThreadIndex.X : 1;
+        result[ThreadIndex.X] = data.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
 }

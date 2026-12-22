@@ -21,7 +21,7 @@ internal static class IrCppSupportTypes
             return "String";
         }
 
-        if (GpuCodeConstraints.IsFunctionPointer(type))
+        if (GpuCodeConstraints.IsFunctionPointer(type) || GpuCodeConstraints.HasFunctionPointerTypeArgument(type))
         {
             return "FunctionPointer";
         }
