@@ -201,13 +201,7 @@ public static void WarmupFunctionPointerReported() => global::MemberCopyRepro.As
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "AsynchronousKernels.Reported");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "AsynchronousKernels.Reported");
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.AsynchronousKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AsynchronousKernels.Reported", "it reaches 'MemberCopyRepro.Asynchronous.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
 global::System.IntPtr __curius_hfunc = global::MemberCopyRepro.AsynchronousKernels.__curius_host.__curius_functions.__curius_hfunc_Reported.Resolve(global::MemberCopyRepro.AsynchronousKernels.__curius_host.__curius_sites.Table);
@@ -319,6 +313,7 @@ namespace MemberCopyRepro
 {
 public partial struct Copied
 {
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public void __curius_managed_MemberCopyRepro__Copied__Dispose() => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in Log, __curius_race_first_site_managed_MemberCopyRepro__Copied__Dispose + 1), 0, global::MemberCopyRepro.Sums.__curius_managed_MemberCopyRepro__Sums__Twice(3), __curius_race_first_site_managed_MemberCopyRepro__Copied__Dispose);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_MemberCopyRepro__Copied__Dispose = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -327,6 +322,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 
 new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 57, 30, "Dispose", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_MemberCopyRepro__Copied__Dispose = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_MemberCopyRepro__Copied__Dispose);
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public ref struct __curius_managed_using_MemberCopyRepro__Copied__Dispose
 {
@@ -404,13 +400,7 @@ public static void WarmupFunctionPointerReported() => global::MemberCopyRepro.Ex
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "ExtensionPropertyKernels.Reported");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "ExtensionPropertyKernels.Reported");
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.ExtensionPropertyKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ExtensionPropertyKernels.Reported", "it reaches 'MemberCopyRepro.MoneyExtensions.extension(MemberCopyRepro.Money).Doubled', which holds code that only the generated code runs correctly (an operator macro, for example)");
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
 global::System.IntPtr __curius_hfunc = global::MemberCopyRepro.ExtensionPropertyKernels.__curius_host.__curius_functions.__curius_hfunc_Reported.Resolve(global::MemberCopyRepro.ExtensionPropertyKernels.__curius_host.__curius_sites.Table);
@@ -522,6 +512,7 @@ namespace MemberCopyRepro
 {
 public partial struct Indirect
 {
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public void __curius_managed_MemberCopyRepro__Indirect__Dispose() => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in Log, __curius_race_first_site_managed_MemberCopyRepro__Indirect__Dispose + 1), 0, new global::MemberCopyRepro.WithConstructor(3).V, __curius_race_first_site_managed_MemberCopyRepro__Indirect__Dispose);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_MemberCopyRepro__Indirect__Dispose = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -530,6 +521,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 
 new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 83, 30, "Dispose", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_MemberCopyRepro__Indirect__Dispose = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_MemberCopyRepro__Indirect__Dispose);
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public ref struct __curius_managed_using_MemberCopyRepro__Indirect__Dispose
 {
@@ -636,13 +628,7 @@ public static void WarmupFunctionPointerReported() => global::MemberCopyRepro.In
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "InitializedKernels.Reported");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "InitializedKernels.Reported");
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.InitializedKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("InitializedKernels.Reported", "it reaches 'MemberCopyRepro.Initialized.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
 global::System.IntPtr __curius_hfunc = global::MemberCopyRepro.InitializedKernels.__curius_host.__curius_functions.__curius_hfunc_Reported.Resolve(global::MemberCopyRepro.InitializedKernels.__curius_host.__curius_sites.Table);
@@ -1013,13 +999,7 @@ public static void WarmupFunctionPointerReported() => global::MemberCopyRepro.Ke
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "Kernels.Reported");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "Kernels.Reported");
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.Kernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("Kernels.Reported", "it reaches 'MemberCopyRepro.NotPartial.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
 global::System.IntPtr __curius_hfunc = global::MemberCopyRepro.Kernels.__curius_host.__curius_functions.__curius_hfunc_Reported.Resolve(global::MemberCopyRepro.Kernels.__curius_host.__curius_sites.Table);
@@ -1454,13 +1434,7 @@ public static void WarmupFunctionPointerReported() => global::MemberCopyRepro.Un
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "UnassignedKernels.Reported");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "UnassignedKernels.Reported");
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.UnassignedKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnassignedKernels.Reported", "it reaches 'MemberCopyRepro.Unassigned.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
 {
 global::System.IntPtr __curius_hfunc = global::MemberCopyRepro.UnassignedKernels.__curius_host.__curius_functions.__curius_hfunc_Reported.Resolve(global::MemberCopyRepro.UnassignedKernels.__curius_host.__curius_sites.Table);
@@ -1572,6 +1546,7 @@ namespace MemberCopyRepro
 {
 public partial struct WithProperties
 {
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal int __curius_managed_property_Copied => global::MemberCopyRepro.Sums.__curius_managed_MemberCopyRepro__Sums__Twice(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in V, __curius_race_first_site_managed_MemberCopyRepro__WithProperties__get_uCopied));
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_MemberCopyRepro__WithProperties__get_uCopied = new global::Kassyi.Curius.Core.ManagedRaceSite[]

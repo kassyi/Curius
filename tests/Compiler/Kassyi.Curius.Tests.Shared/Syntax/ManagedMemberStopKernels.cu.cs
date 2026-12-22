@@ -1,0 +1,159 @@
+// ReSharper disable All
+using System;
+using System.Diagnostics.CodeAnalysis;
+using Kassyi.Curius.Core;
+using Kassyi.Curius.Tests.DeviceLibrary;
+
+namespace Kassyi.Curius.Tests.Shared.Syntax;
+
+/// <summary>A value whose operator exists only as a macro: C# that calls it throws.</summary>
+public partial struct MemberStopValue
+{
+    public int V;
+
+    [GpuOperatorMacro(typeof(MemberStopValue), nameof(Add))]
+    public static MemberStopValue operator +(MemberStopValue left, MemberStopValue right) =>
+        throw new GpuOnlyException();
+
+    [GpuDeviceFunction]
+    public static void Add(ref MemberStopValue result, MemberStopValue left, MemberStopValue right) =>
+        result.V = left.V + right.V;
+}
+
+/// <summary>A ref struct resource whose <c>Dispose</c> expands an operator macro.</summary>
+public ref partial struct MemberStopScope
+{
+    public Span<int> Log;
+    public int X;
+
+    [GpuDeviceFunction]
+    public void Raise() => X++;
+
+    public void Dispose()
+    {
+        MemberStopValue a = default;
+        a.V = X;
+        MemberStopValue c = default;
+        c = a + a;
+        Log[1] = c.V;
+    }
+}
+
+/// <summary>A struct whose constructor expands an operator macro, which no copy can replace.</summary>
+public partial struct MemberStopBox
+{
+    public int V;
+
+    public MemberStopBox(int value)
+    {
+        MemberStopValue c = default;
+        c = new MemberStopValue { V = value } + new MemberStopValue { V = value };
+        V = c.V;
+    }
+
+    [GpuDeviceFunction]
+    public static int Box(int value) => new MemberStopBox(value).V;
+}
+
+/// <summary>A property that has a copy, and reaches the constructor only through a device function.</summary>
+public partial struct MemberStopHolder
+{
+    public int X;
+
+    public int Boxed => MemberStopBox.Box(X);
+}
+
+/// <summary>A key whose comparison counts itself in the key: <c>Sort</c> must run it on the elements.</summary>
+public partial struct MemberCountingKey : IComparable<MemberCountingKey>
+{
+    public int V;
+    public int Count;
+
+    public int CompareTo(MemberCountingKey other)
+    {
+        Count++;
+        MemberStopValue c = default;
+        c = new MemberStopValue { V = V } + new MemberStopValue { V = -other.V };
+        return c.V;
+    }
+}
+
+/// <summary>A property that gives a reference to a field of the struct itself.</summary>
+public partial struct MemberUnscopedHolder
+{
+    private int _value;
+
+    [UnscopedRef]
+    public ref int Value
+    {
+        get
+        {
+            MemberStopValue c = default;
+            c = new MemberStopValue { V = _value } + new MemberStopValue { V = 1 };
+            _value = c.V;
+            return ref _value;
+        }
+    }
+}
+
+/// <summary>
+/// Kernels that run a struct member without a managed copy, directly or through other code: the managed path and plain
+/// C# must refuse them, because the operator of a macro may compute another value there (#1073). The last three kernels
+/// run forms whose copy must behave as the member does.
+/// </summary>
+public static partial class ManagedMemberStopKernels
+{
+    [GpuKernel]
+    public static void ConstructorKernel(int[] result) => result[ThreadIndex.X] = new MemberStopBox(3).V;
+
+    [GpuKernel]
+    public static void ConstructorBarrierKernel(int[] result)
+    {
+        var box = new MemberStopBox(3);
+        Gpu.SyncThreads();
+        result[ThreadIndex.X] = box.V;
+    }
+
+    [GpuKernel]
+    public static void ThroughCopyKernel(int[] result) =>
+        result[ThreadIndex.X] = new MemberStopHolder { X = 3 }.Boxed;
+
+    [GpuKernel]
+    public static void LibraryMemberKernel(int[] result) => result[ThreadIndex.X] = new LibMacroBox(3).V;
+
+    [GpuKernel]
+    public static void LibraryFunctionKernel(int[] result) => result[ThreadIndex.X] = LibMacroBox.Box(3);
+
+    // <c>values</c> holds the keys; the counts of the sorted keys go to <c>counts</c>
+    [GpuKernel]
+    public static void CountingSortKernel(int[] values, int[] counts)
+    {
+        Span<MemberCountingKey> keys = stackalloc MemberCountingKey[40];
+        for (int i = 0; i < 40; i++)
+        {
+            keys[i] = new MemberCountingKey { V = values[i] };
+        }
+
+        keys.Sort();
+        for (int i = 0; i < 40; i++)
+        {
+            values[i] = keys[i].V;
+            counts[i] = keys[i].Count;
+        }
+    }
+
+    [GpuKernel]
+    public static void ScopedUsingKernel(int[] result)
+    {
+        using scoped var scope = new MemberStopScope { Log = result, X = 3 };
+        scope.Raise();
+    }
+
+    [GpuKernel]
+    public static void UnscopedPropertyKernel(int[] result)
+    {
+        MemberUnscopedHolder holder = default;
+        holder.Value += 10;
+        result[0] = holder.Value;
+    }
+}

@@ -284,7 +284,14 @@ public sealed class GpuDeviceExportAttribute : Attribute
     /// <summary>
     /// Gets or sets the documentation comment IDs of the members of a struct that the managed path would have to run as
     /// a copy (an operator macro in a constructor, for one) and that another assembly can call no copy of. A kernel that
-    /// uses one is warned about it (CURI0135).
+    /// uses one is warned about it (CURI0135), and its managed launch throws.
     /// </summary>
     public string[] MembersWithoutManagedCopy { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets whether the device function runs a member that the managed path would have to run as a copy and
+    /// that has none (CURI0135), directly or through the device functions it calls. The managed launch of a kernel that
+    /// calls it throws.
+    /// </summary>
+    public bool RunsMemberWithoutManagedCopy { get; set; }
 }

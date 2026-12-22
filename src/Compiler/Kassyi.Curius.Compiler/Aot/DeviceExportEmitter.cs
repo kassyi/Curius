@@ -580,6 +580,8 @@ internal static class DeviceExportEmitter
             AppendArrayProperty(writer, AttributeNames.Traits.StaticSharedMemorySites, traits.StaticSharedMemorySites);
             AppendArrayProperty(writer, AttributeNames.Traits.MembersWithoutManagedCopy,
                 traits.MembersWithoutManagedCopy);
+            AppendBoolProperty(writer, AttributeNames.Traits.RunsMemberWithoutManagedCopy,
+                traits.RunsMemberWithoutManagedCopy);
         }
 
         writer.AppendLine("]");

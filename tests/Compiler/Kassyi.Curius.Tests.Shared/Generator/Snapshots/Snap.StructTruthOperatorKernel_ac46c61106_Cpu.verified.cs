@@ -3491,40 +3491,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public class __curius_context_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel {
-public int __curius_state;
-public uint __curius_warp_path;
-public uint __curius_number_warp_paths(uint next) {
-__curius_warp_path = next++;
-return next;
-}
-}
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel(int[] output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel __curius_ctx) {
-{
-switch (__curius_ctx.__curius_state)
-{
-case 0:
-{
-int t = global::Kassyi.Curius.Core.ThreadIndex.X;
-var h = new global::Kassyi.Curius.Tests.Shared.Syntax.TruthyMacro
-{
-V = t - 1
-};
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(output, t, h.AndTwo, __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel);
-__curius_ctx.__curius_state = -1;
-return;
-}
-}
-}
-}
-private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
-{
-new global::Kassyi.Curius.Core.ManagedRaceSite("StructTruthOperatorKernels.cs", 319, 9, "TruthMacroOwnGetterKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-};
-private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel);
-
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_TruthMacroOwnGetterKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy output);
 #pragma warning disable CS8500
@@ -3533,134 +3499,10 @@ private unsafe delegate void __curius_delegate_TruthMacroOwnGetterKernel(uint gr
 public static unsafe void LaunchTruthMacroOwnGetterKernel(global::System.Int32[] output, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "StructTruthOperatorKernels.TruthMacroOwnGetterKernel", 101376, "sm_86");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::System.Int32[] __curius_csharp_arg_0 = output;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Syntax.StructTruthOperatorKernels.TruthMacroOwnGetterKernel(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("StructTruthOperatorKernels.TruthMacroOwnGetterKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.TruthyMacro.AndTwo', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "StructTruthOperatorKernels.TruthMacroOwnGetterKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
-int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel();
-}
-bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
-fixed (global::System.Int32* __curius_race_pin_0 = output)
-{
-global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
-[
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(output?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "output")
-];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
-global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
-try
-{
-while (__curius_any_grid_active)
-{
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
-{
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
-bool __curius_any_block_active = true;
-while (__curius_any_block_active)
-{
-__curius_any_block_active = false;
-for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
-{
-int __curius_tx = __curius_thread_index % (int)blockDimX;
-int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
-int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_grid_active = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel(output, __curius_contexts[__curius_linear_tid]);
-if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
-{
-throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("StructTruthOperatorKernels.TruthMacroOwnGetterKernel");
-}
-if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
-}
-}
-catch (global::System.Exception __curius_failure)
-{
-__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-}
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_block_active = true;
-}
-}
-}
-if (!__curius_any_block_active)
-{
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
-{
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-__curius_any_block_active = true;
-}
-}
-if (__curius_any_block_active)
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
-}
-}
-}
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
-}
-}
-}
-catch (global::System.Exception) when (__curius_first_failure is not null)
-{
-__curius_first_failure.Throw();
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
-}
-__curius_first_failure?.Throw();
-}
-return;
+throw new global::System.NotSupportedException("TruthMacroOwnGetterKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.TruthyMacro.AndTwo' needs a rewrite (of an operator macro, for example) that it does not get: 'Kassyi.Curius.Tests.Shared.Syntax.TruthyMacro' is not partial, so no copy can be written into it. Declare 'Kassyi.Curius.Tests.Shared.Syntax.TruthyMacro' as partial. (CURI0135)");
 }
 __curius_delegate_TruthMacroOwnGetterKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_TruthMacroOwnGetterKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__StructTruthOperatorKernels__TruthMacroOwnGetterKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.StructTruthOperatorKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(output))

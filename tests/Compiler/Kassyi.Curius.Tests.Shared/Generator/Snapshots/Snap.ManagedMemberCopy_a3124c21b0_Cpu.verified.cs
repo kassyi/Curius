@@ -273,38 +273,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public class __curius_context_MemberCopyRepro__AsynchronousKernels__Reported {
-public int __curius_state;
-public uint __curius_warp_path;
-public uint __curius_number_warp_paths(uint next) {
-__curius_warp_path = next++;
-return next;
-}
-}
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __curius_statemachine_MemberCopyRepro__AsynchronousKernels__Reported(int[] log, __curius_context_MemberCopyRepro__AsynchronousKernels__Reported __curius_ctx) {
-{
-switch (__curius_ctx.__curius_state)
-{
-case 0:
-{
-using (new global::MemberCopyRepro.Asynchronous
-{
-Log = log
-}
-
-)
-{
-}
-
-__curius_ctx.__curius_state = -1;
-return;
-}
-}
-}
-}
-
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy log);
 #pragma warning disable CS8500
@@ -313,134 +281,10 @@ private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint grid
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "AsynchronousKernels.Reported", 101376, "sm_86");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.AsynchronousKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AsynchronousKernels.Reported", "it reaches 'MemberCopyRepro.Asynchronous.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "AsynchronousKernels.Reported");
-int __curius_total_blocks = (int)__curius_launch_block_count;
-int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_MemberCopyRepro__AsynchronousKernels__Reported[] __curius_contexts = new __curius_context_MemberCopyRepro__AsynchronousKernels__Reported[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_MemberCopyRepro__AsynchronousKernels__Reported();
-}
-bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
-fixed (global::System.Int32* __curius_race_pin_0 = log)
-{
-global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
-[
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(log?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "log")
-];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
-global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
-try
-{
-while (__curius_any_grid_active)
-{
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
-{
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
-bool __curius_any_block_active = true;
-while (__curius_any_block_active)
-{
-__curius_any_block_active = false;
-for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
-{
-int __curius_tx = __curius_thread_index % (int)blockDimX;
-int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
-int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_grid_active = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_MemberCopyRepro__AsynchronousKernels__Reported(log, __curius_contexts[__curius_linear_tid]);
-if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
-{
-throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("AsynchronousKernels.Reported");
-}
-if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
-}
-}
-catch (global::System.Exception __curius_failure)
-{
-__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-}
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_block_active = true;
-}
-}
-}
-if (!__curius_any_block_active)
-{
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
-{
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-__curius_any_block_active = true;
-}
-}
-if (__curius_any_block_active)
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
-}
-}
-}
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
-}
-}
-}
-catch (global::System.Exception) when (__curius_first_failure is not null)
-{
-__curius_first_failure.Throw();
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
-}
-__curius_first_failure?.Throw();
-}
-return;
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Asynchronous.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: Curius cannot copy a member of this form (async code, for example). Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__AsynchronousKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.AsynchronousKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -480,6 +324,7 @@ namespace MemberCopyRepro
 {
 public partial struct Copied
 {
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public void __curius_managed_MemberCopyRepro__Copied__Dispose() => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in Log, __curius_race_first_site_managed_MemberCopyRepro__Copied__Dispose + 1), 0, global::MemberCopyRepro.Sums.__curius_managed_MemberCopyRepro__Sums__Twice(3), __curius_race_first_site_managed_MemberCopyRepro__Copied__Dispose);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_MemberCopyRepro__Copied__Dispose = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -488,6 +333,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 
 new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 57, 30, "Dispose", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_MemberCopyRepro__Copied__Dispose = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_MemberCopyRepro__Copied__Dispose);
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public ref struct __curius_managed_using_MemberCopyRepro__Copied__Dispose
 {
@@ -660,39 +506,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public class __curius_context_MemberCopyRepro__ExtensionPropertyKernels__Reported {
-public int __curius_state;
-public uint __curius_warp_path;
-public uint __curius_number_warp_paths(uint next) {
-__curius_warp_path = next++;
-return next;
-}
-}
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __curius_statemachine_MemberCopyRepro__ExtensionPropertyKernels__Reported(int[] log, __curius_context_MemberCopyRepro__ExtensionPropertyKernels__Reported __curius_ctx) {
-{
-switch (__curius_ctx.__curius_state)
-{
-case 0:
-{
-var money = new global::MemberCopyRepro.Money
-{
-Cents = 3
-};
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(log, 0, money.Doubled, __curius_race_first_site_sm_MemberCopyRepro__ExtensionPropertyKernels__Reported);
-__curius_ctx.__curius_state = -1;
-return;
-}
-}
-}
-}
-private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_MemberCopyRepro__ExtensionPropertyKernels__Reported = new global::Kassyi.Curius.Core.ManagedRaceSite[]
-{
-new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 220, 9, "Reported", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-};
-private static readonly int __curius_race_first_site_sm_MemberCopyRepro__ExtensionPropertyKernels__Reported = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_MemberCopyRepro__ExtensionPropertyKernels__Reported);
-
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy log);
 #pragma warning disable CS8500
@@ -701,134 +514,10 @@ private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint grid
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ExtensionPropertyKernels.Reported", 101376, "sm_86");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.ExtensionPropertyKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ExtensionPropertyKernels.Reported", "it reaches 'MemberCopyRepro.MoneyExtensions.extension(MemberCopyRepro.Money).Doubled', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "ExtensionPropertyKernels.Reported");
-int __curius_total_blocks = (int)__curius_launch_block_count;
-int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_MemberCopyRepro__ExtensionPropertyKernels__Reported[] __curius_contexts = new __curius_context_MemberCopyRepro__ExtensionPropertyKernels__Reported[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_MemberCopyRepro__ExtensionPropertyKernels__Reported();
-}
-bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
-fixed (global::System.Int32* __curius_race_pin_0 = log)
-{
-global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
-[
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(log?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "log")
-];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
-global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
-try
-{
-while (__curius_any_grid_active)
-{
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
-{
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
-bool __curius_any_block_active = true;
-while (__curius_any_block_active)
-{
-__curius_any_block_active = false;
-for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
-{
-int __curius_tx = __curius_thread_index % (int)blockDimX;
-int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
-int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_grid_active = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_MemberCopyRepro__ExtensionPropertyKernels__Reported(log, __curius_contexts[__curius_linear_tid]);
-if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
-{
-throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("ExtensionPropertyKernels.Reported");
-}
-if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
-}
-}
-catch (global::System.Exception __curius_failure)
-{
-__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-}
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_block_active = true;
-}
-}
-}
-if (!__curius_any_block_active)
-{
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
-{
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-__curius_any_block_active = true;
-}
-}
-if (__curius_any_block_active)
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
-}
-}
-}
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
-}
-}
-}
-catch (global::System.Exception) when (__curius_first_failure is not null)
-{
-__curius_first_failure.Throw();
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
-}
-__curius_first_failure?.Throw();
-}
-return;
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.MoneyExtensions.extension(MemberCopyRepro.Money).Doubled' needs a rewrite (of an operator macro, for example) that it does not get: Curius cannot copy a property that is not an instance property of a struct. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__ExtensionPropertyKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.ExtensionPropertyKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -868,6 +557,7 @@ namespace MemberCopyRepro
 {
 public partial struct Indirect
 {
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public void __curius_managed_MemberCopyRepro__Indirect__Dispose() => global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in Log, __curius_race_first_site_managed_MemberCopyRepro__Indirect__Dispose + 1), 0, new global::MemberCopyRepro.WithConstructor(3).V, __curius_race_first_site_managed_MemberCopyRepro__Indirect__Dispose);
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_MemberCopyRepro__Indirect__Dispose = new global::Kassyi.Curius.Core.ManagedRaceSite[]
@@ -876,6 +566,7 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 
 new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 83, 30, "Dispose", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
 };
 private static readonly int __curius_race_first_site_managed_MemberCopyRepro__Indirect__Dispose = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_MemberCopyRepro__Indirect__Dispose);
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public ref struct __curius_managed_using_MemberCopyRepro__Indirect__Dispose
 {
@@ -1094,38 +785,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public class __curius_context_MemberCopyRepro__InitializedKernels__Reported {
-public int __curius_state;
-public uint __curius_warp_path;
-public uint __curius_number_warp_paths(uint next) {
-__curius_warp_path = next++;
-return next;
-}
-}
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __curius_statemachine_MemberCopyRepro__InitializedKernels__Reported(int[] log, __curius_context_MemberCopyRepro__InitializedKernels__Reported __curius_ctx) {
-{
-switch (__curius_ctx.__curius_state)
-{
-case 0:
-{
-using (new global::MemberCopyRepro.Initialized
-{
-Log = log
-}
-
-)
-{
-}
-
-__curius_ctx.__curius_state = -1;
-return;
-}
-}
-}
-}
-
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy log);
 #pragma warning disable CS8500
@@ -1134,134 +793,10 @@ private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint grid
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "InitializedKernels.Reported", 101376, "sm_86");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.InitializedKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("InitializedKernels.Reported", "it reaches 'MemberCopyRepro.Initialized.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "InitializedKernels.Reported");
-int __curius_total_blocks = (int)__curius_launch_block_count;
-int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_MemberCopyRepro__InitializedKernels__Reported[] __curius_contexts = new __curius_context_MemberCopyRepro__InitializedKernels__Reported[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_MemberCopyRepro__InitializedKernels__Reported();
-}
-bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
-fixed (global::System.Int32* __curius_race_pin_0 = log)
-{
-global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
-[
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(log?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "log")
-];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
-global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
-try
-{
-while (__curius_any_grid_active)
-{
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
-{
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
-bool __curius_any_block_active = true;
-while (__curius_any_block_active)
-{
-__curius_any_block_active = false;
-for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
-{
-int __curius_tx = __curius_thread_index % (int)blockDimX;
-int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
-int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_grid_active = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_MemberCopyRepro__InitializedKernels__Reported(log, __curius_contexts[__curius_linear_tid]);
-if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
-{
-throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("InitializedKernels.Reported");
-}
-if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
-}
-}
-catch (global::System.Exception __curius_failure)
-{
-__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-}
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_block_active = true;
-}
-}
-}
-if (!__curius_any_block_active)
-{
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
-{
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-__curius_any_block_active = true;
-}
-}
-if (__curius_any_block_active)
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
-}
-}
-}
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
-}
-}
-}
-catch (global::System.Exception) when (__curius_first_failure is not null)
-{
-__curius_first_failure.Throw();
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
-}
-__curius_first_failure?.Throw();
-}
-return;
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Initialized.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: its copy cannot expand an operator macro. Operator macro '+' is expanded only as the right side of an assignment statement, or as an operand of an operator macro there; assign it to a variable first, as in 't = a + b;'. (CURI0135)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__InitializedKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.InitializedKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -1729,78 +1264,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public class __curius_context_MemberCopyRepro__Kernels__Reported {
-public int __curius_state;
-public uint __curius_warp_path;
-public uint __curius_number_warp_paths(uint next) {
-__curius_warp_path = next++;
-return next;
-}
-}
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __curius_statemachine_MemberCopyRepro__Kernels__Reported(int[] log, __curius_context_MemberCopyRepro__Kernels__Reported __curius_ctx) {
-{
-switch (__curius_ctx.__curius_state)
-{
-case 0:
-{
-using (var a = new global::MemberCopyRepro.NotPartial
-{
-Log = log
-}
-
-)
-{
-}
-
-using var b = new global::MemberCopyRepro.NotPartialOuter.Inner
-{
-Log = log
-};
-var c = new global::MemberCopyRepro.WithConstructor(3);
-var d = (global::MemberCopyRepro.WithConversion)4;
-var e = new global::MemberCopyRepro.WithProperties
-{
-V = 5
-};
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(log, 1, e.Backed, __curius_race_first_site_sm_MemberCopyRepro__Kernels__Reported);
-{
-global::MemberCopyRepro.Indirect __curius_using_resource_0 = new global::MemberCopyRepro.Indirect
-{
-Log = log
-};
-using global::MemberCopyRepro.Indirect.__curius_managed_using_MemberCopyRepro__Indirect__Dispose __curius_using_resource_1 = new global::MemberCopyRepro.Indirect.__curius_managed_using_MemberCopyRepro__Indirect__Dispose(ref __curius_using_resource_0);
-{
-}
-}
-
-using (new global::MemberCopyRepro.NamesHidden
-{
-Log = log
-}
-
-)
-{
-}
-
-global::System.Span<global::MemberCopyRepro.Key> keys = stackalloc global::MemberCopyRepro.Key[2];
-global::System.MemoryExtensions.Sort(keys);
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_store<int>(log, 2, c.V + d.V + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in keys[0].V, __curius_race_first_site_sm_MemberCopyRepro__Kernels__Reported + 2), __curius_race_first_site_sm_MemberCopyRepro__Kernels__Reported + 1);
-__curius_ctx.__curius_state = -1;
-return;
-}
-}
-}
-}
-private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_MemberCopyRepro__Kernels__Reported = new global::Kassyi.Curius.Core.ManagedRaceSite[]
-{
-new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 113, 9, "Reported", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 118, 9, "Reported", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
-new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberCopy_Uncopied.cs", 118, 30, "Reported", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Read),
-};
-private static readonly int __curius_race_first_site_sm_MemberCopyRepro__Kernels__Reported = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_MemberCopyRepro__Kernels__Reported);
-
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy log);
 #pragma warning disable CS8500
@@ -1809,134 +1272,10 @@ private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint grid
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "Kernels.Reported", 101376, "sm_86");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.Kernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("Kernels.Reported", "it reaches 'MemberCopyRepro.NotPartial.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "Kernels.Reported");
-int __curius_total_blocks = (int)__curius_launch_block_count;
-int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_MemberCopyRepro__Kernels__Reported[] __curius_contexts = new __curius_context_MemberCopyRepro__Kernels__Reported[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_MemberCopyRepro__Kernels__Reported();
-}
-bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
-fixed (global::System.Int32* __curius_race_pin_0 = log)
-{
-global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
-[
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(log?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "log")
-];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
-global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
-try
-{
-while (__curius_any_grid_active)
-{
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
-{
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
-bool __curius_any_block_active = true;
-while (__curius_any_block_active)
-{
-__curius_any_block_active = false;
-for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
-{
-int __curius_tx = __curius_thread_index % (int)blockDimX;
-int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
-int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_grid_active = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_MemberCopyRepro__Kernels__Reported(log, __curius_contexts[__curius_linear_tid]);
-if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
-{
-throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("Kernels.Reported");
-}
-if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
-}
-}
-catch (global::System.Exception __curius_failure)
-{
-__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-}
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_block_active = true;
-}
-}
-}
-if (!__curius_any_block_active)
-{
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
-{
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-__curius_any_block_active = true;
-}
-}
-if (__curius_any_block_active)
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
-}
-}
-}
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
-}
-}
-}
-catch (global::System.Exception) when (__curius_first_failure is not null)
-{
-__curius_first_failure.Throw();
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
-}
-__curius_first_failure?.Throw();
-}
-return;
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.NotPartial.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: 'MemberCopyRepro.NotPartial' is not partial, so no copy can be written into it. Declare 'MemberCopyRepro.NotPartial' as partial. (CURI0135)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__Kernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.Kernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -2658,38 +1997,6 @@ __curius_host_last_error.Report(static_cast<CuriusErrorCode>(__curius_launch_err
 }
 }
 ";
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public class __curius_context_MemberCopyRepro__UnassignedKernels__Reported {
-public int __curius_state;
-public uint __curius_warp_path;
-public uint __curius_number_warp_paths(uint next) {
-__curius_warp_path = next++;
-return next;
-}
-}
-[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public static void __curius_statemachine_MemberCopyRepro__UnassignedKernels__Reported(int[] log, __curius_context_MemberCopyRepro__UnassignedKernels__Reported __curius_ctx) {
-{
-switch (__curius_ctx.__curius_state)
-{
-case 0:
-{
-using (new global::MemberCopyRepro.Unassigned
-{
-Log = log
-}
-
-)
-{
-}
-
-__curius_ctx.__curius_state = -1;
-return;
-}
-}
-}
-}
-
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy log);
 #pragma warning disable CS8500
@@ -2698,134 +2005,10 @@ private unsafe delegate void __curius_delegate_Reported(uint gridDimX, uint grid
 public static unsafe void LaunchReported(global::System.Int32[] log, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "UnassignedKernels.Reported", 101376, "sm_86");
-if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
-{
-global::System.Int32[] __curius_csharp_arg_0 = log;
-global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::MemberCopyRepro.UnassignedKernels.Reported(__curius_csharp_arg_0));
-return;
-}
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnassignedKernels.Reported", "it reaches 'MemberCopyRepro.Unassigned.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "UnassignedKernels.Reported");
-int __curius_total_blocks = (int)__curius_launch_block_count;
-int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_MemberCopyRepro__UnassignedKernels__Reported[] __curius_contexts = new __curius_context_MemberCopyRepro__UnassignedKernels__Reported[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_MemberCopyRepro__UnassignedKernels__Reported();
-}
-bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
-fixed (global::System.Int32* __curius_race_pin_0 = log)
-{
-global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curius_race_ranges =
-[
-new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(log?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "log")
-];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
-global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
-try
-{
-while (__curius_any_grid_active)
-{
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
-{
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxX = __curius_bx;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxY = __curius_by;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockIdxZ = __curius_bz;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimX = (int)blockDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimY = (int)blockDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockDimZ = (int)blockDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimX = (int)gridDimX;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimY = (int)gridDimY;
-global::Kassyi.Curius.Core.ManagedGpuContext.GridDimZ = (int)gridDimZ;
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetWarpExchange();
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_begin_block();
-bool __curius_any_block_active = true;
-while (__curius_any_block_active)
-{
-__curius_any_block_active = false;
-for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
-{
-int __curius_tx = __curius_thread_index % (int)blockDimX;
-int __curius_ty = (__curius_thread_index / (int)blockDimX) % (int)blockDimY;
-int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
-global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_grid_active = true;
-try
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
-global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_MemberCopyRepro__UnassignedKernels__Reported(log, __curius_contexts[__curius_linear_tid]);
-if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
-{
-throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("UnassignedKernels.Reported");
-}
-if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
-}
-}
-catch (global::System.Exception __curius_failure)
-{
-__curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
-global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-}
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_any_block_active = true;
-}
-}
-}
-if (!__curius_any_block_active)
-{
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
-{
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
-{
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
-__curius_any_block_active = true;
-}
-}
-if (__curius_any_block_active)
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
-}
-}
-}
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
-}
-}
-}
-catch (global::System.Exception) when (__curius_first_failure is not null)
-{
-__curius_first_failure.Throw();
-}
-finally
-{
-global::Kassyi.Curius.Core.ManagedGpuContext.EndGrid();
-}
-__curius_first_failure?.Throw();
-}
-return;
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Unassigned.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: its copy cannot expand an operator macro. The target 'sum' of operator macro 'Money.Add' is not assigned before the assignment: the target receives the result in the storage it holds, so assign 'sum' first, as in 'sum = default;'. (CURI0135)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__UnassignedKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.UnassignedKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -2865,6 +2048,7 @@ namespace MemberCopyRepro
 {
 public partial struct WithProperties
 {
+#pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 internal int __curius_managed_property_Copied => global::MemberCopyRepro.Sums.__curius_managed_MemberCopyRepro__Sums__Twice(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in V, __curius_race_first_site_managed_MemberCopyRepro__WithProperties__get_uCopied));
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_managed_MemberCopyRepro__WithProperties__get_uCopied = new global::Kassyi.Curius.Core.ManagedRaceSite[]

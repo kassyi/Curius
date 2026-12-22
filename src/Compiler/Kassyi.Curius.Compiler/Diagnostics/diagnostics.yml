@@ -939,8 +939,8 @@
 
 - name: MemberWithoutManagedCopy
   id: CURI0135
-  title: "The managed path runs a member without the rewrite that it needs"
-  messageFormat: "'{0}' runs as you wrote it on the managed path of the CPU dialect, where an operator macro in it calls its operator (which usually throws GpuOnlyException) and a floating-point StackLinq Sum may round differently: {1}. {2} This warning is about the managed path only."
+  title: "The managed path cannot run a member that needs a rewrite"
+  messageFormat: "'{0}' needs a rewrite on the managed path of the CPU dialect (an operator macro in it would call its operator there) and does not get it: {1}. The managed launch of a kernel that reaches it throws NotSupportedException. {2} The GPU and the native CPU path are not affected."
   category: CuriusCompiler
   defaultSeverity: Warning
   isEnabledByDefault: true

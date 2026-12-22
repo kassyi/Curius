@@ -4,7 +4,8 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 
 /// <summary>
 /// Writes the copies of the struct members that a body reaches (<see cref="ManagedMemberCopies"/>), each with the nested
-/// type through which C# runs it: a disposer for a <c>using</c> and an <c>IComparer&lt;T&gt;</c> for a <c>Sort</c>.
+/// type through which C# runs it: a disposer for a <c>using</c>, and a key or an <c>IComparer&lt;T&gt;</c> for a
+/// <c>Sort</c>.
 /// </summary>
 /// <remarks>
 /// [WHY] The copies are members of the user's own partial struct, so they read its private fields and properties with
@@ -18,6 +19,16 @@ internal static class ManagedMemberCopyWriter
 
     /// <summary>The method of the disposer of a ref struct that gives the resource it holds.</summary>
     public const string GetValue = "GetValue";
+
+    /// <summary>
+    /// The method of a key type that gives the user's keys as that type: <c>Span&lt;K&gt; Wrap(Span&lt;S&gt;)</c>.
+    /// </summary>
+    public const string Wrap = "Wrap";
+
+    // [WHY] The user's own #pragma or project setting silences a warning where the member is declared, and the copy
+    // repeats what it warns about (an obsolete type, a member without XML comments). The line is written before each
+    // member, because the #pragma warning restore of a copied body ends the one before it
+    private const string DisableWarnings = "#pragma warning disable";
 
     private static readonly PerCompilationSymbolCache<ISymbol, ManagedMemberCopy> s_copies = new();
 
@@ -108,8 +119,11 @@ internal static class ManagedMemberCopyWriter
     {
         if (definition.AssociatedSymbol is IPropertySymbol property)
         {
-            return ManagedCSharpTranspiler.GenerateManagedProperty(property,
-                ManagedMemberCopies.PropertyPrefix + property.Name, compilation);
+            using var propertyWriter = new SourceWriter();
+            propertyWriter.AppendLine(DisableWarnings);
+            propertyWriter.Append(ManagedCSharpTranspiler.GenerateManagedProperty(property,
+                ManagedMemberCopies.PropertyPrefix + property.Name, compilation));
+            return propertyWriter.ToString();
         }
 
         if (!(definition.PartialImplementationPart ?? definition)
@@ -122,12 +136,14 @@ internal static class ManagedMemberCopyWriter
         // The generator writes the managed version of a device function with the function
         if (!definition.HasDeviceFunctionAttribute())
         {
+            writer.AppendLine(DisableWarnings);
             writer.Append(ManagedCSharpTranspiler.GenerateMemberCopy(MethodEmissionPlan.Create(declaration,
                 compilation.GetCachedSemanticModel(declaration.SyntaxTree), isKernel: false)));
         }
 
         var copy = GlobalCppNames.GetKernelDerivedName(CuriusInternalNames.ManagedVersion.MethodPrefix, definition);
         var type = definition.ContainingType.GetFullyQualifiedCsharpName();
+        writer.AppendLine(DisableWarnings);
         writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
         switch (definition.Parameters.Length)
         {
@@ -135,7 +151,7 @@ internal static class ManagedMemberCopyWriter
                 WriteDisposer(writer, definition, type, copy);
                 break;
             case 1:
-                WriteDefaultComparer(writer, definition, type, copy);
+                WriteKey(writer, definition, type, copy);
                 break;
             default:
                 WriteComparer(writer, definition, type, copy);
@@ -181,22 +197,38 @@ internal static class ManagedMemberCopyWriter
         writer.AppendLine();
     }
 
-    // public readonly struct <comparer> : IComparer<<S>> { int IComparer<<S>>.Compare(<S> x, <S> y) => x.<copy>(y); }
-    // [WHY] The interface member is implemented explicitly: a public method of a less accessible key type is an error
-    // (CS0051)
-    private static void WriteDefaultComparer(SourceWriter writer, IMethodSymbol compareTo, string type, string copy)
+    // public struct <key> : IComparable<<key>>
+    // {
+    //     private <S> _value;
+    //     int IComparable<<key>>.CompareTo(<key> other) => _value.<copy>(other._value);
+    //     public static Span<<key>> Wrap(Span<<S>> keys) =>
+    //         MemoryMarshal.CreateSpan(ref Unsafe.As<<S>, <key>>(ref MemoryMarshal.GetReference(keys)), keys.Length);
+    // }
+    // [WHY] The keys are sorted as another type and not with an IComparer<S>: Sort calls CompareTo on the elements
+    // themselves, so what CompareTo writes to 'this' stays in them, and its loops with a comparer compare in another
+    // order, which leaves equal keys in other places. A struct of one field has the layout of that field
+    private static void WriteKey(SourceWriter writer, IMethodSymbol compareTo, string type, string copy)
     {
-        var name = ManagedMemberCopies.GetHelperName(ManagedMemberCopies.ComparerPrefix, compareTo);
-        var comparer = $"global::System.Collections.Generic.IComparer<{type}>";
-        writer.AppendLine($"public readonly struct {name} : {comparer}");
+        var name = ManagedMemberCopies.GetHelperName(ManagedMemberCopies.KeyPrefix, compareTo);
+        const string marshal = "global::System.Runtime.InteropServices.MemoryMarshal";
+        writer.AppendLine($"public struct {name} : global::System.IComparable<{name}>");
         using (writer.Scope())
         {
-            writer.AppendLine($"int {comparer}.Compare({type} x, {type} y) => x.{copy}(y);");
+            writer.AppendLine($"private {type} _value;");
+            writer.AppendLine(
+                $"int global::System.IComparable<{name}>.CompareTo({name} other) => _value.{copy}(other._value);");
+            writer.AppendLine($"public static global::System.Span<{name}> " +
+                              $"{Wrap}(global::System.Span<{type}> keys) => " +
+                              $"{marshal}.CreateSpan(ref " +
+                              $"global::System.Runtime.CompilerServices.Unsafe.As<{type}, {name}>(" +
+                              $"ref {marshal}.GetReference(keys)), keys.Length);");
         }
 
         writer.AppendLine();
     }
 
+    // [WHY] The interface member is implemented explicitly: a public method of a less accessible key type is an error
+    // (CS0051)
     // public struct <comparer> : IComparer<<K>>
     // {
     //     private <S> _value;

@@ -15,6 +15,9 @@ public class ManagedMemberCopyDiagnosticsTests
     private static readonly string s_source =
         RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_Uncopied.cu.cs");
 
+    private static readonly string s_hiddenSource =
+        RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs");
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Member_WithoutCopy_WarnsAtItsUse()
@@ -63,6 +66,27 @@ public class ManagedMemberCopyDiagnosticsTests
         Assert.Contains(second, diagnostic.Message, StringComparison.Ordinal);
     }
 
+    // C# runs these members without naming them. Lines 57 to 63 hold ??, a tuple conversion, ++, the element conversion
+    // of a foreach, a deconstruction and a conversion to an interface; the second kernel holds the same forms on values
+    // without a macro
+    // mutant: ManagedMemberCopies.cs:FindUses the loop over HiddenMemberCalls.Of removed
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(57, "'MemberCopyHidden.Wide")]
+    [InlineData(59, "'MemberCopyHidden.Wide")]
+    [InlineData(60, "'MemberCopyHidden.Wide")]
+    [InlineData(61, "'MemberCopyHidden.Wide")]
+    [InlineData(62, "'MemberCopyHidden.Wide.Deconstruct")]
+    [InlineData(63, "'MemberCopyHidden.Item.Price'")]
+    public async Task HiddenCall_OfMemberWithoutCopy_Warns(int line, string member)
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(s_hiddenSource, "Cpu");
+
+        Assert.Contains(diagnostics, d => d.Id == s_id && d.StartLine == line &&
+                                          d.Message.Contains(member, StringComparison.Ordinal));
+        Assert.DoesNotContain(diagnostics, static d => d.Id == s_id && d.StartLine is < 57 or > 63);
+    }
+
     // The CUDA dialect copies no C#
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -73,7 +97,7 @@ public class ManagedMemberCopyDiagnosticsTests
         Assert.DoesNotContain(diagnostics, static d => d.Id == s_id);
     }
 
-    // The warning does not stop the build: the user's member stays what runs, and the generated code compiles
+    // The warning does not stop the build: only the managed launch throws, and the generated code compiles
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Member_WithoutCopy_GeneratedCodeCompiles()

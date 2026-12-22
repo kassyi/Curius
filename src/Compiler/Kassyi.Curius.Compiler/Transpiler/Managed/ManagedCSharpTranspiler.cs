@@ -267,12 +267,15 @@ internal static class ManagedCSharpTranspiler
 
         // <private|internal> [readonly] [unsafe] <type> <name> <accessors>
         var copy = declaration
-            .WithAttributeLists(default)
+            .WithAttributeLists(KeepUnscopedRef(declaration.AttributeLists, semanticModel))
             .WithModifiers(GetPropertyCopyModifiers(declaration, accessor))
             .WithType(ManagedNameQualifier.Qualify(declaration.Type, semanticModel))
             .WithIdentifier(SyntaxFactory.Identifier(name))
             .WithExpressionBody(declaration.ExpressionBody is { } body ? Rewrite(body) : null)
-            .WithAccessorList(declaration.AccessorList is { } list ? WithoutAccessibility(Rewrite(list)) : null)
+            .WithAccessorList(
+                declaration.AccessorList is { } list
+                    ? WithAccessorModifiers(Rewrite(list), list, semanticModel)
+                    : null)
             .WithoutTrivia();
         using var writer = new SourceWriter();
         writer.AppendLine(ManagedStateMachineEmitter.EditorBrowsableNever);
@@ -303,16 +306,38 @@ internal static class ManagedCSharpTranspiler
             : modifiers;
     }
 
-    // <attributes> <accessibility> [readonly] get|set|init <body> becomes [readonly] get|set|init <body>
+    // [<attribute>, ...] ... becomes [global::System.Diagnostics.CodeAnalysis.UnscopedRef], or nothing without that one
+    // [WHY] It is the only attribute that C# reads in the body: 'return ref' of a field of 'this' is an error without
+    // it (CS8170)
+    private static SyntaxList<AttributeListSyntax> KeepUnscopedRef(SyntaxList<AttributeListSyntax> lists,
+        SemanticModel semanticModel) =>
+        lists
+            .AsStackEnumerable()
+            .Any(semanticModel, static (list, model) => list.Attributes
+                .AsStackEnumerable()
+                .Any(model, static (attribute, model) => PropertyAccessorCall.IsUnscopedRefAttribute(
+                    (model.GetSymbol(attribute) as IMethodSymbol)?.ContainingType))
+            )
+            ? s_unscopedRef
+            : default;
+
+    private static readonly SyntaxList<AttributeListSyntax> s_unscopedRef = SyntaxFactory.SingletonList(
+        SyntaxFactory.AttributeList(SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Attribute(
+            SyntaxFactory.ParseName("global::System.Diagnostics.CodeAnalysis.UnscopedRef")))));
+
+    // <attributes> <accessibility> [readonly] get|set|init <body> becomes
+    // [UnscopedRef] [readonly] get|set|init <body>, with the attributes of the user's list (KeepUnscopedRef)
     // [WHY] The generated code is the only caller, and an accessor must be less accessible than its property (CS0273),
     // which it is not anymore when the copy of a public property is internal
-    private static AccessorListSyntax WithoutAccessibility(AccessorListSyntax list)
+    private static AccessorListSyntax WithAccessorModifiers(AccessorListSyntax list, AccessorListSyntax original,
+        SemanticModel semanticModel)
     {
         var accessors = ImmutableArray.CreateBuilder<AccessorDeclarationSyntax>(list.Accessors.Count);
-        foreach (var accessor in list.Accessors)
+        for (var i = 0; i < list.Accessors.Count; i++)
         {
+            var accessor = list.Accessors[i];
             accessors.Add(accessor
-                .WithAttributeLists(default)
+                .WithAttributeLists(KeepUnscopedRef(original.Accessors[i].AttributeLists, semanticModel))
                 .WithModifiers(accessor.Modifiers.Any(SyntaxKind.ReadOnlyKeyword)
                     ? SyntaxFactory.TokenList(SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword))
                     : default));

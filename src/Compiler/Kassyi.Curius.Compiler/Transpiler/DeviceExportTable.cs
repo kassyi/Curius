@@ -324,7 +324,8 @@ internal sealed class DeviceExportTable
             MayThrow: !(named.TryGetValue(AttributeNames.Traits.MayThrow, out var recorded) &&
                         recorded.Value is false),
             StaticSharedMemorySites: GetArray(named, AttributeNames.Traits.StaticSharedMemorySites),
-            MembersWithoutManagedCopy: GetArray(named, AttributeNames.Traits.MembersWithoutManagedCopy));
+            MembersWithoutManagedCopy: GetArray(named, AttributeNames.Traits.MembersWithoutManagedCopy),
+            RunsMemberWithoutManagedCopy: GetBool(named, AttributeNames.Traits.RunsMemberWithoutManagedCopy));
 
         var record = new DeviceExportRecord(
             kind,

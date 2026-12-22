@@ -77,11 +77,13 @@ internal static class PropertyAccessorCall
     private static bool HasUnscopedRef(ISymbol symbol) =>
         symbol.GetAttributes()
             .AsStackEnumerable()
-            .Any(static a => a.AttributeClass is
-            {
-                Name: "UnscopedRefAttribute",
-                ContainingNamespace: var ns
-            } && ns.IsSystemDiagnosticsCodeAnalysis());
+            .Any(static a => IsUnscopedRefAttribute(a.AttributeClass));
+
+    /// <summary>
+    /// Whether <paramref name="type"/> is <c>System.Diagnostics.CodeAnalysis.UnscopedRefAttribute</c>.
+    /// </summary>
+    public static bool IsUnscopedRefAttribute(INamedTypeSymbol? type) =>
+        type is { Name: "UnscopedRefAttribute", ContainingNamespace: var ns } && ns.IsSystemDiagnosticsCodeAnalysis();
 
     /// <summary>
     /// The struct type of the copy that <paramref name="node"/> calls the getter of <paramref name="symbol"/> on, or

@@ -258,7 +258,7 @@ internal readonly record struct KernelHostModel
             BlockBarrierPlaces = blockBarrierPlaces,
             GridSyncPlaces = gridSyncPlaces,
             CSharpExecutionObstacle = model != null
-                ? CSharpExecutionAnalysis.FindObstacle(kernel, model.Compilation)
+                ? FindCSharpObstacle(kernel, model.Compilation)
                 : null,
             GridScratchSlotBytes = model != null && kernel.IsCooperativeKernel() &&
                                    kernel.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration) &&
@@ -288,6 +288,15 @@ internal readonly record struct KernelHostModel
         $"'{found.FieldPath}' is not accessible from '{TypeLayoutCalculator.FormatTypeName(kernel.ContainingType)}' " +
         $"({CuriusDiagnostics.StructFieldTypeInaccessibleToLauncher.Id}).";
 
+    // What keeps the kernel from running as the user wrote it: an operation of its functions, or a member of a struct
+    // that needs a copy
+    private static string? FindCSharpObstacle(IMethodSymbol kernel, Compilation compilation) =>
+        CSharpExecutionAnalysis.FindObstacle(kernel, compilation) ??
+        (ManagedMemberCopies.FindWrongMember(kernel, compilation) is { } member
+            ? $"'{ManagedMemberCopies.FormatMember(member)}', which holds code that only the generated code runs " +
+              "correctly (an operator macro, for example)"
+            : null);
+
     // The copy of a kernel that names a file-local type, or whose copy needs a body that does, cannot be written: the
     // user's method runs when no copy is needed, and the managed launch throws otherwise (CURI0119)
     private static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
@@ -314,6 +323,16 @@ internal readonly record struct KernelHostModel
                 $"{kernel.Name} cannot run on the managed path of the CPU dialect: it needs a copy of " +
                 $"'{FileLocalNames.FormatMethod(block.Body)}' ({block.Reason}), which names the file-local type " +
                 $"'{TypeLayoutCalculator.FormatTypeName(block.Type)}' ({CuriusDiagnostics.FileLocalTypeInManagedCopy.Id}).");
+        }
+
+        if (ManagedMemberCopies.FindLaunchBlock(kernel, model.Compilation) is { } member)
+        {
+            // <kernel> cannot run on the managed path of the CPU dialect: '<member>' needs a rewrite ... (CURI0135).
+            return (ManagedKernelMode.Unavailable,
+                $"{kernel.Name} cannot run on the managed path of the CPU dialect: " +
+                $"'{ManagedMemberCopies.FormatMember(member.Member)}' needs a rewrite (of an operator macro, for " +
+                $"example) that it does not get: {member.Obstacle.Reason}. {member.Obstacle.Advice} " +
+                $"({CuriusDiagnostics.MemberWithoutManagedCopy.Id})");
         }
 
         return FileLocalNames.FindOwnName(kernel, model.Compilation) is null

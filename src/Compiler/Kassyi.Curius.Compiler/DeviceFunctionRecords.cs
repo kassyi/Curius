@@ -163,13 +163,15 @@ internal static class DeviceFunctionRecords
             HasExitOnlyBarrier: divergence.HasExitOnlyBarrier,
             ReachesArrivalBarrier: SuspensionAnalysis.ReachesArrivalBarrier(method, compilation),
             ReachesSharedMemory: CSharpExecutionAnalysis.ReachesSharedMemory(method, compilation),
-            ReachesGeneratedMeaning: CSharpExecutionAnalysis.ReachesGeneratedMeaning(method, compilation),
+            ReachesGeneratedMeaning: CSharpExecutionAnalysis.ReachesGeneratedMeaning(method, compilation) ||
+                                     ManagedMemberCopies.FindWrongMember(method, compilation) is not null,
             PrivateManagedFrame: forms.Managed.PrivateFrame,
             ReachesWarpShuffle: SuspensionAnalysis.ReachesWarpShuffleOnStack(method, compilation),
             ReachesActiveMask: SuspensionAnalysis.ReachesActiveMaskOnStack(method, compilation),
             ReachesGridBarrier: SuspensionAnalysis.ReachesGridBarrierOnStack(method, compilation),
             MayThrow: DeviceFunctionTraps.MayThrow(method, compilation),
-            StaticSharedMemorySites: StaticSharedMemoryAnalysis.GetRecordedSites(method, compilation));
+            StaticSharedMemorySites: StaticSharedMemoryAnalysis.GetRecordedSites(method, compilation),
+            RunsMemberWithoutManagedCopy: ManagedMemberCopies.FindLaunchBlock(method, compilation) is not null);
 
         return new DeviceExportRecord(
             DeviceExportRecord.FunctionKind,

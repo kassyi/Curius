@@ -1,5 +1,4 @@
 using Kassyi.Curius.Compiler.Instantiation;
-using Microsoft.CodeAnalysis.Operations;
 
 namespace Kassyi.Curius.Compiler.Transpiler;
 
@@ -12,7 +11,7 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <remarks>
 /// <para>
 /// A member needs a copy when the user's body does not run correctly on the managed path
-/// (<see cref="RunsWrong"/>): it holds a managed-only rewrite
+/// (<see cref="RunsWrong(IMethodSymbol, Compilation)"/>): it holds a managed-only rewrite
 /// (<see cref="ManagedRewriteClassifier.NeedsMemberCopy"/>) or an operator macro that nothing expands, or runs a member
 /// that does. A member that only divides integers needs none: C# computes the same value except for the minimum divided
 /// by -1, where it throws.
@@ -24,8 +23,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// thought of gets a general reason and not a silent copy.
 /// </para>
 /// <para>
-/// CURI0135 is a warning and the managed launch still runs the user's member: an operator that an operator macro replaces
-/// may have a C# body that computes the same value, and code that relies on it keeps working.
+/// A kernel that reaches a member without a confirmed copy does not run on the managed path: its launch throws
+/// (<see cref="FindLaunchBlock"/>), and CURI0135 warns at build time. The C# body of an operator that an operator macro
+/// replaces may compute the same value, but nothing can tell, and a wrong value would go unnoticed.
 /// </para>
 /// </remarks>
 internal static class ManagedMemberCopies
@@ -35,6 +35,12 @@ internal static class ManagedMemberCopies
 
     /// <summary>The prefix of the nested <c>IComparer&lt;T&gt;</c> that runs the copy of a comparison member.</summary>
     public const string ComparerPrefix = "__curius_managed_comparer_";
+
+    /// <summary>
+    /// The prefix of the nested key type of a <c>Sort</c>: a struct with the layout of the user's key, whose
+    /// <c>CompareTo</c> runs the copy.
+    /// </summary>
+    public const string KeyPrefix = "__curius_managed_key_";
 
     /// <summary>The prefix of the copy of a property.</summary>
     public const string PropertyPrefix = "__curius_managed_property_";
@@ -459,7 +465,8 @@ internal static class ManagedMemberCopies
     private static bool HasImportedHelper(IMethodSymbol definition) =>
         definition is { AssociatedSymbol: null, ContainingType: { TypeKind: TypeKind.Struct } type } &&
         ((definition.Parameters.Length == 0 && HasNestedType(type, GetHelperName(DisposerPrefix, definition))) ||
-         (definition.Parameters.Length is 1 or 2 && HasNestedType(type, GetHelperName(ComparerPrefix, definition))));
+         (definition.Parameters.Length == 1 && HasNestedType(type, GetHelperName(KeyPrefix, definition))) ||
+         (definition.Parameters.Length == 2 && HasNestedType(type, GetHelperName(ComparerPrefix, definition))));
 
     private static bool HasNestedType(INamedTypeSymbol type, string name) => !type.GetTypeMembers(name).IsEmpty;
 
@@ -533,7 +540,7 @@ internal static class ManagedMemberCopies
             uses.Add(new ManagedMemberUse(callee, Classify(callee, call.Site, compilation), call.Site));
         }
 
-        var hidden = ImmutableArray.CreateBuilder<IMethodSymbol>();
+        var sortMembers = new HashSet<(SyntaxNode, IMethodSymbol)>();
         foreach (var body in bodies)
         {
             var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
@@ -542,108 +549,21 @@ internal static class ManagedMemberCopies
                 if (node is InvocationExpressionSyntax sort && FindSortMember(sort, model) is { } member)
                 {
                     uses.Add(new ManagedMemberUse(member, ManagedMemberUseKind.Sort, sort));
+                    sortMembers.Add((sort, member));
                 }
+            }
+        }
 
-                hidden.Clear();
-                AddHiddenCalls(node, model, hidden);
-                foreach (var method in hidden)
-                {
-                    uses.Add(new ManagedMemberUse(method, ManagedMemberUseKind.Other, node));
-                }
+        // A Sort with a comparer also has the comparer's interface as a constraint, and runs nothing else of it
+        foreach (var hidden in HiddenMemberCalls.Of(bodies, compilation))
+        {
+            if (!sortMembers.Contains((hidden.Site, hidden.Member)))
+            {
+                uses.Add(new ManagedMemberUse(hidden.Member, ManagedMemberUseKind.Other, hidden.Site));
             }
         }
 
         return uses.ToImmutable();
-    }
-
-    // The members that C# runs for a statement or pattern and that DirectCallees does not list: those of a foreach, a
-    // Deconstruct, and the length, indexer and slice of an implicit index or a list pattern
-    private static void AddHiddenCalls(SyntaxNode node, SemanticModel model,
-        ImmutableArray<IMethodSymbol>.Builder methods)
-    {
-        switch (node)
-        {
-            case CommonForEachStatementSyntax loop:
-                var info = model.GetForEachStatementInfo(loop);
-                Add(info.GetEnumeratorMethod);
-                Add(info.MoveNextMethod);
-                Add(info.CurrentProperty?.GetMethod);
-                Add(info.DisposeMethod);
-                Add(info.CurrentConversion.MethodSymbol);
-                Add(info.ElementConversion.MethodSymbol);
-                if (loop is ForEachVariableStatementSyntax variables)
-                {
-                    AddDeconstruction(model.GetDeconstructionInfo(variables), methods);
-                }
-
-                break;
-            case AssignmentExpressionSyntax { Left: TupleExpressionSyntax or DeclarationExpressionSyntax } assignment:
-                AddDeconstruction(model.GetDeconstructionInfo(assignment), methods);
-                break;
-            case PatternSyntax:
-                AddPattern(model.GetOperation(node));
-                break;
-            case ElementAccessExpressionSyntax or ElementBindingExpressionSyntax
-                when model.GetOperation(node) is IImplicitIndexerReferenceOperation indexer:
-                AddSymbol(indexer.LengthSymbol);
-                AddSymbol(indexer.IndexerSymbol);
-                break;
-        }
-
-        void AddPattern(IOperation? pattern)
-        {
-            switch (pattern)
-            {
-                case IRecursivePatternOperation recursive:
-                    AddSymbol(recursive.DeconstructSymbol);
-                    break;
-                case IListPatternOperation list:
-                    AddSymbol(list.LengthSymbol);
-                    AddSymbol(list.IndexerSymbol);
-                    break;
-                case ISlicePatternOperation slice:
-                    AddSymbol(slice.SliceSymbol);
-                    break;
-            }
-        }
-
-        void AddSymbol(ISymbol? symbol) => Add(symbol switch
-        {
-            IMethodSymbol method => method,
-            IPropertySymbol property => property.GetMethod,
-            _ => null
-        });
-
-        void Add(IMethodSymbol? method)
-        {
-            if (method is not null)
-            {
-                methods.Add(method.GetConstructedReducedFrom() ?? method);
-            }
-        }
-    }
-
-    private static void AddDeconstruction(DeconstructionInfo info, ImmutableArray<IMethodSymbol>.Builder methods)
-    {
-        if (info.Method is { } method)
-        {
-            methods.Add(method.GetConstructedReducedFrom() ?? method);
-        }
-
-        if (info.Conversion is { MethodSymbol: { } conversion })
-        {
-            methods.Add(conversion);
-        }
-
-        if (info.Nested.IsDefaultOrEmpty)
-        {
-            return;
-        }
-
-        foreach (var nested in info.Nested)
-        {
-            AddDeconstruction(nested, methods);
-        }
     }
 
     // The operator of a macro, which the managed path never calls where it expands the macro, and its target
@@ -757,8 +677,14 @@ internal static class ManagedMemberCopies
             return null;
         }
 
-        if (RunsWrong(definition, compilation) ||
-            (DeviceExportTable.IsOutside(definition, compilation) && RunsWrongOutside(use.Member, compilation)))
+        if (HoldsBlockOutside(definition, compilation))
+        {
+            return (definition, new ManagedMemberObstacle(
+                $"it runs a member in the assembly '{definition.ContainingAssembly.Name}' that has no copy there",
+                "Build that assembly without CURI0135 warnings."));
+        }
+
+        if (RunsWrong(use, compilation))
         {
             // CURI0119 reports the calls of a body that is not copied itself
             if ((ownObstacle is not null && use.Kind != ManagedMemberUseKind.Call) ||
@@ -788,6 +714,95 @@ internal static class ManagedMemberCopies
 
         return null;
     }
+
+    private static bool RunsWrong(ManagedMemberUse use, Compilation compilation) =>
+        RunsWrong(use.Definition, compilation) ||
+        (DeviceExportTable.IsOutside(use.Definition, compilation) && RunsWrongOutside(use.Member, compilation));
+
+    // A device function of another assembly that cannot run on the managed path itself
+    private static bool HoldsBlockOutside(IMethodSymbol definition, Compilation compilation) =>
+        definition.HasDeviceFunctionAttribute() &&
+        DeviceExportTable.IsOutside(definition, compilation) &&
+        DeviceExportTable.TryFindFunction(definition, compilation, out var function) &&
+        function.Record.Traits.RunsMemberWithoutManagedCopy;
+
+    /// <summary>
+    /// The first member without a copy that <paramref name="method"/> (a kernel or a device function) runs, directly or
+    /// through the members and device functions that it runs, or <see langword="null"/>: the managed path cannot run
+    /// it.
+    /// </summary>
+    public static ManagedMemberBlock? FindLaunchBlock(IMethodSymbol method, Compilation compilation)
+    {
+        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
+        return Find(ManagedVersionAnalysis.GetDefinition(method));
+
+        ManagedMemberBlock? Find(IMethodSymbol function)
+        {
+            if (!visited.Add(function))
+            {
+                return null;
+            }
+
+            var blocks = FindBlocks(function, compilation);
+            return blocks.IsEmpty ? FindInUses(function, Find, compilation) : blocks[0];
+        }
+    }
+
+    /// <summary>
+    /// The member that keeps <paramref name="method"/> from running as the C# that the user wrote
+    /// (<c>KernelExecution.CSharp</c>), or <see langword="null"/>: that mode runs no copy at all, so every member that
+    /// needs one does.
+    /// </summary>
+    public static IMethodSymbol? FindWrongMember(IMethodSymbol method, Compilation compilation)
+    {
+        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
+        return Find(ManagedVersionAnalysis.GetDefinition(method));
+
+        IMethodSymbol? Find(IMethodSymbol function)
+        {
+            if (!visited.Add(function))
+            {
+                return null;
+            }
+
+            foreach (var use in GetUses(function, compilation))
+            {
+                if (use.Kind != ManagedMemberUseKind.Call && RunsWrong(use, compilation))
+                {
+                    return use.Definition;
+                }
+            }
+
+            return FindInUses(function, Find, compilation);
+        }
+    }
+
+    // The first answer for what the function runs: a copied member can call a device function, whose own members count
+    // too
+    private static T? FindInUses<T>(IMethodSymbol function, Func<IMethodSymbol, T?> find, Compilation compilation)
+    {
+        foreach (var use in GetUses(function, compilation))
+        {
+            if (find(use.Definition) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return default;
+    }
+
+    /// <summary>
+    /// <paramref name="member"/> for a message: <c>N.S.P</c> for an accessor, <c>N.S constructor</c> for a constructor,
+    /// <c>N.S.Dispose()</c> for a method.
+    /// </summary>
+    public static string FormatMember(IMethodSymbol member) =>
+        member.AssociatedSymbol is IPropertySymbol property
+            ? TypeLayoutCalculator.FormatTypeName(property.ContainingType) + "." +
+              (property.IsIndexer ? "this[]" : property.Name)
+            : member.MethodKind == MethodKind.Constructor
+                ? TypeLayoutCalculator.FormatTypeName(member.ContainingType) + " constructor"
+                : FileLocalNames.FormatMethod(member);
 
     // Confirms that the managed body runs a copy of the member at the use
     private static bool RunsCopy(ManagedMemberUse use, IMethodSymbol definition, Compilation compilation) =>
