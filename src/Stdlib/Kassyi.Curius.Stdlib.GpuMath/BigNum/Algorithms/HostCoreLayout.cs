@@ -56,10 +56,15 @@ internal sealed class HostCoreLayout
     /// <summary>
     /// Reads the topology of this machine and lays the production threads out on it. A topology the system does not
     /// give, or that has no processor, is taken as one cache domain of <see cref="Environment.ProcessorCount"/>
-    /// processors.
+    /// processors. Only the processors this process may use are laid out.
     /// </summary>
-    public static HostCoreLayout Detect() =>
-        Create(HostTopologyReader.TryRead() ?? HostTopology.SingleDomain(Environment.ProcessorCount));
+    public static HostCoreLayout Detect()
+    {
+        var topology = HostTopologyReader.TryRead() ?? HostTopology.SingleDomain(Environment.ProcessorCount);
+        // The system lists every processor of the machine. A worker pinned outside the processors the process was given
+        // (taskset, a job object) fails on Windows and, on Linux, leaves the set the parent chose
+        return Create(HostThreadAffinity.TryGetProcessMask(out var allowed) ? topology.Restrict(allowed) : topology);
+    }
 
     /// <summary>Lays out the production number of threads on <paramref name="topology"/>.</summary>
     public static HostCoreLayout Create(HostTopology topology) =>

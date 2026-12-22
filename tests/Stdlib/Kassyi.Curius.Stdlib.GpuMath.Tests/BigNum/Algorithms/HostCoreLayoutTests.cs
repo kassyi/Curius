@@ -191,6 +191,31 @@ public class HostCoreLayoutTests
         var layout = HostCoreLayout.Detect();
 
         AssertDisjoint(layout, null);
+        if (HostThreadAffinity.TryGetProcessMask(out var allowed))
+        {
+            // Run under a narrowed set (start /affinity, taskset), every thread stays inside it
+            int[] used = [layout.CallerProcessor, .. layout.LeafWorkerProcessors, .. layout.PoolProcessors];
+            Assert.All(used, p => Assert.True(p < 0 || ((allowed >> p) & 1UL) != 0, $"Processor {p} is not allowed."));
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Restrict_MaskOfSomeProcessors_KeepsExactlyThoseAndTheirCoresAndDomains()
+    {
+        var topology = Machine(true, 6, 6);
+        // Processors 2, 3 and 8 to 12; bit 63 names a processor this machine does not have
+        const ulong Allowed = 0b1_1111_0000_1100UL | (1UL << 63);
+
+        var restricted = topology.Restrict(Allowed);
+
+        HostProcessorInfo[] expected =
+        [
+            new(2, 1, 0), new(3, 1, 0), new(8, 4, 0), new(9, 4, 0), new(10, 5, 0), new(11, 5, 0), new(12, 6, 1)
+        ];
+        Assert.Equal(expected, restricted.Processors);
+        Assert.Empty(topology.Restrict(0).Processors);
+        Assert.Equal(topology.Processors, topology.Restrict(ulong.MaxValue).Processors);
     }
 
     [Fact]

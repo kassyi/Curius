@@ -209,6 +209,9 @@ internal sealed unsafe class HostDivstepSubtree : IDisposable
     /// <summary>Gets whether the native buffers have been freed.</summary>
     internal bool BuffersAreFreed => Volatile.Read(ref _freed) != 0;
 
+    /// <summary>Gets whether <see cref="Dispose()"/> has begun to stop the subtree, for the tests.</summary>
+    internal bool IsStopping => Volatile.Read(ref _stop) != 0;
+
     /// <summary>Gets the route the products run on.</summary>
     public HostProductRoute Route => _route;
 

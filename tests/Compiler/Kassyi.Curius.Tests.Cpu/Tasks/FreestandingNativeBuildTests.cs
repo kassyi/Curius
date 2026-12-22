@@ -85,6 +85,8 @@ public class FreestandingNativeBuildTests
     public void ClangClToolchain_FreestandingBuild_StartsNoVisualStudioEnvironment()
     {
         using var ctx = new CompileTaskTestContext();
+        // A start info sees the process environment, which a Visual Studio developer shell gives an INCLUDE of its own
+        ctx.SetEnv("INCLUDE", null);
 
         Assert.True(CompileAndLink(ctx, CreateFreestanding(ctx)), string.Join("\n", ctx.BuildEngine.LoggedErrors));
 

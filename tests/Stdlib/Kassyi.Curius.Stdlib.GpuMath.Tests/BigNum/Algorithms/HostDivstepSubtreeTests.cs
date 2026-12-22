@@ -677,6 +677,8 @@ public class HostDivstepSubtreeTests
                 dispose.Wait(TimeSpan.FromMilliseconds(500)),
                 "Dispose returned while the caller was in a product.");
             Assert.False(subtree.BuffersAreFreed);
+            // A run released before the stop would end normally: the release waits until Dispose has begun
+            Assert.True(SpinWait.SpinUntil(() => subtree.IsStopping, s_watchdog), "Dispose never began.");
             release.Set();
             Assert.True(run.Wait(s_watchdog), "The run did not end after Dispose.");
             Assert.True(dispose.Wait(s_watchdog), "Dispose did not end after the caller left.");
@@ -746,6 +748,8 @@ public class HostDivstepSubtreeTests
                 "Run returned while a pool thread was in a product.");
             Assert.False(dispose.IsCompleted);
             Assert.False(subtree.BuffersAreFreed);
+            // A run released before the stop would end normally: the release waits until Dispose has begun
+            Assert.True(SpinWait.SpinUntil(() => subtree.IsStopping, s_watchdog), "Dispose never began.");
             release.Set();
             Assert.True(run.Wait(s_watchdog), "The run did not end after the pool thread left.");
             Assert.True(dispose.Wait(s_watchdog), "Dispose did not end after the pool thread left.");

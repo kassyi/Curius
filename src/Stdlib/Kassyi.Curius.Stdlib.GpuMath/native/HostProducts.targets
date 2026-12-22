@@ -14,9 +14,22 @@
     <_HostProductsBuildApplies Condition="'$(DesignTimeBuild)' != 'true' and '$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)' == 'X64'">true</_HostProductsBuildApplies>
   </PropertyGroup>
 
+  <!--
+    The settings that change the library without changing a source file: the compiler and the signing key. The stamp is
+    written only when one of them changed, so that BuildHostProducts runs again then and is skipped otherwise. It holds
+    a hash of the key, never the key.
+  -->
+  <Target Name="WriteHostProductsStamp" Condition="'$(_HostProductsBuildApplies)' == 'true'">
+    <WriteLinesToFile File="$(IntermediateOutputPath)HostProducts\build.stamp"
+                      Lines="compiler=$(CuriusClangClPath);signing-key-hash=$([MSBuild]::StableStringHash('$(CURIUS_SIGNING_KEY)'))"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+  </Target>
+
   <Target Name="BuildHostProducts"
+          DependsOnTargets="WriteHostProductsStamp"
           Condition="'$(_HostProductsBuildApplies)' == 'true'"
-          Inputs="$(MSBuildThisFileDirectory)HostProducts.cpp;$(MSBuildThisFileFullPath)"
+          Inputs="$(MSBuildThisFileDirectory)HostProducts.cpp;$(MSBuildThisFileFullPath);$(IntermediateOutputPath)HostProducts\build.stamp"
           Outputs="$(IntermediateOutputPath)HostProducts\HostProducts_x64.dll">
     <PropertyGroup>
       <_HostProductsCompiler Condition="$([MSBuild]::IsOSPlatform('Windows'))">ClangCl</_HostProductsCompiler>
@@ -36,7 +49,12 @@
         CuriusNativeBarrierModel=""
         CuriusClangClPath="$(CuriusClangClPath)"
         Freestanding="true"
-        MissingCompilerIsWarning="true" />
+        MissingCompilerIsWarning="true">
+      <Output TaskParameter="OutputDlls" ItemName="_HostProductsCompiledDll" />
+    </CompileCppToNativeTask>
+    <!-- The task gives no library when it skipped the compile (no compiler): the one of an earlier build is out of date -->
+    <Delete Files="$(IntermediateOutputPath)HostProducts\HostProducts_x64.dll"
+            Condition="'@(_HostProductsCompiledDll)' == ''" />
   </Target>
 
   <!--
@@ -47,7 +65,8 @@
           DependsOnTargets="BuildHostProducts"
           Condition="'$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
-      <_HostProductsLibraryPath>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)HostProducts\HostProducts_x64.dll</_HostProductsLibraryPath>
+      <!-- NormalizePath keeps an absolute IntermediateOutputPath as it is -->
+      <_HostProductsLibraryPath>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'HostProducts', 'HostProducts_x64.dll'))</_HostProductsLibraryPath>
       <_HostProductsLibraryBuilt>false</_HostProductsLibraryBuilt>
       <_HostProductsLibraryBuilt Condition="'$(_HostProductsBuildApplies)' == 'true' and Exists('$(_HostProductsLibraryPath)')">true</_HostProductsLibraryBuilt>
     </PropertyGroup>

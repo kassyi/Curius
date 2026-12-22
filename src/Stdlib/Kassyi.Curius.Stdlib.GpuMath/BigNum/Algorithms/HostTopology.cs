@@ -18,4 +18,22 @@ internal sealed record HostTopology(IReadOnlyList<HostProcessorInfo> Processors)
 
         return new HostTopology(processors);
     }
+
+    /// <summary>
+    /// Keeps the processors whose bit is set in <paramref name="allowed"/> (processor <c>p</c> is bit <c>p</c>), and
+    /// drops every processor from 64 up.
+    /// </summary>
+    public HostTopology Restrict(ulong allowed)
+    {
+        var kept = new List<HostProcessorInfo>(Processors.Count);
+        foreach (var info in Processors)
+        {
+            if (info.Processor is >= 0 and < 64 && ((allowed >> info.Processor) & 1UL) != 0)
+            {
+                kept.Add(info);
+            }
+        }
+
+        return new HostTopology(kept);
+    }
 }

@@ -512,6 +512,33 @@ public class HostProductsTests
         }
     }
 
+    // A file that exists but cannot be read is a load failure, not an exception that the cached route state would keep
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    [Platform(TestPlatform.Windows)]
+    public void TryLoad_FileHeldByAnotherHandle_IsALoadFailure()
+    {
+        Skip.IfNot(OperatingSystem.IsWindows(), "Only Windows refuses to read a file another handle holds exclusively.");
+        var directory = Path.Combine(Path.GetTempPath(), "curius-host-products-" + Path.GetRandomFileName());
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var held = Path.Combine(directory, "held.dll");
+            File.WriteAllBytes(held, new byte[400]);
+            using (new FileStream(held, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Equal(HostLibraryStatus.LoadFailed, HostProductLibrary.TryLoad(held).Load.Status);
+            }
+
+            // Released, the same file is read again: an unsigned file
+            Assert.Equal(HostLibraryStatus.BadSignature, HostProductLibrary.TryLoad(held).Load.Status);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     // One flipped byte of the real library: its signature no longer matches
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]

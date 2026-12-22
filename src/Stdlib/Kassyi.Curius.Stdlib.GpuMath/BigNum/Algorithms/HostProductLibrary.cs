@@ -45,9 +45,21 @@ internal sealed unsafe class HostProductLibrary
             return Failed(HostLibraryStatus.Missing);
         }
 
+        byte[] image;
         try
         {
-            _ = AotSignatureValidator.ExtractAndVerify(File.ReadAllBytes(path));
+            image = File.ReadAllBytes(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The file went away after the check, or another process holds it: the C# routes run. A throw here would
+            // be cached with the state of the routes for the life of the process
+            return Failed(exception is FileNotFoundException ? HostLibraryStatus.Missing : HostLibraryStatus.LoadFailed);
+        }
+
+        try
+        {
+            _ = AotSignatureValidator.ExtractAndVerify(image);
         }
         catch (InvalidOperationException)
         {
