@@ -8713,6 +8713,8 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.AliasAssignInLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.AliasAssignKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.AssignInDivergentRegionKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.CallOnChosenCopyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.CallOnChosenVariableKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.CoalesceAssignKeepsOldKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.CoalesceAssignKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.CompoundAssignKernel", kind: "Kernel", count: 1}
@@ -8722,6 +8724,8 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.ElementAssignOtherArrayKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.OverwrittenAssignKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.RefConditionalTargetKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.RefLocalReboundInLoopKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.RefLocalReboundToPerThreadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.StructFieldAssignKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.StructInitializerInLoopKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.StructWithInLoopKernel", kind: "Kernel", count: 1}
@@ -8731,6 +8735,8 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.UniformCoalesceAssignKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.UniformStructInitializerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.UnrelatedArrayKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.WithLeavesOperandKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CapturedAssignmentTargetKernels.cu.cs", method: "CapturedAssignmentTargetKernels.WithResultKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ChainedLabelGotoBarrierKernels.cu.cs", method: "ChainedLabelGotoBarrierKernels.BarrierOutsideShuffleBackInnerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ChainedLabelGotoBarrierKernels.cu.cs", method: "ChainedLabelGotoBarrierKernels.ChainedBarrierBackInnerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/ChainedLabelGotoBarrierKernels.cu.cs", method: "ChainedLabelGotoBarrierKernels.ChainedSuspendingCallBackInnerKernel", kind: "Kernel", count: 1}
@@ -10370,9 +10376,14 @@
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "TypeKeyedUseOutsideScopeKernels.MixedDeconstructionKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "TypeKeyedUseOutsideScopeKernels.MixedInitializerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.AliasKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayClearRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayCopyFromOwnSourceKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayCopyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayCopyNamedArgumentsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayFillKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayFillRangeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayReverseKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArrayReverseRangeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArraySortKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.ArraySortKeysAndItemsKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.BlockDimensionLengthKernel", kind: "Kernel", count: 1}
@@ -10389,6 +10400,12 @@
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.SortKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.SpanConstructorKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteForms.cs", method: "SharedSpanWriteForms.StructFieldRootKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayClearNamedOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayClearOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayCopyOwnLengthKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayCopyOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayFillOwnRangeKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ArrayReverseOwnRangeKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.ConvertedThreadIndexKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.CopyToStackKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.EarlyReturnKernel", kind: "Kernel", count: 1}
@@ -10402,6 +10419,7 @@
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.RefArgumentKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.SingleThreadBodyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.SliceReassignedPerThreadKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.SliceStartWrittenThroughRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.StackSpanKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.StructFieldKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", method: "SharedSpanWriteSafe.SwitchOnThreadKernel", kind: "Kernel", count: 1}
