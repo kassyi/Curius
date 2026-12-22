@@ -120,18 +120,12 @@ internal static class IrSplitLowering
             .Any(trees, static (child, syntaxTrees) => HoldsSplit(child, syntaxTrees));
     }
 
-    private static IrStatement? FindFirstUnsupportedStatement(IrNode node)
-    {
-        foreach (var descendant in IrNodeChildren.DescendantsAndSelf(node))
-        {
-            if (descendant is IrDoWhile or IrFor or IrForEach or IrJump or IrLabeledStatement)
-            {
-                return (IrStatement)descendant;
-            }
-        }
-
-        return null;
-    }
+    private static IrNode? FindFirstUnsupportedStatement(IrNode node) =>
+        IrNodeChildren.DescendantsAndSelf(node)
+            .AsStackEnumerable()
+            .FirstOrDefault(static descendant =>
+                descendant is IrDoWhile or IrFor or IrForEach or IrJump or IrLabeledStatement
+            );
 
     private static IrOpaqueStatement? FindFirstOpaqueStatement(IrNode node)
     {

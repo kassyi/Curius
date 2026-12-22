@@ -488,7 +488,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             var status = workspace.CorrectionStatus?.BeginRead();
             try
             {
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+                CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(workspace.Stream));
             }
             catch
             {

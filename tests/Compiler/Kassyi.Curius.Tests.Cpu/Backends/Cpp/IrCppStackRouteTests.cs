@@ -36,7 +36,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     private static readonly string[] s_parameterKernels =
     [
         "StackInByAddress", "StackInByValue", "StackRefReadonlyByAddress", "StackRefScalarRead",
-        "StackRefArrayByValue"
+        "StackRefArrayByValue", "StackRefArrayReads", "StackInStructByAddressField", "StackInStructByValueField",
+        "StackInArrayElement"
     ];
 
     /// <summary>The kernels of the input that the stack route writes from the IR.</summary>
@@ -80,14 +81,18 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
     }
 
     // The read of each parameter is written out, so that a rule shared by both routes cannot make both wrong at once:
-    // an in parameter beside an array is passed by address, a lone one by value, a ref scalar is a pointer and a ref
-    // array that the kernel never assigns is a value
+    // an in parameter beside an array is passed by address, a lone one by value, a ref scalar is a pointer, and an
+    // array passed by in, or by a ref that the kernel never assigns, is a value
     [Theory]
     [InlineData("StackInByAddress", "= (*__curius_id_0_n);", true)]
     [InlineData("StackInByValue", "= __curius_id_0_n;", false)]
     [InlineData("StackRefReadonlyByAddress", "(*__curius_id_0_n)", true)]
     [InlineData("StackRefScalarRead", "= (*__curius_id_0_r);", true)]
     [InlineData("StackRefArrayByValue", "= __curius_id_0_a;", false)]
+    [InlineData("StackRefArrayReads", "= __curius_array_at(__curius_id_0_a, 0, ", false)]
+    [InlineData("StackInStructByAddressField", "((*__curius_id_0_s).", true)]
+    [InlineData("StackInStructByValueField", "= __curius_id_0_s.", false)]
+    [InlineData("StackInArrayElement", "= __curius_array_at(__curius_id_0_a, 1, ", false)]
     [Scenario(TestScenario.HappyPath)]
     public void Generate_StackKernelParameters_ReadAsTheLegacyRoute(string name, string read, bool pointer)
     {
@@ -100,7 +105,8 @@ public class IrCppStackRouteTests(ITestOutputHelper output)
         Assert.True(comparison.Legacy.Source == comparison.Ir.Source,
             $"{name}\n--- syntax route\n{comparison.Legacy.Source}\n--- IR route\n{comparison.Ir.Source}");
         AssertSameSideOutputs(comparison, name);
-        Assert.Contains(read, comparison.Ir.Source, StringComparison.Ordinal);
+        Assert.True(comparison.Ir.Source.Contains(read, StringComparison.Ordinal),
+            $"{name} does not read \"{read}\"\n{comparison.Ir.Source}");
         Assert.Equal(pointer, comparison.Ir.Source.Contains("(*__curius_id_0_", StringComparison.Ordinal));
     }
 

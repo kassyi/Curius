@@ -591,6 +591,11 @@
 - {file: "Core/SharedMemoryZeroSizeKernels.cu.cs", method: "SharedMemoryZeroSizeKernels.EmptyInDeviceFunction", kind: "DeviceFunction", count: 1}
 - {file: "Core/SharedMemoryZeroSizeKernels.cu.cs", method: "SharedMemoryZeroSizeKernels.EmptyInDeviceFunction", reason: "SharedMemoryLocal", count: 1}
 - {file: "Core/SharedMemoryZeroSizeKernels.cu.cs", method: "SharedMemoryZeroSizeKernels.ReadEmptyKernel", kind: "Kernel", count: 1}
+- {file: "Core/StaticSharedMemoryOrderKernels.cu.cs", method: "StaticSharedMemoryOrderKernels.DeclarationOrderKernel", kind: "Kernel", count: 1}
+- {file: "Core/StaticSharedMemoryOrderKernels.cu.cs", method: "StaticSharedMemoryOrderKernels.UseFirst", kind: "DeviceFunction", count: 1}
+- {file: "Core/StaticSharedMemoryOrderKernels.cu.cs", method: "StaticSharedMemoryOrderKernels.UseFirst", reason: "SharedMemoryLocal", count: 1}
+- {file: "Core/StaticSharedMemoryOrderKernels.cu.cs", method: "StaticSharedMemoryOrderKernels.UseSecond", kind: "DeviceFunction", count: 1}
+- {file: "Core/StaticSharedMemoryOrderKernels.cu.cs", method: "StaticSharedMemoryOrderKernels.UseSecond", reason: "SharedMemoryLocal", count: 1}
 - {file: "Core/StructAbiKernels.cu.cs", method: "StructAbiKernels.MeasureAutoPropertyKernel", kind: "Kernel", count: 1}
 - {file: "Core/StructAbiKernels.cu.cs", method: "StructAbiKernels.MeasureComputedPropertyKernel", kind: "Kernel", count: 1}
 - {file: "Core/StructAbiKernels.cu.cs", method: "StructAbiKernels.MeasureCoreFieldKernel", kind: "Kernel", count: 1}
@@ -14016,10 +14021,14 @@
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormExpressionBody", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormInParameter", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackFormResult", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInArrayElement", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInByAddress", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInByValue", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInStructByAddressField", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackInStructByValueField", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackNoBarrier", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefArrayByValue", kind: "Kernel", count: 1}
+- {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefArrayReads", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefReadonlyByAddress", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackRefScalarRead", kind: "Kernel", count: 1}
 - {file: "TestCases/Ir/IrCppStackKernels.cs", method: "IrCppStackKernels.StackResult", kind: "Kernel", count: 1}
