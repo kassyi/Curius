@@ -92,6 +92,9 @@ internal sealed class IrCppNames
     {
         IrBlock block => block.Locals,
         IrWhile loop => loop.Locals,
+        IrDoWhile loop => loop.ConditionLocals,
+        IrFor loop => loop.Locals.AddRange(loop.ConditionLocals),
+        IrForEach loop => [loop.Variable],
         IrSequence sequence => sequence.Locals,
         IrLocalDeclaration declaration => [declaration.Variable],
         IrVariableReference reference => [reference.Variable],

@@ -10,12 +10,11 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 internal static class IrSpillApplySkips
 {
     /// <summary>
-    /// Whether to skip <paramref name="plan"/> (<see cref="IrSpillApplySkip.LoopCondition"/> for a
-    /// <see langword="while"/> loop; otherwise the first reason in the order of the steps); none when it is
-    /// rewritten.
+    /// Whether to skip <paramref name="plan"/> (<see cref="IrSpillApplySkip.LoopCondition"/> for the header of a
+    /// loop; otherwise the first reason in the order of the steps); none when it is rewritten.
     /// </summary>
     public static IrSpillApplySkip Of(IrStatementSpillPlan plan) =>
-        plan.Statement is IrWhile ? IrSpillApplySkip.LoopCondition : OfSteps(plan);
+        plan.Statement is IrLoop ? IrSpillApplySkip.LoopCondition : OfSteps(plan);
 
     /// <summary>
     /// Whether to skip the steps of <paramref name="plan"/> in their order without treating a <see langword="while"/>

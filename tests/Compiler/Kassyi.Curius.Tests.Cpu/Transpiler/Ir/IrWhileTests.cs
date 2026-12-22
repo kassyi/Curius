@@ -54,15 +54,6 @@ public class IrWhileTests
         Assert.Empty(IrInvariants.Verify(method, Compilation));
     }
 
-    [Fact]
-    [Scenario(TestScenario.SadPath)]
-    public void Build_DoWhile_StaysOpaque()
-    {
-        var method = IrTestCases.Build(IrTestCases.WhileCases, "IrWhileCases.Loops", "DoWhile");
-        var opaque = Assert.IsType<IrOpaqueStatement>(method.Body.Statements.Single(s => s is IrOpaqueStatement));
-        Assert.Equal(IrOpaqueReason.UnsupportedOperation, opaque.Reason);
-    }
-
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("CheckedBlock")]

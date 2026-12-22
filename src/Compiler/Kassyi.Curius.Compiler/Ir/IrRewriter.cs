@@ -11,8 +11,9 @@ namespace Kassyi.Curius.Compiler.Ir;
 /// A pass overrides the node kinds it changes and calls the base to rewrite the children first. Children are visited
 /// in the order of their fields (<see cref="IrNodeChildren.Of"/>): a receiver before the arguments, the arguments in
 /// parameter order. That is not the C# order of evaluation: a pass that needs it reads
-/// <see cref="IrArgument.EvaluationIndex"/>, which differs for named arguments. Leaves (constants, variables) are
-/// returned as they are; opaque nodes go to <see cref="VisitOpaqueStatement"/> and <see cref="VisitOpaqueExpression"/>.
+/// <see cref="IrArgument.EvaluationIndex"/>, which differs for named arguments. Leaves (constants, variables) and
+/// jumps are returned as they are; opaque nodes go to <see cref="VisitOpaqueStatement"/> and
+/// <see cref="VisitOpaqueExpression"/>.
 /// A node kind with children and no case here is an internal error. A pass that must put statements before the one
 /// it rewrites returns an <see cref="Expressions.IrSequence"/>, which the split pass lifts to the enclosing block
 /// afterwards, as Roslyn lifts a spill sequence.
@@ -37,6 +38,13 @@ internal abstract class IrRewriter
         IrIf @if => @if.Update(VisitExpression(@if.Condition), VisitStatement(@if.Then),
             @if.Else is { } @else ? VisitStatement(@else) : null),
         IrWhile @while => @while.Update(VisitExpression(@while.Condition), VisitStatement(@while.Body)),
+        IrDoWhile doWhile => doWhile.Update(VisitStatement(doWhile.Body), VisitExpression(doWhile.Condition)),
+        IrFor @for => @for.Update(VisitList(@for.Before, VisitStatement), VisitOptional(@for.Condition),
+            VisitList(@for.Incrementors, VisitExpression), VisitStatement(@for.Body)),
+        IrForEach forEach => forEach.Update(VisitExpression(forEach.Collection), VisitStatement(forEach.Body)),
+        IrLabeledStatement labeled => labeled.Update(labeled.Statement is { } inner ? VisitStatement(inner) : null),
+        // A jump names its label, which the rebuilt owner keeps
+        IrJump => statement,
         IrOpaqueStatement opaque => VisitOpaqueStatement(opaque),
         _ => throw Unknown(statement)
     };
