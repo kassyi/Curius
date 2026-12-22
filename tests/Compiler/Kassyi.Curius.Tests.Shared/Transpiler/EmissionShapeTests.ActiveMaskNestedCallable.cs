@@ -327,11 +327,11 @@ public partial class EmissionShapeTests
         Assert.Contains("__match_any_sync(__activemask(),__curius_iteration_0)", kernel, StringComparison.Ordinal);
     }
 
-    // Two goto loops, one in the kernel and one in the body of a Gpu.ForUnroll inside a foreach body: the counters 0 and 1
-    // are declared once each, both labels are counted, and the read carries the keys of both
+    // Two goto loops, one in the kernel and one in the body of a Gpu.ForUnroll, with the foreach of an iterator between them:
+    // the counters 0 to 2 are declared once each, and the read carries the keys of all three
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void ActiveMaskIterations_LoopInForUnrollBodyInForEachBodyInLoop_NestsTheKeysOfBothLoops()
+    public void ActiveMaskIterations_LoopInForUnrollBodyInForEachBodyInLoop_NestsTheKeysOfEveryLoop()
     {
         var kernel = KernelSource(Generate(NestedCallableCases, "Cuda"), "ForUnrollBodyLoopInLoopInForEachBodyKernel");
 
@@ -339,8 +339,10 @@ public partial class EmissionShapeTests
         Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __curius_iteration_1 = 0ull;"));
         Assert.Equal(1, CountOccurrences(kernel, "++__curius_iteration_0;"));
         Assert.Equal(1, CountOccurrences(kernel, "++__curius_iteration_1;"));
+        Assert.Equal(1, CountOccurrences(kernel, "unsigned long long __curius_iteration_2 = 0ull;"));
         Assert.Contains(
-            "__match_any_sync(__match_any_sync(__activemask(),__curius_iteration_0),__curius_iteration_1)",
+            "__match_any_sync(__match_any_sync(__match_any_sync(__activemask(),__curius_iteration_0)," +
+            "__curius_iteration_1),__curius_iteration_2)",
             kernel,
             StringComparison.Ordinal);
     }
