@@ -1071,7 +1071,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_HeldArrayPair(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Differential.HeldArrayPair> host, ref AotContexts.__curius_nullable_of_HeldArrayPair native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
@@ -2725,7 +2725,7 @@ host = value;
 }
 public static unsafe void UnmarshalArrays___curius_nullable_of_HeldBag(in global::System.Nullable<global::Kassyi.Curius.Tests.Shared.Differential.HeldBag> host, ref AotContexts.__curius_nullable_of_HeldBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
 {
-if (!host.HasValue || native.HasValue == 0)
+if (!host.HasValue)
 {
 return;
 }
@@ -18449,7 +18449,7 @@ hStream, // Stream
 __curius_kernel_params,
 global::System.IntPtr.Zero // Extra
 ));
-global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Unmarshal_ConvertedBag(ref bag, ref __curius_native_0, hStream);
+global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Unmarshal_ConvertedBag(ref bag, ref __curius_native_0, __curius_device_arrays, hStream);
 // Copy back array element by element: other
 if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && __curius_shadow_1 != null && __curius_device_arrays.TryClaimCopyBack(other))
 {
@@ -18462,7 +18462,7 @@ global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.StructHeldAr
 global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ConvertedLeaf> __curius_host_1 = other;
 for (int __curius_index_1 = 0; __curius_index_1 < __curius_native_1.Length; __curius_index_1++)
 {
-global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Unmarshal_ConvertedLeaf(ref __curius_host_1[__curius_index_1], ref __curius_native_1[__curius_index_1], hStream);
+global::Kassyi.Curius.Tests.Shared.Differential.StructHeldArrayDifferentialKernels.AotContexts.Unmarshal_ConvertedLeaf(ref __curius_host_1[__curius_index_1], ref __curius_native_1[__curius_index_1], null, hStream);
 }
 }
 // Copy back array: o
@@ -18476,6 +18476,7 @@ global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.
 }
 global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
 global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+__curius_device_arrays.ThrowIfUnresolved("StructHeldArrayDifferentialKernels.ReplaceConvertedItemsByValueKernel");
 }
 finally
 {
