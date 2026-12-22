@@ -25,19 +25,19 @@ public class IrReceiverMatrixPlanTests
     [InlineData("LocalVarIndexThrough",
         "spill[LeftOperand]((v = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("LocalVarIndexValueThrough",
-        "spill[TargetPart]((v = log.AsSpan(t, 1)).Length - 1) check(v[(v = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "spill[TargetPart]((v = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](v[(v = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("LocalFieldSliceThrough",
         "spill[LeftOperand]((v.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("LocalFieldIndexThrough",
         "spill[LeftOperand]((v.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("LocalFieldIndexValueThrough",
-        "spill[TargetPart]((v.S = log.AsSpan(t, 1)).Length - 1) check(v.S[(v.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "spill[TargetPart]((v.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](v.S[(v.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("LocalNestedSliceThrough",
         "spill[LeftOperand]((v.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("LocalNestedIndexThrough",
         "spill[LeftOperand]((v.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("LocalNestedIndexValueThrough",
-        "spill[TargetPart]((v.H.S = log.AsSpan(t, 1)).Length - 1) check(v.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "spill[TargetPart]((v.H.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](v.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalVarSliceThrough",
         "ref[EarlierOperand](r) spill[LeftOperand]((r = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefLocalVarSliceReferent",
@@ -51,11 +51,11 @@ public class IrReceiverMatrixPlanTests
     [InlineData("RefLocalVarIndexRebind",
         "ref[TargetPart](r) spill[LeftOperand]((r = ref v2).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefLocalVarIndexValueThrough",
-        "ref[TargetPart](r) spill[TargetPart]((r = log.AsSpan(t, 1)).Length - 1) check(r[(r = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r) spill[TargetPart]((r = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](r[(r = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalVarIndexValueReferent",
-        "ref[TargetPart](r) spill[TargetPart]((v = log.AsSpan(t, 1)).Length - 1) check(r[(v = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r) spill[TargetPart]((v = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](r[(v = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalVarIndexValueRebind",
-        "ref[TargetPart](r) spill[TargetPart]((r = ref v2).Length - 1) check(r[(r = ref v2).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r) spill[TargetPart]((r = ref v2).Length - 1) ref[TargetPart](r[(r = ref v2).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalFieldSliceThrough",
         "ref[EarlierOperand](r.S) spill[LeftOperand]((r.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefLocalFieldSliceReferent",
@@ -69,11 +69,11 @@ public class IrReceiverMatrixPlanTests
     [InlineData("RefLocalFieldIndexRebind",
         "ref[TargetPart](r.S) spill[LeftOperand]((r = ref v2).S.Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefLocalFieldIndexValueThrough",
-        "ref[TargetPart](r.S) spill[TargetPart]((r.S = log.AsSpan(t, 1)).Length - 1) check(r.S[(r.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r.S) spill[TargetPart]((r.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](r.S[(r.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalFieldIndexValueReferent",
-        "ref[TargetPart](r.S) spill[TargetPart]((v.S = log.AsSpan(t, 1)).Length - 1) check(r.S[(v.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r.S) spill[TargetPart]((v.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](r.S[(v.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalFieldIndexValueRebind",
-        "ref[TargetPart](r.S) spill[TargetPart]((r = ref v2).S.Length - 1) check(r.S[(r = ref v2).S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r.S) spill[TargetPart]((r = ref v2).S.Length - 1) ref[TargetPart](r.S[(r = ref v2).S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalNestedSliceThrough",
         "ref[EarlierOperand](r.H.S) spill[LeftOperand]((r.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefLocalNestedSliceReferent",
@@ -87,11 +87,11 @@ public class IrReceiverMatrixPlanTests
     [InlineData("RefLocalNestedIndexRebind",
         "ref[TargetPart](r.H.S) spill[LeftOperand]((r = ref v2).H.S.Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefLocalNestedIndexValueThrough",
-        "ref[TargetPart](r.H.S) spill[TargetPart]((r.H.S = log.AsSpan(t, 1)).Length - 1) check(r.H.S[(r.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r.H.S) spill[TargetPart]((r.H.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](r.H.S[(r.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalNestedIndexValueReferent",
-        "ref[TargetPart](r.H.S) spill[TargetPart]((v.H.S = log.AsSpan(t, 1)).Length - 1) check(r.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r.H.S) spill[TargetPart]((v.H.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](r.H.S[(v.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefLocalNestedIndexValueRebind",
-        "ref[TargetPart](r.H.S) spill[TargetPart]((r = ref v2).H.S.Length - 1) check(r.H.S[(r = ref v2).H.S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](r.H.S) spill[TargetPart]((r = ref v2).H.S.Length - 1) ref[TargetPart](r.H.S[(r = ref v2).H.S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamVarSliceThrough",
         "ref[EarlierOperand](p) spill[LeftOperand]((p = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefParamVarSliceReferent",
@@ -105,11 +105,11 @@ public class IrReceiverMatrixPlanTests
     [InlineData("RefParamVarIndexRebind",
         "ref[TargetPart](p) spill[LeftOperand]((p = ref other).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefParamVarIndexValueThrough",
-        "ref[TargetPart](p) spill[TargetPart]((p = log.AsSpan(t, 1)).Length - 1) check(p[(p = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p) spill[TargetPart]((p = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p[(p = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamVarIndexValueReferent",
-        "ref[TargetPart](p) spill[TargetPart]((q = log.AsSpan(t, 1)).Length - 1) check(p[(q = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p) spill[TargetPart]((q = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p[(q = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamVarIndexValueRebind",
-        "ref[TargetPart](p) spill[TargetPart]((p = ref other).Length - 1) check(p[(p = ref other).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p) spill[TargetPart]((p = ref other).Length - 1) ref[TargetPart](p[(p = ref other).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamFieldSliceThrough",
         "ref[EarlierOperand](p.S) spill[LeftOperand]((p.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefParamFieldSliceReferent",
@@ -123,11 +123,11 @@ public class IrReceiverMatrixPlanTests
     [InlineData("RefParamFieldIndexRebind",
         "ref[TargetPart](p.S) spill[LeftOperand]((p = ref other).S.Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefParamFieldIndexValueThrough",
-        "ref[TargetPart](p.S) spill[TargetPart]((p.S = log.AsSpan(t, 1)).Length - 1) check(p.S[(p.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.S) spill[TargetPart]((p.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.S[(p.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamFieldIndexValueReferent",
-        "ref[TargetPart](p.S) spill[TargetPart]((q.S = log.AsSpan(t, 1)).Length - 1) check(p.S[(q.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.S) spill[TargetPart]((q.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.S[(q.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamFieldIndexValueRebind",
-        "ref[TargetPart](p.S) spill[TargetPart]((p = ref other).S.Length - 1) check(p.S[(p = ref other).S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.S) spill[TargetPart]((p = ref other).S.Length - 1) ref[TargetPart](p.S[(p = ref other).S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamNestedSliceThrough",
         "ref[EarlierOperand](p.H.S) spill[LeftOperand]((p.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefParamNestedSliceReferent",
@@ -141,47 +141,47 @@ public class IrReceiverMatrixPlanTests
     [InlineData("RefParamNestedIndexRebind",
         "ref[TargetPart](p.H.S) spill[LeftOperand]((p = ref other).H.S.Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("RefParamNestedIndexValueThrough",
-        "ref[TargetPart](p.H.S) spill[TargetPart]((p.H.S = log.AsSpan(t, 1)).Length - 1) check(p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.H.S) spill[TargetPart]((p.H.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamNestedIndexValueReferent",
-        "ref[TargetPart](p.H.S) spill[TargetPart]((q.H.S = log.AsSpan(t, 1)).Length - 1) check(p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.H.S) spill[TargetPart]((q.H.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("RefParamNestedIndexValueRebind",
-        "ref[TargetPart](p.H.S) spill[TargetPart]((p = ref other).H.S.Length - 1) check(p.H.S[(p = ref other).H.S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.H.S) spill[TargetPart]((p = ref other).H.S.Length - 1) ref[TargetPart](p.H.S[(p = ref other).H.S.Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("InParamVarSliceReferent",
         "ref[EarlierOperand](p) spill[LeftOperand]((q = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("InParamVarIndexReferent",
         "ref[TargetPart](p) spill[LeftOperand]((q = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("InParamVarIndexValueReferent",
-        "ref[TargetPart](p) spill[TargetPart]((q = log.AsSpan(t, 1)).Length - 1) check(p[(q = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p) spill[TargetPart]((q = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p[(q = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("InParamFieldSliceReferent",
         "ref[EarlierOperand](p.S) spill[LeftOperand]((q.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("InParamFieldIndexReferent",
         "ref[TargetPart](p.S) spill[LeftOperand]((q.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("InParamFieldIndexValueReferent",
-        "ref[TargetPart](p.S) spill[TargetPart]((q.S = log.AsSpan(t, 1)).Length - 1) check(p.S[(q.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.S) spill[TargetPart]((q.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.S[(q.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("InParamNestedSliceReferent",
         "ref[EarlierOperand](p.H.S) spill[LeftOperand]((q.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("InParamNestedIndexReferent",
         "ref[TargetPart](p.H.S) spill[LeftOperand]((q.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("InParamNestedIndexValueReferent",
-        "ref[TargetPart](p.H.S) spill[TargetPart]((q.H.S = log.AsSpan(t, 1)).Length - 1) check(p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "ref[TargetPart](p.H.S) spill[TargetPart]((q.H.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.H.S[(q.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("ValueParamVarSliceThrough",
         "spill[LeftOperand]((p = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("ValueParamVarIndexThrough",
         "spill[LeftOperand]((p = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("ValueParamVarIndexValueThrough",
-        "spill[TargetPart]((p = log.AsSpan(t, 1)).Length - 1) check(p[(p = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "spill[TargetPart]((p = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p[(p = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("ValueParamFieldSliceThrough",
         "spill[LeftOperand]((p.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("ValueParamFieldIndexThrough",
         "spill[LeftOperand]((p.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("ValueParamFieldIndexValueThrough",
-        "spill[TargetPart]((p.S = log.AsSpan(t, 1)).Length - 1) check(p.S[(p.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "spill[TargetPart]((p.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.S[(p.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     [InlineData("ValueParamNestedSliceThrough",
         "spill[LeftOperand]((p.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("ValueParamNestedIndexThrough",
         "spill[LeftOperand]((p.H.S = log.AsSpan(t, 1)).Length) split(Warp.ShuffleSync(0xFFFFFFFFu, 1, 0))")]
     [InlineData("ValueParamNestedIndexValueThrough",
-        "spill[TargetPart]((p.H.S = log.AsSpan(t, 1)).Length - 1) check(p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
+        "spill[TargetPart]((p.H.S = log.AsSpan(t, 1)).Length - 1) ref[TargetPart](p.H.S[(p.H.S = log.AsSpan(t, 1)).Length - 1]) split(Warp.ShuffleSync(0xFFFFFFFFu, 5, 0))")]
     public void Plan_SpanReceiverByRootAndPath_FollowsTheOneRule(string name, string expected)
     {
         var actual = PrintLast(name);

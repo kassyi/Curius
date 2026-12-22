@@ -20,8 +20,8 @@ public static class IrBodyReasonCases
     public static void SplitInsideRemovedCall(int v) { Trace(Warp.ShuffleXorSync(0xFFFFFFFFu, v, 1)); }
     public static void DefaultConstant(bool flag) { int x = default; var z = default(int); int s = sizeof(int); }
 
-    // Nodes without a row of the C++ writer that hold a decision: a conversion, a property and a call
-    public static void DecidedShapes(int[] a, int x) { long l = x; int n = a.Length; Helper(1); }
+    // Nodes without a row of the C++ writer that hold a decision: a conversion, a property (LongLength) and a call
+    public static void DecidedShapes(int[] a, int x) { long l = x; long n = a.LongLength; Helper(1); }
 
     public static void Generic<T>(T t) { }
 

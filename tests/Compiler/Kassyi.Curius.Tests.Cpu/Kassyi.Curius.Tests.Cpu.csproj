@@ -109,6 +109,10 @@
     <AssemblyMetadata Include="CuriusNativeCompiler" Value="$(CuriusNativeCompiler)" />
   </ItemGroup>
 
+  <ItemGroup Condition="'$(CuriusNativeSanitizers)' != ''">
+    <AssemblyMetadata Include="CuriusNativeSanitizers" Value="$(CuriusNativeSanitizers)" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(CuriusNativeInstructionSet)' != ''">
     <AssemblyMetadata Include="CuriusNativeInstructionSet" Value="$(CuriusNativeInstructionSet)" />
   </ItemGroup>

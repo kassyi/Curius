@@ -11,7 +11,8 @@ internal enum IrLocationCheck
 
     /// <summary>
     /// The target of a simple assignment: an array element is checked when the value is stored, after the split, so
-    /// it gets no check; a span element is selected by its indexer before the value and gets one.
+    /// it gets no check; a span element is selected by its indexer before the value and gets one on the frame; on a
+    /// stack it is bound into a reference instead (<see cref="IrSpillReference"/>).
     /// </summary>
     AtStore,
 
