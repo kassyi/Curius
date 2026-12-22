@@ -172,6 +172,12 @@ public class IrCppRouteTests(ITestOutputHelper output)
             .ToArray();
         Assert.Empty(unlisted);
 
+        // A generation that threw after the IR route wrote the body has only its message compared. The one method of
+        // the corpus is a case that throws on purpose, on a struct written after the body
+        Assert.Equal(["TestCases/Generators/ExtensionBlockInternalError.cs Ext.Read"], eligible
+            .Where(static result => result.Comparison?.Ir.ThrewAfterIr == true)
+            .Select(static result => result.Method.File + " " + result.Method.Method));
+
         IrExpectedFiles.AssertMatches(DifferencesFile, RenderDifferences([.. differing.Select(static result =>
             (NullSpellingKind, result.Method.File + " " + result.Method.Method,
                 LinesDiffering(result.Comparison?.Legacy.Source ?? "", result.Comparison?.Ir.Source ?? "")))
@@ -198,6 +204,29 @@ public class IrCppRouteTests(ITestOutputHelper output)
         Assert.Equal(6, written.Count);
         Assert.Equal(5, written.Count(static line =>
             line.Contains(CuriusInternalNames.Prelude.TypedValue + "<", StringComparison.Ordinal)));
+    }
+
+    // The two routes throw the same message after the body, which says nothing about the bodies: the comparison fails
+    // mutant: IrCppRouteComparer.cs Generate without the assertion on thrown
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.SadPath)]
+    public void Compare_ThrowAfterTheIrBody_FailsUnlessAllowed(bool onCuda)
+    {
+        var compilation = IrTestCases.Compile("Generators/ExtensionBlockInternalError.cs");
+        var declaration = compilation.SyntaxTrees
+            .SelectMany(static tree => tree.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
+            .Single(static method => method.Identifier.ValueText == "Read");
+        var method = compilation.GetSemanticModel(declaration.SyntaxTree).GetDeclaredSymbol(declaration) ??
+                     throw new InvalidOperationException("The case has no method Read.");
+        ITranspilerDialect dialect = onCuda ? new CuriusCudaDialect() : new StandardCppDialect();
+
+        var allowed = IrCppRouteComparer.Compare(compilation, method, dialect, allowThrowAfterIr: true);
+
+        Assert.True(allowed.Ir.ThrewAfterIr);
+        Assert.Equal(allowed.Legacy.Source, allowed.Ir.Source);
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => IrCppRouteComparer.Compare(compilation, method, dialect));
     }
 
     [Fact]
@@ -508,7 +537,9 @@ public class IrCppRouteTests(ITestOutputHelper output)
 
         var uses = plan.UsesIr(s_plain);
         return (plan.Kind, new ScanResult(where, uses,
-            uses ? IrCppRouteComparer.Compare(compilation, symbol, new StandardCppDialect()) : null,
+            uses
+                ? IrCppRouteComparer.Compare(compilation, symbol, new StandardCppDialect(), allowThrowAfterIr: true)
+                : null,
             uses && HoldsNullConstant(symbol, compilation)));
     }
 
