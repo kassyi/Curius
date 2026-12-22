@@ -4014,12 +4014,12 @@ int __curius_id_2_acc = 5;
 int __curius_id_3_Twice = 2;
 if(__curius_id_1_k>0)
 {
-auto __curius_id_4_F = [&](int __curius_id_5_x) {
+auto __curius_id_4_F = [&](int __curius_id_5_x) -> int {
 int __curius_id_6_acc = __curius_add_i32(__curius_id_5_x,1);
 return __curius_id_6_acc;
 }
 ;
-auto __curius_id_7_Twice = [&](int __curius_id_8_x) {
+auto __curius_id_7_Twice = [&](int __curius_id_8_x) -> int {
 return __curius_mul_i32(__curius_id_8_x,2);
 }
 ;
