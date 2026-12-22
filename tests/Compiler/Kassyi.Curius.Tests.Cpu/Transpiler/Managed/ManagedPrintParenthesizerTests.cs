@@ -84,21 +84,16 @@ public class ManagedPrintParenthesizerTests
 
     [Fact]
     [Scenario(TestScenario.Boundary)]
-    public void ToSource_NameInParenthesesAsReceiverOfInvocationElementAndMember_DropsTheParentheses()
+    public void ToSource_NameInParenthesesAsReceiverOfInvocationAndElement_DropsTheParentheses()
     {
         var invocation = SyntaxFactory.InvocationExpression(Parenthesized("callback"));
         var element = SyntaxFactory.ElementAccessExpression(
             Parenthesized("table"),
             SyntaxFactory.BracketedArgumentList(
                 SyntaxFactory.SingletonSeparatedList(SyntaxFactory.Argument(SyntaxFactory.ParseExpression("0")))));
-        var member = SyntaxFactory.MemberAccessExpression(
-            SyntaxKind.SimpleMemberAccessExpression,
-            Parenthesized("holder"),
-            SyntaxFactory.IdentifierName("Field"));
 
         Assert.Equal("callback()", ManagedStateMachineEmitter.ToSource(invocation));
         Assert.Equal("table[0]", ManagedStateMachineEmitter.ToSource(element));
-        Assert.Equal("holder.Field", ManagedStateMachineEmitter.ToSource(member));
     }
 
     [Fact]
@@ -121,6 +116,8 @@ public class ManagedPrintParenthesizerTests
     [InlineData("(tmp) ? 1 : 2")]
     [InlineData("(tmp) == 0")]
     [InlineData("(tmp)?.A")]
+    [InlineData("(tmp).A")]
+    [InlineData("M((h.Next).Value, d > (e))")]
     public void ToSource_NameInParenthesesInAnotherPosition_KeepsTheParentheses(string source)
     {
         var printed = ManagedStateMachineEmitter.ToSource(SyntaxFactory.ParseExpression(source));
@@ -144,32 +141,15 @@ public class ManagedPrintParenthesizerTests
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("M(a < (b).C, d > (e))")]
+    [InlineData("M(a < (__curius_tmp).C, d > (e))")]
     [InlineData("M(a < b, (c).D, e > (f))")]
     [InlineData("M(a < (b.C).D, e > (f))")]
-    public void ToSource_UserNameInParenthesesBeforeMemberAccessNextToLessThan_KeepsTheParentheses(string source)
+    public void ToSource_NameInParenthesesBeforeMemberAccessNextToLessThan_KeepsTheParentheses(string source)
     {
         var printed = ManagedStateMachineEmitter.ToSource(SyntaxFactory.ParseExpression(source));
 
         Assert.Equal(source, printed);
         var call = Assert.IsType<InvocationExpressionSyntax>(SyntaxFactory.ParseExpression(printed));
         Assert.NotEmpty(call.ArgumentList.Arguments);
-    }
-
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void ToSource_UserNameInParenthesesBeforeMemberAccessWithoutLessThan_DropsTheParentheses()
-    {
-        var printed = ManagedStateMachineEmitter.ToSource(SyntaxFactory.ParseExpression("M((h.Next).Value, d > (e))"));
-
-        Assert.Equal("M(h.Next.Value, d > (e))", printed);
-    }
-
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void ToSource_CompilerNameInParenthesesBeforeMemberAccessNextToLessThan_DropsTheParentheses()
-    {
-        var printed = ManagedStateMachineEmitter.ToSource(SyntaxFactory.ParseExpression("M(a < b, (__curius_tmp).D)"));
-
-        Assert.Equal("M(a < b, __curius_tmp.D)", printed);
     }
 }

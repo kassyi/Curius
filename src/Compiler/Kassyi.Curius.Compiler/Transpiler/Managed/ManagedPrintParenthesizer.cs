@@ -23,13 +23,11 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// wrote was read by Roslyn once and has no such parentheses; only a tree that a rewrite built can.
 /// </para>
 /// <para>
-/// [WHY] A name is a primary expression, so the parentheses of a name carry no meaning where a postfix operator, a call,
-/// an element access, a member access or <c>with</c> follows, and the table of those parents is closed: anywhere else
-/// (the left operand of a binary operator: <c>(a) &lt; b &gt; (c)</c> without parentheses is the call of a generic
-/// method) they stay. One more case stays: a name the user wrote, before a member access, in a statement that has a
-/// <c>&lt;</c> comparison. <c>a &lt; (b).C, d &gt; (e)</c> is two comparisons, and without the parentheses
-/// <c>a &lt; b.C, d &gt; (e)</c> is the call of a generic method. A name the compiler declared
-/// (<see cref="CuriusInternalNames.IsCompilerName"/>) is never written by the user, so its parentheses always come off.
+/// [WHY] The table of the parents that take the parentheses off is closed: a postfix operator, a call, an element access and
+/// <c>with</c>, where the reader takes <c>(name)</c> for a cast or a name carries no meaning in parentheses. Anywhere else
+/// they stay, because the text without them can be the call of a generic method: <c>(a) &lt; b &gt; (c)</c> and
+/// <c>a &lt; (b).C, d &gt; (e)</c>, whoever wrote the name. A member access is not in the table: <c>(name).</c> never
+/// begins a cast.
 /// </para>
 /// </remarks>
 internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
@@ -59,7 +57,7 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
     public override SyntaxNode? VisitParenthesizedExpression(ParenthesizedExpressionSyntax node)
     {
         var visited = base.VisitParenthesizedExpression(node) as ParenthesizedExpressionSyntax ?? node;
-        if (!IsName(visited.Expression) || !IsPostfixReceiver(node) || KeepsGenericReading(node, visited.Expression))
+        if (!IsName(visited.Expression) || !IsPostfixReceiver(node))
         {
             return visited;
         }
@@ -81,16 +79,14 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
     }
 
     // The closed table of the parents: the operand of a postfix operator (!, ++, --), the callee of a call, the
-    // receiver of an element access or a member access, the receiver of with. Any other parent (and a node without
-    // one) keeps its parentheses. An argument is wrapped in its Argument node, so it is not a receiver
+    // receiver of an element access, the receiver of with. Any other parent (and a node without one) keeps its
+    // parentheses. An argument is wrapped in its Argument node, so it is not a receiver
     private static bool IsPostfixReceiver(ParenthesizedExpressionSyntax node) =>
         node.Parent switch
         {
             PostfixUnaryExpressionSyntax postfix => postfix.Operand == node,
             InvocationExpressionSyntax invocation => invocation.Expression == node,
             ElementAccessExpressionSyntax element => element.Expression == node,
-            MemberAccessExpressionSyntax member => member.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
-                member.Expression == node,
             WithExpressionSyntax with => with.Expression == node,
             _ => false,
         };
@@ -105,48 +101,4 @@ internal sealed class ManagedPrintParenthesizer : CSharpSyntaxRewriter
                 member.Name is IdentifierNameSyntax or GenericNameSyntax,
             _ => false,
         };
-
-    // A name that the compiler declared: __curius_<name>, or a member with such a name, as
-    // __curius_ctx.__curius_call_temp_1. A member the user named (__curius_ctx.b, a user variable of the state machine)
-    // is not one
-    private static bool IsGeneratedName(ExpressionSyntax expression) =>
-        expression switch
-        {
-            IdentifierNameSyntax name => CuriusInternalNames.IsCompilerName(name.Identifier.ValueText),
-            MemberAccessExpressionSyntax member => member.IsKind(SyntaxKind.SimpleMemberAccessExpression) &&
-                member.Name is IdentifierNameSyntax memberName &&
-                CuriusInternalNames.IsCompilerName(memberName.Identifier.ValueText),
-            _ => false,
-        };
-
-    // The parentheses of a name the user wrote before a member access, in a statement that compares with <: the name
-    // would join a type argument list (a < b.C, d > (e)). A postfix operator, a call or an element access cannot end a
-    // type, so only a member access reads as one. Without a statement around it, the whole tree is the scope
-    private static bool KeepsGenericReading(ParenthesizedExpressionSyntax node, ExpressionSyntax name)
-    {
-        if (node.Parent is not MemberAccessExpressionSyntax || IsGeneratedName(name))
-        {
-            return false;
-        }
-
-        SyntaxNode scope = node;
-        while (scope.Parent is { } parent)
-        {
-            scope = parent;
-            if (scope is StatementSyntax)
-            {
-                break;
-            }
-        }
-
-        foreach (var descendant in scope.DescendantNodes())
-        {
-            if (descendant.IsKind(SyntaxKind.LessThanExpression))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }
