@@ -12,8 +12,16 @@ import { isRemoteTestRun, readOptions, selectsOnly, type RemoteTestsOptions } fr
 const Name = "./scripts/human/job-queue-remote-tests";
 
 /** What makes a test run, be skipped or give another result by operating system, or start a native program. */
-const PlatformDependent =
-  /TestPlatform|\[Platform\b|\bIsWindows|\bIsLinux|\bIsMacOS|\bIsFreeBSD|IsOSPlatform|RuntimeInformation|RuntimeIdentifier|OSVersion|PlatformID|SupportedOSPlatform|Environment\.NewLine|(?:Alt)?DirectorySeparatorChar|PathSeparator|(?:Fact|Theory)\(.*\bSkip\b|Skippable|Assert\.Skip|ProcRunner|Process\.Start|ProcessStartInfo|DllImport|LibraryImport|NativeLibrary|\.Launch\w*\(|^\s*#if\b/;
+const PlatformDependent = new RegExp(
+  [
+    /TestPlatform|\[Platform\b|SupportedOSPlatform|(?:Fact|Theory)\(.*\bSkip\b|Skippable|Assert\.Skip/,
+    /\bIsWindows|\bIsLinux|\bIsMacOS|\bIsFreeBSD|IsOSPlatform|RuntimeInformation|RuntimeIdentifier|OSVersion/,
+    /PlatformID|Environment\.NewLine|(?:Alt)?DirectorySeparatorChar|PathSeparator|^\s*#if\b/,
+    /ProcRunner|Process\.Start|ProcessStartInfo|DllImport|LibraryImport|NativeLibrary|\.Launch\w*\(/,
+  ]
+    .map((part) => part.source)
+    .join("|"),
+);
 
 /**
  * The lines that were read and give the same result on Linux, by file, as they stand in it. Add one only after a run
@@ -97,7 +105,8 @@ function checkCommands(assert: AssertModule, options: RemoteTestsOptions, root: 
   ]) {
     assert.strictEqual(read(command), true, `recognized: ${command}`);
   }
-  const power = `$env:DiffEngine_Disabled='true'; dotnet build ${Project} && dotnet test ${Project} --no-build ${filter}`;
+  const afterBuild = `dotnet build ${Project} && dotnet test ${Project} --no-build ${filter}`;
+  const power = `$env:DiffEngine_Disabled='true'; ${afterBuild}`;
   assert.strictEqual(read(power, "pwsh"), true, `recognized: ${power}`);
   assert.strictEqual(read(power, "bash"), false, "a PowerShell assignment is no bash command");
   const run = `dotnet test ${Project} ${filter}`;
@@ -187,6 +196,17 @@ export function platformLines(text: string, reviewed: readonly string[] = []): s
     .filter((line) => PlatformDependent.test(line) && !reviewed.includes(line));
 }
 
+/**
+ * What the names of the tests in a source can start with: each namespace with each type, both with a dot at the end. A
+ * filter value matches anywhere in a test's name, so it can also match the end of a namespace and a class after it.
+ */
+export function testNameStarts(text: string): string[] {
+  const types = [...text.matchAll(/\b(?:class|struct|record|interface)\s+(\w+)/g)].map((match) => `${match[1]}.`);
+  return [...text.matchAll(/^\s*namespace\s+([\w.]+)/gm)].flatMap((match) =>
+    ["", ...types].map((type) => `${match[1]}.${type}`),
+  );
+}
+
 function sourcesUnder(folder: string): string[] {
   return fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(folder, entry.name);
@@ -212,14 +232,20 @@ function checkSources(assert: AssertModule, options: RemoteTestsOptions, root: s
   }
   assert.deepStrictEqual(platformLines("Arguments.Skip(1)\nIrSpillApplySkip.None\nSkipsTheCast()"), []);
 
+  assert.deepStrictEqual(
+    testNameStarts("namespace A.Backends;\r\npublic sealed class Cpp\r\n{\r\n}\r\n"),
+    ["A.Backends.", "A.Backends.Cpp."],
+    "a class can complete a name of the options",
+  );
+
   // dotnet test compares names without regard to case, so the namespaces are looked up that way as well
   const wanted = options.names.map((name) => name.toLowerCase());
   const seen = new Set<string>();
   const unreviewed: string[] = [];
   for (const file of sourcesUnder(path.join(root, "tests/Compiler"))) {
     const text = fs.readFileSync(file, "utf8");
-    const spaces = [...text.matchAll(/^\s*namespace\s+([\w.]+)/gm)].map((match) => `${match[1]}.`.toLowerCase());
-    const hits = wanted.filter((name) => spaces.some((space) => space.includes(name)));
+    const starts = testNameStarts(text).map((start) => start.toLowerCase());
+    const hits = wanted.filter((name) => starts.some((start) => start.includes(name)));
     if (hits.length === 0) {
       continue;
     }
