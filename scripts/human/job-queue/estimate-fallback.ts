@@ -92,8 +92,8 @@ export class FallbackIndex {
 
   /**
    * The median of `valueOf` (which is told the level it is asked for) over the commands of the first fallback group
-   * (narrow to wide) in which at least one command has a value, and the level of that group; null when no similar command has one. The command's own entry is not
-   * looked at: the caller asks it first.
+   * (narrow to wide) in which at least one command has a value, and the level of that group; null when no similar
+   * command has one. The command's own entry is not looked at: the caller asks it first.
    */
   lookupValue(
     command: string,

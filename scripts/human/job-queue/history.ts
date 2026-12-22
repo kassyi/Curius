@@ -130,9 +130,10 @@ export class RunHistory {
 
   /**
    * The compile memory of a command in MB: its own learned value, else the median of the similar commands' (the
-   * fallback levels), else the largest value learned for any command, else `unknownMb`. The kind of a command does not
-   * tell a build from a run with --no-build, whose value is near 0, as its shape does: for a command that `compiles`,
-   * that level looks only at the commands known to compile.
+   * fallback levels), else the largest value learned for any command, else `unknownMb`.
+   * A command that `compiles` never takes the value of one recorded not to, which is near 0. The kind of a command does
+   * not tell --no-build, so that level looks only at the commands recorded to compile. While no command is, the largest
+   * value may be that of a run without a compile, and `unknownMb` is the least that is counted.
    */
   compileMemory(
     command: string,
@@ -145,20 +146,25 @@ export class RunHistory {
     if (own !== undefined) {
       return { mb: own, from: "exact" };
     }
+    const mayTell = (entry: { compiles?: boolean }): boolean => compiles !== true || entry.compiles !== false;
     const similar = this._fallback.lookupValue(
       command,
       context,
       (entry, level) =>
-        level === "kind" && compiles === true && entry.compiles !== true ? undefined : entry.compileMb,
+        mayTell(entry) && (level !== "kind" || compiles !== true || entry.compiles === true)
+          ? entry.compileMb
+          : undefined,
       keys,
     );
     if (similar !== null) {
       return { mb: similar.value, from: similar.from };
     }
-    const learned = Object.values(this.commands)
-      .map((entry) => entry.compileMb)
-      .filter((value): value is number => value !== undefined);
-    return learned.length > 0 ? { mb: Math.max(...learned), from: "largest" } : { mb: unknownMb, from: "default" };
+    const learned = Object.values(this.commands).filter((entry) => entry.compileMb !== undefined && mayTell(entry));
+    const largest = Math.max(...learned.map((entry) => entry.compileMb as number));
+    const guess = compiles === true && !learned.some((entry) => entry.compiles === true);
+    return learned.length === 0 || (guess && largest < unknownMb)
+      ? { mb: unknownMb, from: "default" }
+      : { mb: largest, from: "largest" };
   }
 
   /**

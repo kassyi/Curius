@@ -141,7 +141,9 @@ export function checkCompileMemoryOfKind(assert: AssertModule): void {
     record("tests-only", 0.4, false);
     record("unknown", 0.4);
     assert.deepStrictEqual(memory(), { mb: 0.4, from: "kind" }, "a job nobody knows about looks at every command");
-    assert.deepStrictEqual(memory(true), { mb: 0.4, from: "largest" }, "none of its kind is known to compile");
+    assert.deepStrictEqual(memory(true), { mb: 3800, from: "default" }, "none is known to compile: no tiny guess");
+    record("large", 4000);
+    assert.deepStrictEqual(memory(true), { mb: 4000, from: "largest" }, "unless what is known is larger");
     record("build-a", 6000, true);
     record("build-b", 5000, true);
     assert.deepStrictEqual(memory(true), { mb: 5500, from: "kind" }, "the median of those that compile");
@@ -153,11 +155,16 @@ export function checkCompileMemoryOfKind(assert: AssertModule): void {
     assert.strictEqual(history.commands["build-a"]?.compiles, true);
     record("build-a", 6000, false);
     assert.deepStrictEqual(memory(true), { mb: 5000, from: "kind" });
-    // The shape tells --no-build itself: a similar command counts there whatever was recorded about it
-    assert.deepStrictEqual(history.compileMemory("new", Windows, 3800, keys("unknown"), true), {
-      mb: 0.4,
-      from: "normalized",
-    });
+    // Of the same work or shape, a command counts unless it is recorded to compile nothing
+    const ofWork = (name: string) => history.compileMemory("new", Windows, 3800, keys(name), true);
+    assert.deepStrictEqual(ofWork("unknown"), { mb: 0.4, from: "normalized" });
+    assert.deepStrictEqual(ofWork("tests-only"), { mb: 5000, from: "kind" });
+    // The largest learned value leaves out the commands that compile nothing, and is small when the compiles are
+    record("tests-only", 9000, false);
+    const other = { normalized: "x", shape: "x", kind: "x" };
+    assert.deepStrictEqual(history.compileMemory("new", Windows, 3800, other, true), { mb: 5000, from: "largest" });
+    assert.deepStrictEqual(history.compileMemory("new", Windows, 9999, other, true), { mb: 5000, from: "largest" });
+    assert.deepStrictEqual(history.compileMemory("new", Windows, 3800, other), { mb: 9000, from: "largest" });
   });
 }
 

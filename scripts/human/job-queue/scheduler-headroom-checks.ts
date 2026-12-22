@@ -673,7 +673,7 @@ export async function checkHeadroomCharges(assert: AssertModule): Promise<void> 
     // Learned for a command: counted for it and the like of it; for another command only a guess (the largest)
     const learnedCommand = "node scripts/b.js";
     const context = { cwd: directory, worktree: directory };
-    server.history.record(learnedCommand, 1000, undefined, 1, context, undefined, 700);
+    server.history.record(learnedCommand, 1000, undefined, 1, context, undefined, 700, true, true);
     assert.strictEqual(headroom.chargeMb(made("ruby a.rb")), 100, "the largest learned value is no reason to charge");
     assert.strictEqual(headroom.chargeMb(made("ruby a.rb", { compiles: true })), 100 + 700, "unless it compiles");
     assert.strictEqual(headroom.chargeMb(made(learnedCommand)), 100 + 700, "the command's own value is counted");
