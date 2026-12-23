@@ -110,8 +110,8 @@ public class GpuWorkspaceTeardownTests
     public void Values_OfIsolatedWorkspaceDisposedAfterReset_ThrowObjectDisposed()
     {
         // mutant: GpuWorkspace.cs:DisposeCore `_manager?.Abandon();` removed (an operation ends the process)
-        // mutant: DefaultGpuMemoryManager.cs:Abandon `live.TryRetire(live.Generation);` removed together with the
-        //         TryRemove (the free of a value ends the process)
+        // mutant: DefaultGpuMemoryManager.cs:Abandon `live.TryRetire(live.Generation);` removed (the value still gives
+        //         its pointer); removed together with the TryRemove, the free of a value ends the process
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         const string Name = nameof(Values_OfIsolatedWorkspaceDisposedAfterReset_ThrowObjectDisposed);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -130,6 +130,7 @@ public class GpuWorkspaceTeardownTests
         PrimaryContextReset.Run();
         Assert.Throws<AggregateException>(workspace.Dispose);
 
+        Assert.Throws<ObjectDisposedException>(() => value.DevicePointer);
         Assert.Throws<ObjectDisposedException>(() => value.IsZero());
         Assert.Throws<ObjectDisposedException>(() => value.ToBigInteger());
         Assert.Throws<ObjectDisposedException>(() => new GpuBigUInt(workspace, Words));
