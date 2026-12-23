@@ -107,6 +107,137 @@ public class DifferentialKnownDivergencesTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
+    public void KnownDivergence_AnotherCompiler_IsIgnored()
+    {
+        // C++ leaves the order of call arguments unspecified, so an entry can apply to some compilers of one host only.
+        // On a native path another compiler built, it neither excuses a divergence nor is reported stale
+        // mutant: DifferentialRunner.cs SelectEntries `if (!entry.AppliesToCompiler(compiler.Value)) continue;` removed
+        KnownDivergence[] entries =
+        [
+            new(FakeCaseName, "sum", DiffPath.Native, Issue: 999, Compilers: DiffCompiler.Msvc | DiffCompiler.Gcc),
+        ];
+
+        var diverging = BuiltBy(FakeCase(DiffPath.Native, CorruptSums), DiffCompiler.Clang).Evaluate([0], entries);
+        Assert.Equal(5, diverging.UnexpectedMismatches.Count);
+
+        var matching = BuiltBy(FakeCase(), DiffCompiler.Clang).Evaluate([0, 1], entries);
+        Assert.False(matching.HasFailures, matching.ToString());
+        Assert.Empty(matching.StaleDivergences);
+
+        // The same entry on a native path that GCC built still excuses the divergence and is still checked for
+        // staleness
+        // mutant: KnownDivergence.cs AppliesToCompiler `!= 0` -> `== 0`
+        var excused = BuiltBy(FakeCase(DiffPath.Native, CorruptSums), DiffCompiler.Gcc).Evaluate([0], entries);
+        Assert.False(excused.HasFailures, excused.ToString());
+        Assert.Single(BuiltBy(FakeCase(), DiffCompiler.Gcc).Evaluate([0, 1], entries).StaleDivergences);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
+    public void KnownDivergence_CompilerOfTheNativePathUnknown_Throws()
+    {
+        // A native path that cannot name its compiler cannot tell whether an entry for some compilers applies: the run
+        // stops instead of excusing the divergence or reporting the entry stale
+        // mutant: DifferentialRunner.cs NativeCompilerOf returns `compiler` without the throw
+        KnownDivergence[] entries =
+            [new(FakeCaseName, "sum", DiffPath.Native, Issue: 999, Compilers: DiffCompiler.Gcc)];
+
+        var ex = Assert.Throws<DifferentialHarnessException>(() => FakeCase(DiffPath.Native).Evaluate([0], entries));
+        Assert.Contains("the compiler of the native path is unknown", ex.Message);
+
+        // An entry for every compiler does not ask, so the same path runs it
+        KnownDivergence[] anyCompiler = [entries[0] with { Compilers = DiffCompiler.Any }];
+        Assert.Single(FakeCase(DiffPath.Native).Evaluate([0], anyCompiler).StaleDivergences);
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void KnownDivergence_CompilersWithoutANativePath_IsIgnored()
+    {
+        // The CUDA process runs no native path, so nothing names a compiler there and the entry does not apply
+        // mutant: DifferentialRunner.cs NativeCompilerOf throws after the loop instead of returning None
+        KnownDivergence[] entries =
+            [new(FakeCaseName, "sum", DiffPath.Native, Issue: 999, Compilers: DiffCompiler.Gcc)];
+
+        var report = FakeCase(DiffPath.Managed).Evaluate([0], entries);
+
+        Assert.False(report.HasFailures, report.ToString());
+        Assert.Empty(report.StaleDivergences);
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(DiffCompiler.Clang, false)]
+    [InlineData(DiffCompiler.Gcc | DiffCompiler.Clang, true)]
+    [InlineData(DiffCompiler.Any, true)]
+    public void KnownDivergence_OverlapsOnCompilers_OnlyWhenOneIsShared(DiffCompiler other, bool expected)
+    {
+        // Two issues may own one column on different compilers; an entry for every compiler overlaps each of them
+        // mutant: KnownDivergence.cs Overlaps without the Compilers condition
+        var entry = new KnownDivergence(FakeCaseName, "sum", DiffPath.Native, 999, Compilers: DiffCompiler.Gcc);
+        var second = entry with { Issue = 998, Compilers = other };
+
+        Assert.Equal(expected, entry.Overlaps(second));
+        Assert.Equal(expected, second.Overlaps(entry));
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(DiffHost.Windows, false)]
+    [InlineData(DiffHost.Unix, true)]
+    public void KnownDivergence_OverlapsOnHosts_OnlyWhereTheSharedCompilerBuilds(DiffHost host, bool expected)
+    {
+        // Both entries name g++, one by naming no compiler, but no run on Windows is built by it
+        // mutant: KnownDivergence.cs Overlaps tests the hosts and the compilers one by one
+        var anyHost = new KnownDivergence(FakeCaseName, "sum", DiffPath.Native, 999, Compilers: DiffCompiler.Gcc);
+        var oneHost = new KnownDivergence(FakeCaseName, "sum", DiffPath.Native, 998, host);
+
+        Assert.Equal(expected, anyHost.Overlaps(oneHost));
+        Assert.Equal(expected, oneHost.Overlaps(anyHost));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    public void KnownDivergence_OverlapsOnDifferentHosts_IsFalse()
+    {
+        // mutant: KnownDivergence.cs Overlaps without the hosts
+        var windows = new KnownDivergence(FakeCaseName, "sum", DiffPath.Managed, 999, DiffHost.Windows);
+        var unix = new KnownDivergence(FakeCaseName, "sum", DiffPath.Managed, 998, DiffHost.Unix);
+
+        Assert.False(windows.Overlaps(unix));
+        Assert.False(unix.Overlaps(windows));
+    }
+
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("msvc", DiffCompiler.Msvc)]
+    [InlineData("gcc", DiffCompiler.Gcc)]
+    [InlineData("clang", DiffCompiler.Clang)]
+    [InlineData("clang-cl", DiffCompiler.ClangCl)]
+    [InlineData("icc", DiffCompiler.None)]
+    [InlineData(null, DiffCompiler.None)]
+    public void ParseCompiler_NameOfTheNativeExport_GivesTheCompiler(string? name, DiffCompiler expected)
+    {
+        // The names __curius_native_compiler returns (Platform.hpp); any other name is unknown
+        Assert.Equal(expected, DiffPaths.ParseCompiler(name));
+    }
+
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.SadPath)]
     public void KnownDivergence_PathThatThrew_IsNotStale()
     {
         // A path that threw produced no output, so it cannot show that the entry no longer differs: only the failure is reported
@@ -192,4 +323,13 @@ public class DifferentialKnownDivergencesTests
         Assert.False(excusedReport.HasFailures, excusedReport.ToString());
         Assert.Empty(excusedReport.StaleDivergences);
     }
+
+    // The fake case with its native path reporting that compiler built it
+    private static FakeRun BuiltBy(FakeRun fake, DiffCompiler compiler) =>
+        fake with
+        {
+            Paths = fake.Paths
+                .Select(p => p.Path == DiffPath.Native ? p with { Compiler = () => compiler } : p)
+                .ToList(),
+        };
 }

@@ -136,16 +136,21 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
         method.HasAttribute(KnownAttributes.GpuKernel) &&
         CpuModelChoice.RunsOnStacksOnEveryPath(method, declaration, context.SemanticModel, models) &&
-        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel);
+        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, models.BuildsCpuPaths);
 
     // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
     // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
     // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
     // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
+    // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
+    // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
+    // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
     private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol kernel, MethodDeclarationSyntax declaration,
-        SemanticModel model) =>
+        SemanticModel model, bool buildsCpuPaths) =>
         !SuspensionAnalysis.ReachesActiveMaskOnStack(kernel, model.Compilation) ||
+        (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
+         !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
         (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
          StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&

@@ -101,8 +101,8 @@ public static partial class GpuBigIntDivRem
     {
         var workspace = y.Workspace;
         var firstStage = y.BorrowWords(y.NumWords - 2, 2);
-        workspace.Provider.WriteWord(firstStage.DevicePointer, 0, (uint)(firstY & uint.MaxValue), workspace.Stream);
-        workspace.Provider.WriteWord(firstStage.DevicePointer, 1, (uint)(firstY >> 32), workspace.Stream);
+        workspace.Provider.WriteWord(firstStage.DevicePointer, 0, (uint)(firstY & uint.MaxValue), workspace.OperationStream);
+        workspace.Provider.WriteWord(firstStage.DevicePointer, 1, (uint)(firstY >> 32), workspace.OperationStream);
     }
 
     // The stages of InverseSqrtDoublingSchedule(y.NumWords) on y, whose top two words hold the input of the first
@@ -194,10 +194,10 @@ public static partial class GpuBigIntDivRem
         }
         else
         {
-            workspace.Provider.WriteWord(buffer.DevicePointer, highBit / 32, 1u << (highBit % 32), workspace.Stream);
+            workspace.Provider.WriteWord(buffer.DevicePointer, highBit / 32, 1u << (highBit % 32), workspace.OperationStream);
         }
 
-        workspace.Provider.WriteWord(buffer.DevicePointer, lowWord, lowValue, workspace.Stream);
+        workspace.Provider.WriteWord(buffer.DevicePointer, lowWord, lowValue, workspace.OperationStream);
     }
 
     /// <summary>

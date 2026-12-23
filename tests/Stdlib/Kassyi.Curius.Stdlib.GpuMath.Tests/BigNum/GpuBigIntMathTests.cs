@@ -402,7 +402,7 @@ public sealed class GpuBigIntMathTests : IDisposable
         // (under a second on an RTX 3070 Ti); the value is checked by its bit length (log2(10) * e, rounded up).
         // The products and their NTT scratch hold about 650 MB of device memory, which Windows counts in the commit
         // charge of the test host, so this test runs under the large memory budget.
-        // mutant: GpuBigIntMath.cs:Pow10 `exponent > MaxPow10Exponent` -> `exponent >= MaxPow10Exponent`
+        // mutant: GpuBigIntMath.cs:Pow10Core `exponent > MaxPow10Exponent` -> `exponent >= MaxPow10Exponent`
         const int MaxExponent = 50_000_000;
         Assert.Throws<ArgumentOutOfRangeException>(() => GpuBigIntMath.Pow10(Workspace, MaxExponent + 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => GpuBigIntMath.Pow10(Workspace, -1));
