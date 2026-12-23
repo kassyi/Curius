@@ -41,9 +41,9 @@ internal static class TypeKeyedSharedMemoryCollector
 
     /// <summary>
     /// Collects site keys of the shared memory creations inside the constructors, the accessors, the conversions, the
-    /// truth operators and the <c>Dispose</c> of a <c>using</c> of a generic struct, and the local functions and lambdas
-    /// in them. Any other method is emitted once for the struct definition in every dialect, so
-    /// its declarations are one buffer for all closed types and take no key.
+    /// truth operators and the <c>Dispose</c> of a <c>using</c> of a generic struct, and the local functions and
+    /// lambdas in them. Any other method is emitted once for the struct definition in every dialect, so its
+    /// declarations are one buffer for all closed types and take no key.
     /// </summary>
     public static EquatableArray<ulong> Collect(GeneratorSyntaxContext context)
     {

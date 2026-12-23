@@ -29,7 +29,8 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <c>SharedMemory&lt;T&gt;</c> (<see cref="ManagedTypeKeyedMembers"/>, #543), which runs inside the type-key scope of
 /// the closed struct so that each closed type gets its own buffer, as on CUDA;</description></item>
 /// <item><description>a user-defined conversion or <c>operator true</c> of such a struct, which C# runs on the value of
-/// an expression (<see cref="ManagedTypeKeyedMembers.FindOperatorScopes"/>) and runs in the same scope;</description></item>
+/// an expression (<see cref="ManagedTypeKeyedMembers.FindOperatorScopes"/>) and runs in the same
+/// scope;</description></item>
 /// <item><description>a <c>using</c> of such a struct whose <c>Dispose</c> may reach a declaration
 /// (<see cref="ManagedTypeKeyedMembers.FindDisposeStruct"/>), which runs in the same scope.</description></item>
 /// </list>

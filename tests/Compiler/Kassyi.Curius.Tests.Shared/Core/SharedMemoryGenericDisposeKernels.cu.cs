@@ -5,8 +5,9 @@ using Kassyi.Curius.Core;
 namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
-/// A generic struct whose <c>Dispose</c> declares a <c>SharedMemory&lt;int&gt;</c>, one buffer for each closed type. It
-/// stores <c>Write</c> in the lane of the buffer when <c>Write</c> is not 0, and gives <c>Output</c> what the lane holds.
+/// A generic struct whose <c>Dispose</c> declares a <c>SharedMemory&lt;int&gt;</c>, one buffer for each closed type.
+/// It stores <c>Write</c> in the lane of the buffer when <c>Write</c> is not 0, and gives <c>Output</c> what the lane
+/// holds.
 /// </summary>
 public struct SharedGenericResource<T> : IDisposable where T : unmanaged
 {
@@ -14,7 +15,8 @@ public struct SharedGenericResource<T> : IDisposable where T : unmanaged
     public int Write;
     public int[] Output;
 
-    public void Dispose() => Output[Lane] = SharedMemoryGenericDisposeKernels.Exchange(new SharedMemory<int>(32), Lane, Write);
+    public void Dispose() =>
+        Output[Lane] = SharedMemoryGenericDisposeKernels.Exchange(new SharedMemory<int>(32), Lane, Write);
 }
 
 /// <summary><see cref="SharedGenericResource{T}"/> with an explicit implementation of the interface.</summary>
@@ -28,7 +30,9 @@ public struct SharedGenericExplicitResource<T> : IDisposable where T : unmanaged
         Output[Lane] = SharedMemoryGenericDisposeKernels.Exchange(new SharedMemory<int>(32), Lane, Write);
 }
 
-/// <summary><see cref="SharedGenericResource{T}"/> whose <c>Dispose</c> uses a property that has the declaration.</summary>
+/// <summary>
+/// <see cref="SharedGenericResource{T}"/> whose <c>Dispose</c> uses a property that has the declaration.
+/// </summary>
 public struct SharedGenericPropertyResource<T> : IDisposable where T : unmanaged
 {
     public int Lane;
@@ -40,14 +44,17 @@ public struct SharedGenericPropertyResource<T> : IDisposable where T : unmanaged
     public void Dispose() => Output[Lane] = Value;
 }
 
-/// <summary><see cref="SharedGenericResource{T}"/> as a ref struct, which a using disposes without an interface.</summary>
+/// <summary>
+/// <see cref="SharedGenericResource{T}"/> as a ref struct, which a using disposes without an interface.
+/// </summary>
 public ref struct SharedGenericRefResource<T> where T : unmanaged
 {
     public int Lane;
     public int Write;
     public Span<int> Output;
 
-    public void Dispose() => Output[Lane] = SharedMemoryGenericDisposeKernels.Exchange(new SharedMemory<int>(32), Lane, Write);
+    public void Dispose() =>
+        Output[Lane] = SharedMemoryGenericDisposeKernels.Exchange(new SharedMemory<int>(32), Lane, Write);
 }
 
 public struct SharedGenericOwner<T> where T : unmanaged
@@ -74,9 +81,9 @@ public struct OutVariableResource : IDisposable
 }
 
 /// <summary>
-/// Kernels that dispose one closed type of a generic resource, then another, then the first again, which reads its buffer.
-/// Each thread uses its own lane, so a kernel gives <c>100 + lane</c> when each closed type keeps its own buffer, and
-/// <c>200 + lane</c> when the closed types share one.
+/// Kernels that dispose one closed type of a generic resource, then another, then the first again, which reads its
+/// buffer. Each thread uses its own lane, so a kernel gives <c>100 + lane</c> when each closed type keeps its own
+/// buffer, and <c>200 + lane</c> when the closed types share one.
 /// </summary>
 [SkipSnapshotConsistency]
 public static partial class SharedMemoryGenericDisposeKernels
@@ -316,19 +323,68 @@ public static partial class SharedMemoryGenericDisposeKernels
     public static void TwoVariablesKernel(int[] output, int[] other)
     {
         int lane = ThreadIndex.X;
-        using (SharedGenericResource<byte> use1 = new SharedGenericResource<byte> { Lane = lane, Write = 100 + lane, Output = output }, use2 = new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output })
+        using (SharedGenericResource<byte> use1 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 100 + lane, Output = output },
+               use2 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output })
         {
         }
 
         Gpu.SyncThreads();
-        using (SharedGenericResource<short> use3 = new SharedGenericResource<short> { Lane = lane, Write = 200 + lane, Output = other }, use4 = new SharedGenericResource<short> { Lane = lane, Write = 0, Output = other })
+        using (SharedGenericResource<short> use3 =
+                   new SharedGenericResource<short> { Lane = lane, Write = 200 + lane, Output = other },
+               use4 =
+                   new SharedGenericResource<short> { Lane = lane, Write = 0, Output = other })
         {
         }
 
         Gpu.SyncThreads();
-        using (SharedGenericResource<byte> use5 = new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output }, use6 = new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output })
+        using (SharedGenericResource<byte> use5 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output },
+               use6 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output })
         {
         }
+    }
+
+    // The initializer of the second variable throws: C# disposes the first one, which reads the buffer of its type
+    [GpuKernel]
+    public static void ThrowingVariableKernel(int[] output, int[] other, int zero)
+    {
+        int lane = ThreadIndex.X;
+        using (new SharedGenericResource<byte> { Lane = lane, Write = 100 + lane, Output = output })
+        {
+        }
+
+        using (new SharedGenericResource<short> { Lane = lane, Write = 200 + lane, Output = other })
+        {
+        }
+
+        using (SharedGenericResource<byte> use1 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output },
+               use2 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 1 / zero, Output = other })
+        {
+        }
+    }
+
+    // The same in a using declaration
+    [GpuKernel]
+    public static void ThrowingDeclarationVariableKernel(int[] output, int[] other, int zero)
+    {
+        int lane = ThreadIndex.X;
+        using (new SharedGenericResource<byte> { Lane = lane, Write = 100 + lane, Output = output })
+        {
+        }
+
+        using (new SharedGenericResource<short> { Lane = lane, Write = 200 + lane, Output = other })
+        {
+        }
+
+        using SharedGenericResource<byte> use1 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 0, Output = output },
+               use2 =
+                   new SharedGenericResource<byte> { Lane = lane, Write = 1 / zero, Output = other };
     }
 
     // The Dispose of each closed type runs in its own scope, from the inside out

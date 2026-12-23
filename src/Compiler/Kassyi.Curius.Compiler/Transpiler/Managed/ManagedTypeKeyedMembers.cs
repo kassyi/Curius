@@ -22,8 +22,8 @@ internal readonly record struct TypeKeyedOperator(INamedTypeSymbol Struct, IType
 /// <remarks>
 /// A static or instance method of a generic struct is emitted once for the struct definition, in every dialect, so it
 /// takes no scope. The <c>Dispose</c> that a <c>using</c> calls is emitted for each closed struct, so the <c>using</c>
-/// runs it in one (<see cref="FindDisposeStruct"/>). A creation or a <c>with</c> is wrapped for its constructor and its initializer
-/// (<see cref="TypeKeyedCreations"/>).
+/// runs it in one (<see cref="FindDisposeStruct"/>). A creation or a <c>with</c> is wrapped for its constructor and its
+/// initializer (<see cref="TypeKeyedCreations"/>).
 /// </remarks>
 internal static class ManagedTypeKeyedMembers
 {
@@ -244,8 +244,8 @@ internal static class ManagedTypeKeyedMembers
 
     /// <summary>
     /// The closed struct whose type-key scope a use of <paramref name="member"/> (a property, a constructor, a
-    /// conversion, a truth operator or the <c>Dispose</c> of a <c>using</c>) needs: its containing type when that is a generic struct that declares
-    /// <c>SharedMemory&lt;T&gt;</c> and the code of the member may reach a declaration
+    /// conversion, a truth operator or the <c>Dispose</c> of a <c>using</c>) needs: its containing type when that is a
+    /// generic struct that declares <c>SharedMemory&lt;T&gt;</c> and the code of the member may reach a declaration
     /// (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
     /// </summary>
     public static INamedTypeSymbol? GetScopeStruct(ISymbol member, Compilation compilation) =>

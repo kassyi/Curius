@@ -87,8 +87,8 @@ public class SharedMemoryTypeKeyScopeAnalyzerTests : TranspilerTestBase
                                .ReportsNoDiagnosticsAsync();
     }
 
-    // The Dispose of a using, in order: of another closed type in a getter, in a getter of another struct, and in a device
-    // function that the getter calls as written
+    // The Dispose of a using, in order: of another closed type in a getter, in a getter of another struct, and in a
+    // device function that the getter calls as written
     // mutant: Dispose is no member that runs in its own scope (its use of Value is reported); no using in the walk of a
     // device function (the last is missing)
     [Fact]

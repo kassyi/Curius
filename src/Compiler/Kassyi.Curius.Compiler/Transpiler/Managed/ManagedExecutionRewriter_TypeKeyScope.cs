@@ -134,7 +134,9 @@ internal sealed partial class ManagedExecutionRewriter
     //   using (<context>.EndTypeKeyScopeAfterDispose())
     //   using (<resource>)
     //   using (<context>.BeginTypeKeyScopeBeforeDispose<<struct>>()) <body>
-    // C# disposes the inner resource first, so Dispose runs in the scope and the body in the one around the using
+    // C# disposes the inner resource first, so Dispose runs in the scope and the body in the one around the using.
+    // Each variable of a declaration gets the two inner usings of its own: the variables before one whose initializer
+    // throws are disposed too, and a begin after the last one would not be reached yet
     private StatementSyntax ScopeDispose(UsingStatementSyntax node, UsingStatementSyntax rewritten)
     {
         if (ManagedTypeKeyedMembers.FindDisposeStruct(node, semanticModel, out _) is not { } closedStruct)
@@ -142,16 +144,38 @@ internal sealed partial class ManagedExecutionRewriter
             return rewritten;
         }
 
-        var begin = SyntaxFactory.UsingStatement(null, BeginTypeKeyScopeBeforeDispose(closedStruct),
-            rewritten.Statement);
-        return SyntaxFactory.UsingStatement(null, EndTypeKeyScopeAfterDispose(),
-                rewritten.WithoutLeadingTrivia().WithStatement(begin))
+        var body = rewritten.Statement;
+        var disposed = rewritten.WithoutLeadingTrivia();
+        if (rewritten.Declaration is { } declaration)
+        {
+            for (var i = declaration.Variables.Count - 1; i >= 0; i--)
+            {
+                body = disposed
+                    .WithDeclaration(WithVariable(declaration, i))
+                    .WithStatement(BeginBeforeDispose(closedStruct, body));
+            }
+        }
+        else
+        {
+            body = disposed.WithStatement(BeginBeforeDispose(closedStruct, body));
+        }
+
+        return SyntaxFactory.UsingStatement(null, EndTypeKeyScopeAfterDispose(), body)
             .WithLeadingTrivia(rewritten.GetLeadingTrivia());
     }
 
-    // The same for a using declaration, whose body is the rest of the block: three declarations in place of it
+    // using (<context>.BeginTypeKeyScopeBeforeDispose<<struct>>()) <body>
+    private static UsingStatementSyntax BeginBeforeDispose(INamedTypeSymbol closedStruct, StatementSyntax body) =>
+        SyntaxFactory.UsingStatement(null, BeginTypeKeyScopeBeforeDispose(closedStruct), body);
+
+    private static VariableDeclarationSyntax WithVariable(VariableDeclarationSyntax declaration, int index) =>
+        declaration.WithVariables(SyntaxFactory.SingletonSeparatedList(
+            declaration.Variables[index].WithoutTrivia()));
+
+    // The same for a using declaration, whose body is the rest of the block: declarations in place of it, the last two
+    // for each variable
     //   using <disposal> <e> = <context>.EndTypeKeyScopeAfterDispose();
-    //   using <struct> <variables>;
+    //   using <struct> <variable>;
     //   using <disposal> <b> = <context>.BeginTypeKeyScopeBeforeDispose<<struct>>();
     // after the labels of the declaration
     public override SyntaxNode? VisitBlock(BlockSyntax node)
@@ -184,9 +208,14 @@ internal sealed partial class ManagedExecutionRewriter
             }
 
             statements.Add(DeclareDisposal(EndTypeKeyScopeAfterDispose()));
-            statements.Add(Visit(declaration) as StatementSyntax ??
-                           throw new InvalidOperationException("The rewrite of a using declaration is no statement."));
-            statements.Add(DeclareDisposal(BeginTypeKeyScopeBeforeDispose(closedStruct)));
+            var rewritten = Visit(declaration) as LocalDeclarationStatementSyntax ??
+                            throw new InvalidOperationException(
+                                "The rewrite of a using declaration is no declaration.");
+            for (var i = 0; i < rewritten.Declaration.Variables.Count; i++)
+            {
+                statements.Add(rewritten.WithDeclaration(WithVariable(rewritten.Declaration, i)));
+                statements.Add(DeclareDisposal(BeginTypeKeyScopeBeforeDispose(closedStruct)));
+            }
         }
 
         return node.WithStatements(SyntaxFactory.List(statements.ToImmutable()));

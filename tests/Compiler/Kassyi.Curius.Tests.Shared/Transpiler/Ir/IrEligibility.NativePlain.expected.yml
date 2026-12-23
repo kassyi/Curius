@@ -468,6 +468,8 @@
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreByte", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreShort", kind: "DeviceFunction", count: 1}
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.StoreShort", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalDeclarationStatement", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.ThrowingDeclarationVariableKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.ThrowingVariableKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.TwoVariablesKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.UseInBodyKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericDisposeKernels.cu.cs", method: "SharedMemoryGenericDisposeKernels.VariableKernel", kind: "Kernel", count: 1}
