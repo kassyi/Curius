@@ -328,9 +328,11 @@ internal static class SuspensionAnalysis
     /// </summary>
     /// <remarks>
     /// [WHY] <see cref="DirectLambdas"/> asks this while it decides whether a lambda is direct, so the answer must not
-    /// depend on that decision. The answer that says yes too often only leaves a lambda without the hidden parameter.
+    /// depend on that decision. The answer that says yes too often only leaves a lambda without the hidden parameter: so a
+    /// lambda without an operation, whose calls the walk cannot see, may reach it.
     /// </remarks>
     public static bool LambdaMayReachActiveMask(AnonymousFunctionExpressionSyntax lambda, Compilation compilation) =>
+        compilation.GetCachedSemanticModel(lambda.SyntaxTree).GetOperation(lambda) is null ||
         BodyReaches(lambda.Body, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default),
             followsEveryLambda: true);
 
@@ -368,7 +370,8 @@ internal static class SuspensionAnalysis
         }
 
         // The expression body of a lambda can be the call itself (() => Warp.ActiveMask()), and the walk gives only what is
-        // below its root: it starts at the lambda
+        // below its root: it starts at the lambda. So does the walk of the calls: a body in parentheses (() => (F())) has no
+        // operation of its own, and the walk would find no call in it
         var root = body.Parent is LambdaExpressionSyntax lambda ? lambda : body;
         var semanticModel = compilation.GetCachedSemanticModel(body.SyntaxTree);
         if (RemovedCalls.DescendantNodesThatRun(root, semanticModel)
@@ -381,7 +384,7 @@ internal static class SuspensionAnalysis
             return true;
         }
 
-        foreach (var site in DirectCallees.Of([body], TypeArgumentMap.None, compilation))
+        foreach (var site in DirectCallees.Of([root], TypeArgumentMap.None, compilation))
         {
             var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
             if (callee.MethodKind == MethodKind.LocalFunction
