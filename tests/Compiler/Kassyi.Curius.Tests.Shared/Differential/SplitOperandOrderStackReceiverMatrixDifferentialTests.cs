@@ -13,8 +13,7 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// holds a split point (#991): the call reads the variable after the argument, whatever the root of the access path.
 /// The rows are the cells of one table: root (local, ref local, ref parameter, by-value parameter) by path (none, a
 /// field, a field of a field) by member by argument. An argument that rebinds a ref local (<c>(r = ref s2).Length</c>)
-/// has no row: the native C++ writer emits <c>(r = &amp;s2).length</c>, which MSVC rejects (C2228), so the plan tests
-/// cover it. The expected values come from the C# of one thread.
+/// has no row: the plan tests cover it. The expected values come from the C# of one thread.
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -24,19 +23,11 @@ public class SplitOperandOrderStackReceiverMatrixDifferentialTests
 
     private static readonly LaunchShape s_shape = LaunchShape.ForRows(Rows, blockX: Rows);
 
-    // The CUDA build copies a span variable receiver before the arguments, which the cells that the span reaches by
-    // the root show
-    private static readonly Dictionary<DiffPath, string> s_cudaCopiesTheReceiver = new()
-    {
-        [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
-    };
-
     private static readonly Dictionary<string, DifferentialCase> s_cases = new()
     {
         ["LocalVarSliceThrough"] = LogAndResult(nameof(K.LocalVarSliceThroughKernel),
             static (l, r, c) => K.LaunchLocalVarSliceThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["LocalVarIndexThrough"] = LogAndResult(nameof(K.LocalVarIndexThroughKernel),
             static (l, r, c) => K.LaunchLocalVarIndexThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 5, static _ => 0),
@@ -45,8 +36,7 @@ public class SplitOperandOrderStackReceiverMatrixDifferentialTests
             static _ => 5, static _ => 0),
         ["LocalFieldSliceThrough"] = LogAndResult(nameof(K.LocalFieldSliceThroughKernel),
             static (l, r, c) => K.LaunchLocalFieldSliceThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["LocalFieldIndexThrough"] = LogAndResult(nameof(K.LocalFieldIndexThroughKernel),
             static (l, r, c) => K.LaunchLocalFieldIndexThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 5, static _ => 0),
@@ -55,8 +45,7 @@ public class SplitOperandOrderStackReceiverMatrixDifferentialTests
             static _ => 5, static _ => 0),
         ["LocalNestedSliceThrough"] = LogAndResult(nameof(K.LocalNestedSliceThroughKernel),
             static (l, r, c) => K.LaunchLocalNestedSliceThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["LocalNestedIndexThrough"] = LogAndResult(nameof(K.LocalNestedIndexThroughKernel),
             static (l, r, c) => K.LaunchLocalNestedIndexThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 5, static _ => 0),
@@ -65,12 +54,10 @@ public class SplitOperandOrderStackReceiverMatrixDifferentialTests
             static _ => 5, static _ => 0),
         ["RefLocalVarSliceThrough"] = LogAndResult(nameof(K.RefLocalVarSliceThroughKernel),
             static (l, r, c) => K.LaunchRefLocalVarSliceThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["RefLocalVarSliceReferent"] = LogAndResult(nameof(K.RefLocalVarSliceReferentKernel),
             static (l, r, c) => K.LaunchRefLocalVarSliceReferentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["RefLocalVarIndexThrough"] = LogAndResult(nameof(K.RefLocalVarIndexThroughKernel),
             static (l, r, c) => K.LaunchRefLocalVarIndexThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 5, static _ => 0),
@@ -85,12 +72,10 @@ public class SplitOperandOrderStackReceiverMatrixDifferentialTests
             static _ => 5, static _ => 0),
         ["RefLocalFieldSliceThrough"] = LogAndResult(nameof(K.RefLocalFieldSliceThroughKernel),
             static (l, r, c) => K.LaunchRefLocalFieldSliceThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["RefLocalFieldSliceReferent"] = LogAndResult(nameof(K.RefLocalFieldSliceReferentKernel),
             static (l, r, c) => K.LaunchRefLocalFieldSliceReferentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["RefLocalFieldIndexThrough"] = LogAndResult(nameof(K.RefLocalFieldIndexThroughKernel),
             static (l, r, c) => K.LaunchRefLocalFieldIndexThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 5, static _ => 0),
@@ -105,12 +90,10 @@ public class SplitOperandOrderStackReceiverMatrixDifferentialTests
             static _ => 5, static _ => 0),
         ["RefLocalNestedSliceThrough"] = LogAndResult(nameof(K.RefLocalNestedSliceThroughKernel),
             static (l, r, c) => K.LaunchRefLocalNestedSliceThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["RefLocalNestedSliceReferent"] = LogAndResult(nameof(K.RefLocalNestedSliceReferentKernel),
             static (l, r, c) => K.LaunchRefLocalNestedSliceReferentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            s_cudaCopiesTheReceiver),
+            static _ => 5, static _ => 0),
         ["RefLocalNestedIndexThrough"] = LogAndResult(nameof(K.RefLocalNestedIndexThroughKernel),
             static (l, r, c) => K.LaunchRefLocalNestedIndexThroughKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 5, static _ => 0),
@@ -153,13 +136,12 @@ public class SplitOperandOrderStackReceiverMatrixDifferentialTests
 
     // A kernel with the log of each thread and a result: the C# of one thread writes the log and the result of its row
     private static DifferentialCase LogAndResult(string kernel, Action<int[], int[], LaunchShape> launch,
-        Func<int, int> log, Func<int, int> result, IReadOnlyDictionary<DiffPath, string>? skippedPaths = null)
+        Func<int, int> log, Func<int, int> result)
     {
         return new DifferentialCase($"{nameof(SplitOperandOrderStackReceiverMatrixKernels)}.{kernel}")
         {
             Shape = s_shape,
             Seeds = [0],
-            SkippedPaths = skippedPaths,
             Inputs = static (_, shape) => new DiffBuffers()
                 .Out<int>("log", shape.Rows, OutputPolicy.Exact)
                 .Out<int>("result", shape.Rows, OutputPolicy.Exact),

@@ -111,6 +111,10 @@ jobs:
       - name: Job queue hook self-test
         run: node scripts/agent/check-queued-command.js --self-test
 
+      # The part of review-gate.yml that keeps the provisional diagnostics and their issues in step
+      - name: Provisional diagnostics self-test
+        run: node scripts/human/check-provisional-diagnostics.js --self-test
+
       # The weekly duplicate review (duplicate-review.yml): its API calls, key handling and result parsing run against a
       # fake API; no key is read and no request is sent
       - name: Duplicate review self-test

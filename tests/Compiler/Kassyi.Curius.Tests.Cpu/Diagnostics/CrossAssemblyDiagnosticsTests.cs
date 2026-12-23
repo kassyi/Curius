@@ -345,21 +345,20 @@ public class CrossAssemblyDiagnosticsTests
                                                  d.Message.Contains("'LibMath.Helper' of 'LibA' and the same path in 'LibB'", StringComparison.Ordinal));
     }
 
-    // M2: the consumer declares the path of Quad's internal Helper itself, whose own device code takes the same name
+    // M2: the consumer declares the path of Quad's internal Helper itself: its class is numbered after the library's
+    // (_o1), so its device code takes another C++ name and the two Helpers no longer collide
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task DependencyWithPathOfTheConsumer_ConsumerPathCollision_ReportsCuri0090AtUse(string dialect)
+    [Scenario(TestScenario.Boundary)]
+    public async Task DependencyWithPathOfTheConsumer_ConsumerPathCollision_NumbersTheConsumerClass(string dialect)
     {
         var chain = DeviceLibraryBuilder.Build("LibA", null, RoslynTestUtility.ReadTestCase(Folder + "ChainLibrary.cs"))
             .WithAliases(["LibA"]);
 
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "SamePathConsumer.cs"), chain);
 
-        Assert.Equal([(Analyzer, 11, 57, 11, 61)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
-        Assert.Contains(diagnostics, static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id &&
-                                                 d.Message.Contains("'LibMath.Helper' of 'LibA' and the same path in 'DeviceImportConsumer'", StringComparison.Ordinal));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
     }
 
     // M4: the library records Box<int> only; Box<float>'s constructor has no record (CURI0088), Box<int>'s has.
@@ -460,8 +459,10 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cuda", 5, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cpu", 6, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cuda", 6, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
-    [InlineData("Cpu", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
-    [InlineData("Cuda", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cpu", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cpu", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cuda", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cuda", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task ImportedSuspendingFunction_RecordOfThePreviousFormat_ReportsCuri0089(
         string dialect,
@@ -1482,8 +1483,10 @@ public class CrossAssemblyDiagnosticsTests
     // #694: a record of the current format that says the function reaches a grid barrier is reported at the call; a
     // record of another format is not read for the answer (CURI0089 says so), so the call is not guessed to reach one
     [Theory]
-    [InlineData("Cpu", 7, 1)]
-    [InlineData("Cuda", 7, 1)]
+    [InlineData("Cpu", 8, 1)]
+    [InlineData("Cuda", 8, 1)]
+    [InlineData("Cpu", 7, 0)]
+    [InlineData("Cuda", 7, 0)]
     [InlineData("Cpu", 3, 0)]
     [InlineData("Cuda", 3, 0)]
     [Scenario(TestScenario.SadPath)]

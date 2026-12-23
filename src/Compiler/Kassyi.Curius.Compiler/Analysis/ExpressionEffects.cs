@@ -11,7 +11,9 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// memory, <c>ref</c> / <c>out</c> / <c>in</c> parameters, ref locals, static fields, fields of <c>this</c>) is
 /// <see cref="VariableSet.Memory"/>. A field of a struct local is the local. A local or parameter that has another name
 /// (its address is taken, a <c>ref</c> expression names it, or a lambda or local function captures it) is
-/// <see cref="VariableSet.Memory"/> too, since it can be read and written without its name. A call reads <see cref="VariableSet.Memory"/>
+/// <see cref="VariableSet.Memory"/> too, since it can be read and written without its name. A ref local or by-reference
+/// parameter that an expression binds to another variable is also named itself, for its binding
+/// (<see cref="RefBindings"/>): a use of it reads the binding, <c>r = ref x</c> writes it. A call reads <see cref="VariableSet.Memory"/>
 /// (its callee may read anything) unless it is pure math over scalars, and writes what
 /// <see cref="DeviceFunctionEffects"/> says: nothing, the variables of its <c>ref</c> / <c>out</c> arguments, or
 /// <see cref="VariableSet.Memory"/>. Evaluating a <c>ref</c> / <c>out</c> / <c>in</c> argument only names its location
@@ -160,6 +162,12 @@ internal readonly struct ExpressionEffects(VariableSet reads, VariableSet writes
     /// </summary>
     public bool DataInterferesWith(in ExpressionEffects later) =>
         Writes.Overlaps(later.Reads) || Writes.Overlaps(later.Writes) || Reads.Overlaps(later.Writes);
+
+    /// <summary>
+    /// Whether <paramref name="later"/> binds a ref variable to another variable that this operand, evaluated before it,
+    /// uses as a location: <c>r</c> before <c>(r = ref p)</c>.
+    /// </summary>
+    public bool IsReboundBy(in ExpressionEffects later) => Reads.OverlapsBinding(later.Writes);
 
     /// <summary>
     /// Whether one of the two operands writes <see cref="VariableSet.Memory"/> and the other may throw

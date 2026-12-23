@@ -945,6 +945,22 @@
   defaultSeverity: Warning
   isEnabledByDefault: true
 
+- name: InterceptedCallInGpuCode
+  id: CURI0133
+  title: "A call in GPU code is replaced by an interceptor"
+  messageFormat: "The call of '{0}' is replaced by the interceptor '{1}', which C# runs instead of '{0}'. Curius translates the method that the call names, so the GPU and the CPU paths would run another method than C#. Call the method that the interceptor runs, or move the call out of GPU code."
+  category: CuriusTranspiler
+  defaultSeverity: Error
+  isEnabledByDefault: true
+
+- name: CooperativeGridAboveTarget
+  id: CURI0135
+  title: "A cooperative launch has more blocks than a target GPU holds at once"
+  messageFormat: "The cooperative launch of '{0}' has at least {1} blocks, but at most {2} fit at once on a target GPU {3} with {4} multiprocessors (CuriusTargetArchitectures); that GPU rejects the launch"
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: CpuStateMachineCannotKeepKernel
   id: CURI0136
   title: "A kernel asks for the CPU state machine and has a form that it cannot keep"

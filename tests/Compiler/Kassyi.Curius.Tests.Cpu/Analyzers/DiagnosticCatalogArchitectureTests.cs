@@ -18,7 +18,7 @@ public class DiagnosticCatalogArchitectureTests
     // The catalog generator itself cites an example ID in its schema-error message.
     private const string CatalogGeneratorFile = "DiagnosticGenerator.cs";
 
-    // Every ID that diagnostics.yml defines, obsolete ones included: CuriusDiagnostics.Reported leaves those out, and
+    // Every ID that the YAML files define, obsolete ones included: CuriusDiagnostics.Reported leaves those out, and
     // a literal that names an obsolete ID is still a literal ID
     private static readonly string[] s_catalogIds = ReadCatalogIds();
 
@@ -122,7 +122,12 @@ public class DiagnosticCatalogArchitectureTests
             _ => false,
         };
 
-    private static string[] ReadCatalogIds() => [.. DiagnosticCatalogFile.Read().Select(static entry => entry.Id)];
+    private static string[] ReadCatalogIds() =>
+    [
+        .. DiagnosticCatalogFile.Read()
+            .Concat(DiagnosticCatalogFile.ReadProvisional())
+            .Select(static entry => entry.Id)
+    ];
 
     private static IEnumerable<string> EnumerateSourceFiles()
     {
