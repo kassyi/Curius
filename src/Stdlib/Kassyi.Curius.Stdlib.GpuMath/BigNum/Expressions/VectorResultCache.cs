@@ -188,7 +188,7 @@ internal sealed class VectorResultCache : IDisposable
             Count = count.ToContext()
         };
         GpuBigIntVectorKernels.LaunchCopyCountedElementsKernelPtr(
-            ctx, gridDimX, 1, 1, threadsPerBlock, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, threadsPerBlock, 1, 1, 0, workspace.OperationStream);
     }
 
     /// <summary>
@@ -208,12 +208,12 @@ internal sealed class VectorResultCache : IDisposable
         if (DeviceRanges.Overlaps(destination, source))
         {
             using var staging = new GpuBigUInt(workspace, words);
-            provider.CopyDeviceToDevice(staging.DevicePointer, source.DevicePointer, words, workspace.Stream);
-            provider.CopyDeviceToDevice(destination.DevicePointer, staging.DevicePointer, words, workspace.Stream);
+            provider.CopyDeviceToDevice(staging.DevicePointer, source.DevicePointer, words, workspace.OperationStream);
+            provider.CopyDeviceToDevice(destination.DevicePointer, staging.DevicePointer, words, workspace.OperationStream);
             return;
         }
 
-        provider.CopyDeviceToDevice(destination.DevicePointer, source.DevicePointer, words, workspace.Stream);
+        provider.CopyDeviceToDevice(destination.DevicePointer, source.DevicePointer, words, workspace.OperationStream);
     }
 
     /// <summary>

@@ -16,19 +16,15 @@ internal static class SharedMemoryReach
     private static readonly PerCompilationSymbolCache<ISymbol, bool> s_reach = new();
 
     /// <summary>
-    /// Whether an accessor of <paramref name="property"/> may reach a declaration; not for an auto-property.
+    /// Whether <paramref name="member"/> may reach a declaration: an accessor of a property (not of an auto-property),
+    /// a constructor and the field initializer that it runs, or a conversion, an operator or a method, whose code is
+    /// all that runs.
     /// </summary>
-    public static bool MayReach(IPropertySymbol property, Compilation compilation) =>
-        s_reach.For(compilation).GetOrAdd(property.OriginalDefinition,
-            symbol => FindInDeclarations(symbol, compilation));
-
-    /// <summary>
-    /// Whether <paramref name="constructor"/>, or a field initializer that it runs, may reach a declaration.
-    /// </summary>
-    public static bool MayReach(IMethodSymbol constructor, Compilation compilation) =>
-        s_reach.For(compilation).GetOrAdd(constructor.OriginalDefinition, symbol =>
+    public static bool MayReach(ISymbol member, Compilation compilation) =>
+        s_reach.For(compilation).GetOrAdd(member.OriginalDefinition, symbol =>
             FindInDeclarations(symbol, compilation) ||
-            FindInFieldInitializers(symbol.ContainingType, compilation));
+            (symbol is IMethodSymbol { MethodKind: MethodKind.Constructor } &&
+             FindInFieldInitializers(symbol.ContainingType, compilation)));
 
     // The symbol of a partial property or indexer is its defining declaration, which has no code: the implementing one
     // has it
@@ -52,6 +48,9 @@ internal static class SharedMemoryReach
                 BasePropertyDeclarationSyntax { AccessorList: { } accessors } =>
                     AnyAccessorRunsMore(accessors, compilation),
                 ConstructorDeclarationSyntax constructor => RunsMoreThanPlainCode(constructor, compilation),
+                // A conversion, an operator or a method has its code in the declaration, or none (extern, abstract)
+                ConversionOperatorDeclarationSyntax or OperatorDeclarationSyntax or MethodDeclarationSyntax =>
+                    RunsMoreThanPlainCode(syntax, compilation),
                 // A primary constructor only stores its parameters; a property of a record parameter is an
                 // auto-property
                 TypeDeclarationSyntax or ParameterSyntax => false,

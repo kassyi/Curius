@@ -52,6 +52,7 @@ public class SharedSpanWriteTests : TranspilerTestBase
             (213, 8, 213, 20, "Clear", "data"),
             (228, 8, 228, 20, "Fill", "data"),
             (239, 8, 239, 38, "Fill", "data"),
+            (245, 8, 245, 63, "Fill", "data"),
         ];
         Assert.Equal(expected, reported);
     }
@@ -66,6 +67,77 @@ public class SharedSpanWriteTests : TranspilerTestBase
         var reported = await GetReportedAsync("Analyzers/SharedSpanWrite/SharedSpanWriteSafe.cs", dialect);
 
         Assert.Empty(reported);
+    }
+
+    // The static form of a view call can name its arguments in any order. Only the first kernel writes the same
+    // elements in every thread
+    // mutant: SharedSpanRoots takes the first written argument for the memory
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cuda")]
+    [InlineData("Cpu")]
+    public async Task SharedSpanWrite_StaticViewCallWithReorderedArguments_ReportsTheSharedOneOnly(string dialect)
+    {
+        const string Source = """
+            using System;
+            using Kassyi.Curius.Core;
+
+            public static partial class StaticViewKernels
+            {
+                [GpuKernel]
+                public static void SharedKernel(int[] data)
+                {
+                    MemoryExtensions.AsSpan(start: 4, array: data).Fill(0);
+                }
+
+                [GpuKernel]
+                public static void OwnKernel(int[] data)
+                {
+                    MemoryExtensions.AsSpan(length: 4, start: ThreadIndex.X * 4, array: data).Fill(0);
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+
+        Assert.Equal(
+            [(DiagnosticOrigin.Analyzer, 9, 9, 9, 63)],
+            diagnostics.Ranges(CuriusDiagnostics.SharedSpanWrittenByEveryThread.Id));
+    }
+
+    // The warning is the only report: a span of a pointer has a device form in any order of its arguments
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cuda")]
+    [InlineData("Cpu")]
+    public async Task SharedSpanWrite_PointerSpanWithReorderedArguments_ReportsTheSharedOneOnly(string dialect)
+    {
+        const string Source = """
+            using System;
+            using Kassyi.Curius.Core;
+
+            public static unsafe partial class PointerSpanKernels
+            {
+                [GpuKernel]
+                public static void SharedKernel(int* p)
+                {
+                    new Span<int>(length: 4, pointer: p).Fill(0);
+                }
+
+                [GpuKernel]
+                public static void OwnKernel(int* p)
+                {
+                    new Span<int>(length: 4, pointer: p + ThreadIndex.X * 4).Fill(0);
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+
+        var reported = Assert.Single(diagnostics);
+        Assert.Equal(
+            (CuriusDiagnostics.SharedSpanWrittenByEveryThread.Id, 9, 9, 9, 53),
+            (reported.Id, reported.StartLine, reported.StartColumn, reported.EndLine, reported.EndColumn));
     }
 
     // Each variable names the one before it in both branches: following every branch doubles the work 28 times
@@ -115,8 +187,8 @@ public class SharedSpanWriteTests : TranspilerTestBase
         Assert.Equal(DiagnosticSeverity.Warning, first.Severity);
         Assert.Equal(
             "'Sort' writes the same elements of 'data' from every thread of the block that reaches it, which is a " +
-            "data race. Run it on one thread (Gpu.SingleThread runs it once per launch, a condition on ThreadIndex once per " +
-            "block), or give each thread its own slice.",
+            "data race. Run it on one thread (Gpu.SingleThread runs it once per launch, " +
+            "a condition on ThreadIndex once per block), or give each thread its own slice.",
             first.GetMessage());
     }
 

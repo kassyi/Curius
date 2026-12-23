@@ -28,6 +28,7 @@ import {
   accuracy,
   cancel,
   changeMode,
+  tune,
   changePriority,
   pause,
   place,
@@ -40,6 +41,7 @@ import {
   wait,
 } from "./client-commands.ts";
 import { isGrantModeName, type GrantModeName } from "./grant-mode.ts";
+import { BudgetForm, parseBudget } from "./job-tuner.ts";
 import { gpuSlotsProblem, loadConfig } from "./config.ts";
 import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
@@ -64,7 +66,8 @@ const Usage = [
   "  node scripts/human/job-queue.js pause [--until-idle]",
   "  node scripts/human/job-queue.js resume",
   "  node scripts/human/job-queue.js release-exclusive <id> --force",
-  "  node scripts/human/job-queue.js mode [auto | fixed [<n>]]",
+  "  node scripts/human/job-queue.js mode [auto | fixed [<n>] | tuned]",
+  "  node scripts/human/job-queue.js tune [--budget <time>]",
   '  node scripts/human/job-queue.js priority ["<chat>" <n> | --session <id> <n> | --session <id> --from <id> | --clear]',
   "  node scripts/human/job-queue.js stop",
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
@@ -133,8 +136,16 @@ const Usage = [
     `${DefaultFixedJobs}).`,
   "            auto (the default): as many as the free memory allows by what this machine's jobs were measured to",
   "            take; until enough is measured, the fixed number.",
-  "            Neither starts such a job while less than the reserve is free, unless no local job runs. Kept across",
+  "            tuned: the number that tune works out for this machine, followed one job at a time.",
+  "            None starts such a job while less than the reserve is free, unless no local job runs. Kept across",
   "            restarts; mode alone shows it.",
+  "tune        How many jobs that take memory may run at once on this machine. The more run at once, the more memory",
+  "            Windows moves to the disk, until the keyboard stops responding and the agents cannot be told to stop. So",
+  "            it asks for a budget: the minutes a day that the free memory may be below the reserve (at first 7). From",
+  "            the measured memory of the jobs and of everything else it works out the most jobs that keep the budget,",
+  "            and no more than the CPU has a use for. Without --budget it shows a table and, on a terminal, asks.",
+  "            --budget <time>        Sets the budget without asking: 10m or 1h, from 1m to 4h.",
+  "            It only shows the number until mode tuned. Kept across restarts; status shows the last 24 hours.",
   "priority    Which chats go first: 1 is the first priority, and a chat that was given none has the last. While jobs of",
   "            several priorities wait, they share the run time (priorities.shares of the configuration, 6:3:1 when it",
   "            names none), slots and GPU turns apart; none starves, a job moved by hand still goes first, and running",
@@ -158,7 +169,7 @@ const Usage = [
   `            free memory (a client passes it on when ${MemoryHeadroomVariable}=0).`,
   "--screenshots",
   "            Draws the live view from a fixed sample status as SVG files into <dir> (wide.svg, small.svg,",
-  "            selected.svg, help.svg; no scheduler). Regenerates the images of the README after a change to the view.",
+  "            selected.svg, help.svg, tune.svg; no scheduler). Regenerates the images of the README after a change to the view.",
   "",
   `Environment: ${PortVariable} (default ${DefaultPort}), ${SlotsVariable} (--slots), ${MemoryVariable}`,
   `(--memory-mb), ${PolicyVariable} (default ${DefaultPolicy}; the scheduler keeps the policy it started with).`,
@@ -180,6 +191,7 @@ const Modes = [
   "resume",
   "release-exclusive",
   "mode",
+  "tune",
   "priority",
   "stop",
   "remote-reset",
@@ -204,7 +216,9 @@ interface Options extends RunOptions {
   /** release-exclusive --force. */
   force: boolean;
   /** mode: what to switch to; "" to show it. */
-  grantMode: GrantModeName | "";
+  grantMode: GrantModeName | "tuned" | "";
+  /** tune --budget: the minutes a day; null without it. */
+  budgetMinutes: number | null;
   /** mode fixed <n>; 0 for the number kept by the scheduler. */
   fixedJobs: number;
   /** priority: the chat and its priority; empty to list them. */
@@ -312,6 +326,7 @@ export function parseArgs(argv: string[]): Options {
     grantMode: "",
     fixedJobs: 0,
     priorityArgs: [],
+    budgetMinutes: null,
     prioritySession: "",
     priorityFrom: "",
     clearPriorities: false,
@@ -360,7 +375,7 @@ export function parseArgs(argv: string[]): Options {
       options.jobId = options.jobRef.kind === "exact" ? options.jobRef.id : 0;
       continue;
     }
-    if (options.mode === "mode" && options.grantMode === "" && isGrantModeName(arg)) {
+    if (options.mode === "mode" && options.grantMode === "" && (isGrantModeName(arg) || arg === "tuned")) {
       options.grantMode = arg;
       if (arg === "fixed" && own[i + 1] !== undefined && !(own[i + 1] as string).startsWith("--")) {
         options.fixedJobs = parsePositive("mode fixed", own[++i]);
@@ -459,6 +474,12 @@ export function parseArgs(argv: string[]): Options {
         options.beforeRef = parseRef("--before", own[++i]);
         options.moveBefore = options.beforeRef.kind === "exact" ? options.beforeRef.id : 0;
         break;
+      case "--budget":
+        options.budgetMinutes = parseBudget(own[++i] ?? "");
+        if (options.budgetMinutes === null) {
+          usageError(`--budget needs ${BudgetForm}.`);
+        }
+        break;
       case "--reset":
         options.moveReset = true;
         break;
@@ -547,6 +568,9 @@ export function parseArgs(argv: string[]): Options {
   }
   if (options.accuracy && (options.mode !== "status" || options.watch || options.jobRef !== null)) {
     usageError("--accuracy goes with status alone (no <id>, no --watch).");
+  }
+  if (options.budgetMinutes !== null && options.mode !== "tune") {
+    usageError("--budget goes with tune alone.");
   }
   if (options.untilIdle && options.mode !== "pause") {
     usageError("--until-idle goes with pause alone.");
@@ -736,6 +760,9 @@ export async function main(argv: string[]): Promise<void> {
         break;
       case "mode":
         await changeMode(options.port, options.grantMode, options.fixedJobs);
+        break;
+      case "tune":
+        await tune(options.port, options.budgetMinutes);
         break;
       case "priority": {
         const [name, level] =

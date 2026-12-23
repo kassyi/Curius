@@ -44,7 +44,7 @@ internal readonly record struct DeviceElementCount(IntPtr Base, int Skip, int Li
 
         // Every host read goes through here (Materialize, the host element loops), so a capture is refused once
         DeviceCounted.ThrowIfCapturing(workspace);
-        var n = (long)workspace.Provider.ReadWord(Base, 0, workspace.Stream) - Skip;
+        var n = (long)workspace.Provider.ReadWord(Base, 0, workspace.OperationStream) - Skip;
         return (int)Math.Clamp(n, 0, Limit);
     }
 

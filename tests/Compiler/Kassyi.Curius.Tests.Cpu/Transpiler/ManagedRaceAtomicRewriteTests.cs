@@ -63,6 +63,14 @@ public class ManagedRaceAtomicRewriteTests
         Assert.Contains("location: ref global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref a[0],", write);
     }
 
+    // A library method that is not readonly runs on the element, which is reported as read
+    // mutant: ManagedExecutionRewriter_RaceAccess.cs:WrapRaceReport no ReadWritable arm (the update form)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ManagedVersion_LibraryMethodThatMayChangeItsStruct_RunsOnTheElement() =>
+        Assert.Contains("ManagedGpuContext.__curius_race_read_writable(ref a[0],",
+            Normalize(Generate("LibraryMethodOnElement")));
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void ManagedVersion_NullForgivingOutParameterTarget_IsWrittenWithOut() =>

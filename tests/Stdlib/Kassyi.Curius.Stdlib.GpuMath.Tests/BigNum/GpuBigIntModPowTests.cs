@@ -264,10 +264,8 @@ public class GpuBigIntModPowTests
         try
         {
             // ModPow reads modulus bit length and the exponent on the host (on both paths), so it must refuse
-            // capture via CaptureChecks.ThrowIfCapturing without invalidating the caller's active stream capture.
-            // mutant: GpuBigIntDivRem.ModPow.cs:ModPowCore
-            // `CaptureChecks.ThrowIfCapturing(baseVal.Workspace, "The bit length of the modulus and the exponent");`
-            // -> removed
+            // the capture (CaptureGate.ThrowIfCannotRead) without invalidating the caller's active stream capture.
+            // mutant: CaptureGate.cs:ThrowIfCannotRead body removed
             Assert.Throws<NotSupportedException>(() => GpuBigIntDivRem.ModPow(a, e, m, result));
             // IsCapturing is also true for an invalidated capture, so ask the driver for exactly Active
             Assert.Equal(CUresult.CudaSuccess, CudaDriverApi.cuStreamIsCapturing(ctx.Stream, out var status));

@@ -1193,7 +1193,7 @@ public class GpuBigIntDivRemTests : IDisposable
             var actual = gpuResult.ToBigInteger();
 
             // g divides both operands, and every common factor that the input planted divides g.
-            // mutant: BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:Gcd `resultBuffer.DevicePointer, a.DevicePointer` -> `b.DevicePointer`
+            // mutant: BigNum/Providers/Handlers/KernelAdvancedMathHandler.cs:GcdCore `resultBuffer.DevicePointer, a.DevicePointer` -> `b.DevicePointer`
             // input: all pairs (the result becomes 0)
             Assert.True(actual.Sign > 0, $"gcd({left}, {right}) returned {actual}");
             Assert.True(left % actual == 0 && right % actual == 0, $"gcd {actual} does not divide both operands");
