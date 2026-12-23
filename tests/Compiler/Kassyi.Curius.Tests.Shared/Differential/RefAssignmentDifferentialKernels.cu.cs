@@ -45,18 +45,6 @@ public partial struct RefAssignmentCounter
     }
 }
 
-/// <summary>A struct whose indexer stores the value and ten times the index.</summary>
-public partial struct RefAssignmentIndexed
-{
-    public int X;
-
-    public int this[int index]
-    {
-        get => X + index;
-        set => X = value + index * 10;
-    }
-}
-
 /// <summary>An inline array that a ref local selects.</summary>
 [InlineArray(4)]
 public struct RefAssignmentBuffer
@@ -83,9 +71,6 @@ public static partial class RefAssignmentDifferentialKernels
 
     [GpuDeviceFunction]
     private static int Read(in RefAssignmentCounter counter) => counter.X;
-
-    [GpuDeviceFunction]
-    private static int Load(ref RefAssignmentIndexed indexed) => indexed.X;
 
     // A getter that writes its receiver writes p
     [GpuDeviceFunction]
@@ -484,63 +469,6 @@ public static partial class RefAssignmentDifferentialKernels
     [GpuKernel]
     public static void OrderIndexerReceiverKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerReceiver(ThreadIndex.X);
 
-    // The value of a store through an indexer binds r to p: the setter is called on q
-    [GpuDeviceFunction]
-    public static int OrderIndexerTargetValue(int t)
-    {
-        var p = new RefAssignmentIndexed { X = t };
-        var q = new RefAssignmentIndexed { X = 40 };
-        ref var r = ref q;
-        r[0] = Load(ref (r = ref p)) + 5;
-        return Pack(0, q.X, p.X);
-    }
-
-    [GpuKernel]
-    public static void OrderIndexerTargetValueKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetValue(ThreadIndex.X);
-
-    // So does its index
-    [GpuDeviceFunction]
-    public static int OrderIndexerTargetIndex(int t)
-    {
-        var p = new RefAssignmentIndexed { X = t };
-        var q = new RefAssignmentIndexed { X = 40 };
-        ref var r = ref q;
-        r[Load(ref (r = ref p))] = 5;
-        return Pack(0, q.X, p.X);
-    }
-
-    [GpuKernel]
-    public static void OrderIndexerTargetIndexKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetIndex(ThreadIndex.X);
-
-    // The value reads a field of p
-    [GpuDeviceFunction]
-    public static int OrderIndexerTargetField(int t)
-    {
-        var p = new RefAssignmentIndexed { X = t };
-        var q = new RefAssignmentIndexed { X = 40 };
-        ref var r = ref q;
-        r[1] = (r = ref p).X + 5;
-        return Pack(0, q.X, p.X);
-    }
-
-    [GpuKernel]
-    public static void OrderIndexerTargetFieldKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetField(ThreadIndex.X);
-
-    // The index reads q before the value binds r to p
-    [GpuDeviceFunction]
-    public static int OrderIndexerTargetIndexRead(int t)
-    {
-        var p = new RefAssignmentIndexed { X = t };
-        var q = new RefAssignmentIndexed { X = 40 };
-        var z = new RefAssignmentIndexed();
-        ref var r = ref q;
-        z[r.X] = Load(ref (r = ref p)) + 5;
-        return Pack(z.X, q.X, p.X);
-    }
-
-    [GpuKernel]
-    public static void OrderIndexerTargetIndexReadKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetIndexRead(ThreadIndex.X);
-
     // So is the inline array of an element
     [GpuDeviceFunction]
     public static int OrderInlineArrayTarget(int t)
@@ -669,4 +597,76 @@ public static partial class RefAssignmentDifferentialKernels
 
     [GpuKernel]
     public static void OrderPointerReadKernel(int[] result) => result[ThreadIndex.X] = OrderPointerRead(ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    private static int Load(ref RefAssignmentIndexed indexed) => indexed.X;
+
+    // The value of a store through an indexer binds r to p: the setter is called on q
+    [GpuDeviceFunction]
+    public static int OrderIndexerTargetValue(int t)
+    {
+        var p = new RefAssignmentIndexed { X = t };
+        var q = new RefAssignmentIndexed { X = 40 };
+        ref var r = ref q;
+        r[0] = Load(ref (r = ref p)) + 5;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderIndexerTargetValueKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetValue(ThreadIndex.X);
+
+    // So does its index
+    [GpuDeviceFunction]
+    public static int OrderIndexerTargetIndex(int t)
+    {
+        var p = new RefAssignmentIndexed { X = t };
+        var q = new RefAssignmentIndexed { X = 40 };
+        ref var r = ref q;
+        r[Load(ref (r = ref p))] = 5;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderIndexerTargetIndexKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetIndex(ThreadIndex.X);
+
+    // The value reads a field of p
+    [GpuDeviceFunction]
+    public static int OrderIndexerTargetField(int t)
+    {
+        var p = new RefAssignmentIndexed { X = t };
+        var q = new RefAssignmentIndexed { X = 40 };
+        ref var r = ref q;
+        r[1] = (r = ref p).X + 5;
+        return Pack(0, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderIndexerTargetFieldKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetField(ThreadIndex.X);
+
+    // The index reads q before the value binds r to p
+    [GpuDeviceFunction]
+    public static int OrderIndexerTargetIndexRead(int t)
+    {
+        var p = new RefAssignmentIndexed { X = t };
+        var q = new RefAssignmentIndexed { X = 40 };
+        var z = new RefAssignmentIndexed();
+        ref var r = ref q;
+        z[r.X] = Load(ref (r = ref p)) + 5;
+        return Pack(z.X, q.X, p.X);
+    }
+
+    [GpuKernel]
+    public static void OrderIndexerTargetIndexReadKernel(int[] result) => result[ThreadIndex.X] = OrderIndexerTargetIndexRead(ThreadIndex.X);
+}
+
+/// <summary>A struct whose indexer stores the value and ten times the index.</summary>
+public partial struct RefAssignmentIndexed
+{
+    public int X;
+
+    public int this[int index]
+    {
+        get => X + index;
+        set => X = value + index * 10;
+    }
 }

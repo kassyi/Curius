@@ -515,5 +515,74 @@ public static partial class ReboundTargetStackDifferentialKernels
         r.X = (r = ref b).X + Warp.ShuffleSync(Full, 5, 0);
         result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d.X;
     }
+
+    // A branch of a conditional in the value of a deconstruction binds r again
+    [GpuKernel]
+    public static void ConditionalValueKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ReboundTargetPlain d = default;
+        ref ReboundTargetPlain r = ref a;
+        (r.X, d.X) = (ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1, 2);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d.X;
+    }
+
+    // The condition binds r again, and the first target is a property with a setter
+    [GpuKernel]
+    public static void ConditionValueKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ReboundTargetPlain d = default;
+        ref ReboundTargetPlain r = ref a;
+        (r.Value, d.X) = ((r = ref b).X == 0 ? Warp.ShuffleSync(Full, 5, 0) : 1, 2);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d.X;
+    }
+
+    // A later target binds r again, in front of a conditional in the value
+    [GpuKernel]
+    public static void ConditionalNestedTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ReboundTargetPlain d = default;
+        ref ReboundTargetPlain r = ref a;
+        ((r.X, (r = ref b).X), d.X) = ((ThreadIndex.X >= 0 ? Warp.ShuffleSync(Full, 5, 0) : 1, 2), 3);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d.X;
+    }
+
+    // One conditional is in the index of a later target, one in the value
+    [GpuKernel]
+    public static void ConditionalIndexInTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ReboundTargetInlineInt2 v = default;
+        ref ReboundTargetPlain r = ref a;
+        (r.X, v[ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 1, 0) : 0]) =
+            (ThreadIndex.X >= 0 ? Warp.ShuffleSync(Full, 5, 0) : 1, 3);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10 + v[1];
+    }
 #endif
 }
