@@ -214,6 +214,11 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             // A target without a lowering (a setter of a variable that a call selects) stays as it was: the analyzer
             // reports it as CURI0062, and throwing here would drop the output of the whole generator (CS8785)
             var model = parent._semanticModel;
+            if (model is not null && node.Left is not TupleExpressionSyntax && RebindsInValue(node))
+            {
+                return VisitRebindingAssignment(node, model);
+            }
+
             if (model is null || !node.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
                 node.Left is not TupleExpressionSyntax targets || !ContainsWarpPrimitive(node) ||
                 !DeconstructionTargets.BindsBeforeValue(node, model))
@@ -240,15 +245,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 }
 
                 afterReferenceInPlace = kind == DeconstructionTargetKind.Reference && parent.Form != IrSpillForm.Stack;
-                bound[leaves[i]] = kind switch
-                {
-                    DeconstructionTargetKind.InPlace or DeconstructionTargetKind.ValueParts =>
-                        LocationPartSpiller.SpillLocation(leaves[i], arguments, i, model, Spill, laterOnly: true,
-                            VisitTarget, BindRebound),
-                    DeconstructionTargetKind.Reference => BindReference(VisitTarget(leaves[i]), leaves[i]),
-                    _ => throw new InvalidOperationException(
-                        $"A deconstruction target of kind {kind} has no lowering: {leaves[i].Kind()}.")
-                };
+                bound[leaves[i]] = BindTarget(leaves[i], kind, arguments, i, model);
             }
 
             var right = Visit(node.Right) as ExpressionSyntax
@@ -256,6 +253,44 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             var boundTargets = targets.ReplaceNodes(leaves, (leaf, _) => bound[leaf].WithTriviaFrom(leaf));
             return node.WithLeft(boundTargets).WithRight(right);
         }
+
+        // <target> = <a value with a split that binds a ref variable to another variable>. The split pass of the IR binds
+        // the target of such an assignment itself; what reaches this pass is a target it does not plan (a setter)
+        private static bool RebindsInValue(AssignmentExpressionSyntax node) =>
+            node.Right is not RefExpressionSyntax && ContainsWarpPrimitive(node.Right) &&
+            node.Right
+                .DescendantNodes()
+                .AsStackEnumerable()
+                .Any(static inner => inner is AssignmentExpressionSyntax { Right: RefExpressionSyntax });
+
+        // [WHY] C# finds the variable of the target before the value (r.P = (r = ref p).X + S()), as it does for each
+        // target of a deconstruction, so the target is bound by the same rule
+        private SyntaxNode? VisitRebindingAssignment(AssignmentExpressionSyntax node, SemanticModel model)
+        {
+            var kind = DeconstructionTargets.Classify(node.Left, model);
+            if (kind == DeconstructionTargetKind.Unknown)
+            {
+                return base.VisitAssignmentExpression(node);
+            }
+
+            var arguments = DeconstructionTargets.AsArguments([node.Left], node.Right);
+            var target = BindTarget(node.Left, kind, arguments, 0, model);
+            var value = Visit(node.Right) as ExpressionSyntax
+                        ?? throw new InvalidOperationException("Warp instruction hoisting removed the value.");
+            return node.WithLeft(target.WithTriviaFrom(node.Left)).WithRight(value);
+        }
+
+        // The target at index of arguments (DeconstructionTargets.AsArguments), bound by its kind before the value
+        private ExpressionSyntax BindTarget(ExpressionSyntax target, DeconstructionTargetKind kind,
+            SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel model) => kind switch
+        {
+            DeconstructionTargetKind.InPlace or DeconstructionTargetKind.ValueParts =>
+                LocationPartSpiller.SpillLocation(target, arguments, index, model, Spill, laterOnly: true,
+                    VisitTarget, BindRebound),
+            DeconstructionTargetKind.Reference => BindReference(VisitTarget(target), target),
+            _ => throw new InvalidOperationException(
+                $"An assignment target of kind {kind} has no lowering: {target.Kind()}.")
+        };
 
         // The ref variable that a target goes through, which a later target or the value binds to another variable
         private ExpressionSyntax BindRebound(IdentifierNameSyntax variable) => BindReference(variable, variable);
