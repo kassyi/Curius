@@ -288,7 +288,8 @@ internal sealed class UniformityValueReader(UniformityState state)
             IObjectCreationOperation { Constructor: { } constructor } creation =>
                 GetMemberReach(constructor, GetArgumentMasks(creation.Arguments, graph, current)),
             IPropertyReferenceOperation { Property: var property } reference =>
-                GetAccessorReach(property, GetArgumentMasks(reference.Arguments, graph, current)),
+                GetAccessorReach(property, GetArgumentMasks(reference.Arguments, graph, current)) |
+                EvaluateReceiver(reference.Instance, graph, current),
             IBinaryOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
             IUnaryOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
             IConversionOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
@@ -317,7 +318,9 @@ internal sealed class UniformityValueReader(UniformityState state)
 
         if (TryGetSummarizedCallee(method, out var callee, out var declaration))
         {
-            return GetCallVariance(callee, declaration, invocation, graph, current).DelegateReach;
+            // The member reads the fields of this as uniform, so its receiver may decide in which threads it makes the call
+            return GetCallVariance(callee, declaration, invocation, graph, current).DelegateReach |
+                   EvaluateReceiver(invocation.Instance, graph, current);
         }
 
         return StackLinqSymbols.IsStackLinqMethod(method)

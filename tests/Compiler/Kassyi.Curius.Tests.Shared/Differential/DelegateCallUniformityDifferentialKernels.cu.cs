@@ -32,6 +32,39 @@ public static partial class DelegateCallUniformityDifferentialKernels
         }
     }
 
+    // Calls it from a lambda of its own, whose branch is on a value assigned after the lambda is created
+    [GpuDeviceFunction]
+    public static void RunWrapped(Action action, int value)
+    {
+        int limit = 0;
+        Action wrapped = () =>
+        {
+            if (limit > 3)
+            {
+                action();
+            }
+        };
+        limit = value;
+        wrapped();
+    }
+
+    /// <summary>Calls an action only when it is open.</summary>
+    public struct Gate
+    {
+        /// <summary>Whether the action is called.</summary>
+        public bool IsOpen;
+
+        /// <summary>Calls <paramref name="action"/> when the gate is open.</summary>
+        [GpuDeviceFunction]
+        public void Run(Action action)
+        {
+            if (IsOpen)
+            {
+                action();
+            }
+        }
+    }
+
     [GpuDeviceFunction]
     public static bool IsAboveOwnIndex(int x) => x > ThreadIndex.X;
 
@@ -218,6 +251,61 @@ public static partial class DelegateCallUniformityDifferentialKernels
     public static void DeviceFunctionPredicateKernel(int[] s, int[] o, int n)
     {
         o[ThreadIndex.X] = s.AsStackEnumerable().Where(IsAboveOwnIndex).AsParallel().Sum() + n - n;
+    }
+
+    // The field of the receiver decides which threads call it
+    [GpuKernel]
+    public static void ReceiverDecidesKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        var gate = new Gate { IsOpen = ThreadIndex.X > 3 };
+        k = n;
+        gate.Run(set);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The branch is in a lambda of the device function
+    [GpuKernel]
+    public static void WrappedInDeviceFunctionKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        k = n;
+        RunWrapped(set, ThreadIndex.X);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // Any stops at the first element that is not below j, so the threads call the predicate a different number of times
+    [GpuKernel]
+    public static void PredicateCallCountKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int j = n;
+        Func<int, bool> reaches = x =>
+        {
+            k += 1;
+            return x >= j;
+        };
+        j = ThreadIndex.X;
+        bool found = s.AsStackEnumerable().Any(reaches);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum() + (found ? 0 : 1);
+    }
+
+    // The filter passes a different number of elements to the selector in each thread
+    [GpuKernel]
+    public static void SelectorCallCountKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        int j = n;
+        var query = s.AsStackEnumerable().Where(x => x > j).Select(x =>
+        {
+            k += 1;
+            return x;
+        });
+        j = ThreadIndex.X;
+        int total = query.Sum();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum() + (total < 0 ? 1 : 0);
     }
 
     // The uniform assignment comes after the call: every thread sums the same elements

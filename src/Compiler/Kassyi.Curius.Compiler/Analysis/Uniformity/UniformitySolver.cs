@@ -111,24 +111,24 @@ internal sealed class UniformitySolver(UniformityState state)
     private void RunDelegateCall(IOperation operation, ControlFlowGraph graph, int node, ThreadVariance[] current,
         bool isReplay)
     {
-        // The callers of this method need the reach also of a delegate that has no body here (a parameter)
-        var reach = state.Reader.GetDelegateReach(operation, graph, current);
-        state.DelegateReach |= reach | state.Region[node];
-        if (!state.Recorder.DelegateCalls.TryGet(operation, out var call))
-        {
-            return;
-        }
-
-        if (isReplay)
+        state.Recorder.DelegateCalls.TryGet(operation, out var call);
+        if (call != null && isReplay)
         {
             UniformityDelegateReplay.AddToCarriers(call, current);
         }
-        else
+        else if (call != null)
         {
             Replay.Run(call, current);
         }
 
-        UniformityDelegateReplay.AddReach(call, reach, current);
+        // After the bodies ran: what a predicate returns here decides how many elements a StackLinq terminal reads. The
+        // callers of this method need the reach also of a delegate that has no body here (a parameter)
+        var reach = state.Reader.GetDelegateReach(operation, graph, current);
+        state.DelegateReach |= reach | state.Region[node];
+        if (call != null)
+        {
+            UniformityDelegateReplay.AddReach(call, reach, current);
+        }
     }
 
     /// <summary>Records the variance of every expression the graph evaluates, from the solved state.</summary>

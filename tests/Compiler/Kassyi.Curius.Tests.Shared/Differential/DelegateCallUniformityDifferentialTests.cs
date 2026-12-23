@@ -162,6 +162,34 @@ public class DelegateCallUniformityDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_ReceiverDecides_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchReceiverDecidesKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t > 3 ? 5 : Count));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_WrappedInDeviceFunction_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchWrappedInDeviceFunctionKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t > 3 ? 5 : Count));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_PredicateCallCount_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchPredicateCallCountKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t + 1));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_SelectorCallCount_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchSelectorCallCountKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => SourceLength - 1 - t));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void AsParallelSum_UniformWriteAfterCall_IsSharedValue() =>
         AssertEveryPath(
             static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchUniformWriteAfterCallKernel(s, o, Count, blockDimX: Threads),
