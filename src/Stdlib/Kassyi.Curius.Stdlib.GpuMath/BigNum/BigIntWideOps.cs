@@ -71,7 +71,7 @@ internal static class BigIntWideOps
             GpuBigIntWideKernels.LaunchAddSubWideKernelPtr(
                 a.ToProxy(), a.NumWords, b.ToProxy(), b.NumWords, result.ToProxy(), result.NumWords, kernelFlags,
                 workspace.CorrectionStatusProxy, gridDimX: 1, blockDimX: SingleBlockSize(words),
-                hStream: workspace.Stream);
+                hStream: workspace.OperationStream);
             workspace.AddSubtractLaunches.CountSingleBlock();
         }
 
@@ -114,7 +114,7 @@ internal static class BigIntWideOps
         var (gridSize, blockSize) = KernelGraphHandler.CalculateGridDim(result.NumWords);
         GpuBigIntWideKernels.LaunchBitwiseWideKernelPtr(
             a.ToProxy(), a.NumWords, b.ToProxy(), bWords, result.ToProxy(), result.NumWords, operation,
-            gridDimX: gridSize, blockDimX: blockSize, hStream: workspace.Stream);
+            gridDimX: gridSize, blockDimX: blockSize, hStream: workspace.OperationStream);
     }
 
     /// <summary>
@@ -162,7 +162,7 @@ internal static class BigIntWideOps
         var workspace = value.Workspace;
         GpuBigIntWideKernels.LaunchFitCheckKernelPtr(value.ToProxy(), value.NumWords, firstWord, firstMask,
             workspace.CorrectionStatusProxy, gridDimX: 1, blockDimX: SingleBlockSize(value.NumWords - firstWord),
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
         workspace.CorrectionStatus?.MarkPending();
     }
 
@@ -222,19 +222,16 @@ internal static class BigIntWideOps
         }
 
         var workspace = a.Workspace;
-        CaptureChecks.ThrowIfCapturing(workspace, "The sign of a sum of two values with different signs",
-            "Evaluate the expression without a graph, or give the operands the same sign.");
-
         using var flags = workspace.RentTemp(2);
         GpuBigIntWideKernels.LaunchMagnitudeDifferenceKernelPtr(
             a.ToProxy(), a.NumWords, b.ToProxy(), b.NumWords, result.ToProxy(), result.NumWords,
             flags.ToProxy(),
-            gridDimX: 1, blockDimX: SingleBlockSize(result.NumWords), hStream: workspace.Stream);
+            gridDimX: 1, blockDimX: SingleBlockSize(result.NumWords), hStream: workspace.OperationStream);
 
         var host = ArrayPool<uint>.Shared.Rent(2);
         try
         {
-            workspace.Provider.CopyDeviceToHost(host, flags.DevicePointer, 2, workspace.Stream);
+            workspace.Provider.CopyDeviceToHost(host, flags.DevicePointer, 2, workspace.OperationStream);
             return (host[0] != 0u, host[1] == 0u);
         }
         finally
@@ -261,6 +258,6 @@ internal static class BigIntWideOps
     {
         var words = new uint[result.NumWords];
         (value & ((BigInteger.One << (BigIntWidths.BitsPerWord * result.NumWords)) - 1)).WriteLimbs(words);
-        result.Workspace.Provider.CopyHostToDevice(result.DevicePointer, words, words.Length, result.Workspace.Stream);
+        result.Workspace.Provider.CopyHostToDevice(result.DevicePointer, words, words.Length, result.Workspace.OperationStream);
     }
 }

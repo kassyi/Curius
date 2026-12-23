@@ -74,7 +74,11 @@ public readonly struct HypergeometricTerms([TakesOwnership] GpuBigInt p, [TakesO
     /// once.</para>
     /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="workspace"/> and the terms of <paramref name="left"/> and <paramref name="right"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
-    public static HypergeometricTerms Merge(GpuWorkspace workspace, HypergeometricTerms left, HypergeometricTerms right)
+    public static HypergeometricTerms Merge(GpuWorkspace workspace, HypergeometricTerms left, HypergeometricTerms right) =>
+        CaptureGate.Run(workspace, workspace, left, right, MergeCore);
+
+    private static HypergeometricTerms MergeCore(GpuWorkspace workspace, HypergeometricTerms left,
+        HypergeometricTerms right)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), left.P.Workspace, "left.P", left.Q.Workspace,

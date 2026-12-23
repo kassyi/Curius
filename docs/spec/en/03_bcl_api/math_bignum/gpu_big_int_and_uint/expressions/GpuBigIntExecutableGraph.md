@@ -70,6 +70,9 @@ public void Execute();
 `ObjectDisposedException`<br>
 The graph has been disposed, or an operand or the `targetResult` the graph reads has been disposed. The graph records raw device pointers, so it refuses to launch instead of using memory that may belong to another owner.
 
+`NotSupportedException`<br>
+You are capturing the workspace stream into a CUDA graph.
+
 ## ExecuteAsync(CancellationToken)
 
 Launches the executable graph on the GPU stream (`cuGraphLaunch`) and waits for completion without blocking the calling thread.
@@ -95,6 +98,9 @@ The graph has been disposed, or an operand or the `targetResult` the graph reads
 
 `OperationCanceledException`<br>
 `cancellationToken` was canceled.
+
+`NotSupportedException`<br>
+You are capturing the workspace stream into a CUDA graph.
 
 > [!IMPORTANT]
 > Cancellation only detaches the awaiter. The launched graph keeps running, so after a canceled `ExecuteAsync` the contents of [Result](#result) are only final once the workspace stream has drained. Reads ordered on that stream, such as `ToBigInteger()`, wait for the graph and observe the completed result.

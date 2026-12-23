@@ -867,6 +867,77 @@ methods:
         type: ref nuint
         description: The length of nodes on entry; the number of nodes (or of nodes written) on return.
 
+  - name: cuStreamGetCaptureInfo
+    entryPoint: cuStreamGetCaptureInfo_v3
+    returnType: CUresult
+    summary: Returns the graph that a stream captures into and the nodes that its next node depends on.
+    returnDescription: CudaSuccess on success; otherwise, an error code.
+    parameters:
+      - name: hStream
+        type: IntPtr
+        description: Stream to query.
+      - name: captureStatus
+        type: out CUstreamCaptureStatus
+        description: Returned capture status.
+      - name: id
+        type: out ulong
+        description: Returned number of the capture sequence.
+      - name: graph
+        type: out IntPtr
+        description: Returned graph that receives the captured nodes.
+      - name: dependencies
+        type: out IntPtr
+        description: Returned address of an array of nodes, valid until the next call on the stream.
+      - name: edgeData
+        type: IntPtr
+        description: Address that receives the array of edge data, or zero to fail when an edge has data.
+      - name: numDependencies
+        type: out nuint
+        description: Returned number of nodes in dependencies.
+
+  - name: cuStreamUpdateCaptureDependencies
+    entryPoint: cuStreamUpdateCaptureDependencies_v2
+    returnType: CUresult
+    summary: Changes the nodes that the next captured node of a stream depends on.
+    returnDescription: CudaSuccess on success; otherwise, an error code.
+    parameters:
+      - name: hStream
+        type: IntPtr
+        description: Capturing stream to update.
+      - name: dependencies
+        type: IntPtr
+        description: Array of nodes.
+      - name: dependencyData
+        type: IntPtr
+        description: Array of edge data, or zero for edges without data.
+      - name: numDependencies
+        type: nuint
+        description: Number of nodes in dependencies.
+      - name: flags
+        type: uint
+        description: 0 to add the nodes, 1 to replace the current ones.
+
+  - name: cuGraphAddChildGraphNode
+    returnType: CUresult
+    summary: Adds a node that runs a copy of another graph.
+    returnDescription: CudaSuccess on success; otherwise, an error code.
+    parameters:
+      - name: node
+        type: out IntPtr
+        description: Returned node.
+      - name: hGraph
+        type: IntPtr
+        description: Graph that receives the node.
+      - name: dependencies
+        type: IntPtr
+        description: Array of the nodes that the new node depends on.
+      - name: numDependencies
+        type: nuint
+        description: Number of nodes in dependencies.
+      - name: childGraph
+        type: IntPtr
+        description: Graph to copy into the node.
+
   # ---------------------------------
   # 9. Function & Device Attributes / Peer Access
   # ---------------------------------
