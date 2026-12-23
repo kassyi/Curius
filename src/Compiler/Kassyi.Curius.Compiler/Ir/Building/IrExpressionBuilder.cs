@@ -63,7 +63,11 @@ internal static class IrExpressionBuilder
             new IrConstant(operation.ConstantValue.Value, local.Local, type, source),
         ILocalReferenceOperation local => new IrVariableReference(context.Variables.GetLocal(local.Local),
             local.IsDeclaration, category, operation.ConstantValue, source),
-        IParameterReferenceOperation parameter => parameter.Parameter.ContainingSymbol.IsEqualTo(context.Method)
+        // The parameter of a lambda is seen only inside the body of a macro (IrBuilder.TryBuildNested), which runs in
+        // the method; any other lambda is one opaque node
+        IParameterReferenceOperation parameter => parameter.Parameter.ContainingSymbol is IMethodSymbol owner &&
+                                                  (owner.IsEqualTo(context.Method) ||
+                                                   owner.MethodKind == MethodKind.AnonymousFunction)
             ? new IrVariableReference(context.Variables.GetParameter(parameter.Parameter), false, category,
                 operation.ConstantValue, source)
             : Opaque(operation, IrOpaqueReason.UnsupportedShape, category, context),

@@ -1979,7 +1979,8 @@ unsigned int __curius_lgsl_n_0;
 unsigned int __curius_lgsl_s_0;
 unsigned int __curius_lgsl_0;
 int __curius_unroll_0;
-bool __curius_arg_temp_0;
+int __curius_arg_temp_0;
+bool __curius_arg_temp_1;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__GridStrideBallotKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<unsigned int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__GridStrideBallotKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -2009,20 +2010,21 @@ if(!(__curius_ctx->__curius_lgsl_0<__curius_ctx->__curius_lgsl_n_0))
 goto __curius_switch_1_state_4;
 }
 __curius_ctx->__curius_unroll_0=__curius_grid_stride_index(__curius_ctx->__curius_lgsl_0);
-__curius_ctx->__curius_arg_temp_0=(__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_unroll_0, 1703544546u)&1)!=0;
-__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_0,""Warp.BallotSync"",""WarpCollectiveDifferentialKernels.cs(139,65)"");
+__curius_ctx->__curius_arg_temp_0=([&]() {
+auto __curius_seq_0 = __curius_mul_i32(__curius_rem_i32(__curius_ctx->__curius_unroll_0,__curius_ctx->__curius_id_2_totalThreads,298267088u),2);
+auto __curius_seq_1 = __curius_div_i32(__curius_ctx->__curius_unroll_0,__curius_ctx->__curius_id_2_totalThreads,752069543u);
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
+__curius_ctx->__curius_arg_temp_1=(__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_unroll_0, 1703544546u)&1)!=0;
+__curius_warp_publish(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_1,""Warp.BallotSync"",""WarpCollectiveDifferentialKernels.cs(139,65)"");
 __curius_state=2;
 return;
 }
 case 2:
 __curius_switch_1_state_2:
 {
-auto __curius_warp_temp_1 = __curius_warp_ballot_read_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_0,""WarpCollectiveDifferentialKernels.cs(139,65)"");
-__curius_array_at(__curius_ctx->__curius_id_1_output, ([&]() {
-auto __curius_seq_0 = __curius_mul_i32(__curius_rem_i32(__curius_ctx->__curius_unroll_0,__curius_ctx->__curius_id_2_totalThreads,298267088u),2);
-auto __curius_seq_1 = __curius_div_i32(__curius_ctx->__curius_unroll_0,__curius_ctx->__curius_id_2_totalThreads,752069543u);
-return __curius_add_i32(__curius_seq_0,__curius_seq_1);
-}()), 1551173893u)=__curius_warp_temp_1;
+auto __curius_warp_temp_2 = __curius_warp_ballot_read_sync(__curius_root,__curius_ctx,0,0xFFFFFFFFu,__curius_ctx->__curius_arg_temp_1,""WarpCollectiveDifferentialKernels.cs(139,65)"");
+__curius_array_at(__curius_ctx->__curius_id_1_output, __curius_ctx->__curius_arg_temp_0, 1551173893u)=__curius_warp_temp_2;
 goto __curius_switch_1_state_3;
 }
 case 3:
@@ -2151,7 +2153,8 @@ public uint __curius_lgsl_n_0;
 public uint __curius_lgsl_s_0;
 public uint __curius_lgsl_0;
 public int __curius_unroll_0;
-public bool __curius_arg_temp_0;
+public int __curius_arg_temp_0;
+public bool __curius_arg_temp_1;
 public uint[] __curius_warp_visits = new uint[1];
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.WarpPath => __curius_warp_path;
 uint global::Kassyi.Curius.Core.IManagedWarpFrame.AdvanceWarpVisit(int site) => ++__curius_warp_visits[site];
@@ -2184,16 +2187,17 @@ case 1:
 if (!(__curius_ctx.__curius_lgsl_0 < __curius_ctx.__curius_lgsl_n_0))
 goto case 4;
 __curius_ctx.__curius_unroll_0 = __curius_grid_stride_index(__curius_ctx.__curius_lgsl_0);
-__curius_ctx.__curius_arg_temp_0 = (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.input[__curius_ctx.__curius_unroll_0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__GridStrideBallotKernel) & 1) != 0;
-__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_0, "Warp.BallotSync", "WarpCollectiveDifferentialKernels.cs(139,65)");
+__curius_ctx.__curius_arg_temp_0 = (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32(__curius_ctx.__curius_unroll_0, __curius_ctx.totalThreads)) * 2 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(__curius_ctx.__curius_unroll_0, __curius_ctx.totalThreads);
+__curius_ctx.__curius_arg_temp_1 = (global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_load(in __curius_ctx.input[__curius_ctx.__curius_unroll_0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__GridStrideBallotKernel) & 1) != 0;
+__curius_warp_publish(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_1, "Warp.BallotSync", "WarpCollectiveDifferentialKernels.cs(139,65)");
 __curius_ctx.__curius_state = 2;
 return;
 }
 
 case 2:
 {
-uint __curius_warp_temp_1 = __curius_warp_ballot_read_sync(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_0, "WarpCollectiveDifferentialKernels.cs(139,65)");
-global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.output[(global::Kassyi.Curius.Core.ManagedGpuContext.__curius_rem_i32(__curius_ctx.__curius_unroll_0, __curius_ctx.totalThreads)) * 2 + global::Kassyi.Curius.Core.ManagedGpuContext.__curius_div_i32(__curius_ctx.__curius_unroll_0, __curius_ctx.totalThreads)], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__GridStrideBallotKernel + 1) = __curius_warp_temp_1;
+uint __curius_warp_temp_2 = __curius_warp_ballot_read_sync(0, ref __curius_ctx, 0, 0xFFFFFFFFu, __curius_ctx.__curius_arg_temp_1, "WarpCollectiveDifferentialKernels.cs(139,65)");
+global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref __curius_ctx.output[__curius_ctx.__curius_arg_temp_0], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Differential__WarpCollectiveDifferentialKernels__GridStrideBallotKernel + 1) = __curius_warp_temp_2;
 goto case 3;
 }
 
