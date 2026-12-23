@@ -168,6 +168,14 @@ public class SplitOperandOrderNestedDifferentialTests
             static (a, b, c) =>
                 K.LaunchWhileWithoutBracesOutWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
             static (data, _, t) => Repeat(data, t, 2)),
+        ["SyncGridBodyOutExpression"] = Case(nameof(K.SyncGridBodyOutExpressionKernel),
+            static (a, b, c) =>
+                K.LaunchSyncGridBodyOutExpressionKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
+        ["SyncGridBodyOutExpressionWithMask"] = Case(nameof(K.SyncGridBodyOutExpressionWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchSyncGridBodyOutExpressionWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
         ["ForUnrollOutExpression"] = Case(nameof(K.ForUnrollOutExpressionKernel),
             static (a, b, c) =>
                 K.LaunchForUnrollOutExpressionKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),

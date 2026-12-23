@@ -722,6 +722,28 @@ public static partial class SplitOperandOrderNestedDifferentialKernels
             data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
     }
 
+    // The expression body of Gpu.SyncGrid with an out variable
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridBodyOutExpressionKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12);
+    }
+
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridBodyOutExpressionWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12);
+    }
+
     // The expression body of a macro, whose out variable is declared in each copy of the body
     [GpuKernel]
     public static void ForUnrollOutExpressionKernel(int[] data, int[] other)
