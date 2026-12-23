@@ -43556,6 +43556,19 @@
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/InterceptedExpandedCalls.cs":
+  "ExpandedCalls.ChainKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ExpandedCalls.MacroKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ExpandedCalls.Triple":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/IterationMaskStructPropertyLoop.cu.cs":
   "IterationMaskStructPropertyLoopKernels.PropertyKernel":
     "IrElementReference/NullChecked": {unobservable: 1}
