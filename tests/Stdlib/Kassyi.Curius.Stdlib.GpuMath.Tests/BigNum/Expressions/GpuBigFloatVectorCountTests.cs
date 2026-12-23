@@ -140,6 +140,10 @@ public class GpuBigFloatVectorCountTests : GpuBigFloatWorkspaceTestBase
         Assert.False(compare.TryGetLength(out _));
         Assert.Equal(2, zip.Count(Context));
         Assert.Equal(2, zip.Count());
+
+        // EvaluateTo returns no count, so it refuses the zip instead of writing the elements past the filtered count
+        using var destination = new GpuBigFloatArray(Context, s_floatCountValues.Length, 4);
+        Assert.Throws<InvalidOperationException>(() => zip.EvaluateTo(Context, destination));
     }
 
     private GpuBigFloatArray FloatCountArray()
