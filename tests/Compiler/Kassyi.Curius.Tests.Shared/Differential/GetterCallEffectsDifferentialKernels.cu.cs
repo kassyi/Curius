@@ -6,14 +6,16 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// <summary>
 /// Differential kernels for a getter that runs while a location or an argument is evaluated: a ref-returning getter
 /// that finds the target of an assignment runs once and before the right side, and a getter whose value an <c>in</c>
-/// parameter takes runs before the later arguments.
+/// parameter takes, of a call or of an operator macro, runs before the later arguments.
 /// </summary>
 public static partial class GetterCallEffectsDifferentialKernels
 {
     // Each target form writes three results: the two elements the getter may select, and how often it ran
-    public const int TargetForms = 4;
+    public const int TargetForms = 5;
 
     public const int ArgumentForms = 4;
+
+    public const int MacroForms = 2;
 
     public const int Scale = 10000;
 
@@ -81,10 +83,14 @@ public static partial class GetterCallEffectsDifferentialKernels
         r[row + 7] = counters[1].Value;
         r[row + 8] = k;
 
+        Reset(ref h, first, x);
+        h[0] += 7;
+        Store(r, row + 9, in h, first);
+
         // The getter moves At before the right side reads it
         Reset(ref h, first, x);
         (x >= 0 ? ref h.Next : ref other) = h.At - first;
-        Store(r, row + 9, in h, first);
+        Store(r, row + 12, in h, first);
     }
 
     [GpuKernel]
@@ -106,6 +112,31 @@ public static partial class GetterCallEffectsDifferentialKernels
         c = new GetterCounter { Value = x };
         r[row + 3] = ReadAfterBarrier(c, Peek(c.Next));
     }
+
+    [GpuDeviceFunction]
+    public static OperandCell TakeCell(ref GetterCellSource source)
+    {
+        source.Value += 1;
+        return new OperandCell(source.Value);
+    }
+
+    [GpuKernel]
+    public static void MacroGetterOperandKernel(int[] xs, int[] r)
+    {
+        int tid = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        int x = xs[tid] & 0x3FF;
+        int row = tid * MacroForms;
+
+        // The getter of the left operand writes what the right operand reads
+        var source = new GetterCellSource { Value = x };
+        var sum = source.NextCell + new OperandCell(source.Value);
+        r[row] = sum.V;
+
+        // The getter of the left operand reads what the right operand writes
+        source = new GetterCellSource { Value = x };
+        sum = source.Cell + TakeCell(ref source);
+        r[row + 1] = sum.V;
+    }
 }
 
 /// <summary>A struct whose ref-returning getter selects the next element of an array.</summary>
@@ -115,6 +146,18 @@ public struct GetterCursor
     public int At;
 
     public ref int Next => ref Data[At++];
+
+    public ref int this[int offset] => ref Data[At++ + offset];
+}
+
+/// <summary>A struct with getters that return an operand of an operator macro; <see cref="NextCell"/> changes it.</summary>
+public struct GetterCellSource
+{
+    public int Value;
+
+    public OperandCell Cell => new OperandCell(Value);
+
+    public OperandCell NextCell => new OperandCell(++Value);
 }
 
 /// <summary>A struct with getters that return by value; <see cref="Next"/> changes it.</summary>

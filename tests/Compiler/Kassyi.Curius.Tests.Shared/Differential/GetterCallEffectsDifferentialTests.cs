@@ -29,7 +29,7 @@ public class GetterCallEffectsDifferentialTests
             for (int tid = 0; tid < xs.Length; tid++)
             {
                 int x = xs[tid] & 0x3FF;
-                int[] written = [x + 7, x + 1, x + 7, 1];
+                int[] written = [x + 7, x + 1, x + 7, x + 7, 1];
                 for (int form = 0; form < written.Length; form++)
                 {
                     int at = ((tid * written.Length) + form) * 3;
@@ -63,6 +63,27 @@ public class GetterCallEffectsDifferentialTests
             }
         });
 
+    internal static readonly DifferentialCase s_macroGetterOperand = DiffCases.Create(
+        GetterCallEffectsDifferentialKernels.LaunchMacroGetterOperandKernel,
+        inputs: static (rng, rows) => new DiffBuffers()
+            .In("xs", DiffValues.Int32(rng, rows))
+            .Out<int>("r", rows * GetterCallEffectsDifferentialKernels.MacroForms, OutputPolicy.Exact),
+        shape: LaunchShape.ForRows(Rows, blockX: 64),
+        inputName: "xs",
+        outputName: "r",
+        reference: static (b, _) =>
+        {
+            var xs = b.Get<int>("xs");
+            var r = b.Get<int>("r");
+            for (int tid = 0; tid < xs.Length; tid++)
+            {
+                // The macro gives left + right + 100 * left. The operands are (x + 1, x + 1), then (x, x + 1)
+                int x = xs[tid] & 0x3FF;
+                r[tid * 2] = 102 * (x + 1);
+                r[(tid * 2) + 1] = (102 * x) + 1;
+            }
+        });
+
     [SkippableFact]
     public void AssignmentTarget_RefReturningGetter_RunsOnceBeforeTheRightSide() =>
         DifferentialRunner.Run(s_refGetterTarget);
@@ -70,4 +91,8 @@ public class GetterCallEffectsDifferentialTests
     [SkippableFact]
     public void InArgument_GetterThatReturnsAValue_RunsBeforeLaterOperands() =>
         DifferentialRunner.Run(s_inGetterArgument);
+
+    [SkippableFact]
+    public void MacroOperand_GetterThatReturnsAValue_RunsBeforeTheRightOperand() =>
+        DifferentialRunner.Run(s_macroGetterOperand);
 }
