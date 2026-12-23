@@ -1,4 +1,5 @@
 #nullable enable
+using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Semantics;
 
 namespace Kassyi.Curius.Tests.Shared.Transpiler;
@@ -162,6 +163,48 @@ public class ManagedReceiverGetterPlanTests
             .Single();
 
         Assert.Equal(expected, ManagedRaceAccess.GetUse(access.Expression, caller.GetSemanticModel(access.SyntaxTree)).ToString());
+    }
+
+    // C# runs the method on a copy of a receiver that is readonly, however the receiver is written; a reference to write
+    // to it does not compile
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("in Pair p", "p[0]", "Read")]
+    [InlineData("in Pair p", "p[^1]", "Read")]
+    [InlineData("in Pair p", "p[0..1][0]", "Read")]
+    [InlineData("in Pair p", "p[0]!", "Read")]
+    [InlineData("in Pair p", "(p[0])!", "Read")]
+    [InlineData("in Pair p", "p![0]", "Read")]
+    [InlineData("in ManagedReceiverGetterCases.Counter p", "p!", "Read")]
+    [InlineData("System.ReadOnlySpan<Pair> p", "p[0][0]", "Read")]
+    [InlineData("ref Pair p", "p[0]", "ReadWritable")]
+    [InlineData("ref Pair p", "p[0]!", "ReadWritable")]
+    [InlineData("System.Span<Pair> p", "p[0][0]!", "ReadWritable")]
+    public void Plan_MethodOfAReferencedLibraryOnAReceiver_RunsOnACopyWhereTheReceiverIsReadonly(string parameter,
+        string receiver, string expected)
+    {
+        var caller = CreateUnsafe($$"""
+                [System.Runtime.CompilerServices.InlineArray(2)]
+                struct Pair { ManagedReceiverGetterCases.Counter _first; }
+                class Use { void M({{parameter}}) => {{receiver}}.Bump(); }
+                """)
+            .AddReferences(ReferToCases(compiled: true));
+        Assert.Empty(caller.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var access = caller.SyntaxTrees
+            .Single()
+            .GetRoot()
+            .DescendantNodes()
+            .OfType<MemberAccessExpressionSyntax>()
+            .Single(static m => m.Name.Identifier.ValueText == "Bump");
+
+        // A location followed by ! is reported once: by itself where the call may write it, by its operand where the
+        // call only reads it
+        var model = caller.GetSemanticModel(access.SyntaxTree);
+        var reported = new[] { access.Expression, access.Expression.UnwrapParenthesesAndNullForgiving() }
+            .Distinct()
+            .Select(location => ManagedRaceAccess.PlanLocation(location, model)?.Use.ToString())
+            .OfType<string>();
+        Assert.Equal(new[] { expected }, reported);
     }
 
     [Fact]

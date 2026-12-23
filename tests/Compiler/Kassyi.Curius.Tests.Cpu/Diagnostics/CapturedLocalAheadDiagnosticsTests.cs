@@ -19,7 +19,9 @@ public class CapturedLocalAheadDiagnosticsTests
 
         Assert.Equal(
             [(DiagnosticOrigin.Analyzer, 32, 19, 32, 69)],
-            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "local that a local function captures and uses above its declaration"));
-        Assert.True(diagnostics.Length == 1, string.Join("\n", diagnostics.Select(static d => $"{d.Id} {d.Origin} {d.StartLine}:{d.StartColumn}-{d.EndLine}:{d.EndColumn} {d.Message}")));
+            diagnostics.Ranges(
+                CuriusDiagnostics.UnsupportedSyntax.Id,
+                "local that a local function captures and uses above its declaration"));
+        Assert.Single(diagnostics);
     }
 }

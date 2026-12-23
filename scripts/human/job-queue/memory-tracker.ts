@@ -719,6 +719,27 @@ export class MemoryTracker {
   }
 
   /**
+   * What the job holds of the machine's memory now, in MB: its test hosts, its own compilers, and how far the holders
+   * of its worktree are above where they were at its start (credited to one job of the worktree, creditedGrowthMb).
+   * Undefined when the last sample is too old to tell: 0 would say that the job holds nothing.
+   */
+  holdsNowMb(jobId: number, now = Date.now()): number | undefined {
+    if (now - this.sampledAtMs >= HeldHandleTrustMs) {
+      return undefined;
+    }
+    let grown = 0;
+    const track = this.tracks.get(jobId);
+    if (track !== undefined && (this.creditedGrowthMb(jobId) ?? 0) > 0) {
+      for (const [id, holder] of track.holders) {
+        if (this.measuredGrowth(holder, track)) {
+          grown += Math.max(0, (this.live.get(id)?.privateMb ?? 0) - holder.start);
+        }
+      }
+    }
+    return grown + this.budgetTakenMb(jobId, now) + this.compileTakenMb(jobId, now);
+  }
+
+  /**
    * What a restarted scheduler cannot find out again: the worktree of each holder alive (the process that started it may
    * be gone) and how far the holders grew during the running jobs. Keys without a live holder or a job are left out,
    * but not before the first sample: which of the restored ones live is not known until then.

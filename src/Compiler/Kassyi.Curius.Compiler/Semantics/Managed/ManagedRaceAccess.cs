@@ -374,6 +374,8 @@ internal static class ManagedRaceAccess
             return RaceUse.Read;
         }
 
+        // Parentheses and x! have no operation of their own: the location inside them says whether it is readonly
+        var location = model.GetSafeOperation(receiver.UnwrapParenthesesAndNullForgiving());
         return model.GetSymbol(access) switch
         {
             IFieldSymbol => RaceUse.None,
@@ -381,14 +383,14 @@ internal static class ManagedRaceAccess
                 ? RaceUse.Read
                 : RaceUse.None,
             IMethodSymbol { DeclaringSyntaxReferences.IsEmpty: false } method =>
-                !method.IsReadOnly && IsReadOnlyLocation(model.GetSafeOperation(receiver)) ? RaceUse.Read : RaceUse.None,
+                !method.IsReadOnly && IsReadOnlyLocation(location) ? RaceUse.Read : RaceUse.None,
             // A method of a library that may change its struct runs on the variable. Its body is not there to say
             // whether it writes, so only the read is reported: a write that is not made would be a race of correct code
             IMethodSymbol method when VariableUses.MayWriteReceiver(model.GetTypeSymbol(receiver), method) &&
-                                      !IsReadOnlyLocation(model.GetSafeOperation(receiver)) => RaceUse.ReadWritable,
+                                      !IsReadOnlyLocation(location) => RaceUse.ReadWritable,
             // A property that returns a reference only takes the address of its field
             IPropertySymbol { RefKind: not RefKind.None } => RaceUse.None,
-            IPropertySymbol property => GetPropertyUse(access, property, model.GetSafeOperation(receiver), model),
+            IPropertySymbol property => GetPropertyUse(access, property, location, model),
             _ => RaceUse.Read
         };
     }
