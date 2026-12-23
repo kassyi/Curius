@@ -635,8 +635,8 @@ internal sealed class ImportedDeviceCodeRule : ISyntaxValidationRule<InvocationE
             }
 
             // The compilation declares the same path: its own device code takes the same name, unless the other
-            // assembly is extern-aliased, which numbers the compilation's type (GlobalCppNames)
-            return DeviceExportTable.IsDeclaredIn(imported.Record, _compilation) && !IsAliasedAssembly(imported.AssemblyName)
+            // assembly is extern-aliased and the compilation's type is numbered (GlobalCppNames)
+            return DeviceExportTable.IsNameTakenIn(imported.Record, _compilation, IsAliasedAssembly(imported.AssemblyName))
                 ? _compilation.AssemblyName ?? ""
                 : null;
         }

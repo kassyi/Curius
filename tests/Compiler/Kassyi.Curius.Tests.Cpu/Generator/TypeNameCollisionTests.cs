@@ -427,6 +427,115 @@ public class TypeNameCollisionTests
         Assert.Contains(SharedNameError, GeneratedText(run.Output, input), StringComparison.Ordinal);
     }
 
+    // The same pair the other way round, with a library that exports its device code: the alias numbers nothing here,
+    // because no type of the library has the full name N.O of the source or N.O+I
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu", true)]
+    [InlineData("Cuda", true)]
+    [InlineData("Cpu", false)]
+    [InlineData("Cuda", false)]
+    public async Task Analyze_NestedTypePathEqualToAnExportedNamespacePath_ReportsCuri0090(string dialect, bool isStruct)
+    {
+        const string Library = """
+            using Kassyi.Curius.Core;
+            namespace N.O
+            {
+                public struct I { public int V; }
+                public static class F
+                {
+                    [GpuDeviceFunction] public static int Read(I i) => i.V;
+                    [GpuDeviceFunction] public static int Next(int i) => i + 1;
+                }
+            }
+            """;
+        const string StructSource = """
+            extern alias X;
+            using Kassyi.Curius.Core;
+            namespace N { public struct O { public long A; public struct I { public long V; } } }
+            namespace CollisionRun
+            {
+                public static partial class ExportedPathKernels
+                {
+                    [GpuKernel]
+                    public static void ExportedPathKernel(long[] o)
+                    {
+                        var a = new N.O.I { V = 1L << 40 };
+                        var b = new X::N.O.I { V = 7 };
+                        o[ThreadIndex.X] = a.V + X::N.O.F.Read(b);
+                    }
+                }
+            }
+            """;
+        const string FunctionSource = """
+            extern alias X;
+            using Kassyi.Curius.Core;
+            namespace N
+            {
+                public static partial class O
+                {
+                    public static partial class F { [GpuDeviceFunction] public static int Next(int i) => i + 100; }
+                }
+            }
+            namespace CollisionRun
+            {
+                public static partial class ExportedPathKernels
+                {
+                    [GpuKernel]
+                    public static void ExportedPathKernel(int[] o)
+                    {
+                        o[ThreadIndex.X] = N.O.F.Next(1) + X::N.O.F.Next(1);
+                    }
+                }
+            }
+            """;
+        var library = DeviceLibraryBuilder.Build("ExportedPathLib", null, Library).WithAliases(["X"]);
+        var input = RoslynTestUtility.CreateCompilation(isStruct ? StructSource : FunctionSource).AddReferences(library);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
+
+        Assert.Contains(run.Analyzer, static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id);
+    }
+
+    // The function of a type that both sides declare in full: the type of the source is numbered, so its functions are
+    // too, and both functions are emitted
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Analyze_FunctionsOfTypesWithOneFullName_ReportsNothing(string dialect)
+    {
+        const string Library = """
+            using Kassyi.Curius.Core;
+            namespace N { public static class F { [GpuDeviceFunction] public static int Next(int i) => i + 5678; } }
+            """;
+        const string Source = """
+            extern alias X;
+            using Kassyi.Curius.Core;
+            namespace N { public static partial class F { [GpuDeviceFunction] public static int Next(int i) => i + 1234; } }
+            namespace CollisionRun
+            {
+                public static partial class NumberedFunctionKernels
+                {
+                    [GpuKernel]
+                    public static void NumberedFunctionKernel(int[] o)
+                    {
+                        o[ThreadIndex.X] = N.F.Next(1) + X::N.F.Next(1);
+                    }
+                }
+            }
+            """;
+        var library = DeviceLibraryBuilder.Build("NumberedLib", null, Library).WithAliases(["X"]);
+        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(library);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
+
+        Assert.Empty(run.Analyzer.Concat(run.Generator).Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var text = GeneratedText(run.Output, input);
+        Assert.Contains("1234", text, StringComparison.Ordinal);
+        Assert.Contains("5678", text, StringComparison.Ordinal);
+    }
+
     // Tuple element names are no part of a type: the closed types that differ only in them share one C++ definition
     [Theory]
     [Scenario(TestScenario.Boundary)]
