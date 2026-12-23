@@ -457,10 +457,8 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xedaef170145bc88dull, (4) * sizeof(int), alignof(int));
-__curius_fn_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(__curius_smem_0);
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xedaef070145bc6daull, (4) * sizeof(int), alignof(int));
-__curius_fn_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane(__curius_smem_1);
+__curius_fn_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane((int*)__curius_allocate_smem_static(0xedaef170145bc88dull, (4) * sizeof(int), alignof(int)));
+__curius_fn_Kassyi__Curius__Tests__TestCases__Emission__TwoFormStorageShapeKernels__WriteLane((int*)__curius_allocate_smem_static(0xedaef070145bc6daull, (4) * sizeof(int), alignof(int)));
 __curius_array_at(__curius_id_1_output, 0, 386567679u)=(*__curius_id_0_value);
 __curius_state=-1;
 return;

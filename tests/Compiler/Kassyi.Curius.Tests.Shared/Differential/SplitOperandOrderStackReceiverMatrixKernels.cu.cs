@@ -1,11 +1,11 @@
 using Kassyi.Curius.Core;
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 using System;
 #endif
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 /// <summary>A ref struct with a ref struct field.</summary>
 public ref struct StackOrderSpanOuter
 {
@@ -20,10 +20,10 @@ public ref struct StackOrderSpanOuter
 /// the root, or through another name of the variable the root refers to). The argument holds a split. Generated from
 /// one table; the expected values are the C# of one thread, run by a reference program.
 /// </summary>
-[SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
+[SkipSnapshotConsistency("Built only where the kernels run on CPU stacks; the state machine would reject it")]
 public static partial class SplitOperandOrderStackReceiverMatrixKernels
 {
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
     public const uint Full = 0xFFFFFFFFu;
 
     [GpuKernel]

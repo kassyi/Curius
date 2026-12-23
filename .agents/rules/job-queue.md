@@ -23,7 +23,8 @@ node scripts/human/job-queue.js status [<id>]               # the jobs ahead and
   form it accepts, which selects no test the command would not. When it prints `No accepted form` and a reason, queue
   the command with `--gpu-exclusive`, or change it into one of the documented shared forms (the `just test` filter, a
   name filter, or the leading name group); do not reshape a filter by hand to fit. Also use `--gpu-exclusive` for a
-  benchmark or a timing measurement. A command that `--gpu` would share or judge (the `just test`
+  benchmark or a timing measurement. When other CPU load would spoil it, use `--exclusive --reason "<why>"` (with
+  `--gpu` for a GPU timing): it stops every other job of the machine until it ends, so only for such a measurement. A command that `--gpu` would share or judge (the `just test`
   filter, a name filter) is not queued with `--gpu-exclusive`: queue it with `--gpu`; a run that needs the GPU alone on
   purpose (a timing measurement, a profiler) adds `--exclusive-reason <word>` (`timing`, `profile`), which the queue
   logs. Never add `--gpu-exclusive` to be safe: it holds the GPU from every other job. A CPU suite under `--gpu` keeps

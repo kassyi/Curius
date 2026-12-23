@@ -135,9 +135,9 @@ public sealed class GccClangToolchain : INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false)
+        string? pdbPath = null)
     {
         if (_freestanding)
         {
@@ -170,16 +170,16 @@ public sealed class GccClangToolchain : INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false)
+        string? pdbPath = null)
     {
         var (compiler, _) = ResolveCompilerAndVersion(cancellationToken);
         NativeToolchainHelper.EnsureParentDirectory(objPath);
         var args = BuildCompileObjectArguments(
-            sourcePath, objPath, architecture, sanitizers, pdbPath, runsOnNativeStacks);
+            sourcePath, objPath, architecture, runsOnNativeStacks, sanitizers, pdbPath);
 
         log.LogMessage(
             MessageImportance.Normal,
@@ -193,10 +193,10 @@ public sealed class GccClangToolchain : INativeToolchain
         IReadOnlyList<string> objPaths,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false)
+        NativeSanitizers sanitizers = NativeSanitizers.None)
     {
         if (objPaths.Count == 0)
         {
@@ -228,12 +228,12 @@ public sealed class GccClangToolchain : INativeToolchain
         string sourcePath,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false) =>
+        NativeSanitizers sanitizers = NativeSanitizers.None) =>
         NativeToolchainHelper.TryCompileSingleSourceToSharedLibrary(
-            this, sourcePath, outputPath, architecture, log, cancellationToken, sanitizers, runsOnNativeStacks);
+            this, sourcePath, outputPath, architecture, runsOnNativeStacks, log, cancellationToken, sanitizers);
 
     private bool TryRunCompiler(
         string compiler,

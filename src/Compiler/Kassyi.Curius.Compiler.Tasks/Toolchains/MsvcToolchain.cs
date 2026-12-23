@@ -93,9 +93,9 @@ public sealed class MsvcToolchain : INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false)
+        string? pdbPath = null)
     {
         _ = runsOnNativeStacks;
         var sanitizerFlags = string.Empty;
@@ -115,16 +115,16 @@ public sealed class MsvcToolchain : INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false)
+        string? pdbPath = null)
     {
         var vcvarsArch = MsvcEnvironmentResolver.ToVcvarsArchitecture(architecture);
         NativeToolchainHelper.EnsureParentDirectory(objPath);
         var clArgs = BuildCompileObjectArguments(
-            sourcePath, objPath, architecture, sanitizers, pdbPath, runsOnNativeStacks);
+            sourcePath, objPath, architecture, runsOnNativeStacks, sanitizers, pdbPath);
 
         log.LogMessage(MessageImportance.Normal, $"Compiling C++ source for {vcvarsArch}: {sourcePath}");
         return TryRunCl(
@@ -141,10 +141,10 @@ public sealed class MsvcToolchain : INativeToolchain
         IReadOnlyList<string> objPaths,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false)
+        NativeSanitizers sanitizers = NativeSanitizers.None)
     {
         _ = runsOnNativeStacks;
         if (objPaths.Count == 0)
@@ -180,12 +180,12 @@ public sealed class MsvcToolchain : INativeToolchain
         string sourcePath,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false) =>
+        NativeSanitizers sanitizers = NativeSanitizers.None) =>
         NativeToolchainHelper.TryCompileSingleSourceToSharedLibrary(
-            this, sourcePath, outputPath, architecture, log, cancellationToken, sanitizers, runsOnNativeStacks);
+            this, sourcePath, outputPath, architecture, runsOnNativeStacks, log, cancellationToken, sanitizers);
 
     private bool TryRunCl(
         string clArgs,

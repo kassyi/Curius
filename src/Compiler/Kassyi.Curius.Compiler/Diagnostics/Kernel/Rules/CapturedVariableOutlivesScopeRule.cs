@@ -95,21 +95,27 @@ internal sealed class CapturedVariableOutlivesScopeRule : ISyntaxValidationRule<
         CpuBarrierModels models,
         ref ValidationContext context)
     {
-        if (context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(method) is not { } symbol ||
-            CpuModelChoice.FindStateMachineReason(symbol, method, context.SemanticModel, models) is not { } reason)
+        var copies = StateMachineOnlyFormFinder.FindCapturedCopies(method, plans, context.SemanticModel);
+        if (copies.IsEmpty ||
+            context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(method) is not { } symbol ||
+            CpuModelChoice.FindStateMachineReason(
+                symbol, method, context.SemanticModel, models, CpuAnalysisStage.Source) is not { } reason)
         {
             return;
         }
 
         var kind = symbol.HasAttribute(KnownAttributes.GpuKernel) ? "kernel" : "device function";
-        foreach (var finding in StateMachineOnlyFormFinder.FindCapturedCopies(method, plans, context.SemanticModel))
+        var runsIt = $"the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine";
+        foreach (var finding in copies)
         {
+            var why = reason.Lead is { } lead
+                ? $"and the {lead}, so the state machine that keeps '{finding.Name}' in its frame would run it"
+                : $"and {runsIt}, which keeps '{finding.Name}' in its frame";
             context.ReportDiagnostic(
                 CuriusDiagnostics.CapturedVariableOutlivesScope,
                 finding.Location,
                 finding.Name,
-                $"and the {kind} '{KernelHostNames.GetMessageName(symbol)}' runs on the CPU state machine, " +
-                $"which keeps '{finding.Name}' in its frame ({reason.Sentence})");
+                $"{why} ({reason.Sentence})");
         }
     }
 }

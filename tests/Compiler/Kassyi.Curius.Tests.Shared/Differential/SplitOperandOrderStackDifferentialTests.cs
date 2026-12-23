@@ -1,4 +1,4 @@
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -50,6 +50,8 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefCallFieldTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 12, static _ => 7),
 
+        // Only with both CPU paths on stacks, as their kernels are (CURI0062 on every model)
+#if CURIUS_BOTH_STACKS
         // GetHolder (1), LogValue (2): the field is 1000 + 0
         ["RefCallFieldArgument"] = LogAndResult(nameof(K.RefCallFieldArgumentKernel),
             static (l, r, c) => K.LaunchRefCallFieldArgumentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
@@ -58,6 +60,7 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefCallFieldArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 1000),
+#endif
 
         // GetSlot (1), ReduceLog (2): the slot is 0 + 7
         ["RefCallCompoundTarget"] = LogAndResult(nameof(K.RefCallCompoundTargetKernel),
@@ -68,6 +71,8 @@ public class SplitOperandOrderStackDifferentialTests
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 7),
 
+        // Only with both CPU paths on stacks, as their kernels are (CURI0062 on every model)
+#if CURIUS_BOTH_STACKS
         // GetReadOnlySlot (1), LogValue (2): the callee reads the slot, 5, and the second argument, 0
         ["RefReadOnlyCallArgument"] = LogAndResult(nameof(K.RefReadOnlyCallArgumentKernel),
             static (l, r, c) => K.LaunchRefReadOnlyCallArgumentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
@@ -76,6 +81,7 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefReadOnlyCallArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 50000),
+#endif
 
         // The element of thread t gets 1000 + t, and the variable that selected it ends as t + 1
         ["InlineArrayElementArgument"] = ResultOnly(nameof(K.InlineArrayElementArgumentKernel),
@@ -107,6 +113,8 @@ public class SplitOperandOrderStackDifferentialTests
                 blockDimX: c.BlockX),
             static _ => 1),
 
+        // Only with both CPU paths on stacks, as their kernels are (CURI0062 on every model)
+#if CURIUS_BOTH_STACKS
         // GetCounter (1), ReduceLog (2): the counter is 7
         ["RefCallReceiver"] = LogAndResult(nameof(K.RefCallReceiverKernel),
             static (l, r, c) => K.LaunchRefCallReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
@@ -122,6 +130,7 @@ public class SplitOperandOrderStackDifferentialTests
         ["RefCallInArgumentWithMask"] = LogAndResult(nameof(K.RefCallInArgumentWithMaskKernel),
             static (l, r, c) => K.LaunchRefCallInArgumentWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 12, static _ => 50000),
+#endif
 
         // C# calls the indexer on the span variable after the index has assigned it: the element is of the span of the
         // log, which gets the shuffled 5, and the result keeps 0
@@ -138,31 +147,55 @@ public class SplitOperandOrderStackDifferentialTests
         ["SpanReceiverReassignedByArgumentWithMask"] = LogAndResult(nameof(K.SpanReceiverReassignedByArgumentWithMaskKernel),
             static (l, r, c) => K.LaunchSpanReceiverReassignedByArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            new Dictionary<DiffPath, string>
-            {
-                [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
-            }),
+            static _ => 5, static _ => 0),
 
         ["FieldReceiverReassignedByArgumentWithMask"] =
             LogAndResult(nameof(K.FieldReceiverReassignedByArgumentWithMaskKernel),
                 static (l, r, c) => K.LaunchFieldReceiverReassignedByArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                     blockDimX: c.BlockX),
-                static _ => 5, static _ => 0,
-                new Dictionary<DiffPath, string>
-                {
-                    [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
-                }),
+                static _ => 5, static _ => 0),
 
         ["RefLocalSpanReceiverWrittenByArgumentWithMask"] =
             LogAndResult(nameof(K.RefLocalSpanReceiverWrittenByArgumentWithMaskKernel),
                 static (l, r, c) => K.LaunchRefLocalSpanReceiverWrittenByArgumentWithMaskKernel(l, r,
                     gridDimX: c.GridX, blockDimX: c.BlockX),
-                static _ => 5, static _ => 0,
-                new Dictionary<DiffPath, string>
-                {
-                    [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
-                }),
+                static _ => 5, static _ => 0),
+
+        // C# selects the element of the span, the nested tuple's too, before the value reassigns the span: the log
+        // keeps 0, and the result gets the 5
+        ["SpanDeconstructionTarget"] = LogAndResult(nameof(K.SpanDeconstructionTargetKernel),
+            static (l, r, c) => K.LaunchSpanDeconstructionTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["SpanDeconstructionTargetWithMask"] = LogAndResult(nameof(K.SpanDeconstructionTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchSpanDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["NestedSpanDeconstructionTarget"] = LogAndResult(nameof(K.NestedSpanDeconstructionTargetKernel),
+            static (l, r, c) => K.LaunchNestedSpanDeconstructionTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["NestedSpanDeconstructionTargetWithMask"] = LogAndResult(
+            nameof(K.NestedSpanDeconstructionTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchNestedSpanDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+
+        // GetSlot (1), ReduceLog (2): the slot is 7
+        ["RefCallDeconstructionTarget"] = LogAndResult(nameof(K.RefCallDeconstructionTargetKernel),
+            static (l, r, c) => K.LaunchRefCallDeconstructionTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallDeconstructionTargetWithMask"] = LogAndResult(nameof(K.RefCallDeconstructionTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+#if !CURIUS_BOTH_STACKS
+        ["RefCallDeconstructionTargetInFunctionWithMask"] = LogAndResult(
+            nameof(K.RefCallDeconstructionTargetInFunctionWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallDeconstructionTargetInFunctionWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+#endif
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);
@@ -175,14 +208,12 @@ public class SplitOperandOrderStackDifferentialTests
 
     // A kernel with the log of each thread and a result: the C# of one thread writes the log and the result of its row
     private static DifferentialCase LogAndResult(string kernel, Action<int[], int[], LaunchShape> launch,
-        Func<int, int> log, Func<int, int> result,
-        IReadOnlyDictionary<DiffPath, string>? skippedPaths = null)
+        Func<int, int> log, Func<int, int> result)
     {
         return new DifferentialCase($"{nameof(SplitOperandOrderStackDifferentialKernels)}.{kernel}")
         {
             Shape = s_shape,
             Seeds = [0],
-            SkippedPaths = skippedPaths,
             Inputs = static (_, shape) => new DiffBuffers()
                 .Out<int>("log", shape.Rows, OutputPolicy.Exact)
                 .Out<int>("result", shape.Rows, OutputPolicy.Exact),

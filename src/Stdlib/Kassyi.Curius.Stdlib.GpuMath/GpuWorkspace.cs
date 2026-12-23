@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
 namespace Kassyi.Curius.Stdlib.GpuMath;
@@ -36,7 +37,18 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the active GPU arithmetic execution provider implementation.
     /// </summary>
-    public IGpuExecutionProvider Provider => CuriusKernelProvider.Instance;
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IGpuExecutionProvider Provider
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return CuriusKernelProvider.Instance;
+        }
+    }
 
     /// <summary>
     /// Gets the dedicated CUDA Stream for this context, used for operations, CUDA Graph playback and captures
@@ -50,13 +62,46 @@ public class GpuWorkspace : IGpuResourceScope
     /// </para>
     /// <para>
     /// Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other
-    /// threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream
-    /// cannot be tracked: buffers freed during it stay parked until disposal. A size that the pool lacks is allocated
-    /// from the driver, in relaxed capture mode. A copy from host memory throws <see cref="NotSupportedException"/>,
-    /// because the graph would keep the address of the host memory and not its words.
+    /// threads using the workspace meanwhile go through the shared pool.
+    /// </para>
+    /// <para>
+    /// While you capture this stream yourself, each GpuMath operation becomes one child graph node of your graph, and
+    /// every launch computes it from the values that its operands hold then. An operation that needs a value of the
+    /// device to go on (a comparison, a division, a square root) or that copies host memory (the graph would keep the
+    /// address of the host memory and not its words) throws <see cref="NotSupportedException"/> and leaves your graph and
+    /// the capture as they were. Buffers freed during your capture stay parked until the workspace is disposed, because
+    /// your graph may still write them. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
     /// </para>
     /// </remarks>
-    public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IntPtr Stream
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return _manager?.Sessions.CurrentStream ?? _stream;
+        }
+    }
+
+    /// <summary>
+    /// Gets the stream that GpuMath enqueues the work of an operation on. Every launch and copy inside GpuMath takes its
+    /// stream here, so that <see cref="CaptureGate"/> decides whether it runs, is recorded or is refused.
+    /// </summary>
+    /// <exception cref="NotSupportedException">
+    /// The user captures the stream, and the operation is not recorded (<see cref="CaptureGate.Take"/>).
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The workspace belongs to the other execution mode.</exception>
+    internal IntPtr OperationStream
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return _manager is { } manager ? CaptureGate.Take(manager) : _stream;
+        }
+    }
 
     // The workspace's own CUDA stream, ignoring any active capture session on the current thread.
     internal IntPtr BaseStream => _stream;
@@ -78,7 +123,8 @@ public class GpuWorkspace : IGpuResourceScope
     private readonly IntPtr _stream;
     private readonly DefaultGpuMemoryManager? _manager;
 
-    // Whether the constructor ran on the CPU. The finalizer thread has no ForceCpuFallback, so the workspace records it.
+    // Whether the constructor ran on the CPU: the buffers are host memory then, and device memory otherwise. The
+    // finalizer thread has no ForceCpuFallback, so the workspace records it.
     private readonly bool _isCpuFallback;
     private int _disposed;
     private int _inverseSqrtDoublingRuns;
@@ -94,8 +140,77 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the memory manager for this context.
     /// </summary>
-    public IGpuMemoryManager MemoryManager =>
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IGpuMemoryManager MemoryManager
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return OwnMemoryManager;
+        }
+    }
+
+    // The memory manager in any execution mode, for a release and for the counters
+    internal DefaultGpuMemoryManager OwnMemoryManager =>
         _manager ?? throw new InvalidOperationException("The workspace has not been initialized.");
+
+    /// <summary>
+    /// Throws when the calling thread runs in another execution mode than the one the workspace was created in: the CPU
+    /// code would read device addresses, or a kernel host addresses, which ends the process or faults the GPU.
+    /// </summary>
+    internal void ThrowIfExecutionModeChanged()
+    {
+        if (GpuKernelLoader.IsCpuFallbackMode != _isCpuFallback)
+        {
+            ThrowExecutionModeChanged(_isCpuFallback);
+        }
+    }
+
+    [DoesNotReturn]
+    private static void ThrowExecutionModeChanged(bool createdOnCpu) =>
+        throw new InvalidOperationException(createdOnCpu
+            ? "The GpuWorkspace was created in CPU fallback mode, so its numbers are in host memory, and it cannot " +
+              "be used on the GPU. Create a workspace after GpuKernelLoader.ForceCpuFallback is turned off."
+            : "The GpuWorkspace was created on the GPU, so its numbers are in device memory, and it cannot be used " +
+              "in CPU fallback mode. Create a workspace after GpuKernelLoader.ForceCpuFallback is turned on.");
+
+    /// <summary>
+    /// Runs the calling thread in the execution mode the workspace was created in until the scope is disposed. Only for
+    /// a release: a buffer must go back to the allocator it came from, and a <c>Dispose</c> must not throw because the
+    /// mode changed.
+    /// </summary>
+    internal ExecutionModeScope EnterOwnExecutionMode() => new(_isCpuFallback);
+
+    /// <summary>
+    /// Returns the buffer of <paramref name="handle"/> to the pool of this workspace, in any execution mode.
+    /// </summary>
+    internal void Free(GpuBigIntMemoryHandle handle) => OwnMemoryManager.Free(handle);
+
+    /// <summary>The execution mode of a workspace on the calling thread, and the previous one after it.</summary>
+    internal readonly ref struct ExecutionModeScope
+    {
+        private readonly bool _previous;
+
+        public ExecutionModeScope(bool cpuFallback)
+        {
+            _previous = GpuKernelLoader.ForceCpuFallback;
+            if (GpuKernelLoader.IsCpuFallbackMode != cpuFallback)
+            {
+                GpuKernelLoader.ForceCpuFallback = cpuFallback;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (GpuKernelLoader.ForceCpuFallback != _previous)
+            {
+                GpuKernelLoader.ForceCpuFallback = _previous;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the device words through which unconverged on-device corrections are reported, or <see langword="null"/> in
@@ -246,10 +361,9 @@ public class GpuWorkspace : IGpuResourceScope
     /// <param name="useIsolatedContext">
     /// Whether to create and use an isolated CUDA context instead of the shared global context. The calls that
     /// Curius makes for itself (allocations, frees, waits for its own streams) are made in relaxed capture mode, so
-    /// they work while any stream captures in global or thread-local mode, with three exceptions: a wait for the
+    /// they work while any stream captures in global or thread-local mode, with two exceptions: a wait for the
     /// stream of this workspace while that stream captures cannot be recorded, so an operation that reads a value back
-    /// throws <see cref="NotSupportedException"/> or, where it has no check of its own, fails with the error of the
-    /// driver and invalidates the capture; the first load of a module invalidates a capture; and the launch methods
+    /// throws <see cref="NotSupportedException"/> and the capture goes on; and the launch methods
     /// that Curius generates for kernels can call <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>,
     /// <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly, in Debug and Release builds, so call no generated
     /// launch method while another stream captures in global mode.
@@ -271,7 +385,7 @@ public class GpuWorkspace : IGpuResourceScope
         if (_isCpuFallback)
         {
             DeviceSmCount = 1;
-            _manager = new DefaultGpuMemoryManager(Provider, _stream);
+            _manager = new DefaultGpuMemoryManager(this, Provider, _stream);
             return;
         }
 
@@ -290,6 +404,7 @@ public class GpuWorkspace : IGpuResourceScope
                     IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
                 }
 
+#pragma warning disable RS0030 // Banned API: creates the stream that the gate guards
                 CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
                 _stream = stream;
 
@@ -298,8 +413,9 @@ public class GpuWorkspace : IGpuResourceScope
                 CudaDriverApi.cuDeviceGetAttribute(out var smCount,
                     CudaDriverApi.CuDeviceAttribute.MultiprocessorCount, device);
                 DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
+#pragma warning restore RS0030
 
-                _manager = new DefaultGpuMemoryManager(Provider, _stream);
+                _manager = new DefaultGpuMemoryManager(this, Provider, _stream, IsolatedContext.Handle);
                 CorrectionStatus = new GpuCorrectionStatus(Provider, _stream, IsolatedContext.Handle);
             }
         }
@@ -317,6 +433,7 @@ public class GpuWorkspace : IGpuResourceScope
     // current context stays what it was, and no thread keeps a context that another thread may destroy.
     private static IntPtr CreateIsolatedContext()
     {
+#pragma warning disable RS0030 // Banned API: creates a context, no stream
         CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
         CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
         var popped = CudaDriverApi.cuCtxPopCurrent_v2(out _);
@@ -324,6 +441,7 @@ public class GpuWorkspace : IGpuResourceScope
         {
             // The new context is still current on this thread: destroying it also takes it off the stack
             CudaDriverApi.cuCtxDestroy_v2(context);
+#pragma warning restore RS0030
             throw new CudaException(popped);
         }
 
@@ -350,26 +468,33 @@ public class GpuWorkspace : IGpuResourceScope
     /// A result did not fit in the buffer the caller chose, or an unsigned result was below zero (a domain error).
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// An on-device correction did not converge, or the workspace stream is capturing a CUDA graph, which cannot wait.
+    /// An on-device correction did not converge, the workspace stream is capturing a CUDA graph, which cannot wait, or
+    /// the workspace belongs to the other execution mode.
     /// </exception>
     /// <exception cref="AggregateException">Both a domain error and a correction failure were reported.</exception>
+    /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
     public void ThrowIfDeviceErrors()
     {
-        if (GpuKernelLoader.IsCpuFallbackMode)
+        ThrowIfExecutionModeChanged();
+        if (_isCpuFallback)
         {
             return;
         }
 
+        // Before the context is entered: Dispose destroyed an isolated one
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
         using (ActivateContext())
         {
-            if (CaptureChecks.IsCapturing(this))
+            if (CaptureGate.RunsDirectly(this))
+            {
+                Provider.SynchronizeStream(OperationStream);
+            }
+            else
             {
                 throw new InvalidOperationException(
                     "The workspace stream is capturing a CUDA graph, which cannot wait for the device; check " +
                     "after the graph is launched instead.");
             }
-
-            Provider.SynchronizeStream(Stream);
         }
     }
 
@@ -396,6 +521,7 @@ public class GpuWorkspace : IGpuResourceScope
             return;
         }
 
+        using var ownMode = EnterOwnExecutionMode();
         List<Exception>? exceptions = disposing ? [] : null;
 
         IDisposable? contextScope = null;
@@ -410,7 +536,8 @@ public class GpuWorkspace : IGpuResourceScope
                     contextScope = scope;
                     break;
                 case TeardownEntry.CpuFallback:
-                    // The disposing thread runs on the CPU: there is no context to enter, and the release goes on as before
+                    // Not expected: the disposing thread is in the mode of the workspace by now, and that mode is the
+                    // GPU. Without a context to enter, the release goes on as before
                     break;
                 case TeardownEntry.UnsupportedDriver:
                 case TeardownEntry.GlobalContextReset:
@@ -437,6 +564,11 @@ public class GpuWorkspace : IGpuResourceScope
             if (canReleaseDeviceObjects)
             {
                 ReleaseDeviceObjects(exceptions);
+            }
+            else
+            {
+                // The values that outlive the workspace ask the manager, which must not let them enter the context
+                _manager?.Abandon();
             }
         }
         finally
@@ -498,7 +630,7 @@ public class GpuWorkspace : IGpuResourceScope
         {
             // Abort and discard an uncommitted graph of a stream abandoned in a capturing state (e.g., due to an
             // exception), to prevent cross-test / cross-task contamination
-            CaptureChecks.EndLeakedCapture(_stream);
+            StreamCaptures.EndLeaked(_stream);
         }
         catch (Exception ex)
         {
@@ -553,7 +685,9 @@ public class GpuWorkspace : IGpuResourceScope
             // its stream is destroyed never returns the memory to the driver (#659), so wait for this stream (only
             // this one, not the whole device) before destroying it. A failed wait is reported, and the stream is
             // still destroyed.
+#pragma warning disable RS0030 // Banned API: teardown: waits for the stream before it goes
             CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(_stream));
+#pragma warning restore RS0030
             GpuKernelLoader.ThrowIfDeviceError();
         }
         catch (Exception ex)
@@ -563,7 +697,9 @@ public class GpuWorkspace : IGpuResourceScope
 
         try
         {
+#pragma warning disable RS0030 // Banned API: teardown
             CudaDriverApi.cuStreamDestroy(_stream);
+#pragma warning restore RS0030
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {
@@ -603,17 +739,18 @@ public class GpuWorkspace : IGpuResourceScope
     }
 
     /// <summary>
-    /// Reads the allocation counters of <see cref="MemoryManager"/>, also after the workspace has been disposed.
+    /// Reads the allocation counters of <see cref="MemoryManager"/>, also after the workspace has been disposed
+    /// and in the other execution mode.
     /// </summary>
     /// <returns>A snapshot of the counters; see <see cref="GpuMemoryStatistics"/>.</returns>
-    internal GpuMemoryStatistics GetMemoryStatistics() => ((DefaultGpuMemoryManager)MemoryManager).GetStatistics();
+    internal GpuMemoryStatistics GetMemoryStatistics() => OwnMemoryManager.GetStatistics();
 
     /// <summary>The total number of 32-bit words of the freed buffers the pool keeps for reuse.</summary>
-    internal long PooledWords => ((DefaultGpuMemoryManager)MemoryManager).PooledWords;
+    internal long PooledWords => OwnMemoryManager.PooledWords;
 
     /// <summary>Frees the buffers the pool keeps for reuse; see <see cref="PooledWords"/>.</summary>
     /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
-    internal void TrimMemoryPool() => ((DefaultGpuMemoryManager)MemoryManager).TrimPool();
+    internal void TrimMemoryPool() => OwnMemoryManager.TrimPool();
 
     /// <summary>
     /// Rents a temporary buffer from the pool; the caller owns it and returns it with <c>Dispose</c>.

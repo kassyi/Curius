@@ -40,7 +40,7 @@ The global context is the primary context of device 0 (`cuDevicePrimaryCtxRetain
 
 The driver calls that Curius makes for itself (an allocation, a free, a wait for its own stream, the instantiation of a graph) are made in relaxed capture mode, so they succeed while any stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal`, in every context, and the capture stays valid. A direct call of `CudaDriverApi` is the driver itself: a potentially unsafe call (an allocation, a free, an event query) made while a stream captures fails with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture, and in a context created with `cuCtxCreate`, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead (NVIDIA bug 7081224, driver 621.14 on Windows). `CudaStream.Synchronize`, `CudaEventTimer.Synchronize` and `CudaEventTimer.SynchronizeAsync` are calls of the user. `CudaStream.Synchronize` throws `NotSupportedException` for a stream that is capturing. The timer throws it when `Stop` recorded its end event while the stream captured (the event was never recorded, so ending the capture does not help: call `Stop` again outside a capture); `SynchronizeAsync` also needs the stream of `Stop` alive until the wait completes, because it enqueues a host function on it. Otherwise they are the driver call, so they are refused while another stream captures in global mode.
 
-Two kinds of calls are not relaxed. The first load of a module while another stream captures still uses legacy-stream calls, so it invalidates that capture: load every module before the capture starts. The launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds; which of them a launch method calls depends on its form, its arguments and its returned value, so call no generated launch method while another stream captures in global mode. While another stream captures in global mode the driver refuses them and the capture is invalidated, and in a context created with `cuCtxCreate` they can hit the same driver bug as above.
+The first load of a module writes the globals of the module on a stream of its own, so a module can load while another stream captures. One kind of call is not relaxed. The launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds; which of them a launch method calls depends on its form, its arguments and its returned value, so call no generated launch method while another stream captures in global mode. While another stream captures in global mode the driver refuses them and the capture is invalidated, and in a context created with `cuCtxCreate` they can hit the same driver bug as above.
 
 A graph does not own the buffers it uses. A device buffer that a captured operation reads or writes must stay alive until the graph and every executable graph instantiated from it are destroyed: releasing it earlier, also in relaxed mode, leaves the graph with an address that the driver may give to another allocation.
 
@@ -51,6 +51,9 @@ Gets or sets a value indicating whether to forcibly emulate the GPU runtime on C
 ```csharp
 public static bool ForceCpuFallback { get; set; }
 ```
+
+A `GpuWorkspace` belongs to the mode it was created in. Using the workspace or its numbers in the other mode throws
+`InvalidOperationException`; disposing them works in either mode.
 
 ## IsCpuFallbackMode
 

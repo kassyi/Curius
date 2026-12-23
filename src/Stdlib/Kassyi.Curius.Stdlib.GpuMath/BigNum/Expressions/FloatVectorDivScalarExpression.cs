@@ -12,7 +12,6 @@ internal sealed class FloatVectorDivScalarExpression(
 
     protected override bool DividesByZero(GpuWorkspace workspace, FloatVectorScalarOperands operands)
     {
-        ZeroDivisorCheck.ThrowIfCapturingScalarTest(workspace);
         return new GpuBigUIntView(workspace, operands.Scalar.Significand).IsZero();
     }
 
@@ -28,6 +27,6 @@ internal sealed class FloatVectorDivScalarExpression(
         using var scratch = DivModScratch.Rent(workspace, ctx.FloatOp.Core, gridDimX);
         ctx.Scratch = scratch?.ToProxy() ?? default;
         GpuBigIntVectorKernels.LaunchVectorFloatDivScalarKernelPtr(
-            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.OperationStream);
     }
 }

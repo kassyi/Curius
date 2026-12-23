@@ -5,6 +5,11 @@ name: Review gate
 # main ruleset requires this status, so a pull request that nobody reviewed cannot be merged. Agents and people share
 # one account, which cannot approve its own pull requests, so GitHub's required approvals cannot do this.
 #
+# A reviewed pull request must also keep the provisional diagnostics (provisional.yml) in step with their issues: it may
+# not close an issue whose entry stays, or remove the entry of an issue it leaves open
+# (scripts/human/check-provisional-diagnostics.js, run from the default branch). It is part of this gate because the
+# main ruleset requires no other status that a pull request cannot change.
+#
 # The result is written as a commit status through the API instead of as the job's own check: a run started by a
 # comment is not attached to the pull request's head commit. Every run reads the current state of the pull request, so
 # the last run decides. A manual run checks every open pull request.
@@ -23,6 +28,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: read
   statuses: write
   pull-requests: read
   issues: read
@@ -38,6 +44,11 @@ jobs:
     if: github.event_name != 'issue_comment' || github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Set the review-gate status
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,7 +62,7 @@ jobs:
 
           check() {
             local pr="$1"
-            local head labels comments reviews state description
+            local head labels comments reviews state description problems
             head=$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)
             labels=$(gh api --paginate "repos/$REPO/issues/$pr/labels" \
               --jq '[.[] | select(.name == "agent-reviewed" or .name == "human-reviewed")] | length' \
@@ -69,6 +80,13 @@ jobs:
             elif [ $((comments + reviews)) -eq 0 ]; then
               state=failure
               description="Needs at least one review comment by a person"
+            elif ! problems=$(node scripts/human/check-provisional-diagnostics.js --pr "$pr" --repo "$REPO"); then
+              # Without a problem in the output, the state could not be read; the log has the error
+              state=failure
+              description="${problems:-Could not check the provisional diagnostics; see the log and run the gate again}"
+              echo "$description"
+              # A status holds one line of at most 140 characters
+              description=$(head -n 1 <<<"$description" | cut -c 1-140)
             else
               state=success
               description="Reviewed: label and $((comments + reviews)) comment(s) or review(s)"

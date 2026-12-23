@@ -19,6 +19,10 @@ public static partial class Functions
     [GpuDeviceFunction]
     public static void AddLocationLast(int[] a) => Interlocked.Add(value: 5, location1: ref a[0]);
 
+    // A method of a library that may change its struct, on an element
+    [GpuDeviceFunction]
+    public static bool LibraryMethodOnElement(System.Collections.Generic.List<int>.Enumerator[] a) => a[0].MoveNext();
+
     // Volatile with the location named: the argument is told by its parameter
     [GpuDeviceFunction]
     public static int VolatileReadNamed(int[] a) => Volatile.Read(location: ref a[0]);

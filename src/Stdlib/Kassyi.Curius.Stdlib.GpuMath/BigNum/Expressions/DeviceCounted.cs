@@ -79,14 +79,13 @@ internal static class DeviceCounted
     /// <c>System.Linq</c> runs every projection that a count enumerates; a node that cannot throw is not evaluated.
     /// </summary>
     /// <exception cref="NotSupportedException">
-    /// The node can throw and the workspace stream is capturing a CUDA graph (checked before any work, so that the
-    /// capture stays valid), or the workspace runs under the CPU fallback.
+    /// The node can throw and the workspace stream is capturing a CUDA graph (the check reads its result from the
+    /// device), or the workspace runs under the CPU fallback.
     /// </exception>
     public static void EvaluateIfMayThrow(IGpuBigIntVectorExpression node, GpuWorkspace workspace)
     {
         if (VectorEffects.MayThrow(node))
         {
-            ThrowIfCapturingChecks(workspace);
             Evaluate(node, workspace);
         }
     }
@@ -96,7 +95,6 @@ internal static class DeviceCounted
     {
         if (VectorEffects.MayThrow(node))
         {
-            ThrowIfCapturingChecks(workspace);
             Evaluate(node, workspace);
         }
     }
@@ -106,16 +104,9 @@ internal static class DeviceCounted
     {
         if (VectorEffects.MayThrow(node))
         {
-            ThrowIfCapturingChecks(workspace);
             Evaluate(node, workspace);
         }
     }
-
-    // The checks of a division, a square root or of the lengths read their result back from the device
-    private static void ThrowIfCapturingChecks(GpuWorkspace workspace) =>
-        CaptureChecks.ThrowIfCapturing(workspace,
-            "The check of a division, a square root or the lengths of a counted vector",
-            "Count a chain without them in a graph, or count this one without a graph.");
 
     /// <summary>
     /// The public result of an evaluation: the storage itself for a host count; for a device count, the count is read
@@ -178,11 +169,14 @@ internal static class DeviceCounted
                 "Combine the predicates into one Where (p.And(q)).");
     }
 
-    /// <summary>Throws when the workspace stream is capturing a CUDA graph, which cannot record a host read.</summary>
+    /// <summary>
+    /// Throws when the workspace stream is capturing a CUDA graph, which cannot record a host read. Only the message and
+    /// the exception type differ from what the read itself would throw.
+    /// </summary>
     /// <exception cref="InvalidOperationException">The stream is capturing.</exception>
     public static void ThrowIfCapturing(GpuWorkspace workspace)
     {
-        if (CaptureChecks.IsCapturing(workspace))
+        if (!CaptureGate.RunsDirectly(workspace))
         {
             throw new InvalidOperationException(
                 "The length of a filtered vector is known only on the device and cannot be read while a CUDA graph is " +
