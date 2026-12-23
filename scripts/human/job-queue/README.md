@@ -475,7 +475,11 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     -   *In use.* Only after `mode tuned`, which starts at the number; every 30 minutes it moves by at most one job
         towards a new one. `mode fixed <n>` ends it. In `grant-mode.json` it is a fixed mode with `tuned`, so an older
         scheduler keeps running the last number.
-    -   The record needs the memory watch, which runs on Windows only; elsewhere nothing is measured and `tune` says so.
+    -   The record needs the memory watch, which runs on Windows only; elsewhere nothing is measured, and `tune`,
+        `status` and `mode tuned` say so.
+    -   *Limits.* The answer is worked out in the scheduler's own thread, once per block: 0.2 s with 64 GB and 24 slots,
+        about 4 s with 512 GB and 128 slots. A machine that runs fewer than about 29 jobs a day never has 400 in the two
+        weeks that the record keeps, and stays at 2.
 -   **Priorities** (`priority.ts`, `job-queue.js priority`): a job belongs to the chat that queued it (its `session`), and
     a person, or the chat that manages the others, gives a chat a priority; the queue cannot know what matters, and a
     chat does not choose its own. A chat that takes over the work of another one gets the priority of that chat

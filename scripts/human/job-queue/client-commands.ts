@@ -29,7 +29,15 @@ import type { NamedChat } from "./plugin-api.ts";
 import type { PluginHost } from "./plugin-host.ts";
 import { describeExclusive } from "./exclusive.ts";
 import { describeGrantMode, type GrantModeName, type GrantModeStatus } from "./grant-mode.ts";
-import { chosenBudget, tunePrompt, tuneScreen, tuneSetLines, tuneStatusLines, type TuneStatus } from "./job-tuner.ts";
+import {
+  chosenBudget,
+  tunePrompt,
+  tunedModeLines,
+  tuneScreen,
+  tuneSetLines,
+  tuneStatusLines,
+  type TuneStatus,
+} from "./job-tuner.ts";
 import * as readline from "node:readline";
 
 function gigabytes(mb: number): string {
@@ -549,7 +557,12 @@ export async function changeMode(port: number, mode: GrantModeName | "tuned" | "
     return;
   }
   const verb = mode === "" ? "mode" : reply.changed === true ? "mode now" : "mode already";
-  process.stdout.write(`${verb} ${describeGrantMode(reply.grantMode as GrantModeStatus)}\n`);
+  const grantMode = reply.grantMode as GrantModeStatus;
+  const lines = [`${verb} ${describeGrantMode(grantMode)}`];
+  if (reply.tune !== undefined) {
+    lines.push(...tunedModeLines(reply.tune as TuneStatus, grantMode));
+  }
+  process.stdout.write(`${lines.join("\n")}\n`);
   if (reply.kept !== true) {
     process.stdout.write("the mode could not be saved (server.log says why): the next scheduler will not have it\n");
     process.exitCode = 1;

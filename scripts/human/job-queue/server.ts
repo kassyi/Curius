@@ -1091,6 +1091,9 @@ export class JobServer {
       return;
     }
     const sample = (): void => {
+      if (this.stopping) {
+        return; // the record is saved already
+      }
       let mb = Number.NaN;
       try {
         mb = read();
@@ -1113,7 +1116,6 @@ export class JobServer {
     const { options, scheduler } = this;
     setInterval(() => void this.observer.observe(), OrphanPollMs).unref();
     void this.memory.start();
-    this.recordFreeMemory();
     this.server.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code === "EADDRINUSE") {
         this.log(`port ${options.port} is in use; another scheduler runs`);
@@ -1130,8 +1132,11 @@ export class JobServer {
       );
       // Only the scheduler that owns the port restores. A current state file holds every job: the slots of the running
       // ones count from the first event, so nothing needs to wait.
+      // The free memory is read after that: a reading can move the number of jobs of mode tuned, which grants and saves
+      // the state, and before the restore that would save an empty one over the file.
       if (this.store.restore() === "current") {
         scheduler.holdUntil = Date.now();
+        this.recordFreeMemory();
         this.settle();
         return;
       }
@@ -1140,6 +1145,7 @@ export class JobServer {
       // nothing is granted (holdUntil stays Infinity) before settle has run with the re-registered jobs.
       setTimeout(() => {
         scheduler.holdUntil = Date.now();
+        this.recordFreeMemory();
         this.pendingAwaits.splice(0).forEach(({ socket, id }) => this.awaitJob(socket, id));
         this.settle();
       }, StartupGraceMs);
@@ -1148,12 +1154,21 @@ export class JobServer {
     // between two events, so grant again now and then while jobs wait
     setInterval(() => this.settle(), RegrantMs).unref();
     setInterval(() => {
-      // A paused queue stays: the scheduler would forget the pause when it exits
-      if (scheduler.isIdle() && !scheduler.paused && Date.now() - this.idleSince >= IdleExitMs) {
-        this.log("idle; exiting");
-        this.tuner?.record.flush();
+      if (this.leavesIdle()) {
         process.exit(0);
       }
     }, 60 * 1000).unref();
+  }
+
+  /** Whether nothing was queued for IdleExitMs, so that the scheduler exits; the record is then saved. */
+  private leavesIdle(now = Date.now()): boolean {
+    const { scheduler } = this;
+    // A paused queue stays: the scheduler would forget the pause when it exits
+    if (!scheduler.isIdle() || scheduler.paused || now - this.idleSince < IdleExitMs) {
+      return false;
+    }
+    this.log("idle; exiting");
+    this.tuner?.record.flush();
+    return true;
   }
 }

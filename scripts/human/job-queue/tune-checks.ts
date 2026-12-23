@@ -3,13 +3,20 @@
 // the wire with the mode that uses the number. Run by the self-test.
 
 import type * as Assert from "node:assert";
+import { spawn } from "node:child_process";
 import * as fs from "node:fs";
-import type * as net from "node:net";
+import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
 import { parseArgs } from "./cli.ts";
 import { request } from "./client-connect.ts";
-import { FreeMemorySampleMs } from "./constants.ts";
+import {
+  EntryScript,
+  FreeMemorySampleMs,
+  IdleExitMs,
+  MemoryHeadroomVariable,
+  StateDirectoryVariable,
+} from "./constants.ts";
 import { readGrantMode } from "./grant-mode.ts";
 import {
   BinMb,
@@ -34,7 +41,9 @@ import {
   parseBudget,
   StartJobs,
   stepTowards,
+  tunedModeLines,
   tuneScreen,
+  tuneSetLines,
   tuneStatusLines,
 } from "./job-tuner.ts";
 import { BlockMs, MemoryUseRecord, UncountedMb, UseKeepMs } from "./memory-use.ts";
@@ -110,6 +119,9 @@ export function checkSlowdown(assert: AssertModule): void {
   assert.strictEqual(measureSlowdown(runs(SlowdownRuns)), undefined, "a run of each command tells nothing alone");
   const single = Array.from({ length: 300 }, (_, i) => ({ key: `c${i}`, ms: 1000 + i, others: i % 5 }));
   assert.strictEqual(measureSlowdown(single), undefined, "no command ran twice");
+  // Ten commands take ten means from the runs, and the slope takes one more
+  assert.strictEqual(measureSlowdown(runs(SlowdownRuns + 10)), undefined);
+  assert.ok(measureSlowdown(runs(SlowdownRuns + 11)) !== undefined, "one run more is enough");
   // A slope of 0.2 % per job in a spread of a tenth: positive, and far within its error
   const flat = runs(200).map((run, i) => ({
     ...run,
@@ -133,6 +145,11 @@ export function checkSettledJobs(assert: AssertModule): void {
   assert.strictEqual(jobsWithin(split.whole, 0.04), 4, "the whole record allows four");
   assert.strictEqual(settledJobs(split, 0.04), 2, "but many draws take the full block twice");
   assert.deepStrictEqual(drawShares(one, 9 * BinMb, 10), split, "the same record gives the same answer");
+  // 95 % of the draws have to agree: ten of 200 may say less, eleven may not
+  const draws = (less: number): number[][] =>
+    Array.from({ length: 200 }, (_, i) => (i < less ? [0, 0, 1, 1] : [0, 0, 0, 0]));
+  assert.strictEqual(settledJobs({ whole: [0, 0, 0, 0], drawn: draws(10) }, 0.005), 4);
+  assert.strictEqual(settledJobs({ whole: [0, 0, 0, 0], drawn: draws(11) }, 0.005), 2);
   // Never more than the whole record allows, however many draws would
   assert.strictEqual(settledJobs({ whole: [0, 1], drawn: [[0, 0, 0]] }, 0.005), 1);
   assert.strictEqual(settledJobs({ whole: [], drawn: [] }, 0.005), 1);
@@ -180,8 +197,10 @@ export async function checkMemoryUseRecord(assert: AssertModule): Promise<void> 
     assert.ok(!fs.existsSync(file) || !fs.readFileSync(file, "utf8").includes('"x"'), "no command in the file");
 
     assert.strictEqual(read(Start + BlockMs, 5000, [[5, 1]]), true, "the next block");
+    assert.strictEqual(read(Start + 2 * BlockMs, 5000, []), true);
+    assert.strictEqual(record.measured().length, 2, "a block without a job is not one to draw");
     record.save();
-    const again = new MemoryUseRecord(file, log, Start + BlockMs);
+    const again = new MemoryUseRecord(file, log, Start + 2 * BlockMs);
     assert.deepStrictEqual([again.counted(), again.measured()], [record.counted(), record.measured()]);
     assert.deepStrictEqual(again.runs, record.runs);
     assert.strictEqual(new MemoryUseRecord(file, log, Start + UseKeepMs).measured().length, 1, "the old block is gone");
@@ -202,6 +221,36 @@ export async function checkMemoryUseRecord(assert: AssertModule): Promise<void> 
       assert.strictEqual(new MemoryUseRecord(file, log, Start).measured().length, 0, bad.slice(0, 80));
       assert.strictEqual(lines.length, 1, `${bad.slice(0, 80)} is reported`);
     }
+  });
+}
+
+/** A job that runs over the end of a block, runs of one command in two worktrees, and more runs than are kept. */
+export async function checkRunsOfUse(assert: AssertModule): Promise<void> {
+  await withDirectory((directory) => {
+    const file = path.join(directory, "memory-use.json");
+    const record = new MemoryUseRecord(file, () => {}, Start);
+    const read = (at: number, ids: number[]) =>
+      record.add({ at, totalMb: 10000, freeMb: 5000, reserveMb: 0, held: new Map(ids.map((id) => [id, 100])) });
+    read(Start, [1, 2, 3]);
+    read(Start + BlockMs, [1]);
+    assert.strictEqual(record.counted().jobs, 3, "counted in its first block only");
+    const at = Start + BlockMs;
+    record.ended(1, { command: "x", worktree: "one", ms: 90000 }, at);
+    assert.strictEqual(record.runs[0]?.others, 1, "two beside it in the first block, none in the second");
+    record.ended(1, { command: "x", worktree: "one", ms: 90000 }, at);
+    assert.strictEqual(record.runs.length, 1, "a job ends once");
+    record.ended(2, { command: "x", worktree: "two", ms: 90000 }, at);
+    record.ended(3, { command: "x", worktree: "one", ms: 90000 }, at);
+    const [one, two, three] = record.runs.map(({ key }) => key);
+    assert.ok(one !== two && one === three, "another worktree is another command");
+
+    for (let id = 10; id < 3010; id++) {
+      read(at + id, [id]);
+      record.ended(id, { command: "y", worktree: "w", ms: 60000 + id }, at + id);
+    }
+    record.flush();
+    const { runs } = new MemoryUseRecord(file, () => {}, at + 3010);
+    assert.deepStrictEqual([runs.length, runs[0]?.ms, runs.at(-1)?.ms], [3000, 60010, 63009], "the last ones are kept");
   });
 }
 
@@ -291,6 +340,22 @@ export async function checkJobTuner(assert: AssertModule): Promise<void> {
     assert.strictEqual(tunerIn(directory).budgetMinutes, DefaultBudgetMinutes, "a damaged file is the default");
   });
   await withDirectory((directory) => {
+    // The answer is worked out again when a block ended, not only when it is old
+    const tuner = tunerIn(path.join(directory, "block"));
+    tuner.read(Start, 40000, new Map([[1, 2000]]));
+    const first = tuner.status(true, Start + BlockMs - 1).memoryJobs;
+    tuner.read(Start + BlockMs, 40000, new Map([[2, 6000]]));
+    const second = tuner.status(true, Start + BlockMs).memoryJobs;
+    assert.ok(first !== undefined && second !== undefined && second < first, `${first}, then ${second}`);
+    // ... and when it is as old as a block, without a reading that ended one
+    for (let k = 1; k <= 40; k++) {
+      tuner.read(Start + BlockMs + k, 40000, new Map([[2, 20000]]));
+    }
+    assert.strictEqual(tuner.status(true, Start + 2 * BlockMs - 1).memoryJobs, second);
+    const third = tuner.status(true, Start + 2 * BlockMs).memoryJobs;
+    assert.ok(third !== undefined && third < second, `${second}, then ${third}`);
+  });
+  await withDirectory((directory) => {
     // Many jobs in little time are not enough either way round
     const tuner = tunerIn(directory);
     const at = fill(tuner, 24, 10);
@@ -333,6 +398,22 @@ export async function checkTuneText(assert: AssertModule): Promise<void> {
     assert.match(tuneStatusLines(status, false)[0] ?? "", /^tune 20 jobs at once .*not in use, mode tuned uses it$/);
     assert.ok(!(tuneStatusLines(status, true)[0] ?? "").includes("not in use"));
     assert.match(describeTune({ ...status, wholeJobs: 21 })[0] ?? "", /21 is likely enough too/);
+
+    // Whoever sets the budget or the mode reads that nothing is measured, and that the number in use follows in steps
+    const blind = { ...status, measuring: false };
+    const fixed = { mode: "fixed", fixedJobs: 4 } as const;
+    const nothing = /nothing is being measured/;
+    assert.deepStrictEqual(tunedModeLines(status, { ...fixed, fixedJobs: 20, tuned: true }), []);
+    assert.deepStrictEqual(tunedModeLines(status, { ...fixed, tuned: true }), [
+      "on the way to 20: one job more or less every 30 minutes",
+    ]);
+    assert.match(tunedModeLines(blind, { ...fixed, fixedJobs: 20, tuned: true }).join("\n"), nothing);
+    for (const mode of [fixed, { ...fixed, tuned: true as const }]) {
+      assert.match(tuneSetLines(blind, mode).join("\n"), nothing);
+      assert.doesNotMatch(tuneSetLines(status, mode).join("\n"), nothing);
+    }
+    assert.match(tuneSetLines(status, { ...fixed, tuned: true }).join("\n"), /on the way to 20/);
+    assert.match(tuneSetLines(status, fixed).join("\n"), /not in use/);
   });
   const parsed = (...args: string[]) => {
     const { mode, budgetMinutes, grantMode } = parseArgs(args);
@@ -392,16 +473,48 @@ export async function checkTuneCommand(assert: AssertModule): Promise<void> {
       assert.strictEqual(server["heldByJob"](0), undefined, "one is not known now, so none is");
       seen.clear();
 
+      // Only a run seen from its grant to its good end is timed
+      const run = (id: number, adopted: boolean): ServerJob => {
+        const job = server.createJob({ type: "x", command: "make", cwd: directory }, id, "running");
+        job.grantedAt = Date.now() - 120000;
+        job.adopted = adopted;
+        server.tuner?.record.add({ at: id, totalMb: 9, freeMb: 9, reserveMb: 0, held: new Map([[id, 1]]) });
+        return job;
+      };
+      server.finish(run(21, false), "failed", "done");
+      server.finish(run(22, true), "succeeded", "done");
+      assert.strictEqual(server.tuner?.record.runs.length, 0);
+      server.finish(run(23, false), "succeeded", "done");
+      assert.strictEqual(server.tuner?.record.runs.length, 1);
+
+      // An idle exit saves what the tenth reading has not
+      const record = path.join(directory, "memory-use.json");
+      assert.ok(!fs.existsSync(record));
+      const later = Date.now() + 2 * IdleExitMs;
+      server.scheduler.paused = true;
+      assert.strictEqual(server["leavesIdle"](later), false, "a paused queue stays");
+      server.scheduler.paused = false;
+      assert.deepStrictEqual([server["leavesIdle"](), fs.existsSync(record)], [false, false]);
+      assert.deepStrictEqual([server["leavesIdle"](later), fs.existsSync(record)], [true, true]);
+
       assert.strictEqual((await ask({ type: "mode", mode: "tuned", fixedJobs: 3 }))?.code, "bad-mode");
       const tuned = await ask({ type: "mode", mode: "tuned" });
       const mode = { mode: "fixed", fixedJobs: StartJobs, tuned: true };
+      assert.strictEqual((tuned?.tune as typeof status | undefined)?.measuring, false, "mode tuned can say so");
       assert.deepStrictEqual([tuned?.grantMode, tuned?.changed, tuned?.kept], [mode, true, true]);
       assert.strictEqual((await ask({ type: "mode", mode: "tuned" }))?.changed, false);
       const whole = await ask({ type: "status" });
       assert.deepStrictEqual([whole?.grantMode, (whole?.tune as typeof status).budgetMinutes], [mode, 15]);
       server.scheduler.fixedJobs = 5;
+      let settled = 0;
+      const settle = server.settle.bind(server);
+      server.settle = () => {
+        settled++;
+        settle();
+      };
       server["followTuner"]();
       assert.strictEqual(server.scheduler.fixedJobs, 4, "one job at a time");
+      assert.strictEqual(settled, 1, "a job that waited for the number starts now");
       assert.deepStrictEqual(
         readGrantMode(file, () => {}),
         { mode: "fixed", fixedJobs: 4, tuned: true },
@@ -433,14 +546,76 @@ export async function checkTuneCommand(assert: AssertModule): Promise<void> {
   });
 }
 
+/**
+ * A scheduler that starts in mode tuned: its first reading moves the number and saves the state, which must hold the
+ * pause, the jobs and the outcomes of the file by then. Without a file it reads after the startup grace. Its stop saves
+ * the reading.
+ */
+export async function checkTunedStart(assert: AssertModule): Promise<void> {
+  await Promise.all([startTuned(assert, true), startTuned(assert, false)]);
+}
+
+async function startTuned(assert: AssertModule, withFile: boolean): Promise<void> {
+  await withDirectory(async (directory) => {
+    const port = await new Promise<number>((resolve) => {
+      const probe = net.createServer().listen(0, "127.0.0.1", () => {
+        const free = (probe.address() as net.AddressInfo).port;
+        probe.close(() => resolve(free));
+      });
+    });
+    const write = (name: string, value: object) => fs.writeFileSync(path.join(directory, name), JSON.stringify(value));
+    write("grant-mode.json", { mode: "fixed", fixedJobs: 5, tuned: true });
+    const waiting = { id: 8999, weight: 1, pid: process.pid, command: "x", cwd: directory, queuedAt: Date.now() };
+    if (withFile) {
+      write(`jobs-${port}.json`, {
+        ...{ format: 2, nextId: 9000, jobs: [], waiting: [waiting], provisional: [], pending: [8999] },
+        ...{ ended: [[8998, "succeeded"]], paused: true, pausedAt: Date.now() },
+      });
+    }
+    const env: NodeJS.ProcessEnv = { ...process.env, [StateDirectoryVariable]: directory };
+    delete env[MemoryHeadroomVariable];
+    const args = [EntryScript, "serve", "--port", String(port), "--slots", "4", "--no-memory-watch"];
+    const child = spawn(process.execPath, args, { env, stdio: "ignore", windowsHide: true });
+    const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+    try {
+      const jobs = async () => {
+        const status = await request(port, { type: "status" });
+        return (status?.grantMode as { fixedJobs?: number } | undefined)?.fixedJobs;
+      };
+      for (const end = Date.now() + 60000; (await jobs()) !== 4; ) {
+        assert.ok(Date.now() < end, "the first reading moves the number from 5 to 4");
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      const saved = JSON.parse(fs.readFileSync(path.join(directory, `jobs-${port}.json`), "utf8"));
+      const state = [saved.paused ?? false, saved.waiting.map(({ id }: { id: number }) => id), saved.ended];
+      assert.deepStrictEqual(state, withFile ? [true, [8999], [[8998, "succeeded"]]] : [false, [], []]);
+      const record = path.join(directory, "memory-use.json");
+      assert.ok(!fs.existsSync(record), "one reading is not saved at once");
+      await request(port, { type: "stop" });
+      await exited;
+      const { blocks } = JSON.parse(fs.readFileSync(record, "utf8")) as { blocks: { readings: number }[] };
+      assert.deepStrictEqual(
+        blocks.map(({ readings }) => readings),
+        [1],
+        "but at the stop; and the first reading moved the number, not the next one",
+      );
+    } finally {
+      child.kill();
+      await exited;
+    }
+  });
+}
+
 export const TuneChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   checkShortShares,
   checkJobLimits,
   checkSlowdown,
   checkSettledJobs,
   checkMemoryUseRecord,
+  checkRunsOfUse,
   checkSmallAndUnsavedUse,
   checkJobTuner,
   checkTuneText,
   checkTuneCommand,
+  checkTunedStart,
 };

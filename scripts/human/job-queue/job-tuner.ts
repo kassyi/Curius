@@ -203,7 +203,21 @@ export function describeTune(status: TuneStatus): string[] {
       (slowdown !== undefined
         ? `, one more job slows the others by ${(100 * slowdown.share).toFixed(0)} % (CPU limit ${status.cpuJobs})`
         : `, slowdown per job not known yet (up to ${status.slots} slots)`),
-    ...(status.measuring ? [] : ["nothing is being measured: the memory watch does not run (Windows only)"]),
+    ...measuringLines(status),
+  ];
+}
+
+/** Says when the number cannot follow this machine, wherever a person sets or reads it. */
+const measuringLines = (status: TuneStatus): string[] =>
+  status.measuring ? [] : ["nothing is being measured: the memory watch does not run (Windows only)"];
+
+/** What mode prints under its own line in mode tuned: where the number in use goes, and whether it can follow at all. */
+export function tunedModeLines(status: TuneStatus, mode: GrantModeStatus): string[] {
+  return [
+    ...(mode.fixedJobs !== status.jobs
+      ? [`on the way to ${status.jobs}: one job more or less every ${BlockMs / 60000} minutes`]
+      : []),
+    ...measuringLines(status),
   ];
 }
 
@@ -218,8 +232,12 @@ export function tuneSetLines(status: TuneStatus, mode: GrantModeStatus): string[
   return [
     `budget now ${status.budgetMinutes} min a day: ${describeTune(status)[0]}`,
     ...(mode.tuned === true
-      ? []
-      : [`not in use: mode ${describeGrantMode(mode)}`, '"job-queue.js mode tuned" uses the number']),
+      ? tunedModeLines(status, mode)
+      : [
+          `not in use: mode ${describeGrantMode(mode)}`,
+          '"job-queue.js mode tuned" uses the number',
+          ...measuringLines(status),
+        ]),
   ];
 }
 

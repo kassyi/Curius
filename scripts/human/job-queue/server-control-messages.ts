@@ -10,7 +10,7 @@ import { describeRemote } from "./remote/spec.ts";
 import { describeResource } from "./resources.ts";
 import { describeJob, type ServerJob } from "./server-job.ts";
 import type { JobServer } from "./server.ts";
-import { isFixedJobs, isGrantModeName, type GrantMode } from "./grant-mode.ts";
+import { isFixedJobs, isGrantModeName, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import { BudgetForm, isBudget } from "./job-tuner.ts";
 import { isPriorityLevel, isPriorityText } from "./priority.ts";
 
@@ -319,7 +319,7 @@ function changeMode(server: JobServer, message: Incoming): ServerMessage {
     return NoHeadroom;
   }
   if (mode === undefined && fixedJobs === undefined) {
-    return { type: "mode-result", grantMode: before, changed: false, kept: server.grantModeKept };
+    return modeResult(server, before, false, server.grantModeKept);
   }
   if (mode === "tuned" && fixedJobs === undefined) {
     const tuned = server.tunedMode();
@@ -341,7 +341,12 @@ function switchMode(server: JobServer, before: GrantMode, next: GrantMode): Serv
     next.fixedJobs !== before.fixedJobs ||
     (next.tuned ?? false) !== (before.tuned ?? false);
   const kept = server.setGrantMode(next);
-  return { type: "mode-result", grantMode: server.grantModeStatus() ?? before, changed, kept };
+  return modeResult(server, server.grantModeStatus() ?? before, changed, kept);
+}
+
+function modeResult(server: JobServer, grantMode: GrantModeStatus, changed: boolean, kept: boolean): ServerMessage {
+  const tune = grantMode.tuned === true ? server.tuneStatus() : undefined;
+  return { type: "mode-result", grantMode, changed, kept, ...(tune !== undefined ? { tune } : {}) };
 }
 
 /** tune: what this machine's record says, with a new budget when one is given. It never switches the mode. */

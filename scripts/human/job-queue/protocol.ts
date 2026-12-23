@@ -352,8 +352,11 @@ export type ServerMessage =
   | { type: "resolved"; id: number }
   /** The answer of pause and resume: the queue's state now, and whether this call changed it. */
   | { type: "pause-result"; paused: boolean; changed: boolean; running: number; waiting: number; pausedAt: number }
-  /** The answer of mode: the mode now, whether this call changed it, and whether a later scheduler will keep it. */
-  | { type: "mode-result"; grantMode: GrantModeStatus; changed: boolean; kept: boolean }
+  /**
+   * The answer of mode: the mode now, whether this call changed it, and whether a later scheduler will keep it; for
+   * tuned also what the number comes from.
+   */
+  | { type: "mode-result"; grantMode: GrantModeStatus; changed: boolean; kept: boolean; tune?: TuneStatus }
   /** The answer of tune: what was worked out, the mode it is used in or not, and whether the budget is saved. */
   | { type: "tune-result"; tune: TuneStatus; grantMode: GrantModeStatus; kept: boolean }
   /** The answer of priority: the priorities now, whether this call changed them, and whether they are saved. */
