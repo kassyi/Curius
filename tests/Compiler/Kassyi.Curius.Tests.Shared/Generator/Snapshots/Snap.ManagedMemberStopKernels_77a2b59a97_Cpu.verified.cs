@@ -407,7 +407,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.ConstructorKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("ConstructorKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("ConstructorKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_ConstructorKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_ConstructorKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ConstructorKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -599,7 +599,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.ConstructorBarrierKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("ConstructorBarrierKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("ConstructorBarrierKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_ConstructorBarrierKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_ConstructorBarrierKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ConstructorBarrierKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -653,9 +653,9 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=([&]() {
+__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder(([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder __curius_tmp{}; __curius_tmp.__curius_mb_X = 3; return __curius_tmp; }
-()).__curius_mb_Boxed();
+())).__curius_mb_Boxed();
 __curius_state=-1;
 return;
 }
@@ -761,7 +761,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.ThroughCopyKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopHolder.Boxed', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("ThroughCopyKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("ThroughCopyKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_ThroughCopyKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_ThroughCopyKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ThroughCopyKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -907,7 +907,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.ThroughFunctionKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("ThroughFunctionKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("ThroughFunctionKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_ThroughFunctionKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_ThroughFunctionKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ThroughFunctionKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -1064,7 +1064,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.LibraryMemberKernel", "it reaches 'Kassyi.Curius.Tests.DeviceLibrary.LibMacroBox constructor', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("LibraryMemberKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.DeviceLibrary.LibMacroBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("LibraryMemberKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.DeviceLibrary.LibMacroBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_LibraryMemberKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_LibraryMemberKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__LibraryMemberKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -1210,7 +1210,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.LibraryFunctionKernel", "it reaches LibMacroBox.Box() of another assembly, whose C# meaning only the generated code gives");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("LibraryFunctionKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.DeviceLibrary.LibMacroBox.Box(int)' needs a rewrite (of an operator macro, for example) that it does not get: it runs a member in the assembly 'Kassyi.Curius.Tests.DeviceLibrary' that has no copy there. Build that assembly without CURI0135 warnings. (CURI0135)");
+throw new global::System.NotSupportedException("LibraryFunctionKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.DeviceLibrary.LibMacroBox.Box(int)' needs a rewrite (of an operator macro, for example) that it does not get: it runs a member in the assembly 'Kassyi.Curius.Tests.DeviceLibrary' that has no copy there. Build that assembly without CURI0138 warnings. (CURI0138)");
 }
 __curius_delegate_LibraryFunctionKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_LibraryFunctionKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__LibraryFunctionKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -1371,7 +1371,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.MacroTargetKernel", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("MacroTargetKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("MacroTargetKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_MacroTargetKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_MacroTargetKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__MacroTargetKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -1577,7 +1577,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.MacroTargetInCopyKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopTargetScope.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("MacroTargetInCopyKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("MacroTargetInCopyKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopBox constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_MacroTargetInCopyKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_MacroTargetInCopyKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__MacroTargetInCopyKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -1859,7 +1859,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.GenericConstructorKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("GenericConstructorKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("GenericConstructorKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_GenericConstructorKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_GenericConstructorKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__GenericConstructorKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -2143,7 +2143,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.GenericPropertyKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("GenericPropertyKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("GenericPropertyKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_GenericPropertyKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_GenericPropertyKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__GenericPropertyKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -2473,7 +2473,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.GenericDisposeKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("GenericDisposeKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("GenericDisposeKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_GenericDisposeKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_GenericDisposeKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__GenericDisposeKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -2901,7 +2901,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.GenericNestedKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("GenericNestedKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("GenericNestedKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs it here, where no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_GenericNestedKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_GenericNestedKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__GenericNestedKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))
@@ -3150,14 +3150,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.CountingSortKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberCountingKey.CompareTo(MemberCountingKey)', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "ManagedMemberStopKernels.CountingSortKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = values)
 fixed (global::System.Int32* __curius_race_pin_1 = counts)
@@ -3167,19 +3161,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(values?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "values"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(counts?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "counts")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -3206,32 +3199,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel(values, counts, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__CountingSortKernel(values, counts, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("ManagedMemberStopKernels.CountingSortKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -3239,11 +3230,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -3257,7 +3248,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -3512,14 +3502,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.ScopedUsingKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "ManagedMemberStopKernels.ScopedUsingKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = result)
 {
@@ -3527,19 +3511,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 [
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(result?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "result")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -3566,32 +3549,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel(result, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ScopedUsingKernel(result, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("ManagedMemberStopKernels.ScopedUsingKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -3599,11 +3580,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -3617,7 +3598,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -3867,14 +3847,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.UnscopedPropertyKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberUnscopedHolder.Value', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "ManagedMemberStopKernels.UnscopedPropertyKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = result)
 {
@@ -3882,19 +3856,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 [
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(result?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "result")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -3921,32 +3894,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel(result, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__UnscopedPropertyKernel(result, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("ManagedMemberStopKernels.UnscopedPropertyKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -3954,11 +3925,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -3972,7 +3943,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -4330,14 +4300,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.DirectiveUsingKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "ManagedMemberStopKernels.DirectiveUsingKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = result)
 {
@@ -4345,19 +4309,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 [
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(result?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "result")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -4384,32 +4347,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel(result, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel(result, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("ManagedMemberStopKernels.DirectiveUsingKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -4417,11 +4378,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -4435,7 +4396,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -4535,7 +4495,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_array_at(__curius_id_0_result, 0, 367618248u)=__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopMaker_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopFresh_e>().__curius_mb_Made().__curius_mb_V;
+__curius_array_at(__curius_id_0_result, 0, 367618248u)=__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopMaker_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopFresh_e(__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopMaker_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopFresh_e>()).__curius_mb_Made().__curius_mb_V;
 __curius_state=-1;
 return;
 }
@@ -4641,7 +4601,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ManagedMemberStopKernels.GenericNewKernel", "it reaches 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopFresh constructor', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("GenericNewKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopFresh constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("GenericNewKernel cannot run on the managed path of the CPU dialect: 'Kassyi.Curius.Tests.Shared.Syntax.MemberStopFresh constructor' needs a rewrite (of an operator macro, for example) that it does not get: C# itself runs a constructor, and no generated copy can take its place. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_GenericNewKernel __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_GenericNewKernel>("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__GenericNewKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.ManagedMemberStopKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(result))

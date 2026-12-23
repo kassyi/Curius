@@ -284,7 +284,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AsynchronousKernels.Reported", "it reaches 'MemberCopyRepro.Asynchronous.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Asynchronous.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: Curius cannot copy a member of this form (async code, for example). Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Asynchronous.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: Curius cannot copy a member of this form (async code, for example). Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__AsynchronousKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.AsynchronousKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -517,7 +517,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ExtensionPropertyKernels.Reported", "it reaches 'MemberCopyRepro.MoneyExtensions.extension(MemberCopyRepro.Money).Doubled', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.MoneyExtensions.extension(MemberCopyRepro.Money).Doubled' needs a rewrite (of an operator macro, for example) that it does not get: Curius cannot copy a property that is not an instance property of a struct. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0135)");
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.MoneyExtensions.extension(MemberCopyRepro.Money).Doubled' needs a rewrite (of an operator macro, for example) that it does not get: Curius cannot copy a property that is not an instance property of a struct. Move the code into a [GpuDeviceFunction] method and call that method by its name. (CURI0138)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__ExtensionPropertyKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.ExtensionPropertyKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -796,7 +796,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("InitializedKernels.Reported", "it reaches 'MemberCopyRepro.Initialized.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Initialized.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: its copy cannot expand an operator macro. Operator macro '+' is expanded only as the right side of an assignment statement, or as an operand of an operator macro there; assign it to a variable first, as in 't = a + b;'. (CURI0135)");
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Initialized.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: its copy cannot expand an operator macro. Operator macro '+' is expanded only as the right side of an assignment statement, or as an operand of an operator macro there; assign it to a variable first, as in 't = a + b;'. (CURI0138)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__InitializedKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.InitializedKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -1275,7 +1275,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("Kernels.Reported", "it reaches 'MemberCopyRepro.NotPartial.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.NotPartial.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: 'MemberCopyRepro.NotPartial' is not partial, so no copy can be written into it. Declare 'MemberCopyRepro.NotPartial' as partial. (CURI0135)");
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.NotPartial.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: 'MemberCopyRepro.NotPartial' is not partial, so no copy can be written into it. Declare 'MemberCopyRepro.NotPartial' as partial. (CURI0138)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__Kernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.Kernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))
@@ -1598,14 +1598,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("Kernels.NotReported", "it reaches an operator macro ([GpuOperatorMacro]), which only the generated code expands");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "Kernels.NotReported");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_MemberCopyRepro__Kernels__NotReported[] __curius_contexts = new __curius_context_MemberCopyRepro__Kernels__NotReported[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_MemberCopyRepro__Kernels__NotReported();
-}
+__curius_context_MemberCopyRepro__Kernels__NotReported[] __curius_contexts = new __curius_context_MemberCopyRepro__Kernels__NotReported[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = log)
 {
@@ -1613,19 +1607,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 [
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(log?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "log")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_MemberCopyRepro__Kernels__NotReported();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -1652,32 +1645,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_MemberCopyRepro__Kernels__NotReported(log, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_MemberCopyRepro__Kernels__NotReported(log, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("Kernels.NotReported");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -1685,11 +1676,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -1703,7 +1694,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -2008,7 +1998,7 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("UnassignedKernels.Reported", "it reaches 'MemberCopyRepro.Unassigned.Dispose()', which holds code that only the generated code runs correctly (an operator macro, for example)");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Unassigned.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: its copy cannot expand an operator macro. The target 'sum' of operator macro 'Money.Add' is not assigned before the assignment: the target receives the result in the storage it holds, so assign 'sum' first, as in 'sum = default;'. (CURI0135)");
+throw new global::System.NotSupportedException("Reported cannot run on the managed path of the CPU dialect: 'MemberCopyRepro.Unassigned.Dispose()' needs a rewrite (of an operator macro, for example) that it does not get: its copy cannot expand an operator macro. The target 'sum' of operator macro 'Money.Add' is not assigned before the assignment: the target receives the result in the storage it holds, so assign 'sum' first, as in 'sum = default;'. (CURI0138)");
 }
 __curius_delegate_Reported __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernel<__curius_delegate_Reported>("__curius_launch_MemberCopyRepro__UnassignedKernels__Reported", __curius_module.NativeLibraryPath, global::MemberCopyRepro.UnassignedKernels.__curius_host.__curius_sites.Table);
 fixed (global::System.Int32* __curius_p_0 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(log))

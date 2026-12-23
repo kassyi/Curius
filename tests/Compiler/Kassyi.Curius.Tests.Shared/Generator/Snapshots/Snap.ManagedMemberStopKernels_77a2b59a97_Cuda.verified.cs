@@ -624,9 +624,9 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Member
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__ThroughCopyKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=([&]() {
+__curius_array_at(__curius_id_0_result, (int)threadIdx.x, 1353667254u)=__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder(([&]() {
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopHolder __curius_tmp{}; __curius_tmp.__curius_mb_X = 3; return __curius_tmp; }
-()).__curius_mb_Boxed();
+())).__curius_mb_Boxed();
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2905,7 +2905,7 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberS
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__GenericNewKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_result, 0, 367618248u)=__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopMaker_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopFresh_e>().__curius_mb_Made().__curius_mb_V;
+__curius_array_at(__curius_id_0_result, 0, 367618248u)=__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopMaker_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopFresh_e(__curius_type<__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopMaker_g1_bKassyi__Curius__Tests__Shared__Syntax__MemberStopFresh_e>()).__curius_mb_Made().__curius_mb_V;
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
