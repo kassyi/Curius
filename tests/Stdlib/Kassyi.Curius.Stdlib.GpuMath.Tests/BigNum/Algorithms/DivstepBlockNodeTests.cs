@@ -144,6 +144,22 @@ public class DivstepBlockNodeTests(ITestOutputHelper output)
         CheckBlock(block, ZeroingMatrix(random, f, g, T), f, g, "T=2^24", pieces: true);
     }
 
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepBlockNode.cs:ProductPiece `if (((long)piece + 1) * WindowWords > int.MaxValue)` -> `if (false)`
+    // input: the first piece whose last word passes int.MaxValue
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void ProductPiece_LastWordPastIntMaxValue_Throws()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(1 << 24);
+        using var block = new DivstepBlockNode(workspace, 1 << 14);
+        using var operand = new GpuBigUInt(workspace, block.WindowWords);
+        using var signs = new GpuBigUInt(workspace, 2);
+        using var destination = new GpuBigUInt(workspace, 2 * block.PieceWords);
+        var piece = int.MaxValue / block.WindowWords;
+        Assert.Throws<ArgumentOutOfRangeException>(() => block.ProductPiece(piece, operand, operand, signs, destination));
+    }
+
     [SkippableTheory]
     [InlineData(1 << 27)]
     [InlineData(32)]

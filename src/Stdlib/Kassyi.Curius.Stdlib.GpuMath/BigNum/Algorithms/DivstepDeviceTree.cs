@@ -240,8 +240,8 @@ internal sealed class DivstepDeviceTree : IDisposable
 
     /// <summary>
     /// Issues the segment of shape <paramref name="nu"/> on the workspace stream: the guard, the composes
-    /// <c>N_1 .. N_nu</c> and, below <see cref="Levels"/>, the apply of <c>N_nu</c>. Allocates nothing, issues no
-    /// memset, reads nothing back: capture-safe.
+    /// <c>N_1 .. N_nu</c> and, below <see cref="Levels"/>, the apply of <c>N_nu</c>. After
+    /// <see cref="WarmUp"/> it allocates nothing, issues no memset and reads nothing back: capture-safe.
     /// </summary>
     public void IssueSegment(int nu)
     {
@@ -320,6 +320,8 @@ internal sealed class DivstepDeviceTree : IDisposable
         Descriptor.Dispose();
         _resolved.Dispose();
         Fault.Dispose();
+
+        // A borrowed view of _matrices: its Dispose frees nothing, but CURI0022 requires the call on every owned scope
         RightSubtreeMatrix.Dispose();
     }
 }

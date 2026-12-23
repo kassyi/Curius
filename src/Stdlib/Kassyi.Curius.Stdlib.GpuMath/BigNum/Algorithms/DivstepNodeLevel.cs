@@ -213,8 +213,18 @@ internal sealed class DivstepNodeLevel : IDisposable
     /// <paramref name="first"/> .. <c>first + count - 1</c>. Pass 0 is followed by <see cref="Transpose"/>, then pass 1
     /// (four-step path). A pass may be split into any ranges, inside a transform included.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The slots pass <see cref="Slots"/>, the pass is not 0 or 1, or the
+    /// rows are not a range of <see cref="PassRows"/>.</exception>
     public void RowPass(int first, int count, bool inverse, int pass, int rowStart, int rowEnd)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(first);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(count, Slots - first);
+        ArgumentOutOfRangeException.ThrowIfNegative(pass);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(pass, 1);
+        ArgumentOutOfRangeException.ThrowIfNegative(rowStart);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(rowStart, rowEnd);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(rowEnd, PassRows(count, inverse, pass));
         var stack = StackSlice(first, count);
         if (M <= 512)
         {
@@ -456,6 +466,11 @@ internal sealed class DivstepNodeLevel : IDisposable
     /// left factor kept in slots 0-3: four entries of <see cref="ComposeWords"/> words into <paramref name="output"/> at
     /// <paramref name="outBase"/>.
     /// </summary>
+    /// <remarks>
+    /// Slots 0-3 must hold the transforms of the left factor that the last <see cref="Apply"/> (or
+    /// <see cref="LoadLeft"/>) of this level left there. Work that stops between the two leaves slots 0-3 undefined: run
+    /// the segment again from its start.
+    /// </remarks>
     public void Compose(GpuBigUInt matrices, int rightBase, GpuBigUInt output, int outBase)
     {
         UnpackEntries(matrices, rightBase, 4);

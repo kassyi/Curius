@@ -67,10 +67,18 @@ internal sealed class DivstepTiledLevel
     };
 
     /// <summary>The words of partial column sums a level of <paramref name="words"/> words needs.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The count does not fit in an <see cref="int"/>.</exception>
     public static int PartialWords(int words)
     {
         var (_, chunk) = LaunchSize(words);
-        return Products * ((words + chunk - 1) / chunk) * ((2 * words) - 1) * 3;
+        var partials = Products * (((long)words + chunk - 1) / chunk) * ((2L * words) - 1) * 3;
+        if (partials > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(words), words, "The partial column sums of a tiled level this wide exceed int.MaxValue words.");
+        }
+
+        return (int)partials;
     }
 
     /// <summary>The words of signed column sums a level of <paramref name="words"/> words needs (4 entries).</summary>

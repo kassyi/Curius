@@ -34,11 +34,11 @@ internal readonly record struct DivstepTreeShape(int SubtreeSteps, int BlockStep
     public bool IsTiled(int level) => EntryBits(level) <= TiledTopBits;
 
     /// <summary>
-    /// Checks the shape and the transform length of every node level (<see cref="TransformLength"/>), before anything
-    /// is allocated.
+    /// Checks the shape, the transform length of every node level (<see cref="TransformLength"/>) and the scratch of
+    /// every tiled level, before anything is allocated.
     /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The shape breaks a rule of the tree, or a node level has no
-    /// transform length.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">The shape breaks a rule of the tree, a node level has no
+    /// transform length, or the scratch of a tiled level does not fit in an <see cref="int"/> count of words.</exception>
     public void Validate()
     {
         if (!IsPowerOfTwo(SubtreeSteps) || SubtreeSteps < MinSubtreeSteps)
@@ -61,7 +61,11 @@ internal readonly record struct DivstepTreeShape(int SubtreeSteps, int BlockStep
 
         for (var level = 0; level < Levels; level++)
         {
-            if (!IsTiled(level))
+            if (IsTiled(level))
+            {
+                DivstepTiledLevel.PartialWords(EntryBits(level) / 32);
+            }
+            else
             {
                 TransformLength(EntryBits(level));
             }

@@ -112,6 +112,13 @@ internal sealed class DivstepBlockNode : IDisposable
     public void ProductPiece(int piece, GpuBigUInt f, GpuBigUInt g, GpuBigUInt signs, GpuBigUInt destination)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(piece);
+
+        // The kernel indexes the words of the piece as int: its last word must stay an int.
+        if (((long)piece + 1) * WindowWords > int.MaxValue)
+        {
+            throw new ArgumentOutOfRangeException(nameof(piece), piece, "The words of this piece pass int.MaxValue.");
+        }
+
         ThrowIfTooShort(destination, 2 * PieceWords, nameof(destination));
         var node = Node;
         var rows = Rows(f, g, signs, DivstepOperandForm.SignMagnitude);

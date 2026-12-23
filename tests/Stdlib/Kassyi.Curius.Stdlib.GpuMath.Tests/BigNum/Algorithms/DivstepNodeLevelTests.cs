@@ -544,6 +544,27 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
         }
     }
 
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepNodeLevel.cs:RowPass `ArgumentOutOfRangeException.ThrowIfGreaterThan(rowEnd, PassRows(count, inverse, pass));` -> `` (rows past the pass)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepNodeLevel.cs:RowPass `ArgumentOutOfRangeException.ThrowIfGreaterThan(count, Slots - first);` -> `` (slots past the stack)
+    [SkippableTheory]
+    [InlineData(0, 4, 0, 0, 1)]
+    [InlineData(4, 5, 0, 0, 0)]
+    [InlineData(-1, 1, 0, 0, 0)]
+    [InlineData(0, 0, 0, 0, 0)]
+    [InlineData(0, 1, 2, 0, 0)]
+    [InlineData(0, 1, 0, 2, -100_000)]
+    [InlineData(0, 1, 0, -1, 0)]
+    [Scenario(TestScenario.SadPath)]
+    public void RowPass_SlotsOrRowsOutsideThePass_Throws(int first, int count, int pass, int rowStart, int rowEndPastPass)
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(1 << 24);
+        using var harness = new DivstepNodeHarness(workspace, 32, 1 << 12);
+        var node = harness.Node;
+        var rowEnd = (count is > 0 and <= DivstepNodeLevel.Slots && pass is 0 or 1 ? node.PassRows(count, false, pass) : 0) + rowEndPastPass;
+        Assert.Throws<ArgumentOutOfRangeException>(() => node.RowPass(first, count, false, pass, rowStart, rowEnd));
+    }
+
     // A node operand (an entry the unpack reads) with a top word of 2 sets the fault word
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]

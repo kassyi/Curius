@@ -12,7 +12,8 @@ namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
 /// independent oracle); <c>2^27</c> breaks the coefficient bound and throws. Witness: <c>2^9 .. 2^11</c>, where the
 /// compose alone would give half the length.</description></item>
 /// <item><description><b>P-shape</b>: every rule of the shape rejects its counterexample before anything is allocated;
-/// the largest allowed shape passes.</description></item>
+/// the largest allowed shape passes. Every level tiled up to <c>2^21</c> bits passes; at <c>2^22</c> bits the partial
+/// column sums pass <c>int.MaxValue</c> words and the shape throws.</description></item>
 /// </list>
 /// </remarks>
 [Category(TestCategory.Stdlib)]
@@ -65,6 +66,7 @@ public class DivstepTreeShapeTests
     [InlineData(1 << 8, 1 << 16, 1 << 16)]
     [InlineData(1 << 8, 1 << 16, 3 << 8)]
     [InlineData(1 << 20, 1 << 28, 1 << 21)]
+    [InlineData(1 << 16, 1 << 23, 1 << 22)]
     [Scenario(TestScenario.SadPath)]
     public void Validate_ShapeOutsideTheRules_Throws(int subtreeSteps, int blockSteps, int tiledTopBits) =>
         Assert.Throws<ArgumentOutOfRangeException>(
@@ -75,6 +77,7 @@ public class DivstepTreeShapeTests
     [InlineData(1 << 16, 1 << 24, 1 << 17)]
     [InlineData(64, 1 << 14, 1 << 7)]
     [InlineData(64, 128, 64)]
+    [InlineData(1 << 16, 1 << 22, 1 << 21)]
     [Scenario(TestScenario.Boundary)]
     public void Validate_LargestAndProductionShapes_Pass(int subtreeSteps, int blockSteps, int tiledTopBits)
     {
@@ -82,4 +85,18 @@ public class DivstepTreeShapeTests
         shape.Validate();
         Assert.Equal(System.Numerics.BitOperations.Log2((uint)(blockSteps / subtreeSteps)), shape.Levels);
     }
+
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepTiledLevel.cs:PartialWords `if (partials > int.MaxValue)` -> `if (false)`
+    // input: 2^17 words (2^22 bits), 3,221,213,184 words
+    [Theory]
+    [InlineData(1 << 16, 805_300_224)]
+    [InlineData(1 << 12, 3_145_344)]
+    [Scenario(TestScenario.Boundary)]
+    public void PartialWords_LargestTiledWidthThatFits_EqualsTheCount(int words, int expected) =>
+        Assert.Equal(expected, DivstepTiledLevel.PartialWords(words));
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void PartialWords_CountPastIntMaxValue_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => DivstepTiledLevel.PartialWords(1 << 17));
 }
