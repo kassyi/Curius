@@ -146,12 +146,11 @@ internal static class SpilledArguments
     /// selects, which every resume would select again (CURI0062).
     /// </summary>
     // [WHY] One answer for the lowering, the liveness of the cross-barrier rules and CURI0062, so that what the analyzer
-    // accepts is what the lowering keeps. A span element without the keyword stays a copy: the span is not kept across
-    // a resume (#990)
+    // accepts is what the lowering keeps. The keyword decides nothing: without it C# passes the variable itself too,
+    // also an element of a span, and the callee sees what is written to it after the call began (#990)
     public static ByReferencePassing ClassifyByReference(ArgumentSyntax argument, SemanticModel? model)
     {
-        var hasKeyword = !argument.RefKindKeyword.IsKind(SyntaxKind.None);
-        if (!hasKeyword && !IsVariableOfReadOnlyReference(argument, model))
+        if (argument.RefKindKeyword.IsKind(SyntaxKind.None) && !IsVariableOfReadOnlyReference(argument, model))
         {
             return ByReferencePassing.Value;
         }
@@ -161,13 +160,7 @@ internal static class SpilledArguments
             return ByReferencePassing.Location;
         }
 
-        var root = RootOf(argument.Expression, model);
-        if (root == LocationRoot.SpanElement && !hasKeyword)
-        {
-            return ByReferencePassing.Value;
-        }
-
-        return IsReselectedLocationRoot(root, argument.Expression, model)
+        return IsReselectedLocation(argument.Expression, model)
             ? ByReferencePassing.ReselectedLocation
             : ByReferencePassing.Location;
     }

@@ -94,7 +94,9 @@ internal static class StateMachineOnlyFormFinder
         StateMachineOnlyForm.CapturedVariableOutlivesScope,
         StateMachineOnlyForm.StackOnlyImport,
         StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
-        StateMachineOnlyForm.SuspendingCallAfterRefStructValue
+        StateMachineOnlyForm.SuspendingCallAfterRefStructValue,
+        StateMachineOnlyForm.SuspendingCallAfterReferenceArgument,
+        StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand
     ];
 
     /// <summary>The forms <see cref="FindAfterLowering"/> can return.</summary>
@@ -107,7 +109,7 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="SourceForms"/> in <paramref name="declaration"/>, a kernel or a device function: the
-    /// held ref structs and stack pointers first, then the captured copies, the stack-only imports, and the two
+    /// held ref structs and stack pointers first, then the captured copies, the stack-only imports, and the
     /// suspending call forms, each group in source order.
     /// </summary>
     public static ImmutableArray<StateMachineOnlyFinding> FindInSource(
@@ -139,7 +141,7 @@ internal static class StateMachineOnlyFormFinder
                     break;
                 case InvocationExpressionSyntax invocation when
                     !BarrierUsageAnalyzer.IsSyncThreadsInvocation(invocation, model) &&
-                    FindAfterRefStructValue(invocation, model, context.BuildsCpuPaths) is { } afterValue:
+                    FindAfterHeldOperand(invocation, model, context.BuildsCpuPaths) is { } afterValue:
                     found.Add(afterValue);
                     break;
             }
@@ -262,27 +264,26 @@ internal static class StateMachineOnlyFormFinder
         SemanticModel model,
         bool buildsCpuPaths) =>
         FrameUnholdableSplitContexts.FindRefReturnTargetSplit(assignment, model, buildsCpuPaths) is { } report
-            ? OfReport(StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue, report)
+            ? OfReport(report)
             : null;
 
     /// <summary>
     /// The finding for <paramref name="invocation"/> when it is a split that another operand of its expression follows,
-    /// one that evaluated a ref struct value
-    /// (<see cref="StateMachineOnlyForm.SuspendingCallAfterRefStructValue"/>, CURI0062), or <see langword="null"/>. The
-    /// location is the value.
+    /// one that the frame cannot keep (<see cref="StateMachineOnlyForm.SuspendingCallAfterRefStructValue"/>,
+    /// <see cref="StateMachineOnlyForm.SuspendingCallAfterReferenceArgument"/>,
+    /// <see cref="StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand"/>, CURI0062), or
+    /// <see langword="null"/>. The location is that operand.
     /// </summary>
-    internal static StateMachineOnlyFinding? FindAfterRefStructValue(
+    internal static StateMachineOnlyFinding? FindAfterHeldOperand(
         InvocationExpressionSyntax invocation,
         SemanticModel model,
         bool buildsCpuPaths) =>
-        FrameUnholdableSplitContexts.FindHeldRefStructValue(invocation, model, buildsCpuPaths) is { } report
-            ? OfReport(StateMachineOnlyForm.SuspendingCallAfterRefStructValue, report)
+        FrameUnholdableSplitContexts.FindHeldOperand(invocation, model, buildsCpuPaths) is { } report
+            ? OfReport(report)
             : null;
 
-    private static StateMachineOnlyFinding OfReport(
-        StateMachineOnlyForm form,
-        FrameUnholdableSplitContexts.Report report) =>
-        new(form, report.Node.GetLocation(), report.CalleeName, report.Placement);
+    private static StateMachineOnlyFinding OfReport(FrameUnholdableSplitContexts.Report report) =>
+        new(report.Form, report.Node.GetLocation(), report.CalleeName, report.Placement);
 
     /// <summary>
     /// The forms of <see cref="LoweringForms"/> in <paramref name="lowered"/>, the state machine of one method: the

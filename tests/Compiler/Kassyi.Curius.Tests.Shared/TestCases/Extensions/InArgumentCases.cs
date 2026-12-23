@@ -83,15 +83,15 @@ public static unsafe class Shapes
 
     public static void KeywordExternalSpanElement() => Add(ref GetSpan()[0]);
 
+    public static int ExternalSpanElement() => In(GetSpan()[0]);
+
     // --- Values, which C# copies ---
 
     public static int ElementOfAValue() => In(MakeInline()[0]);
 
     public static int Sum(int v) => In(v + 1);
 
-    public static int SpanElement(Span<int> s) => In(s[0]);
-
-    public static int ExternalSpanElement() => In(GetSpan()[0]);
-
     public static void KeywordSpanElement(Span<int> s) => Add(ref s[0]);
+
+    public static int SpanElement(Span<int> s) => In(s[0]);
 }

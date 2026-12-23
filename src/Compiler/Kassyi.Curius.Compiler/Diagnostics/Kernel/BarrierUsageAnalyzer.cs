@@ -63,7 +63,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         if (!IsSyncThreadsInvocation(invocation, context.SemanticModel))
         {
             AnalyzeSuspendingCallContext(context, invocation);
-            AnalyzeHeldRefStructValue(context, invocation);
+            AnalyzeHeldOperand(context, invocation);
             return;
         }
 
@@ -101,14 +101,15 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var assignment = (AssignmentExpressionSyntax)context.Node;
         if (StateMachineOnlyFormFinder.FindRefReturnTargetValue(
                 assignment, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnlyKernel(context, models))
+            !IsStackOnlyKernel(context, models, finding.Form))
         {
             ReportFrameUnholdable(context, finding);
         }
     }
 
-    // CURI0062: a ref struct value that the expression evaluates before this split (a span that a call returns)
-    private static void AnalyzeHeldRefStructValue(SyntaxNodeAnalysisContext context,
+    // CURI0062: what the expression evaluates before this split and the frame cannot keep: a span that a call returns,
+    // an argument that is selected by reference, a constructor whose initializer holds the split
+    private static void AnalyzeHeldOperand(SyntaxNodeAnalysisContext context,
         InvocationExpressionSyntax invocation)
     {
         if (!IsInGpuMethod(context.ContainingSymbol))
@@ -117,9 +118,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (StateMachineOnlyFormFinder.FindAfterRefStructValue(invocation, context.SemanticModel,
+        if (StateMachineOnlyFormFinder.FindAfterHeldOperand(invocation, context.SemanticModel,
                 models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnlyKernel(context, models))
+            !IsStackOnlyKernel(context, models, finding.Form))
         {
             ReportFrameUnholdable(context, finding);
         }
@@ -130,28 +131,32 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // (#2105). A device function stays reported: one that is eligible itself still runs as a state machine when a kernel
     // that falls back calls it, which only the generator sees (HeldRefLocalReports). Asked only once a report is found,
     // as the eligibility walks the body
-    private static bool IsStackOnlyKernel(SyntaxNodeAnalysisContext context, CpuBarrierModels models) =>
+    private static bool IsStackOnlyKernel(SyntaxNodeAnalysisContext context, CpuBarrierModels models,
+        StateMachineOnlyForm form) =>
         CpuModelConfiguration.MayRunOnStacksOnEveryPath(models) &&
         context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } declaration &&
         context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
         method.HasAttribute(KnownAttributes.GpuKernel) &&
         CpuModelChoice.RunsOnStacksOnEveryPath(method, declaration, context.SemanticModel, models) &&
-        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, models.BuildsCpuPaths);
+        KeepsOrderOnStacks(context.Node, form, method, declaration, context.SemanticModel, models.BuildsCpuPaths);
 
     // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
     // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
     // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
+    // The IR runs a constructor after the values of its initializer and does not read a with expression, so that form
+    // stays reported in such a kernel.
     // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
     // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
     // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
     // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
-    private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol kernel, MethodDeclarationSyntax declaration,
-        SemanticModel model, bool buildsCpuPaths) =>
+    private static bool KeepsOrderOnStacks(SyntaxNode node, StateMachineOnlyForm form, IMethodSymbol kernel,
+        MethodDeclarationSyntax declaration, SemanticModel model, bool buildsCpuPaths) =>
         !SuspensionAnalysis.ReachesActiveMaskOnStack(kernel, model.Compilation) ||
         (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
          !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
-        (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
+        (form != StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand &&
+         node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
          StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&
          body.IrLoweredStatements.Contains(statement.Span));

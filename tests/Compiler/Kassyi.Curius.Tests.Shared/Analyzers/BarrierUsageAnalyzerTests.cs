@@ -622,6 +622,76 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 d.GetMessage(CultureInfo.InvariantCulture), StringComparison.Ordinal));
     }
 
+    // An argument that a call selects by reference, and the constructor or the operand of with of a value whose
+    // initializer holds the split, run before the split in C#; a location that the frame rebuilds, a value, a reference
+    // selected after the split, a constructor that only copies its parameters and a with of a local are left alone
+    // mutant: SelectsVariableByReference returning false drops the reports of the arguments
+    // mutant: ConstructorOrder.IsIndependent returning true drops the reports of the constructors
+    // mutant: ConstructorOrder.IsIndependent returning false reports ConstructorThatCopiesKernel
+    // mutant: DependsOnInitializer returning true reports WithOfALocalKernel, returning false drops the reports of with
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task HeldOperandSplit_ReferenceArgumentOrConstructorFirst_ReportsCURI0062AtTheOperand()
+    {
+        var cuda = await RunReportedAsync("Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs");
+        var cpu = await RunReportedAsync("Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 121, 17, 121, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 129, 27, 129, 37),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 137, 17, 137, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 145, 24, 145, 34),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 153, 21, 153, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 161, 17, 161, 33),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 169, 25, 169, 35),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 177, 17, 177, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 185, 20, 185, 30),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 193, 17, 193, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 201, 18, 201, 49),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 209, 28, 209, 38),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 225, 20, 225, 26),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 233, 20, 233, 28),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 241, 20, 241, 28),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 249, 20, 249, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 348, 17, 348, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 356, 17, 356, 21),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 365, 17, 365, 18),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 390, 21, 390, 25),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 407, 23, 407, 36),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 408, 23, 408, 39)
+            ],
+            cuda);
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 121, 17, 121, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 129, 27, 129, 37),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 137, 17, 137, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 145, 24, 145, 34),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 153, 21, 153, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 161, 17, 161, 33),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 169, 25, 169, 35),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 177, 17, 177, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 185, 20, 185, 30),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 193, 17, 193, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 201, 18, 201, 49),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 209, 28, 209, 38),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 217, 17, 217, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 225, 20, 225, 26),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 233, 20, 233, 28),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 241, 20, 241, 28),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 249, 20, 249, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 257, 20, 257, 28),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 348, 17, 348, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 356, 17, 356, 21),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 365, 17, 365, 18),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 390, 21, 390, 25),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 407, 23, 407, 36),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 408, 23, 408, 39)
+            ],
+            cpu);
+    }
+
     // A span variable that CURI0039 reports and the span value that Slice returns on the same statement are two
     // different values; the value is reported once and the variable is not reported as CURI0062 as well
     [Fact]
@@ -1534,6 +1604,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             (d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefReturnTargetContext,
                  StringComparison.Ordinal) ||
              d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefStructValueContext,
+                 StringComparison.Ordinal) ||
+             d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.ReferenceArgumentContext,
                  StringComparison.Ordinal)));
     }
 
@@ -1563,6 +1635,61 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
 
                 [GpuKernel]
                 public static void Pick(int[] a, int[] b) => {{body}};
+            }
+            """;
+
+        var curi0062 = await GetCuri0062OnBothStacksAsync(source);
+
+        Assert.Equal(expectedCount, curi0062.Length);
+    }
+
+    // A kernel on stacks runs the constructor or the operand of with where it is written; one that reaches
+    // Warp.ActiveMask() goes through the passes that split the statement, which run the constructor after the split, so
+    // it stays reported
+    // mutant: exempting the form for every statement the IR wrote drops the report of the second kernel
+    [Theory]
+    [InlineData("", "new Box(a)", 0)]
+    [InlineData("if (Warp.ActiveMask() == 0u) { return; }", "new Box(a)", 1)]
+    [InlineData("", "Make(a) with", 0)]
+    [InlineData("if (Warp.ActiveMask() == 0u) { return; }", "Make(a) with", 1)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_ConstructorBeforeASplitOnBothStacks_IsReportedOnlyWithTheMask(
+        string first, string value, int expectedCount)
+    {
+        var source = $$"""
+            using Kassyi.Curius.Core;
+
+            namespace FrameUnholdableConstructor;
+
+            public struct Box
+            {
+                public int Value;
+
+                public Box(int[] log)
+                {
+                    log[ThreadIndex.X] = 1;
+                    Value = 0;
+                }
+            }
+
+            public static partial class Kernels
+            {
+                [GpuDeviceFunction]
+                private static int Suspender(int[] cells)
+                {
+                    Gpu.SyncThreads();
+                    return cells[0];
+                }
+
+                [GpuDeviceFunction]
+                private static Box Make(int[] log) => new Box(log);
+
+                [GpuKernel]
+                public static void Create(int[] a, int[] b)
+                {
+                    {{first}}
+                    b[ThreadIndex.X] = ({{value}} { Value = Suspender(a) }).Value;
+                }
             }
             """;
 

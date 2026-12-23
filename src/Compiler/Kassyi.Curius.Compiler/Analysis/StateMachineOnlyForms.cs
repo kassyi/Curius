@@ -71,6 +71,8 @@ internal enum StateMachineOnlyForm
     SuspendingCallInCollectionInitializer,
     SuspendingCallInRefReturnTargetValue,
     SuspendingCallAfterRefStructValue,
+    SuspendingCallAfterReferenceArgument,
+    SuspendingCallInInitializerAfterOperand,
     SuspendingCallInStructConstructor,
     SuspendingCallInStructPropertyAccessor,
     SuspendingCallInStructConversionOperator,
@@ -272,6 +274,18 @@ internal static class StateMachineOnlyForms
         // Dropped like the row above. Tests: the same test (SpanReceiverOfASplitArgument, SpanIndexWritesReceiver)
         StateMachineOnlyForm.SuspendingCallAfterRefStructValue => new(SuspendingCallId,
             "after an earlier operand of the same expression evaluated a ref struct value", true,
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
+
+        // Dropped like the row above. Tests: the same test (RefCallArgumentBeforeASplit)
+        StateMachineOnlyForm.SuspendingCallAfterReferenceArgument => new(SuspendingCallId,
+            "after an earlier argument that a call, a property or a ref conditional selects by reference", true,
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
+
+        // Dropped when every CPU path runs the kernel on stacks and the kernel does not reach Warp.ActiveMask(), whose
+        // structured passes split the statement as the state machine does. Tests: the same test
+        // (ConstructorBeforeASplit, WithOperandBeforeASplit)
+        StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand => new(SuspendingCallId,
+            "in an initializer, where C# runs the constructor or the operand of 'with' before it", true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // StructMemberSuspendingCall reports these on every model, because the state machine does not lower a struct

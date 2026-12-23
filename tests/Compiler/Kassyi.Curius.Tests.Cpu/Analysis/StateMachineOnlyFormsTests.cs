@@ -24,7 +24,9 @@ public class StateMachineOnlyFormsTests
         [StateMachineOnlyForm.SuspendingCallWithByReferenceArgument] = SplitOrder(),
         [StateMachineOnlyForm.SuspendingCallInReselectedReceiverArgument] = SplitOrder(),
         [StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue] = SplitOrder(),
-        [StateMachineOnlyForm.SuspendingCallAfterRefStructValue] = SplitOrder()
+        [StateMachineOnlyForm.SuspendingCallAfterRefStructValue] = SplitOrder(),
+        [StateMachineOnlyForm.SuspendingCallAfterReferenceArgument] = SplitOrder(),
+        [StateMachineOnlyForm.SuspendingCallInInitializerAfterOperand] = SplitOrder()
     };
 
     public static TheoryData<string> Forms() =>

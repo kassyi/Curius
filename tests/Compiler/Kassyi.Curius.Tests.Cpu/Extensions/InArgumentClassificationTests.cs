@@ -37,6 +37,7 @@ public class InArgumentClassificationTests
     [InlineData("DereferencedMember")]
     [InlineData("KeywordPointerIndirection")]
     [InlineData("KeywordSpanElement")]
+    [InlineData("SpanElement")]
     public void ClassifyByReference_VariableWithAKeptRoot_IsALocation(string name)
     {
         var (argument, model) = GetArgument(name);
@@ -53,6 +54,7 @@ public class InArgumentClassificationTests
     [InlineData("ElementOfARefReturn")]
     [InlineData("RefProperty")]
     [InlineData("KeywordExternalSpanElement")]
+    [InlineData("ExternalSpanElement")]
     public void ClassifyByReference_VariableThatACallSelects_IsReselected(string name)
     {
         var (argument, model) = GetArgument(name);
@@ -63,16 +65,13 @@ public class InArgumentClassificationTests
 
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("ElementOfAValue", false)]
-    [InlineData("Sum", false)]
-    [InlineData("SpanElement", true)]
-    [InlineData("ExternalSpanElement", true)]
-    public void ClassifyByReference_ValueOrSpanElement_IsAValue(string name, bool isVariable)
+    [InlineData("ElementOfAValue")]
+    [InlineData("Sum")]
+    public void ClassifyByReference_Value_IsAValue(string name)
     {
         var (argument, model) = GetArgument(name);
 
-        // A span element is a variable that the CPU paths still copy (#990)
-        Assert.Equal(isVariable, IsVariable(argument, model));
+        Assert.False(IsVariable(argument, model));
         Assert.Equal(ByReferencePassing.Value, SpilledArguments.ClassifyByReference(argument, model));
     }
 
