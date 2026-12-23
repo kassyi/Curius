@@ -38,9 +38,35 @@ public static IntPtr GlobalContext { get; }
 
 The global context is the primary context of device 0 (`cuDevicePrimaryCtxRetain`), retained until the process ends. It is the context the CUDA Runtime and the libraries built on it (cuBLAS, cuFFT) use, so their streams and events can be passed to Curius directly (device memory could already be shared across contexts of the same device). A library that resets the device (`cudaDeviceReset`, `cuDevicePrimaryCtxReset`) destroys it as well, with the device memory, modules and page-locked memory of Curius. Curius records the context ID (`cuCtxGetId`) when it initializes the context and checks it whenever it makes the global context current; after a reset every such call throws `InvalidOperationException`, also once the CUDA Runtime has initialized the primary context again under the same handle.
 
-The driver calls that Curius makes for itself (an allocation, a free, a wait for its own stream, the instantiation of a graph) are made in relaxed capture mode, so they succeed while any stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal`, in every context, and the capture stays valid. A direct call of `CudaDriverApi` is the driver itself: a potentially unsafe call (an allocation, a free, an event query) made while a stream captures fails with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture, and in a context created with `cuCtxCreate`, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead (NVIDIA bug 7081224, driver 621.14 on Windows). `CudaStream.Synchronize`, `CudaEventTimer.Synchronize` and `CudaEventTimer.SynchronizeAsync` are calls of the user. `CudaStream.Synchronize` throws `NotSupportedException` for a stream that is capturing. The timer throws it when `Stop` recorded its end event while the stream captured (the event was never recorded, so ending the capture does not help: call `Stop` again outside a capture); `SynchronizeAsync` also needs the stream of `Stop` alive until the wait completes, because it enqueues a host function on it. Otherwise they are the driver call, so they are refused while another stream captures in global mode.
+The driver calls that Curius makes for itself (an allocation, a free, a wait for its own stream, the instantiation of a graph, and those of a generated launch method) are made in relaxed capture mode, so they succeed while any stream captures in `CUstreamCaptureMode.Global` or `CUstreamCaptureMode.ThreadLocal`, in every context, and the capture stays valid. A direct call of `CudaDriverApi` is the driver itself: a potentially unsafe call (an allocation, a free, an event query) made while a stream captures fails with `CudaException` (`CudaErrorStreamCaptureUnsupported`) and invalidates the capture.
 
-The first load of a module writes the globals of the module on a stream of its own, so a module can load while another stream captures. One kind of call is not relaxed. The launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds; which of them a launch method calls depends on its form, its arguments and its returned value, so call no generated launch method while another stream captures in global mode. While another stream captures in global mode the driver refuses them and the capture is invalidated, and in a context created with `cuCtxCreate` they can hit the same driver bug as above.
+While at least one context created with `cuCtxCreate` is alive in the process, such as the one of an isolated `GpuWorkspace`, the driver currently ends the process with an access violation instead of returning that error (NVIDIA bug 7081224, driver 621.14 on Windows). This holds for a call in any context, the global one included. The error is returned again once the last such context is destroyed.
+
+`CudaStream.Synchronize`, `CudaEventTimer.Synchronize` and `CudaEventTimer.SynchronizeAsync` are calls of the user. `CudaStream.Synchronize` throws `NotSupportedException` for a stream that is capturing. The timer throws it when `Stop` recorded its end event while the stream captured (the event was never recorded, so ending the capture does not help: call `Stop` again outside a capture); `SynchronizeAsync` also needs the stream of `Stop` alive until the wait completes, because it enqueues a host function on it. Otherwise they are the driver call, so they are refused while another stream captures in global mode.
+
+The first load of a module writes the globals of the module on a stream of its own, so a module can load while another stream captures.
+
+A generated launch method can also be called while another stream captures. The launch runs at once and is not part of the graph: only a launch on the captured stream itself is recorded, so pass that stream as `hStream` to record a launch.
+
+```csharp
+CudaDriverApi.cuStreamBeginCapture(captured.Handle, CUstreamCaptureMode.Global);
+MyKernels.LaunchAddPtr(data.ToProxy(), hStream: captured.Handle); // ✅ recorded into the graph
+MyKernels.LaunchAdd(values, hStream: other.Handle);               // ✅ runs now, not recorded
+MyKernels.LaunchAdd(values, hStream: captured.Handle);            // ❌ InvalidOperationException
+CudaDriverApi.cuStreamEndCapture(captured.Handle, out var graph);
+```
+
+A launch that conflicts with the capture throws `InvalidOperationException` before the kernel runs, and the capture stays valid:
+
+| Launch | Conflict |
+| :--- | :--- |
+| On the captured stream, by a launch method that waits: one with managed arrays, a returned value, or a `ref` / `out` array | The capture cannot record the wait. |
+| On the default stream (`hStream` is zero), while a blocking stream of the same context captures | The default stream waits for the blocking streams of its context. |
+| By a method of `[CudaImport]` or a YAML binding that copies a value back, while a blocking stream of the same context captures | The copy uses the default stream. |
+
+In a checked build, a launch method that copies no array and no value passed by reference does not wait after a captured launch, so it is recorded.
+
+One conflict is not detected beforehand. A method of `[CudaImport]` or a YAML binding without a stream parameter waits for its whole context. While a non-blocking stream of that context captures, it throws `CudaException` (`CudaErrorStreamCaptureUnsupported`), and the capture is invalidated. Give the method a stream parameter to avoid it.
 
 A graph does not own the buffers it uses. A device buffer that a captured operation reads or writes must stay alive until the graph and every executable graph instantiated from it are destroyed: releasing it earlier, also in relaxed mode, leaves the graph with an address that the driver may give to another allocation.
 
