@@ -77,10 +77,10 @@ internal static class GridWideAddSubtract
         using var summary = workspace.RentTemp(tileCount);
         GpuBigIntWideKernels.LaunchAddSubWideTileKernelPtr(
             a.ToProxy(), a.NumWords, b.ToProxy(), b.NumWords, result.ToProxy(), result.NumWords, words, kernelFlags,
-            tileWords, summary.ToProxy(), gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+            tileWords, summary.ToProxy(), gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.OperationStream);
         GpuBigIntWideKernels.LaunchAddSubWideCarryKernelPtr(
             result.ToProxy(), result.NumWords, words, kernelFlags, tileWords, tileCount, summary.ToProxy(),
-            workspace.CorrectionStatusProxy, gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+            workspace.CorrectionStatusProxy, gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.OperationStream);
         workspace.AddSubtractLaunches.CountGridWide(tileCount);
     }
 
@@ -97,10 +97,10 @@ internal static class GridWideAddSubtract
         using var summary = workspace.RentTemp(tileCount);
         GpuBigIntScalarKernels.LaunchScalarSubTileKernelPtr(
             a.ToProxy(), scalar, result.ToProxy(), a.NumWords, tileWords, summary.ToProxy(),
-            gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+            gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.OperationStream);
         GpuBigIntScalarKernels.LaunchScalarSubCarryKernelPtr(
             result.ToProxy(), a.NumWords, result.NumWords, tileWords, tileCount, summary.ToProxy(),
-            workspace.CorrectionStatusProxy, gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.Stream);
+            workspace.CorrectionStatusProxy, gridDimX: (uint)tileCount, blockDimX: blockDim, hStream: workspace.OperationStream);
         workspace.ScalarSubtractLaunches.CountGridWide(tileCount);
     }
 }

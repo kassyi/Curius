@@ -132,7 +132,7 @@ public class GpuStreamCompactionTests : IDisposable
         var scanError = Record.Exception(() => StreamCompactionOrchestrator.ExecuteExclusiveScan(workspace, ptr, ptr, 0));
         Assert.Null(scanError);
 
-        // mutant: StreamCompactionOrchestrator.cs:CompactArray `ElementCount <= 0 || request.WordsPerElement <= 0`: || becomes &&, or either <= 0 becomes < 0, :CompactArray `return`
+        // mutant: StreamCompactionOrchestrator.cs:CompactArrayCore `ElementCount <= 0 || request.WordsPerElement <= 0`: || becomes &&, or either <= 0 becomes < 0, :CompactArrayCore `return`
         //         removed
         foreach (var (count, words) in new[] { (0, 1), (1, 0), (0, 0) })
         {
@@ -218,7 +218,7 @@ public class GpuStreamCompactionTests : IDisposable
         using var gpuOutput = new GpuBigUInt(workspace, dirty);
 
         StreamCompactionOrchestrator.ExecuteExclusiveScan(workspace, gpuScan.DevicePointer, gpuPredicates.DevicePointer, ElementCount);
-        // mutant: StreamCompactionOrchestrator.cs:CompactArray `ElementCount * WordsPerElement` -> `/`, :CompactArray memset removed
+        // mutant: StreamCompactionOrchestrator.cs:CompactArrayCore `ElementCount * WordsPerElement` -> `/`, :CompactArrayCore memset removed
         StreamCompactionOrchestrator.CompactArray(
             workspace,
             new StreamCompactionOrchestrator.StreamCompactionRequest(
