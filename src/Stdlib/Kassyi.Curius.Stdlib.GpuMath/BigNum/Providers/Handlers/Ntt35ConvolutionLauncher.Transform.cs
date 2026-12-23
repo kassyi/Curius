@@ -106,7 +106,7 @@ internal static partial class Ntt35ConvolutionLauncher
         {
             Ntt35TablelessKernels.LaunchTransposeBatchesKernelPtr(
                 input[i].ToProxy(), output[i].ToProxy(), width, height, matrixCount,
-                gridDimX: tiles, blockDimX: 256, hStream: workspace.Stream);
+                gridDimX: tiles, blockDimX: 256, hStream: workspace.OperationStream);
         }
     }
 

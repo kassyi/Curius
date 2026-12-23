@@ -1,6 +1,6 @@
 #nullable enable
 
-using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 using Xunit.Abstractions;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum.Algorithms;
@@ -26,30 +26,29 @@ public class DivstepDeviceTreeCaptureTests(ITestOutputHelper output)
         using var workspace = new GpuWorkspace(1 << 24);
         using var tree = new DivstepDeviceTree(workspace, new DivstepTreeShape(subtreeSteps, blockSteps, tiledTopBits));
         tree.WarmUp();
-        var graphs = new KernelGraphHandler();
-        var execs = new (IntPtr Graph, IntPtr Exec)[tree.Levels + 1];
+        var graphs = new CapturedStreamGraph?[tree.Levels + 1];
         try
         {
+            // Captured through GpuMath's own capture, which opens a record: a capture of the workspace stream by hand
+            // is a capture of the user, in which the tree's operations are refused (CaptureGate)
             for (var nu = 0; nu <= tree.Levels; nu++)
             {
-                graphs.BeginCapture(workspace.Stream);
-                tree.IssueSegment(nu);
-                var graph = graphs.EndCapture(workspace.Stream);
-                execs[nu] = (graph, graphs.InstantiateGraph(graph));
+                var shape = nu;
+                graphs[nu] = CapturedStreamGraph.Capture(workspace, () => tree.IssueSegment(shape));
             }
 
             tree.ClearFault();
             DivstepDeviceTreeTests.RunStates(
-                output, tree, nu => graphs.LaunchGraph(execs[nu].Exec, workspace.Stream), DivstepDeviceTreeTests.Seed + 1);
+                output,
+                tree,
+                nu => (graphs[nu] ?? throw new InvalidOperationException("Shape not captured.")).Launch(),
+                DivstepDeviceTreeTests.Seed + 1);
         }
         finally
         {
-            foreach (var (graph, exec) in execs)
+            foreach (var graph in graphs)
             {
-                if (graph != IntPtr.Zero)
-                {
-                    graphs.DestroyGraph(graph, exec);
-                }
+                graph?.Dispose();
             }
         }
     }

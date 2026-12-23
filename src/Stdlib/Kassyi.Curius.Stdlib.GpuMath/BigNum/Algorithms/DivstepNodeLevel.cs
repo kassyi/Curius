@@ -304,14 +304,14 @@ internal sealed class DivstepNodeLevel : IDisposable
         {
             DivstepTreeKernels.LaunchDivstepUnpackRowKernelPtr(
                 context, gridDimX: (uint)((M + 255) / 256), gridDimY: (uint)slots, blockDimX: 256,
-                hStream: _workspace.Stream);
+                hStream: _workspace.OperationStream);
             return;
         }
 
         var tiles = (uint)((N1 >> 5) * (N2 >> 5));
         var blocks = Math.Min(Ntt35ConvolutionLauncher.PersistentBlocksFor(_workspace, 8), tiles);
         DivstepTreeKernels.LaunchDivstepUnpackKernelPtr(
-            context, gridDimX: blocks, gridDimY: (uint)slots, blockDimX: 1024, hStream: _workspace.Stream);
+            context, gridDimX: blocks, gridDimY: (uint)slots, blockDimX: 1024, hStream: _workspace.OperationStream);
     }
 
     /// <summary>Unpacks the four entries at <paramref name="entryBase"/> of <paramref name="matrices"/> into slots
@@ -356,7 +356,7 @@ internal sealed class DivstepNodeLevel : IDisposable
         };
         var blocks = (uint)Math.Min(4096, (M + 255) / 256);
         DivstepTreeKernels.LaunchDivstepPointwiseKernelPtr(
-            context, gridDimX: blocks, gridDimY: PrimeRows, blockDimX: 256, hStream: _workspace.Stream);
+            context, gridDimX: blocks, gridDimY: PrimeRows, blockDimX: 256, hStream: _workspace.OperationStream);
     }
 
     /// <summary>
@@ -399,7 +399,7 @@ internal sealed class DivstepNodeLevel : IDisposable
             InvM2 = _inverseLength[1],
             InvM3 = _inverseLength[2],
         };
-        var stream = _workspace.Stream;
+        var stream = _workspace.OperationStream;
         if (M <= 512)
         {
             DivstepTreeKernels.LaunchDivstepFinishDigitsRowKernelPtr(

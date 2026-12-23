@@ -294,7 +294,7 @@ internal sealed class DivstepDeviceTree : IDisposable
             LevelWords = _levelWords,
             RightBase = RightOffset,
         };
-        DivstepTreeKernels.LaunchDivstepGuardKernelPtr(context, gridDimX: 1, blockDimX: 32, hStream: _workspace.Stream);
+        DivstepTreeKernels.LaunchDivstepGuardKernelPtr(context, gridDimX: 1, blockDimX: 32, hStream: _workspace.OperationStream);
     }
 
     /// <summary>Frees the buffers; the caller guarantees that no work is in flight.</summary>

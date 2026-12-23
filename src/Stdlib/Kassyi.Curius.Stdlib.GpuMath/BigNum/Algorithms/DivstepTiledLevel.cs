@@ -102,7 +102,7 @@ internal sealed class DivstepTiledLevel
 
     private void Launch(DivstepTreeKernels.AotContexts.DivstepTiled context)
     {
-        var stream = _workspace.Stream;
+        var stream = _workspace.OperationStream;
         DivstepTreeKernels.LaunchDivstepTiledPartialKernelPtr(
             context, gridDimX: (uint)(Products * _kTiles * _chunks), blockDimX: (uint)_threads, hStream: stream);
         var threads = context.Outputs * context.ColumnCount;
