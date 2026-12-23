@@ -37,6 +37,12 @@ internal sealed partial class ManagedExecutionRewriter(
     /// </summary>
     public ManagedStackWarpLayout? WarpLayout { get; init; }
 
+    /// <summary>
+    /// Where the node of an exception is kept, so that the internal error that it becomes is reported at the node
+    /// (<see cref="Transpiler.FailureNode"/>); <see langword="null"/> when nobody reports it.
+    /// </summary>
+    internal FailureNode? FailureNode { get; init; }
+
     private readonly ImmutableArray<ManagedCallFrame> _callFrames =
         callFrames.IsDefault ? ImmutableArray<ManagedCallFrame>.Empty : callFrames;
 
@@ -67,17 +73,26 @@ internal sealed partial class ManagedExecutionRewriter(
             _nextUnrollId = FindNextUnrollId(node);
         }
 
-        // The site number is taken before the nodes inside are visited, so that the numbers follow the source order
-        var report = PlanRaceReport(node);
-        // A report of a location takes the wrapped reference; a wrapped value holds its report
-        var visited = WrapTypeKeyedMemberUse(node, base.Visit(node), byReference: true);
-        if (report is { } access && node is not null)
+        try
         {
-            visited = WrapRaceReport(node, visited, access);
-        }
+            // The site number is taken before the nodes inside are visited, so that the numbers follow the source order
+            var report = PlanRaceReport(node);
+            // A report of a location takes the wrapped reference; a wrapped value holds its report
+            var visited = WrapTypeKeyedMemberUse(node, base.Visit(node), byReference: true);
+            if (report is { } access && node is not null)
+            {
+                visited = WrapRaceReport(node, visited, access);
+            }
 
-        return ManagedSegmentSource.Rewrite(node,
-            WrapTypeKeyedOperator(node, WrapTypeKeyedMemberUse(node, visited, byReference: false)));
+            return ManagedSegmentSource.Rewrite(node,
+                WrapTypeKeyedOperator(node, WrapTypeKeyedMemberUse(node, visited, byReference: false)));
+        }
+        catch (Exception exception) when (node is not null && FailureNode?.Record(node, exception) == true)
+        {
+            // [WHY] The filter is always false: it only records the innermost node of the exception, before the stack
+            // unwinds, so the handler that decides how the exception ends is never changed
+            throw;
+        }
     }
 
     // A loop that PreLoweringExpander made of a barrier-bearing ForUnroll already uses these names. Its variable lives

@@ -683,7 +683,7 @@ internal static class ManagedMemberCopies
         {
             return (definition, new ManagedMemberObstacle(
                 $"it runs a member in the assembly '{definition.ContainingAssembly.Name}' that has no copy there",
-                "Build that assembly without CURI0135 warnings."));
+                $"Build that assembly without {CuriusDiagnostics.MemberWithoutManagedCopy.Id} warnings."));
         }
 
         if (RunsWrong(use, compilation))

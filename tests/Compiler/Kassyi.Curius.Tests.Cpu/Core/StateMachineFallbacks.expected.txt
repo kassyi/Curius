@@ -36,6 +36,8 @@ native	GridSyncAndSingleThreadDifferentialKernels.CooperativeSyncGridBodyControl
 native	GridSyncAndSingleThreadDifferentialKernels.InnerGridStep	GridSync	#2105
 native	GridSyncAndSingleThreadDifferentialKernels.OuterGridStep	GridSync	#2105
 native	GridSyncAndSingleThreadDifferentialKernels.SingleThreadCooperativeBarrierKernel	Cooperative	#2105
+native	GridSyncGotoKernels.BackwardGotoKernel	Cooperative	#2105
+native	GridSyncGotoKernels.ForwardGotoKernel	Cooperative	#2105
 native	GridSyncManagedKernels.GlobalBarrierKernel	Cooperative	#2105
 native	GridSyncManagedKernels.GlobalReductionKernel	Cooperative	#2105
 native	GridSyncModeKernels.DeterministicOnlyKernel	Cooperative	#2105

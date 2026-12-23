@@ -396,8 +396,10 @@ internal readonly record struct KernelHostModel
             return;
         }
 
+        // A struct with a function pointer in a type argument has no name; the parameter that holds it is CURI0003
         var named = (INamedTypeSymbol)type;
-        if (GrowingGenericStructs.IsLargerConstruction(named, visited) || !visited.Add(named))
+        if (!GlobalCppNames.HasTypeName(named) ||
+            GrowingGenericStructs.IsLargerConstruction(named, visited) || !visited.Add(named))
         {
             return;
         }

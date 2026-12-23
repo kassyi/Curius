@@ -15,7 +15,7 @@ namespace Kassyi.Curius.Compiler.Models;
 /// <param name="ManagedCSharpSource">The managed fallback of the kernel.</param>
 /// <param name="CudaIncludes">The <c>#include</c> targets of the CUDA source.</param>
 /// <param name="CppIncludes">The <c>#include</c> targets of the C++ source.</param>
-/// <param name="InternalError">The exception that stopped the transpilation (CURI0048), or empty.</param>
+/// <param name="InternalError">The exception that stopped the transpilation and where it was at (CURI0048), or null.</param>
 /// <param name="StructExports">The device code export records of the structs that the kernel uses.</param>
 /// <param name="ErrorSites">The error site entries registered for this kernel.</param>
 /// <param name="HeldRefLocalSites">
@@ -44,7 +44,7 @@ internal readonly record struct TranspiledKernelResult(
     string ManagedCSharpSource,
     EquatableArray<string> CudaIncludes,
     EquatableArray<string> CppIncludes,
-    string InternalError,
+    InternalErrorSite? InternalError,
     EquatableArray<DeviceExportRecord> StructExports = default,
     EquatableArray<ErrorSiteEntry> ErrorSites = default,
     EquatableArray<HeldRefLocalSite> HeldRefLocalSites = default,
@@ -54,6 +54,12 @@ internal readonly record struct TranspiledKernelResult(
     bool RunsOnNativeStack = false,
     EquatableArray<ManagedMemberCopy> MemberCopies = default)
 {
+    /// <summary>
+    /// Whether the host members of the kernel could be built. A kernel whose class or host model threw has none, so no
+    /// step that writes host members takes it; its <see cref="InternalError"/> is still reported.
+    /// </summary>
+    public bool HasHost => Host.Name is not null;
+
     public string GetSource(bool isCuda) => isCuda ? CudaSource : CppSource;
 
     public EquatableArray<string> GetIncludes(bool isCuda) => isCuda ? CudaIncludes : CppIncludes;

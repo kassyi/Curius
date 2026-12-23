@@ -238,11 +238,7 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
 
     private static bool IsGeneratedLauncher(IMethodSymbol method) =>
         method.Name.StartsWith(LaunchPrefix, StringComparison.Ordinal) &&
-        method.GetAttributes()
-            .AsStackEnumerable()
-            .Any(static attribute => attribute.AttributeClass is { Name: "GeneratedCodeAttribute" } &&
-                                     attribute.ConstructorArguments.Length > 0 &&
-                                     attribute.ConstructorArguments[0].Value is SourceWriter.GeneratorName);
+        GeneratedLaunchers.HasGeneratorMark(method);
 
     // The [GpuKernel] that the launcher's name stands for, when the type has exactly one
     private static IMethodSymbol? FindKernel(IMethodSymbol launcher)

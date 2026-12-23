@@ -78,6 +78,9 @@ Thrown when `workspace` or `hostData` is `null`.
 `ArgumentException`<br>
 Thrown when `hostData` is empty.
 
+`NotSupportedException`<br>
+Thrown when the workspace stream is capturing a CUDA graph. Create the value before the capture.
+
 ## Properties
 
 | Name | Description |
@@ -445,6 +448,11 @@ The minimum word capacity to allocate on the GPU.
 
 _GpuBigUInt_<br>
 A newly allocated `GpuBigUInt` containing the magnitude of `val`.
+
+#### Exceptions
+
+`NotSupportedException`<br>
+Thrown when the workspace stream is capturing a CUDA graph and `val` is not zero. Create the value before the capture.
 
 ## GetBitLength()
 

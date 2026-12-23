@@ -35,6 +35,7 @@ internal static class DiagnosticRuleRegistry
         SharedMemoryDisposableRule.Instance,
         SharedMemorySizeRule.Instance,
         SharedMemoryWithoutCountRule.Instance,
+        SharedSpanWriteRule.Instance,
         StackArrayEscapeRule.Instance,
         StaticMemberAccessRule.Instance,
         StaticSharedMemoryTotalRule.Instance,

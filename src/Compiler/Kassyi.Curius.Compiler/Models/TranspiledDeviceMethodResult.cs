@@ -14,7 +14,7 @@ namespace Kassyi.Curius.Compiler.Models;
 /// <param name="CppBody">The C++ definition.</param>
 /// <param name="CudaIncludes">The <c>#include</c> targets of the CUDA body.</param>
 /// <param name="CppIncludes">The <c>#include</c> targets of the C++ body.</param>
-/// <param name="InternalError">The exception that stopped the transpilation (CURI0048), or empty.</param>
+/// <param name="InternalError">The exception that stopped the transpilation and where it was at (CURI0048), or null.</param>
 /// <param name="FrameName">The C++ frame type of a device function that may suspend, or empty for any other device function.</param>
 /// <param name="FrameDependencies">The frame types that this function's frame contains; they are defined before it.</param>
 /// <param name="ManagedCSharpSource">
@@ -44,7 +44,7 @@ internal readonly record struct TranspiledDeviceMethodResult(
     string CppBody,
     EquatableArray<string> CudaIncludes,
     EquatableArray<string> CppIncludes,
-    string InternalError,
+    InternalErrorSite? InternalError,
     string FrameName = "",
     EquatableArray<string> FrameDependencies = default,
     string ManagedCSharpSource = "",

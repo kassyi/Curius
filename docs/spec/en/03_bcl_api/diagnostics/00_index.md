@@ -123,12 +123,13 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0121](CURI0121.md) | Error | A goto reaches the inner label of chained labels from another state |
 | [CURI0122](CURI0122.md) | Error | Math.Clamp is called with a constant min greater than its constant max |
 | [CURI0123](CURI0123.md) | Error | A generic device function cannot be compiled for the GPU |
-| [CURI0126](CURI0126.md) | Error | A generic struct creates a larger construction of itself without end |
+| [CURI0126](CURI0126.md) | Error | A generic struct needs larger constructions of itself without end |
 | [CURI0127](CURI0127.md) | Error | A captured variable outlives the scope that declares it |
 | [CURI0128](CURI0128.md) | Warning | A member of a generic struct that declares SharedMemory<T> gets another closed type's buffer in managed execution |
 | [CURI0129](CURI0129.md) | Warning | A kernel has more than 48 KB of static shared memory |
 | [CURI0130](CURI0130.md) | Error | A constant launch argument makes the launch fail |
 | [CURI0131](CURI0131.md) | Warning | A launch asks for more shared memory than a target GPU has |
+| [CURI0132](CURI0132.md) | Warning | Every thread of a block writes the same elements of a shared span |
 | [CURI0135](CURI0135.md) | Warning | The managed path cannot run a member that needs a rewrite |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |

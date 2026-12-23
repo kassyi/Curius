@@ -50,7 +50,7 @@ internal static class ManagedCSharpTranspiler
             compilation, out var unavailable) ?? ImmutableArray<ManagedCallFrame>.Empty;
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.Kernel, accessors, isUnsafe,
-            callFrames) { RaceFirstSiteName = raceNames.FirstSite };
+            callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
         var bodySource = unavailable is null
             ? CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, kernelName,
                 methodSymbol.AreLocalsZeroed(), rewriter)
@@ -182,7 +182,7 @@ internal static class ManagedCSharpTranspiler
                              $"The managed state machine of '{functionName}' calls a function without a frame.");
         var raceNames = ManagedRaceSiteNames.Create(ManagedRaceSiteNames.StateMachineTag, methodSymbol);
         var rewriter = new ManagedExecutionRewriter(semanticModel, ManagedBodyKind.SuspendingDeviceFunction, accessors,
-            isUnsafe, callFrames) { RaceFirstSiteName = raceNames.FirstSite };
+            isUnsafe, callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
         var bodySource = CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, functionName,
             methodSymbol.AreLocalsZeroed(), rewriter);
 
@@ -388,7 +388,8 @@ internal static class ManagedCSharpTranspiler
         var rewriter = new ManagedExecutionRewriter(semanticModel, bodyKind, accessors)
         {
             WarpLayout = warpLayout,
-            RaceFirstSiteName = raceNames.FirstSite
+            RaceFirstSiteName = raceNames.FirstSite,
+            FailureNode = plan.FailureNode
         };
         var stackBody = bodyKind == ManagedBodyKind.StackBody &&
                         SuspensionAnalysis.ReachesActiveMaskOnStack(methodSymbol, semanticModel.Compilation)
