@@ -184,14 +184,12 @@ internal static class StructMarshalMethodEmitter
         }
     }
 
-    // cuMemAllocAsync(out <native>.Data, size); deviceArrays?.Add(<host>, <native>.Data); <copy the elements>
+    // LaunchDriverCalls.Allocate(out <native>.Data, size, hStream); deviceArrays?.Add(<host>, <native>.Data); <copy the elements>
     // The region is recorded before the elements are marshaled, so an element that holds the same array finds it
     private static void WriteDeviceArrayCopy(SourceWriter writer, AotShadowNames names, string host, string native,
         ITypeSymbol elementType)
     {
-        writer.AppendLine(
-            $"{HostTypeNames.CudaException}.ThrowIfError({HostTypeNames.CudaDriverApi}.cuMemAllocAsync(" +
-            $"out {native}.Data, (global::System.IntPtr)size, hStream));");
+        KernelLaunchEmitter.WriteDeviceAllocation(writer, $"{native}.Data", "size");
         writer.AppendLine($"{StructMarshalingEmitter.CudaArraysParameter}?.Add({host}, {native}.Data);");
 
         if (!HostShadowStructs.UsesShadow(elementType, HostDialects.Cuda))

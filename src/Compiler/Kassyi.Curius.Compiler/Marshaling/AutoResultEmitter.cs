@@ -20,14 +20,12 @@ internal static class AutoResultEmitter
     private const string Native = CuriusInternalNames.ReturnValue.BufferNative;
     private const string TotalThreads = CuriusInternalNames.ReturnValue.TotalThreads;
     private const string KernelParams = CuriusInternalNames.Launcher.KernelParams;
-    private const string CudaDriverApiType = HostTypeNames.CudaDriverApi;
-    private const string CudaExceptionType = HostTypeNames.CudaException;
     private const string IntPtrType = HostTypeNames.IntPtr;
 
     /// <summary>The device copy of the auto result buffer in the generated CUDA launcher.</summary>
     private const string DeviceAutoResult = "d_" + Buffer;
 
-    /// <summary>The pinned auto result (or its shadow) that the launchers pass to the native kernel or <c>cuMemcpyDtoHAsync_v2</c>.</summary>
+    /// <summary>The pinned auto result (or its shadow) that the launchers pass to the native kernel or the copy back.</summary>
     internal const string PinnedAutoResult = "p_" + Buffer;
 
     // uint __curius_total_threads; checked { ... }
@@ -64,7 +62,7 @@ internal static class AutoResultEmitter
         writer.AppendLineIf(kernel.ReturnsValue, $"{IntPtrType} {DeviceAutoResult} = {IntPtrType}.Zero;");
 
     // int __curius_auto_result_size = checked(__curius_auto_result.Length * sizeof(<result or shadow>));
-    // if (<size> > 0) { cuMemAllocAsync(out d___curius_auto_result, <size>); kernelParams[<slot>] = &d_...; }
+    // if (<size> > 0) { LaunchDriverCalls.Allocate(out d___curius_auto_result, <size>, hStream); kernelParams[<slot>] = &d_...; }
     // [WHY] The device writes the returned elements in its own layout, which a converted struct does not share; the size
     // is checked, as in the CPU launcher, since a large grid of a large struct would wrap
     /// <summary>CUDA: emits the device buffer of the auto result and its kernel parameter slot.</summary>
@@ -82,9 +80,7 @@ internal static class AutoResultEmitter
         writer.AppendLine($"if ({Size} > 0)");
         using (writer.Scope())
         {
-            writer.AppendLine(
-                $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemAllocAsync(" +
-                $"out {DeviceAutoResult}, ({IntPtrType}){Size}, hStream));");
+            KernelLaunchEmitter.WriteDeviceAllocation(writer, DeviceAutoResult, Size);
             writer.AppendLine($"{KernelParams}[{slot}] = &{DeviceAutoResult};");
         }
     }
@@ -114,10 +110,8 @@ internal static class AutoResultEmitter
             writer.AppendLine($"fixed ({returnType}* {PinnedAutoResult} = {Buffer})");
             using (writer.Scope())
             {
-                writer.AppendLine(
-                    $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemcpyDtoHAsync_v2(" +
-                    $"({IntPtrType}){PinnedAutoResult}, {DeviceAutoResult}, ({IntPtrType}){Size}, hStream));");
-                writer.AppendLine($"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));");
+                KernelLaunchEmitter.WriteSynchronizedCopy(writer, KernelLaunchEmitter.CopyDirection.DeviceToHost,
+                    $"({IntPtrType}){PinnedAutoResult}", DeviceAutoResult, Size);
             }
         }
     }
@@ -142,10 +136,8 @@ internal static class AutoResultEmitter
                 writer.AppendLine($"fixed (byte* p_{Shadow} = {Shadow})");
                 using (writer.Scope())
                 {
-                    writer.AppendLine(
-                        $"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuMemcpyDtoHAsync_v2(" +
-                        $"({IntPtrType})p_{Shadow}, {DeviceAutoResult}, ({IntPtrType}){Size}, hStream));");
-                    writer.AppendLine($"{CudaExceptionType}.ThrowIfError({CudaDriverApiType}.cuStreamSynchronize(hStream));");
+                    KernelLaunchEmitter.WriteSynchronizedCopy(writer, KernelLaunchEmitter.CopyDirection.DeviceToHost,
+                        $"({IntPtrType})p_{Shadow}", DeviceAutoResult, Size);
                 }
 
                 WriteShadowSpan(writer, transfer);
@@ -168,7 +160,8 @@ internal static class AutoResultEmitter
             return;
         }
 
-        writer.AppendLine($"if ({DeviceAutoResult} != {IntPtrType}.Zero) {CudaDriverApiType}.cuMemFreeAsync({DeviceAutoResult}, hStream);");
+        writer.AppendLine(
+            $"if ({DeviceAutoResult} != {IntPtrType}.Zero) {HostTypeNames.LaunchDriverCalls}.Free({DeviceAutoResult}, hStream);");
     }
 
     // byte[]? __curius_auto_result_shadow = null;

@@ -8,15 +8,14 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// <para>
 /// Every call that Curius makes for itself (allocation, release, a wait for its own stream, the instantiation of a
 /// graph) goes through here, so that a capture of the user on another stream, thread or workspace is neither
-/// invalidated nor, for a context of <c>cuCtxCreate</c>, ended by an access violation of the driver. A call of the user
-/// to <see cref="CudaDriverApi"/> is not changed.
+/// invalidated nor, while a context of <c>cuCtxCreate</c> is alive, ended by an access violation of the driver. A call
+/// of the user to <see cref="CudaDriverApi"/> is not changed.
 /// </para>
 /// <para>
-/// One kind of call is not covered. The launch methods that Curius generates for kernels can call
-/// <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>, <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly, in
-/// Debug and Release builds; which of them a launch method calls depends on its form, its arguments and its returned
-/// value. The call-site test cannot see these calls because it scans only the text of <c>src/Runtime</c> and
-/// <c>src/Stdlib</c>.
+/// The launch methods that Curius generates for kernels make their calls through
+/// <see cref="Kassyi.Curius.Runtime.Aot.LaunchDriverCalls"/>, which uses this class. The access violation needs a
+/// context of <c>cuCtxCreate</c> anywhere in the process: while one is alive, a refused call in any other context, the
+/// primary one included, ends the process as well.
 /// </para>
 /// <para>
 /// A wrapper never throws: when the mode cannot be exchanged it returns that failure and does not make the call, so
@@ -70,6 +69,29 @@ internal static class RelaxedDriverCalls
         using (relaxed)
         {
             return CudaDriverApi.cuMemAllocAsync(out pointer, bytes, stream);
+        }
+    }
+
+    // An allocation, the copy of its content and the wait for both, in one relaxed scope. The pointer is set before the
+    // copy, so that the caller can free the allocation of a failed copy
+    public static CUresult MemAllocAsyncAndCopy(out IntPtr pointer, IntPtr source, IntPtr bytes, IntPtr stream)
+    {
+        var entered = RelaxedCaptureMode.TryEnter(out var relaxed);
+        if (entered != CUresult.CudaSuccess)
+        {
+            pointer = default;
+            return entered;
+        }
+
+        using (relaxed)
+        {
+            var result = CudaDriverApi.cuMemAllocAsync(out pointer, bytes, stream);
+            if (result == CUresult.CudaSuccess)
+            {
+                result = CudaDriverApi.cuMemcpyHtoDAsync_v2(pointer, source, bytes, stream);
+            }
+
+            return result == CUresult.CudaSuccess ? CudaDriverApi.cuStreamSynchronize(stream) : result;
         }
     }
 

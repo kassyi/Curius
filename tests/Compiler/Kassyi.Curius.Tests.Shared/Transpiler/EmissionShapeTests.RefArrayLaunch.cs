@@ -33,7 +33,7 @@ public partial class EmissionShapeTests
         Assert.Contains(take, launcher, StringComparison.Ordinal);
         Assert.Contains(rethrow, launcher, StringComparison.Ordinal);
         Assert.DoesNotContain("ThrowIfLaunchError", launcher, StringComparison.Ordinal);
-        var readBack = launcher.IndexOf("cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_back_", StringComparison.Ordinal);
+        var readBack = launcher.IndexOf("LaunchDriverCalls.CopyToHost((global::System.IntPtr)__curius_back_", StringComparison.Ordinal);
         Assert.True(readBack >= 0, "The launcher does not copy the slots back.");
         Assert.True(readBack < launcher.IndexOf(take, StringComparison.Ordinal),
             "The error is taken before the slots are read back.");

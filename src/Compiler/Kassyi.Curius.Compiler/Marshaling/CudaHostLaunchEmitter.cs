@@ -140,7 +140,7 @@ internal static class CudaHostLaunchEmitter
                     var sharing = ArraySharingPlan.ForCuda(kernel.Host, isDevicePtr);
                     var readsOwnRecord = KernelLaunchEmitter.ReadsOwnRecord(isDevicePtr, isCheckedBuild, kernel.Host);
                     KernelLaunchEmitter.WriteVariablesInitialization(writer, kernel.Host, sharing, isDevicePtr,
-                        readsOwnRecord);
+                        isCheckedBuild, readsOwnRecord);
 
                     writer.AppendLine("try");
                     using (writer.Scope())

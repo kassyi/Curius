@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Kassyi.Curius.Runtime.Aot;
 
 namespace Kassyi.Curius.Runtime.Interop;
 
@@ -48,10 +49,14 @@ public static class ArrayReferenceMatch
     /// <param name="stream">The stream of the launch.</param>
     /// <param name="kernel">The kernel as the user wrote it.</param>
     /// <param name="parameter">The parameter that the launcher reads back.</param>
-    /// <exception cref="InvalidOperationException">The stream is being captured.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// The stream is being captured, or it is the default stream and a blocking stream of the context is being captured.
+    /// </exception>
     public static void ThrowIfCapturing(IntPtr stream, string kernel, string parameter)
     {
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamIsCapturing(stream, out var captureStatus));
+        CudaException.ThrowIfError(
+            LaunchDriverCalls.ThrowIfCapturing(stream, launcherWaits: false, kernel, out var captureStatus)
+        );
         if (captureStatus != CUstreamCaptureStatus.None)
         {
             throw new InvalidOperationException(
