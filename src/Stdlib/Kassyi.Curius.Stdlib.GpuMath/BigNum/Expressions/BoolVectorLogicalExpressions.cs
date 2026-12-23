@@ -60,12 +60,12 @@ internal class VectorLogicalExpression(
         if (isAnd)
         {
             GpuBigIntCmpKernels.LaunchVectorAndKernelPtr(leftFlags.ToProxy(), rightFlags.ToProxy(), flags.ToProxy(),
-                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.Stream);
+                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.OperationStream);
         }
         else
         {
             GpuBigIntCmpKernels.LaunchVectorOrKernelPtr(leftFlags.ToProxy(), rightFlags.ToProxy(), flags.ToProxy(),
-                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.Stream);
+                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.OperationStream);
         }
     }
 

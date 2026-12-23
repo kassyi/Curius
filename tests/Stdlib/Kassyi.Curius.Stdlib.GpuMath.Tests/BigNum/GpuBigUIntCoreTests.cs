@@ -144,7 +144,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
     {
         // SetIsNegative(true) sets bit 31 of the top word and keeps it set when it already is; false clears it.
         // The other bits of the top word and the lower words are unchanged.
-        // mutant: GpuBigUInt.cs:SetIsNegative `word |= 0x80000000` -> `word ^= 0x80000000` (second call)
+        // mutant: GpuBigUInt.cs:SetIsNegativeCore `word |= 0x80000000` -> `word ^= 0x80000000` (second call)
         using var value = new GpuBigUInt(Context, [5u, 0x1234_5678u]);
         value.SetIsNegative(true);
         value.SetIsNegative(true);
@@ -162,7 +162,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
     public void Square_RequiresTwiceTheLogicalWords()
     {
         // The square of an n-word value needs 2n words; one word less is rejected.
-        // mutant: GpuBigUInt.cs:Square `NumWords < logicalWords * 2` -> `NumWords <= logicalWords * 2`
+        // mutant: GpuBigUInt.cs:SquareCore `NumWords < logicalWords * 2` -> `NumWords <= logicalWords * 2`
         using var tooSmall = new GpuBigUInt(Context, 3);
         Assert.Throws<InvalidOperationException>(() => tooSmall.Square(2));
 
@@ -195,8 +195,9 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         var rentError = Assert.Throws<ObjectDisposedException>(() => workspace.RentTemp(4));
         Assert.Equal(typeof(GpuWorkspace).FullName, rentError.ObjectName);
 
-        // mutant: DefaultGpuMemoryManager.cs:AllocateTemp `ObjectDisposedException.ThrowIf(...)` removed
         Assert.Throws<ObjectDisposedException>(() => workspace.MemoryManager.AllocateTemp(4));
+        // mutant: DefaultGpuMemoryManager.cs:Allocate `ThrowIfDisposed();` removed (no words, so the gate is not asked)
+        Assert.Throws<ObjectDisposedException>(() => workspace.MemoryManager.AllocateTemp(0));
     }
 
     // ---- Device copies and positions (#598 stage 2b) ----
@@ -228,7 +229,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         var element = array.GetElement(1);
 
         // Clear(offset, count) zeroes exactly words offset..offset+count-1 of the element.
-        // mutant: GpuBigUInt.cs:Clear `offsetWords * 4` -> `offsetWords / 4`
+        // mutant: GpuBigUInt.cs:ClearCore `offsetWords * 4` -> `offsetWords / 4`
         element.Clear(1, 2);
         Assert.Equal(new uint[] { 1u, 2u, 3u, 4u, 5u, 0u, 0u, 8u, 9u, 10u, 11u, 12u }, ReadArray(array));
 
@@ -250,7 +251,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         using var source = new GpuBigUInt(Context, [101u, 102u, 103u, 104u]);
 
         // A destination offset copies only the words that fit (2), and the next element is untouched.
-        // mutant: GpuBigUInt.cs:CopyFrom `NumWords - destOffsetWords` -> `NumWords + destOffsetWords`
+        // mutant: GpuBigUInt.cs:CopyFromCore `NumWords - destOffsetWords` -> `NumWords + destOffsetWords`
         using (var array = CreateFilledArray())
         {
             array.GetElement(0).CopyFrom(source, destOffsetWords: 2);
@@ -258,7 +259,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         }
 
         // A source offset copies only the source words that remain (2).
-        // mutant: GpuBigUInt.cs:CopyFrom `source.NumWords - srcOffsetWords` -> `source.NumWords + srcOffsetWords`
+        // mutant: GpuBigUInt.cs:CopyFromCore `source.NumWords - srcOffsetWords` -> `source.NumWords + srcOffsetWords`
         using (var array = CreateFilledArray())
         {
             array.GetElement(0).CopyFrom(source, srcOffsetWords: 2);
@@ -266,7 +267,7 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
         }
 
         // An explicit count writes exactly that many words at the destination offset.
-        // mutant: GpuBigUInt.cs:CopyFrom `destOffsetWords * 4` -> `destOffsetWords / 4`
+        // mutant: GpuBigUInt.cs:CopyFromCore `destOffsetWords * 4` -> `destOffsetWords / 4`
         using (var array = CreateFilledArray())
         {
             array.GetElement(0).CopyFrom(source, destOffsetWords: 1, numWords: 1);
@@ -280,8 +281,8 @@ public class GpuUIntBigIntegerCoreTests : IDisposable
     public void ClearWord_ClearsOnlyThatWord()
     {
         // ClearWord(i) zeroes word i of the element.
-        // mutant: GpuBigUInt.cs:ClearWord `0u` -> `1u`
-        // mutant: GpuBigUInt.cs:ClearWord `wordIndex, 0u` -> `wordIndex + 1`
+        // mutant: GpuBigUInt.cs:ClearWordCore `0u` -> `1u`
+        // mutant: GpuBigUInt.cs:ClearWordCore `wordIndex, 0u` -> `wordIndex + 1`
         using var array = CreateFilledArray();
         array.GetElement(1).ClearWord(1);
         Assert.Equal(new uint[] { 1u, 2u, 3u, 4u, 5u, 0u, 7u, 8u, 9u, 10u, 11u, 12u }, ReadArray(array));

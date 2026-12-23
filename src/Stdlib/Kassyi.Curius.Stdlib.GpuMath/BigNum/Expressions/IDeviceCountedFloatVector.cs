@@ -18,6 +18,9 @@ internal interface IDeviceCountedFloatVector : IGpuBigFloatVectorExpression
     /// <inheritdoc />
     GpuBigFloatArrayView IGpuBigFloatVectorExpression.Evaluate(GpuWorkspace workspace, int elementOffset,
         int? elementCount, GpuBigFloatArrayView targetResult) =>
-        DeviceCounted.Materialize(workspace,
-            DeviceCounted.Evaluate(this, workspace, elementOffset, elementCount, targetResult));
+        CaptureGate.Run(workspace, this, workspace, elementOffset, elementCount, targetResult,
+            static (self, workspace, elementOffset, elementCount, targetResult) =>
+                DeviceCounted.Materialize(workspace,
+                    DeviceCounted.Evaluate(self, workspace, elementOffset, elementCount, targetResult)),
+            nameof(Evaluate));
 }

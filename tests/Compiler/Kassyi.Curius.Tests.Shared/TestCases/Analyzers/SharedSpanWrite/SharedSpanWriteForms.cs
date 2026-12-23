@@ -239,6 +239,12 @@ public static partial class SharedSpanWriteForms
 
         new Span<int>(data, 4).Fill(1);
     }
+
+    [GpuKernel]
+    public static void NamedCreationKernel(int[] data)
+    {
+        new Span<int>(start: 0, length: 8, array: data).Fill(0);
+    }
 }
 
 public struct SharedSpanArgs

@@ -392,7 +392,8 @@ public sealed class WhereDeviceCountTests : IDisposable
         // The zero test of a scalar divisor reads the scalar back, which a capture cannot record: NotSupportedException
         // with the reason, instead of a CUDA error that invalidates the capture; the workspace still works afterwards.
         // The zero divisor goes over a Where that selects none, so the warm-up run before the capture divides nothing.
-        // mutant: VectorDivScalarExpression.cs:DividesByZero `ThrowIfCapturingScalarTest(workspace)` removed
+        // mutant: KernelBasicMathHandler.cs:EvaluateKernelResult
+        // `CaptureGate.ThrowIfCannotRead(workspace.OperationStream);` removed
         // input: SelectDivide (AggregateException, CudaErrorStreamCaptureInvalidated)
         var array = CreateArray([4, 9, 16, 25]);
         uint[] flags = divisor == 0 ? [0, 0, 0, 0] : [1, 0, 1, 1];

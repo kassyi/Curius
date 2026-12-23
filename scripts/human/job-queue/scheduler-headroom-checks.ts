@@ -572,6 +572,7 @@ export function checkHeadroomTurn(assert: AssertModule): void {
   assert.deepStrictEqual(s.grant(), [], "3000 is left again: the turn waits");
   assert.deepStrictEqual(s.remove(a), [compiling], "no local job runs: the turn is granted alone, though it is short");
   assert.strictEqual(s.headroomNotes.get(compiling)?.chargeMb, 4000);
+  assert.deepStrictEqual(s.countedRunning(), [], "the fixed number, and the record of tune, count its holder instead");
   // The running turn is a local job: it is not alone for a job that is short, and what it still owes is counted
   const small = charged(3, 1, 500);
   const large = charged(4, 1, 20000);
