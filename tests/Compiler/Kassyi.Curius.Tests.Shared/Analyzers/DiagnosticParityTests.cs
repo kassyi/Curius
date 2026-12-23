@@ -72,7 +72,7 @@ public partial class DiagnosticParityTests : TranspilerTestBase
     [Fact]
     public void Diagnostics_IdentifiersAndSymbols_MatchBidirectionalParity()
     {
-        var diagnostics = LoadDiagnosticsMetadata(out _);
+        var diagnostics = LoadDiagnosticsMetadata(out _).Concat(DiagnosticCatalogFile.ReadProvisional());
 
         var seenIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -96,7 +96,7 @@ public partial class DiagnosticParityTests : TranspilerTestBase
             byId[diag.Id] = diag;
         }
 
-        // Bidirectional check between CuriusDiagnostics descriptor fields (via Roslyn symbols) and diagnostics.yml
+        // Bidirectional check between CuriusDiagnostics descriptor fields (via Roslyn symbols) and the two YAML files
         var curiusDiagnosticsSymbol = RoslynTestUtility.BaseCompilation
             .GetTypeByMetadataName("Kassyi.Curius.Compiler.Diagnostics.CuriusDiagnostics");
         Assert.NotNull(curiusDiagnosticsSymbol);
@@ -118,11 +118,11 @@ public partial class DiagnosticParityTests : TranspilerTestBase
             Assert.Contains(fieldName, seenNames);
         }
 
-        // Verify all registered validation rule descriptors match diagnostics.yml metadata
+        // Verify all registered validation rule descriptors match the metadata of the YAML files
         foreach (var descriptor in DiagnosticRuleRegistry.AllSupportedDiagnostics)
         {
             Assert.True(byId.TryGetValue(descriptor.Id, out var meta),
-                $"Descriptor '{descriptor.Id}' in DiagnosticRuleRegistry is missing from diagnostics.yml.");
+                $"Descriptor '{descriptor.Id}' in DiagnosticRuleRegistry is missing from the YAML files.");
             Assert.Equal(meta.Title, descriptor.Title.ToString());
             Assert.Equal(Enum.Parse<DiagnosticSeverity>(meta.DefaultSeverity), descriptor.DefaultSeverity);
         }
