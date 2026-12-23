@@ -25,7 +25,11 @@ public static class GpuBigUIntExpressionExtensions
     /// GPU these domain errors are reported at the next read of the workspace stream.
     /// </exception>
     public static GpuBigUInt Evaluate(this IGpuBigUIntExpression expr, GpuWorkspace workspace,
-        GpuBigUInt? targetResult = null)
+        GpuBigUInt? targetResult = null) =>
+        CaptureGate.Run(workspace, expr, workspace, targetResult, EvaluateCore);
+
+    private static GpuBigUInt EvaluateCore(IGpuBigUIntExpression expr, GpuWorkspace workspace,
+        GpuBigUInt? targetResult)
     {
         ExpressionWorkspaceChecks.ThrowIfOther(expr, workspace, targetResult);
         var numWords = expr.NumWords;
@@ -87,14 +91,14 @@ public static class GpuBigUIntExpressionExtensions
                 // A leaf root that partly overlaps the target: cuMemcpyDtoD does not promise overlapping copies
                 using var staging = new GpuBigUInt(workspace, words);
                 workspace.Provider.CopyDeviceToDevice(staging.DevicePointer, scopedMem.Handle.DevicePointer, words,
-                    workspace.Stream);
+                    workspace.OperationStream);
                 workspace.Provider.CopyDeviceToDevice(finalResult.DevicePointer, staging.DevicePointer, words,
-                    workspace.Stream);
+                    workspace.OperationStream);
             }
             else
             {
                 workspace.Provider.CopyDeviceToDevice(finalResult.DevicePointer, scopedMem.Handle.DevicePointer, words,
-                    workspace.Stream);
+                    workspace.OperationStream);
             }
         }
 

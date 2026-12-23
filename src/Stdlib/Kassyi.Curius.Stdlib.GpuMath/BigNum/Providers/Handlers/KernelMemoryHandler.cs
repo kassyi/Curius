@@ -1,5 +1,7 @@
 using Kassyi.Curius.Runtime;
 
+#pragma warning disable RS0030 // Banned API: the memory provider: it gets its stream from the gate
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
@@ -73,16 +75,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
 
         // The context is made current first: the query of the stream needs one, like the copy
         using var scope = new GpuKernelLoader.CudaContextScope();
-
-        // A graph node keeps the address of the host memory and not its words, so every launch would read whatever
-        // the memory (often a pooled array) holds by then
-        if (StreamCaptureGuard.IsCapturing(stream))
-        {
-            throw new NotSupportedException(
-                "The operation copies host memory to the device, which a CUDA graph capture cannot record: the graph "
-                + "would read that memory again at every launch. Call it outside the capture.");
-        }
-
+        CaptureGate.ThrowIfCannotUpload(stream);
         fixed (uint* pHost = hostData)
         {
             CudaException.ThrowIfError(CudaDriverApi.cuMemcpyHtoDAsync_v2(
@@ -98,6 +91,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         fixed (uint* pHost = hostData)
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
@@ -123,6 +117,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
                 : ValueTask.CompletedTask;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         return CudaHostTransfer.CopyToHostAsync(devicePointer, hostData[..numWords], stream, cancellationToken);
     }
 
@@ -140,6 +135,8 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             GpuKernelLoader.ThrowIfDeviceError();
             return word;
         }
+
+        CaptureGate.ThrowIfCannotRead(stream);
 
         // Ordered on 'stream' only. The destination is pageable stack memory, so the host must wait for the stream
         // before reading it; that wait covers this stream and does not involve any other stream.
@@ -188,6 +185,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         InvokeCuda(() => RelaxedDriverCalls.StreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
     }
@@ -201,8 +199,12 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         }
 
         // Mirrors SynchronizeStream, which has nothing to wait for on the null stream.
-        return stream == IntPtr.Zero
-            ? ValueTask.CompletedTask
-            : CudaStreamCompletion.WaitAsync(stream, cancellationToken);
+        if (stream == IntPtr.Zero)
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        CaptureGate.ThrowIfCannotRead(stream);
+        return CudaStreamCompletion.WaitAsync(stream, cancellationToken);
     }
 }

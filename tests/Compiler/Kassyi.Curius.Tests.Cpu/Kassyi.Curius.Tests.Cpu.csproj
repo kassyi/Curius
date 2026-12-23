@@ -101,6 +101,12 @@
 
   <Import Project="..\..\..\src\Compiler\Kassyi.Curius.Compiler\build\Kassyi.Curius.Compiler.targets" />
 
+  <!-- With no path set to the state machine, a kernel that it cannot keep runs on stacks where the build has them.
+       Read after the import, which computes whether it does -->
+  <PropertyGroup Condition="'$(CuriusNativeStacksAvailable)' == 'true' and '$(CuriusNativeBarrierModel)' != 'StateMachine' and '$(CuriusManagedBarrierModel)' != 'StateMachine'">
+    <DefineConstants>$(DefineConstants);CURIUS_AUTO_STACKS</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup Condition="'$(CuriusNativeBarrierModel)' != ''">
     <AssemblyMetadata Include="CuriusNativeBarrierModel" Value="$(CuriusNativeBarrierModel)" />
   </ItemGroup>

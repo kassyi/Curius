@@ -170,6 +170,12 @@ public static class LoweringAnnotations
     public const string RefTempAnnotationKind = "CuriusRefTemp";
 
     /// <summary>
+    /// Marks an assignment target that <see cref="ConditionalEvaluationRewriter"/> bound before it moved a conditional of
+    /// the value in front of the statement.
+    /// </summary>
+    public const string BoundTargetAnnotationKind = "CuriusBoundTarget";
+
+    /// <summary>
     /// Annotation kind that records the span of the original expression that a lowering temporary
     /// (<c>__curius_arg_temp_&lt;n&gt;</c>, <c>__curius_warp_temp_&lt;n&gt;</c>, <c>__curius_call_temp_&lt;n&gt;</c>) was
     /// spilled from, so that <see cref="SemanticModelExtensions.GetTypeSymbol"/> and

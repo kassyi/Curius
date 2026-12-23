@@ -301,6 +301,76 @@ public sealed class DeviceElementCountTests : IDisposable
         Assert.Throws<NotSupportedException>(() => sum.Evaluate(Workspace));
     }
 
+    /// <summary>The nodes over two vectors whose length is the common length of their inputs.</summary>
+    public enum PairedNode
+    {
+        ZipAdd,
+        CompareVectors,
+        And
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(PairedNode.ZipAdd, false)]
+    [InlineData(PairedNode.ZipAdd, true)]
+    [InlineData(PairedNode.CompareVectors, false)]
+    [InlineData(PairedNode.CompareVectors, true)]
+    [InlineData(PairedNode.And, false)]
+    [InlineData(PairedNode.And, true)]
+    public void Paired_OneSideDynamic_LengthIsKnownOnlyOnTheDevice(PairedNode node, bool dynamicLeft)
+    {
+        // One input has 20 elements on the host, the other a capacity of 20 and 7 elements on the device: the node has
+        // the device count, so its length is not known on the host, whichever side the dynamic input is on.
+        // mutant: VectorShape.Of(left) in VectorBinaryVectorExpressionBase, VectorCompareVectorExpression or
+        // VectorLogicalExpression (dynamicLeft false: TryGetLength gives 20)
+        const int capacity = 20;
+        var staticArray = CreateArray(Values(capacity, false));
+        _owned.Add(staticArray);
+        var zero = new GpuBigInt(GpuBigUInt.FromBigInteger(Workspace, 0, Words), false);
+        _owned.Add(zero);
+        var dynamicLeaf = Leaf(capacity, Values(7, false));
+        IGpuBigIntVectorExpression staticVector = staticArray.AsVectorizedEnumerable();
+        var (left, right) = dynamicLeft ? (dynamicLeaf, staticVector) : (staticVector, dynamicLeaf);
+
+        using IDisposable expression = node switch
+        {
+            PairedNode.ZipAdd => left.ZipAdd(right),
+            PairedNode.CompareVectors => left.IsGreaterThan(right),
+            _ => left.IsGreaterThan(zero).And(right.IsGreaterThan(zero)),
+        };
+        var (known, length, capacityOf) = expression switch
+        {
+            IGpuBigIntVectorExpression ints => (ints.TryGetLength(out var n), n, ints.Capacity),
+            IGpuBoolVectorExpression flags => (flags.TryGetLength(out var n), n, flags.Capacity),
+            _ => throw new InvalidOperationException(expression.GetType().Name),
+        };
+
+        Assert.False(known);
+        Assert.Equal(0, length);
+        Assert.Equal(capacity, capacityOf);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ZipCount_OneSideDynamic_IsTheDeviceCount(bool dynamicLeft)
+    {
+        // Count of a zip with one filtered input is the filtered count, not the other input's length
+        // mutant: VectorShape.Of(left) in VectorBinaryVectorExpressionBase (dynamicLeft false: Count gives 20)
+        const int capacity = 20;
+        var staticArray = CreateArray(Values(capacity, false));
+        _owned.Add(staticArray);
+        var dynamicLeaf = Leaf(capacity, Values(7, false));
+        IGpuBigIntVectorExpression staticVector = staticArray.AsVectorizedEnumerable();
+        var zip = dynamicLeft ? dynamicLeaf.ZipAdd(staticVector) : staticVector.ZipAdd(dynamicLeaf);
+
+        using var count = zip.Count();
+        using var result = count.Evaluate(Workspace);
+
+        Assert.Equal(new BigInteger(7), result.Value.ToBigInteger(result.IsNegative));
+    }
+
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void HostLoop_IntoATargetOverItsInput_LeavesTheTailAsItWas()

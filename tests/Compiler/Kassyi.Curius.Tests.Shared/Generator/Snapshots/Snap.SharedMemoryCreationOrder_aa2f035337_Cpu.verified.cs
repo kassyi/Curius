@@ -178,8 +178,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xd33de29d2752c442ull, (8) * sizeof(int), alignof(int));
-__curius_array_at(__curius_id_0_output, __curius_id_2_tid, 714348804u)=(__curius_args{__curius_smem_0, static_cast<int>(__curius_id_2_tid), static_cast<int>(__curius_div_i32(100,__curius_array_at(__curius_id_1_d, __curius_id_2_tid, 1339121022u),1001791986u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryCreationOrderKernels__StoreAndLoad(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
+__curius_array_at(__curius_id_0_output, __curius_id_2_tid, 714348804u)=(__curius_args{(int*)__curius_allocate_smem_static(0xd33de29d2752c442ull, (8) * sizeof(int), alignof(int)), static_cast<int>(__curius_id_2_tid), static_cast<int>(__curius_div_i32(100,__curius_array_at(__curius_id_1_d, __curius_id_2_tid, 1339121022u),1001791986u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryCreationOrderKernels__StoreAndLoad(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 __curius_state=-1;
 return;
 }
@@ -480,8 +479,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_tid = (int)threadIdx.x;
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x8643db0403e37b02ull, (8) * sizeof(int), alignof(int));
-__curius_array_at(__curius_id_0_output, __curius_id_2_tid, 938763638u)=(__curius_args{static_cast<int>(__curius_id_2_tid), static_cast<int>(__curius_div_i32(100,__curius_array_at(__curius_id_1_d, __curius_id_2_tid, 619159606u),1537049522u)), __curius_smem_0}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryCreationOrderKernels__StoreAndLoadLast(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
+__curius_array_at(__curius_id_0_output, __curius_id_2_tid, 938763638u)=(__curius_args{static_cast<int>(__curius_id_2_tid), static_cast<int>(__curius_div_i32(100,__curius_array_at(__curius_id_1_d, __curius_id_2_tid, 619159606u),1537049522u)), (int*)__curius_allocate_smem_static(0x8643db0403e37b02ull, (8) * sizeof(int), alignof(int))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryCreationOrderKernels__StoreAndLoadLast(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 __curius_state=-1;
 return;
 }
@@ -782,8 +780,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_3_tid = (int)threadIdx.x;
-int* __curius_smem_0 = (int*)__curius_allocate_smem_dynamic(0xe659c1a3bc3630d0ull, (long long)(__curius_id_2_count), sizeof(int), alignof(int), ""SharedMemoryCreationOrderKernels.cs(45,36)"");
-__curius_array_at(__curius_id_0_output, __curius_id_3_tid, 248725274u)=(__curius_args{__curius_smem_0, static_cast<int>(__curius_id_3_tid), static_cast<int>(__curius_div_i32(100,__curius_array_at(__curius_id_1_d, __curius_id_3_tid, 1412911838u),1984242772u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryCreationOrderKernels__StoreAndLoad(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
+__curius_array_at(__curius_id_0_output, __curius_id_3_tid, 248725274u)=(__curius_args{(int*)__curius_allocate_smem_dynamic(0xe659c1a3bc3630d0ull, (long long)(__curius_id_2_count), sizeof(int), alignof(int), ""SharedMemoryCreationOrderKernels.cs(45,36)""), static_cast<int>(__curius_id_3_tid), static_cast<int>(__curius_div_i32(100,__curius_array_at(__curius_id_1_d, __curius_id_3_tid, 1412911838u),1984242772u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryCreationOrderKernels__StoreAndLoad(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 __curius_state=-1;
 return;
 }

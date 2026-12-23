@@ -1,11 +1,11 @@
 using Kassyi.Curius.Core;
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 using System;
 #endif
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 /// <summary>A struct with one field, the location that a returned reference selects.</summary>
 public struct StackOrderPlain
 {
@@ -47,15 +47,15 @@ public struct StackOrderInlineHolder
 /// Kernels whose statements select a location by a call that returns a reference, or make a span by a call, before an
 /// operand that holds a split point: C# selects the location and makes the span first, and the operands after them
 /// (which write the log of the thread) run later, so the log of each thread tells the order. The state machine cannot
-/// keep a reference or a span in its frame, so these kernels are built only with both CPU paths on stacks, where the
+/// keep a reference or a span in its frame, so these kernels are built only where they run on CPU stacks, where the
 /// reference or the span lives in a local of the body. Every thread works on its own element and every barrier is
 /// reached by every thread of the block, so the C# of each thread alone defines the result. Each kernel has a twin that
 /// reads <c>Warp.ActiveMask()</c> first, which puts it on the structured passes of the stack models.
 /// </summary>
-[SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
+[SkipSnapshotConsistency("Built only where the kernels run on CPU stacks; the state machine would reject it")]
 public static partial class SplitOperandOrderStackDifferentialKernels
 {
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
     public const uint Full = 0xFFFFFFFFu;
 
     [GpuDeviceFunction]
@@ -232,6 +232,9 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[t] = holder.X;
     }
 
+    // CURI0062 rejects the next kernels on every model (the analyzer is off in tests), so Auto keeps them on the
+    // state machine, which evaluates them out of order: they are built only with both CPU paths on stacks
+#if CURIUS_BOTH_STACKS
     // A field of a returned reference is passed by reference to a call that splits
     [GpuKernel]
     public static void RefCallFieldArgumentKernel(int[] log, int[] result)
@@ -255,6 +258,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         AddAfterBarrier(ref GetHolder(ref holder, log, t).X, LogValue(log, t));
         result[t] = holder.X;
     }
+#endif
 
     // A returned reference is the target of a compound assignment whose value holds a split
     [GpuKernel]
@@ -305,6 +309,9 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[ThreadIndex.X] = holder.Buffer[0] * 100 + j;
     }
 
+    // CURI0062 rejects the next kernels on every model (the analyzer is off in tests), so Auto keeps them on the
+    // state machine, which evaluates them out of order: they are built only with both CPU paths on stacks
+#if CURIUS_BOTH_STACKS
     // A reference returned as ref readonly, passed as an in argument to a call that splits
     [GpuKernel]
     public static void RefReadOnlyCallArgumentKernel(int[] log, int[] result)
@@ -326,6 +333,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         int slot = 5;
         ReadInAfterBarrier(in GetReadOnlySlot(ref slot, log, i), LogValue(log, i), result);
     }
+#endif
 
     // The span that a call makes is the receiver of a call whose argument holds a split: AsSpan(1) is {20, 30, 40}, and
     // the shuffle reads the log after the call has written it
@@ -374,6 +382,9 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result.AsSpan(t - log)[Bump(ref log) - 1] = Warp.ShuffleSync(Full, log, 0);
     }
 
+    // CURI0062 rejects the next kernels on every model (the analyzer is off in tests), so Auto keeps them on the
+    // state machine, which evaluates them out of order: they are built only with both CPU paths on stacks
+#if CURIUS_BOTH_STACKS
     // A reference returned by a call is the receiver of a call that changes the struct, and the argument holds a split
     [GpuKernel]
     public static void RefCallReceiverKernel(int[] log, int[] result)
@@ -419,6 +430,7 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         int slot = 5;
         ReadInAfterBarrier(GetSlot(ref slot, log, i), LogValue(log, i), result);
     }
+#endif
 
     // The index of a span element reassigns the span variable: C# calls the indexer on the variable after the index, so
     // the element is of the new span, the log, and the result keeps its 0
@@ -488,5 +500,109 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         ref Span<int> r = ref s;
         r.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
     }
+
+    // An element of a span is a target of a deconstruction whose value reassigns the span: C# selects the element
+    // (result[t]) before the value, so the log keeps its 0 and the result gets the 5
+    [GpuKernel]
+    public static void SpanDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        (v[0], x) = ((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void SpanDeconstructionTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        (v[0], x) = ((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    // The same element in a nested tuple of targets
+    [GpuKernel]
+    public static void NestedSpanDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        int y;
+        ((v[0], x), y) = (((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1), 2);
+        log[t] += x + y - 3;
+    }
+
+    [GpuKernel]
+    public static void NestedSpanDeconstructionTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        int y;
+        ((v[0], x), y) = (((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1), 2);
+        log[t] += x + y - 3;
+    }
+
+    // A reference returned by a call is a target of a deconstruction whose value holds a split: GetSlot (1) runs
+    // before ReduceLog (2), and the slot gets the 7
+    [GpuKernel]
+    public static void RefCallDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, i), x) = (ReduceLog(log, i), 1);
+        result[i] = slot + x - 1;
+    }
+
+    [GpuKernel]
+    public static void RefCallDeconstructionTargetWithMaskKernel(int[] log, int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, i), x) = (ReduceLog(log, i), 1);
+        result[i] = slot + x - 1;
+    }
+
+#if !CURIUS_BOTH_STACKS
+    // The same assignment in a device function, whose stack form binds the target before the value too. Under a project
+    // switch of Stack the analyzer reports it (CURI0062), as a kernel may fall back to the state machine there
+    [GpuKernel]
+    public static void RefCallDeconstructionTargetInFunctionWithMaskKernel(int[] log, int[] result) =>
+        result[ThreadIndex.X] = DeconstructIntoSlotWithMask(log, ThreadIndex.X);
+
+    [GpuDeviceFunction]
+    private static int DeconstructIntoSlotWithMask(int[] log, int i)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return 0;
+        }
+
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, i), x) = (ReduceLog(log, i), 1);
+        return slot + x - 1;
+    }
+#endif
 #endif
 }

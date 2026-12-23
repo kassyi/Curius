@@ -1,5 +1,7 @@
 using System.Runtime.ExceptionServices;
 
+#pragma warning disable RS0030 // Banned API: creates and destroys the stream that a graph is captured on
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
@@ -31,6 +33,9 @@ internal sealed class CapturedStreamGraph : IDisposable
     internal GpuWorkspace Workspace { get; }
 
     internal GpuBigIntMemoryHandle[] Operands => _captured.Operands;
+
+    /// <summary>Gets whether the capture gave no executable graph, so that <see cref="Launch"/> does nothing.</summary>
+    internal bool IsEmpty => _graphExec == IntPtr.Zero;
 
     /// <summary>
     /// Captures <paramref name="body"/> on a dedicated non-blocking CUDA stream, instantiates the graph, and returns a
@@ -148,7 +153,7 @@ internal sealed class CapturedStreamGraph : IDisposable
         }
 
         List<Exception>? cleanupErrors = null;
-        RunCleanupStep(captureStream, CaptureChecks.EndLeakedCapture, ref cleanupErrors);
+        RunCleanupStep(captureStream, StreamCaptures.EndLeaked, ref cleanupErrors);
         RunCleanupStep(captureStream,
             static stream => CudaException.ThrowIfError(CudaDriverApi.cuStreamDestroy(stream)),
             ref cleanupErrors);
@@ -262,11 +267,11 @@ internal sealed class CapturedStreamGraph : IDisposable
         if (Workspace.IsolatedContext.Handle != IntPtr.Zero)
         {
             using var scope = new GpuKernelLoader.CudaContextScope(Workspace.IsolatedContext.Handle);
-            _graphProvider.LaunchGraph(_graphExec, Workspace.Stream);
+            _graphProvider.LaunchGraph(_graphExec, Workspace.OperationStream);
             return;
         }
 
-        _graphProvider.LaunchGraph(_graphExec, Workspace.Stream);
+        _graphProvider.LaunchGraph(_graphExec, Workspace.OperationStream);
     }
 
     /// <summary>
@@ -281,6 +286,7 @@ internal sealed class CapturedStreamGraph : IDisposable
 
         // Dispose may run on a pool thread where the workspace context is not current. Destroy the graph first; the
         // driver keeps a running launch alive, and the deferred buffer returns are ordered behind it.
+        using (Workspace.EnterOwnExecutionMode())
         using (Workspace.ActivateContext())
         {
             try

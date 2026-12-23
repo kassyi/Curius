@@ -237,6 +237,23 @@ public static partial class ManagedGpuContext
     }
 
     /// <summary>
+    /// Reports a read of <paramref name="location"/> and returns the location, which the caller may change without a
+    /// report: the receiver of a library method that is not readonly. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the read.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref T __curius_race_read_writable<T>(ref T location, int site)
+        where T : allows ref struct
+    {
+        ReportRead(in location, site);
+        return ref location;
+    }
+
+    /// <summary>
     /// <c>location = value</c> that reports the write after the value is evaluated: the location is evaluated first, as
     /// C# does, then the value, which may wait for the other threads of the block (a barrier or a warp collective on the
     /// stack model), and the write is reported after it, in the epoch it happens in. For generated code only.

@@ -101,12 +101,15 @@ public class RefLocalAcrossSplitDiagnosticsTests
     }
 
     [Theory]
-    [InlineData(TestCase)]
-    [InlineData(HeldTestCase)]
+    [InlineData(TestCase, "StateMachine")]
+    [InlineData(HeldTestCase, "StateMachine")]
+    [InlineData(TestCase, "")]
+    [InlineData(HeldTestCase, "")]
     [Scenario(TestScenario.SadPath)]
-    public async Task RefLocal_ThrowingStateMachine_ComesWithAnErrorAtEachHeldLocal(string testCase)
+    public async Task RefLocal_ThrowingStateMachine_ComesWithAnErrorAtEachHeldLocal(string testCase, string managed)
     {
-        var run = await RunAsync(testCase, "Cpu");
+        var run = await RunAsync(testCase, "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = managed });
 
         // No build may succeed with a state machine that only throws: each one belongs to a method whose held ref
         // locals are CURI0039 (analyzer) or CURI0003 (generator)
@@ -123,7 +126,9 @@ public class RefLocalAcrossSplitDiagnosticsTests
             .Where(static message => message.Contains(HeldRefLocalMessage, StringComparison.Ordinal))
             .Select(static message => message[..message.IndexOf(HeldRefLocalMessage, StringComparison.Ordinal)])
             .ToList();
-        Assert.NotEmpty(throwingMethods);
+        // With no switch the managed path runs these methods on stacks and writes no state machine that throws
+        // mutant: writing the managed state machine whatever the model leaves throwing ones without a switch
+        Assert.Equal(managed == "StateMachine", throwingMethods.Count > 0);
         var errorLines = run.Analyzer.Concat(run.Generator)
             .Where(static d => d.Severity == DiagnosticSeverity.Error &&
                                (d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id ||
@@ -152,7 +157,11 @@ public class RefLocalAcrossSplitDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task RefLocal_HeldAcrossSplit_StateMachineThrowsWithoutAFrameField()
     {
-        var generated = GeneratedSource(await RunAsync(TestCase, "Cpu"));
+        var onStateMachine = new Dictionary<string, string>
+        {
+            ["build_property.CuriusManagedBarrierModel"] = "StateMachine"
+        };
+        var generated = GeneratedSource(await RunAsync(TestCase, "Cpu", onStateMachine));
 
         Assert.Contains(
             "throw new global::System.NotSupportedException(\"HeldAcrossSyncThreads cannot run on the CPU: the ref " +
@@ -183,11 +192,14 @@ public class RefLocalAcrossSplitDiagnosticsTests
             StringComparison.Ordinal);
     }
 
-    private static async Task<KernelDiagnosticsRun> RunAsync(string testCase, string dialect)
+    private static async Task<KernelDiagnosticsRun> RunAsync(
+        string testCase,
+        string dialect,
+        Dictionary<string, string>? options = null)
     {
         var path = RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared", "TestCases", testCase);
         var compilation = RoslynTestUtility.CreateCompilationAt(path, RoslynTestUtility.ReadTestCase(testCase));
-        return await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+        return await KernelDiagnostics.RunCompilationAsync(compilation, dialect, options);
     }
 
     private static IEnumerable<SyntaxTree> GeneratedTrees(KernelDiagnosticsRun run) =>

@@ -15,32 +15,26 @@ internal static class StackOnlyExecution
     public static readonly StateMachineReason DefaultStateMachine =
         new(CpuPath.Native, "StateMachineModel", "");
 
-    public static string FormatRefStructReason(
-        IMethodSymbol method,
-        StateMachineReason reason,
-        CpuBarrierModels models)
+    /// <summary>
+    /// The end of the CURI0039 message of <paramref name="method"/>: the text of the state machine for
+    /// <see cref="DefaultStateMachine"/>, and otherwise the kernel's model and why it has that model.
+    /// </summary>
+    public static string FormatRefStructReason(IMethodSymbol method, StateMachineReason reason) =>
+        reason == DefaultStateMachine ? DefaultRefStructReason : $"The {Describe(method, reason)}.";
+
+    /// <summary>The end of the CURI0041 message, as <see cref="FormatRefStructReason"/>.</summary>
+    public static string FormatLocalPointerReason(IMethodSymbol method, StateMachineReason reason) =>
+        reason == DefaultStateMachine ? DefaultLocalPointerReason : $"because the {Describe(method, reason)}.";
+
+    private static string Describe(IMethodSymbol method, StateMachineReason reason)
     {
-        if (!CpuModelConfiguration.EveryPathConfiguredForStacks(models) || reason == DefaultStateMachine)
+        if (reason.Lead is { } lead)
         {
-            return DefaultRefStructReason;
+            return $"{lead}: {reason.Sentence}";
         }
 
         var kind = IsKernel(method) ? "kernel" : "device function";
-        return $"The {kind} '{KernelHostNames.GetMessageName(method)}' runs on the CPU state machine: {reason.Sentence}.";
-    }
-
-    public static string FormatLocalPointerReason(
-        IMethodSymbol method,
-        StateMachineReason reason,
-        CpuBarrierModels models)
-    {
-        if (!CpuModelConfiguration.EveryPathConfiguredForStacks(models) || reason == DefaultStateMachine)
-        {
-            return DefaultLocalPointerReason;
-        }
-
-        var kind = IsKernel(method) ? "kernel" : "device function";
-        return $"because the {kind} '{KernelHostNames.GetMessageName(method)}' runs on the CPU state machine: {reason.Sentence}.";
+        return $"{kind} '{KernelHostNames.GetMessageName(method)}' runs on the CPU state machine: {reason.Sentence}";
     }
 
     public static string FormatSafetyNetRefStructReason(

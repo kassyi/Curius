@@ -61,7 +61,11 @@ public static class GpuRadixConverter
         GpuBigUInt value,
         int targetDigits,
         TextWriter writer,
-        bool isMostSignificant = false)
+        bool isMostSignificant = false) =>
+        CaptureGate.Run(workspace, workspace, value, targetDigits, writer, isMostSignificant, ConvertAndWriteCore);
+
+    private static void ConvertAndWriteCore(GpuWorkspace workspace, GpuBigUInt value, int targetDigits,
+        TextWriter writer, bool isMostSignificant)
     {
         ArgumentNullException.ThrowIfNull(workspace);
         ArgumentNullException.ThrowIfNull(writer);

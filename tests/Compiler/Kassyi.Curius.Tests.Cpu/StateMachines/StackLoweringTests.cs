@@ -234,6 +234,18 @@ public class StackLoweringTests
     public Task LowerForStack_FixedInLoopWithContinue_LeavesRegionInsideFixed() =>
         VerifyStackLower(["Differential", "StackScopeKernels.cu.cs"], "ContinueInsideFixedInLoopKernel");
 
+    // The targets of a deconstruction that a split follows are bound before the value, in the order C# evaluates them
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("SpanTargetKernel")]
+    [InlineData("ArrayTargetKernel")]
+    [InlineData("RefCallTargetKernel")]
+    [InlineData("EarlierTargetWritesIndexKernel")]
+    [InlineData("LocalTargetsKernel")]
+    public Task LowerForStack_DeconstructionWithASplit_BindsTheTargetsBeforeTheValue(string kernel) =>
+        VerifyStackLower(["TestCases", "StateMachines", "DeconstructionTargetLoweringCases.cs"], kernel,
+            $"{nameof(LowerForStack_DeconstructionWithASplit_BindsTheTargetsBeforeTheValue)}_{kernel}");
+
     private static Task VerifyStackLower(string[] source, string kernelName, [CallerMemberName] string methodName = "")
     {
         var (_, plan) = CreatePlans(source).Single(entry => entry.Name == kernelName);

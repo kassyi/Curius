@@ -1,4 +1,5 @@
 using Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
 
 namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.SharedWrites;
 
@@ -227,28 +228,17 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
         }
 
         var arguments = invocation.ArgumentList.Arguments;
-        var firstBound = 0;
-        ExpressionSyntax operand;
         if (invocation.Expression is MemberAccessExpressionSyntax access && (!method.IsStatic || method.ReducedFrom != null))
         {
-            operand = access.Expression;
-        }
-        else if (arguments.Count > 0)
-        {
-            operand = arguments[0].Expression;
-            firstBound = 1;
-        }
-        else
-        {
-            return Resolved.None;
+            foreach (var bound in arguments)
+            {
+                ranges.Add(bound.Expression);
+            }
+
+            return Resolve(access.Expression, depth + 1, ranges, visiting);
         }
 
-        for (var i = firstBound; i < arguments.Count; i++)
-        {
-            ranges.Add(arguments[i].Expression);
-        }
-
-        return Resolve(operand, depth + 1, ranges, visiting);
+        return ResolveFirstParameter(arguments, method, depth, ranges, visiting);
     }
 
     // new Span<T>(array), new Span<T>(array, start, length), new Span<T>(pointer, length)
@@ -256,16 +246,34 @@ internal sealed class SharedSpanRoots(SemanticModel model, IMethodSymbol kernel,
         ImmutableArray<ExpressionSyntax>.Builder ranges, HashSet<AliasKey> visiting)
     {
         if (!SpanWriteClassifier.IsWritableSpan(model.GetTypeInfo(creation).Type) ||
-            creation.ArgumentList is not { Arguments: { Count: >= 1 and <= 3 } arguments })
+            creation.ArgumentList is not { Arguments: { Count: >= 1 and <= 3 } arguments } ||
+            model.GetSymbol(creation) is not IMethodSymbol constructor)
         {
             return Resolved.None;
         }
 
-        for (var i = 1; i < arguments.Count; i++)
+        return ResolveFirstParameter(arguments, constructor, depth, ranges, visiting);
+    }
+
+    // The memory is the first parameter, and the others bound the elements; a call that names its arguments can write
+    // them in another order: new Span<T>(start: 0, length: 4, array: data)
+    private Resolved ResolveFirstParameter(SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol method,
+        int depth, ImmutableArray<ExpressionSyntax>.Builder ranges, HashSet<AliasKey> visiting)
+    {
+        if (method.Parameters.IsEmpty ||
+            ArgumentMatchingHelper.FindArgument(arguments, method.Parameters[0]) is not { } memory)
         {
-            ranges.Add(arguments[i].Expression);
+            return Resolved.None;
         }
 
-        return Resolve(arguments[0].Expression, depth + 1, ranges, visiting);
+        foreach (var argument in arguments)
+        {
+            if (argument != memory)
+            {
+                ranges.Add(argument.Expression);
+            }
+        }
+
+        return Resolve(memory.Expression, depth + 1, ranges, visiting);
     }
 }
