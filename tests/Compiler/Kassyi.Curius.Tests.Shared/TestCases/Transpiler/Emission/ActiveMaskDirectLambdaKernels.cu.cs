@@ -89,4 +89,61 @@ public static partial class ActiveMaskDirectLambdaKernels
             j++;
         }
     }
+
+    // The gap: the call is in a closure that outlives the local function that makes it, so a parameter of that function
+    // would have ended when the closure reads it
+    [GpuKernel]
+    public static void ReturnedCallerOfLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        Func<uint> Make() => () => read();
+        var made = Make();
+        result[t] = made() + read();
+    }
+
+    // The gap: the local function that calls the lambda also runs through a delegate, which passes no hidden argument
+    [GpuKernel]
+    public static void ConvertedCallerOfLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        uint Via() => read();
+        Func<uint> converted = Via;
+        result[t] = converted() + Via();
+    }
+
+    // The same two gaps, one more call away from the lambda
+    [GpuKernel]
+    public static void ReturnedCallerOfCallerKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        uint Via() => read();
+        Func<uint> Make() => () => Via();
+        var made = Make();
+        result[t] = made();
+    }
+
+    [GpuKernel]
+    public static void ConvertedCallerOfCallerKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        uint Via() => read();
+        uint Outer() => Via();
+        result[t] = Call(Outer);
+    }
+
+    // The body of a macro is written in place: the lambda that it calls is still direct
+    [GpuKernel]
+    public static void LambdaCalledInMacroBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        Gpu.ForUnroll(0, 2, i =>
+        {
+            result[t + 32 * i] = read();
+        });
+    }
 }

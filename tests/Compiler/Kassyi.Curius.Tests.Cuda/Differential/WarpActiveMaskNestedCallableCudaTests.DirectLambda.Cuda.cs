@@ -102,4 +102,13 @@ public partial class WarpActiveMaskNestedCallableCudaTests
         RunExact(256,
             static output => WarpActiveMaskNestedCallableCudaKernels.LaunchDirectLambdaFormsKernel(output, blockDimX: 32),
             Enumerable.Range(0, 8).SelectMany(static _ => PerLane(static t => (t & 3) == 1, 0x22222222u)).ToArray());
+
+    // A returned closure must not read the hidden parameter of the function that made it, and a delegate passes none
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_LambdaCalledByStoredCallers_ReturnsTheLanesOfTheCall() =>
+        RunExact(128,
+            static output => WarpActiveMaskNestedCallableCudaKernels
+                .LaunchLambdaCalledByStoredCallersKernel(output, blockDimX: 32),
+            Enumerable.Range(0, 4).SelectMany(static _ => PerLane(static t => (t & 3) == 1, 0x22222222u)).ToArray());
 }
