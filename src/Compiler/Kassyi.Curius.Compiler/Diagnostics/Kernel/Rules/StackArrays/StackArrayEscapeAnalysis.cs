@@ -28,6 +28,7 @@ internal sealed class StackArrayEscapeAnalysis
     // The storages that each ref local initialized with a ref expression points into (StorageGatherer)
     private readonly Dictionary<ISymbol, ImmutableArray<Storage>.Builder> _places = new(SymbolEqualityComparer.Default);
     private readonly StorageGatherer _gatherer;
+    private readonly DelegateTargets _delegateTargets;
 
     // The functions that capture each local or parameter, and the locals whose reference or address is taken: a
     // delegate kept in one of them is not known to stay where it is
@@ -44,6 +45,7 @@ internal sealed class StackArrayEscapeAnalysis
     {
         _model = model;
         _gatherer = new StorageGatherer(model, _held, _places);
+        _delegateTargets = new DelegateTargets(model, _referenceTaken);
     }
 
     /// <summary>What each lambda or local function of the analyzed body captures.</summary>
@@ -75,6 +77,7 @@ internal sealed class StackArrayEscapeAnalysis
     {
         _root = body;
         Collect(body);
+        FollowDelegates();
         Propagate();
 
         var findings = ImmutableArray.CreateBuilder<Finding>();
@@ -191,6 +194,67 @@ internal sealed class StackArrayEscapeAnalysis
         }
     }
 
+    // Finds the function that each delegate runs, until nothing changes. It ends before the storages are spread: a call
+    // that is followed at first and turns out to be unknown would leave its arguments in the parameters
+    private void FollowDelegates()
+    {
+        bool changed;
+        do
+        {
+            changed = false;
+            foreach (var declarator in _declarations)
+            {
+                if (_model.GetDeclaredSymbol(declarator) is ILocalSymbol local &&
+                    declarator.Initializer is { } initializer)
+                {
+                    changed |= _delegateTargets.Add(local, initializer.Value);
+                }
+            }
+
+            foreach (var assignment in _assignments)
+            {
+                foreach (var (target, value) in AssignmentPairs.Pairs(assignment))
+                {
+                    if (RootLocal(target) is { } local)
+                    {
+                        changed |= _delegateTargets.Add(local, value);
+                    }
+                }
+            }
+
+            foreach (var invocation in _calls)
+            {
+                if (_delegateTargets.CalleeOf(invocation) is not { } callee)
+                {
+                    continue;
+                }
+
+                var arguments = invocation.ArgumentList.Arguments;
+                for (var i = 0; i < arguments.Count; i++)
+                {
+                    if (callee.FindParameter(arguments, i) is { RefKind: RefKind.None } parameter)
+                    {
+                        changed |= _delegateTargets.Add(parameter, arguments[i].Expression);
+                    }
+                }
+            }
+
+            foreach (var value in _returns)
+            {
+                if (FunctionAround(value) is { } function && SymbolOf(function) is { } symbol)
+                {
+                    changed |= _delegateTargets.Add(symbol, value);
+                }
+            }
+        }
+        while (changed);
+    }
+
+    // The symbol of a lambda or local function
+    private ISymbol? SymbolOf(SyntaxNode function) => function is LocalFunctionStatementSyntax
+        ? _model.GetDeclaredSymbol(function)
+        : _model.GetSymbol(function);
+
     // Spreads the storages through the locals until no local gets a new one
     private void Propagate()
     {
@@ -223,7 +287,7 @@ internal sealed class StackArrayEscapeAnalysis
             // so that a write to a captured variable in its body is checked like one in the method
             foreach (var invocation in _calls)
             {
-                if (_gatherer.CalleeOfLocalCode(invocation) is not { } callee)
+                if (_delegateTargets.CalleeOf(invocation) is not { } callee)
                 {
                     continue;
                 }
