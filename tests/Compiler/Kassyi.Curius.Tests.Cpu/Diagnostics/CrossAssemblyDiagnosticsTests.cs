@@ -485,16 +485,19 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // A stack-only library function reports CURI0089 at a call that runs a state machine (the C++ dialect) unless both
-    // CPU barrier models are Stack; a CUDA kernel calls its CUDA text
+    // CPU paths run on stacks: a path with no model set moves there for the call, the native one only where the build
+    // has native stacks (it has none here). A CUDA kernel calls its CUDA text
     [Theory]
     [InlineData("Cpu", null, null, 1)]
     [InlineData("Cuda", null, null, 0)]
-    [InlineData("Cpu", "Stack", null, 1)]
+    [InlineData("Cpu", "Stack", null, 0)]
+    [InlineData("Cpu", "Stack", "StateMachine", 1)]
     [InlineData("Cpu", null, "Stack", 1)]
+    [InlineData("Cpu", "StateMachine", "Stack", 1)]
     [InlineData("Cpu", "Stack", "Stack", 0)]
     [InlineData("Cuda", "Stack", "Stack", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsCuri0089UnlessBothAreStack(
+    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsCuri0089UnlessBothPathsRunOnStacks(
         string dialect,
         string? nativeModel,
         string? managedModel,
@@ -517,11 +520,101 @@ public class CrossAssemblyDiagnosticsTests
             options.Count > 0 ? options : null, library);
 
         var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
-            "'LibMath.Twice' of 'XasmLib' runs only on the stack models; build the consumer with " +
-            "CuriusNativeBarrierModel=Stack and CuriusManagedBarrierModel=Stack");
+            "'LibMath.Twice' of 'XasmLib' runs only on the stack models, and a CPU path runs this use on the state " +
+            "machine; set neither CuriusNativeBarrierModel nor CuriusManagedBarrierModel to StateMachine");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine"));
+    }
+
+    // With no switch set, the call moves the kernel to stacks, so it is reported only where the build has no native ones
+    [Theory]
+    [InlineData("true", 0)]
+    [InlineData("false", 1)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task StackOnlyImportedFunction_NoSwitch_ReportsCuri0089OnlyWithoutNativeStacks(
+        string nativeStacks,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = nativeStacks }, library);
+
+        Assert.Equal(expected,
+            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "runs only on the stack models").Count);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.CpuStacksCannotRunKernel.Id));
+    }
+
+    // A cooperative kernel has no native stack form, so no switch makes the native path run the function
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("Stack", null)]
+    [InlineData(null, "Stack")]
+    [InlineData("Stack", "Stack")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackOnlyImportedFunction_CooperativeKernel_ReportsCuri0089ForEverySwitch(
+        string? nativeModel,
+        string? managedModel)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
+        var options = new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" };
+        if (nativeModel is not null)
+        {
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
+        }
+
+        if (managedModel is not null)
+        {
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
+        }
+
+        var diagnostics = await RunAsync("Cpu",
+            ConsumerOfTwiceOnly().Replace("[GpuKernel]", "[GpuKernel(Cooperative = true)]", StringComparison.Ordinal),
+            options, library);
+
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "runs only on the stack models"));
+    }
+
+    // The stack form is the only C++ text of a stack-only record, so what it calls is checked like the calls of a state
+    // machine
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackOnlyImportedFunction_StackFormCallsAFunctionWithoutARecord_ReportsCuri0088()
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs")
+                .Replace("Effect = \"None\"",
+                    "CppStackReferences = new[] { \"__curius_fn_XasmLib__LibMath__Missing\" }, Effect = \"None\"",
+                    StringComparison.Ordinal));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" }, library);
+
+        Assert.Equal((Analyzer, 11, 43, 11, 48),
+            Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id)));
+    }
+
+    // A suspending library function with neither a state machine nor a managed stack form (its class is not partial)
+    // has nothing for the managed path to run, whether or not the build has native stacks
+    [Theory]
+    [InlineData("true")]
+    [InlineData("false")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SuspendingImportedFunction_NoManagedForm_ReportsCuri0089(string nativeStacks)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs")
+                .Replace("ManagedStackForm = true, StackOnly = true,", "", StringComparison.Ordinal));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = nativeStacks }, library);
+
+        var range = Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
+            "did not emit its managed state machine"));
+        Assert.Equal((Analyzer, 11, 43, 11, 48), range);
     }
 
     // The finder of the forms that only the state machine cannot keep finds the use of a stack-only library function

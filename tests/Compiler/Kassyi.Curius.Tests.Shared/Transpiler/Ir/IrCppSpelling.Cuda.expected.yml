@@ -1113,6 +1113,13 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "PrivateFramePointerOwner.StepByValue":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "PrivateFrameTypeBase.Scale":
     "IrBinary/Helper": {matched: 1, unobservable: 1}
     "IrConstant/Literal": {matched: 2}
@@ -1136,6 +1143,9 @@
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "PrivateFrameTypeCallers.SpillOtherClassKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "PrivateFrameTypeCallers.UnsafeStructFrameKernel":
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 2}
   "PrivateFrameTypeDerived.DerivedClassKernel":

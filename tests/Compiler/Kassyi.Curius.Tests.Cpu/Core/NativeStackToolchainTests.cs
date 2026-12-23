@@ -268,9 +268,9 @@ public sealed class NativeStackToolchainTests(ITestOutputHelper output)
                 sourcePath,
                 libraryPath,
                 architecture,
+                runsOnNativeStacks: true,
                 log,
-                sanitizers: NativeSanitizers.Address,
-                runsOnNativeStacks: true);
+                sanitizers: NativeSanitizers.Address);
 
             Assert.True(compiled, string.Join(Environment.NewLine, engine.LoggedErrors));
             Assert.True(File.Exists(libraryPath));
