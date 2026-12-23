@@ -1,0 +1,7 @@
+- issue: 12
+  title: T
+  entries:
+    - case: Kernels.FirstKernel
+      paths: [Native, Cuda]
+      columns: [a]
+      compilers: [Gcc]
