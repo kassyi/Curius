@@ -5826,6 +5826,8 @@
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "CastOps.Sub", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Add", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "PositionOps.Next", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Dot", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "ProductOps.Scale", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubNarrow", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroPositions.cu.cs", method: "WidthOps.SubWide", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/OperatorMacroUnreachableTarget.cu.cs", method: "Hidden.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
