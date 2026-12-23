@@ -127,6 +127,13 @@ public class DelegateCallUniformityDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_ContextPerIteration_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchContextPerIterationKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t < 2 * Count ? 5 : Count));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void AsParallelSum_LocalFunctionCalledTwice_StaysPerThread() =>
         AssertEveryPath(
             static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchLocalFunctionCalledTwiceKernel(s, o, Count, blockDimX: Threads),

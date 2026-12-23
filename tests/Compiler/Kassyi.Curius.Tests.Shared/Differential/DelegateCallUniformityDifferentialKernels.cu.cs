@@ -195,6 +195,15 @@ public static partial class DelegateCallUniformityDifferentialKernels
         o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
     }
 
+    // The body writes the context it is given by reference: eight threads run it, the others leave the context alone
+    [GpuKernel]
+    public static void ContextPerIterationKernel(int[] s, int[] o, int n)
+    {
+        int k = n;
+        Gpu.GridStrideLoop(ref k, 2 * n, static (ref int context, int i) => { context = 5; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
     // The second call of the local function runs the delegate after the uniform assignment
     [GpuKernel]
     public static void LocalFunctionCalledTwiceKernel(int[] s, int[] o, int n)

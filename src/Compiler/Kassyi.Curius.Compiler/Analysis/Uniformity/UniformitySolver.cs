@@ -453,9 +453,9 @@ internal sealed class UniformitySolver(UniformityState state)
     }
 
     // M(ref x), M(out y): what the callee writes through them, thread-variant when its summary says so (a device
-    // function), when the intrinsic returns a thread-variant value (an atomic) or the call goes through a delegate, or
-    // when any argument is (any other method); what a local function body spliced at the call left in its parameters;
-    // an out argument is always written
+    // function), when the intrinsic returns a thread-variant value (an atomic), the call goes through a delegate or the
+    // method runs a delegate of its own accord (the context of Gpu.GridStrideLoop), or when any argument is (any other
+    // method); what a local function body spliced at the call left in its parameters; an out argument is always written
     private void WriteArguments(IInvocationOperation invocation, ControlFlowGraph graph, ThreadVariance[] current,
         SyntaxNode? opaque)
     {
@@ -474,7 +474,8 @@ internal sealed class UniformitySolver(UniformityState state)
         var written = summary?.ByReference ??
                       (UniformityValueReader.IsThreadVariantCall(invocation.TargetMethod)
                           ? ThreadVariance.Block
-                          : reader.EvaluateOperands(invocation, graph, current));
+                          : reader.EvaluateOperands(invocation, graph, current) |
+                            reader.GetDelegateReach(invocation, graph, current));
 
         // A member of a struct writes its receiver through this: the receiver keeps what the member did not write
         if (summary is { } called && UniformityWrites.WritesReceiver(invocation) && invocation.Instance is { } receiver)
