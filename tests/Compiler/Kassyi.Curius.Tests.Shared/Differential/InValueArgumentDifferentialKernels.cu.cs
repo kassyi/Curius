@@ -195,11 +195,12 @@ public static partial class InValueArgumentDifferentialKernels
 }
 
 /// <summary>A value of a nullable, with a method that writes its receiver.</summary>
-public struct InValuePair
+public partial struct InValuePair
 {
     public int A;
     public int B;
 
+    [GpuDeviceFunction]
     public int SetA(int value)
     {
         A = value;
