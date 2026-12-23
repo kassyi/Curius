@@ -139,8 +139,8 @@ export interface Expected {
  * What a waiting job waits for, as the grant step sees it: its predecessor (after), its client (away), the startup
  * grace after a restart (restart), the pause (paused), an exclusive job that has the machine or is about to
  * (exclusive), or, for that job, the jobs that still run (drain), a GPU turn (gpu) or the probe of the GPU's free
- * memory (gpu-memory), the CPU slots (slots), the memory pool of the test runs (memory), the machine's free memory
- * (headroom), or nothing but the jobs that go first (in-line).
+ * memory (gpu-memory), the CPU slots (slots), another large build that still compiles (large-build), the memory pool of
+ * the test runs (memory), the machine's free memory (headroom), or nothing but the jobs that go first (in-line).
  */
 export type WaitFor =
   | "after"
@@ -154,6 +154,7 @@ export type WaitFor =
   | "remote"
   | "slots"
   | "memory"
+  | "large-build"
   | "headroom"
   | "in-line";
 
@@ -178,6 +179,16 @@ export interface MemoryHeadroom<J extends SchedulerJob = SchedulerJob> {
    * Absent, or a value outside (0, 1]: 1, the whole sum.
    */
   ratio?(): number | undefined;
+  /** The rule that large builds do not compile at once (LargeBuildWatch of large-build.ts). Absent: no such rule. */
+  largeBuilds?: LargeBuilds<J>;
+}
+
+/** Which jobs are large builds and which of the running ones compile now, as the scheduler asks before a grant. */
+export interface LargeBuilds<J extends SchedulerJob = SchedulerJob> {
+  /** How many may compile at once. */
+  readonly atOnce: number;
+  isLarge(job: J): boolean;
+  isCompiling(job: J): boolean;
 }
 
 /** What one reading of a MemoryHeadroom said, and what the jobs of a grant added to it. */
@@ -290,7 +301,8 @@ export function addCharge(reading: HeadroomReading, chargeMb: number, isJob = tr
  * (test budget and compile memory) is within availableMb less what the running local jobs are still to take and the
  * reserve, or when no local job runs (it never starves). The budget is read once per grant and each grant takes its
  * charge from it; backfilling leaves the first job's charge in it. The forecast ignores it: the free memory of the
- * future is not known.
+ * future is not known. With MemoryHeadroom.largeBuilds a large build also waits while another one compiles; the forecast
+ * ignores that too, since when a compile ends is not known ahead.
  */
 export class Scheduler<J extends SchedulerJob> {
   capacity: number;
@@ -666,6 +678,23 @@ export class Scheduler<J extends SchedulerJob> {
     return reading !== undefined && isFull(reading) && job.gpuTurn !== true && this.chargeOf(job) > 0;
   }
 
+  /**
+   * True when the job is a large build and as many as may compile at once do (`chosen`: the jobs that this pass picked
+   * already and that do not run yet). It waits as for a slot: smaller jobs pass it by backfilling, and the wait drains
+   * nothing. Asked only of the jobs that take slots: a GPU turn is not held, since the GPU would idle, and the command
+   * that it runs is the job that counts as compiling.
+   */
+  private heldByLargeBuild(job: J, chosen: readonly J[] = []): boolean {
+    const large = this.headroom?.largeBuilds;
+    if (large === undefined || !large.isLarge(job)) {
+      return false;
+    }
+    const compiling = this.running.filter(
+      (other) => other.gpuTurn !== true && this.takesLocalMemory(other) && large.isCompiling(other),
+    ).length;
+    return compiling + chosen.filter((other) => large.isLarge(other)).length >= large.atOnce;
+  }
+
   /** True while another job has waited for the machine's free memory so long that nothing is granted ahead of it. */
   private drainHolds(job: J, now: number): boolean {
     const starving = this.starvingJob(now);
@@ -1013,6 +1042,14 @@ export class Scheduler<J extends SchedulerJob> {
         }
       }
       return "slots";
+    }
+    if (this.heldByLargeBuild(job)) {
+      for (const state of this.remotes.values()) {
+        if (state.spec.mode === "spillover" && fitsRemote(job, state, this.running, now)) {
+          return undefined;
+        }
+      }
+      return "large-build";
     }
     if (!this.fitsMemory(job)) {
       for (const state of this.remotes.values()) {
@@ -1419,7 +1456,10 @@ export class Scheduler<J extends SchedulerJob> {
       }
       const lacksHeadroom = !this.fitsHeadroom(first, reading);
       const heldBySlots =
-        this.used + first.weight > this.capacity || this.atFixedLimit(first, reading) || !this.fitsMemory(first);
+        this.used + first.weight > this.capacity ||
+        this.atFixedLimit(first, reading) ||
+        this.heldByLargeBuild(first) ||
+        !this.fitsMemory(first);
       if (!lacksHeadroom) {
         fitting.add(first);
       } else if (!heldBySlots) {
@@ -1517,6 +1557,9 @@ export class Scheduler<J extends SchedulerJob> {
         continue;
       }
       const charge = this.chargeOf(job);
+      if (this.heldByLargeBuild(job, chosen)) {
+        continue;
+      }
       if (this.atFixedLimit(job, left) || !this.fitsHeadroom(job, left, alone && chosen.length === 0)) {
         continue;
       }

@@ -12,11 +12,13 @@ import {
   type QueuePlugin,
   type ReadStep,
   type ResourceRequest,
+  type ShellName,
   type SplitPlan,
   type StepContext,
   type StepKeys,
 } from "../../plugin-api.ts";
 import { compilesCommand, planBuildStep } from "./build-split.ts";
+import { largeProjectsOf, scriptBuilds } from "./script-builds.ts";
 import { dotnetKeys } from "./estimate-keys.ts";
 import { limitMsbuildNodes } from "./msbuild-nodes.ts";
 import { dotnetRemoteOffload } from "./remote.ts";
@@ -114,8 +116,11 @@ const plugin = {
     return isDotnetTest(command) ? { test: true } : undefined;
   },
 
-  compiles(command: string): boolean | undefined {
-    return compilesCommand(command);
+  compiles(command: string, _shell: ShellName, context?: ClientContext): boolean | undefined {
+    const known = compilesCommand(command);
+    return known !== undefined || context === undefined
+      ? known
+      : scriptBuilds(command, context.cwd, largeProjectsOf(context.options));
   },
 
   shortName(command: string, short: string): string | undefined {

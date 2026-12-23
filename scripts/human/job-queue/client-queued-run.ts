@@ -1007,7 +1007,11 @@ export class QueuedRun {
     // inside its turn: the build step splits dotnet commands alone)
     if (hasPlugins && this.compiles === undefined) {
       this.compiles =
-        (this.plugins as PluginHost).compiles(options.command, CommandShell.resolve(options.shell).name) ?? null;
+        (this.plugins as PluginHost).compiles(
+          options.command,
+          CommandShell.resolve(options.shell).name,
+          context(this.plugins as PluginHost),
+        ) ?? null;
     }
     const compiles = this.compiles ?? undefined;
     const offload = !this.gpuTurn ? (this.offload ?? undefined) : undefined;

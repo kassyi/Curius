@@ -495,13 +495,15 @@ export class PluginHost {
   }
 
   /** [first] The first boolean answer of a plugin's `compiles`; undefined when no plugin knows the command. */
-  compiles(command: string, shell: ShellName): boolean | undefined {
+  compiles(command: string, shell: ShellName, context?: BaseClientContext): boolean | undefined {
     for (let i = 0; i < this.plugins.length; i++) {
       const plugin = this.plugins[i] as QueuePlugin;
       if (typeof plugin.compiles !== "function") {
         continue;
       }
-      const res = this.callHook(i, "compiles", (p) => p.compiles?.(command, shell));
+      const res = this.callHook(i, "compiles", (p) =>
+        p.compiles?.(command, shell, context === undefined ? undefined : this.contextFor(i, context)),
+      );
       if (typeof res === "boolean") {
         return res;
       }

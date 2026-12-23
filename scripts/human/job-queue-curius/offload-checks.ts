@@ -233,7 +233,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
           sharedRecipes: ["test", "test-differential-cuda"],
         },
       },
-      { name: "dotnet" },
+      { name: "dotnet", options: { largeProjects: ["Tests.Cpu", "Tests.Cuda", "Curius.slnx"] } },
       {
         name: "just",
         options: {
@@ -251,6 +251,7 @@ export async function checkRepoBaselineConfig(assert: AssertModule): Promise<voi
         },
       },
     ]);
+    assert.deepStrictEqual(repoConfig.config.compilerMemory, { largeBuilds: {} });
     assert.strictEqual(repoConfig.config.resources?.gpu?.slots, 2);
     assert.strictEqual(repoConfig.config.resources?.gpu?.lock?.seats.length, 2);
     assert.deepStrictEqual(repoConfig.config.resources?.gpu?.probe, {
@@ -416,7 +417,12 @@ export function checkOffloadClassification(assert: AssertModule, host: PluginHos
   };
 
   // Marked-local Tests.Cpu recipes route locally with 1-line reason and fail --remote
-  for (const cmd of ["just test-differential-cpu", "just test-native-stack", "just test-native-clang", "just test-managed-stack"]) {
+  for (const cmd of [
+    "just test-differential-cpu",
+    "just test-native-stack",
+    "just test-native-clang",
+    "just test-managed-stack",
+  ]) {
     const cls = host.classify(cmd, null, ctx);
     assert.strictEqual(cls.offloadable, false, `${cmd} must stay local`);
     assert.strictEqual(cls.memoryMb, 2880, `${cmd} must resolve to Tests.Cpu (2880 MB)`);
@@ -963,15 +969,8 @@ export async function checkCuriusOffloadProbe(assert: AssertModule, repoRoot: st
 
   // Option A: just test-sanitized
   assert.strictEqual(
-    (
-      await checkCuriusOffload(
-        "just test-sanitized",
-        { remoteForced: false, places: {} },
-        ctx,
-        fakeRunner,
-        listSources,
-      )
-    ).offload,
+    (await checkCuriusOffload("just test-sanitized", { remoteForced: false, places: {} }, ctx, fakeRunner, listSources))
+      .offload,
     "local",
   );
   assert.deepStrictEqual(

@@ -1,0 +1,421 @@
+// Checks of the rule that large builds do not compile at once (compilerMemory.largeBuilds): the phase of a compile as a
+// pure function of its readings, the watch over the running jobs, the grants, backfilling and wait reasons of the
+// scheduler, the wiring in the server, and the configuration. Time is an argument everywhere: nothing here waits. Run by
+// the self-test.
+
+import type * as Assert from "node:assert";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
+import { describeWaitFor } from "./client-commands.ts";
+import { validateConfig } from "./config.ts";
+import { HeadroomDrainMs } from "./constants.ts";
+import { LargeBuildWatch, nextPhase, startPhase, type CompileReading, type LargeBuildRule } from "./large-build.ts";
+import { Scheduler, type MemoryHeadroom, type SchedulerJob } from "./scheduler.ts";
+import { job, times } from "./scheduler-checks.ts";
+import { registration } from "./self-test-support.ts";
+import { JobServer } from "./server.ts";
+import type { ServerJob } from "./server-job.ts";
+
+type AssertModule = typeof Assert;
+
+const Rule: LargeBuildRule = { mb: 3000, atOnce: 1, settleMs: 240_000 };
+const Unknown = undefined;
+
+/** Plays readings `[second, heldMb, testing?]` and returns whether the job counted as compiling after each. */
+function play(expectedMb: number, readings: [number, number | undefined, boolean?][]): boolean[] {
+  let phase = startPhase(expectedMb, Rule, 0);
+  return readings.map(([second, heldMb, testing = false]) => {
+    phase = nextPhase(phase, { heldMb, testing }, Rule, second * 1000);
+    return phase.compiling;
+  });
+}
+
+/** The table of the phase: what begins and what ends a compile. */
+export function checkCompilePhase(assert: AssertModule): void {
+  assert.strictEqual(startPhase(3000, Rule, 0).compiling, true, "at the size: large from its grant");
+  assert.strictEqual(startPhase(2999, Rule, 0).compiling, false);
+  const cases: [string, number, [number, number | undefined, boolean?][], boolean[]][] = [
+    [
+      "a build: it compiles from its grant until its memory fell to half of the peak",
+      5000,
+      [
+        [5, 0],
+        [60, 1000],
+        [120, 5200],
+        [150, 2700],
+        [160, 2600],
+        [170, 2700],
+      ],
+      [true, true, true, true, false, false],
+    ],
+    [
+      "a small project first: its rise and fall are not the large compile",
+      6000,
+      [
+        [20, 1500],
+        [40, 200],
+        [90, 6000],
+        [120, 2000],
+      ],
+      [true, true, true, false],
+    ],
+    [
+      "a large expectation counts a peak of the size, not only half of what was expected",
+      9000,
+      [
+        [60, 3100],
+        [90, 1000],
+      ],
+      [true, false],
+    ],
+    [
+      "its tests run: the build before them is over",
+      5000,
+      [
+        [60, 4000],
+        [90, 3900, true],
+        [95, 3900],
+      ],
+      [true, false, false],
+    ],
+    [
+      "nothing is seen to rise: the limit ends it",
+      5000,
+      [
+        [239, 0],
+        [240, 0],
+        [250, 0],
+      ],
+      [true, false, false],
+    ],
+    [
+      "the memory never falls: the limit ends it, and what is kept starts nothing",
+      5000,
+      [
+        [200, 5000],
+        [240, 5000],
+        [300, 5000],
+      ],
+      [true, false, false],
+    ],
+    [
+      "no reading: it compiles until the limit",
+      5000,
+      [
+        [100, Unknown],
+        [239, Unknown],
+        [240, Unknown],
+        [250, Unknown],
+      ],
+      [true, true, false, false],
+    ],
+    [
+      "a small job never is",
+      500,
+      [
+        [60, 400],
+        [90, 2900],
+        [120, 100],
+      ],
+      [false, false, false],
+    ],
+    [
+      "a job nobody expected to build is, once it holds the size",
+      0,
+      [
+        [60, 1000],
+        [90, 3000],
+        [120, 1400],
+      ],
+      [false, true, false],
+    ],
+    [
+      "a script that builds twice compiles twice, each with its own limit",
+      5000,
+      [
+        [100, 5000],
+        [130, 2000],
+        [400, 1000],
+        [460, 4500],
+        [690, 4400],
+        [700, 4400],
+        [760, 4400],
+      ],
+      [true, false, false, true, true, false, false],
+    ],
+    [
+      "a rise below the size starts nothing",
+      5000,
+      [
+        [100, 5000],
+        [130, 1000],
+        [200, 2900],
+      ],
+      [true, false, false],
+    ],
+    [
+      "a rise while its tests run is not its own compile",
+      0,
+      [
+        [60, 100],
+        [90, 5000, true],
+        [95, 5000, true],
+      ],
+      [false, false, false],
+    ],
+    [
+      "a failed reading leaves a settled job as it is",
+      0,
+      [
+        [60, Unknown],
+        [90, 3500],
+      ],
+      [false, true],
+    ],
+  ];
+  for (const [name, expectedMb, readings, compiling] of cases) {
+    assert.deepStrictEqual(play(expectedMb, readings), compiling, name);
+  }
+}
+
+interface Built extends SchedulerJob {
+  charge?: number;
+}
+
+const built = (id: number, charge: number, weight = 1): Built =>
+  Object.assign(job(id, weight, id, false, times(100, 200)), { charge, keepIfFailed: false });
+
+/** A watch whose readings the check sets by job id; an absent one is a reading that failed. */
+function watched(rule: Partial<LargeBuildRule> = {}) {
+  const state = { readings: new Map<number, CompileReading>(), watching: true };
+  const watch = new LargeBuildWatch<Built>(
+    { ...Rule, ...rule },
+    {
+      expectedMb: (other) => other.charge ?? 0,
+      read: (other) => state.readings.get(other.id) ?? { heldMb: undefined, testing: false },
+      watching: () => state.watching,
+    },
+  );
+  const headroom: MemoryHeadroom<Built> = {
+    availableMb: () => 100_000,
+    chargeMb: (other) => other.charge ?? 0,
+    outstandingMb: () => 0,
+    reserveMb: 1000,
+    largeBuilds: watch,
+  };
+  const scheduler = new Scheduler<Built>(8, 0, "backfill", Infinity, undefined, undefined, headroom);
+  /** What the server does at every event: read the running jobs, then grant. */
+  const settle = (now: number): number[] => {
+    watch.update(scheduler.running, now);
+    return scheduler.grant(now).map((granted) => granted.id);
+  };
+  return { state, watch, scheduler, settle };
+}
+
+/** The second large build waits, a small one passes it, and the end of the compile lets it start. */
+export function checkLargeBuildGrants(assert: AssertModule): void {
+  const { state, scheduler: s, settle } = watched();
+  const [first, second, third] = [built(1, 5000), built(2, 5000), built(3, 5000)];
+  const small = built(4, 1000);
+  const free = built(5, 0);
+  for (const each of [first, second, third, small, free]) {
+    s.add(each);
+  }
+  assert.deepStrictEqual(settle(1000), [1, 4, 5], "one large build of the pass, and the small jobs behind it");
+  assert.strictEqual(s.waitFor(second, 1000), "large-build");
+  assert.strictEqual(s.waitFor(third, 1000), "large-build");
+  assert.strictEqual(
+    describeWaitFor({ waitFor: s.waitFor(second, 1000) }),
+    "waits for another large build to finish compiling",
+  );
+  state.readings.set(1, { heldMb: 5000, testing: false });
+  assert.deepStrictEqual(settle(60_000), [], "at its peak");
+  state.readings.set(1, { heldMb: 2000, testing: false });
+  assert.deepStrictEqual(settle(90_000), [2], "it gave its memory back: the next one, and only one");
+  assert.strictEqual(s.waitFor(third, 90_000), "large-build");
+  s.detach(second);
+  assert.deepStrictEqual(settle(95_000), [3], "the job that compiled ended");
+}
+
+/** Jobs that compile without having been expected to hold a large build back too, and more than one may be allowed. */
+export function checkLargeBuildCounts(assert: AssertModule): void {
+  const unexpected = watched();
+  const script = built(1, 0);
+  unexpected.scheduler.add(script);
+  assert.deepStrictEqual(unexpected.settle(0), [1]);
+  unexpected.state.readings.set(1, { heldMb: 100, testing: false });
+  unexpected.settle(10_000);
+  unexpected.state.readings.set(1, { heldMb: 4000, testing: false });
+  unexpected.scheduler.add(built(2, 5000));
+  assert.deepStrictEqual(unexpected.settle(20_000), [], "a script that builds after all");
+
+  const two = watched({ atOnce: 2 });
+  for (const id of [1, 2, 3]) {
+    two.scheduler.add(built(id, 5000));
+  }
+  assert.deepStrictEqual(two.settle(0), [1, 2], "two at once, no third in the same pass");
+
+  // Two large builds behind a first job that waits for slots: backfilling picks them in one pass
+  const behind = watched();
+  const wide = built(1, 0, 6);
+  behind.scheduler.add(wide);
+  assert.deepStrictEqual(behind.settle(0), [1]);
+  behind.scheduler.add(built(2, 0, 4));
+  behind.scheduler.add(Object.assign(built(3, 5000), { estimate: times(10, 20) }));
+  behind.scheduler.add(Object.assign(built(4, 5000), { estimate: times(10, 20) }));
+  assert.deepStrictEqual(behind.settle(1000), [3], "one of them");
+
+  const unwatched = watched();
+  unwatched.state.watching = false;
+  unwatched.scheduler.add(built(1, 5000));
+  unwatched.scheduler.add(built(2, 5000));
+  assert.deepStrictEqual(unwatched.settle(0), [1, 2], "no memory is ever read: no rule");
+  unwatched.scheduler.add(built(3, 0, 8));
+  unwatched.scheduler.add(Object.assign(built(4, 5000), { estimate: times(10, 20) }));
+  unwatched.scheduler.add(Object.assign(built(5, 5000), { estimate: times(10, 20) }));
+  assert.deepStrictEqual(unwatched.settle(1000), [4, 5], "nor among the jobs that one pass backfills");
+}
+
+/** What the rule leaves alone: GPU turns, jobs started by hand; what counts: the holder of a turn. Nothing drains. */
+export function checkLargeBuildExceptions(assert: AssertModule): void {
+  const { scheduler: s, settle } = watched();
+  s.add(built(1, 5000));
+  assert.deepStrictEqual(settle(1), [1]);
+  const turn = Object.assign(built(2, 5000, 0), { gpuTurn: true, resource: "gpu" });
+  s.add(turn);
+  assert.deepStrictEqual(settle(2), [2], "a GPU turn is not held");
+  s.remove(s.running[0] as Built, 3);
+  const beside = built(6, 5000);
+  s.add(beside);
+  assert.deepStrictEqual(settle(3), [6], "and does not count itself");
+  s.remove(beside, 3);
+  const holder = Object.assign(built(3, 5000, 0), { gpu: true, turn: 2 });
+  s.add(holder);
+  assert.deepStrictEqual(settle(4), [3]);
+  const waiting = built(4, 5000);
+  s.add(waiting);
+  assert.deepStrictEqual(settle(5), [], "the command of the turn compiles");
+  assert.deepStrictEqual(settle(5 + HeadroomDrainMs / 60), [], "still");
+  s.add(built(5, 1000));
+  assert.deepStrictEqual(settle(6 + HeadroomDrainMs / 60), [5], "a wait for a large build holds no small job back");
+  assert.strictEqual(s.waitFor(waiting, 7), "large-build");
+  waiting.startNow = true;
+  assert.deepStrictEqual(settle(8), [4], "start <id> overrides the rule");
+}
+
+/** A job that was granted before counts from its grant, and one that is granted again starts a new compile. */
+export function checkLargeBuildRestart(assert: AssertModule): void {
+  const { state, watch } = watched();
+  const old = Object.assign(built(1, 5000), { grantedAt: 1000 });
+  watch.update([old], 1000 + Rule.settleMs);
+  assert.strictEqual(watch.isCompiling(old), false, "a job adopted after a restart compiled long ago");
+  watch.update([], 300_000);
+  old.grantedAt = 400_000;
+  assert.strictEqual(watch.isCompiling(old), true, "granted again: it was forgotten in between");
+  state.readings.set(1, { heldMb: 5000, testing: true });
+  watch.update([old], 401_000);
+  assert.strictEqual(watch.isCompiling(old), false);
+}
+
+/** The server: the rule only with the configuration, the charge of its jobs, the log line and the update at settle. */
+export function checkLargeBuildServer(assert: AssertModule): void {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "job-queue-large-build-"));
+  try {
+    const lines: string[] = [];
+    const open = (compilerMemory: object): JobServer => {
+      const configPath = path.join(directory, "job-queue.config.json");
+      fs.writeFileSync(
+        configPath,
+        JSON.stringify({ version: 1, entry: "scripts/human/job-queue.js", plugins: [], compilerMemory }),
+      );
+      const server = new JobServer({
+        slots: 4,
+        memoryMb: 1e9,
+        policy: "backfill",
+        port: 0,
+        stateDir: directory,
+        configPath,
+        availableMb: () => 100_000,
+        log: (text) => lines.push(text),
+      });
+      server.scheduler.holdUntil = 0;
+      server.memory.watching = true; // as on Windows; the readings below stand in for the sampler
+      return server;
+    };
+    assert.strictEqual(open({}).scheduler.headroom?.largeBuilds, undefined, "absent: no rule");
+    const server = open({ largeBuilds: {} });
+    assert.deepStrictEqual(server.largeBuilds?.rule, { mb: 3000, atOnce: 1, settleMs: 240_000 }, "the defaults");
+    const readings = { held: 0 as number | undefined, tests: 0 };
+    Object.assign(server.memory.tracker, {
+      compileHeldMb: () => readings.held,
+      budgetTakenMb: () => readings.tests,
+    });
+    const add = (id: number, compiles: boolean): ServerJob => {
+      const made = server.createJob(
+        { ...registration(`node -e 1 # large ${id}`, 1, process.pid), cwd: directory, compiles },
+        id,
+        "waiting",
+      );
+      made.detached = false;
+      made.estimate = times(100, 200); // nothing passes the first job while a running one has no recorded time
+      server.records.set(id, made);
+      server.scheduler.add(made);
+      return made;
+    };
+    const [first, second, light] = [add(1, true), add(2, true), add(3, false)];
+    server.settle();
+    assert.deepStrictEqual([first.phase, second.phase, light.phase], ["running", "waiting", "running"]);
+    second.lastPosition = -1; // told to its client again, with the same reason
+    server.settle();
+    const held = lines.filter((line) => line.startsWith("held "));
+    assert.strictEqual(held.length, 1, "logged when the wait begins, not at every regrant");
+    assert.match(held[0] as string, /for the large builds that compile \(j0001\): node -e 1 # large 2$/);
+    readings.held = 4000;
+    server.settle();
+    assert.strictEqual(second.phase, "waiting", "it is at its peak");
+    readings.tests = 500;
+    server.settle();
+    assert.strictEqual(second.phase, "running", "the first one tests now");
+    server.stopping = true;
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+/** Config compilerMemory.largeBuilds: valid values are kept, others refused, unknown keys warned about. */
+export function checkLargeBuildConfig(assert: AssertModule): void {
+  const warnings: string[] = [];
+  const config = (largeBuilds: unknown) =>
+    validateConfig({ version: 1, entry: "x", plugins: [], compilerMemory: { largeBuilds } }, (m) => warnings.push(m))
+      .compilerMemory;
+  assert.deepStrictEqual(config({}), { largeBuilds: {} }, "an empty one switches the rule on");
+  const full = { mb: 4000, atOnce: 2, settleSeconds: 60 };
+  assert.deepStrictEqual(config(full), { largeBuilds: full });
+  assert.deepStrictEqual(warnings, []);
+  config({ settleMs: 5 });
+  assert.strictEqual(warnings.length, 1);
+  for (const bad of [
+    true,
+    [],
+    { mb: 0 },
+    { mb: "3000" },
+    { mb: NaN },
+    { atOnce: 0 },
+    { atOnce: 1.5 },
+    { settleSeconds: -1 },
+    { settleSeconds: Infinity },
+  ]) {
+    assert.throws(() => config(bad), /compilerMemory\.largeBuilds/, `refused: ${JSON.stringify(bad)}`);
+  }
+}
+
+export const LargeBuildChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
+  checkCompilePhase,
+  checkLargeBuildGrants,
+  checkLargeBuildCounts,
+  checkLargeBuildExceptions,
+  checkLargeBuildRestart,
+  checkLargeBuildServer,
+  checkLargeBuildConfig,
+};

@@ -20,7 +20,12 @@
         "sharedRecipes": ["test", "test-differential-cuda"]
       }
     },
-    { "name": "dotnet" },
+    {
+      "name": "dotnet",
+      "options": {
+        "largeProjects": ["Tests.Cpu", "Tests.Cuda", "Curius.slnx"]
+      }
+    },
     {
       "name": "just",
       "options": {
@@ -43,6 +48,9 @@
     "minimumSlots": 2,
     "memoryShare": 0.5,
     "defaultTestMemoryMb": 0
+  },
+  "compilerMemory": {
+    "largeBuilds": {}
   },
   "resources": {
     "gpu": {

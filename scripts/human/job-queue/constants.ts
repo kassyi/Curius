@@ -35,6 +35,15 @@ export const HeldHandleTrustMs = 2 * MemorySampleMs;
 export const DefaultCompilerUnknownMb = 3800;
 /** The free memory of the machine kept back from the grants of jobs that compile, in MB (memory headroom). */
 export const DefaultCompilerReserveMb = 2048;
+/** compilerMemory.largeBuilds.mb: the compile memory from which a job is a large build, in MB. */
+export const DefaultLargeBuildMb = 3000;
+/** compilerMemory.largeBuilds.atOnce: how many large builds may compile at once. */
+export const DefaultLargeBuildsAtOnce = 1;
+/**
+ * compilerMemory.largeBuilds.settleSeconds: how long one compile holds back the next large build at most. Of 579 recorded
+ * builds, half reached 3000 MB within 133 s of their grant and nine in ten within 225 s.
+ */
+export const DefaultLargeBuildSettleSeconds = 240;
 /**
  * How long the first waiting job may wait for the machine's free memory before the grants behind it stop, in ms: the
  * running jobs then drain and the job is granted alone (memory held outside the queue never comes back by itself).
