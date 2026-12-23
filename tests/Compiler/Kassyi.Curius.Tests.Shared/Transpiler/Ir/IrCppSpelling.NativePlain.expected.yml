@@ -1952,6 +1952,14 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 7}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedMemoryGenericOperatorKernels.PointerConversionKernel":
+    "IrElementReference/NullChecked": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 3, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SharedMemoryGenericOperatorKernels.PointerConversionToVoidKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedMemoryGenericOperatorKernels.ReturnOperand":
     "IrVariableReference/Parameter": {unobservable: 1}
   "SharedMemoryGenericOperatorKernels.TruthInConditionKernel":
@@ -5522,6 +5530,10 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "Differential/ConditionalAccessBindingKernels.cu.cs":
+  "BindingSource.At":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "ConditionalAccessBindingKernels.ElementKernel":
     "IrBinary/Helper": {matched: 4, unobservable: 2}
     "IrBinary/Plain": {matched: 4}
@@ -5548,6 +5560,14 @@
     "IrUnary/Folded": {matched: 5}
     "IrVariableReference/Local": {matched: 10}
     "IrVariableReference/Parameter": {matched: 11, unobservable: 1}
+  "ConditionalAccessBindingKernels.ReferenceReturnKernel":
+    "IrBinary/Helper": {matched: 4, unobservable: 2}
+    "IrBinary/Plain": {matched: 4}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 7, unobservable: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 10, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 10}
   "ConditionalAccessBindingKernels.StatementFormsKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 2}
     "IrBinary/Plain": {matched: 5}
@@ -48597,6 +48617,14 @@
     "IrElementReference/NullChecked": {matched: 1, unobservable: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 4}
+  "NonHeaderCodeLeftDisabled.First":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "NonHeaderCodeLeftDisabled.Second":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "NonHeaderCodeStaysScoped.First":
     "IrConstant/Literal": {matched: 1}
     "IrElementReference/NullChecked": {unobservable: 1}

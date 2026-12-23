@@ -465,6 +465,8 @@
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.LiftedConversionKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.ParenthesizedOperandKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.ParenthesizedTruthKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.PointerConversionKernel", kind: "Kernel", count: 1}
+- {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.PointerConversionToVoidKernel", kind: "Kernel", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.ReturnOperand", kind: "DeviceFunction", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.ReturnOperand", reason: "UnsupportedForm", detail: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "Core/SharedMemoryGenericOperatorKernels.cu.cs", method: "SharedMemoryGenericOperatorKernels.ReturnOperand", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
@@ -1252,11 +1254,14 @@
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerDifferentialKernels.MetersOf", unsupported: "NativePlain:IrStructCreation/-", count: 1}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerDifferentialKernels.ShuffleElement", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerDifferentialKernels.ShuffleMeters", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "BindingSource.At", kind: "DeviceFunction", count: 1}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "BindingSource.At", reason: "None", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.ArrowAssign", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.ArrowAssign", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.ElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.EvaluationOnceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.ReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.ReferenceReturnKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.StatementFormsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.WriteKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ConditionalAccessDifferentialKernels.cu.cs", method: "ConditionalAccessDifferentialKernels.AccessBeforeBarrierKernel", kind: "Kernel", count: 1}
@@ -13839,6 +13844,8 @@
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "DisableNoCodesDeviceBarrier.Twice", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "DisablePaddedBarrier.After", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "DisablePaddedBarrier.Run", kind: "Kernel", count: 1}
+- {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "NonHeaderCodeLeftDisabled.First", kind: "Kernel", count: 1}
+- {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "NonHeaderCodeLeftDisabled.Second", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "NonHeaderCodeStaysScoped.First", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "NonHeaderCodeStaysScoped.Second", kind: "Kernel", count: 1}
 - {file: "TestCases/Generators/GeneratedWarningPragmaCases.cs", method: "PairBareBarrier.After", kind: "Kernel", count: 1}

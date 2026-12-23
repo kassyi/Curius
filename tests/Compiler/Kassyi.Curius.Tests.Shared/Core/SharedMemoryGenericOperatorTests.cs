@@ -246,6 +246,36 @@ public class SharedMemoryGenericOperatorTests : TranspilerTestBase
         Assert.Equal(Enumerable.Repeat(101, 32).ToArray(), output);
     }
 
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PointerConversion_StructWithTwoPointerOperators_RunsTheOneThatCSharpChose(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var typed = new int[32];
+        var untyped = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericOperatorKernels.LaunchPointerConversionKernel(typed, untyped, blockDimX: 32));
+
+        Assert.Equal(Lanes(100), typed);
+        Assert.Equal(Lanes(200), untyped);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PointerConversion_IntPointerPassedToAVoidPointer_KeepsTheAddress(bool forceManaged)
+    {
+        EnsureCapability(DialectCapabilities.SharedMemory);
+        var output = new int[32];
+
+        Run(forceManaged, () => SharedMemoryGenericOperatorKernels.LaunchPointerConversionToVoidKernel(output, blockDimX: 32));
+
+        Assert.Equal(Lanes(300), output);
+    }
+
     private void Run(bool forceManaged, Action launch)
     {
         Skip.If(forceManaged && IsCudaDialect, "The managed execution path exists only on the CPU dialects.");
