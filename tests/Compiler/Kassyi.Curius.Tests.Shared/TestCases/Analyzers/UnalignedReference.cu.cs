@@ -40,8 +40,8 @@ public static partial class UnalignedReference
     public struct PackedByFour
     {
         public int Head;
-        public int Value;
         public double Wide;
+        public int Value;
     }
 
     [GpuDeviceFunction]
@@ -124,5 +124,125 @@ public static partial class UnalignedReference
         int copy = data[0].Value;
         AddTo(ref copy, 1);
         data[0].Value = copy;
+    }
+
+    public struct Operand
+    {
+        public int Value;
+
+        public static Operand operator +(in Operand left, in Operand right) =>
+            new Operand { Value = left.Value + right.Value };
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct PackedOperand
+    {
+        public byte Tag;
+        public Operand Operand;
+    }
+
+    [GpuDeviceFunction]
+    public static int Add(in int left, int right) => left + right;
+
+    [GpuDeviceFunction]
+    public static int Bump(Packed[] data) => data[0].Value += 1;
+
+    [GpuDeviceFunction]
+    public static Operand BumpOperand(PackedOperand[] data)
+    {
+        data[0].Operand.Value += 1;
+        return new Operand { Value = 1 };
+    }
+
+    // Another operand of the call writes the member, which C# reads in the callee, after it
+    [GpuKernel]
+    public static void WrittenByAnotherOperandKernel(Packed[] data, PackedOperand[] operands, int[] log)
+    {
+        log[0] = Add(in data[0].Value, Bump(data));
+        log[1] = Add(data[0].Value, Bump(data));
+        log[2] = Add(right: Bump(data), left: in data[0].Value);
+        log[3] = (operands[0].Operand + BumpOperand(operands)).Value;
+        log[4] = (BumpOperand(operands) + operands[0].Operand).Value;
+        operands[0].Operand += BumpOperand(operands);
+        // Nothing is written: a copy is passed
+        log[5] = Add(in data[0].Value, data[0].Value + log[4]);
+        log[6] = (operands[0].Operand + operands[0].Operand).Value;
+    }
+
+    public struct Flag
+    {
+        public volatile int Ready;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct PackedFlag
+    {
+        public byte Tag;
+        public Flag Flag;
+    }
+
+    [GpuDeviceFunction]
+    public static int Poll(in Flag flag) => flag.Ready;
+
+    [GpuDeviceFunction]
+    public static ref readonly int Same(in int value) => ref value;
+
+    // The callee reads the writes of another thread, or returns the reference
+    [GpuKernel]
+    public static void CopyIsVisibleKernel(Packed[] data, PackedFlag[] flags, int[] log)
+    {
+        log[0] = Poll(in flags[0].Flag);
+        log[1] = Same(in data[0].Value);
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct Triple
+    {
+        public int X;
+        public int Y;
+        public int Z;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public struct OddSize
+    {
+        public int First;
+        public byte Tag;
+    }
+
+    // Aligned in every element of an array parameter; a local has the alignment of the packed struct
+    [GpuKernel]
+    public static void NaturalOffsetKernel(Triple[] data, OddSize[] odd)
+    {
+        AddTo(ref data[0].X, 1);
+        AddTo(ref data[1].Z, 1);
+        Interlocked.Add(ref data[2].Y, 1);
+        AddTo(ref odd[1].First, 1);
+        Triple local = data[0];
+        AddTo(ref local.Y, 1);
+        data[0] = local;
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    public unsafe struct PackedBuffer
+    {
+        public byte Tag;
+        public fixed int Values[4];
+    }
+
+    // The elements lie in the packed struct: a fixed-size buffer, and an inline array that a loop refers to
+    [GpuKernel]
+    public static unsafe void InlineStorageKernel(PackedBuffer[] buffers, Packed[] data, Cells[] cells)
+    {
+        AddTo(ref buffers[0].Values[1], 1);
+        foreach (ref int element in data[0].Cells)
+        {
+            element += 1;
+        }
+
+        foreach (ref int element in cells[0])
+        {
+            element += 1;
+        }
     }
 }

@@ -146,9 +146,12 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
     /// <summary>
     /// Whether a reference to <paramref name="location"/> (<c>ref p[i].I</c>) would be read and written at an address
-    /// that the alignment of its type does not divide: a link of its chain of fields and elements of inline arrays has
-    /// a lower alignment than the type of the whole location needs. A <c>byte</c> anywhere in a packed struct is
-    /// aligned, unlike in <see cref="LiesUnaligned"/>, which asks about the structs on the way too.
+    /// that the alignment of its type does not divide: a link of its chain of fields and elements of inline arrays and
+    /// fixed-size buffers has a lower alignment than the type of the whole location needs. A <c>byte</c> anywhere in a
+    /// packed struct is aligned, unlike in <see cref="LiesUnaligned"/>, which asks about the structs on the way too.
+    /// So is a member of an element of an array parameter when its offset and the size of the element are multiples of
+    /// its alignment (<c>ref p[i].Y</c> of three <c>float</c>s with <c>Pack = 1</c>): the first element of an array is
+    /// aligned.
     /// </summary>
     /// <remarks>
     /// A chain that starts at a <c>ref</c>, <c>out</c> or <c>in</c> variable starts at an aligned location: a reference
@@ -156,14 +159,22 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
     /// </remarks>
     public static bool IsReferenceUnaligned(ExpressionSyntax location, SemanticModel model, ITranspilerDialect dialect)
     {
+        if (model.GetTypeSymbol(location) is not { } type)
+        {
+            return false;
+        }
+
+        var needed = TypeLayoutCalculator.GetDeviceLayout(type, dialect).Alignment;
         var lowest = int.MaxValue;
+        // Whether every offset and stride on the way is a multiple of the alignment that the location needs
+        var staysAligned = true;
         var current = location.UnwrapParenthesesAndNullForgiving();
         while (true)
         {
             if (current is ElementAccessExpressionSyntax element &&
-                model.GetTypeSymbol(element.Expression) is { IsValueType: true } array &&
-                array.HasAttribute(KnownAttributes.InlineArray))
+                IsInlineStorage(element.Expression, model))
             {
+                staysAligned &= HasStrideOf(needed, element, model, dialect);
                 current = element.Expression.UnwrapParenthesesAndNullForgiving();
                 continue;
             }
@@ -190,6 +201,11 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
             if (TryGetLayout(owner, member, dialect, out var field))
             {
                 lowest = Math.Min(lowest, field.Layout.Alignment);
+                staysAligned &= field.Offset % needed == 0;
+            }
+            else
+            {
+                staysAligned = false;
             }
 
             if (access is null || throughPointer)
@@ -200,9 +216,26 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
             current = access.Expression.UnwrapParenthesesAndNullForgiving();
         }
 
-        return lowest != int.MaxValue && model.GetTypeSymbol(location) is { } type &&
-               lowest < TypeLayoutCalculator.GetDeviceLayout(type, dialect).Alignment;
+        return lowest < needed &&
+               !(staysAligned && current is ElementAccessExpressionSyntax root &&
+                 IsArrayParameter(root.Expression, model) && HasStrideOf(needed, root, model, dialect));
     }
+
+    // Whether the elements of the array lie in the struct itself: an inline array or a fixed-size buffer
+    private static bool IsInlineStorage(ExpressionSyntax array, SemanticModel model) =>
+        model.GetTypeSymbol(array) is { IsValueType: true } type && type.HasAttribute(KnownAttributes.InlineArray) ||
+        model.GetSymbol(array.UnwrapParenthesesAndNullForgiving()) is IFieldSymbol { IsFixedSizeBuffer: true };
+
+    private static bool HasStrideOf(int alignment, ElementAccessExpressionSyntax element, SemanticModel model,
+        ITranspilerDialect dialect) =>
+        model.GetTypeSymbol(element) is { } type &&
+        TypeLayoutCalculator.GetDeviceLayout(type, dialect).Size % alignment == 0;
+
+    // [WHY] Not a local or shared memory: the C++ compiler places an array of a packed struct at the alignment of the
+    // struct, which is lower
+    private static bool IsArrayParameter(ExpressionSyntax array, SemanticModel model) =>
+        model.GetSymbol(array.UnwrapParenthesesAndNullForgiving()) is IParameterSymbol { Type: var type } &&
+        type.IsArrayLikeType() && !type.IsSharedMemoryType();
 
     /// <summary>
     /// Whether a field of <paramref name="fields"/>, a chain from a struct to a field of it (each field the member of

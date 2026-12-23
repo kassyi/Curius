@@ -42,4 +42,17 @@ public class UnalignedInArgumentTests
         // Twice(3) + 6 + 30 + 300 for the first thread, which reads the second item
         Assert.Equal([342, 455, 568, 229], result);
     }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void NaturalOffsetKernel_AlignedFieldsOfAPackedStruct_AreWrittenThroughTheReference()
+    {
+        var items = Enumerable.Range(0, Count).Select(static i => new PackedTriple { X = i, Y = i + 1, Z = i + 2 })
+            .ToArray();
+
+        UnalignedInArgumentKernels.LaunchNaturalOffsetKernel(items, blockDimX: Count);
+
+        Assert.Equal([(0f, 6f, 4f), (1f, 7f, 6f), (2f, 8f, 8f), (3f, 9f, 10f)],
+            items.Select(static item => (item.X, item.Y, item.Z)));
+    }
 }

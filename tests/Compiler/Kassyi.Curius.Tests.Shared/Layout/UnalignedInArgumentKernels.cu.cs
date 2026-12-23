@@ -18,8 +18,29 @@ public struct InPacked
     public InWide Wide;
 }
 
+// Every field lies at a multiple of its alignment in every element of an array
+[StructLayout(LayoutKind.Sequential, Pack = 1)]
+public struct PackedTriple
+{
+    public float X;
+    public float Y;
+    public float Z;
+}
+
 public static partial class UnalignedInArgumentKernels
 {
+    [GpuDeviceFunction]
+    public static void AddTo(ref float target, float value) => target += value;
+
+    [GpuKernel]
+    public static void NaturalOffsetKernel(PackedTriple[] data)
+    {
+        int t = ThreadIndex.X;
+        AddTo(ref data[t].Y, 5);
+        ref float z = ref data[t].Z;
+        z *= 2;
+    }
+
     [GpuDeviceFunction]
     public static int Twice(in int value) => value * 2;
 

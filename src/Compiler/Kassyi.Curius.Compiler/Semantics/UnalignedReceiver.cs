@@ -157,7 +157,13 @@ internal readonly record struct UnalignedReceiver(
         bool hasSelf, out UnalignedMemberPath path) =>
         UnalignedMemberPath.TryFind(receiver, model, dialect, out path) && (path.Base is not null || hasSelf) &&
         model.GetTypeSymbol(receiver) is { } type &&
-        !HasVolatileField(type, depth: 0, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
+        !HasVolatileField(type);
+
+    /// <summary>
+    /// Whether <paramref name="type"/> holds a <c>volatile</c> field, whose reads a copy would not renew.
+    /// </summary>
+    internal static bool HasVolatileField(ITypeSymbol type) =>
+        HasVolatileField(type, depth: 0, new HashSet<ITypeSymbol>(SymbolEqualityComparer.Default));
 
     // [WHY] A member that reads a volatile field waits for another thread's write (a flag polled in a loop): on a copy it
     // would never see it, even though it writes nothing. A struct type is searched once: one that several fields hold

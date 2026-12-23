@@ -162,7 +162,9 @@ The bytes the member changed are stored back when it returns, except on a copy t
 
 ### References to Unaligned Members
 
-A `ref`, `out` or `in` to a member at such an offset (`ref p[i].I`, `ref p[i].Inner.X`) is [CURI0003](../03_bcl_api/diagnostics/CURI0003.md). The code that uses the reference reads and writes it with the alignment of its type, which faults on CUDA. This covers arguments, `ref` locals, `ref` returns and atomic operations.
+A `ref`, `out` or `in` to a member at such an offset (`ref p[i].I`, `ref p[i].Inner.X`) is
+[CURI0003](../03_bcl_api/diagnostics/CURI0003.md). The code that uses the reference reads and writes it with the
+alignment of its type, which faults on CUDA. This covers arguments, `ref` locals, `ref` returns and atomic operations.
 
 ```csharp
 AddTo(ref p[i].I, 5);   // CURI0003
@@ -172,7 +174,11 @@ AddTo(ref value, 5);
 p[i].I = value;
 ```
 
-An `in` argument is passed as an aligned copy instead when the callee writes nothing, takes no address and returns no reference, pointer or ref-like value. A reference to a `byte` member, or to the packed struct itself, is not affected.
+An `in` argument is passed as an aligned copy instead when the callee writes nothing, takes no address and returns no
+reference, pointer or ref-like value, and no other argument of the call writes the member. An element of
+an inline array or a fixed-size buffer, and a member reached through a pointer, are not copied. A reference to a `byte`
+member, or to the packed struct itself, is not affected. Neither is a member of an element of an array parameter whose
+offset and element size are multiples of its alignment, such as the fields of three `float`s with `Pack = 1`.
 
 ## 6.4 The cost of following C#
 
