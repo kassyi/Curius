@@ -106,6 +106,8 @@ public static unsafe class TargetCases
     {
         string? s = null;
         string x;
+        // The ! is the form under test: a wrapper that the classifier and the spiller look through. It also keeps
+        // the nullable warning off, as s is a string? that holds null
         (s!, x) = ("a", "b");
     }
 
@@ -265,6 +267,62 @@ public static unsafe class TargetCases
     public static void AssignmentOfABoolAnd(bool[] flags) => flags[0] = flags[1] && flags[2];
 
     public static void CompoundAssignment(int[] arr) => arr[0] += 1;
+
+    public static void NullForgivingArrayElementTarget(int[] arr, int i)
+    {
+        int x;
+        (arr[i++]!, x) = (1, 2);
+    }
+
+    public static void ParenthesizedNullForgivingArrayElementTarget(int[] arr, int i)
+    {
+        int x;
+        ((arr[i++])!, x) = (1, 2);
+    }
+
+    public static void NullForgivingParenthesizedArrayElementTarget(int[] arr, int i)
+    {
+        int x;
+        ((arr[i++]!), x) = (1, 2);
+    }
+
+    public static void NullForgivingFieldOfArrayElementTarget(TargetCell[] cells, int i)
+    {
+        int x;
+        (cells[i++].F!, x) = (1, 2);
+    }
+
+    public static void FieldOfNullForgivingArrayElementTarget(TargetCell[] cells, int i)
+    {
+        int x;
+        (cells[i++]!.F, x) = (1, 2);
+    }
+
+    public static void NullForgivingPointerIndirectionTarget(int* p)
+    {
+        int x;
+        ((*p++)!, x) = (1, 2);
+    }
+
+    public static void NullForgivingPointerMemberTarget(TargetCell* p)
+    {
+        int x;
+        (p++->F!, x) = (1, 2);
+    }
+
+    public static void NullForgivingRefCallTarget()
+    {
+        int slot = 0;
+        int x;
+        (Slot(ref slot)!, x) = (1, 2);
+    }
+
+    public static void NullForgivingLocalTarget()
+    {
+        int a = 0;
+        int x;
+        (a!, x) = (1, 2);
+    }
 
     public static void NestedTuple()
     {

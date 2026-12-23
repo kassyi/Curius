@@ -15054,6 +15054,75 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingElementBeforeLaterSplitKernel":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingElementBeforeLaterSplitWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingElementBeforeLaterTargetKernel":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingElementBeforeLaterTargetWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingElementBeforeValueWriteKernel":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingElementBeforeValueWriteWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingInArgumentOfSuspendingCallKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 4}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingInArgumentOfSuspendingCallWithMaskKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 6}
+    "IrVariableReference/Parameter": {matched: 4}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingRefArgumentBeforeSplitKernel":
+    "IrBinary/Helper": {unobservable: 3}
+    "IrConstant/Literal": {matched: 3}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingRefArgumentBeforeSplitWithMaskKernel":
+    "IrBinary/Helper": {unobservable: 3}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingRefArgumentOfSuspendingCallKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SplitOperandOrderTargetDifferentialKernels.NullForgivingRefArgumentOfSuspendingCallWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 3}
   "SplitOperandOrderTargetDifferentialKernels.OuterIndexWritesInnerArrayTargetKernel":
     "IrBinary/Helper": {matched: 1}
     "IrConstant/Literal": {matched: 1}
@@ -15091,6 +15160,16 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "SplitOperandOrderTargetDifferentialKernels.ParenthesizedNullForgivingElementBeforeLaterTargetKernel":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.ParenthesizedNullForgivingElementBeforeLaterTargetWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "SplitOperandOrderTargetDifferentialKernels.RefCallAfterElementBeforeLaterSplitKernel":
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
@@ -15151,6 +15230,17 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.Store":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.StoreAfterBarrier":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "SplitOperandOrderTargetDifferentialKernels.StoreAndRead":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
 "Differential/StackArrayFieldDifferentialKernels.cu.cs":
   "StackArrayFieldDifferentialKernels.Advance":
     "IrBinary/Plain": {unobservable: 1}
@@ -37972,6 +38062,20 @@
     "IrVariableReference/Parameter": {matched: 1}
   "ShortCircuitSuspendingCallKernels.WaitAndConfirm":
     "IrConstant/Value": {matched: 1}
+"TestCases/Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs":
+  "Kernels.Pick":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Kernels.Slot":
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Kernels.Suspender":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/BarrierUsage/StackModelLiftKernels.cu.cs":
   "StackModelLiftKernels.ChangedSpanParameterDeviceFunction":
     "IrConstant/Literal": {matched: 2}

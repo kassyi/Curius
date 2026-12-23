@@ -6,6 +6,8 @@ using Kassyi.Curius.Compiler.Diagnostics;
 using Kassyi.Curius.Compiler.Diagnostics.Kernel;
 using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Generator;
@@ -25,9 +27,11 @@ public class DeconstructionTargetFailClosedTests
     [Scenario(TestScenario.SadPath)]
     public async Task Analyzer_SetterTargetOfACallWithASplitValue_ReportsCURI0062()
     {
-        var firstLineOfKernel = s_source.Split('\n')
-            .Select(static (line, index) => (line, index))
-            .First(static entry => entry.line.Contains("ActiveMaskKernel", StringComparison.Ordinal)).index;
+        var firstLineOfKernel = CSharpSyntaxTree.ParseText(s_source).GetRoot()
+            .DescendantNodes()
+            .OfType<MethodDeclarationSyntax>()
+            .First(static method => method.Identifier.ValueText.Contains("ActiveMaskKernel", StringComparison.Ordinal))
+            .Identifier.GetLocation().GetLineSpan().StartLinePosition.Line;
 
         var diagnostics = await GeneratorTestRunner.GetAnalyzerDiagnosticsAsync(
             s_source, new BarrierUsageAnalyzer(), "Cpu");

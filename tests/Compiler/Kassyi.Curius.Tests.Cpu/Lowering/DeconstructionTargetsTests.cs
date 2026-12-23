@@ -3,6 +3,7 @@ using System.Linq;
 using Kassyi.Curius.Compiler.Lowering;
 using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Xunit;
 
@@ -32,6 +33,7 @@ public class DeconstructionTargetsTests
     [InlineData("FieldOfLocalTarget")]
     [InlineData("StaticFieldTarget")]
     [InlineData("PropertyOfLocalTarget")]
+    [InlineData("NullForgivingLocalTarget")]
     public void Classify_TargetWithNothingToEvaluate_IsInPlace(string method) =>
         Assert.Equal(DeconstructionTargetKind.InPlace, ClassifyFirstTarget(method));
 
@@ -45,6 +47,13 @@ public class DeconstructionTargetsTests
     [InlineData("PointerIndirectionTarget")]
     [InlineData("PointerElementTarget")]
     [InlineData("PointerMemberTarget")]
+    [InlineData("NullForgivingArrayElementTarget")]
+    [InlineData("ParenthesizedNullForgivingArrayElementTarget")]
+    [InlineData("NullForgivingParenthesizedArrayElementTarget")]
+    [InlineData("NullForgivingFieldOfArrayElementTarget")]
+    [InlineData("FieldOfNullForgivingArrayElementTarget")]
+    [InlineData("NullForgivingPointerIndirectionTarget")]
+    [InlineData("NullForgivingPointerMemberTarget")]
     public void Classify_TargetSelectedByValues_IsValueParts(string method) =>
         Assert.Equal(DeconstructionTargetKind.ValueParts, ClassifyFirstTarget(method));
 
@@ -57,6 +66,7 @@ public class DeconstructionTargetsTests
     [InlineData("RefConditionalTarget")]
     [InlineData("RefPropertyNameTarget")]
     [InlineData("RefPropertyMemberTarget")]
+    [InlineData("NullForgivingRefCallTarget")]
     public void Classify_VariableSelectedByAReference_IsReference(string method) =>
         Assert.Equal(DeconstructionTargetKind.Reference, ClassifyFirstTarget(method));
 
@@ -133,6 +143,97 @@ public class DeconstructionTargetsTests
             DeconstructionTargets.Leaves(targets)
                 .Select(static leaf => ((IdentifierNameSyntax)leaf).Identifier.ValueText)
         );
+    }
+
+    // ValueParts is bound by LocationPartSpiller, so every target classified so must be one whose parts it walks, and
+    // a target it does not walk must not be bound as InPlace either: one row per form of the case file
+    // mutant: dropping the x! arm of LocationPartSpiller.HasParts makes the null-forgiving elements Unknown
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Classify_EveryFormOfTheCaseFile_AgreesWithTheFormsTheSpillerWalks()
+    {
+        var methods = s_compilation.SyntaxTrees
+            .SelectMany(static t => t.GetRoot().DescendantNodes().OfType<MethodDeclarationSyntax>())
+            .Where(static m => m.DescendantNodes().OfType<AssignmentExpressionSyntax>()
+                .Any(static a => a.Left is TupleExpressionSyntax))
+            .Select(static m => m.Identifier.ValueText)
+            .ToArray();
+
+        var disagreements = methods
+            .Select(static method =>
+            {
+                var (targets, model) = GetTargets(method);
+                var leaf = DeconstructionTargets.Leaves(targets)[0];
+                var kind = DeconstructionTargets.Classify(leaf, model);
+                var parts = LocationPartSpiller.HasParts(leaf);
+                var agrees = kind switch
+                {
+                    DeconstructionTargetKind.ValueParts => parts == true,
+                    DeconstructionTargetKind.InPlace => parts != true,
+                    _ => true
+                };
+                return (method, kind, parts, agrees);
+            })
+            .Where(static entry => !entry.agrees)
+            .Select(static entry => $"{entry.method}: {entry.kind}, parts {entry.parts}")
+            .ToArray();
+
+        Assert.True(methods.Length > 30, $"Only {methods.Length} forms were read from the case file.");
+        Assert.Empty(disagreements);
+    }
+
+    // The index of a null-forgiving target writes i, so it cannot stay in place: the spiller evaluates it into a
+    // temporary, as it does without the operator
+    // mutant: dropping the x! arm of LocationPartSpiller.SpillLocation leaves i++ in the target
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData("NullForgivingArrayElementTarget")]
+    [InlineData("ParenthesizedNullForgivingArrayElementTarget")]
+    [InlineData("NullForgivingParenthesizedArrayElementTarget")]
+    [InlineData("NullForgivingFieldOfArrayElementTarget")]
+    [InlineData("FieldOfNullForgivingArrayElementTarget")]
+    [InlineData("NullForgivingPointerIndirectionTarget")]
+    [InlineData("NullForgivingPointerMemberTarget")]
+    public void SpillLocation_NullForgivingTargetWithAWritingPart_SpillsThePart(string method)
+    {
+        var (assignment, model) = GetAssignment(method);
+        var leaves = DeconstructionTargets.Leaves((TupleExpressionSyntax)assignment.Left);
+        var arguments = DeconstructionTargets.AsArguments(leaves, assignment.Right);
+        var spilled = 0;
+
+        var location = LocationPartSpiller.SpillLocation(leaves[0], arguments, 0, model, part =>
+        {
+            spilled++;
+            return SyntaxFactory.IdentifierName("spilled" + spilled);
+        });
+
+        Assert.Equal(
+            (true, false),
+            (spilled > 0, location.ToString().Contains("++", System.StringComparison.Ordinal))
+        );
+    }
+
+    // The liveness of the cross-barrier rules asks the twin of the spiller: what the spiller evaluates before the call is
+    // not read again after it
+    // mutant: dropping the x! arm of SpilledArguments.IsInSpilledLocationPart calls the part read after the split
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("NullForgivingArrayElementTarget")]
+    [InlineData("ParenthesizedNullForgivingArrayElementTarget")]
+    [InlineData("NullForgivingFieldOfArrayElementTarget")]
+    [InlineData("FieldOfNullForgivingArrayElementTarget")]
+    [InlineData("NullForgivingPointerIndirectionTarget")]
+    [InlineData("NullForgivingPointerMemberTarget")]
+    public void IsInSpilledLocationPart_NullForgivingLocationWithAWritingPart_IsTrue(string method)
+    {
+        var (assignment, model) = GetAssignment(method);
+        var leaves = DeconstructionTargets.Leaves((TupleExpressionSyntax)assignment.Left);
+        var arguments = DeconstructionTargets.AsArguments(leaves, assignment.Right);
+        var use = leaves[0].DescendantNodes()
+            .OfType<PostfixUnaryExpressionSyntax>()
+            .First(static postfix => postfix.IsKind(SyntaxKind.PostIncrementExpression));
+
+        Assert.True(SpilledArguments.IsInSpilledLocationPart(leaves[0], use, arguments, 0, model));
     }
 
     private static DeconstructionTargetKind ClassifyFirstTarget(string method)

@@ -36,20 +36,25 @@ public class SplitOperandOrderTargetDifferentialTests
         ["OwnIndexWritesArrayTarget"] = LogAndResult(nameof(K.OwnIndexWritesArrayTargetKernel),
             static (l, r, c) => K.LaunchOwnIndexWritesArrayTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["OwnIndexWritesArrayTargetWithMask"] = LogAndResult(nameof(K.OwnIndexWritesArrayTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchOwnIndexWritesArrayTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (l, r, c) =>
+                K.LaunchOwnIndexWritesArrayTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["OwnIndexSplitsTarget"] = LogAndResult(nameof(K.OwnIndexSplitsTargetKernel),
             static (l, r, c) => K.LaunchOwnIndexSplitsTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["OwnIndexSplitsTargetWithMask"] = LogAndResult(nameof(K.OwnIndexSplitsTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchOwnIndexSplitsTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (l, r, c) =>
+                K.LaunchOwnIndexSplitsTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["InnerIndexWritesOuterTarget"] = LogAndResult(nameof(K.InnerIndexWritesOuterTargetKernel),
-            static (l, r, c) => K.LaunchInnerIndexWritesOuterTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (l, r, c) =>
+                K.LaunchInnerIndexWritesOuterTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["InnerIndexWritesOuterTargetWithMask"] = LogAndResult(nameof(K.InnerIndexWritesOuterTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchInnerIndexWritesOuterTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (l, r, c) =>
+                K.LaunchInnerIndexWritesOuterTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["OuterIndexWritesInnerArrayTarget"] = LogAndResult(nameof(K.OuterIndexWritesInnerArrayTargetKernel),
             static (l, r, c) => LaunchOnInlineArrays(l, r, (log, result) =>
                 K.LaunchOuterIndexWritesInnerArrayTargetKernel(log, result, gridDimX: c.GridX,
                     blockDimX: c.BlockX))),
-        ["OuterIndexWritesInnerArrayTargetWithMask"] = LogAndResult(nameof(K.OuterIndexWritesInnerArrayTargetWithMaskKernel),
+        ["OuterIndexWritesInnerArrayTargetWithMask"] = LogAndResult(
+            nameof(K.OuterIndexWritesInnerArrayTargetWithMaskKernel),
             static (l, r, c) => LaunchOnInlineArrays(l, r, (log, result) =>
                 K.LaunchOuterIndexWritesInnerArrayTargetWithMaskKernel(log, result, gridDimX: c.GridX,
                     blockDimX: c.BlockX))),
@@ -59,31 +64,116 @@ public class SplitOperandOrderTargetDifferentialTests
             static (a, b, r, c) => K.LaunchLaterTargetSplitWithMaskKernel(a, b, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX)),
         ["RefCallBeforeLaterSplit"] = RefTargetResult(nameof(K.RefCallBeforeLaterSplitKernel), 3, 0,
-            static (a, b, r, c) => K.LaunchRefCallBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (a, b, r, c) =>
+                K.LaunchRefCallBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["RefCallBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefCallBeforeLaterSplitWithMaskKernel), 3, 0,
-            static (a, b, r, c) => K.LaunchRefCallBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (a, b, r, c) =>
+                K.LaunchRefCallBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["RefCallBeforePlainAndSplitTargets"] = RefTargetResult(nameof(K.RefCallBeforePlainAndSplitTargetsKernel), 3, 7,
-            static (a, b, r, c) => K.LaunchRefCallBeforePlainAndSplitTargetsKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
-        ["RefCallBeforePlainAndSplitTargetsWithMask"] = RefTargetResult(nameof(K.RefCallBeforePlainAndSplitTargetsWithMaskKernel), 3, 7,
-            static (a, b, r, c) => K.LaunchRefCallBeforePlainAndSplitTargetsWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (a, b, r, c) =>
+                K.LaunchRefCallBeforePlainAndSplitTargetsKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallBeforePlainAndSplitTargetsWithMask"] = RefTargetResult(
+            nameof(K.RefCallBeforePlainAndSplitTargetsWithMaskKernel), 3, 7,
+            static (a, b, r, c) =>
+                K.LaunchRefCallBeforePlainAndSplitTargetsWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["RefConditionalBeforeLaterSplit"] = RefTargetResult(nameof(K.RefConditionalBeforeLaterSplitKernel), 3, 0,
-            static (a, b, r, c) => K.LaunchRefConditionalBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
-        ["RefConditionalBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefConditionalBeforeLaterSplitWithMaskKernel), 3, 0,
-            static (a, b, r, c) => K.LaunchRefConditionalBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (a, b, r, c) =>
+                K.LaunchRefConditionalBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefConditionalBeforeLaterSplitWithMask"] = RefTargetResult(
+            nameof(K.RefConditionalBeforeLaterSplitWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchRefConditionalBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["RefCallBeforeLaterBarrier"] = RefTargetResult(nameof(K.RefCallBeforeLaterBarrierKernel), 3, 0,
-            static (a, b, r, c) => K.LaunchRefCallBeforeLaterBarrierKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (a, b, r, c) =>
+                K.LaunchRefCallBeforeLaterBarrierKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["RefCallBeforeLaterBarrierWithMask"] = RefTargetResult(nameof(K.RefCallBeforeLaterBarrierWithMaskKernel), 3, 0,
-            static (a, b, r, c) => K.LaunchRefCallBeforeLaterBarrierWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
-        ["RefCallAfterElementBeforeLaterSplit"] = RefTargetResult(nameof(K.RefCallAfterElementBeforeLaterSplitKernel), 2, 3,
-            static (a, b, r, c) => K.LaunchRefCallAfterElementBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
-        ["RefCallAfterElementBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefCallAfterElementBeforeLaterSplitWithMaskKernel), 2, 3,
-            static (a, b, r, c) => K.LaunchRefCallAfterElementBeforeLaterSplitWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+            static (a, b, r, c) =>
+                K.LaunchRefCallBeforeLaterBarrierWithMaskKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallAfterElementBeforeLaterSplit"] = RefTargetResult(
+            nameof(K.RefCallAfterElementBeforeLaterSplitKernel), 2, 3,
+            static (a, b, r, c) =>
+                K.LaunchRefCallAfterElementBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["RefCallAfterElementBeforeLaterSplitWithMask"] = RefTargetResult(
+            nameof(K.RefCallAfterElementBeforeLaterSplitWithMaskKernel), 2, 3,
+            static (a, b, r, c) =>
+                K.LaunchRefCallAfterElementBeforeLaterSplitWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["RefCallFieldBeforeLaterSplit"] = RefTargetResult(nameof(K.RefCallFieldBeforeLaterSplitKernel), 3, 0,
             static (a, b, r, c) => LaunchOnCells(a, cells =>
                 K.LaunchRefCallFieldBeforeLaterSplitKernel(cells, b, r, gridDimX: c.GridX, blockDimX: c.BlockX))),
-        ["RefCallFieldBeforeLaterSplitWithMask"] = RefTargetResult(nameof(K.RefCallFieldBeforeLaterSplitWithMaskKernel), 3, 0,
+        ["RefCallFieldBeforeLaterSplitWithMask"] = RefTargetResult(
+            nameof(K.RefCallFieldBeforeLaterSplitWithMaskKernel), 3, 0,
             static (a, b, r, c) => LaunchOnCells(a, cells =>
-                K.LaunchRefCallFieldBeforeLaterSplitWithMaskKernel(cells, b, r, gridDimX: c.GridX, blockDimX: c.BlockX))),
+                K.LaunchRefCallFieldBeforeLaterSplitWithMaskKernel(cells, b, r, gridDimX: c.GridX,
+                    blockDimX: c.BlockX))),
+        ["NullForgivingElementBeforeLaterTarget"] = RefTargetResult(
+            nameof(K.NullForgivingElementBeforeLaterTargetKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingElementBeforeLaterTargetKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingElementBeforeLaterTargetWithMask"] = RefTargetResult(
+            nameof(K.NullForgivingElementBeforeLaterTargetWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingElementBeforeLaterTargetWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["ParenthesizedNullForgivingElementBeforeLaterTarget"] = RefTargetResult(
+            nameof(K.ParenthesizedNullForgivingElementBeforeLaterTargetKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchParenthesizedNullForgivingElementBeforeLaterTargetKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["ParenthesizedNullForgivingElementBeforeLaterTargetWithMask"] = RefTargetResult(
+            nameof(K.ParenthesizedNullForgivingElementBeforeLaterTargetWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchParenthesizedNullForgivingElementBeforeLaterTargetWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingElementBeforeValueWrite"] = RefTargetResult(
+            nameof(K.NullForgivingElementBeforeValueWriteKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingElementBeforeValueWriteKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingElementBeforeValueWriteWithMask"] = RefTargetResult(
+            nameof(K.NullForgivingElementBeforeValueWriteWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingElementBeforeValueWriteWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingElementBeforeLaterSplit"] = RefTargetResult(
+            nameof(K.NullForgivingElementBeforeLaterSplitKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingElementBeforeLaterSplitKernel(a, b, r, gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingElementBeforeLaterSplitWithMask"] = RefTargetResult(
+            nameof(K.NullForgivingElementBeforeLaterSplitWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingElementBeforeLaterSplitWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingRefArgumentBeforeSplit"] = RefTargetResult(
+            nameof(K.NullForgivingRefArgumentBeforeSplitKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingRefArgumentBeforeSplitKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingRefArgumentBeforeSplitWithMask"] = RefTargetResult(
+            nameof(K.NullForgivingRefArgumentBeforeSplitWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingRefArgumentBeforeSplitWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingRefArgumentOfSuspendingCall"] = RefTargetResult(
+            nameof(K.NullForgivingRefArgumentOfSuspendingCallKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingRefArgumentOfSuspendingCallKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingRefArgumentOfSuspendingCallWithMask"] = RefTargetResult(
+            nameof(K.NullForgivingRefArgumentOfSuspendingCallWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingRefArgumentOfSuspendingCallWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingInArgumentOfSuspendingCall"] = RefTargetResult(
+            nameof(K.NullForgivingInArgumentOfSuspendingCallKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingInArgumentOfSuspendingCallKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
+        ["NullForgivingInArgumentOfSuspendingCallWithMask"] = RefTargetResult(
+            nameof(K.NullForgivingInArgumentOfSuspendingCallWithMaskKernel), 3, 0,
+            static (a, b, r, c) =>
+                K.LaunchNullForgivingInArgumentOfSuspendingCallWithMaskKernel(a, b, r,
+                    gridDimX: c.GridX, blockDimX: c.BlockX)),
         ["LocalTargets"] = new(CaseName(nameof(K.LocalTargetsKernel)))
         {
             Shape = s_shape,
