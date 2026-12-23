@@ -133,7 +133,11 @@ public class HostLoopAnalyzerTests : TranspilerTestBase
 
         var reported = Assert.Single(diagnostics);
         Assert.Equal("CURI0015", reported.Id);
-        Assert.Equal(6, reported.Location.GetLineSpan().StartLinePosition.Line);
+        var span = reported.Location.GetLineSpan();
+        Assert.Equal(
+            (6, 16, 6, 61),
+            (span.StartLinePosition.Line, span.StartLinePosition.Character,
+                span.EndLinePosition.Line, span.EndLinePosition.Character));
     }
 
     private static async Task<(int, int, int, int, string)[]> GetReportedAsync(string testCasePath)

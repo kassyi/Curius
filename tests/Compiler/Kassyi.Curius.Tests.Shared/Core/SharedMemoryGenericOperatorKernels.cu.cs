@@ -411,4 +411,72 @@ public static partial class SharedMemoryGenericOperatorKernels
         SharedGenericBox<byte> read = (long)lane;
         output[lane] = read.Value + (first.Value - first.Value) + (second.Value - second.Value);
     }
+
+    // The struct converts to an int* and to a void*: each use runs the operator that C# chose
+    [GpuKernel]
+    public static unsafe void PointerConversionKernel(int[] typed, int[] untyped)
+    {
+        int lane = ThreadIndex.X;
+        var address = new SharedGenericAddress<short> { Lane = lane };
+        int* number = address;
+        void* raw = address;
+        typed[lane] = *number;
+        untyped[lane] = *(int*)raw;
+    }
+
+    // The conversion to an int*, and then to the void* that the variable takes
+    [GpuKernel]
+    public static unsafe void PointerConversionToVoidKernel(int[] output)
+    {
+        int lane = ThreadIndex.X;
+        void* raw = new SharedGenericNumberAddress<short> { Lane = lane };
+        output[lane] = *(int*)raw;
+    }
+}
+
+/// <summary>
+/// A generic struct that converts to an <c>int*</c> and to a <c>void*</c>, each the address of the lane in a buffer of
+/// the operator: 100 plus the lane behind the first, 200 plus the lane behind the second.
+/// </summary>
+public unsafe struct SharedGenericAddress<T> where T : unmanaged
+{
+    public int Lane;
+
+    public static implicit operator int*(SharedGenericAddress<T> address)
+    {
+        var memory = new SharedMemory<int>(32);
+        memory[address.Lane] = 100 + address.Lane;
+        fixed (int* start = &memory[0])
+        {
+            return start + address.Lane;
+        }
+    }
+
+    public static implicit operator void*(SharedGenericAddress<T> address)
+    {
+        var memory = new SharedMemory<int>(32);
+        memory[address.Lane] = 200 + address.Lane;
+        fixed (int* start = &memory[0])
+        {
+            return start + address.Lane;
+        }
+    }
+}
+
+/// <summary>
+/// A generic struct that converts to an <c>int*</c> only, the address of the lane in its buffer (300 plus the lane).
+/// </summary>
+public unsafe struct SharedGenericNumberAddress<T> where T : unmanaged
+{
+    public int Lane;
+
+    public static implicit operator int*(SharedGenericNumberAddress<T> address)
+    {
+        var memory = new SharedMemory<int>(32);
+        memory[address.Lane] = 300 + address.Lane;
+        fixed (int* start = &memory[0])
+        {
+            return start + address.Lane;
+        }
+    }
 }

@@ -85,9 +85,13 @@ internal sealed partial class ManagedExecutionRewriter
                     SyntaxFactory.LiteralExpression(SyntaxKind.FalseLiteralExpression));
                 return EndTypeKeyScope(EndTypeKeyScopeOf(SyntaxFactory.PredefinedType(
                     SyntaxFactory.Token(SyntaxKind.BoolKeyword))), scope.Struct, SyntaxFactory.Argument(test));
-            // C# takes no pointer as a type argument (CS0306)
+            // C# takes no pointer as a type argument (CS0306). The parameter is a void*, so a struct that converts to an
+            // int* and to a void* would run the other operator there: the cast names the one that C# runs
             case { TypeKind: TypeKind.Pointer or TypeKind.FunctionPointer } pointer:
-                return EndPointerTypeKeyScope(use, pointer, scope.Struct, argument);
+                return EndPointerTypeKeyScope(use, pointer, scope.Struct, scope.Returned is { } returned
+                    ? SyntaxFactory.Argument(SyntaxFactory.CastExpression(returned.ToCsharpTypeSyntax(),
+                        SyntaxFactory.ParenthesizedExpression(value)))
+                    : argument);
             case { } result:
                 return EndTypeKeyScope(EndTypeKeyScopeOf(result.ToCsharpTypeSyntax()), scope.Struct, argument);
         }

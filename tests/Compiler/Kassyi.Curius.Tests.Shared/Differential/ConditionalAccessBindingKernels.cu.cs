@@ -177,4 +177,39 @@ public static partial class ConditionalAccessBindingKernels
 
         dst[col + 1] = items[t].Tag;
     }
+
+    /// <summary>The columns of <see cref="ReferenceReturnKernel"/>.</summary>
+    public static readonly string[] ReferenceReturnColumns = ["read", "after_write", "after_add", "after_divide"];
+
+    // The reference that a method behind a binding returns: read, assigned, and changed by compound assignments. The
+    // managed copy reports the location that the call names
+    [GpuKernel]
+    public static void ReferenceReturnKernel(int[] a, int[] values, int[] divisors, int[] dst, int n)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        if (t >= n)
+        {
+            return;
+        }
+
+        BindingSource source = new BindingSource { Values = values };
+        BindingSource? q = (a[t] & 1) == 0 ? null : source;
+        int col = t * 4;
+        dst[col + 0] = q?.At(t) ?? -1;
+        q?.At(t) = 5 + t;
+        dst[col + 1] = values[t];
+        q?.At(t) += 5;
+        dst[col + 2] = values[t];
+        q?.At(t) /= divisors[t];
+        dst[col + 3] = values[t];
+    }
+}
+
+/// <summary>A struct whose method returns a reference to an element of its array.</summary>
+public partial struct BindingSource
+{
+    public int[] Values;
+
+    [GpuDeviceFunction]
+    public ref int At(int index) => ref Values[index];
 }

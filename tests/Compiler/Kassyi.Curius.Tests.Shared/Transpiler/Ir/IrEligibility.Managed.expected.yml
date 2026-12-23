@@ -356,6 +356,11 @@
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerBagExtensions.Add", unsupported: "Managed:IrElementReference/NullChecked", count: 2}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerBagExtensions.Add", unsupported: "Managed:IrFieldReference/-", count: 8}
 - {file: "Differential/CollectionInitializerDifferentialKernels.cu.cs", method: "CollectionInitializerBagExtensions.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 8}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "BindingSource.At", reason: "UnsupportedForm", detail: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "BindingSource.At", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "BindingSource.At", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "BindingSource.At", unsupported: "Managed:IrReturn/RefReturn", count: 1}
+- {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "BindingSource.At", unsupported: "Managed:IrVariableReference/This", count: 1}
 - {file: "Differential/ConditionalAccessBindingKernels.cu.cs", method: "ConditionalAccessBindingKernels.ArrowAssign", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
 - {file: "Differential/ConditionalAccessDifferentialKernels.cu.cs", method: "ConditionalAccessDifferentialKernels.AddQuotient", reason: "OpaqueNode", detail: "UnsupportedOperation/ConditionalAccessExpression", count: 1}
 - {file: "Differential/ConditionalAccessDifferentialKernels.cu.cs", method: "ConditionalAccessDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
@@ -4137,6 +4142,22 @@
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrDefaultValue/Default", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Layout/CyclicStructs/CyclicStructLocal.cu.cs", method: "CyclicStructLocal.Make", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ReadByValue", reason: "UnsupportedForm", detail: "Managed:IrElementReference/None", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ReadByValue", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ReadByValue", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", reason: "UnsupportedForm", detail: "Managed:IrForEach/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", unsupported: "Managed:IrForEach/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.SumOfArr", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ValueOfPair", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ValueOfPair", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ValueOfPair", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "CopyKernels.ValueOfPair", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "OddHolder.First", reason: "UnsupportedForm", detail: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "OddHolder.First", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "OddHolder.First", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Layout/UnalignedValueReadSource.cu.cs", method: "OddHolder.First", unsupported: "Managed:IrVariableReference/This", count: 1}
 - {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.CellOf", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.CellOf", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs", method: "DeconstructionSetterTargetKernels.CellOf", unsupported: "Managed:IrBinary/-", count: 2}

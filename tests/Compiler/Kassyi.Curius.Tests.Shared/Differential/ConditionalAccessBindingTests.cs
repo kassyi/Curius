@@ -95,6 +95,13 @@ public class ConditionalAccessBindingTests
             b.Get<int>("a"), Values(s.Rows), Divisors(s.Rows), b.Get<int>("dst"), s.Rows,
             gridDimX: s.GridX, blockDimX: s.BlockX));
 
+    internal static readonly DifferentialCase s_referenceReturn = Case(
+        nameof(ConditionalAccessBindingKernels.ReferenceReturnKernel),
+        ConditionalAccessBindingKernels.ReferenceReturnColumns,
+        static (b, s) => ConditionalAccessBindingKernels.LaunchReferenceReturnKernel(
+            b.Get<int>("a"), Values(s.Rows), Divisors(s.Rows), b.Get<int>("dst"), s.Rows,
+            gridDimX: s.GridX, blockDimX: s.BlockX));
+
     internal static readonly DifferentialCase s_evaluationOnce = Case(
         nameof(ConditionalAccessBindingKernels.EvaluationOnceKernel),
         ConditionalAccessBindingKernels.EvaluationColumns,
@@ -128,6 +135,13 @@ public class ConditionalAccessBindingTests
     [Scenario(TestScenario.Boundary)]
     public void ConditionalAccess_ElementOfAnArrayCompoundAssigned_MatchesTheOracle() =>
         DifferentialRunner.Run(s_element);
+
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void ConditionalAccess_MethodThatReturnsAReference_ReadsAndWritesOnlyForANonNullReceiver() =>
+        DifferentialRunner.Run(s_referenceReturn);
 
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

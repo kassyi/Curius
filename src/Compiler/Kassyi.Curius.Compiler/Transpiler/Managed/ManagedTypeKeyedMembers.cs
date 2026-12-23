@@ -5,8 +5,11 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// <summary>
 /// A conversion or a truth test whose closed struct needs a type-key scope: <paramref name="Result"/> is the type that
 /// the conversion produces, and <see langword="null"/> for <c>operator true</c> (the result is a <c>bool</c>).
+/// <paramref name="Returned"/> is the return type of the operator that C# runs without a cast, and
+/// <see langword="null"/> for a cast that the user wrote and for <c>operator true</c>.
 /// </summary>
-internal readonly record struct TypeKeyedOperator(INamedTypeSymbol Struct, ITypeSymbol? Result);
+internal readonly record struct TypeKeyedOperator(INamedTypeSymbol Struct, ITypeSymbol? Result,
+    ITypeSymbol? Returned = null);
 
 /// <summary>
 /// Finds the uses, in a managed kernel body, of a property or an indexer of a generic struct that declares
@@ -118,7 +121,7 @@ internal static class ManagedTypeKeyedMembers
             if (conversion.OperatorMethod is { } method && conversion.Type is { IsRefLikeType: false } type &&
                 GetScopeStruct(method, compilation) is { } converted)
             {
-                into.Add(new TypeKeyedOperator(converted, type));
+                into.Add(new TypeKeyedOperator(converted, type, method.ReturnType));
             }
         }
 
