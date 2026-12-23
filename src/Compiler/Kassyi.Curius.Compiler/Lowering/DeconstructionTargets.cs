@@ -62,6 +62,18 @@ internal static class DeconstructionTargets
     }
 
     /// <summary>
+    /// The kind of <paramref name="target"/>, the target of a simple or compound assignment: <see cref="Classify"/>, and
+    /// a setter on the variable that a ref assignment yields (<c>(r = ref p).P</c>) has parts.
+    /// </summary>
+    public static DeconstructionTargetKind ClassifySingle(ExpressionSyntax target, SemanticModel model)
+    {
+        var kind = Classify(target, model);
+        return kind == DeconstructionTargetKind.Unknown && IsThroughRefAssignment(target)
+            ? DeconstructionTargetKind.ValueParts
+            : kind;
+    }
+
+    /// <summary>
     /// The targets of <paramref name="targets"/> that are not tuples, in the order C# evaluates them: nested tuples are
     /// flattened.
     /// </summary>
@@ -115,6 +127,30 @@ internal static class DeconstructionTargets
         }
 
         return true;
+    }
+
+    // (r = ref p).A.B[i], where only fields, properties and elements stand after the ref assignment
+    private static bool IsThroughRefAssignment(ExpressionSyntax target)
+    {
+        while (true)
+        {
+            switch (target.UnwrapParenthesesAndNullForgiving())
+            {
+                case MemberAccessExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+                } member:
+                    target = member.Expression;
+                    continue;
+                case ElementAccessExpressionSyntax element:
+                    target = element.Expression;
+                    continue;
+                case AssignmentExpressionSyntax { Right: RefExpressionSyntax }:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     private static void CollectLeaves(TupleExpressionSyntax tuple, ImmutableArray<ExpressionSyntax>.Builder leaves)

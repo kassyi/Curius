@@ -214,7 +214,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             // A target without a lowering (a setter of a variable that a call selects) stays as it was: the analyzer
             // reports it as CURI0062, and throwing here would drop the output of the whole generator (CS8785)
             var model = parent._semanticModel;
-            if (model is not null && node.Left is not TupleExpressionSyntax && RebindsInValue(node))
+            if (model is not null && RebindsAroundSplit(node))
             {
                 return VisitRebindingAssignment(node, model);
             }
@@ -254,20 +254,18 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             return node.WithLeft(boundTargets).WithRight(right);
         }
 
-        // <target> = <a value with a split that binds a ref variable to another variable>. The split pass of the IR binds
-        // the target of such an assignment itself; what reaches this pass is a target it does not plan (a setter)
-        private static bool RebindsInValue(AssignmentExpressionSyntax node) =>
-            node.Right is not RefExpressionSyntax && ContainsWarpPrimitive(node.Right) &&
-            node.Right
-                .DescendantNodes()
-                .AsStackEnumerable()
-                .Any(static inner => inner is AssignmentExpressionSyntax { Right: RefExpressionSyntax });
+        // An assignment whose value holds a split, and whose target or value binds a ref variable to another variable. The
+        // split pass of the IR binds the target of such an assignment itself; what reaches this pass is a target it does
+        // not plan (a setter)
+        private bool RebindsAroundSplit(AssignmentExpressionSyntax node) =>
+            parent.Form == IrSpillForm.Stack && node.Left is not TupleExpressionSyntax &&
+            IsOrContainsWarpPrimitive(node.Right) && RefBindings.HoldsRefAssignment(node);
 
         // [WHY] C# finds the variable of the target before the value (r.P = (r = ref p).X + S()), as it does for each
         // target of a deconstruction, so the target is bound by the same rule
         private SyntaxNode? VisitRebindingAssignment(AssignmentExpressionSyntax node, SemanticModel model)
         {
-            var kind = DeconstructionTargets.Classify(node.Left, model);
+            var kind = DeconstructionTargets.ClassifySingle(node.Left, model);
             if (kind == DeconstructionTargetKind.Unknown)
             {
                 return base.VisitAssignmentExpression(node);
@@ -282,18 +280,16 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
 
         // The target at index of arguments (DeconstructionTargets.AsArguments), bound by its kind before the value
         private ExpressionSyntax BindTarget(ExpressionSyntax target, DeconstructionTargetKind kind,
-            SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel model) => kind switch
-        {
-            DeconstructionTargetKind.InPlace or DeconstructionTargetKind.ValueParts =>
-                LocationPartSpiller.SpillLocation(target, arguments, index, model, Spill, laterOnly: true,
-                    VisitTarget, BindRebound),
-            DeconstructionTargetKind.Reference => BindReference(VisitTarget(target), target),
-            _ => throw new InvalidOperationException(
-                $"An assignment target of kind {kind} has no lowering: {target.Kind()}.")
-        };
+            SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel model) =>
+            LocationPartSpiller.BindTarget(target, kind, arguments, index, model, Spill, VisitTarget, BindReference);
 
-        // The ref variable that a target goes through, which a later target or the value binds to another variable
-        private ExpressionSyntax BindRebound(IdentifierNameSyntax variable) => BindReference(variable, variable);
+        // [WHY] C# finds the receiver of an element before its indices (r[(r = ref p).X + S()] is an element of the
+        // variable that r named first), so a split hoisted out of an index must not take the ref assignment before it
+        public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node) =>
+            parent is { Form: IrSpillForm.Stack, _semanticModel: { } model } &&
+            ContainsWarpPrimitive(node.ArgumentList) && RefBindings.IsReceiverRebound(node, model)
+                ? LocationPartSpiller.BindElement(node, model, Spill, VisitTarget, BindReference)
+                : base.VisitElementAccessExpression(node);
 
         // A target of a deconstruction, or a part of one, with its splits hoisted
         private ExpressionSyntax VisitTarget(ExpressionSyntax target) =>
@@ -312,7 +308,8 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             var name = parent._names.NextReference();
             var compilation = parent._semanticModel?.Compilation;
             hoistedAssignments.Add(
-                LoweringSyntax.DeclareReference(name, visited.WithoutTrivia(), original, compilation));
+                LoweringSyntax.DeclareReference(name, visited.WithoutTrivia(), original, compilation,
+                    parent._semanticModel is { } model && RefBindings.IsReadOnlyReference(original, model)));
             return LoweringSyntax.ReferenceTo(name, original, compilation);
         }
 
