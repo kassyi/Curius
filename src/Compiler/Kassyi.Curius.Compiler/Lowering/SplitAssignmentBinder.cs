@@ -24,7 +24,9 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// </code>
 /// <para>
 /// A reference is bound only where the form keeps one across a split (the stack models). On the state machine a target
-/// that a reference selects stays in place, and the analyzer reports it (CURI0062).
+/// that a reference selects stays in place, and so does every target after it when what moves in front of the statement
+/// could change the selection: the analyzer checks those against what moves, or reports the assignment (CURI0062). Both
+/// take the first such target from <see cref="FrameUnholdableSplitContexts.FindFirstHeldTarget"/>.
 /// </para>
 /// </remarks>
 /// <param name="names">The names of the temporaries of the method.</param>
@@ -208,13 +210,32 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         conditional == null || expression.Contains(conditional) ||
         (!conditional.Contains(expression) && expression.SpanStart < conditional.SpanStart);
 
-    // Whether the value of a ??= holds a split and the form keeps what selects its target across it: a target that a
-    // reference selects stays a ??= on the state machine, which the analyzer reports
+    // Whether the value of a ??= holds a split and the form keeps what selects its target across it: a target that is
+    // held stays a ??= on the state machine, which the analyzer reports
     private bool KeepsTargetAcrossValue(AssignmentExpressionSyntax assignment) =>
         BarrierHelper.ContainsWarpPrimitive(assignment.Right) &&
-        (form == IrSpillForm.Stack ||
-         DeconstructionTargets.Classify(assignment.Left, model) is DeconstructionTargetKind.InPlace
-             or DeconstructionTargetKind.ValueParts);
+        CountBoundTargets(assignment, DeconstructionTargets.Leaves(assignment)) > 0;
+
+    // The number of targets, from the left, whose parts are evaluated before a split. The stack form keeps references,
+    // so it is all of them there; the state machine leaves the first held target and those after it where they stand
+    private int CountBoundTargets(AssignmentExpressionSyntax assignment, ImmutableArray<ExpressionSyntax> leaves)
+    {
+        var hasReference = leaves
+            .AsStackEnumerable()
+            .Any(model, static (leaf, m) => IsSelectedByReference(leaf, m));
+        if (form == IrSpillForm.Stack || !hasReference)
+        {
+            return leaves.Length;
+        }
+
+        return FrameUnholdableSplitContexts.FindFirstHeldTarget(assignment, model) ??
+               throw new InvalidOperationException(
+                   $"An assignment with a target selected by reference maps to no source: {assignment}.");
+    }
+
+    private static bool IsSelectedByReference(ExpressionSyntax leaf, SemanticModel model) =>
+        DeconstructionTargets.Classify(leaf, model) is DeconstructionTargetKind.Reference
+            or DeconstructionTargetKind.SetterOfReference;
 
     // [WHY] C# evaluates the value of ??= only when the target is null (C# spec §12.21.4), so a split of the value
     // moves into a branch. The value may write the target itself, so the store does not test it again.
@@ -241,24 +262,17 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         ImmutableArray<StatementSyntax>.Builder prefix)
     {
         var leaves = DeconstructionTargets.Leaves(assignment);
-        var count = BarrierHelper.ContainsWarpPrimitive(assignment.Right)
+        var last = BarrierHelper.ContainsWarpPrimitive(assignment.Right)
             ? leaves.Length
             : FindLastSplit(leaves) + 1;
+        // [WHY] A target bound in front of the statement would run before the selection of a held target before it,
+        // which C# makes first, so the targets after a held one stay where they stand too
+        var count = Math.Min(last, CountBoundTargets(assignment, leaves));
         // The leaves and the value as the arguments of a call: what runs after a leaf may write what it reads
         var arguments = DeconstructionTargets.AsArguments(leaves, assignment.Right);
         var bound = new Dictionary<SyntaxNode, SyntaxNode>(count);
         for (var i = 0; i < count; i++)
         {
-            // [WHY] The state machine leaves a target that a reference selects where it stands, after the split: a later
-            // target bound in front of the statement would run before that selection, which C# makes first, so the
-            // later targets stay where they stand too
-            if (form != IrSpillForm.Stack &&
-                DeconstructionTargets.Classify(leaves[i], model) is DeconstructionTargetKind.Reference
-                    or DeconstructionTargetKind.SetterOfReference)
-            {
-                break;
-            }
-
             bound[leaves[i]] = BindTarget(leaves[i], arguments, i, prefix).WithTriviaFrom(leaves[i]);
         }
 
@@ -275,9 +289,11 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                 return leaf;
             case DeconstructionTargetKind.ValueParts:
                 return SpillParts(leaf);
+            // An element of a span that nothing after it writes is selected again after the split, by the index that is
+            // bound here. A ref conditional that is not held gives the same variable after the split
             case DeconstructionTargetKind.Reference or DeconstructionTargetKind.SetterOfReference
                 when form != IrSpillForm.Stack:
-                return leaf;
+                return SelectsElement(leaf) ? SpillParts(leaf) : leaf;
             case DeconstructionTargetKind.SetterOfReference:
                 return SpillParts(BindSelected(leaf, prefix));
             case DeconstructionTargetKind.Reference:
@@ -310,6 +326,18 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
             ElementAccessExpressionSyntax element when !ReturnsReference(element) =>
                 element.WithExpression(BindSelected(element.Expression, prefix)),
             _ => BindReference(location, location, prefix)
+        };
+
+    // Whether an indexer selects the variable that BindSelected would bind in the location: span[i], span[i].F
+    private bool SelectsElement(ExpressionSyntax location) =>
+        location switch
+        {
+            ParenthesizedExpressionSyntax parenthesized => SelectsElement(parenthesized.Expression),
+            PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed =>
+                SelectsElement(suppressed.Operand),
+            MemberAccessExpressionSyntax member => !ReturnsReference(member) && SelectsElement(member.Expression),
+            ElementAccessExpressionSyntax element => ReturnsReference(element) || SelectsElement(element.Expression),
+            _ => false
         };
 
     private bool ReturnsReference(ExpressionSyntax access) =>
