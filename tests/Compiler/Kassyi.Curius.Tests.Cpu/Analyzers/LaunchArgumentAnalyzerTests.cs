@@ -460,6 +460,10 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1345", "gridDimX: 1345", "CURI0130")]
     [InlineData("Cuda", "compute_121,sm_121", "Grid", "gridDimX: 960", null, null)]
     [InlineData("Cuda", "compute_121,sm_121", "Grid", "gridDimX: 961", "gridDimX: 961", "CURI0135")]
+    // A block of 96 threads takes exactly 3 warps: 16 blocks on each of the 6 multiprocessors
+    // mutant: CooperativeCapacity.cs:GetBlocksPerMultiprocessor `threadsPerBlock + WarpSize - 1` -> `+ WarpSize`
+    [InlineData("Cuda", null, "Grid", "gridDimX: 96, blockDimX: 96", null, null)]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 97, blockDimX: 96", "gridDimX: 97", "CURI0135")]
     // A block of 97 threads takes 4 warps: 12 blocks on each of the 6 multiprocessors
     [InlineData("Cuda", null, "Grid", "gridDimX: 72, blockDimX: 97", null, null)]
     [InlineData("Cuda", null, "Grid", "gridDimX: 73, blockDimX: 97", "gridDimX: 73", "CURI0135")]
