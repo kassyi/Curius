@@ -15,7 +15,8 @@ internal static class AliasGroupEmitter
         "global::System.Runtime.InteropServices.ImmutableCollectionsMarshal";
     private const string StagingType = "global::Kassyi.Curius.Runtime.Interop.HostAliasStaging";
     private const string CopiesType = "global::Kassyi.Curius.Runtime.Interop.HostAliasCopies";
-    private const string Group = CuriusInternalNames.Launcher.AliasGroup;
+    private const string Run = CuriusInternalNames.Launcher.AliasRun;
+    private const string Entry = CuriusInternalNames.Launcher.AliasEntry;
     private const string Host = CuriusInternalNames.Launcher.AliasHost;
     private const string Native = CuriusInternalNames.Launcher.AliasNative;
     private const string Index = CuriusInternalNames.Launcher.AliasIndex;
@@ -55,7 +56,7 @@ internal static class AliasGroupEmitter
         WriteHeldArrays(writer, sharing, isCuda: true);
         using (AliasRangeEmitter.WritePinnedRanges(writer, plan.Ranges))
         {
-            AliasRangeEmitter.WriteFind(writer, plan.Ranges, plan.HasHeldArrays);
+            AliasRangeEmitter.WriteFind(writer, plan.Ranges, plan.HasHeldArrays, plan.Conversions);
             WriteClearedOutArguments(writer, sharing);
             writer.AppendLine($"if ({Aliases} != null)");
             using (writer.Scope())
@@ -134,9 +135,8 @@ internal static class AliasGroupEmitter
 
         writer.AppendLine($"{Held} = new();");
         // [WHY] A held array of an element type without a conversion here (LaunchAliasPlan.Conversions) keeps a number of its
-        // own (HeldConversionKey), and a group that holds it throws, unless its elements hold references
-        // (HostAliasGroups.HeldReferences). So does every held array of converted
-        // elements in a CPU launch without the table in which its Marshal_ would find the group's buffer
+        // own (HeldConversionKey), and a group that holds it throws. So does every held array of converted elements in a CPU
+        // launch without the table in which its Marshal_ would find the group's buffer
         if (isCuda || SharesStagedHeldArrays(sharing))
         {
             foreach (var conversion in plan.Conversions)
@@ -257,145 +257,168 @@ internal static class AliasGroupEmitter
 
     // CPU: HostAliasStaging.GetBufferPointer(__curius_aliases, <k>), the member's address in its group's buffer
     /// <summary>
-    /// CPU: the condition and the address that a converted member of a group passes to the native kernel instead of
-    /// its own shadow, or <see langword="null"/> when the parameter is no converted candidate.
+    /// CPU: the condition and the address that a member of a converted group passes to the native kernel instead of its
+    /// own shadow or memory, or <see langword="null"/> when the parameter is no candidate or no group is converted.
     /// </summary>
+    /// <remarks>
+    /// Every group of a converted candidate is converted; the group of any other candidate is when another member is
+    /// (<c>ref bags[0].Tag</c> beside <c>bags</c>).
+    /// </remarks>
     public static (string Member, string Pointer)? CpuBufferPointer(in LaunchAliasPlan plan, int parameterIndex)
     {
-        if (!plan.IsConvertedMember(parameterIndex) || MemberTest(plan, parameterIndex) is not { } member)
+        if (!plan.HasConversions || MemberTest(plan, parameterIndex) is not { } member)
         {
             return null;
         }
 
         var index = plan.MemberIndexOf(parameterIndex);
-        return (member, $"{StagingType}.GetBufferPointer({Aliases}, {index})");
+        return (
+            plan.IsConvertedCandidate(parameterIndex) ? member : $"{Aliases}?.IsConvertedMember({index}) == true",
+            $"{StagingType}.GetBufferPointer({Aliases}, {index})");
     }
 
-    // for (int g = 0; g < __curius_aliases.GroupCount; g++)
-    // { if (__curius_aliases.GetGroupLayout(g).ConversionKey != <key>) continue;
-    //   Span<E> __curius_alias_host = HostAliasStaging.GetHostElements<E>(__curius_aliases, g, <ranges>);
-    //   Span<S> __curius_alias_native = HostAliasStaging.GetBuffer<S>(__curius_aliases, g);
-    //   to the device: if (<copies in>) { for (...) Marshal_<E>(ref host[i], ref native[i], <allocations>, hStream);
-    //                  [HostAliasStaging.CopyToDevice(__curius_aliases, g, hStream);] }
-    //   back:          if (<copies back>) { [HostAliasStaging.CopyToHost(__curius_aliases, g, hStream);]
-    //                  for (...) Unmarshal_<E>(ref host[i], ref native[i], [<CUDA allocations or CPU host arrays>, ]hStream); }
-    //                  [else { <WriteInStructArrays> }] }
-    // [WHY] The members of a group of converted elements are one memory on the host; converting the group as a whole
+    // to the device: <WriteRuns>; HostAliasStaging.CopyToDevice(__curius_aliases, <ranges>, hStream);   (CUDA)
+    //                <WriteRuns>; HostAliasStaging.CopyBytesIn(__curius_aliases, <ranges>);              (CPU)
+    // back:          [HostAliasStaging.CopyToHost(__curius_aliases, hStream);] <WriteRuns>;
+    //                HostAliasStaging.CopyBytesBack(__curius_aliases, <ranges>); <WriteKeptElementArrays>
+    // [WHY] The members of a group with converted elements are one memory on the host; converting the group as a whole
     // into one buffer in the device layout lets each member address its elements in it, so a write through one member
     // is seen through the others. A launch without such a group never gets here (no groups)
     private static void WriteConversions(SourceWriter writer, in LaunchAliasPlan plan, bool toDevice, bool isCuda,
         bool resolves, string? cpuArrays = null)
     {
-        foreach (var conversion in plan.Conversions)
-        {
-            writer.AppendLine($"for (int {Group} = 0; {Group} < {Aliases}.GroupCount; {Group}++)");
-            using (writer.Scope())
-            {
-                var layout = $"{Aliases}.GetGroupLayout({Group})";
-                writer.AppendLine($"if ({layout}.ConversionKey != {conversion.Key}) continue;");
-                writer.Append($"{HostTypeNames.Span}<{conversion.HostType}> {Host} = ");
-                writer.AppendLine($"{StagingType}.GetHostElements<{conversion.HostType}>({Aliases}, {Group}, " +
-                    $"{AliasRangeEmitter.RangesSpan(plan.Ranges, plan.HasHeldArrays)});");
-                writer.Append($"{HostTypeNames.Span}<{conversion.ShadowType}> {Native} = ");
-                writer.AppendLine($"{StagingType}.GetBuffer<{conversion.ShadowType}>({Aliases}, {Group});");
-                writer.AppendLine($"if ({layout}.{(toDevice ? "CopiesIn" : "CopiesBack")})");
-                using (writer.Scope())
-                {
-                    WriteConversionLoop(writer, conversion, toDevice, isCuda, resolves, cpuArrays);
-                }
-
-                if (!toDevice)
-                {
-                    WriteInStructArrays(writer, plan, conversion, isCuda, resolves, cpuArrays);
-                }
-            }
-        }
-    }
-
-    // else
-    // { if (__curius_aliases.GetGroup(<k>) == g)
-    //   { int i = (int)(__curius_aliases.GetOffset(<k>) / sizeof(E)); UnmarshalArrays_<E>(in host[i], ref native[i], ...); } }
-    // with one if per in struct of the converted type, and when a struct argument holds a read-only view of the type
-    // for (...) if (__curius_alias_held.CopiesElementArraysBack(__curius_aliases, <n>, g, i)) UnmarshalArrays_<E>(...);
-    // [WHY] The arrays that an in struct holds are the caller's, and the kernel's writes to them go back, though the
-    // group of the struct does not. The arrays of the other elements belong to [In] arguments, whose writes stay in the
-    // kernel, so only the element that the in argument refers to is unmarshaled, and the elements of a read-only view
-    // that a struct argument holds: the view cannot change them, but the arrays that they hold are the caller's as well
-    private static void WriteInStructArrays(SourceWriter writer, in LaunchAliasPlan plan, in AliasConversion conversion,
-        bool isCuda, bool resolves, string? cpuArrays)
-    {
-        var key = conversion.Key;
-        // [WHY] A CPU launch without the table of its arrays has no held view in a converted group
-        // (SharesStagedHeldArrays) and unpinned the views before the kernel ran
-        var heldArraysMethod = isCuda || resolves ? conversion.HeldArraysMethod : null;
-        if (heldArraysMethod is null && !plan.Ranges
-                .AsStackEnumerable()
-                .Any(key, static (range, k) => IsInStructWithArrays(range, k)))
+        if (!plan.HasConversions)
         {
             return;
         }
 
-        writer.AppendLine("else");
+        var ranges = AliasRangeEmitter.RangesSpan(plan.Ranges, plan.HasHeldArrays);
+        writer.AppendLineIf(isCuda && !toDevice, $"{StagingType}.CopyToHost({Aliases}, hStream);");
+        foreach (var conversion in plan.Conversions)
+        {
+            WriteRuns(writer, conversion, ranges, toDevice, UnmarshalTail(conversion, isCuda, resolves, cpuArrays));
+        }
+
+        if (toDevice)
+        {
+            writer.AppendLine(isCuda
+                ? $"{StagingType}.CopyToDevice({Aliases}, {ranges}, hStream);"
+                : $"{StagingType}.CopyBytesIn({Aliases}, {ranges});");
+            return;
+        }
+
+        writer.AppendLine($"{StagingType}.CopyBytesBack({Aliases}, {ranges});");
+        foreach (var conversion in plan.Conversions)
+        {
+            // [WHY] A CPU launch without the table of its arrays has no held view in a converted group
+            // (SharesStagedHeldArrays) and unpinned the views before the kernel ran
+            var tail = UnmarshalTail(conversion, isCuda, resolves, cpuArrays);
+            WriteInStructArrays(writer, plan, conversion, ranges, tail);
+            WriteHeldElementArrays(writer, plan, conversion, ranges, tail, isCuda || resolves);
+        }
+    }
+
+    // for (int r = 0; r < __curius_aliases.ConversionCount; r++)
+    // { if (__curius_aliases.GetConversion(r).Key != <key> || !__curius_aliases.GetConversion(r).<CopiesIn | CopiesBack>) continue;
+    //   Span<E> __curius_alias_host = HostAliasStaging.GetHostElements<E>(__curius_aliases, r, <ranges>);
+    //   Span<S> __curius_alias_native = HostAliasStaging.GetBuffer<S>(__curius_aliases, r);
+    //   for (...) Marshal_<E>(ref host[i], ref native[i], <allocations>, hStream); }                      to the device
+    //   for (...) Unmarshal_<E>(ref host[i], ref native[i], [<CUDA allocations or CPU host arrays>, ]hStream); }   back
+    private static void WriteRuns(SourceWriter writer, in AliasConversion conversion, string ranges, bool toDevice,
+        string unmarshalTail)
+    {
+        writer.AppendLine($"for (int {Run} = 0; {Run} < {Aliases}.ConversionCount; {Run}++)");
         using (writer.Scope())
         {
-            for (var k = 0; k < plan.Ranges.Length; k++)
-            {
-                var range = plan.Ranges[k];
-                if (!IsInStructWithArrays(range, key))
-                {
-                    continue;
-                }
-
-                writer.AppendLine($"if ({Aliases}.GetGroup({k}) == {Group})");
-                using (writer.Scope())
-                {
-                    writer.AppendLine(
-                        $"int {Index} = (int)({Aliases}.GetOffset({k}) / sizeof({conversion.HostType}));");
-                    writer.AppendLine($"{range.UnmarshalArraysMethod}(in {Host}[{Index}], ref {Native}[{Index}], " +
-                        $"{UnmarshalTail(conversion, isCuda, resolves, cpuArrays)});");
-                }
-            }
-
-            if (heldArraysMethod is null)
-            {
-                return;
-            }
-
+            var run = $"{Aliases}.GetConversion({Run})";
+            var copies = toDevice ? "CopiesIn" : "CopiesBack";
+            writer.AppendLine($"if ({run}.Key != {conversion.Key} || !{run}.{copies}) continue;");
+            WriteElementSpans(writer, conversion,
+                $"GetHostElements<{conversion.HostType}>({Aliases}, {Run}, {ranges})",
+                $"GetBuffer<{conversion.ShadowType}>({Aliases}, {Run})");
             writer.AppendLine($"for (int {Index} = 0; {Index} < {Host}.Length; {Index}++)");
             using (writer.Scope())
             {
-                writer.AppendLine(
-                    $"if ({Held}.CopiesElementArraysBack({Aliases}, {plan.Ranges.Length}, {Group}, {Index}))");
-                using (writer.Scope())
-                {
-                    writer.AppendLine($"{heldArraysMethod}(in {Host}[{Index}], ref {Native}[{Index}], " +
-                        $"{UnmarshalTail(conversion, isCuda, resolves, cpuArrays)});");
-                }
+                var elements = $"ref {Host}[{Index}], ref {Native}[{Index}]";
+                writer.AppendLine(toDevice
+                    ? $"{conversion.MarshalMethod}({elements}, {conversion.Allocations}, hStream);"
+                    : $"{conversion.UnmarshalMethod}({elements}, {unmarshalTail});");
             }
         }
     }
+
+    // Span<E> __curius_alias_host = HostAliasStaging.<host>; Span<S> __curius_alias_native = HostAliasStaging.<native>;
+    private static void WriteElementSpans(SourceWriter writer, in AliasConversion conversion, string host,
+        string native)
+    {
+        writer.AppendLine($"{HostTypeNames.Span}<{conversion.HostType}> {Host} = {StagingType}.{host};");
+        writer.AppendLine($"{HostTypeNames.Span}<{conversion.ShadowType}> {Native} = {StagingType}.{native};");
+    }
+
+    // if (__curius_aliases.KeepsHostElements(<k>))
+    // { <spans of member k>; UnmarshalArrays_<E>(in host[0], ref native[0], ...); }   for each in struct of the type
+    // [WHY] The arrays that an in struct holds are the caller's, and the kernel's writes to them go back, though the
+    // group of the struct does not. The arrays of the other elements belong to [In] arguments, whose writes stay in the
+    // kernel, so only the element that the in argument refers to is unmarshaled
+    private static void WriteInStructArrays(SourceWriter writer, in LaunchAliasPlan plan, in AliasConversion conversion,
+        string ranges, string unmarshalTail)
+    {
+        for (var k = 0; k < plan.Ranges.Length; k++)
+        {
+            var range = plan.Ranges[k];
+            if (!IsInStructWithArrays(range, conversion.Key))
+            {
+                continue;
+            }
+
+            writer.AppendLine($"if ({Aliases}.KeepsHostElements({k}))");
+            using (writer.Scope())
+            {
+                WriteMemberSpans(writer, conversion, $"{k}", ranges);
+                writer.AppendLine($"{range.UnmarshalArraysMethod}(in {Host}[0], ref {Native}[0], {unmarshalTail});");
+            }
+        }
+    }
+
+    // for (int e = 0; e < __curius_alias_held.Count; e++)
+    // { if (!__curius_alias_held.ReturnsElementArrays(__curius_aliases, <n>, e, <key>)) continue;
+    //   <spans of member n + e>; for (...) UnmarshalArrays_<E>(in host[i], ref native[i], ...); }
+    // [WHY] As for an in struct: a read-only view that a struct argument holds cannot change its elements, but the arrays
+    // that they hold are the caller's as well
+    private static void WriteHeldElementArrays(SourceWriter writer, in LaunchAliasPlan plan,
+        in AliasConversion conversion, string ranges, string unmarshalTail, bool sharesHeldArrays)
+    {
+        if (!sharesHeldArrays || conversion.HeldArraysMethod is not { } method)
+        {
+            return;
+        }
+
+        var first = plan.Ranges.Length;
+        writer.AppendLine($"for (int {Entry} = 0; {Entry} < {Held}.Count; {Entry}++)");
+        using (writer.Scope())
+        {
+            writer.AppendLine(
+                $"if (!{Held}.ReturnsElementArrays({Aliases}, {first}, {Entry}, {conversion.Key})) continue;");
+            WriteMemberSpans(writer, conversion, $"{first} + {Entry}", ranges);
+            writer.AppendLine($"for (int {Index} = 0; {Index} < {Host}.Length; {Index}++)");
+            using (writer.Scope())
+            {
+                writer.AppendLine($"{method}(in {Host}[{Index}], ref {Native}[{Index}], {unmarshalTail});");
+            }
+        }
+    }
+
+    private static void WriteMemberSpans(SourceWriter writer, in AliasConversion conversion, string member,
+        string ranges) =>
+        WriteElementSpans(writer, conversion,
+            $"GetMemberElements<{conversion.HostType}>({Aliases}, {member}, {ranges})",
+            $"GetMemberBuffer<{conversion.HostType}, {conversion.ShadowType}>({Aliases}, {member}, {ranges})");
 
     private static bool IsInStructWithArrays(in AliasRange range, int conversionKey) =>
         range.ConversionKey == conversionKey && range.UnmarshalArraysMethod is not null;
 
     private static string UnmarshalTail(in AliasConversion conversion, bool isCuda, bool resolves, string? cpuArrays) =>
         HeldArrayWriteBack.UnmarshalTail(!resolves ? null : isCuda ? conversion.Allocations : cpuArrays);
-
-    private static void WriteConversionLoop(SourceWriter writer, in AliasConversion conversion, bool toDevice,
-        bool isCuda, bool resolves, string? cpuArrays)
-    {
-        writer.AppendLineIf(isCuda && !toDevice, $"{StagingType}.CopyToHost({Aliases}, {Group}, hStream);");
-        writer.AppendLine($"for (int {Index} = 0; {Index} < {Host}.Length; {Index}++)");
-        using (writer.Scope())
-        {
-            var elements = $"ref {Host}[{Index}], ref {Native}[{Index}]";
-            writer.AppendLine(toDevice
-                ? $"{conversion.MarshalMethod}({elements}, {conversion.Allocations}, hStream);"
-                : $"{conversion.UnmarshalMethod}({elements}, {UnmarshalTail(conversion, isCuda, resolves, cpuArrays)});");
-        }
-
-        writer.AppendLineIf(isCuda && toDevice, $"{StagingType}.CopyToDevice({Aliases}, {Group}, hStream);");
-    }
 
     /// <summary>The device address of member <paramref name="parameterIndex"/>.</summary>
     public static string DevicePointer(in LaunchAliasPlan plan, int parameterIndex) =>
@@ -480,6 +503,7 @@ internal static class AliasGroupEmitter
             }
 
             writer.AppendIf(plan.HasHeldArrays, ")");
+            AliasRangeEmitter.WriteLayoutsArgument(writer, plan.ChecksAlignmentOnly ? default : plan.Conversions);
         }
 
         writer.AppendLine(";");
@@ -582,7 +606,7 @@ internal static class AliasGroupEmitter
         writer.AppendLine($"{local} = ref {call}in {local}{ArraysArguments(shape.CpuCopyArraysMethodName)});");
     }
 
-    // Span: if (HostAliasCopies.TryGetHostView<T>(__curius_aliases, <k>, <ranges>, out Span<T> copy))
+    // Span: if (HostAliasCopies.TryGetHostView<T>(__curius_aliases, <k>, <ranges>, out Span<T> copy[, <copies>, <CopyArrays_>]))
     //     { <name> = copy; }
     // Memory: if (HostAliasCopies.TryGetHostMemory<T>(..., out Memory<T> copy[, <copies>, <CopyArrays_>]))
     //     { <name> = copy; }
@@ -600,7 +624,7 @@ internal static class AliasGroupEmitter
         var copyArrays = shape.Cpu.ConvertedElementCopyArraysMethodName;
         var view = shape.Container switch
         {
-            ArrayContainerKind.Span or ArrayContainerKind.ReadOnlySpan when copyArrays is null => "Span",
+            ArrayContainerKind.Span or ArrayContainerKind.ReadOnlySpan => "Span",
             ArrayContainerKind.Memory or ArrayContainerKind.ReadOnlyMemory => "Memory",
             _ => null
         };
@@ -613,7 +637,7 @@ internal static class AliasGroupEmitter
         var method = view == "Span" ? "TryGetHostView" : "TryGetHostMemory";
         writer.Append($"if ({CopyCall(sharing, parameterIndex, method, element)}");
         writer.Append($"out global::System.{view}<{element}> {copy}");
-        writer.AppendLine(view == "Memory" ? $"{ArraysArguments(copyArrays)}))" : "))");
+        writer.AppendLine($"{ArraysArguments(copyArrays)}))");
         using (writer.Scope())
         {
             writer.AppendLine($"{shape.Identifier} = {copy};");
@@ -692,8 +716,6 @@ internal static class AliasGroupEmitter
             writer.AppendLine(shape.Container switch
             {
                 ArrayContainerKind.Array => $"{shape.Identifier} = {copy};",
-                ArrayContainerKind.Span or ArrayContainerKind.ReadOnlySpan =>
-                    $"{shape.Identifier} = {copy}.AsSpan({start}, {length});",
                 ArrayContainerKind.ArraySegment =>
                     $"{shape.Identifier} = new global::System.ArraySegment<{element}>({copy}, {start}, {length});",
                 _ => $"{shape.Identifier} = {ImmutableCollectionsMarshalType}.AsImmutableArray({copy});"

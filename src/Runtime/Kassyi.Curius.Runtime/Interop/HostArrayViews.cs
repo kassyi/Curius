@@ -37,6 +37,12 @@ public static class HostArrayViews
             return IntPtr.Zero;
         }
 
+        // A view in a group with converted elements is the group's buffer (HostAliasHeldArrays.AddStagedRegions)
+        if (handles is HostArrayRegions regions && regions.TryGetViewRegion(memory.Span, out var shared))
+        {
+            return shared;
+        }
+
         if (MemoryMarshal.TryGetArray(memory, out var segment))
         {
             return segment.Array is null

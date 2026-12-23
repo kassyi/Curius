@@ -4,8 +4,8 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// <param name="TypeName">The C# type of the parameter of the native launcher, a pointer type included.</param>
 /// <param name="Form">How the CPU launcher writes the argument.</param>
 /// <param name="Group">
-/// For a converted member of a group of overlapping arguments, the test that the argument is a member and the address
-/// of its elements in the group's buffer, which the native kernel takes instead of the member's own shadow;
+/// For an argument that may be in a converted group of overlapping arguments, the test that it is and the address of its
+/// elements in the group's buffer, which the native kernel takes instead of the argument's own shadow or memory;
 /// otherwise <see langword="null"/>.
 /// </param>
 internal readonly record struct CpuNativeArgument(

@@ -364,9 +364,11 @@ Launcher:
     # True from the clearing of the out arrays until the launcher gives the caller what the kernel left: a failure while it
     # is true (before the kernel ran) gives each out variable the value it had
     ReferenceOutPending: __curius_out_pending
-    # A group of converted elements (HostAliasStaging): the loop over the groups, the host elements and their device
-    # layout of one group, the loop over its elements, and the handles that the CPU Marshal_ calls pin
-    AliasGroup: __curius_alias_group
+    # The groups of converted elements (HostAliasStaging): the loop over the runs of elements, the loop over the held
+    # arrays and views, the host elements and their device layout of one run, the loop over its elements, and the handles
+    # that the CPU Marshal_ calls pin
+    AliasRun: __curius_alias_run
+    AliasEntry: __curius_alias_entry
     AliasHost: __curius_alias_host
     AliasNative: __curius_alias_native
     AliasIndex: __curius_alias_index

@@ -29,7 +29,10 @@ internal static class HeldArrayGate
     /// parameter holds, which the kernel may assign to it;</item>
     /// <item>a struct of any ref kind that holds an array or a view of elements that the CPU launcher converts, beside
     /// another field or parameter of that element type (<see cref="HeldElementWalk"/>): in C# the two may be one memory,
-    /// so the kernel must see one shadow for both.</item>
+    /// so the kernel must see one shadow for both;</item>
+    /// <item>a struct that holds arrays or views, beside an argument that may be a part of one memory with them (a slice, an
+    /// argument passed by reference, a held view), when the CPU launcher converts the elements of either: the group of the
+    /// two has one buffer, which <c>Marshal_</c> finds in the same record.</item>
     /// </list>
     /// The result is not one of them: a launchable result type is unmanaged and holds no array.
     /// </summary>
@@ -50,7 +53,7 @@ internal static class HeldArrayGate
             }
         }
 
-        return MayShareConvertedMemory(kernel);
+        return MayShareConvertedMemory(kernel) || MayOverlapConvertedPart(kernel);
     }
 
     /// <summary>
@@ -136,6 +139,66 @@ internal static class HeldArrayGate
         }
 
         return false;
+    }
+
+    // Whether the CPU launcher of the kernel may have a group with converted elements and a held array or view in it: one
+    // that a struct argument holds, beside an argument or another held one that may be a part of the same memory
+    private static bool MayOverlapConvertedPart(IMethodSymbol kernel)
+    {
+        var held = new List<MemoryPart>();
+        var all = new List<MemoryPart>();
+        foreach (var parameter in kernel.Parameters)
+        {
+            var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
+            if (type.TryGetArrayLikeElementType(out var element))
+            {
+                all.Add(MemoryPart.Of(element, isWholeArray: type is IArrayTypeSymbol));
+            }
+            else if (parameter.RefKind != RefKind.None)
+            {
+                all.Add(MemoryPart.Of(type, isWholeArray: false));
+            }
+
+            // An out struct is cleared before the kernel reads it, so it holds nothing
+            if (parameter.RefKind == RefKind.Out)
+            {
+                continue;
+            }
+
+            foreach (var entry in HeldElementWalk.Of(parameter.Type).ViewsByElement)
+            {
+                held.Add(MemoryPart.Of(entry.Key, isWholeArray: !entry.Value));
+            }
+        }
+
+        all.AddRange(held);
+        foreach (var one in held)
+        {
+            foreach (var other in all)
+            {
+                if ((one.IsConverted || other.IsConverted) && one.MayOverlap(other))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // The memory of an argument or of a held array or view, by its element type
+    private readonly record struct MemoryPart(bool IsWholeArray, bool IsConverted, bool HoldsReferences)
+    {
+        public static MemoryPart Of(ITypeSymbol element, bool isWholeArray) =>
+            new(isWholeArray, KernelParameterShape.IsConverted(element, HostDialects.Cpu), !element.IsUnmanagedType);
+
+        // [WHY] Two whole arrays are one memory only when they are one array, which MayShareConvertedMemory decides by the
+        // element type. Memory with a reference in it never lies in an array of elements without one, so a struct
+        // passed by reference is no part of the int[] that it holds
+        public bool MayOverlap(in MemoryPart other) =>
+            IsWholeArray
+                ? !other.IsWholeArray && (HoldsReferences || !other.HoldsReferences)
+                : !other.IsWholeArray || other.HoldsReferences || !HoldsReferences;
     }
 
     // [WHY] Each query visits a struct type once per ofHolders value: a struct that holds itself (CS0523, which the IDE

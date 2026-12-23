@@ -21,6 +21,10 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// such elements, otherwise <see langword="null"/>: the view cannot change them, but the arrays that they hold are the
 /// caller's.
 /// </param>
+/// <remarks>
+/// A group of several element types is converted in one run per type and range (<c>HostAliasPlacement</c> of the runtime),
+/// for which the launcher passes the fields of each type (<see cref="LayoutMethod"/>).
+/// </remarks>
 internal readonly record struct AliasConversion(
     int Key,
     string HostType,
@@ -28,4 +32,8 @@ internal readonly record struct AliasConversion(
     string MarshalMethod,
     string UnmarshalMethod,
     string Allocations,
-    string? HeldArraysMethod = null);
+    string? HeldArraysMethod = null)
+{
+    /// <summary>The <c>AliasLayout_</c> method of the element (<see cref="StructLayoutMethodEmitter"/>).</summary>
+    public string LayoutMethod => AotHostNames.GetAliasLayoutMethodName(MarshalMethod);
+}

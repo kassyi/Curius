@@ -37,6 +37,8 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     private string? _reassignedViewField;
     // The views recorded before the launch, created only when a view is recorded
     private LaunchViewRecords? _views;
+    // Whether an array is recorded at an address in the buffer of its group (RecordShared)
+    private bool _sharesArrays;
     // The views in groups of converted elements, created only when a launch has such a group
     private SharedViewRegions? _sharedViews;
     private readonly HostArrayCopies? _copies;
@@ -78,6 +80,24 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     }
 
     /// <summary>
+    /// Records an array that a struct field holds and whose elements the kernel reads as they are, and returns the address
+    /// that the kernel gets: the one in the buffer of its group (<see cref="RecordShared"/>), otherwise
+    /// <paramref name="data"/>.
+    /// </summary>
+    /// <param name="array">The host array.</param>
+    /// <param name="data">The pinned address of its first element.</param>
+    public IntPtr RecordHeld(object array, IntPtr data)
+    {
+        if (_sharesArrays && TryGetData(array, IntPtr.Zero, out var shared))
+        {
+            return shared;
+        }
+
+        Record(array, data);
+        return data;
+    }
+
+    /// <summary>
     /// Records <paramref name="array"/>, a member of a group of overlapping arguments, at its address in the group's
     /// buffer of converted elements (<see cref="HostAliasStaging"/>). The launcher converts the whole group back once, so
     /// no holder of the array copies its elements back.
@@ -86,6 +106,7 @@ public sealed class HostArrayRegions : List<IntPtr>, ILaunchArrayRegions
     /// <param name="data">The address of its first element in the buffer.</param>
     public void RecordShared(object array, IntPtr data)
     {
+        _sharesArrays = true;
         Record(array, data);
         _ = TryClaimCopyBack(array);
     }

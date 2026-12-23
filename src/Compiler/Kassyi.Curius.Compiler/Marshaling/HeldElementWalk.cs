@@ -11,6 +11,8 @@ internal sealed class HeldElementWalk
 
     private readonly Dictionary<ITypeSymbol, HeldElementTraits> _elements = new(RuntimeTypeComparer.Instance);
 
+    private readonly Dictionary<ITypeSymbol, bool> _viewsByElement = new(RuntimeTypeComparer.Instance);
+
     // The structs walked, and whether the walk took them as held several times
     private readonly Dictionary<ITypeSymbol, bool> _structs = new(RuntimeTypeComparer.Instance);
 
@@ -20,6 +22,12 @@ internal sealed class HeldElementWalk
 
     /// <summary>The held element types that the launcher of either dialect converts.</summary>
     public IReadOnlyDictionary<ITypeSymbol, HeldElementTraits> Elements => _elements;
+
+    /// <summary>
+    /// Every held element type, converted or not, and whether a view holds it, which may be a part of an array of another
+    /// type (<c>MemoryManager&lt;T&gt;</c>).
+    /// </summary>
+    public IReadOnlyDictionary<ITypeSymbol, bool> ViewsByElement => _viewsByElement;
 
     /// <summary>Whether the depth bound ended the walk, so that the parameter may hold anything.</summary>
     public bool IsCut { get; private set; }
@@ -84,6 +92,8 @@ internal sealed class HeldElementWalk
 
     private void AddElement(ITypeSymbol container, ITypeSymbol element, bool isRepeated)
     {
+        _viewsByElement.TryGetValue(element, out var isView);
+        _viewsByElement[element] = isView || container is not IArrayTypeSymbol;
         if (!KernelParameterShape.IsConverted(element, HostDialects.Cuda) &&
             !KernelParameterShape.IsConverted(element, HostDialects.Cpu))
         {

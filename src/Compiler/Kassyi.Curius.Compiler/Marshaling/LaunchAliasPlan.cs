@@ -143,8 +143,11 @@ internal readonly struct LaunchAliasPlan
     public int MemberIndexOf(int parameterIndex) =>
         IsActive && !ChecksAlignmentOnly ? Candidates.IndexOf(parameterIndex) : -1;
 
-    /// <summary>Whether parameter <paramref name="parameterIndex"/> is a candidate of converted elements.</summary>
-    public bool IsConvertedMember(int parameterIndex) =>
+    /// <summary>
+    /// Whether parameter <paramref name="parameterIndex"/> is a candidate of converted elements. Another candidate is
+    /// converted only in a group with one (<c>HostAliasGroups.IsConvertedMember</c>).
+    /// </summary>
+    public bool IsConvertedCandidate(int parameterIndex) =>
         MemberIndexOf(parameterIndex) is var index and >= 0 && Ranges[index].ConversionKey != 0;
 
     /// <summary>
@@ -280,12 +283,14 @@ internal readonly struct LaunchAliasPlan
         }
 
         // The conversions of the elements that struct arguments hold
-        // [WHY] Two views that struct arguments hold may be one memory without an argument of that element type
-        // (all[0] by ref beside a span of all, whose elements hold a Memory<T>): the group needs the conversion of its
-        // elements all the same. Elements that one field holds once overlap nothing, and T[] fields alone share an array
-        // by its identity
+        // [WHY] A slice or a by-reference argument may be a part of a held element (ref outers[0].Inner, ref bags[0].Tag),
+        // so beside one every held element needs its conversion. So do two views that struct arguments hold, which may be
+        // one memory without an argument of that element type (all[0] by ref beside a span of all, whose elements hold a
+        // Memory<T>). Otherwise, elements that one field holds once overlap nothing, and T[] fields alone share an array by
+        // its identity
         private void AddHeldConversions(ImmutableArray<int> heldSources)
         {
+            var hasPart = HasPartialCandidate(parameters);
             foreach (var index in heldSources)
             {
                 foreach (var held in parameters[index].HeldElements)
@@ -300,7 +305,7 @@ internal readonly struct LaunchAliasPlan
                     if (at < 0)
                     {
                         const HeldElementTraits Shared = HeldElementTraits.Repeated | HeldElementTraits.View;
-                        if ((traits & Shared) != Shared)
+                        if (!hasPart && (traits & Shared) != Shared)
                         {
                             continue;
                         }

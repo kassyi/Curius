@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
@@ -27,6 +28,31 @@ public sealed class HostArrayCopies
     private Dictionary<(IntPtr Address, nint ByteLength, Type ElementType), object?>? _viewCopies;
     // The array each copy was made of, built at the first lookup: only a launch whose kernel assigned an array asks
     private Dictionary<object, object>? _originals;
+    // The arrays and memory managers that the views of the launch were moved to (TracksCopies)
+    private HashSet<object>? _viewOwners;
+
+    /// <summary>
+    /// Leaves a view that was already moved to its copy as it is, from now on: the elements of a group of overlapping
+    /// arguments of several element types are reached through more than one of them.
+    /// </summary>
+    internal void TracksCopies() => _viewOwners ??= new HashSet<object>(ReferenceEqualityComparer.Instance);
+
+    // Whether <owner> is a copy that a view was moved to, which stays
+    private bool IsMoved(object? owner) => owner is not null && _viewOwners?.Contains(owner) == true;
+
+    private void Moved(object? owner)
+    {
+        if (owner is not null)
+        {
+            _viewOwners?.Add(owner);
+        }
+    }
+
+    // The array or the memory manager behind a view
+    private static object? OwnerOf<T>(ReadOnlyMemory<T> memory) =>
+        MemoryMarshal.TryGetArray(memory, out var segment) ? segment.Array
+        : MemoryMarshal.TryGetMemoryManager<T, MemoryManager<T>>(memory, out var manager) ? manager
+        : null;
 
     /// <summary>
     /// Records the copy of <paramref name="array"/> that another owner made (the copy of a group of overlapping
@@ -136,7 +162,7 @@ public sealed class HostArrayCopies
     /// <returns>Whether the view was copied, so that the caller copies the arrays its elements hold.</returns>
     public bool CopyView<T>(ref Memory<T> memory)
     {
-        if (ArrayPinning.IsNull(memory.Span))
+        if (ArrayPinning.IsNull(memory.Span) || IsMoved(_viewOwners is null ? null : OwnerOf<T>(memory)))
         {
             return false;
         }
@@ -146,12 +172,15 @@ public sealed class HostArrayCopies
             if (hasShared)
             {
                 memory = shared;
+                Moved(_viewOwners is null ? null : OwnerOf<T>(memory));
             }
 
             return false;
         }
 
-        memory = memory.ToArray();
+        var copy = memory.ToArray();
+        memory = copy;
+        Moved(copy);
         return true;
     }
 
@@ -167,7 +196,7 @@ public sealed class HostArrayCopies
     /// </exception>
     public bool CopyView<T>(ref ArraySegment<T> segment)
     {
-        if (segment.Array is null)
+        if (segment.Array is null || IsMoved(segment.Array))
         {
             return false;
         }
@@ -184,12 +213,15 @@ public sealed class HostArrayCopies
                 }
 
                 segment = sharedSegment;
+                Moved(segment.Array);
             }
 
             return false;
         }
 
-        segment = new ArraySegment<T>(segment.AsSpan().ToArray());
+        var copy = segment.AsSpan().ToArray();
+        segment = new ArraySegment<T>(copy);
+        Moved(copy);
         return true;
     }
 
@@ -227,6 +259,7 @@ public sealed class HostArrayCopies
 
         copy = memory.Span.ToArray();
         memory = copy;
+        Moved(copy);
         return true;
     }
 
@@ -268,11 +301,17 @@ public sealed class HostArrayCopies
 
         copy = array.AsSpan().ToArray();
         array = ImmutableCollectionsMarshal.AsImmutableArray(copy);
+        Moved(copy);
         return true;
     }
 
     private bool TryReplaceSharedReadOnlyMemory<T>(ref ReadOnlyMemory<T> memory)
     {
+        if (IsMoved(_viewOwners is null ? null : OwnerOf(memory)))
+        {
+            return true;
+        }
+
         if (ArrayPinning.IsNull(memory.Span) ||
             !TryGetSharedView(memory.Span, out var hasShared, out var shared))
         {
@@ -282,6 +321,7 @@ public sealed class HostArrayCopies
         if (hasShared)
         {
             memory = shared;
+            Moved(_viewOwners is null ? null : OwnerOf(memory));
         }
 
         return true;
@@ -289,6 +329,11 @@ public sealed class HostArrayCopies
 
     private bool TryReplaceSharedImmutableArray<T>(ref ImmutableArray<T> array)
     {
+        if (IsMoved(ImmutableCollectionsMarshal.AsArray(array)))
+        {
+            return true;
+        }
+
         if (array.IsDefaultOrEmpty || !TryGetSharedView(array.AsSpan(), out var hasShared, out var shared))
         {
             return false;
@@ -307,6 +352,7 @@ public sealed class HostArrayCopies
             }
 
             array = ImmutableCollectionsMarshal.AsImmutableArray(sharedArray);
+            Moved(sharedArray);
         }
 
         return true;
