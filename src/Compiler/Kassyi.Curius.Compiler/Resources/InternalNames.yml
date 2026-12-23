@@ -308,7 +308,7 @@ Launcher:
     Error: __curius_launch_error
     TotalBlocks: __curius_total_blocks
     # The number of blocks of the launch, counted in 64 bits by the managed wrapper (LaunchLimits.CheckLaunch) and
-    # passed to the native launcher, and the number of thread contexts of the managed path
+    # passed to the native launcher, and the number of thread contexts of a cooperative kernel on the managed path
     GridBlockCount: __curius_launch_block_count
     ContextCount: __curius_context_count
     ThreadsPerBlock: __curius_threads_per_block

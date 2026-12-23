@@ -84,6 +84,9 @@ internal static class MacroTranspilerHelper
                     break;
 
                 case ExpressionSyntax expr:
+                    // [WHY] The expression is a statement of its own here, so what C++ declares before a statement
+                    // (out var x) is declared in this scope, once per copy of the body
+                    StatementPrelude.Emit(expr, ref context);
                     ActiveMaskIterationEmitter.VisitMacroExpressionBody(expr, ref context);
                     context.Emitter.Writer.AppendLine(";");
                     break;
