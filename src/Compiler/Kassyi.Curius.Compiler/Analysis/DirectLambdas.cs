@@ -138,7 +138,7 @@ internal static class DirectLambdas
             for (var node = calls[i].Parent; node is not null && node != scope; node = node.Parent)
             {
                 // The body of a macro (Gpu.ForUnroll and the like) is written in place: it is no callable of its own
-                if (ActiveMaskIterationPlanner.IsNestedCallable(node) &&
+                if (CallableSyntax.IsNestedCallable(node) &&
                     !GpuMacroClassifier.ClassifyBody(node, model).HasBody &&
                     callers.Add(node) &&
                     !TryAddCallsOf(node, model, calls))
