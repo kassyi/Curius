@@ -12,7 +12,8 @@ namespace Kassyi.Curius.Compiler.Ir.Sequencing;
 /// <remarks>
 /// The initializer of the index is the index as written; a writer wraps it in the overflow check of a
 /// <see langword="ulong"/> index when <see cref="IrElementDecision.IndexNeedsOverflowCheck"/> says so. An element
-/// without a check is written <c>E1[E2]</c>, which C++17 sequences.
+/// without a check is written <c>E1[E2]</c>, which C++17 sequences; MSVC does not for a member <c>operator[]</c>, so it
+/// is sequenced as well when the index binds the ref variable that holds the array to another one.
 /// </remarks>
 internal static class IrElementSequencing
 {
@@ -20,16 +21,16 @@ internal static class IrElementSequencing
     public static IrSequencePlan Plan(IrElementReference element, IrSequenceContext context)
     {
         var decided = element.Decided;
-        if (decided.Check != IrElementCheck.NullChecked)
+        var compilation = context.Compilation;
+        var receiver = IrEffects.Of(element.Receiver, compilation, IrTrapReading.Decided);
+        var index = IrEffects.Of(element.Index, compilation, IrTrapReading.Decided)
+            .WithThrow(decided.IndexNeedsOverflowCheck);
+        if (decided.Check != IrElementCheck.NullChecked && !receiver.IsReboundBy(index))
         {
             return IrSequencePlan.None;
         }
 
-        var compilation = context.Compilation;
-        return IrSequenceGate.MustSequence(
-            IrEffects.Of(element.Receiver, compilation, IrTrapReading.Decided),
-            IrEffects.Of(element.Index, compilation, IrTrapReading.Decided)
-                .WithThrow(decided.IndexNeedsOverflowCheck))
+        return IrSequenceGate.MustSequence(receiver, index)
             ? IrSequencePlan.All(IrSequenceTempKind.Value, IrSequenceTempKind.Value)
             : IrSequencePlan.None;
     }

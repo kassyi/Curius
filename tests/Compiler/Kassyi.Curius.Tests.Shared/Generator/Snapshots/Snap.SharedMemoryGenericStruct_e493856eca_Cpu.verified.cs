@@ -49,8 +49,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -95,8 +94,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -205,8 +203,7 @@ return __curius_seq_1 = __curius_seq_2;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
 }
 }
 ;
@@ -5403,8 +5400,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -5445,8 +5441,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -5850,8 +5845,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -5892,8 +5886,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -6301,8 +6294,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -6343,8 +6335,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -6770,8 +6761,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -6812,8 +6802,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -7223,8 +7212,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -7265,8 +7253,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -7666,8 +7653,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -7708,8 +7694,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -8111,8 +8096,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -8153,8 +8137,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -8556,8 +8539,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -8598,8 +8580,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -8999,8 +8980,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xcb573639d14dbca1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -9041,8 +9021,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericForms_g1_bS
 {
 int __curius_mb_Lane;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0xbb750472cb193e11ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int& __curius_mb_Slot() {
 return __curius_mb_Buffer()[__curius_mb_Lane];
@@ -9465,8 +9444,7 @@ return __curius_seq_3 = __curius_seq_4;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
 }
 }
 ;
@@ -9499,8 +9477,7 @@ return __curius_seq_5 = __curius_seq_6;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0x0916a9f0a3df3837ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0x0916a9f0a3df3837ull, (32) * sizeof(int), alignof(int));
 }
 }
 ;
@@ -9904,8 +9881,7 @@ return __curius_seq_3 = __curius_seq_4;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
 }
 }
 ;
@@ -9938,8 +9914,7 @@ return __curius_seq_5 = __curius_seq_6;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0x0916a9f0a3df3837ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0x0916a9f0a3df3837ull, (32) * sizeof(int), alignof(int));
 }
 }
 ;
@@ -10358,8 +10333,7 @@ return __curius_seq_8 = __curius_seq_9;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0xb01422b2fb62c3cfull, (32) * sizeof(int), alignof(int));
 }
 }
 ;
@@ -10392,8 +10366,7 @@ return __curius_seq_10 = __curius_seq_11;
 }());
 }
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0x0916a9f0a3df3837ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0x0916a9f0a3df3837ull, (32) * sizeof(int), alignof(int));
 }
 }
 ;
@@ -11168,8 +11141,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericBag_g1_bSys
 {
 int __curius_mb_Added;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x718c9df3f32336c1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0x718c9df3f32336c1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int __curius_mb_Stored() {
 return __curius_mb_Buffer()[(int)threadIdx.x];
@@ -11195,8 +11167,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericBag_g1_bSys
 {
 int __curius_mb_Added;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0x4d17fb3cf7fb5e31ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0x4d17fb3cf7fb5e31ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int __curius_mb_Stored() {
 return __curius_mb_Buffer()[(int)threadIdx.x];
@@ -11574,8 +11545,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericBag_g1_bSys
 {
 int __curius_mb_Added;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x718c9df3f32336c1ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0x718c9df3f32336c1ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int __curius_mb_Stored() {
 return __curius_mb_Buffer()[(int)threadIdx.x];
@@ -11601,8 +11571,7 @@ struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__SharedGenericBag_g1_bSys
 {
 int __curius_mb_Added;
 __device__ inline int* __curius_mb_Buffer() {
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0x4d17fb3cf7fb5e31ull, (32) * sizeof(int), alignof(int));
-return __curius_smem_1;
+return (int*)__curius_allocate_smem_static(0x4d17fb3cf7fb5e31ull, (32) * sizeof(int), alignof(int));
 }
 __device__ inline int __curius_mb_Stored() {
 return __curius_mb_Buffer()[(int)threadIdx.x];

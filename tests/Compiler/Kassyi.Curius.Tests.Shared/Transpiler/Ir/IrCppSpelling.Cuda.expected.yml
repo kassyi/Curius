@@ -13494,6 +13494,331 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 2}
+"Differential/RefAssignmentDifferentialKernels.cu.cs":
+  "RefAssignmentCounter.Add":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.AddTo":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "RefAssignmentDifferentialKernels.AddToCounter":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "RefAssignmentDifferentialKernels.Bump":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "RefAssignmentDifferentialKernels.BumpBy":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "RefAssignmentDifferentialKernels.Combine":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Copy":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Field":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.FieldKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Getter":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.GetterKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.InArgument":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.InArgumentKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Indexer":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.IndexerKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Method":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.MethodKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OperandKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderCoalesceTarget":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {unobservable: 1}
+  "RefAssignmentDifferentialKernels.OrderCoalesceTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderCompoundTarget":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 2, unobservable: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderCompoundTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderDeconstruction":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderDeconstructionKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderExtensionReceiver":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderExtensionReceiverKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderFieldTarget":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 2, unobservable: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderFieldTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInArgument":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInArgumentKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderIndexerReceiver":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderIndexerReceiverKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayAfterBarrierKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayCopy":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayCopyKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayRead":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayReadKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayTarget":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderInlineArrayTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderIntTarget":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderIntTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderPointerRead":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrConversion/Cast": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderPointerReadKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderReceiver":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderReceiverKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderRefArgument":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderRefArgumentKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderRefFieldArgument":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2, unobservable: 2}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderRefFieldArgumentKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderSetterCompound":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderSetterCompoundKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderSetterTarget":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 2, unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderSetterTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderSpanRead":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 16}
+    "IrVariableReference/Local": {matched: 9, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderSpanReadKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderSpanTarget":
+    "IrBinary/Helper": {matched: 4}
+    "IrBinary/Plain": {matched: 4}
+    "IrConstant/Literal": {matched: 15}
+    "IrVariableReference/Local": {matched: 6, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "RefAssignmentDifferentialKernels.OrderSpanTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderWholeTarget":
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.OrderWholeTargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Pack":
+    "IrBinary/Helper": {matched: 4}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "RefAssignmentDifferentialKernels.Read":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.ReadonlyGetter":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.ReadonlyGetterKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.ReadonlyMethod":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.ReadonlyMethodKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.RefArgument":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.RefArgumentKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.RefExtension":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.RefExtensionKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.RefLocal":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.RefLocalKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Target":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "RefAssignmentDifferentialKernels.TargetKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.Value":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "RefAssignmentDifferentialKernels.ValueKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs":
   "RefConditionalTargetSplitDifferentialKernels.SyncStore":
     "IrBinary/Helper": {matched: 3}
@@ -13935,6 +14260,83 @@
     "IrFieldReference/Field": {matched: 2}
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/RefParameter": {matched: 3}
+"Differential/SharedCountOrderDifferentialKernels.cu.cs":
+  "SharedCountOrderDifferentialKernels.ConstantCountInArgumentKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedCountOrderDifferentialKernels.CountInAnUntakenBranchKernel":
+    "IrBinary/Helper": {matched: 1, unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SharedCountOrderDifferentialKernels.CountInArgumentKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "SharedCountOrderDifferentialKernels.Next":
+    "IrVariableReference/RefParameter": {matched: 2}
+  "SharedCountOrderDifferentialKernels.Pair":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 8}
+  "SharedCountOrderDifferentialKernels.Sum":
+    "IrBinary/Helper": {matched: 2, unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 6}
+  "SharedCountOrderDifferentialKernels.TwoCountsInArgumentsKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+"Differential/SpanReceiverDifferentialKernels.cu.cs":
+  "SpanReceiverDifferentialKernels.ArrayReceiverKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrPropertyReference/CheckedArrayLength": {matched: 1, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SpanReceiverDifferentialKernels.ConditionalValueReceiverKernel":
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SpanReceiverDifferentialKernels.LocalReceiverKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SpanReceiverDifferentialKernels.ParameterReceiverKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SpanReceiverDifferentialKernels.ParenthesizedLocalReceiverKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "SpanReceiverDifferentialKernels.RefConditionalReceiverKernel":
+    "IrBinary/Plain": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SpanReceiverDifferentialKernels.RefConditionalWrittenSelectorReceiverKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 10}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 3}
+  "SpanReceiverDifferentialKernels.SliceOfParameter":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 4}
 "Differential/SpillOrderMutatingGetterKernels.cu.cs":
   "SpillOrderMutatingGetterKernels.Bump":
     "IrConstant/Literal": {matched: 1}
@@ -16806,6 +17208,123 @@
     "IrBinary/Helper": {matched: 1}
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+"Differential/ValueReceiverGetterDifferentialKernels.cu.cs":
+  "ValueReceiverCounter.Add":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.CallMethodOnCast":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/Cast": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.CallMethodOnCastKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadAssignment":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadAssignmentKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadAutoProperty":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadAutoPropertyKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadCast":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrConversion/Cast": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadCastKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadConditional":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadConditionalKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditional":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditionalKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadNullableValue":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadNullableValueKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditional":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditionalKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadRefConditional":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadRefConditionalKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"Differential/ValueReceiverGetterIrExcluded.cu.cs":
+  "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditionalKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ValueReceiverGetterDifferentialKernels.ReadPackedConditional":
+    "IrBinary/Helper": {matched: 1, unobservable: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConditional/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "ValueReceiverGetterDifferentialKernels.ReadPackedConditionalKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "Differential/ViewFieldWriteBackDifferentialKernels.cu.cs":
   "ViewFieldWriteBackDifferentialKernels.ArrayElementClearKernel":
@@ -40523,6 +41042,12 @@
     "IrElementReference/NullChecked": {unobservable: 2}
     "IrFieldReference/Field": {unobservable: 2}
     "IrVariableReference/Parameter": {matched: 2}
+  "StructIndexerUnsupported.ReboundReceiverKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "StructIndexerUnsupported.ReceiverInterferenceKernel":
     "IrConstant/Literal": {matched: 4}
     "IrElementReference/NullChecked": {matched: 3, unobservable: 1}
@@ -42349,6 +42874,11 @@
     "IrElementReference/NullChecked": {matched: 1, unobservable: 1}
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "ElementFieldWriteKernels.RefAssignmentKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
   "ElementFieldWriteKernels.SetterKernel":
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 3}
@@ -43005,6 +43535,26 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Diagnostics/InterceptedCalls.cs":
+  "Calls.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Calls.FromDeviceFunction":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Calls.InterceptedKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Calls.PlainKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Calls.Twice":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Diagnostics/IterationMaskStructPropertyLoop.cu.cs":
   "IterationMaskStructPropertyLoopKernels.PropertyKernel":
@@ -53437,6 +53987,9 @@
   "Order.SetThrough":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "Order.SetThroughRef":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "Order.Split":
     "IrConstant/Literal": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
@@ -53447,6 +54000,10 @@
   "Order.Sub":
     "IrBinary/Helper": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+  "Order.SubRef":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "OrderAddBag.Add":
     "IrConstant/Literal": {matched: 1}
     "IrElementReference/None": {unobservable: 1}

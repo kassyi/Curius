@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Ir.Classifying;
 using Kassyi.Curius.Compiler.Ir.Expressions;
 using Kassyi.Curius.Compiler.Ir.Splitting;
 using Kassyi.Curius.Compiler.Transpiler.Rules.ExpressionRules;
@@ -29,11 +30,16 @@ internal static class IrAccessorDecider
         // its getter runs on a copy as in a read (PropertyAccessorCall.PlanCopyType)
         var copyType = (!isTarget || property.ReturnsByRef) &&
                        PropertyAccessorCall.NeedsCopy(property, context.Dialect, context.Compilation) &&
-                       IrReadOnlyReceivers.IsReadOnlyVariable(context.TemporaryInitializers.Resolve(receiver), context.Method)
+                       CopiesReceiver(context.TemporaryInitializers.Resolve(receiver), context)
             ? PropertyAccessorCall.CopyTypeOf(property, null, context.Compilation)
             : null;
         return new IrMemberDecision(IrMemberForm.Getter, null, -1, copyType);
     }
+
+    // A getter that may change its receiver runs on a copy when C# reads the receiver as a readonly variable or as a
+    // value (a conditional expression, an assignment, a call result), as PropertyAccessorCall.PlanCopyType decides
+    private static bool CopiesReceiver(IrExpression receiver, IrDecisionContext context) =>
+        IrReadOnlyReceivers.IsReadOnlyVariable(receiver, context.Method) || !IrMemberEffects.IsVariable(receiver);
 
     /// <summary>
     /// How a simple assignment to <paramref name="property"/> is written by <paramref name="dialect"/>.
