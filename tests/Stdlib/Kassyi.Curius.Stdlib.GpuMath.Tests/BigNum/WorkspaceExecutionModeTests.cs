@@ -30,6 +30,10 @@ public sealed class WorkspaceExecutionModeTests
         Assert.Throws<InvalidOperationException>(() => GpuBigIntMath.Add(a, b, result));
         Assert.Throws<InvalidOperationException>(() => GpuBigIntMath.Mul(a, b, result));
 
+        // These two call the CPU code without the provider
+        Assert.Throws<InvalidOperationException>(() => GpuBigIntDivRem.ModPow(a, b, b, a));
+        Assert.Throws<InvalidOperationException>(() => GpuBigIntDivRem.Sqrt(a, b));
+
         // The provider is a singleton, which a caller can hold across the change of the mode
         var provider = CuriusKernelProvider.Instance;
         Assert.Throws<InvalidOperationException>(() => provider.Add(workspace, a, b, result));
@@ -139,7 +143,8 @@ public sealed class WorkspaceExecutionModeTests
         {
             using var a = GpuBigUInt.FromBigInteger(workspace, 1000, Words);
             using var b = GpuBigUInt.FromBigInteger(workspace, 234, Words);
-            var graph = ((GpuBigIntExpr)a * b).CompileToGraph(workspace);
+            var graph = ((GpuBigIntExpr)new GpuBigInt(a.AsBorrowed(), false) *
+                         new GpuBigInt(b.AsBorrowed(), false)).CompileToGraph(workspace);
 
             using (CpuFallbackScope.Enter())
             {
