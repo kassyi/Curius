@@ -310,6 +310,19 @@ public class IterationVariableReceiverDifferentialTests
             firstItem: 1,
             reference: SameInEveryThread(3, 8)));
 
+    // Two writes of 7 to the first element; a getter called on the variable itself gives 7 and 7 + 2.
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void InParameterFieldAcrossBarrier_AssignedRefGetter_ChangesCopy_MatchesOracle() =>
+        DifferentialRunner.Run(CreateFieldCase(
+            IterationVariableReceiverKernels.LaunchInParameterRefGetterAcrossBarrierKernel,
+            sum: 14,
+            ret: 0,
+            firstItem: 1,
+            reference: SameInEveryThread(14, 0)));
+
     // Next adds 1 and the indexer 5, each on a copy: sum of (x + 1) + (x + 5) = 228.
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]

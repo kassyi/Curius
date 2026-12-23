@@ -418,12 +418,13 @@ internal sealed partial class ManagedExecutionRewriter(
     private bool NeedsReceiverCopy(ExpressionSyntax access, ExpressionSyntax receiver) =>
         bodyKind is ManagedBodyKind.Kernel or ManagedBodyKind.SuspendingDeviceFunction &&
         !access.IsKind(SyntaxKind.PointerMemberAccessExpression) &&
-        !PropertyAccessorCall.IsAssignmentTarget(access) &&
         !ManagedConditionalAccess.StartsWithBinding(receiver) &&
         semanticModel.GetSymbol(access) switch
         {
             IMethodSymbol method => method is { IsStatic: false, IsReadOnly: false, ReducedFrom: null },
-            IPropertySymbol property => property is { IsStatic: false, GetMethod.IsReadOnly: false },
+            // Assigning to a property that returns by reference runs its getter, not a setter
+            IPropertySymbol property => property is { IsStatic: false, GetMethod.IsReadOnly: false } &&
+                                        (property.ReturnsByRef || !PropertyAccessorCall.IsAssignmentTarget(access)),
             _ => false
         } &&
         semanticModel.GetTypeSymbol(receiver) is { IsValueType: true } &&

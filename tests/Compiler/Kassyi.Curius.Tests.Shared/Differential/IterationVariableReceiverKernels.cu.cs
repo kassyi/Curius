@@ -26,6 +26,21 @@ public partial struct IterVarCounter
     public int this[int v] => AddGet(v);
 }
 
+/// <summary>A struct whose getter returns a reference to the next element of an array.</summary>
+public struct IterVarCursor
+{
+    public int[] Data;
+    public int At;
+
+    public ref int Next => ref Data[At++];
+}
+
+/// <summary>A struct whose field has a ref-returning getter that changes it.</summary>
+public struct IterVarCursorHolder
+{
+    public IterVarCursor Cursor;
+}
+
 /// <summary>A disposable struct resource for <see langword="using"/> variables.</summary>
 public partial struct IterVarResource : IDisposable
 {
@@ -300,6 +315,27 @@ public static partial class IterationVariableReceiverKernels
         int ret = (c.Inner).AddGet(5);
         Gpu.SyncThreads();
         return ret * 100 + c.Inner.X;
+    }
+
+    // The result of the getter is assigned: the getter still runs on a copy, so both writes reach the same element.
+    [GpuKernel]
+    public static void InParameterRefGetterAcrossBarrierKernel(int[] data, IterVarOuter[] items, int[] r)
+    {
+        int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+        var source = new IterVarCursorHolder { Cursor = new IterVarCursor { Data = r, At = t * 2 } };
+        r[t * 2] = 0;
+        r[t * 2 + 1] = 0;
+        int moved = WriteTwiceAcrossBarrier(in source) - t * 2;
+        r[t * 2 + 1] += moved;
+    }
+
+    [GpuDeviceFunction]
+    private static int WriteTwiceAcrossBarrier(in IterVarCursorHolder c)
+    {
+        c.Cursor.Next += 7;
+        c.Cursor.Next += 7;
+        Gpu.SyncThreads();
+        return c.Cursor.At;
     }
 
     [GpuKernel]
