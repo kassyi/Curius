@@ -16,6 +16,12 @@ namespace Kassyi.Curius.Compiler;
 /// </remarks>
 internal static partial class CuriusInternalNames
 {
+    /// <summary>The prefix of every name the compiler declares; a user name cannot start with it (CURI0055).</summary>
+    public const string Prefix = "__curius_";
+
+    /// <summary>Whether <paramref name="name"/> is a name the compiler declared (it starts with <see cref="Prefix"/>).</summary>
+    public static bool IsCompilerName(string name) => name.StartsWith(Prefix, StringComparison.Ordinal);
+
     /// <summary>Family prefixes for renamed user declarations (see CppNameResolver). No other name may start with them.</summary>
     internal static class Renamed
     {

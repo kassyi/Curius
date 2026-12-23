@@ -116,6 +116,8 @@ RaceAccess:
     # C# order), report it to an entry and hand it back
     Load: { Value: __curius_race_load, Managed: ManagedGpuContext.RaceAccess.cs }
     ReadReference: { Value: __curius_race_read_ref, Managed: ManagedGpuContext.RaceAccess.cs }
+    # The receiver of a library method that may change it: the call runs on the location
+    ReadWritable: { Value: __curius_race_read_writable, Managed: ManagedGpuContext.RaceAccess.cs }
     WriteReference: { Value: __curius_race_write_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     UpdateReference: { Value: __curius_race_update_ref, Managed: ManagedGpuContext.RaceAccess.cs }
     # The write to an out parameter, which may not be assigned yet and so cannot be passed by ref
@@ -546,6 +548,8 @@ Prelude:
     StructRef: { Value: __curius_struct_ref, Prelude: ErrorChannel.hpp }
     ConsumeLastError: { Value: __curius_consume_last_error, Prelude: ErrorChannel.hpp }
     ConsumeLastErrorDetails: { Value: __curius_consume_last_error_details, Prelude: ErrorChannel.hpp }
+    # The name of the C++ compiler that built a native module, read by the differential harness
+    NativeCompiler: { Value: __curius_native_compiler, Prelude: Platform.hpp }
     TrapSite: { Value: __curius_trap_site, Prelude: ErrorChannel.hpp }
     # A failed check inside the scope of a using on CUDA: records, disposes the guards the check leaves, ends the thread
     TrapUnwind: { Value: __curius_trap_unwind, Prelude: ../Prelude.cu }

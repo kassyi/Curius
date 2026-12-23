@@ -331,9 +331,9 @@ internal static class RefSyntaxHelper
 
     /// <summary>
     /// Whether <paramref name="expression"/>, a C# value/rvalue, emits as a C++ lvalue (an auto-property, a property
-    /// of an imported type or a member chain on one, a non-variable inline array element access, or a conditional or
-    /// assignment expression or member chain on one) and must therefore be copied into a temporary before taking its
-    /// address.
+    /// of an imported type or a member chain on one, a non-variable inline array element access, a conditional or
+    /// assignment expression or member chain on one, a nullable <c>GetValueOrDefault</c> call, or a prefix
+    /// <c>++</c> or <c>--</c>) and must therefore be copied into a temporary before taking its address.
     /// </summary>
     public static bool NeedsTemporaryValueCopy(ExpressionSyntax expression, SemanticModel semanticModel)
     {
@@ -390,6 +390,23 @@ internal static class RefSyntaxHelper
                 isPastElement = true;
                 current = UnwrapValueWrappers(element.Expression);
             }
+        }
+
+        // [WHY] These C# values are written as C++ lvalues. q.GetValueOrDefault(d) is (q.HasValue?q.Value:d), a
+        // conditional of two lvalues, and ++x / --x is the C++ prefix step. An in argument that took their address would
+        // alias q, d or x, so a callee that writes the variable would change the argument it reads
+        if (current is InvocationExpressionSyntax invocation &&
+            semanticModel.GetSymbol(invocation) is IMethodSymbol method &&
+            InvocationRuleClaims.ClaimsNullableGetValueOrDefault(
+                method, invocation.Expression is MemberAccessExpressionSyntax))
+        {
+            return true;
+        }
+
+        if (current is PrefixUnaryExpressionSyntax prefix &&
+            prefix.IsKind(SyntaxKind.PreIncrementExpression, SyntaxKind.PreDecrementExpression))
+        {
+            return true;
         }
 
         // A ref conditional (c ? ref a : ref b) is a C# variable, the one of its branches, so a member chain on it is

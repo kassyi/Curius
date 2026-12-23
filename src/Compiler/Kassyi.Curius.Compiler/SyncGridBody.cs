@@ -287,7 +287,13 @@ internal static class SyncGridBody
             .AsStackEnumerable()
             .Any(label, static (node, name) => node is LabeledStatementSyntax labeled && labeled.Identifier.ValueText == name);
 
-    private static bool TryGetBody(
+    /// <summary>
+    /// Gets the lambda of a <c>Gpu.SyncGrid(body)</c> call, a statement or the expression body of a lambda.
+    /// </summary>
+    /// <returns>
+    /// <see langword="false"/> for any other call, and for a <c>Gpu.SyncGrid</c> whose argument is not a lambda.
+    /// </returns>
+    public static bool TryGetBody(
         InvocationExpressionSyntax invocation,
         SemanticModel? model,
         [NotNullWhen(true)] out LambdaExpressionSyntax? body)

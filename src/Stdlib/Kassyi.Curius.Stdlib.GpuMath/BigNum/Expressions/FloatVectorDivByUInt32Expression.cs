@@ -31,7 +31,7 @@ internal sealed class FloatVectorDivByUInt32Expression(
         }
 
         using var divisorWord = workspace.RentTemp(1);
-        workspace.Provider.WriteWord(divisorWord.DevicePointer, 0, divisor, workspace.Stream);
+        workspace.Provider.WriteWord(divisorWord.DevicePointer, 0, divisor, workspace.OperationStream);
         _divisorOperand = new GpuFloatOperand(divisorWord.Handle, 0);
         try
         {

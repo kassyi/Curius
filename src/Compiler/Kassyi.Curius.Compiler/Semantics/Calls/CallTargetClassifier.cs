@@ -25,8 +25,6 @@ internal static class CallTargetClassifier
     /// <summary>The CURI0003 text for a call through a function pointer (<see cref="ClassifyUntyped"/>).</summary>
     public const string FunctionPointerCall = "call through a function pointer";
 
-    private const string InternalNamePrefix = "__curius_";
-
     private const string NameofKeyword = "nameof";
 
     // The types whose members a generic math member of a numeric type has the same meaning as
@@ -69,7 +67,7 @@ internal static class CallTargetClassifier
         }
 
         var method = (called.ReducedFrom ?? called).OriginalDefinition;
-        if (method.Name.StartsWith(InternalNamePrefix, StringComparison.Ordinal))
+        if (CuriusInternalNames.IsCompilerName(method.Name))
         {
             return new CallTargetPlan(CallTargetKind.Synthesized);
         }
