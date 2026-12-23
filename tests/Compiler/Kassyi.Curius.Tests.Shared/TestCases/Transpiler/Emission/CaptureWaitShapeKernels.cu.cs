@@ -48,4 +48,34 @@ public static partial class CaptureWaitShapeKernels
     {
         a = first;
     }
+
+    [GpuKernel]
+    public static void ArrayOrderKernel(int[] a)
+    {
+        a[0] = 1;
+    }
+
+    [GpuKernel]
+    public static void SpanOrderKernel(Span<int> a)
+    {
+        a[0] = 1;
+    }
+
+    [GpuKernel]
+    public static void SegmentOrderKernel(ArraySegment<int> a)
+    {
+        a[0] = 1;
+    }
+
+    [GpuKernel]
+    public static void MemoryOrderKernel(Memory<int> a)
+    {
+        a.Span[0] = 1;
+    }
+
+    [GpuKernel]
+    public static void ConvertedOrderKernel(Span<CaptureWaitHolder> a)
+    {
+        a[0].Items[0] = 1;
+    }
 }

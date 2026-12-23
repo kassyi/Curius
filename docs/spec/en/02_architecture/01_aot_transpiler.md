@@ -288,7 +288,7 @@ The generated launcher method does **not** dynamically construct or compile C++ 
 
 The launcher generates `unsafe` memory marshaling code to construct the kernel parameters array. To achieve zero-allocation kernel dispatch, the launcher allocates the parameter array on the stack using `stackalloc void*[N]`, completely bypassing the garbage collector (GC) and eliminating heap allocation overhead.
 
-If a parameter is an array, the launcher computes its byte size, pins the host array (`fixed`), allocates GPU memory and copies the data Host-to-Device (`LaunchDriverCalls.AllocateAndCopy`).
+If a parameter is an array, the launcher computes its byte size, pins the host array (`fixed`), allocates GPU memory and copies the data Host-to-Device (`LaunchDriverCalls.AllocateAndCopy`). When it converts the elements, or pins the `Span` of a `Memory<T>`, which may run code of the user, it allocates before that work (`Allocate`, then `CopyToDevice`), so that a failed allocation throws first.
 
 The launcher allocates, waits and frees through `LaunchDriverCalls` only, which makes these driver calls in relaxed stream capture mode. A launch while another stream is being captured into a CUDA graph therefore leaves the capture valid. `LaunchErrorRecords.NextLaunchEpoch` refuses a launch that conflicts with a capture, with the one `cuStreamIsCapturing` query that every launch makes; the launcher passes it whether it waits. A launcher of an external module has no epoch and calls `LaunchDriverCalls.ThrowIfCapturing`.
 

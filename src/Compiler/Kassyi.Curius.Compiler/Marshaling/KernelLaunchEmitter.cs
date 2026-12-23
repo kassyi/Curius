@@ -52,7 +52,8 @@ internal static class KernelLaunchEmitter
     }
 
     // LaunchDriverCalls.AllocateAndCopy(out <device>, <source>, (IntPtr)<size>, hStream);
-    // One change of the capture mode for the allocation and the wait after the copy
+    // One change of the capture mode for the allocation and the wait after the copy; only where nothing that can throw or
+    // run code of the user comes between them
     internal static void WriteAllocationAndCopy(SourceWriter writer, string device, string source, string size) =>
         writer.AppendLine(
             $"{LaunchDriverCallsType}.AllocateAndCopy(out {device}, {source}, ({IntPtrType}){size}, hStream);");
@@ -813,7 +814,7 @@ internal static class KernelLaunchEmitter
         var size = KernelHostNames.GetLocal(LauncherLocal.Size, shape);
         var pinned = KernelHostNames.GetLocal(LauncherLocal.Pinned, shape);
         // An allocation that the table frees is recorded before the copy, which may throw
-        var allocatesWithCopy = copiesIn && !recorded;
+        var allocatesWithCopy = copiesIn && !recorded && PinsWithoutUserCode(shape.Container);
         if (!allocatesWithCopy)
         {
             WriteDeviceAllocation(writer, device, size);
@@ -831,22 +832,27 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"fixed ({element}* {pinned} = {shape.SpanExpression})");
         using (writer.Scope())
         {
-            WriteCopyIn(writer, device, $"({IntPtrType}){pinned}", size, allocatesWithCopy);
+            var source = $"({IntPtrType}){pinned}";
+            if (allocatesWithCopy)
+            {
+                WriteAllocationAndCopy(writer, device, source, size);
+            }
+            else
+            {
+                WriteSynchronizedCopy(writer, CopyDirection.HostToDevice, device, source, size);
+            }
         }
     }
 
-    // The copy of an argument into its region, with the allocation of the region when nothing comes between them
-    private static void WriteCopyIn(SourceWriter writer, string device, string source, string size, bool allocates)
-    {
-        if (allocates)
-        {
-            WriteAllocationAndCopy(writer, device, source, size);
-        }
-        else
-        {
-            WriteSynchronizedCopy(writer, CopyDirection.HostToDevice, device, source, size);
-        }
-    }
+    // Whether the fixed statement of an argument runs no code of the user, so that the allocation may move into it.
+    // [WHY] The Span of a Memory<T> calls MemoryManager<T>.GetSpan, which would then run before a failed allocation
+    // throws. A closed list: any other container allocates before the fixed statement
+    private static bool PinsWithoutUserCode(ArrayContainerKind container) =>
+        container is ArrayContainerKind.Array
+            or ArrayContainerKind.Span
+            or ArrayContainerKind.ReadOnlySpan
+            or ArrayContainerKind.ArraySegment
+            or ArrayContainerKind.ImmutableArray;
 
     // [WHY] The host and device layouts of the element differ (CURI0080), so the elements are converted into a shadow
     // array of the device layout, rented from ArrayPool, and the shadow is copied in one transfer.
@@ -891,12 +897,8 @@ internal static class KernelLaunchEmitter
         var shadow = KernelHostNames.GetLocal(LauncherLocal.Shadow, shape);
         var pinned = KernelHostNames.GetLocal(LauncherLocal.Pinned, shape);
         WriteShadowRent(writer, shape);
-        var allocatesWithCopy = copiesIn && !recorded;
-        if (!allocatesWithCopy)
-        {
-            WriteDeviceAllocation(writer, device, size);
-        }
-
+        // Not joined with the copy: the conversion of the elements comes between them and may throw
+        WriteDeviceAllocation(writer, device, size);
         // Recorded before the elements are marshaled, so that an element that holds the same array finds it
         writer.AppendLineIf(recorded, $"{DeviceArrays}.Add({shape.Identifier}, {device});");
 
@@ -913,7 +915,7 @@ internal static class KernelLaunchEmitter
         writer.AppendLine($"fixed (byte* {pinned} = {shadow})");
         using (writer.Scope())
         {
-            WriteCopyIn(writer, device, $"({IntPtrType}){pinned}", size, allocatesWithCopy);
+            WriteSynchronizedCopy(writer, CopyDirection.HostToDevice, device, $"({IntPtrType}){pinned}", size);
         }
     }
 

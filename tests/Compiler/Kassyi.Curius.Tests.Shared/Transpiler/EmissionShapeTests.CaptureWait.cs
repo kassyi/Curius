@@ -1,7 +1,8 @@
+#nullable enable
 namespace Kassyi.Curius.Tests.Shared.Transpiler;
 
-// Whether a launcher waits for its stream while the stream is being captured into a CUDA graph
-// (TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs)
+// Whether a launcher waits for its stream while the stream is being captured into a CUDA graph, and the order of its
+// allocations (TestCases/Transpiler/Emission/CaptureWaitShapeKernels.cu.cs)
 public partial class EmissionShapeTests
 {
     // The launcher tells LaunchErrorRecords.NextLaunchEpoch, which refuses such a launch. A launcher that the driver
@@ -28,6 +29,36 @@ public partial class EmissionShapeTests
     {
         AssertEpochArguments(name, release, isCheckedBuild: false);
         AssertEpochArguments(name, checkedBuild, isCheckedBuild: true);
+    }
+
+    // The allocation joins the copy only where nothing but a fixed statement comes between them. The conversion of the
+    // elements and the Span that the copy pins (of a Memory<T>, which calls MemoryManager<T>.GetSpan) stay after it, so
+    // that a failed allocation throws before either
+    // mutant: KernelLaunchEmitter.cs:WriteArrayAllocationAndCopyIn ` && PinsWithoutUserCode(shape.Container)` removed (the
+    // Memory row)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("LaunchArrayOrderKernel", null)]
+    [InlineData("LaunchSpanOrderKernel", null)]
+    [InlineData("LaunchSegmentOrderKernel", null)]
+    [InlineData("LaunchMemoryOrderKernel", " = a.Span)")]
+    [InlineData("LaunchConvertedOrderKernel", "Marshal_CaptureWaitHolder(ref __curius_host_0[")]
+    public void CudaLauncher_AllocatesBeforeItConvertsOrRunsUserCode(string name, string? work)
+    {
+        const string Calls = "LaunchDriverCalls.";
+        var launcher = PointerLauncher(Generate("CaptureWaitShapeKernels", "Cuda"), name).ToString();
+        var joined = launcher.IndexOf($"{Calls}AllocateAndCopy(out __curius_d_0, ", StringComparison.Ordinal);
+        var allocation = launcher.IndexOf($"{Calls}Allocate(out __curius_d_0, ", StringComparison.Ordinal);
+        if (work is null)
+        {
+            Assert.True(joined >= 0 && allocation < 0, launcher);
+            return;
+        }
+
+        Assert.True(allocation >= 0 && joined < 0, launcher);
+        var between = launcher.IndexOf(work, allocation, StringComparison.Ordinal);
+        var copy = launcher.IndexOf($"{Calls}CopyToDevice(__curius_d_0, ", allocation, StringComparison.Ordinal);
+        Assert.True(between >= 0 && copy > between, launcher);
     }
 
     private static void AssertEpochArguments(string name, string arguments, bool isCheckedBuild)
