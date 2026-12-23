@@ -206,7 +206,7 @@ public static partial class ConditionalAccessBindingKernels
 }
 
 /// <summary>A struct whose method returns a reference to an element of its array.</summary>
-public struct BindingSource
+public partial struct BindingSource
 {
     public int[] Values;
 
