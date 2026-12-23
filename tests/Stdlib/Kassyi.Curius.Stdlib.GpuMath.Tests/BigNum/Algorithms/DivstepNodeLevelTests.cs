@@ -550,8 +550,9 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
     [SkippableTheory]
     [InlineData(0, 4, 0, 0, 1)]
     [InlineData(4, 5, 0, 0, 0)]
-    // Past the slice cache (key 7 * 8 + 9 - 1 = 64): without the slot check this is an IndexOutOfRangeException
-    [InlineData(7, 9, 0, 0, 0)]
+    // Past the slice cache (key 7 * 8 + 9 - 1 = 64) with a non-empty range (rowEnd 1): without the slot check this is
+    // an IndexOutOfRangeException
+    [InlineData(7, 9, 0, 0, 1)]
     [InlineData(-1, 1, 0, 0, 0)]
     [InlineData(0, 0, 0, 0, 0)]
     [InlineData(0, 1, 2, 0, 0)]
@@ -568,15 +569,21 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
         Assert.Throws<ArgumentOutOfRangeException>(() => node.RowPass(first, count, false, pass, rowStart, rowEnd));
     }
 
-    // An empty range is refused before the launch, as the row-range launcher refuses it
-    [SkippableFact]
+    // An empty or reversed range is refused by RowPass itself, naming rowStart; the row-range launcher behind it names
+    // rowEnd, so the parameter name tells the two checks apart
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepNodeLevel.cs:RowPass `ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(rowStart, rowEnd);` -> `` (both rows)
+    // mutant: the same line -> `ArgumentOutOfRangeException.ThrowIfGreaterThan(rowStart, rowEnd);` (the empty row)
+    [SkippableTheory]
+    [InlineData(0, 0)]
+    [InlineData(2, 1)]
     [Scenario(TestScenario.SadPath)]
-    public void RowPass_EmptyRange_Throws()
+    public void RowPass_EmptyOrReversedRange_ThrowsForRowStart(int rowStart, int rowEnd)
     {
         CudaCapability.EnsureGpuAvailable();
         using var workspace = new GpuWorkspace(1 << 24);
         using var harness = new DivstepNodeHarness(workspace, 32, 1 << 12);
-        Assert.Throws<ArgumentOutOfRangeException>(() => harness.Node.RowPass(0, 1, false, 0, 0, 0));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => harness.Node.RowPass(0, 1, false, 0, rowStart, rowEnd));
+        Assert.Equal("rowStart", exception.ParamName);
     }
 
     // A node operand (an entry the unpack reads) with a top word of 2 sets the fault word
