@@ -185,6 +185,7 @@ public class ManagedMemberCopyDiagnosticsTests
     // for every CPU model. Two of them live across a barrier in a way that only stacks keep
     // mutant: CpuModelChoice.cs:FindLauncherObstacle without Stopped (CURI0039 and CURI0137)
     // mutant: KernelModelReports.cs:NeedsStackForm without Stopped (CURI0137)
+    // mutant: ManagedStackForms.cs:CollectKernel without Stopped (an unused stack form)
     // mutant: HeldRefLocalReports.cs:CreateKernelStackStatuses without Stopped (CURI0039 under the project switch)
     [Theory]
     [Scenario(TestScenario.Boundary)]
@@ -208,6 +209,11 @@ public class ManagedMemberCopyDiagnosticsTests
                 .Where(static d => d.Severity >= DiagnosticSeverity.Warning)
                 .Select(static d => d.Id));
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+        // No stack form is written for a kernel whose managed launch throws
+        Assert.DoesNotContain(output.SyntaxTrees, static tree =>
+            tree.ToString().Contains("__curius_stackmodel_MemberCopyOnStacks__Kernels__HeldSpan", StringComparison.Ordinal) ||
+            tree.ToString().Contains("__curius_stackmodel_MemberCopyOnStacks__Kernels__AsksForStacks",
+                StringComparison.Ordinal));
     }
 
     // Around a yield, the copy opens a try, which would hide the local function from the code before it
