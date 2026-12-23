@@ -392,13 +392,4 @@ public static partial class HeldAliasDifferentialKernels
             observed[0] = holders[0].Bags[1].Data[0];
         }
     }
-
-    [GpuKernel]
-    public static void RefArrayFieldAndInTagKernel(HeldRefBagHolder h, in int tag, [Out] int[] observed)
-    {
-        if (ThreadIndex.X == 0)
-        {
-            observed[0] = tag + h.Bags[1].Tag;
-        }
-    }
 }

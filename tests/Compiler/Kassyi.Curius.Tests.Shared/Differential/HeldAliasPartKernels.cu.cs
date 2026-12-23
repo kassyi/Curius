@@ -1,0 +1,286 @@
+#nullable enable
+using System;
+using System.Runtime.InteropServices;
+using Kassyi.Curius.Core;
+
+namespace Kassyi.Curius.Tests.Shared.Differential;
+
+/// <summary>An element that holds a <see cref="HeldRefBag"/>, which an argument may refer to by itself.</summary>
+public struct HeldOuterBag
+{
+    public int Id;
+    public HeldRefBag Inner;
+}
+
+/// <summary>A struct that holds an array of <see cref="HeldOuterBag"/>.</summary>
+public struct HeldOuterBagHolder
+{
+    public HeldOuterBag[] Outers;
+}
+
+/// <summary>Two references and nothing else, so any two neighbors in an array of references are one.</summary>
+public struct ShiftedPair
+{
+    public int[] A;
+    public int[] B;
+}
+
+/// <summary>Two views of <see cref="ShiftedPair"/>, which may start one reference apart.</summary>
+public struct ShiftedPairViews
+{
+    public Memory<ShiftedPair> First;
+    public Memory<ShiftedPair> Second;
+}
+
+/// <summary>Two views of values.</summary>
+public struct HeldValueViews
+{
+    public Memory<int> First;
+    public Memory<int> Second;
+}
+
+/// <summary>
+/// Kernels with an argument that is a part of an element (a field, an inner struct) beside a struct that holds the array of
+/// the element, and with views of elements that start inside an element of each other.
+/// </summary>
+public static partial class HeldAliasPartKernels
+{
+    [GpuKernel]
+    public static void InTagReadKernel(HeldRefBagHolder h, in int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = tag + h.Bags[1].Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void RefTagWriteKernel(HeldRefBagHolder h, ref int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            tag += 10;
+            observed[0] = h.Bags[0].Tag;
+            observed[1] = h.Bags[1].Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void HeldWriteInTagKernel(HeldRefBagHolder h, in int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.Bags[0].Tag += 10;
+            observed[0] = tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void HeldWriteRefTagKernel(HeldRefBagHolder h, ref int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.Bags[0].Tag += 10;
+            observed[0] = tag;
+            tag += 100;
+            observed[1] = h.Bags[0].Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void InBagsAndInTagKernel([In] HeldRefBag[] bags, in int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            bags[0].Tag += 10;
+            bags[0].Data[0] += 100;
+            observed[0] = tag;
+            observed[1] = bags[0].Data[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void InOutersAndInInnerKernel([In] HeldOuterBag[] outers, in HeldRefBag inner, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            outers[1].Inner.Tag += 10;
+            outers[0].Inner.Data[0] += 100;
+            outers[1].Inner.Data[0] += 100;
+            observed[0] = inner.Tag;
+            observed[1] = inner.Data[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void RefTagAndHeldDataKernel(HeldRefBagHolder h, ref int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            tag += 10;
+            h.Bags[1].Data[0] += 100;
+            h.Bags[2].Data = h.Bags[3].Data;
+            observed[0] = h.Bags[0].Tag;
+            observed[1] = h.Bags[2].Data[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void InBagAndRefTagKernel(HeldRefBagHolder h, in HeldRefBag bag, ref int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            tag += 10;
+            h.Bags[0].Data[0] += 100;
+            observed[0] = bag.Tag;
+            observed[1] = h.Bags[0].Tag;
+            observed[2] = bag.Data[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void RefBagAndInTagKernel(HeldRefBagHolder h, ref HeldRefBag bag, in int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            bag.Tag += 10;
+            observed[0] = tag;
+            h.Bags[1].Tag += 100;
+            observed[1] = tag;
+            observed[2] = bag.Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void SpanRefTagAndHolderKernel(HeldRefBagHolder h, Span<HeldRefBag> bags, ref int tag,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            tag += 10;
+            observed[0] = bags[0].Tag;
+            bags[0].Tag += 100;
+            observed[1] = h.Bags[1].Tag;
+            h.Bags[1].Tag += 1000;
+            observed[2] = tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void SpanAndRefTagKernel(Span<HeldRefBag> bags, ref int tag, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            tag += 10;
+            observed[0] = bags[1].Tag;
+            bags[1].Tag += 100;
+            observed[1] = tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void TwoRefTagsKernel(HeldRefBagHolder h, ref int first, ref int second, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            first += 10;
+            second += 100;
+            observed[0] = h.Bags[0].Tag;
+            observed[1] = h.Bags[2].Tag;
+            observed[2] = h.Bags[1].Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void RefInnerKernel(HeldOuterBagHolder h, ref HeldRefBag inner, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            inner.Tag += 10;
+            inner.Data[0] += 100;
+            observed[0] = h.Outers[1].Inner.Tag;
+            observed[1] = h.Outers[1].Inner.Data[0];
+            h.Outers[1].Id += 1000;
+            h.Outers[1].Inner.Tag += 100;
+            observed[2] = inner.Tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void InInnerKernel(HeldOuterBagHolder h, in HeldRefBag inner, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.Outers[1].Inner.Tag += 10;
+            h.Outers[1].Inner.Data[0] += 100;
+            observed[0] = inner.Tag;
+            observed[1] = inner.Data[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void OuterInnerAndTagKernel(ref HeldOuterBag outer, ref HeldRefBag inner, ref int tag,
+        [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            tag += 10;
+            observed[0] = inner.Tag;
+            inner.Tag += 100;
+            observed[1] = outer.Inner.Tag;
+            outer.Inner.Tag += 1000;
+            observed[2] = tag;
+        }
+    }
+
+    [GpuKernel]
+    public static void PairReadKernel(ShiftedPairViews h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            observed[0] = h.First.Span[0].B[0] + h.Second.Span[0].A[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void PairWriteInnerKernel(ShiftedPairViews h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.First.Span[0].B[0] += 10;
+            observed[0] = h.Second.Span[0].A[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void PairWriteOtherKernel(ShiftedPairViews h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.First.Span[0].A = h.First.Span[0].B;
+            observed[0] = h.Second.Span[0].A[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void PairWriteSameKernel(ShiftedPairViews h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.First.Span[0].B = h.First.Span[0].A;
+            observed[0] = h.Second.Span[0].A[0];
+        }
+    }
+
+    [GpuKernel]
+    public static void ValueViewsKernel(HeldValueViews h, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            h.First.Span[1] += 10;
+            observed[0] = h.Second.Span[0];
+            h.Second.Span[1] += 100;
+            observed[1] = h.First.Span[2];
+        }
+    }
+}

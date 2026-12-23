@@ -2,6 +2,7 @@ using Kassyi.Curius.Core;
 namespace HeldArrayGateTest
 {
     public struct Pair { public int[] Items; public float[] Other; }
+    public struct ViewHolder { public System.Memory<int> View; }
     public struct Leaf { public int Tag; public int[] Values; }
     public struct Bag { public Leaf[] Leaves; }
 
@@ -99,6 +100,22 @@ namespace HeldArrayGateTest
         [GpuKernel]
         [SkipSnapshotConsistency("Generator case")]
         public static void Run(ConvertedPair p) { p.First[0].Tag = p.Second.Span[0].Tag; }
+    }
+
+    // The slice may be a part of the array of the field (MemoryMarshal.Cast), and has the buffer of its shadow
+    public static partial class ArrayBesideConvertedSlice
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(Pair p, System.Span<ConvertedLeaf> s) { s[0].Tag = p.Items[0]; }
+    }
+
+    // The view may be a part of the array that holds the struct (MemoryManager<T>)
+    public static partial class ViewBesideHolder
+    {
+        [GpuKernel]
+        [SkipSnapshotConsistency("Generator case")]
+        public static void Run(ViewHolder v, in Pair p, [System.Runtime.InteropServices.Out] int[] o) { v.View.Span[0] = 1; o[0] = p.Items.Length; }
     }
 
     // Each of these lets the caller see one

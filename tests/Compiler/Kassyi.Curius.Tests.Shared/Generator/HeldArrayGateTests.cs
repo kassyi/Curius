@@ -60,6 +60,10 @@ public class HeldArrayGateTests
     [InlineData("Cuda", "NullableConverted")]
     [InlineData("Cpu", "TwoConvertedFields")]
     [InlineData("Cuda", "TwoConvertedFields")]
+    [InlineData("Cpu", "ArrayBesideConvertedSlice")]
+    [InlineData("Cuda", "ArrayBesideConvertedSlice")]
+    [InlineData("Cpu", "ViewBesideHolder")]
+    [InlineData("Cuda", "ViewBesideHolder")]
     public void ObservableAssignment_AnyDialect_ResolvesHeldArrays(string dialect, string kernelClass)
     {
         var launcher = LauncherBody(Wrapper(dialect, kernelClass), "LaunchRun(");

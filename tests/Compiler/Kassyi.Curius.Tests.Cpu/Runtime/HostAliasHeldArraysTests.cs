@@ -47,6 +47,10 @@ public class HostAliasHeldArraysTests
 
     private const int ReferenceElementDeviceSize = 24;
 
+    // The device layout of ReferenceElement: Tag at 0, Items at 8
+    [StructLayout(LayoutKind.Sequential, Size = ReferenceElementDeviceSize)]
+    private struct ReferenceElementShadow;
+
     private static ReferenceElement[] CreateReferenceElements() =>
     [
         new() { Tag = 1, Items = [10] },
@@ -1043,7 +1047,7 @@ public class HostAliasHeldArraysTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.Boundary)]
-    public void CopiesElementArraysBack_ReadOnlyViewOfACopiedBackArgument_CoversOnlyItsElements()
+    public void ReturnsElementArrays_ReadOnlyViewOfACopiedBackArgument_OnlyThatViewAndItsConversion()
     {
         var backing = CreateReferenceElements();
         var held = new HostAliasHeldArrays { CopiesBack = false };
@@ -1060,9 +1064,9 @@ public class HostAliasHeldArraysTests
 
             Assert.NotNull(groups);
             Assert.False(groups.GetGroupLayout(0).CopiesBack);
-            Assert.False(held.CopiesElementArraysBack(groups, first: 0, group: 0, element: 0));
-            Assert.True(held.CopiesElementArraysBack(groups, first: 0, group: 0, element: 1));
-            Assert.False(held.CopiesElementArraysBack(groups, first: 0, group: 0, element: 2));
+            Assert.False(held.ReturnsElementArrays(groups, first: 0, entry: 0, key: 1));
+            Assert.True(held.ReturnsElementArrays(groups, first: 0, entry: 1, key: 1));
+            Assert.False(held.ReturnsElementArrays(groups, first: 0, entry: 1, key: 2));
         }
         finally
         {
@@ -1159,14 +1163,11 @@ public class HostAliasHeldArraysTests
         }
     }
 
-    // A struct by reference inside an element of the held array has another conversion: each keeps its own copy
-    [Theory]
+    [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.Boundary)]
-    [InlineData(1, true)]
-    [InlineData(2, false)]
-    public void Find_ArgumentInsideElementThatHoldsReferences_GroupsOnlyTheSameConversion(int key, bool isGrouped)
+    public void Find_TagOfAHeldElementWithLayouts_OneGroupAtTheFieldOfTheDeviceElement()
     {
         var elements = CreateReferenceElements();
         var held = new HostAliasHeldArrays { CopiesBack = true };
@@ -1176,12 +1177,26 @@ public class HostAliasHeldArraysTests
             held.Add(elements, deviceAlignment: 8, deviceSize: 0, converted: true);
             held.Pin();
 
-            var address = held.Combine(ReadOnlySpan<nint>.Empty)[0];
-            var size = Unsafe.SizeOf<ReferenceElement>();
-            var combined = held.Combine([address, size, size, ReferenceElementDeviceSize, 8, key]);
+            var tag = Unsafe.ByteOffset(ref Unsafe.As<ReferenceElement, byte>(ref elements[0]),
+                ref Unsafe.As<int, byte>(ref elements[1].Tag));
+            var address = held.Combine(ReadOnlySpan<nint>.Empty)[0] + tag;
+            var combined = held.Combine([address, sizeof(int), sizeof(int), sizeof(int), sizeof(int), 0]);
             var traits = held.Combine([HostAliasGroups.CopiesIn | HostAliasGroups.CopiesBack]);
 
-            Assert.Equal(isGrouped, HostAliasGroups.Find(combined, traits, held.Combine("bag")) is not null);
+            var groups = HostAliasGroups.Find(combined, traits, held.Combine("tag"), static (_, layout) =>
+            {
+                ReferenceElement value = default;
+                layout.Of<ReferenceElement, ReferenceElementShadow>();
+                layout.Add(HostAliasLayout.OffsetOf(in value, in value.Tag), 0, sizeof(int));
+                layout.AddArray<int[]>(HostAliasLayout.OffsetOf(in value, in value.Items), 8);
+            });
+
+            Assert.NotNull(groups);
+            Assert.True(groups.IsConvertedMember(0));
+            Assert.Equal(ReferenceElementDeviceSize, groups.GetDeviceOffset(0));
+            Assert.Equal(0, groups.GetDeviceOffset(1));
+            Assert.Equal(1, groups.ConversionCount);
+            Assert.Equal(new HostAliasConversion(0, 1, 1, 3, true, true), groups.GetConversion(0));
         }
         finally
         {
@@ -1189,13 +1204,14 @@ public class HostAliasHeldArraysTests
         }
     }
 
-    // No region holds both layouts: raw bytes of a converted element (key 0), or another conversion when the held
-    // elements hold no references
+    // Without the layouts of the element types no region holds both: raw bytes of a converted element (key 0), or another
+    // conversion
     [Theory]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Runtime)]
     [Scenario(TestScenario.SadPath)]
     [InlineData(true, 0)]
+    [InlineData(true, 2)]
     [InlineData(false, 0)]
     [InlineData(false, 2)]
     public void Find_ArgumentOfAnotherLayoutInsideHeldElement_ThrowsNotSupportedException(bool holdsReferences, int key)

@@ -256,20 +256,4 @@ public sealed class HeldAliasDifferentialTests
             AssertValues(path, "tags", [1, 2, 3, 4], leaves.Select(static l => l.Tag).ToArray());
         }
     }
-
-    // The in argument is a field of an element, so no element type covers the memory that both arguments share
-    [SkippableFact]
-    [Scenario(TestScenario.SadPath)]
-    public void OverlapOfArrayField_InFieldOfAnElement_ThrowsNotSupported()
-    {
-        foreach (var path in Paths())
-        {
-            path.Preflight?.Invoke();
-            var bags = NewBags();
-            var exception = Assert.Throws<NotSupportedException>(() => path.Run(() => K.LaunchRefArrayFieldAndInTagKernel(
-                new HeldRefBagHolder { Bags = bags }, in bags[0].Tag, new int[1], blockDimX: 1)));
-
-            Assert.Contains("'tag'", exception.Message, StringComparison.Ordinal);
-        }
-    }
 }
