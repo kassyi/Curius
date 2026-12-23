@@ -125,7 +125,8 @@ public static partial class GetterCallEffectsDifferentialKernels
 
         // The getter of the left operand writes what the right operand reads
         var source = new GetterCellSource { Value = x };
-        var sum = source.NextCell + new OperandCell(source.Value);
+        var sum = new OperandCell(0);
+        sum = source.NextCell + new OperandCell(source.Value);
         r[row] = sum.V;
 
         // The getter of the left operand reads what the right operand writes
