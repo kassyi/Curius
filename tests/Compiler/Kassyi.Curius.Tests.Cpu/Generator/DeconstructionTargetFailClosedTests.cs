@@ -38,7 +38,7 @@ public class DeconstructionTargetFailClosedTests
         Assert.Equal(expected, diagnostics
             .Where(static d => d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id)
             .Select(static d => d.Location.GetLineSpan().Span)
-            .Order());
+            .OrderBy(static span => span.Start));
     }
 
     [Theory]
