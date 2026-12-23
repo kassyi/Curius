@@ -1619,7 +1619,7 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = values[t] * 100 + values[t + 32] * 10 + x;
     }
 
-    // The index writes the span that is read before it: result[t] keeps its 0
+    // C# calls the indexer on the variable, after the index has written it: the 5 goes to result[t]
     [GpuKernel]
     public static void SpanRewrittenByItsIndexKernel(Span<int> values, int[] result)
     {
@@ -1640,6 +1640,30 @@ public static partial class SplitAssignmentOrderDifferentialKernels
 
         int x;
         (values[(values = result).Length * 0 + t], x) = (Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = result[t] * 10 + x;
+    }
+
+    // The same with the split in the index
+    [GpuKernel]
+    public static void SpanRewrittenByTheSplitOfItsIndexKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        (values[Warp.ShuffleSync(Full, (values = result).Length * 0 + t, t)], x) = (5, 1);
+        result[t] = result[t] * 10 + x;
+    }
+
+    [GpuKernel]
+    public static void SpanRewrittenByTheSplitOfItsIndexWithMaskKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        (values[Warp.ShuffleSync(Full, (values = result).Length * 0 + t, t)], x) = (5, 1);
         result[t] = result[t] * 10 + x;
     }
 

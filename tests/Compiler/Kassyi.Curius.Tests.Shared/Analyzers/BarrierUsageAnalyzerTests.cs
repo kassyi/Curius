@@ -1830,9 +1830,11 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, (t += 1) * 0, 0), 1);", 0)]
     [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, (v = w)[0], 0), 1);", 1)]
     [InlineData("(v[t], b[(v = w)[0]], b[Warp.ShuffleSync(0xFu, 0, 0)]) = (1, 2, 3);", 1)]
-    [InlineData("(v[(v = w)[0]], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 1)]
+    // C# calls the indexer on the variable after its index has run, so what the index writes to it is what C# uses
+    [InlineData("(v[(v = w)[0]], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
     [InlineData("(v[(v = w).Length - 1], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
-    [InlineData("(v[Warp.ShuffleSync(0xFu, (v = w)[0], 0)], x) = (1, 2);", 1)]
+    [InlineData("(v[Warp.ShuffleSync(0xFu, (v = w)[0], 0)], x) = (1, 2);", 0)]
+    [InlineData("(alias[(alias = w)[0]], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
     [InlineData("(v[Warp.ShuffleSync(0xFu, t, 0)], x) = (1, (v = w)[0]);", 0)]
     [InlineData("(w[t], x) = (Warp.ShuffleSync(0xFu, (v = w)[0], 0), 1);", 0)]
     // A span with another name: a write to an element, or a span passed by value, leaves it alone. Only an assignment
@@ -1845,6 +1847,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("(alias[t], x) = (Refill(ref v) + Suspender(a), 1);", 1)]
     [InlineData("spans[t].N ??= Suspender(a);", 0)]
     [InlineData("spans[t].N ??= (spans = cells)[0].X + Suspender(a);", 1)]
+    [InlineData("spans[(spans = cells)[0].X].N ??= Suspender(a);", 0)]
     [InlineData("(Slot(a, t), v[x], b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2, 3);", 0)]
     [InlineData("(Slot(a, t), v[x], b[Warp.ShuffleSync(0xFu, x++, 0)]) = (1, 2, 3);", 1)]
     [InlineData("(Slot(a, t), v[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]

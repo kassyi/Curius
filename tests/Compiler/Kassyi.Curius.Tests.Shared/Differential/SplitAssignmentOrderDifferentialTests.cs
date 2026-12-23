@@ -486,12 +486,20 @@ public class SplitAssignmentOrderDifferentialTests
                 K.LaunchRefSpanIndexTheValueWritesWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
             }),
         ["SpanRewrittenByItsIndex"] = ValueResult(
-            nameof(K.SpanRewrittenByItsIndexKernel), 1,
+            nameof(K.SpanRewrittenByItsIndexKernel), 51,
             static (v, r, s) => K.LaunchSpanRewrittenByItsIndexKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanRewrittenByItsIndexWithMask"] = ValueResult(
-            nameof(K.SpanRewrittenByItsIndexWithMaskKernel), 1,
+            nameof(K.SpanRewrittenByItsIndexWithMaskKernel), 51,
             static (v, r, s) => K.LaunchSpanRewrittenByItsIndexWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanRewrittenByTheSplitOfItsIndex"] = ValueResult(
+            nameof(K.SpanRewrittenByTheSplitOfItsIndexKernel), 51,
+            static (v, r, s) => K.LaunchSpanRewrittenByTheSplitOfItsIndexKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanRewrittenByTheSplitOfItsIndexWithMask"] = ValueResult(
+            nameof(K.SpanRewrittenByTheSplitOfItsIndexWithMaskKernel), 51,
+            static (v, r, s) => K.LaunchSpanRewrittenByTheSplitOfItsIndexWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["SpanBeforeAnIndexTheValueWrites"] = ValueResult(
             nameof(K.SpanBeforeAnIndexTheValueWritesKernel), 215,

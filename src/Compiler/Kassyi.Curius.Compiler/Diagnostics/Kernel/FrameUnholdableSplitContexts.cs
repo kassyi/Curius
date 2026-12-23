@@ -28,13 +28,11 @@ internal static class FrameUnholdableSplitContexts
 
     private readonly record struct SplitCall(IInvocationOperation Call, string Placement);
 
-    // What runs after one target of an assignment (the later targets of a deconstruction and the value), and whether the
-    // parts that select the target are bound in front of the statement (SplitAssignmentBinder) or stay with it
+    // What runs after one target of an assignment (the later targets of a deconstruction and the value)
     private readonly record struct TargetPlace(
         IAssignmentOperation Assignment,
         ImmutableArray<ExpressionSyntax> Following,
-        SemanticModel Model,
-        bool BindsParts = true);
+        SemanticModel Model);
 
     /// <summary>
     /// The report for an assignment with a target that is a variable that a call, a property or an indexer selects by
@@ -145,8 +143,7 @@ internal static class FrameUnholdableSplitContexts
             }
 
             isSelected |= selects;
-            staysBeforeValue &= !selects ||
-                                !IsHeld(leaves[i], place with { Following = value, BindsParts = false });
+            staysBeforeValue &= !selects || !IsHeld(leaves[i], place with { Following = value });
         }
 
         if (!isSelected || FindFirstSplit(assignment.Value, model, buildsCpuPaths) is not { } split)
@@ -524,11 +521,6 @@ internal static class FrameUnholdableSplitContexts
                 when SelectsVariableByReference(instance, place):
                 return FindSplitAfterSelection(instance, place, buildsCpuPaths) ??
                        FindFirstSplitOfArguments(property, place.Model, buildsCpuPaths);
-            // An index that writes the span it follows
-            case IPropertyReferenceOperation { Instance: { Type.IsRefLikeType: true } span } element
-                when SelectsVariableByReference(element,
-                    place with { Following = ImmutableArray<ExpressionSyntax>.Empty }) && span.IsVariable():
-                return FindFirstSplitOfArguments(element, place.Model, buildsCpuPaths);
             default:
                 return null;
         }
@@ -696,7 +688,7 @@ internal static class FrameUnholdableSplitContexts
             IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
             IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
                 property.Instance is not { Type.IsRefLikeType: true } span || !span.IsVariable() ||
-                IsReselectedSpanElement(property, span, place),
+                IsReselectedSpanElement(span, place),
             // A setter that a variable selected by reference receives: C# selects the variable before the value. A ref
             // struct value is made before the value as well and the frame cannot keep it
             IPropertyReferenceOperation { Instance: { } instance } =>
@@ -709,24 +701,19 @@ internal static class FrameUnholdableSplitContexts
         };
 
     // [WHY] SplitAssignmentBinder binds the index of a span element, but no temporary keeps the span across a split: the
-    // element is selected again after it. So the span has to be a variable that nothing after it writes, its bound index
-    // included. An assignment that the binder leaves to the split pass of the IR is not judged here
-    private static bool IsReselectedSpanElement(IPropertyReferenceOperation element, IOperation span,
-        in TargetPlace place)
+    // element is selected again after it. So the span has to be a variable that nothing after the element writes. Its own
+    // index may write it: C# calls the indexer on the variable, by reference, after the index has run. An assignment
+    // that the binder leaves to the split pass of the IR is not judged here
+    private static bool IsReselectedSpanElement(IOperation span, in TargetPlace place)
     {
-        var (operation, following, model, bindsParts) = place;
+        var (operation, following, model) = place;
         if (operation.Syntax is not AssignmentExpressionSyntax assignment ||
             !DeconstructionTargets.BindsBeforeValue(assignment, model))
         {
             return false;
         }
 
-        if (span.Syntax is not ExpressionSyntax receiver || SelectsVariableByReference(span, place))
-        {
-            return true;
-        }
-
-        return (bindsParts && WritesSpan(GetIndices(element), receiver, span.Type, model)) ||
+        return span.Syntax is not ExpressionSyntax receiver || SelectsVariableByReference(span, place) ||
                WritesSpan(following, receiver, span.Type, model);
     }
 
@@ -788,27 +775,13 @@ internal static class FrameUnholdableSplitContexts
     private static bool IsUserRefStruct(ITypeSymbol type) =>
         type is INamedTypeSymbol { IsRefLikeType: true } named && EmittedUserTypes.IsEmittedUserType(named);
 
-    private static ImmutableArray<ExpressionSyntax> GetIndices(IPropertyReferenceOperation element)
-    {
-        var indices = ImmutableArray.CreateBuilder<ExpressionSyntax>(element.Arguments.Length);
-        foreach (var argument in element.Arguments)
-        {
-            if (argument.Value.Syntax is ExpressionSyntax index)
-            {
-                indices.Add(index);
-            }
-        }
-
-        return indices.ToImmutable();
-    }
-
     // The whole target is evaluated after the split, so it stays in place only when that gives what C# gets before the
     // value: it is made of the operations of IsPlainSelection alone, and reads no memory (another thread may write it
     // across the split) and no variable that the value writes. A variable or an element that a branch names is the same
     // place before and after the split, whatever its value. What else the order decides is left to ValueWritesMemory
     private static bool StaysInPlace(IConditionalOperation conditional, in TargetPlace place)
     {
-        var (operation, following, model, _) = place;
+        var (operation, following, model) = place;
         // [WHY] Parentheses and x! have no operation, so the syntax of the value may stand deeper than the
         // assignment: the assignment is taken from its own operation, not from the parent of the value.
         // The value of ??= runs only when the target is null, so the target must be read before it
