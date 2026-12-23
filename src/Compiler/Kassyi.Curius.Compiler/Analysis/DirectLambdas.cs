@@ -53,6 +53,11 @@ internal static class DirectLambdas
 {
     private static readonly PerCompilationSymbolCache<ILocalSymbol, AnonymousFunctionExpressionSyntax?> s_lambdas = new();
 
+    // The calls of a local or local function; null when one of its uses is not a call of it.
+    // [WHY] The callers of a lambda are followed for each lambda, and each look for the uses walks the whole scope: in a chain
+    // of n lambdas that would be n * n / 2 walks
+    private static readonly PerCompilationSymbolCache<ISymbol, List<SimpleNameSyntax>?> s_calls = new();
+
     /// <summary>
     /// The direct lambda that <paramref name="call"/> runs, a node of the compilation: the call is <c>f(...)</c> or
     /// <c>f.Invoke(...)</c> of a local <c>f</c> that holds one. <paramref name="call"/> may be a copy that lowering made.
@@ -195,6 +200,25 @@ internal static class DirectLambdas
     // Adds the uses of the local or local function in its scope; false when one of them is not a call of it
     private static bool TryAddCalls(ISymbol callable, SyntaxNode scope, SemanticModel model, List<SimpleNameSyntax> calls)
     {
+        var known = s_calls.For(model.Compilation);
+        if (!known.TryGetValue(callable, out var found))
+        {
+            found = FindCalls(callable, scope, model);
+            known.TryAdd(callable, found);
+        }
+
+        if (found is null)
+        {
+            return false;
+        }
+
+        calls.AddRange(found);
+        return true;
+    }
+
+    private static List<SimpleNameSyntax>? FindCalls(ISymbol callable, SyntaxNode scope, SemanticModel model)
+    {
+        var calls = new List<SimpleNameSyntax>();
         foreach (var node in scope.DescendantNodes())
         {
             // A name without one symbol (nameof of a local function) counts as a use
@@ -208,13 +232,13 @@ internal static class DirectLambdas
 
             if (!IsCall(name, callable, model))
             {
-                return false;
+                return null;
             }
 
             calls.Add(name);
         }
 
-        return true;
+        return calls;
     }
 
     // The lambda in the initializer of a local of the type, through parentheses and casts to that type

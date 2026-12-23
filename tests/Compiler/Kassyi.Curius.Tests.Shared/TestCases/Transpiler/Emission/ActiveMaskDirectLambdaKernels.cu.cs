@@ -163,6 +163,91 @@ public static partial class ActiveMaskDirectLambdaKernels
         result[t] = made() + copy();
     }
 
+    // The same, where the closure reads the mask through a local function that takes the mask of its caller
+    [GpuKernel]
+    public static void LambdaReturnsClosureOfReaderKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        uint Via() => Warp.ActiveMask();
+        Func<uint> Wrap(Func<uint> f) => f;
+        Func<Func<uint>> make = () => Wrap(() => Via());
+        Func<uint> made = make();
+        result[t] = made();
+    }
+
+    // The same, where the body of the closure is an expression around the call
+    [GpuKernel]
+    public static void LambdaReturnsClosureInParenthesesKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        uint Via() => Warp.ActiveMask();
+        Func<uint> Wrap(Func<uint> f) => f;
+        Func<Func<uint>> make = () => Wrap(() => (Via()));
+        Func<uint> made = make();
+        result[t] = made();
+    }
+
+    [GpuKernel]
+    public static void LambdaReturnsClosureInUncheckedKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        uint Via() => Warp.ActiveMask();
+        Func<uint> Wrap(Func<uint> f) => f;
+        Func<Func<uint>> make = () => Wrap(() => unchecked(Via()));
+        Func<uint> made = make();
+        result[t] = made();
+    }
+
+    // Direct lambdas whose expression body is written around the call that reads the mask
+    [GpuKernel]
+    public static void LambdaWithWrappedBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        uint Via() => Warp.ActiveMask();
+        Func<uint> inParentheses = () => (Via());
+        Func<uint> inUnchecked = () => unchecked(Via());
+        for (int i = 0; i < 1 + (t & 3); i++)
+        {
+            result[t + 64 * i] = inParentheses();
+            result[t + 64 * i + 32] = inUnchecked();
+        }
+    }
+
+    // A direct lambda in the body of a direct lambda, and the body of a macro in one: both read the mask during the call
+    [GpuKernel]
+    public static void LambdaHoldsDirectLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () =>
+        {
+            Func<uint> inner = () => Warp.ActiveMask();
+            return inner();
+        };
+        for (int i = 0; i < 1 + (t & 3); i++)
+        {
+            result[t + 32 * i] = read();
+        }
+    }
+
+    [GpuKernel]
+    public static void LambdaHoldsMacroBodyKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () =>
+        {
+            uint lanes = 0;
+            Gpu.ForUnroll(0, 2, i =>
+            {
+                lanes |= Warp.ActiveMask();
+            });
+            return lanes;
+        };
+        for (int i = 0; i < 1 + (t & 3); i++)
+        {
+            result[t + 32 * i] = read();
+        }
+    }
+
     // A lambda in the body that never reads the mask changes nothing: the lambda around it is still direct
     [GpuKernel]
     public static void LambdaHoldsClosureWithoutReadKernel(uint[] result)

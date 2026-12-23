@@ -75,6 +75,39 @@ public partial class EmissionShapeTests
         Assert.Contains("_read(__curius_iteration_set(", kernel, StringComparison.Ordinal);
     }
 
+    // The body of the lambda decides, however the call that reads the mask is written in it
+    [Theory]
+    [InlineData("LambdaWithWrappedBodyKernel", "_inParentheses")]
+    [InlineData("LambdaWithWrappedBodyKernel", "_inUnchecked")]
+    [InlineData("LambdaHoldsDirectLambdaKernel", "_read")]
+    [InlineData("LambdaHoldsDirectLambdaKernel", "_inner")]
+    [InlineData("LambdaHoldsMacroBodyKernel", "_read")]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_ReadInTheBodyOfADirectLambda_TakesTheMask(string name, string local)
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), name);
+
+        Assert.Contains(local + " = [&](" + HiddenMaskParameter + ")", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain(local + "()", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain(local + "(0u)", kernel, StringComparison.Ordinal);
+    }
+
+    // A closure that reads the mask through a local function outlives the call of the lambda that makes it: the lambda takes
+    // no mask, and the closure passes 0, however the call is written in its body
+    [Theory]
+    [InlineData("LambdaReturnsClosureOfReaderKernel")]
+    [InlineData("LambdaReturnsClosureInParenthesesKernel")]
+    [InlineData("LambdaReturnsClosureInUncheckedKernel")]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LambdaReturnsClosureThatCallsAReader_TakesNoMask(string name)
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), name);
+
+        Assert.Contains("_make()", kernel, StringComparison.Ordinal);
+        Assert.Contains("_Via(0u)", kernel, StringComparison.Ordinal);
+        Assert.DoesNotContain("_Via(__curius_iteration_mask)", kernel, StringComparison.Ordinal);
+    }
+
     // The gaps: a lambda with a use other than a call, whose caller can run in another way than by a call, or that holds a
     // closure that reads the mask, takes no mask anywhere, so no call misses the argument and no closure reads the parameter
     // of a function that has returned
