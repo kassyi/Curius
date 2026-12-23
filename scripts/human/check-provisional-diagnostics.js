@@ -1,0 +1,227 @@
+#!/usr/bin/env node
+// Keeps the provisional diagnostics (CTMPxxxx, src/Compiler/Kassyi.Curius.Compiler/Diagnostics/provisional.yml) in step
+// with their issues: an entry stops a form until its issue is closed, so the entry and the issue must end together.
+// Usage:
+//   node scripts/human/check-provisional-diagnostics.js --pr <n> [--repo <owner/name>]
+//       before a merge into the default branch: fails when the merge would close an issue whose entry stays, remove the
+//       entry of an issue that stays open, or add an entry whose issue is not open (CI: review-gate.yml)
+//   node scripts/human/check-provisional-diagnostics.js --closed-issue <n> [--apply] [--repo <owner/name>]
+//       after an issue was closed: when its entry is still on the default branch, prints so; with --apply opens the
+//       issue again and comments (CI: provisional-diagnostics.yml)
+//   node scripts/human/check-provisional-diagnostics.js --self-test
+// Everything is read through the GitHub API (gh), nothing of the pull request is checked out or run.
+// Exit code: 0 in step, 1 out of step (each problem on one line of standard output), 2 the state could not be read.
+'use strict';
+
+const assert = require('assert');
+const { execFileSync } = require('child_process');
+const path = require('path');
+
+const { keyedRefs, keywordWords, lookUpClosing } = require('../agent/check-issue-refs.js');
+
+const listPath = 'src/Compiler/Kassyi.Curius.Compiler/Diagnostics/provisional.yml';
+const usage = 'Usage: check-provisional-diagnostics.js (--pr <n> | --closed-issue <n> [--apply] | --self-test) [--repo <owner/name>]';
+
+const formatId = issue => `CTMP${String(issue).padStart(4, '0')}`;
+
+// The issue number of every entry. The build reads the file with the YAML parser of the compiler; only the numbers are
+// needed here, so an entry whose number this cannot see is an error, not an entry less.
+function readIssues(text) {
+    const lines = text.split(/\r?\n/).filter(line => line.trim() !== '' && !/^\s*#/.test(line) && line.trim() !== '---');
+    const entries = lines.filter(line => /^\s*-(?:\s|$)/.test(line)).length;
+    const issues = lines
+        .map(line => /^(?:\s*-)?\s+issue:\s*(["']?)(\d{1,6})\1\s*(?:#.*)?$/.exec(line))
+        .filter(match => match !== null)
+        .map(match => Number(match[2]));
+    if (issues.length !== entries || (entries === 0 && lines.length > 0)) {
+        throw new Error(`${listPath} has ${entries} entries and ${issues.length} issue numbers that can be read.`);
+    }
+    return new Set(issues);
+}
+
+// before and after: the issues in the list of the default branch and in the merge result. closing: the issues the merge
+// closes. stateOf: the state of an issue ('OPEN', 'CLOSED', or null when it is not an issue).
+function findProblems(before, after, closing, stateOf) {
+    const problems = [];
+    for (const issue of after) {
+        if (closing.has(issue)) problems.push(`Closes #${issue} but keeps ${formatId(issue)}: remove its entry`);
+        else if (!before.has(issue) && stateOf(issue) !== 'OPEN') {
+            problems.push(`Adds ${formatId(issue)} but #${issue} is not an open issue`);
+        }
+    }
+    for (const issue of before) {
+        // An issue closed before the merge has nothing left to close
+        if (!after.has(issue) && !closing.has(issue) && stateOf(issue) === 'OPEN') {
+            problems.push(`Removes ${formatId(issue)} but does not close #${issue}`);
+        }
+    }
+    return problems;
+}
+
+function gh(args) {
+    return execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+}
+
+// The text of the list at a commit, or null when the commit has no such file
+function readList(repo, ref) {
+    try {
+        return gh(['api', '-H', 'Accept: application/vnd.github.raw+json', `repos/${repo}/contents/${listPath}?ref=${ref}`]);
+    } catch (error) {
+        if (/HTTP 404/.test(String(error.stderr))) return null;
+        throw error;
+    }
+}
+
+function readState(repo, issue) {
+    try {
+        const item = JSON.parse(gh(['api', `repos/${repo}/issues/${issue}`]));
+        return item.pull_request ? null : item.state.toUpperCase();
+    } catch (error) {
+        if (/HTTP 404|HTTP 410/.test(String(error.stderr))) return null;
+        throw error;
+    }
+}
+
+// The issues of this repository that the merge closes: those GitHub links to the body, and those a commit message names
+// with a closing keyword.
+function readClosing(repo, number) {
+    const pr = lookUpClosing(repo, number);
+    if (!pr.complete) throw new Error(`#${number} has more commits or closing links than one request reads.`);
+    const own = pr.repo.toLowerCase();
+    const keys = new Set(pr.closing.map(issue => `${issue.repo.toLowerCase()}#${issue.number}`));
+    for (const commit of pr.commits) {
+        for (const key of keyedRefs(commit.message, keywordWords, pr.repo)) keys.add(key);
+    }
+    return new Set([...keys].filter(key => key.startsWith(`${own}#`)).map(key => Number(key.split('#')[1])));
+}
+
+function checkPullRequest(repo, number) {
+    const pr = JSON.parse(gh(['api', `repos/${repo}/pulls/${number}`]));
+    if (pr.base.ref !== pr.base.repo.default_branch) {
+        // GitHub closes issues only when a commit reaches the default branch
+        console.log(`#${number} does not merge into ${pr.base.repo.default_branch}; nothing to check.`);
+        return [];
+    }
+    const merge = JSON.parse(gh(['api', `repos/${repo}/commits/refs/pull/${number}/merge`]));
+    if (!merge.parents.some(parent => parent.sha === pr.head.sha)) {
+        throw new Error(`The merge result of #${number} is not up to date with its head; run the gate again.`);
+    }
+    const beforeText = readList(repo, merge.parents[0].sha);
+    const afterText = readList(repo, merge.sha);
+    if (afterText === null && beforeText !== null) return [`Deletes ${path.posix.basename(listPath)}`];
+    const before = readIssues(beforeText ?? '');
+    const after = readIssues(afterText ?? '');
+    if (before.size === 0 && after.size === 0) return [];
+    return findProblems(before, after, readClosing(repo, number), issue => readState(repo, issue));
+}
+
+function checkClosedIssue(repo, issue, apply) {
+    const { default_branch: branch } = JSON.parse(gh(['api', `repos/${repo}`]));
+    if (!readIssues(readList(repo, branch) ?? '').has(issue)) {
+        console.log(`#${issue} has no provisional diagnostic.`);
+        return [];
+    }
+    if (readState(repo, issue) !== 'CLOSED') {
+        console.log(`#${issue} is not closed.`);
+        return [];
+    }
+    if (!apply) return [`#${issue} is closed but ${formatId(issue)} is still in ${path.posix.basename(listPath)}`];
+    gh(['issue', 'reopen', String(issue), '--repo', repo, '--comment',
+        `Opened again: \`${formatId(issue)}\` still stops this form (\`${listPath}\`). Close the issue with the pull `
+        + 'request that makes the form work and removes the entry. If the form will never work, move the entry to '
+        + '`diagnostics.yml` as a permanent diagnostic first.']);
+    console.log(`Opened #${issue} again: ${formatId(issue)} is still in the list.`);
+    return [];
+}
+
+function selfTest() {
+    const set = (...numbers) => new Set(numbers);
+    const problems = (before, after, closing, open) =>
+        findProblems(before, after, closing, issue => (open.includes(issue) ? 'OPEN' : 'CLOSED'));
+    const tests = {
+        'a file with comments only has no entry': () => {
+            assert.deepStrictEqual(readIssues('# issue: 5\r\n\r\n#   issue: 6\r\n'), set());
+            assert.deepStrictEqual(readIssues(''), set());
+        },
+        'issue numbers are read in any key order': () => {
+            const text = '- name: A\r\n  issue: 5\r\n  form: "x"\r\n- issue: "70"  # why\r\n  name: B\r\n';
+            assert.deepStrictEqual(readIssues(text), set(5, 70));
+        },
+        'an entry without a readable number is an error': () => {
+            assert.throws(() => readIssues('- name: A\n  issue: 5\n- name: B\n'), /2 entries and 1 issue/);
+            assert.throws(() => readIssues('- { name: A, issue: 5 }\n'), /1 entries and 0 issue/);
+            assert.throws(() => readIssues('issue: 5\n'), /0 entries/);
+        },
+        'closing the issue and removing the entry passes': () =>
+            assert.deepStrictEqual(problems(set(5), set(), set(5), [5]), []),
+        'closing the issue but keeping the entry fails': () =>
+            assert.deepStrictEqual(problems(set(5), set(5), set(5), [5]), ['Closes #5 but keeps CTMP0005: remove its entry']),
+        'closing the issue of an entry the same merge adds fails': () =>
+            assert.strictEqual(problems(set(), set(5), set(5), [5]).length, 1),
+        'removing the entry but not closing the issue fails': () =>
+            assert.deepStrictEqual(problems(set(5), set(), set(6), [5, 6]), ['Removes CTMP0005 but does not close #5']),
+        'removing the entry of a closed issue passes': () =>
+            assert.deepStrictEqual(problems(set(5), set(), set(), []), []),
+        'adding an entry needs an open issue': () => {
+            assert.deepStrictEqual(problems(set(), set(5), set(), [5]), []);
+            assert.deepStrictEqual(problems(set(), set(5), set(), []), ['Adds CTMP0005 but #5 is not an open issue']);
+        },
+        'an entry the merge leaves alone passes': () =>
+            assert.deepStrictEqual(problems(set(5), set(5), set(6), [5, 6]), []),
+        'closing keywords of commit messages are read': () =>
+            assert.deepStrictEqual([...keyedRefs('fix: x\n\nFixes #5', keywordWords, 'o/n')], ['o/n#5']),
+    };
+    for (const [name, test] of Object.entries(tests)) {
+        test();
+        console.log(`ok ${name}`);
+    }
+    console.log(`${Object.keys(tests).length} tests passed.`);
+}
+
+function parseArgs(argv) {
+    const options = { pr: null, closedIssue: null, apply: false, selfTest: false, repo: 'kassyi/Curius' };
+    const number = (name, value) => {
+        if (!/^[1-9]\d{0,5}$/.test(value ?? '')) throw new Error(`${name} takes a number, not ${value}.`);
+        return Number(value);
+    };
+    for (let i = 0; i < argv.length; i++) {
+        switch (argv[i]) {
+            case '--pr': options.pr = number('--pr', argv[++i]); break;
+            case '--closed-issue': options.closedIssue = number('--closed-issue', argv[++i]); break;
+            case '--apply': options.apply = true; break;
+            case '--self-test': options.selfTest = true; break;
+            case '--repo':
+                options.repo = argv[++i] ?? '';
+                if (!/^[\w.-]+\/[\w.-]+$/.test(options.repo)) throw new Error('--repo takes <owner/name>.');
+                break;
+            case '--help': case '-h': console.log(usage); process.exit(0); break;
+            default: throw new Error(`Unknown argument: ${argv[i]}\n${usage}`);
+        }
+    }
+    const modes = [options.pr !== null, options.closedIssue !== null, options.selfTest].filter(Boolean).length;
+    if (modes !== 1 || (options.apply && options.closedIssue === null)) throw new Error(usage);
+    return options;
+}
+
+function main() {
+    let problems;
+    try {
+        const options = parseArgs(process.argv.slice(2));
+        if (options.selfTest) {
+            selfTest();
+            return;
+        }
+        problems = options.pr !== null
+            ? checkPullRequest(options.repo, options.pr)
+            : checkClosedIssue(options.repo, options.closedIssue, options.apply);
+    } catch (error) {
+        console.error(String(error.stderr || error.stack || error).trim());
+        process.exit(2);
+    }
+    if (problems.length > 0) {
+        console.log(problems.join('\n'));
+        process.exit(1);
+    }
+}
+
+main();

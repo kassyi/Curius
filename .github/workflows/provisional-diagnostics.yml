@@ -1,0 +1,33 @@
+name: Provisional diagnostics
+
+# A provisional diagnostic (CTMPxxxx in src/Compiler/Kassyi.Curius.Compiler/Diagnostics/provisional.yml) stops a form until
+# its issue is closed. An issue that is closed by hand, or by a merge that review-gate did not check, while the entry is
+# still on the default branch would leave the form stopped with nobody working on it: this workflow opens such an issue
+# again and says why. Moving the entry to diagnostics.yml first is the way to decide that the form will never work.
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  reopen:
+    name: Reopen an issue with a provisional diagnostic
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the closed issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: node scripts/human/check-provisional-diagnostics.js --closed-issue "$ISSUE" --apply --repo "$REPO"

@@ -66,6 +66,7 @@ but follow the same language and convention rules (§1, §3).
 | ----- | ----- |
 | `node scripts/agent/check-internal-names.js` | Lists `__curius_*` names in snapshot output that no YAML, Prelude, NativeApi YAML or source spelling explains |
 | `node scripts/agent/manage-diagnostics.js --next-id` / `--check-gaps` / `--check-docs` | Next free `CURIxxxx` ID, gaps in the IDs, diagnostics without a doc page |
+| `node scripts/human/check-provisional-diagnostics.js (--pr <n> \| --closed-issue <n> [--apply] \| --self-test) [--repo <owner/name>]` | Keeps `provisional.yml` (CTMPxxxx) in step with its issues: `--pr` fails when the merge closes an issue but keeps its entry, removes the entry of an issue it leaves open, or adds an entry without an open issue (CI: `review-gate.yml`); `--closed-issue --apply` opens an issue again whose entry is still on `main` (CI: `provisional-diagnostics.yml`) |
 | `node scripts/human/test-doc-snippet.js <snippet> [--assemblies A,B]` | Runs a doc snippet as a DocTest with exactly the given project references (`just doctest`) |
 | `node scripts/human/coverage-diff.js [--run] [--base <ref>] [--coverage <file\|dir>]` | Lists the lines changed since `<ref>` (default `main`) that no test executed, from the merged cobertura reports (`just coverage-diff`) |
 | `node scripts/human/compare-barrier-models.js --base <dir> --stack <dir> [--models native\|managed\|both] [--allow <file>] [--report <file>] [--allow-no-stack-launches]` | Compares JSONL records of default and stack builds (`just diff-barrier-models` uses `--run`; `--self-test`) |
