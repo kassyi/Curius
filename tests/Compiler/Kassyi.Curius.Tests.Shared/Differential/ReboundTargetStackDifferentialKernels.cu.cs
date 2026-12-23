@@ -1,3 +1,4 @@
+using System;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -533,6 +534,23 @@ public static partial class ReboundTargetStackDifferentialKernels
         result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d.X;
     }
 
+    // Only the second target goes through r
+    [GpuKernel]
+    public static void ConditionalSecondTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ReboundTargetPlain d = default;
+        ref ReboundTargetPlain r = ref a;
+        (d.X, r.X) = (ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1, 2);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d.X;
+    }
+
     // The condition binds r again, and the first target is a property with a setter
     [GpuKernel]
     public static void ConditionValueKernel(int[] result)
@@ -583,6 +601,96 @@ public static partial class ReboundTargetStackDifferentialKernels
         (r.X, v[ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 1, 0) : 0]) =
             (ThreadIndex.X >= 0 ? Warp.ShuffleSync(Full, 5, 0) : 1, 3);
         result[ThreadIndex.X] = a.X * 100 + b.X * 10 + v[1];
+    }
+
+    // The setter runs on the element that r.X selected first
+    [GpuKernel]
+    public static void SpanSetterKernel(int[] result, ReboundTargetPlain[] cells)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        b.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        Span<ReboundTargetPlain> w = cells.AsSpan(ThreadIndex.X * 2, 2);
+        w[r.X].Value = (r = ref b).X + Warp.ShuffleSync(Full, 5, 0);
+        result[ThreadIndex.X] = w[0].X * 1000 + w[1].X * 100 + a.X * 10 + b.X;
+    }
+
+    // So it does when the split is on one branch
+    [GpuKernel]
+    public static void ConditionalSpanSetterKernel(int[] result, ReboundTargetPlain[] cells)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        b.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        Span<ReboundTargetPlain> w = cells.AsSpan(ThreadIndex.X * 2, 2);
+        w[r.X].Value = ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1;
+        result[ThreadIndex.X] = w[0].X * 1000 + w[1].X * 100 + a.X * 10 + b.X;
+    }
+
+    // The index of an indexer on a span element is read before the value
+    [GpuKernel]
+    public static void SpanIndexerKernel(int[] result, ReboundTargetPlain[] cells)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        b.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        Span<ReboundTargetPlain> w = cells.AsSpan(ThreadIndex.X * 2, 2);
+        w[r.X][r.X] = (r = ref b).X + Warp.ShuffleSync(Full, 5, 0);
+        result[ThreadIndex.X] = w[0].X * 1000 + w[1].X * 100 + a.X * 10 + b.X;
+    }
+
+    // A setter on a span element in a deconstruction, in front of a target through r
+    [GpuKernel]
+    public static void SpanSetterTargetKernel(int[] result, ReboundTargetPlain[] cells)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        b.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        Span<ReboundTargetPlain> w = cells.AsSpan(ThreadIndex.X * 2, 2);
+        (w[r.X].Value, r.X) = ((r = ref b).X + Warp.ShuffleSync(Full, 5, 0), 2);
+        result[ThreadIndex.X] = w[0].X * 1000 + w[1].X * 100 + a.X * 10 + b.X;
+    }
+
+    // The same with a conditional in the value
+    [GpuKernel]
+    public static void ConditionalSpanSetterTargetKernel(int[] result, ReboundTargetPlain[] cells)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        b.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        Span<ReboundTargetPlain> w = cells.AsSpan(ThreadIndex.X * 2, 2);
+        (w[r.X].Value, r.X) = (ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1, 2);
+        result[ThreadIndex.X] = w[0].X * 1000 + w[1].X * 100 + a.X * 10 + b.X;
     }
 #endif
 }

@@ -22,6 +22,13 @@ internal enum DeconstructionTargetKind
     /// </summary>
     Reference,
 
+    /// <summary>
+    /// A setter on a variable that a span indexer or a call selects (<c>span[i].P</c>): the variable is bound to a
+    /// reference before the value, and the indices of an indexer are evaluated after it. Only
+    /// <see cref="DeconstructionTargets.ClassifyRebinding"/> gives it.
+    /// </summary>
+    SetterOnReference,
+
     /// <summary>A tuple of targets: its leaves are classified one by one.</summary>
     Nested,
 
@@ -62,16 +69,47 @@ internal static class DeconstructionTargets
     }
 
     /// <summary>
-    /// The kind of <paramref name="target"/>, the target of a simple or compound assignment: <see cref="Classify"/>, and
-    /// a setter on the variable that a ref assignment yields (<c>(r = ref p).P</c>) has parts.
+    /// The kind of <paramref name="target"/>, a target of an assignment that holds a ref assignment, on the stack models:
+    /// <see cref="Classify"/>, and the setters that it does not know. One on the variable that a ref assignment yields
+    /// (<c>(r = ref p).P</c>) has parts, and one on a variable selected by reference (<c>span[i].P</c>) is a
+    /// <see cref="DeconstructionTargetKind.SetterOnReference"/>.
     /// </summary>
-    public static DeconstructionTargetKind ClassifySingle(ExpressionSyntax target, SemanticModel model)
+    public static DeconstructionTargetKind ClassifyRebinding(ExpressionSyntax target, SemanticModel model)
     {
         var kind = Classify(target, model);
-        return kind == DeconstructionTargetKind.Unknown && IsThroughRefAssignment(target)
-            ? DeconstructionTargetKind.ValueParts
-            : kind;
+        if (kind != DeconstructionTargetKind.Unknown)
+        {
+            return kind;
+        }
+
+        if (IsThroughRefAssignment(target))
+        {
+            return DeconstructionTargetKind.ValueParts;
+        }
+
+        return AccessorReceiver(target.UnwrapParenthesesAndNullForgiving(), model) is { } receiver &&
+               SpilledArguments.SelectsByReference(receiver, model)
+            ? DeconstructionTargetKind.SetterOnReference
+            : DeconstructionTargetKind.Unknown;
     }
+
+    /// <summary>
+    /// The receiver of <paramref name="target"/>, a property or an indexer without its wrappers, or
+    /// <see langword="null"/> when it is not one or has no receiver.
+    /// </summary>
+    public static ExpressionSyntax? AccessorReceiver(ExpressionSyntax target, SemanticModel model) => target switch
+    {
+        MemberAccessExpressionSyntax member when model.GetSymbol(member) is IPropertySymbol => member.Expression,
+        ElementAccessExpressionSyntax element when model.GetSymbol(element) is IPropertySymbol => element.Expression,
+        _ => null
+    };
+
+    /// <summary>
+    /// Whether <paramref name="location"/> already goes through the references and temporaries of
+    /// <see cref="ConditionalEvaluationRewriter"/>.
+    /// </summary>
+    public static bool IsBound(ExpressionSyntax location) =>
+        location.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind);
 
     /// <summary>
     /// The targets of <paramref name="targets"/> that are not tuples, in the order C# evaluates them: nested tuples are
@@ -210,14 +248,7 @@ internal static class DeconstructionTargets
     private static DeconstructionTargetKind ClassifyAccessor(ExpressionSyntax target, ExpressionSyntax leaf,
         SemanticModel model)
     {
-        var receiver = target switch
-        {
-            MemberAccessExpressionSyntax member when model.GetSymbol(member) is IPropertySymbol => member.Expression,
-            ElementAccessExpressionSyntax element when model.GetSymbol(element) is IPropertySymbol =>
-                element.Expression,
-            _ => null
-        };
-        if (receiver is null || SpilledArguments.SelectsByReference(receiver, model))
+        if (AccessorReceiver(target, model) is not { } receiver || SpilledArguments.SelectsByReference(receiver, model))
         {
             return DeconstructionTargetKind.Unknown;
         }
