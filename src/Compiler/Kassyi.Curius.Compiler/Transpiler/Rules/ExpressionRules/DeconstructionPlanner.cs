@@ -251,11 +251,28 @@ internal static class DeconstructionPlanner
             new DeconstructionTarget(node, default, default),
         // C# names every target location (an array element with its null and bounds check, ldelema) before it evaluates
         // the values, unlike a simple assignment, which checks its element when it stores
-        ExpressionSyntax expression => new DeconstructionTarget(expression,
-            ExpressionEffects.OfLocation(expression, model),
-            ExpressionEffects.RootOf(expression, model), MemberEffects.IsRefPropertyAccess(expression, model)),
+        ExpressionSyntax expression => CreateLocationTarget(WithoutNullForgiving(expression), model),
         _ => default
     };
+
+    private static DeconstructionTarget CreateLocationTarget(ExpressionSyntax location, SemanticModel model) =>
+        new(location, ExpressionEffects.OfLocation(location, model), ExpressionEffects.RootOf(location, model),
+            MemberEffects.IsRefPropertyAccess(location, model));
+
+    // x! is the variable x, and a property behind it is still written by its setter. The parentheses inside stay: C++
+    // reads c ? x : y = v as c ? x : (y = v)
+    private static ExpressionSyntax WithoutNullForgiving(ExpressionSyntax target)
+    {
+        while (target.UnwrapParentheses() is PostfixUnaryExpressionSyntax
+               {
+                   RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+               } suppressed)
+        {
+            target = suppressed.Operand;
+        }
+
+        return target;
+    }
 
     // The element types of a tuple type, flattened as the left side is nested
     private static void AddElementTypes(SyntaxNode left, ITypeSymbol? type, ImmutableArray<ITypeSymbol>.Builder types)
