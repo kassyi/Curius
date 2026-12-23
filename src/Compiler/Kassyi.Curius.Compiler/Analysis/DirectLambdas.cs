@@ -4,10 +4,11 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The lambdas that the code around them calls directly: every call of a direct lambda is a call that is written there, with
-/// that lambda as its only possible target. Such a lambda can take a hidden parameter, as a local function does.
+/// that lambda as its only possible target, and each callable that holds such a call is only called itself. Such a lambda
+/// can take a hidden parameter, as a local function does.
 /// </summary>
 /// <remarks>
-/// Both tables are closed: a form that they do not list makes the lambda not direct, so a lambda is never half direct (a
+/// The tables are closed: a form that they do not list makes the lambda not direct, so a lambda is never half direct (a
 /// call that misses the hidden argument). A lambda that is not direct is emitted without a hidden parameter.
 /// <list type="table">
 /// <listheader><term>Where the lambda or anonymous method is written</term><description>Direct</description></listheader>
@@ -24,8 +25,22 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <c>in</c>, <c>+=</c>, a comparison, <c>nameof(f)</c>, a returned value, another member of the delegate, anything
 /// else</term><description>no</description></item>
 /// </list>
+/// <list type="table">
+/// <listheader><term>A callable that holds a call of <c>f</c>, inside the scope of <c>f</c></term><description>Direct</description></listheader>
+/// <item><term>A local function, or a lambda that a local holds</term><description>when it is only called, and so is each
+/// callable that holds a call of it</description></item>
+/// <item><term>The body of a macro (<c>Gpu.ForUnroll</c> and the like)</term><description>yes, it is written in
+/// place</description></item>
+/// <item><term>A local function that is converted to a delegate, a returned lambda, an argument, anything
+/// else</term><description>no</description></item>
+/// </list>
+/// [WHY] A callable that calls <c>f</c> takes the hidden parameter as well, to pass it on. One that also runs through a
+/// delegate would be called without the argument, and a closure that outlives the callable would read a parameter that has
+/// ended.
+/// <para>
 /// <see cref="DelegateSingleTarget"/> asks less: that nothing writes the local again. The lambda that it gives may also run
 /// through a copy of the delegate, so its calls are not all known.
+/// </para>
 /// </remarks>
 internal static class DirectLambdas
 {
@@ -63,7 +78,7 @@ internal static class DirectLambdas
                original == node;
     }
 
-    // The lambda that the local holds from its declaration on, when every use of the local is a call of it
+    // The lambda that the local holds from its declaration on, when it is direct
     private static bool TryGetHeld(ILocalSymbol local, Compilation compilation,
         [NotNullWhen(true)] out AnonymousFunctionExpressionSyntax? lambda)
     {
@@ -79,23 +94,83 @@ internal static class DirectLambdas
 
     private static AnonymousFunctionExpressionSyntax? Find(ILocalSymbol local, Compilation compilation)
     {
-        if (local is not { IsRef: false, Type.TypeKind: TypeKind.Delegate } ||
-            local.DeclaringSyntaxReferences is not [var reference] ||
-            reference.GetSyntax() is not VariableDeclaratorSyntax { Initializer.Value: { } value } declarator ||
-            !compilation.ContainsSyntaxTree(declarator.SyntaxTree))
+        var calls = new List<SimpleNameSyntax>();
+        return GetHeld(local, compilation) is { } held &&
+               compilation.GetCachedSemanticModel(held.Lambda.SyntaxTree) is var model &&
+               TryAddCalls(local, held.Scope, model, calls) &&
+               AreCallersOnlyCalled(calls, held.Scope, model)
+            ? held.Lambda
+            : null;
+    }
+
+    // The lambda that the local is declared with, and the node that holds every use of the local
+    private static (AnonymousFunctionExpressionSyntax Lambda, SyntaxNode Scope)? GetHeld(ILocalSymbol local,
+        Compilation compilation) =>
+        local is { IsRef: false, Type.TypeKind: TypeKind.Delegate } &&
+        local.DeclaringSyntaxReferences is [var reference] &&
+        reference.GetSyntax() is VariableDeclaratorSyntax { Initializer.Value: { } value } declarator &&
+        compilation.ContainsSyntaxTree(declarator.SyntaxTree) &&
+        GetLambda(value, local.Type, compilation.GetCachedSemanticModel(declarator.SyntaxTree)) is { } lambda &&
+        GetScope(declarator.Parent?.Parent) is { } scope
+            ? (lambda, scope)
+            : null;
+
+    // Whether each callable that holds one of the calls is only called itself, up to the scope of the lambda. The list grows
+    // by the calls of those callables, whose own callers must be only called as well
+    private static bool AreCallersOnlyCalled(List<SimpleNameSyntax> calls, SyntaxNode scope, SemanticModel model)
+    {
+        var callers = new HashSet<SyntaxNode>();
+        for (var i = 0; i < calls.Count; i++)
         {
-            return null;
+            for (var node = calls[i].Parent; node is not null && node != scope; node = node.Parent)
+            {
+                // The body of a macro (Gpu.ForUnroll and the like) is written in place: it is no callable of its own
+                if (ActiveMaskIterationPlanner.IsNestedCallable(node) &&
+                    !GpuMacroClassifier.ClassifyBody(node, model).HasBody &&
+                    callers.Add(node) &&
+                    !TryAddCallsOf(node, model, calls))
+                {
+                    return false;
+                }
+            }
         }
 
-        var model = compilation.GetCachedSemanticModel(declarator.SyntaxTree);
-        return GetLambda(value, local.Type, model) is { } lambda &&
-               GetScope(declarator) is { } scope &&
-               !scope.DescendantNodes()
-                   .AsStackEnumerable()
-                   .OfType<IdentifierNameSyntax>()
-                   .Any((model, local), static (identifier, state) => IsUseOtherThanCall(identifier, state.model, state.local))
-            ? lambda
-            : null;
+        return true;
+    }
+
+    // Adds the calls of a local function or of a lambda that a local holds; false when it can run in another way
+    private static bool TryAddCallsOf(SyntaxNode callable, SemanticModel model, List<SimpleNameSyntax> calls) =>
+        callable is LocalFunctionStatementSyntax function
+            ? model.GetDeclaredSymbol(function) is { } symbol &&
+              GetScope(function) is { } functionScope &&
+              TryAddCalls(symbol, functionScope, model, calls)
+            : GetDeclarator(callable) is { } declarator &&
+              model.GetDeclaredSymbol(declarator) is ILocalSymbol local &&
+              GetHeld(local, model.Compilation) is { } held &&
+              held.Lambda == callable &&
+              TryAddCalls(local, held.Scope, model, calls);
+
+    // Adds the uses of the local or local function in its scope; false when one of them is not a call of it
+    private static bool TryAddCalls(ISymbol callable, SyntaxNode scope, SemanticModel model, List<SimpleNameSyntax> calls)
+    {
+        foreach (var node in scope.DescendantNodes())
+        {
+            if (node is not SimpleNameSyntax name ||
+                name.Identifier.ValueText != callable.Name ||
+                !SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(name).Symbol?.OriginalDefinition, callable))
+            {
+                continue;
+            }
+
+            if (!IsCall(name, callable, model))
+            {
+                return false;
+            }
+
+            calls.Add(name);
+        }
+
+        return true;
     }
 
     // The lambda in the initializer of a local of the type, through parentheses and casts to that type
@@ -129,14 +204,17 @@ internal static class DirectLambdas
         return node is EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator } ? declarator : null;
     }
 
-    // The node that holds every use of the local: the list of statements that declares it, which is the whole switch for a
-    // section of it, or the statement that declares it in its head (for, using, fixed)
-    private static SyntaxNode? GetScope(VariableDeclaratorSyntax declarator) =>
-        declarator.Parent?.Parent switch
+    // The node that holds every use of what the statement declares: the list of statements around it, which is the whole
+    // switch for a section of it, or the statement itself when it declares a local in its head (for, using, fixed)
+    private static SyntaxNode? GetScope(SyntaxNode? declaration) =>
+        declaration switch
         {
-            LocalDeclarationStatementSyntax { Parent: SwitchSectionSyntax { Parent: { } switchStatement } } => switchStatement,
-            LocalDeclarationStatementSyntax { Parent: LabeledStatementSyntax label } => GetScopeOfLabeled(label),
-            LocalDeclarationStatementSyntax statement => statement.Parent,
+            LocalDeclarationStatementSyntax or LocalFunctionStatementSyntax => declaration.Parent switch
+            {
+                SwitchSectionSyntax { Parent: { } switchStatement } => switchStatement,
+                LabeledStatementSyntax label => GetScopeOfLabeled(label),
+                var parent => parent
+            },
             { } head => head,
             null => null
         };
@@ -152,12 +230,12 @@ internal static class DirectLambdas
         return node is SwitchSectionSyntax ? node.Parent : node;
     }
 
-    private static bool IsUseOtherThanCall(IdentifierNameSyntax identifier, SemanticModel model, ILocalSymbol local) =>
-        identifier.Identifier.ValueText == local.Name &&
-        SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(identifier).Symbol, local) &&
-        !(model.GetOperation(identifier) is ILocalReferenceOperation { Parent: IInvocationOperation call } use &&
-          call.Instance == use &&
-          GetCalledLocal(call) is not null);
+    private static bool IsCall(SimpleNameSyntax name, ISymbol callable, SemanticModel model) =>
+        callable is ILocalSymbol
+            ? model.GetOperation(name) is ILocalReferenceOperation { Parent: IInvocationOperation call } use &&
+              call.Instance == use &&
+              GetCalledLocal(call) is not null
+            : name.Parent is InvocationExpressionSyntax invocation && invocation.Expression == name;
 
     // f of f(...) and f.Invoke(...), which are one operation
     private static ILocalSymbol? GetCalledLocal(IInvocationOperation call) =>

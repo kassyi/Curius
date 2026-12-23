@@ -373,4 +373,35 @@ public static partial class WarpActiveMaskNestedCallableCudaKernels
             });
         }
     }
+
+    // Calls of a lambda by a callable that can run in another way than by a call, outside any loop. Slots: 0 a returned
+    // lambda, 1 a converted local function, 2 a returned lambda that calls a local function, 3 a local function passed on
+    [GpuKernel]
+    public static void LambdaCalledByStoredCallersKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> first = () => Warp.ActiveMask();
+        Func<uint> second = () => Warp.ActiveMask();
+        Func<uint> third = () => Warp.ActiveMask();
+        Func<uint> fourth = () => Warp.ActiveMask();
+        Func<uint> Make() => () => first();
+        uint Via() => second();
+        uint Inner() => third();
+        Func<uint> MakeInner() => () => Inner();
+        uint Passed() => fourth();
+
+        var made = Make();
+        Func<uint> converted = Via;
+        var madeInner = MakeInner();
+        if ((t & 3) == 1)
+        {
+            result[t] = made();
+            result[t + 32] = converted();
+            result[t + 64] = madeInner();
+            result[t + 96] = CallStored(Passed);
+        }
+    }
+
+    [GpuDeviceFunction]
+    public static uint CallStored(Func<uint> function) => function();
 }
