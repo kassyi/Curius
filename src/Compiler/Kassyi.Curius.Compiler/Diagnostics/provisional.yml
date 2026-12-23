@@ -10,6 +10,9 @@
 # entry in the pull request that closes the issue: review-gate fails when only one of the two happens. An issue that is
 # closed while its entry is still here is opened again.
 #
+# Every entry needs an input that shows its form, TestCases/Provisional/<ID>.cu.cs of the shared compiler tests: a test
+# checks that the analyzers report it as an error and that the generated source has its #error, in both dialects.
+#
 # Every key is required, one per line. Keep the entries in ascending order of issue.
 #
 #   name:       the CuriusDiagnostics member; a C# identifier, unique in both files
