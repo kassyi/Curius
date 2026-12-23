@@ -8,6 +8,9 @@
 //   node scripts/human/check-provisional-diagnostics.js --closed-issue <n> [--apply] [--repo <owner/name>]
 //       after an issue was closed: when its entry is still on the default branch, prints so; with --apply opens the
 //       issue again and comments (CI: provisional-diagnostics.yml)
+//   node scripts/human/check-provisional-diagnostics.js --all-issues [--apply] [--repo <owner/name>]
+//       after the list changed on the default branch: the same for the issue of every entry, which finds an issue that
+//       was closed between the check of the pull request and its merge (CI: provisional-diagnostics.yml)
 //   node scripts/human/check-provisional-diagnostics.js --self-test
 // Everything is read through the GitHub API (gh), nothing of the pull request is checked out or run.
 // Exit code: 0 in step, 1 out of step (each problem on one line of standard output), 2 the state could not be read.
@@ -20,7 +23,8 @@ const path = require('path');
 const { keyedRefs, keywordWords, lookUpClosing } = require('../agent/check-issue-refs.js');
 
 const listPath = 'src/Compiler/Kassyi.Curius.Compiler/Diagnostics/provisional.yml';
-const usage = 'Usage: check-provisional-diagnostics.js (--pr <n> | --closed-issue <n> [--apply] | --self-test) [--repo <owner/name>]';
+const usage = 'Usage: check-provisional-diagnostics.js '
+    + '(--pr <n> | --closed-issue <n> [--apply] | --all-issues [--apply] | --self-test) [--repo <owner/name>]';
 
 const formatId = issue => `CTMP${String(issue).padStart(4, '0')}`;
 
@@ -58,9 +62,9 @@ function findProblems(before, after, closing, stateOf) {
     return problems;
 }
 
-function gh(args) {
-    return execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
-}
+// The self-test replaces it
+let gh = args =>
+    execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
 
 // The text of the list at a commit, or null when the commit has no such file
 function readList(repo, ref) {
@@ -102,6 +106,10 @@ function checkPullRequest(repo, number) {
         console.log(`#${number} does not merge into ${pr.base.repo.default_branch}; nothing to check.`);
         return [];
     }
+    // Without an entry on either side the merge has none. Most pull requests end here: GitHub makes the merge result some
+    // time after a push, and not at all while there are conflicts, and neither may fail a gate that has nothing to check.
+    const hasEntries = ref => readIssues(readList(repo, ref) ?? '').size > 0;
+    if (!hasEntries(pr.base.ref) && !hasEntries(pr.head.sha)) return [];
     const merge = JSON.parse(gh(['api', `repos/${repo}/commits/refs/pull/${number}/merge`]));
     if (!merge.parents.some(parent => parent.sha === pr.head.sha)) {
         throw new Error(`The merge result of #${number} is not up to date with its head; run the gate again.`);
@@ -115,14 +123,19 @@ function checkPullRequest(repo, number) {
     return findProblems(before, after, readClosing(repo, number), issue => readState(repo, issue));
 }
 
-function checkClosedIssue(repo, issue, apply) {
+function readDefaultList(repo) {
     const { default_branch: branch } = JSON.parse(gh(['api', `repos/${repo}`]));
-    if (!readIssues(readList(repo, branch) ?? '').has(issue)) {
-        console.log(`#${issue} has no provisional diagnostic.`);
-        return [];
-    }
+    return readIssues(readList(repo, branch) ?? '');
+}
+
+function checkClosedIssue(repo, issue, apply) {
+    // The state first: a merge that closes the issue has already changed the list by then
     if (readState(repo, issue) !== 'CLOSED') {
         console.log(`#${issue} is not closed.`);
+        return [];
+    }
+    if (!readDefaultList(repo).has(issue)) {
+        console.log(`#${issue} has no provisional diagnostic.`);
         return [];
     }
     if (!apply) return [`#${issue} is closed but ${formatId(issue)} is still in ${path.posix.basename(listPath)}`];
@@ -134,7 +147,31 @@ function checkClosedIssue(repo, issue, apply) {
     return [];
 }
 
+function checkAllIssues(repo, apply) {
+    return [...readDefaultList(repo)].flatMap(issue => checkClosedIssue(repo, issue, apply));
+}
+
 function selfTest() {
+    // Answers gh from a table: the lists by ref, the merge parents, and the states of the issues in the order of the calls
+    const withGh = (answers, run) => {
+        const calls = [];
+        const real = gh;
+        gh = args => {
+            const url = args.find(arg => arg.startsWith('repos/')) ?? args.slice(0, 3).join(' ');
+            calls.push(url);
+            const key = Object.keys(answers).find(name => url.endsWith(name));
+            if (key === undefined) throw Object.assign(new Error(url), { stderr: 'HTTP 404' });
+            return typeof answers[key] === 'string' ? answers[key] : JSON.stringify(answers[key]);
+        };
+        try {
+            return { result: run(), calls };
+        } finally {
+            gh = real;
+        }
+    };
+    const pull = { base: { ref: 'main', repo: { default_branch: 'main' } }, head: { sha: 'new' } };
+    const oldMerge = { sha: 'm', parents: [{ sha: 'b' }, { sha: 'old' }] };
+    const entry = '- name: A\n  issue: 5\n';
     const set = (...numbers) => new Set(numbers);
     const problems = (before, after, closing, open) =>
         findProblems(before, after, closing, issue => (open.includes(issue) ? 'OPEN' : 'CLOSED'));
@@ -168,6 +205,38 @@ function selfTest() {
         },
         'an entry the merge leaves alone passes': () =>
             assert.deepStrictEqual(problems(set(5), set(5), set(6), [5, 6]), []),
+        'without entries the merge result is not needed': () => {
+            const answers = { '/pulls/1': pull, '/pull/1/merge': oldMerge, '?ref=main': '# none\n' };
+            assert.deepStrictEqual(withGh(answers, () => checkPullRequest('o/n', 1)).result, []);
+        },
+        'with an entry an old merge result is an error': () => {
+            for (const ref of ['?ref=main', '?ref=new']) {
+                const answers = { '/pulls/1': pull, '/pull/1/merge': oldMerge, [ref]: entry };
+                assert.throws(() => withGh(answers, () => checkPullRequest('o/n', 1)), /not up to date/);
+            }
+        },
+        'a closed issue is opened again only while its entry is on the default branch': () => {
+            const answers = { 'o/n': { default_branch: 'main' }, '/issues/5': { state: 'closed' }, 'issue reopen 5': '' };
+            const reopened = list => withGh({ ...answers, '?ref=main': list }, () => checkClosedIssue('o/n', 5, true))
+                .calls.includes('issue reopen 5');
+            assert.strictEqual(reopened(entry), true);
+            assert.strictEqual(reopened('# none\n'), false);
+        },
+        'the state is read before the list': () => {
+            const answers = { 'o/n': { default_branch: 'main' }, '/issues/5': { state: 'closed' }, '?ref=main': '' };
+            const { calls } = withGh(answers, () => checkClosedIssue('o/n', 5, true));
+            assert.match(calls[0], /issues\/5$/);
+        },
+        'every entry of a closed issue is found': () => {
+            const answers = {
+                'o/n': { default_branch: 'main' },
+                '/issues/5': { state: 'closed' },
+                '/issues/6': { state: 'open' },
+                '?ref=main': `${entry}- name: B\n  issue: 6\n`,
+            };
+            const { result } = withGh(answers, () => checkAllIssues('o/n', false));
+            assert.deepStrictEqual(result, ['#5 is closed but CTMP0005 is still in provisional.yml']);
+        },
         'closing keywords of commit messages are read': () =>
             assert.deepStrictEqual([...keyedRefs('fix: x\n\nFixes #5', keywordWords, 'o/n')], ['o/n#5']),
     };
@@ -179,7 +248,7 @@ function selfTest() {
 }
 
 function parseArgs(argv) {
-    const options = { pr: null, closedIssue: null, apply: false, selfTest: false, repo: 'kassyi/Curius' };
+    const options = { pr: null, closedIssue: null, allIssues: false, apply: false, selfTest: false, repo: 'kassyi/Curius' };
     const number = (name, value) => {
         if (!/^[1-9]\d{0,5}$/.test(value ?? '')) throw new Error(`${name} takes a number, not ${value}.`);
         return Number(value);
@@ -188,6 +257,7 @@ function parseArgs(argv) {
         switch (argv[i]) {
             case '--pr': options.pr = number('--pr', argv[++i]); break;
             case '--closed-issue': options.closedIssue = number('--closed-issue', argv[++i]); break;
+            case '--all-issues': options.allIssues = true; break;
             case '--apply': options.apply = true; break;
             case '--self-test': options.selfTest = true; break;
             case '--repo':
@@ -198,8 +268,10 @@ function parseArgs(argv) {
             default: throw new Error(`Unknown argument: ${argv[i]}\n${usage}`);
         }
     }
-    const modes = [options.pr !== null, options.closedIssue !== null, options.selfTest].filter(Boolean).length;
-    if (modes !== 1 || (options.apply && options.closedIssue === null)) throw new Error(usage);
+    const reopens = options.closedIssue !== null || options.allIssues;
+    const modes = [options.pr !== null, options.closedIssue !== null, options.allIssues, options.selfTest]
+        .filter(Boolean).length;
+    if (modes !== 1 || (options.apply && !reopens)) throw new Error(usage);
     return options;
 }
 
@@ -211,9 +283,9 @@ function main() {
             selfTest();
             return;
         }
-        problems = options.pr !== null
-            ? checkPullRequest(options.repo, options.pr)
-            : checkClosedIssue(options.repo, options.closedIssue, options.apply);
+        if (options.pr !== null) problems = checkPullRequest(options.repo, options.pr);
+        else if (options.allIssues) problems = checkAllIssues(options.repo, options.apply);
+        else problems = checkClosedIssue(options.repo, options.closedIssue, options.apply);
     } catch (error) {
         console.error(String(error.stderr || error.stack || error).trim());
         process.exit(2);
