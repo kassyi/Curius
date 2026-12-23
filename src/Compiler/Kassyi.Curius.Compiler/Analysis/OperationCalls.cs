@@ -77,18 +77,25 @@ internal static class OperationCalls
     /// <summary>
     /// Whether <paramref name="reference"/> reads and/or writes its property or indexer according to its parent operation.
     /// </summary>
-    public static (bool Reads, bool Writes) GetAccessorUsage(IPropertyReferenceOperation reference)
+    public static (bool Reads, bool Writes) GetAccessorUsage(IPropertyReferenceOperation reference) =>
+        GetAccessorUsage(reference, reference.Property);
+
+    /// <summary>
+    /// Whether <paramref name="use"/>, which stands for a reference to <paramref name="property"/> (the reference, its flow
+    /// capture, or an implicit indexer that calls it), reads and/or writes the property according to its parent operation.
+    /// </summary>
+    public static (bool Reads, bool Writes) GetAccessorUsage(IOperation use, IPropertySymbol property)
     {
-        if (reference.Property.RefKind != RefKind.None)
+        if (property.RefKind != RefKind.None)
         {
             return (true, false);
         }
 
-        return reference.Parent switch
+        return use.Parent switch
         {
-            ISimpleAssignmentOperation assignment when assignment.Target == reference => (false, true),
-            ICompoundAssignmentOperation compound when compound.Target == reference => (true, true),
-            ICoalesceAssignmentOperation coalesce when coalesce.Target == reference => (true, true),
+            ISimpleAssignmentOperation assignment when assignment.Target == use => (false, true),
+            ICompoundAssignmentOperation compound when compound.Target == use => (true, true),
+            ICoalesceAssignmentOperation coalesce when coalesce.Target == use => (true, true),
             IIncrementOrDecrementOperation => (true, true),
             ITupleOperation tuple when ParameterChanges.IsDeconstructionTarget(tuple) => (false, true),
             _ => (true, false)
