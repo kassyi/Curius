@@ -147,10 +147,13 @@ public static class ManagedStackRunner
     {
         ArgumentNullException.ThrowIfNull(thread);
         var geometry = new LaunchGeometry(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ);
-        var totalThreads = LaunchLimits.GetManagedContextCount(
-            geometry.TotalBlocks, blockDimX, blockDimY, blockDimZ, kernelName);
+        var totalThreads = 0;
         if (cooperative)
         {
+            // Every block of a cooperative kernel is running at once, so the contexts of the grid are in one array.
+            // The other kernels run one block at a time, whatever the size of the grid
+            totalThreads = LaunchLimits.GetManagedContextCount(
+                geometry.TotalBlocks, blockDimX, blockDimY, blockDimZ, kernelName);
             CooperativeStackBudget.Check(
                 geometry.TotalBlocks, geometry.ThreadsPerBlock, ManagedStackThreadPool.Instance.IdleThreadCount,
                 kernelName);
@@ -201,8 +204,7 @@ public static class ManagedStackRunner
         var orderProvider = s_threadOrder.Value;
         var seen = orderProvider is not null ? new bool[threadsPerBlock] : null;
         // [WHY] Nothing that can throw sits between the start of the grid and the try that ends it
-        ManagedGpuContext.InitializeGrid(checked((int)geometry.TotalBlocks), sharedMemBytes, blocksRunInPhases: false,
-            ranges);
+        ManagedGpuContext.InitializeGrid(geometry.TotalBlocks, sharedMemBytes, blocksRunInPhases: false, ranges);
         // The grid may have begun on a state of its own (a launch of this thread was running)
         launch.State = ManagedGpuContext.ShareBlockState();
         t_launchCount++;
@@ -524,7 +526,7 @@ public static class ManagedStackRunner
         {
             var blockContext = geometry.ContextOf(block * threadsPerBlock);
             ManagedGpuContext.RaceBeginBlock(blockContext.BlockIdxX, blockContext.BlockIdxY, blockContext.BlockIdxZ,
-                blockContext.BlockDimX, blockContext.BlockDimY, (int)block);
+                blockContext.BlockDimX, blockContext.BlockDimY, block);
             if (launch.ReachesWarpCollective)
             {
                 ManagedGpuContext.RaceEnsureWarpArrays();
@@ -670,7 +672,7 @@ public static class ManagedStackRunner
             var roundInfo = new ManagedStackRound(
                 dimensions.GridDimX, dimensions.GridDimY, dimensions.GridDimZ,
                 dimensions.BlockDimX, dimensions.BlockDimY, dimensions.BlockDimZ,
-                checked((int)block), round, phase, threadsPerBlock);
+                block, round, phase, threadsPerBlock);
             return GetOrder(orderProvider, roundInfo, seen);
         }
 
@@ -698,7 +700,7 @@ internal readonly record struct ManagedStackRound(
     uint BlockDimX,
     uint BlockDimY,
     uint BlockDimZ,
-    int BlockIndex,
+    long BlockIndex,
     int Round,
     int Phase,
     int ThreadCount
