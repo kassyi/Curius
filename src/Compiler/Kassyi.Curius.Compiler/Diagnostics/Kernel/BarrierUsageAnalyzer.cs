@@ -101,7 +101,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var assignment = (AssignmentExpressionSyntax)context.Node;
         if (StateMachineOnlyFormFinder.FindRefReturnTargetValue(
                 assignment, context.SemanticModel, models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnlyKernel(context, models))
+            !IsStackOnly(context, models))
         {
             ReportFrameUnholdable(context, finding);
         }
@@ -119,7 +119,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
         if (StateMachineOnlyFormFinder.FindAfterRefStructValue(invocation, context.SemanticModel,
                 models.BuildsCpuPaths) is { } finding &&
-            !IsStackOnlyKernel(context, models))
+            !IsStackOnly(context, models))
         {
             ReportFrameUnholdable(context, finding);
         }
@@ -127,16 +127,31 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
     // [WHY] A kernel that both CPU paths run on stacks keeps the reference or the span in a local of the thread's stack
     // and is translated in place as on CUDA; it never falls back to the state machine, whose frame cannot carry them
-    // (#2105). A device function stays reported: one that is eligible itself still runs as a state machine when a kernel
-    // that falls back calls it, which only the generator sees (HeldRefLocalReports). Asked only once a report is found,
-    // as the eligibility walks the body
-    private static bool IsStackOnlyKernel(SyntaxNodeAnalysisContext context, CpuBarrierModels models) =>
-        CpuModelConfiguration.MayRunOnStacksOnEveryPath(models) &&
-        context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } declaration &&
-        context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
-        method.HasAttribute(KnownAttributes.GpuKernel) &&
-        CpuModelChoice.RunsOnStacksOnEveryPath(method, declaration, context.SemanticModel, models) &&
-        KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, models.BuildsCpuPaths);
+    // (#2105). A device function that a kernel under a project switch of Stack reaches stays reported: one that is
+    // eligible itself still runs as a state machine when that kernel falls back, which only the generator sees
+    // (HeldRefLocalReports). No other kernel falls back, so the kernels that reach the function decide. Asked only once
+    // a report is found, as the eligibility walks the body
+    private static bool IsStackOnly(SyntaxNodeAnalysisContext context, CpuBarrierModels models)
+    {
+        if (context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is not { } declaration ||
+            context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is not { } method)
+        {
+            return false;
+        }
+
+        var isKernel = method.HasAttribute(KnownAttributes.GpuKernel);
+        if (!isKernel &&
+            (!method.HasDeviceFunctionAttribute() ||
+             CpuModelChoice.MayFallBackToStateMachine(method, context.SemanticModel.Compilation, models)))
+        {
+            return false;
+        }
+
+        return CpuModelChoice.RunsOnStacksOnEveryPath(
+                   method, declaration, context.SemanticModel, models, CpuAnalysisStage.Source) &&
+               KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, models.BuildsCpuPaths,
+                   !isKernel);
+    }
 
     // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
     // passes of the state machine (AstLoweringPipeline.LowerForStack). The split pass of the IR keeps a reference or a
@@ -146,14 +161,14 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
     // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
     // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
-    private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol kernel, MethodDeclarationSyntax declaration,
-        SemanticModel model, bool buildsCpuPaths) =>
-        !SuspensionAnalysis.ReachesActiveMaskOnStack(kernel, model.Compilation) ||
+    private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol method, MethodDeclarationSyntax declaration,
+        SemanticModel model, bool buildsCpuPaths, bool isDeviceFunction) =>
+        !SuspensionAnalysis.ReachesActiveMaskOnStack(method, model.Compilation) ||
         (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
          !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
         (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
-         StackBodies.Get(declaration, model, kernel.OriginalDefinition, isDeviceFunction: false).Body is { } body &&
+         StackBodies.Get(declaration, model, method.OriginalDefinition, isDeviceFunction).Body is { } body &&
          body.IrLoweredStatements.Contains(statement.Span));
 
     private static void ReportFrameUnholdable(SyntaxNodeAnalysisContext context, StateMachineOnlyFinding finding) =>
@@ -341,7 +356,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (models.BuildsCpuPaths && !(isGridBarrier && IsStackOnlyKernel(context, models)))
+        if (models.BuildsCpuPaths && !(isGridBarrier && IsStackOnly(context, models)))
         {
             var calleeText = isGridBarrier
                 ? SplitPointPlacement.GridBarrierCallee

@@ -305,6 +305,8 @@ private unsafe delegate void __curius_delegate_BackwardGotoKernel(uint gridDimX,
 public static unsafe void LaunchBackwardGotoKernel(global::System.Int32[] data, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.BackwardGotoKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.BackwardGotoKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.BackwardGotoKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncGotoKernels.BackwardGotoKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -472,6 +474,8 @@ public static unsafe void LaunchBackwardGotoKernelPtr(global::Kassyi.Curius.Runt
 {
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.BackwardGotoKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.BackwardGotoKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.BackwardGotoKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncGotoKernels.BackwardGotoKernel", "LaunchBackwardGotoKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchBackwardGotoKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchBackwardGotoKernelPtr", "LaunchBackwardGotoKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Core__GridSyncGotoKernels__BackwardGotoKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Core.GridSyncGotoKernels.__curius_host.__curius_sites.Table);
@@ -720,6 +724,8 @@ private unsafe delegate void __curius_delegate_ForwardGotoKernel(uint gridDimX, 
 public static unsafe void LaunchForwardGotoKernel(global::System.Int32[] data, global::System.Int32 n, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.ForwardGotoKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.ForwardGotoKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.ForwardGotoKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncGotoKernels.ForwardGotoKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -887,6 +893,8 @@ public static unsafe void LaunchForwardGotoKernelPtr(global::Kassyi.Curius.Runti
 {
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.ForwardGotoKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.ForwardGotoKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "GridSyncGotoKernels.ForwardGotoKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GridSyncGotoKernels.ForwardGotoKernel", "LaunchForwardGotoKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchForwardGotoKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchForwardGotoKernelPtr", "LaunchForwardGotoKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Core__GridSyncGotoKernels__ForwardGotoKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Core.GridSyncGotoKernels.__curius_host.__curius_sites.Table);

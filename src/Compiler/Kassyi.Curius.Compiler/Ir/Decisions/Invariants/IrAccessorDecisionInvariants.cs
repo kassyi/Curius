@@ -1,3 +1,4 @@
+using Kassyi.Curius.Compiler.Ir.Classifying;
 using Kassyi.Curius.Compiler.Ir.Expressions;
 using Kassyi.Curius.Compiler.Ir.Splitting;
 
@@ -27,9 +28,11 @@ internal static class IrAccessorDecisionInvariants
     {
         if (d.CopyType is not null &&
             !(node.Receiver is { } receiver &&
-              // Without the enclosing method the check is a superset: a copy is never decided outside it
-              IrReadOnlyReceivers.IsCopiedBeforeTheCall(temporaries.Resolve(receiver), node.Property.GetMethod,
-                  enclosing: null)))
+              // Without the enclosing method the check is a superset: a copy is never decided outside it. A value
+              // (a conditional, an assignment, a call result) is read by C# as a copy as well
+              (IrReadOnlyReceivers.IsCopiedBeforeTheCall(temporaries.Resolve(receiver), node.Property.GetMethod,
+                   enclosing: null) ||
+               !IrMemberEffects.IsVariable(temporaries.Resolve(receiver)))))
         {
             IrDecisionInvariants.AddI30(violations, node,
                 "CopyType requires a receiver that C# copies before the call");

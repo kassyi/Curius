@@ -101,6 +101,13 @@
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "Nested.Step", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "Nested.Step", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.Step", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeBase.Scale", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeBase.Scale", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeBase.Scale", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -1276,6 +1283,284 @@
 - {file: "Differential/RefArrayArgumentDifferentialKernels.cu.cs", method: "PrivateItemsHolder.Set", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/RefArrayThrowDifferentialKernels.cu.cs", method: "RefArrayThrowDifferentialKernels.ClearNullable", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentCounter.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentCounter.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.AddToCounter", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.AddToCounter", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.BumpBy", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.BumpBy", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Combine", reason: "None", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Copy", reason: "None", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Field", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Getter", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.InArgument", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Indexer", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Load", reason: "None", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Method", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCoalesceTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/CoalesceAssignmentExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderCompoundTarget", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderDeconstruction", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleAssignmentExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderExtensionReceiver", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrStructCreation/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayCopy", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayRead", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInlineArrayTarget", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", reason: "UnsupportedForm", detail: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIntTarget", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderPointerRead", reason: "OpaqueNode", detail: "UnsupportedOperation/StackAllocArrayCreationExpression", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrSequence/Call", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterCompound", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSetterTarget", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", reason: "UnsupportedForm", detail: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", unsupported: "Cuda:IrArrayCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", unsupported: "Cuda:IrAssignment/-", count: 6}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", unsupported: "Cuda:IrConversion/Unsupported", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", unsupported: "Cuda:IrPropertyReference/Other", count: 9}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanRead", unsupported: "Cuda:IrVariableReference/RefLocal", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", reason: "UnsupportedForm", detail: "Cuda:IrArrayCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", unsupported: "Cuda:IrArrayCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", unsupported: "Cuda:IrConversion/Unsupported", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", unsupported: "Cuda:IrPropertyReference/Other", count: 6}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderSpanTarget", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderWholeTarget", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Pack", reason: "None", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Read", reason: "None", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyGetter", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.ReadonlyMethod", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefArgument", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefExtension", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.RefLocal", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Cuda:IrAssignment/-", count: 5}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Cuda:IrInitializedObject/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Cuda:IrSequence/Store", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Cuda:IrStructCreation/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Target", unsupported: "Cuda:IrVariableReference/RefLocal", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", unsupported: "Cuda:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.Value", unsupported: "Cuda:IrVariableReference/RefLocal", count: 1}
 - {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/RefConditionalTargetSplitDifferentialKernels.cu.cs", method: "RefConditionalTargetSplitDifferentialKernels.SyncStore", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -1344,6 +1629,18 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrCall/TargetNull", count: 2}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Next", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Next", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Pair", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Pair", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Pair", unsupported: "Cuda:IrPropertyReference/Other", count: 4}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SharedCountOrderDifferentialKernels.cu.cs", method: "SharedCountOrderDifferentialKernels.Sum", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", unsupported: "Cuda:IrCall/TargetNull", count: 2}
+- {file: "Differential/SpanReceiverDifferentialKernels.cu.cs", method: "SpanReceiverDifferentialKernels.SliceOfParameter", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.ConditionalRefWriteDevice", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
@@ -1412,6 +1709,26 @@
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.SyncThenLong", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.SyncThenLong", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderDifferentialKernels.cu.cs", method: "SplitOperandOrderDifferentialKernels.Triple", reason: "None", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Combine", reason: "None", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SetAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SetAfterBarrier", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SetAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.Store", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndReturn", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndReturn", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWait", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitOut", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitOut", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitOut", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitUnsafe", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitUnsafe", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteAndWaitUnsafe", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteReferenceAndWait", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteReferenceAndWait", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.WriteReferenceAndWait", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "ReceiverOrderCounter.AddGet", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "ReceiverOrderCounter.AddGet", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderReceiverDifferentialKernels.cu.cs", method: "ReceiverOrderCounter.ReadGet", reason: "None", count: 1}
@@ -1611,6 +1928,79 @@
 - {file: "Differential/UniformityWriteFormsDifferentialKernels.cu.cs", method: "UniformityWriteFormsDifferentialKernels.SetThroughPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.ComputeWithNestedUsingReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
 - {file: "Differential/UsingIteratorExitDifferentialKernels.cu.cs", method: "UsingIteratorExitDifferentialKernels.ComputeWithUsingStatementReturn", reason: "OpaqueNode", detail: "UnsupportedOperation/UsingStatement", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverCounter.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.CallMethodOnCast", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAssignment", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAssignment", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAssignment", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAssignment", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAssignment", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAssignment", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAutoProperty", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAutoProperty", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAutoProperty", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAutoProperty", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAutoProperty", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAutoProperty", unsupported: "Cuda:IrPropertyReference/Other", count: 3}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadAutoProperty", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadCast", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadCast", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadCast", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadCast", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadCast", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadCast", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadConditional", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadConditional", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadConditional", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadConditional", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadConditional", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadConditional", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditional", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditional", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditional", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditional", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditional", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadIndexerOfConditional", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", reason: "UnsupportedForm", detail: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", unsupported: "Cuda:IrConversion/Unsupported", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", unsupported: "Cuda:IrInitializedObject/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", unsupported: "Cuda:IrPropertyReference/Other", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadNullableValue", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditional", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditional", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditional", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditional", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditional", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadReadonlyGetterOfConditional", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Cuda:IrConditional/RefConditional", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterDifferentialKernels.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadRefConditional", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional", unsupported: "Cuda:IrAssignment/-", count: 4}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 4}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional", unsupported: "Cuda:IrInitializedObject/-", count: 4}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadFieldOfConditional", unsupported: "Cuda:IrStructCreation/-", count: 4}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrAssignment/-", count: 6}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 6}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrFieldReference/PackedLayout", count: 3}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrInitializedObject/-", count: 6}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ValueReceiverGetterIrExcluded.cu.cs", method: "ValueReceiverGetterDifferentialKernels.ReadPackedConditional", unsupported: "Cuda:IrStructCreation/-", count: 4}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "ActiveMaskProbe.MaskOfLanes", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "ActiveMaskProbe.MaskOfLanes", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/WarpActiveMaskDifferentialKernels.cu.cs", method: "WarpActiveMaskDifferentialKernels.BallotOfActiveMask", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -5300,6 +5690,38 @@
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadLast", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/SharedMemoryTypeKeyScope/TypeKeyedUseOutsideScopeKernels.cu.cs", method: "OutsideScopeManyFunctions.ReadLast", unsupported: "Cuda:IrCall/DeviceFunction", count: 2}
 - {file: "TestCases/Analyzers/StackArrays/RefLocalChain.cu.cs", method: "RefLocalChainKernels.PointerTo", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.AddressTaken", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ArgumentHandedBack", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CalledByAnotherMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CalledByName", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CastLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/CastExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopiedTwice", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopyThatReads", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopyThatStoresInTheSameScope", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CrossedNamesThatRead", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CrossedNamesThatStore", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.GenericLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.InvokeMember", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.InvokeMethodGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.LeftOutForTheStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.MethodGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NamedByTheDelegateType", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NewDelegate", reason: "OpaqueNode", detail: "UnsupportedOperation/ObjectCreationExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NullForTheStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.OtherPairOfFunctions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedByIn", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedByRefReadOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedToLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReadThroughRefLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReadThroughRefReadOnlyLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReplacedFromTupleVariable", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedArgumentStoredByTheCaller", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByDelegateArgument", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByReference", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.RunWith", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.StackArrayForTheReaderOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.StoreOfAnotherArrayInside", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", reason: "UnsupportedForm", detail: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", unsupported: "Cuda:IrVariableReference/Type:Pointer", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.AdvanceByPointer", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
@@ -5740,6 +6162,11 @@
 - {file: "TestCases/Diagnostics/ImplicitCallForms.cu.cs", method: "BarrierBagBuilder.Create", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/ImplicitCallForms.cu.cs", method: "BarrierBagBuilder.Create", unsupported: "Cuda:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Diagnostics/ImplicitCallForms.cu.cs", method: "ImplicitCallFormKernels.Inc", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedCalls.cs", method: "Calls.Add", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedCalls.cs", method: "Calls.FromDeviceFunction", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedCalls.cs", method: "Calls.FromDeviceFunction", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedCalls.cs", method: "Calls.Twice", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedExpandedCalls.cs", method: "ExpandedCalls.Triple", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.MaskOf", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.MaskOf", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "MaskBagExtensions.Add", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
@@ -6848,10 +7275,11 @@
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.OfHolder", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.Pick", reason: "None", count: 1}
 - {file: "TestCases/Ir/IrDecisionSiteOracleCases.cu.cs", method: "SiteOracleKernels.PickH", reason: "None", count: 1}
-- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", reason: "UnsupportedForm", detail: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
+- {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefParameterRebound", unsupported: "Cuda:IrSequence/Store", count: 1}
 - {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "TestCases/Ir/IrElementBindingCases.cs", method: "Cases.RefSpanParameter", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
@@ -7653,11 +8081,14 @@
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Quotient", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.ReadRef", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.SetThrough", reason: "OpaqueNode", detail: "UnsupportedOperation/PointerIndirectionExpression", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.SetThroughRef", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.SetThroughRef", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Split", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Split", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Store", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.Sub", reason: "None", count: 1}
+- {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "Order.SubRef", reason: "None", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Transpiler/EvaluationOrderCases.cs", method: "OrderAddBag.Add", unsupported: "Cuda:IrFieldReference/Static", count: 1}

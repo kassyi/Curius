@@ -4,9 +4,24 @@ using Kassyi.Curius.Compiler.Models;
 
 namespace Kassyi.Curius.Compiler.Analysis;
 
-/// <summary>How a method runs on a CPU path: as a state machine, or on one stack per GPU thread.</summary>
+/// <summary>
+/// How a method runs on a CPU path: as a state machine, on one stack per GPU thread, or not at all
+/// (<see cref="Error"/>: the model asked for, or both, cannot run it).
+/// </summary>
 internal enum CpuModel
 {
+    StateMachine,
+    Stack,
+    Error
+}
+
+/// <summary>
+/// What a kernel or a project asks for on a CPU path. The values of the first three are those of the public
+/// <c>CpuExecutionModel</c>.
+/// </summary>
+internal enum CpuModelRequest
+{
+    Auto,
     StateMachine,
     Stack
 }
@@ -23,13 +38,23 @@ internal enum CpuModel
 /// </remarks>
 internal static class CpuModelConfiguration
 {
-    /// <summary>The model that the project switch of <paramref name="path"/> asks for.</summary>
-    public static CpuModel ConfiguredModel(CpuBarrierModels models, CpuPath path) =>
+    /// <summary>What the project switch of <paramref name="path"/> asks for.</summary>
+    public static CpuModelRequest ProjectRequest(CpuBarrierModels models, CpuPath path) =>
 #pragma warning disable RS0030 // The one place that reads the project switches of the two paths
         path switch
         {
-            CpuPath.Native => models.Native == NativeBarrierModel.Stack ? CpuModel.Stack : CpuModel.StateMachine,
-            CpuPath.Managed => models.Managed == ManagedBarrierModel.Stack ? CpuModel.Stack : CpuModel.StateMachine,
+            CpuPath.Native => models.Native switch
+            {
+                NativeBarrierModel.Auto => CpuModelRequest.Auto,
+                NativeBarrierModel.Stack => CpuModelRequest.Stack,
+                _ => CpuModelRequest.StateMachine
+            },
+            CpuPath.Managed => models.Managed switch
+            {
+                ManagedBarrierModel.Auto => CpuModelRequest.Auto,
+                ManagedBarrierModel.Stack => CpuModelRequest.Stack,
+                _ => CpuModelRequest.StateMachine
+            },
             _ => throw new ArgumentOutOfRangeException(nameof(path), path, null)
         };
 #pragma warning restore RS0030
@@ -39,14 +64,16 @@ internal static class CpuModelConfiguration
     /// question (<see cref="CpuBarrierModels.BuildsCpuPaths"/>); a CUDA-only project may set the switches too.
     /// </summary>
     public static bool EveryPathConfiguredForStacks(CpuBarrierModels models) =>
-        ConfiguredModel(models, CpuPath.Native) == CpuModel.Stack &&
-        ConfiguredModel(models, CpuPath.Managed) == CpuModel.Stack;
+        ProjectRequest(models, CpuPath.Native) == CpuModelRequest.Stack &&
+        ProjectRequest(models, CpuPath.Managed) == CpuModelRequest.Stack;
 
     /// <summary>
-    /// The project-wide pre-check of <see cref="CpuModelChoice.RunsOnStacksOnEveryPath"/>: the project builds the CPU
-    /// paths and asks for stacks on all of them, so a method may run on stacks everywhere. Cheap; ask it before the
-    /// work that finds the method.
+    /// Whether a kernel may fall back to the state machine without a diagnostic of its own: the project builds the CPU
+    /// paths and asks for stacks on one of them, which keeps the state machine where the stack form cannot be written.
+    /// Cheap; ask it before the work that finds such a kernel.
     /// </summary>
-    public static bool MayRunOnStacksOnEveryPath(CpuBarrierModels models) =>
-        models.BuildsCpuPaths && EveryPathConfiguredForStacks(models);
+    public static bool MayFallBackToStateMachine(CpuBarrierModels models) =>
+        models.BuildsCpuPaths &&
+        (ProjectRequest(models, CpuPath.Native) == CpuModelRequest.Stack ||
+         ProjectRequest(models, CpuPath.Managed) == CpuModelRequest.Stack);
 }

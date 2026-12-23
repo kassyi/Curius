@@ -33,6 +33,22 @@ namespace Kassyi.Curius.Tests.Integration
             }
         }
 
+        // Which model a method runs on is one predicate's answer, so the compiler may not read the project switches
+        // to decide it
+        [Theory]
+        [InlineData("P:Kassyi.Curius.Compiler.Models.GeneratorConfig.NativeBarrierModel")]
+        [InlineData("P:Kassyi.Curius.Compiler.Models.GeneratorConfig.ManagedBarrierModel")]
+        [InlineData("P:Kassyi.Curius.Compiler.Models.GeneratorConfig.RunsOnNativeStacks")]
+        [Scenario(TestScenario.HappyPath)]
+        public void CompilerBannedSymbols_ProjectSwitchRead_IsBannedNamingThePredicate(string symbol)
+        {
+            var symbols = ParseBannedSymbols(RepositoryPaths.Combine(
+                "src", "Compiler", "Kassyi.Curius.Compiler", "BannedSymbols.txt"));
+
+            Assert.True(symbols.TryGetValue(symbol, out var message), $"'{symbol}' is not banned.");
+            Assert.Contains("CpuModelChoice", message, StringComparison.Ordinal);
+        }
+
         [Fact]
         [Scenario(TestScenario.Boundary)]
         public void FindLocalBannedSymbolFiles_NestedWorktreeTmpAndBuildOutput_AreSkipped()

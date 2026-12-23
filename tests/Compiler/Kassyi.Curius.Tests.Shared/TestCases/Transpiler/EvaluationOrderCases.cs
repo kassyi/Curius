@@ -310,6 +310,36 @@ public static class Order
         var result = Sub(x, Next(ref r));
     }
 
+    // The later operand binds r to y, which the first one uses as a location
+    public static void ReboundRefLocal()
+    {
+        int x = 0;
+        int y = 1;
+        ref int r = ref x;
+        var result = SubRef(ref r, (r = ref y));
+    }
+
+    public static void ReboundRefParameter(ref int r, ref int y)
+    {
+        var result = SubRef(ref r, (r = ref y));
+    }
+
+    // r is bound to y in a statement of its own: finding it in an expression has no effect
+    public static void RefLocalReboundInAStatement()
+    {
+        int x = 0;
+        int y = 1;
+        ref int r = ref x;
+        r = ref y;
+        var result = SubRef(ref r, SetThroughRef(ref y));
+    }
+
+    [GpuDeviceFunction]
+    public static int SubRef(ref int a, int b) => a - b;
+
+    [GpuDeviceFunction]
+    public static int SetThroughRef(ref int a) => a = 3;
+
     public static unsafe void PointerAlias()
     {
         int x = 0;

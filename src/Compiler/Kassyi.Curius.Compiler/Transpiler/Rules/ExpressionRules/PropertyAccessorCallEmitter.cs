@@ -63,8 +63,10 @@ internal static class PropertyAccessorCallEmitter
                 PropertyAccessorCall.GetTargetSymbol(assignment.Left, context.Query.SemanticModel),
                 context.Emitter.Dialect))
         {
-            // A receiver at an unaligned offset of a packed struct is copied, which takes a sequence
+            // A receiver at an unaligned offset of a packed struct is copied, which takes a sequence; one that the right
+            // side binds to another variable is found first, which MSVC does not do for the object of a member call
             if (!IsStatementOrInitializerAssignment(assignment) ||
+                IsReceiverRebound(assignment, context.Query.SemanticModel) ||
                 UnalignedReceiverEmitter.TryPlanSetter(assignment.Left, readsFirst: false, ref context, out _))
             {
                 PropertyAccessorAssignment.TranspileAssignment(assignment, ref context);
@@ -84,6 +86,11 @@ internal static class PropertyAccessorCallEmitter
         context.Emitter.Writer.Append(equalsOperator);
         context.Visitor.Visit(assignment.Right);
     }
+
+    // r.P = <a value that contains r = ref p>
+    private static bool IsReceiverRebound(AssignmentExpressionSyntax assignment, SemanticModel model) =>
+        assignment.Left.UnwrapParentheses() is MemberAccessExpressionSyntax { Expression: var receiver } &&
+        ExpressionEffects.OfLocation(receiver, model).IsReboundBy(ExpressionEffects.Of(assignment.Right, model));
 
     private static bool IsStatementOrInitializerAssignment(AssignmentExpressionSyntax assignment) =>
         assignment.Parent switch
