@@ -66,6 +66,7 @@ internal sealed class CaptureGateOperands : IDisposable
         _results.Add((FloatSums.Exponents.DevicePointer, Elements));
         _results.Add((FloatSums.Signs.DevicePointer, Elements));
         Load(0);
+        EmptyGraph = Own(UserCapture.Record(Workspace, static () => { }));
         Graph = Own(((GpuBigIntExpr)SignedA * SignedNegativeB).CompileToGraph(Workspace));
     }
 
@@ -103,6 +104,9 @@ internal sealed class CaptureGateOperands : IDisposable
     public GpuBigUInt FloatSignificand { get; }
 
     public GpuBigIntExecutableGraph Graph { get; }
+
+    /// <summary>Gets a graph without nodes, for a launch by its handle.</summary>
+    public UserCapture.UserGraph EmptyGraph { get; }
 
     public GpuBigFloat FloatThree { get; }
 

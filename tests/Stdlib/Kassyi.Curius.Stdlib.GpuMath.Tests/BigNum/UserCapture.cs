@@ -75,6 +75,9 @@ internal static class UserCapture
                 CudaDriverApi.cuGraphInstantiate(out _executable, graph, IntPtr.Zero, IntPtr.Zero, 0));
         }
 
+        /// <summary>Gets the driver handle that a launch takes.</summary>
+        public IntPtr Executable => _executable;
+
         /// <summary>Launches the graph and waits for it.</summary>
         public void Launch()
         {

@@ -460,6 +460,11 @@ public class GpuWorkspace : IGpuResourceScope
             {
                 ReleaseDeviceObjects(exceptions);
             }
+            else
+            {
+                // The values that outlive the workspace ask the manager, which must not let them enter the context
+                _manager?.Abandon();
+            }
         }
         finally
         {

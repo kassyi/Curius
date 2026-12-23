@@ -120,6 +120,20 @@ internal static class CaptureGate
     }
 
     /// <summary>
+    /// Lets a graph be launched on <paramref name="stream"/>. The driver refuses the launch on a stream that captures, and
+    /// invalidates the capture as well.
+    /// </summary>
+    /// <exception cref="NotSupportedException">The stream is capturing a CUDA graph, or cannot be asked.</exception>
+    public static void ThrowIfCannotLaunchGraph(IntPtr stream)
+    {
+        if (!RunsDirectly(stream))
+        {
+            throw new NotSupportedException(
+                "A graph cannot be launched on a stream that is capturing a CUDA graph. Launch it outside the capture.");
+        }
+    }
+
+    /// <summary>
     /// Refuses an operation that has a graph or a wait of its own and can therefore never be part of a capture.
     /// </summary>
     /// <param name="workspace">The workspace the operation runs on.</param>

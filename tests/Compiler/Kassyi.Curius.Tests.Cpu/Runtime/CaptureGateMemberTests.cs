@@ -50,14 +50,16 @@ public class CaptureGateMemberTests
     {
         const string Source = """
             public interface IOuter { void Declared(); void Default() { } internal void Hidden() { } }
+            public interface INumber<T> { static abstract T operator +(T a, T b); }
             internal interface IInner { void Only(); }
-            public class C : IOuter, IInner
+            public class C : IOuter, IInner, INumber<C>
             {
                 public C(int a) { }
                 public int Auto { get; set; }
                 public int Computed => 1;
                 public int this[int i] => i;
                 public static C operator +(C a, C b) => CaptureGate.Run(a, b);
+                static C INumber<C>.operator +(C a, C b) => a;
                 public static implicit operator int(C a) => 0;
                 void IOuter.Declared() { }
                 void IOuter.Hidden() { }
@@ -73,7 +75,7 @@ public class CaptureGateMemberTests
         Assert.Equal(
         [
             ("IOuter.Default()", false), ("C.new(int)", false), ("C.Computed", false), ("C.this[]", false),
-            ("C.+(C, C)", true), ("C.to int(C)", false), ("C.Declared()", false), ("C.Nested.M(int, string)", false),
+            ("C.+(C, C)", true), ("C.INumber<C>.+(C, C)", false), ("C.to int(C)", false), ("C.Declared()", false), ("C.Nested.M(int, string)", false),
             ("E.Length()", false)
         ], Scan([Source]));
     }
@@ -139,6 +141,8 @@ public class CaptureGateMemberTests
         var explicitInterface = member switch
         {
             MethodDeclarationSyntax method => method.ExplicitInterfaceSpecifier,
+            OperatorDeclarationSyntax op => op.ExplicitInterfaceSpecifier,
+            ConversionOperatorDeclarationSyntax conversion => conversion.ExplicitInterfaceSpecifier,
             BasePropertyDeclarationSyntax property => property.ExplicitInterfaceSpecifier,
             _ => null
         };
@@ -179,7 +183,9 @@ public class CaptureGateMemberTests
     {
         MethodDeclarationSyntax method => method.Identifier.ValueText + Parameters(method.ParameterList),
         ConstructorDeclarationSyntax constructor => "new" + Parameters(constructor.ParameterList),
-        OperatorDeclarationSyntax op => op.OperatorToken.ValueText + Parameters(op.ParameterList),
+        // A type may have a public operator of the same parameters beside the one it implements for the interface
+        OperatorDeclarationSyntax op => op.ExplicitInterfaceSpecifier + op.OperatorToken.ValueText +
+                                        Parameters(op.ParameterList),
         ConversionOperatorDeclarationSyntax conversion =>
             "to " + conversion.Type + Parameters(conversion.ParameterList),
         DestructorDeclarationSyntax => "~",

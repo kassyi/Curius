@@ -444,6 +444,28 @@ internal sealed class DefaultGpuMemoryManager(IGpuExecutionProvider provider, In
     }
 
     /// <summary>
+    /// Ends every lease without a call of the driver, for a workspace whose device objects cannot be released (their
+    /// context is gone). Afterwards the manager is disposed: a later operation is refused before it enters the destroyed
+    /// context, and freeing a value does nothing.
+    /// </summary>
+    internal void Abandon()
+    {
+        if (Interlocked.Exchange(ref _disposed, 1) == 1)
+        {
+            return;
+        }
+
+        foreach (var ptr in _activeAllocations.Keys)
+        {
+            if (_activeAllocations.TryRemove(ptr, out var live))
+            {
+                CountRelease(live.TotalWords);
+                live.TryRetire(live.Generation);
+            }
+        }
+    }
+
+    /// <summary>
     /// Releases all pooled device buffers and unmanaged resources.
     /// </summary>
     /// <remarks>

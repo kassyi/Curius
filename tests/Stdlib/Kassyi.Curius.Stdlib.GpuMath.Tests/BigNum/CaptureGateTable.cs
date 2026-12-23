@@ -36,6 +36,7 @@ internal static class CaptureGateTable
     private static readonly KernelBasicMathHandler s_basic = new();
     private static readonly KernelAdvancedMathHandler s_advanced = new();
     private static readonly KernelMemoryHandler s_memory = new();
+    private static readonly KernelGraphHandler s_graph = new();
 
     /// <summary>Gets the calls that are recorded, and replayed with the values of a direct run.</summary>
     public static IReadOnlyList<Entry> Recorded { get; } =
@@ -271,7 +272,14 @@ internal static class CaptureGateTable
             static o => s_memory.CopyDeviceToDevice(o.Result8.DevicePointer, o.A.DevicePointer, Words,
                 o.Workspace.Stream)),
         new("KernelMemoryHandler.WriteWord(IntPtr, int, uint, IntPtr)",
-            static o => s_memory.WriteWord(o.Result8.DevicePointer, 1, 77u, o.Workspace.Stream))
+            static o => s_memory.WriteWord(o.Result8.DevicePointer, 1, 77u, o.Workspace.Stream)),
+        new("CuriusKernelProvider.ClearMemoryAsync(IntPtr, int, IntPtr)",
+            static o => o.Workspace.Provider.ClearMemoryAsync(o.Result8.DevicePointer, Words, o.Workspace.Stream)),
+        new("CuriusKernelProvider.CopyDeviceToDevice(IntPtr, IntPtr, int, IntPtr)",
+            static o => o.Workspace.Provider.CopyDeviceToDevice(o.Result8.DevicePointer, o.A.DevicePointer, Words,
+                o.Workspace.Stream)),
+        new("CuriusKernelProvider.WriteWord(IntPtr, int, uint, IntPtr)",
+            static o => o.Workspace.Provider.WriteWord(o.Result8.DevicePointer, 1, 77u, o.Workspace.Stream))
     ];
 
     /// <summary>Gets the calls that are refused.</summary>
@@ -468,8 +476,13 @@ internal static class CaptureGateTable
         new("KernelMemoryHandler.SynchronizeStream(IntPtr)",
             static o => s_memory.SynchronizeStream(o.Workspace.Stream)),
         new("KernelMemoryHandler.SynchronizeStreamAsync(IntPtr, CancellationToken)",
-            static o => s_memory.SynchronizeStreamAsync(o.Workspace.Stream).AsTask().GetAwaiter().GetResult())
+            static o => s_memory.SynchronizeStreamAsync(o.Workspace.Stream).AsTask().GetAwaiter().GetResult()),
+        new("KernelGraphHandler.LaunchGraph(IntPtr, IntPtr)", static o => LaunchGraph(o, s_graph)),
+        new("CuriusKernelProvider.LaunchGraph(IntPtr, IntPtr)", static o => LaunchGraph(o, o.Workspace.Provider))
     ];
+
+    private static void LaunchGraph(CaptureGateOperands o, IGpuGraphProvider provider) =>
+        provider.LaunchGraph(o.EmptyGraph.Executable, o.Workspace.Stream);
 
     private static GpuBigIntExecutionContext ContextOf(CaptureGateOperands o) =>
         new(o.Workspace, o.Workspace.MemoryManager, o.Workspace.Stream);

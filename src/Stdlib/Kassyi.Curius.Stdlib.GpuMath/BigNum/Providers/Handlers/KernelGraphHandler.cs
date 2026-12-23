@@ -42,6 +42,7 @@ public sealed class KernelGraphHandler : IGpuGraphProvider
     /// <inheritdoc/>
     public void LaunchGraph(IntPtr graphExec, IntPtr stream)
     {
+        CaptureGate.ThrowIfCannotLaunchGraph(stream);
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuGraphLaunch(graphExec, stream));
     }
