@@ -12364,6 +12364,10 @@
 - {file: "TestCases/Diagnostics/InterceptedCalls.cs", method: "Calls.PlainKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/InterceptedCalls.cs", method: "Calls.Twice", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Diagnostics/InterceptedCalls.cs", method: "Calls.Twice", reason: "None", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedExpandedCalls.cs", method: "ExpandedCalls.ChainKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedExpandedCalls.cs", method: "ExpandedCalls.MacroKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedExpandedCalls.cs", method: "ExpandedCalls.Triple", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/InterceptedExpandedCalls.cs", method: "ExpandedCalls.Triple", reason: "None", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskStructPropertyLoop.cu.cs", method: "IterationMaskStructPropertyLoopKernels.PropertyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.CollectionBuilderKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/IterationMaskUnsupportedForms.cu.cs", method: "IterationMaskUnsupportedKernels.CollectionInitializerKernel", kind: "Kernel", count: 1}
