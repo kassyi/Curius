@@ -5,7 +5,8 @@ internal enum DeconstructionTargetKind
 {
     /// <summary>
     /// Nothing is evaluated before the value: a local, a parameter, a field of one, a discard, a declaration or a
-    /// property without a receiver part.
+    /// property without a receiver part. A ref variable that a later target or the value binds to another variable is
+    /// still bound to a reference first (<see cref="SpilledArguments.IsReboundLater"/>).
     /// </summary>
     InPlace,
 
@@ -52,6 +53,8 @@ internal static class DeconstructionTargets
             IdentifierNameSyntax name => ClassifyName(name, model),
             MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or InvocationExpressionSyntax
                 or ConditionalExpressionSyntax => ClassifyLocation(target, leaf, model),
+            // (r = ref p) is the variable that r names after it
+            AssignmentExpressionSyntax { Right: RefExpressionSyntax } => ClassifyLocation(target, leaf, model),
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } =>
                 ClassifyLocation(target, leaf, model),
             _ => DeconstructionTargetKind.Unknown

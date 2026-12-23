@@ -242,9 +242,9 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 afterReferenceInPlace = kind == DeconstructionTargetKind.Reference && parent.Form != IrSpillForm.Stack;
                 bound[leaves[i]] = kind switch
                 {
-                    DeconstructionTargetKind.InPlace => VisitTarget(leaves[i]),
-                    DeconstructionTargetKind.ValueParts => LocationPartSpiller.SpillLocation(
-                        leaves[i], arguments, i, model, Spill, laterOnly: true, VisitTarget),
+                    DeconstructionTargetKind.InPlace or DeconstructionTargetKind.ValueParts =>
+                        LocationPartSpiller.SpillLocation(leaves[i], arguments, i, model, Spill, laterOnly: true,
+                            VisitTarget, BindRebound),
                     DeconstructionTargetKind.Reference => BindReference(VisitTarget(leaves[i]), leaves[i]),
                     _ => throw new InvalidOperationException(
                         $"A deconstruction target of kind {kind} has no lowering: {leaves[i].Kind()}.")
@@ -256,6 +256,9 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             var boundTargets = targets.ReplaceNodes(leaves, (leaf, _) => bound[leaf].WithTriviaFrom(leaf));
             return node.WithLeft(boundTargets).WithRight(right);
         }
+
+        // The ref variable that a target goes through, which a later target or the value binds to another variable
+        private ExpressionSyntax BindRebound(IdentifierNameSyntax variable) => BindReference(variable, variable);
 
         // A target of a deconstruction, or a part of one, with its splits hoisted
         private ExpressionSyntax VisitTarget(ExpressionSyntax target) =>
