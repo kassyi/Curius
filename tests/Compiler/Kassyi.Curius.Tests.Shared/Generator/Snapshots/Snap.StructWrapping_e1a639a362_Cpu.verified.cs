@@ -21,6 +21,7 @@ throw new global::System.ArgumentNullException("b");
 }
 global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, 1, 1, blockDimX, 1, 1, "TestInvoker.LaunchMyKernel");
 using global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new();
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.ThrowIfCapturing(global::System.IntPtr.Zero, "TestInvoker.LaunchMyKernel");
 global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.LoadAotKernel(global::Kassyi.Curius.Tests.Shared.Generator.TestInvoker.__curius_host.__curius_modules.__curius_module_my_ufatbin.Value, "MyKernel");
 global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
 try
@@ -64,7 +65,7 @@ gridDimX, 1, 1,
 blockDimX, 1, 1,
 0, global::System.IntPtr.Zero, __curius_kernel_params, global::System.IntPtr.Zero));
 }
-global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuCtxSynchronize());
+global::Kassyi.Curius.Runtime.Aot.LaunchDriverCalls.WaitForContext();
 if (__curius_aliases != null)
 {
 unsafe
