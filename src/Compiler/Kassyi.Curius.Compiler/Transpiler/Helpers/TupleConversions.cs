@@ -90,12 +90,15 @@ internal static class TupleConversions
     /// Writes the value that <paramref name="writeValue"/> writes, of the type <paramref name="source"/>, converted to
     /// <paramref name="target"/>. A user-defined conversion, of the value or of an element, is a call of its function.
     /// </summary>
+    /// <param name="site">
+    /// Where the failure of a <c>Nullable</c> without a value is reported, when a conversion reads its value.
+    /// </param>
     /// <param name="checkedAt">
     /// The expression of an explicit conversion in a checked context, or null: every element conversion that may not
     /// fit its target is then tested (<see cref="CheckedConversionEmitter"/>), as the conversion of a value is.
     /// </param>
     public static void Append(ITypeSymbol source, ITypeSymbol target,
-        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context, SyntaxNode site,
         ExpressionSyntax? checkedAt = null)
     {
         if (SymbolEqualityComparer.Default.Equals(source, target))
@@ -111,7 +114,7 @@ internal static class TupleConversions
             })
         {
             UserDefinedConversionHelper.AppendConversionCall(method, source, writeValue, target, ref context,
-                checkedAt);
+                site, checkedAt);
             return;
         }
 
@@ -119,41 +122,43 @@ internal static class TupleConversions
             target is INamedTypeSymbol { IsTupleType: true } targetTuple &&
             sourceTuple.TupleElements.Length == targetTuple.TupleElements.Length)
         {
-            AppendTuple(sourceTuple, targetTuple, writeValue, ref context, checkedAt);
+            AppendTuple(sourceTuple, targetTuple, writeValue, ref context, site, checkedAt);
             return;
         }
 
         switch (IsNullable(source), IsNullable(target))
         {
             case (true, true):
-                AppendNullableToNullable(source, target, writeValue, ref context, checkedAt);
+                AppendNullableToNullable(source, target, writeValue, ref context, site, checkedAt);
                 return;
             case (true, false):
-                AppendValueOfNullable(source, target, writeValue, ref context, checkedAt);
+                AppendValueOfNullable(source, target, writeValue, ref context, site, checkedAt);
                 return;
             case (false, true):
-                AppendAsNullable(source, target, writeValue, ref context, checkedAt);
+                AppendAsNullable(source, target, writeValue, ref context, site, checkedAt);
                 return;
             default:
-                AppendScalar(source, target, writeValue, ref context, checkedAt);
+                AppendScalar(source, target, writeValue, ref context, site, checkedAt);
                 return;
         }
     }
 
     // The tuple is evaluated once, and the target built from its converted elements
     private static void AppendTuple(INamedTypeSymbol source, INamedTypeSymbol target,
-        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context, ExpressionSyntax? checkedAt)
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context,
+        SyntaxNode site, ExpressionSyntax? checkedAt)
     {
         using var sequence = EvaluationOrder.BeginSequence(context.Emitter.Writer);
         var number = DeclareValue(writeValue, ref context);
         sequence.Return();
         context.Emitter.Dialect.AppendType(ref context, target);
-        AppendElements(source, target, number, 0, ref context, checkedAt);
+        AppendElements(source, target, number, 0, ref context, site, checkedAt);
     }
 
     // HasValue ? T?(<value converted>) : T?()
     private static void AppendNullableToNullable(ITypeSymbol source, ITypeSymbol target,
-        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context, ExpressionSyntax? checkedAt)
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context,
+        SyntaxNode site, ExpressionSyntax? checkedAt)
     {
         var writer = context.Emitter.Writer;
         using var sequence = EvaluationOrder.BeginSequence(writer);
@@ -168,7 +173,7 @@ internal static class TupleConversions
             {
                 EvaluationOrder.AppendTempName(ctx.Emitter.Writer, number);
                 ctx.Emitter.Writer.Append(".Value");
-            }, ref context, checkedAt);
+            }, ref context, site, checkedAt);
         }
 
         writer.Append(" : ");
@@ -176,34 +181,29 @@ internal static class TupleConversions
         writer.Append("()");
     }
 
-    // An explicit conversion of a Nullable to a value reads its Value
+    // An explicit conversion of a Nullable to a value reads its Value, which fails without one
     private static void AppendValueOfNullable(ITypeSymbol source, ITypeSymbol target,
-        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context,
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context, SyntaxNode site,
         ExpressionSyntax? checkedAt) =>
-        Append(source.UnwrapNullable(), target, (ref TranspileContext ctx) =>
-        {
-            using (ctx.Emitter.Writer.Parentheses())
-            {
-                writeValue(ref ctx);
-            }
-
-            ctx.Emitter.Writer.Append(".Value");
-        }, ref context, checkedAt);
+        Append(source.UnwrapNullable(), target,
+            (ref TranspileContext ctx) => NullableValueEmitter.Append(site, writeValue, ref ctx), ref context, site, checkedAt);
 
     // T?(<value converted to T>)
     private static void AppendAsNullable(ITypeSymbol source, ITypeSymbol target,
-        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context, ExpressionSyntax? checkedAt)
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context,
+        SyntaxNode site, ExpressionSyntax? checkedAt)
     {
         context.Emitter.Dialect.AppendType(ref context, target);
         using (context.Emitter.Writer.Parentheses())
         {
-            Append(source, target.UnwrapNullable(), writeValue, ref context, checkedAt);
+            Append(source, target.UnwrapNullable(), writeValue, ref context, site, checkedAt);
         }
     }
 
     // A saturating Prelude call where C++ does not convert as .NET does, or a static_cast
     private static void AppendScalar(ITypeSymbol source, ITypeSymbol target,
-        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context, ExpressionSyntax? checkedAt)
+        UserDefinedConversionHelper.WriteOperand writeValue, ref TranspileContext context,
+        SyntaxNode site, ExpressionSyntax? checkedAt)
     {
         // An explicit conversion in a checked context throws for a value that does not fit
         if (checkedAt != null &&
@@ -249,7 +249,7 @@ internal static class TupleConversions
 
     // {e1, ..., e7, {e8, ...}} from the element <first>, each element of the temporary converted to the target's
     private static void AppendElements(INamedTypeSymbol source, INamedTypeSymbol target, int number, int first,
-        ref TranspileContext context, ExpressionSyntax? checkedAt)
+        ref TranspileContext context, SyntaxNode site, ExpressionSyntax? checkedAt)
     {
         var writer = context.Emitter.Writer;
         var length = target.TupleElements.Length;
@@ -264,13 +264,13 @@ internal static class TupleConversions
                 {
                     EvaluationOrder.AppendTempName(ctx.Emitter.Writer, number);
                     ctx.Emitter.Writer.Append(path);
-                }, ref context, checkedAt);
+                }, ref context, site, checkedAt);
             }
 
             if (length > first + TupleValues.ItemsBeforeRest)
             {
                 writer.Append(", ");
-                AppendElements(source, target, number, first + TupleValues.ItemsBeforeRest, ref context, checkedAt);
+                AppendElements(source, target, number, first + TupleValues.ItemsBeforeRest, ref context, site, checkedAt);
             }
         }
     }

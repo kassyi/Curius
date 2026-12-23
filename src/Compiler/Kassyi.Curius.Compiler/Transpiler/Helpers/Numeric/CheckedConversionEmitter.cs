@@ -74,12 +74,7 @@ internal static class CheckedConversionEmitter
         IntegerSemanticsEmitter.AppendCheckedPrefix(conversion, ref context);
         if (sourceNullable)
         {
-            using (writer.Parentheses())
-            {
-                writeValue(ref context);
-            }
-
-            writer.Append(".Value");
+            NullableValueEmitter.Append(siteNode, writeValue, ref context);
         }
         else
         {

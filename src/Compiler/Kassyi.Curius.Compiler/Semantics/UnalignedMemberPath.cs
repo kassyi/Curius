@@ -39,7 +39,7 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
         while (true)
         {
             if (current is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } access &&
-                model.GetSymbol(access) is { } field && (IsInstanceMember(field) || IsNullableValue(field)) &&
+                model.GetSymbol(access) is { } field && IsInstanceMember(field) &&
                 GetHolderType(access, field, model) is INamedTypeSymbol { TypeKind: TypeKind.Struct } owner)
             {
                 var unaligned = IsUnaligned(owner, field, dialect);
@@ -191,8 +191,8 @@ internal readonly record struct UnalignedMemberPath(ExpressionSyntax? Base, Immu
 
     /// <summary>
     /// Whether <paramref name="symbol"/> is <c>Nullable&lt;T&gt;.Value</c>: a property of the BCL that is the field
-    /// <c>Value</c> of the C++ struct, so that a chain of members passes through it as through a field. It is no
-    /// <see cref="IsInstanceMember"/>, because it has no auto-property of the native layout behind it.
+    /// <c>Value</c> of the C++ struct. C# reads it through a check that returns a copy, so a chain of members ends at it:
+    /// a member selected from the copy does not lie in the struct that holds the <c>Nullable</c>.
     /// </summary>
     internal static bool IsNullableValue(ISymbol symbol) =>
         symbol is IPropertySymbol { Name: "Value", IsStatic: false, ContainingType: { } owner } &&
