@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 namespace Kassyi.Curius.Stdlib.GpuMath.Tests.BigNum;
@@ -160,7 +161,7 @@ public class GpuBigIntContextTests
     public void DisposeUnmanaged_DoesNotThrowFromTrackedResources()
     {
         // Dispose(false) runs on the finalizer thread, so it must not throw even when a tracked resource does.
-        // mutant: GpuWorkspace.cs:Dispose `disposing ? [] : null` -> `[]` (the errors are collected and thrown)
+        // mutant: GpuWorkspace.cs:DisposeCore `disposing ? [] : null` -> `[]` (the errors are collected and thrown)
         CudaCapability.EnsureGpuAvailable();
         var workspace = new UnmanagedDisposeWorkspace();
         workspace.Track(new ThrowingDisposable(new InvalidOperationException("tracked resource failed")));
@@ -202,9 +203,8 @@ public class GpuBigIntContextTests
     {
         // A workspace with its own context destroys that context (and its stream) on Dispose.
         // One context takes some hundred MiB, so three leaked contexts stand out.
-        // mutant: GpuWorkspace.cs:Dispose `DisposeEngineResources(exceptions)` removed
-        // mutant: GpuWorkspace.cs:DisposeEngineResources `_stream == IntPtr.Zero` -> `_stream != IntPtr.Zero`
-        // mutant: GpuWorkspace.cs:DisposeEngineResources `GpuKernelLoader.DestroyContext(IsolatedContext.Handle)` removed
+        // mutant: GpuWorkspace.cs:DestroyIsolatedContext `GpuKernelLoader.DestroyContext(IsolatedContext.Handle)`
+        // removed
         CudaCapability.EnsureGpuAvailable();
         AssertReleasesDeviceMemory(128 * MiB, static () =>
         {
@@ -222,9 +222,7 @@ public class GpuBigIntContextTests
     public void IsolatedContext_DisposeTwice_DoesNotThrow()
     {
         // The second Dispose returns at once. Running the teardown again would destroy the already destroyed context.
-        // The constructor leaves the new context current on the constructing thread, so the workspace lives on a
-        // thread of its own and the test thread keeps a valid current context.
-        // mutant: GpuWorkspace.cs:Dispose `return` removed
+        // mutant: GpuWorkspace.cs:DisposeCore `return` removed
         CudaCapability.EnsureGpuAvailable();
         Exception error = null;
         var thread = new Thread(() => error = Record.Exception(() =>
@@ -237,6 +235,345 @@ public class GpuBigIntContextTests
         thread.Join();
 
         Assert.Null(error);
+    }
+
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.HappyPath)]
+    public void IsolatedContext_Constructor_KeepsTheCurrentContext(bool insideSharedScope)
+    {
+        // Creating the context of an isolated workspace pushes it on the context stack of the creating thread; the
+        // constructor pops it, so that the caller's current context is the one it was before.
+        // mutant: GpuWorkspace.cs:CreateIsolatedContext `cuCtxPopCurrent_v2` removed
+        CudaCapability.EnsureGpuAvailable();
+        RunOnOwnThread(() =>
+        {
+            if (insideSharedScope)
+            {
+                using var scope = new GpuKernelLoader.CudaContextScope();
+                AssertConstructorKeepsTheCurrentContext();
+            }
+            else
+            {
+                AssertConstructorKeepsTheCurrentContext();
+            }
+        });
+    }
+
+    private static void AssertConstructorKeepsTheCurrentContext()
+    {
+        var before = CurrentContext();
+        using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
+
+        var after = CurrentContext();
+
+        Assert.Equal(before, after);
+        Assert.NotEqual(workspace.IsolatedContext.Handle, after);
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void IsolatedContext_Dispose_KeepsTheContextBelow()
+    {
+        // With the stack GLOBAL > X on the thread, creating and disposing an isolated workspace leaves both. Two
+        // guards keep X: the destroy comes after the scope of Dispose, and DestroyContext leaves a scope that holds
+        // the context. Each alone is enough, so the test turns red only when both are gone.
+        // mutant: GpuWorkspace.cs:DisposeCore `DestroyIsolatedContext(exceptions)` moved into the open scope, together
+        // with src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:DestroyContext
+        // `CudaContextScope.LeaveBeforeDestroy(context)` removed
+        CudaCapability.EnsureGpuAvailable();
+        RunOnOwnThread(() =>
+        {
+            var below = CreateContextOffTheStack();
+            try
+            {
+                var shared = GpuKernelLoader.GlobalContext;
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(below));
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(shared));
+
+                var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
+                workspace.Dispose();
+
+                Assert.Equal([shared, below], DrainContextStack());
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(below);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void IsolatedContext_DisposedInsideItsActivation_KeepsStackAndDefaultContext()
+    {
+        // Dispose inside ActivateContext() destroys the context the open scope has made current. The scope must not
+        // keep the destroyed context as the default one of the thread (a shared workspace made inside it would fail
+        // with error 709, the context is destroyed), and closing it must not replace the context below the current one.
+        // Runs in a child process: without the fix the thread keeps a destroyed context as its default, which can end
+        // the process.
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:DestroyContext
+        // `CudaContextScope.LeaveBeforeDestroy(context)` removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(IsolatedContext_DisposedInsideItsActivation_KeepsStackAndDefaultContext);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBigIntContextTests), Name);
+            return;
+        }
+
+        RunOnOwnThread(() =>
+        {
+            var below = CreateContextOffTheStack();
+            try
+            {
+                var shared = GpuKernelLoader.GlobalContext;
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(below));
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(shared));
+
+                var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
+                var activation = workspace.ActivateContext();
+                try
+                {
+                    workspace.Dispose();
+
+                    using var sharedWorkspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
+                    using var two = GpuBigUInt.FromBigInteger(sharedWorkspace, 2, 4);
+                    using var three = GpuBigUInt.FromBigInteger(sharedWorkspace, 3, 4);
+                    using var sum = new GpuBigUInt(sharedWorkspace, 4);
+                    GpuBigIntMath.Add(two, three, sum);
+                    Assert.Equal(5, sum.ToBigInteger());
+                }
+                finally
+                {
+                    activation.Dispose();
+                }
+
+                Assert.Equal([shared, below], DrainContextStack());
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(below);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void IsolatedContext_DisposedInsideTwoNestedActivations_KeepsStackAndDefaultContext()
+    {
+        // The inner scope closes after the destroy too: it must not write the destroyed context back as the default of
+        // the thread, or a shared workspace made in the outer activation fails and the outer scope later makes the
+        // destroyed context current. Runs in a child process: without the fix the thread keeps a destroyed context as
+        // its default, which can end the process.
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:Dispose the return at
+        // `t_activeContext == IntPtr.Zero && _prevActiveContext == _targetContext` removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(IsolatedContext_DisposedInsideTwoNestedActivations_KeepsStackAndDefaultContext);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBigIntContextTests), Name);
+            return;
+        }
+
+        RunOnOwnThread(() =>
+        {
+            var below = CreateContextOffTheStack();
+            try
+            {
+                var shared = GpuKernelLoader.GlobalContext;
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(below));
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(shared));
+
+                var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
+                var outer = workspace.ActivateContext();
+                try
+                {
+                    var inner = workspace.ActivateContext();
+                    workspace.Dispose();
+                    inner.Dispose();
+
+                    using var sharedWorkspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
+                    using var two = GpuBigUInt.FromBigInteger(sharedWorkspace, 2, 4);
+                    using var three = GpuBigUInt.FromBigInteger(sharedWorkspace, 3, 4);
+                    using var sum = new GpuBigUInt(sharedWorkspace, 4);
+                    GpuBigIntMath.Add(two, three, sum);
+                    Assert.Equal(5, sum.ToBigInteger());
+                }
+                finally
+                {
+                    outer.Dispose();
+                }
+
+                Assert.Equal([shared, below], DrainContextStack());
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(below);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void NestedScope_ItsContextDestroyedInside_RestoresTheContextCurrentBeforeIt()
+    {
+        // outer(A), a native call makes X current, inner(A) saves X, DestroyContext(A) makes the shared context
+        // current, and closing inner must put X back: the destroyed A is the only context it may skip.
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:Dispose the call in
+        // `cuCtxSetCurrent(_prevContext); } return;` removed
+        CudaCapability.EnsureGpuAvailable();
+        _ = GpuKernelLoader.GlobalContext;
+        RunOnOwnThread(() =>
+        {
+            var contextA = CreateContextOffTheStack();
+            var contextX = CreateContextOffTheStack();
+            try
+            {
+                var outer = new GpuKernelLoader.CudaContextScope(contextA);
+                try
+                {
+                    CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(contextX));
+                    var inner = new GpuKernelLoader.CudaContextScope(contextA);
+                    GpuKernelLoader.DestroyContext(contextA);
+                    inner.Dispose();
+
+                    Assert.Equal(contextX, CurrentContext());
+                }
+                finally
+                {
+                    outer.Dispose();
+                }
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(contextX);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.Boundary)]
+    public void DestroyContext_ZeroHandle_LeavesTheContextStackAlone()
+    {
+        // No scope holds the zero handle, although the default context of a thread outside every scope is zero too.
+        // The driver refuses to destroy it, and the stack of the thread stays as it was.
+        // mutant: src/Runtime/Kassyi.Curius.Runtime/Aot/GpuKernelLoader.cs:LeaveBeforeDestroy
+        // `context == IntPtr.Zero || ` removed
+        CudaCapability.EnsureGpuAvailable();
+        _ = GpuKernelLoader.GlobalContext;
+        RunOnOwnThread(() =>
+        {
+            var other = CreateContextOffTheStack();
+            try
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxPushCurrent_v2(other));
+                Assert.Throws<CudaException>(() => GpuKernelLoader.DestroyContext(IntPtr.Zero));
+                Assert.Equal([other], DrainContextStack());
+
+                Assert.Throws<CudaException>(() => GpuKernelLoader.DestroyContext(IntPtr.Zero));
+                Assert.Empty(DrainContextStack());
+            }
+            finally
+            {
+                GpuKernelLoader.DestroyContext(other);
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Category(TestCategory.Stdlib)]
+    [Scenario(TestScenario.SadPath)]
+    public void IsolatedContext_DisposedOnAnotherThread_CreatingThreadStillWorks()
+    {
+        // The creating thread must not keep the context as its current one: after another thread destroys it, the
+        // creating thread would call the driver with a destroyed handle, which ends the process. Runs in a child
+        // process for that reason.
+        // mutant: GpuWorkspace.cs:CreateIsolatedContext `cuCtxPopCurrent_v2` removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(IsolatedContext_DisposedOnAnotherThread_CreatingThreadStillWorks);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuBigIntContextTests), Name);
+            return;
+        }
+
+        RunOnOwnThread(() =>
+        {
+            var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot, useIsolatedContext: true);
+            RunOnOwnThread(workspace.Dispose);
+
+            using var sharedWorkspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
+            using var left = GpuBigUInt.FromBigInteger(sharedWorkspace, 12345, 4);
+            using var right = GpuBigUInt.FromBigInteger(sharedWorkspace, 6789, 4);
+            using var product = new GpuBigUInt(sharedWorkspace, 8);
+            GpuBigIntMath.Mul(left, right, product);
+            Assert.Equal(12345 * 6789, product.ToBigInteger());
+        });
+    }
+
+    private static IntPtr CurrentContext()
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxGetCurrent(out var context));
+        return context;
+    }
+
+    // A context that no thread has current, like the one of an isolated workspace after its constructor
+    private static IntPtr CreateContextOffTheStack()
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxPopCurrent_v2(out _));
+        return context;
+    }
+
+    // Pops the context stack of this thread empty; returns the contexts from the top down
+    private static IntPtr[] DrainContextStack()
+    {
+        var seen = new List<IntPtr>();
+        for (var current = CurrentContext(); current != IntPtr.Zero; current = CurrentContext())
+        {
+            seen.Add(current);
+            CudaException.ThrowIfError(CudaDriverApi.cuCtxPopCurrent_v2(out _));
+        }
+
+        return [.. seen];
+    }
+
+    // The context stack is per thread: a thread of its own keeps the stack of the test thread out of the test, and the
+    // stack is emptied when the action ends so that no context stays current on a thread of the pool
+    private static void RunOnOwnThread(Action action)
+    {
+        Exception error = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                error = ex;
+            }
+            finally
+            {
+                DrainContextStack();
+            }
+        });
+        thread.Start();
+        thread.Join();
+
+        if (error is not null)
+        {
+            ExceptionDispatchInfo.Capture(error).Throw();
+        }
     }
 
     [SkippableFact]
@@ -267,18 +604,17 @@ public class GpuBigIntContextTests
     [Scenario(TestScenario.SadPath)]
     public void Dispose_AfterAnInvalidatedUserCapture_KeepsTheOriginalException()
     {
-        // A device read inside a capture the user started on the workspace stream invalidates the capture and throws.
+        // A wait of the user inside a capture on the workspace stream invalidates the capture and throws.
         // Disposing the workspace in the unwinding using must not replace that exception with the error of ending the
         // abandoned capture.
-        // mutant: CaptureChecks.cs EndLeakedCapture throws the result of cuStreamEndCapture also for an Invalidated
+        // mutant: StreamCaptures.cs EndLeaked throws the result of cuStreamEndCapture also for an Invalidated
         // status
         CudaCapability.EnsureGpuAvailable();
         var raised = Record.Exception(() =>
         {
             using var workspace = new GpuWorkspace(64, GpuExecutionEngine.CuriusAot);
-            using var value = new GpuBigUInt(workspace, 4);
             workspace.Provider.BeginCapture(workspace.Stream);
-            workspace.Provider.ReadWord(value.DevicePointer, 0, workspace.Stream);
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
         });
 
         var cuda = Assert.IsType<CudaException>(raised);

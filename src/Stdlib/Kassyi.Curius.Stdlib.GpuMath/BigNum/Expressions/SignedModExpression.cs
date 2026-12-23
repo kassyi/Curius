@@ -9,7 +9,6 @@ internal class SignedModExpression(IGpuBigIntExpression left, IGpuBigIntExpressi
     {
         // The remainder is below |b| and at most |a|, so the low words of the divisor-wide remainder hold it
         var workspace = resultBuffer.Workspace;
-        CaptureChecks.ThrowIfCapturing(workspace, CaptureChecks.DivisionReads);
         using var quotient = workspace.RentTemp(a.Value.NumWords);
         using var remainder = workspace.RentTemp(b.Value.NumWords);
         GpuBigIntDivRem.DivRem(a.Value, b.Value, quotient, remainder);

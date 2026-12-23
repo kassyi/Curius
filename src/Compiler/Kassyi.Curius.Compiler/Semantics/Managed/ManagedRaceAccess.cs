@@ -662,8 +662,9 @@ internal static class ManagedRaceAccess
             return IsDeconstructionTarget(tuple) ? RaceUse.Write : RaceUse.Read;
         }
 
-        // A variable passed to an in or ref readonly parameter without a keyword is passed by reference
-        return model.GetSafeOperation(argument.Expression)?.Parent is IArgumentOperation
+        // A variable passed to an in or ref readonly parameter without a keyword is passed by reference. Parentheses and x!
+        // have no operation of their own, so the variable inside them is looked up
+        return model.GetSafeOperation(argument.Expression.UnwrapParenthesesAndNullForgiving())?.Parent is IArgumentOperation
         {
             Parameter.RefKind: RefKind.In or RefKind.RefReadOnlyParameter
         }

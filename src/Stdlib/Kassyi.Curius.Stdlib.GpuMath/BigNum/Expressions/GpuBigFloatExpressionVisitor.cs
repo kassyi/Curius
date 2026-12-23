@@ -94,7 +94,14 @@ public ref struct GpuBigFloatExpressionVisitor(GpuWorkspace workspace, IGpuBigFl
     // sum), the provider call, and T over the result; the significand is disposed when the call throws. An unsigned
     // type has no negative result, like checked uint (#629): only a difference can be negative, but the rule holds for
     // every operation.
-    private T Execute<T>(T left, T right, int extraWords, bool negateRight, FloatOperation operation)
+    private T Execute<T>(T left, T right, int extraWords, bool negateRight, FloatOperation operation,
+        [CallerMemberName] string name = "")
+        where T : struct, IGpuBigNumber<T> =>
+        CaptureGate.Run(Workspace, this, left, right, extraWords, negateRight, operation,
+            static (self, left, right, extraWords, negateRight, operation) =>
+                self.ExecuteCore(left, right, extraWords, negateRight, operation), name);
+
+    private T ExecuteCore<T>(T left, T right, int extraWords, bool negateRight, FloatOperation operation)
         where T : struct, IGpuBigNumber<T>
     {
         WorkspaceChecks.ThrowIfDifferent(Workspace, "visitor", left.Workspace, nameof(left), right.Workspace,

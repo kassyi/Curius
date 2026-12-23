@@ -363,7 +363,7 @@ internal static class InverseSqrtLadderLauncher
     {
         var firstWord = operand.NumWords - count;
         workspace.Provider.CopyDeviceToHost(
-            words, operand.Handle.Slice(firstWord, count).DevicePointer, count, workspace.Stream);
+            words, operand.Handle.Slice(firstWord, count).DevicePointer, count, workspace.OperationStream);
         return words.AsSpan(0, count);
     }
 
@@ -377,7 +377,7 @@ internal static class InverseSqrtLadderLauncher
         if (input.Trace is { } traceBuffer && hostTrace is not null)
         {
             workspace.Provider.CopyHostToDevice(
-                traceBuffer.DevicePointer, hostTrace, hostTrace.Length, workspace.Stream);
+                traceBuffer.DevicePointer, hostTrace, hostTrace.Length, workspace.OperationStream);
         }
 
         if (outcome.ResidualOutOfRange)
@@ -512,7 +512,7 @@ internal static class InverseSqrtLadderLauncher
         GpuBigIntSqrtKernels.LaunchInverseSqrtLadderMegaKernelPtr(
             ctx,
             gridDimX: shape.GridDim, blockDimX: shape.BlockDim, sharedMemBytes: shape.SharedMemBytes,
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
     }
 
     // The words of the product A_k * S of a level, the widest product of the level
@@ -556,8 +556,8 @@ internal static class InverseSqrtLadderLauncher
         var device = new GpuBigUInt(workspace, words.Length);
         try
         {
-            // No stream synchronization: see CreateBitRunConstant
-            workspace.Provider.CopyHostToDevice(device.DevicePointer, words, words.Length, workspace.Stream);
+            // No stream synchronization: the copy of pageable memory has taken the words when it returns
+            workspace.Provider.CopyHostToDevice(device.DevicePointer, words, words.Length, workspace.OperationStream);
         }
         catch
         {
@@ -576,7 +576,7 @@ internal static class InverseSqrtLadderLauncher
         try
         {
             value.WriteLimbs(words.AsSpan(0, count));
-            workspace.Provider.CopyHostToDevice(devicePointer, words, count, workspace.Stream);
+            workspace.Provider.CopyHostToDevice(devicePointer, words, count, workspace.OperationStream);
         }
         finally
         {

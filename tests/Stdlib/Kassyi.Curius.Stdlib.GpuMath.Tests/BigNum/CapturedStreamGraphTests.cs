@@ -130,7 +130,7 @@ public sealed partial class CapturedStreamGraphTests : IDisposable
             disposed.PooledBuffers - compiled.PooledBuffers >= compiled.DeferredBuffers - start.DeferredBuffers);
 
         // A returned buffer is counted in words as well as in number: an empty pool holds 0 of both
-        // mutant: DefaultGpuMemoryManager.cs:ReturnDeferred `Interlocked.Add(ref _pooledWords, buffer.TotalWords);`
+        // mutant: DefaultGpuMemoryManager.cs:AddToPool `Interlocked.Add(ref _pooledWords, buffer.TotalWords);`
         // -> omitted (PooledWords falls below 0 when the pool is freed)
         Workspace.TrimMemoryPool();
         Assert.Equal((0, 0L), (Workspace.GetMemoryStatistics().PooledBuffers, Workspace.PooledWords));

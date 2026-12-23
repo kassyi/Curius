@@ -144,7 +144,7 @@ const FirstTestPort = 20000;
 const LastTestPort = 32000;
 
 /** How many ports a self-test run uses, from its first one. */
-export const TestPortSpan = 24;
+export const TestPortSpan = 26;
 
 /** How many first ports `firstTestPort` tries before it gives up. */
 const TestPortAttempts = 50;
@@ -543,8 +543,10 @@ export class QueueFixture {
   };
 
   // --slots: a scheduler that a client restarts gets the same capacity as the test one.
-  readonly client = (port: number, command: string, extra: string[] = []): Client => {
-    const args = [EntryScript, "run", "--port", String(port), "--slots", "2", "--weight", "1", ...extra, "--", command];
+  // --exclusive refuses a weight: `weighted` false leaves it out.
+  readonly client = (port: number, command: string, extra: string[] = [], weighted = true): Client => {
+    const weight = weighted ? ["--weight", "1"] : [];
+    const args = [EntryScript, "run", "--port", String(port), "--slots", "2", ...weight, ...extra, "--", command];
     const child = spawn(process.execPath, args, {
       stdio: ["ignore", "ignore", "pipe"],
       windowsHide: true,

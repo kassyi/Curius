@@ -147,7 +147,7 @@ public sealed class DeviceElementCountTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Count_HostLength_UnderCpuFallbackWithContext_IsTheLength()
     {
-        // A length known on the host is written with a host copy, as before the device count (#863): under the CPU
+        // A length known on the host is written without a kernel, as before the device count (#863): under the CPU
         // fallback the workspace memory is host memory, and a kernel launched on it with the context of this class
         // current leaves the result untouched (0) or fails with CudaErrorLaunchFailed (#874).
         // mutant: the host-length path launches WriteElementCountKernel
@@ -172,6 +172,20 @@ public sealed class DeviceElementCountTests : IDisposable
         {
             GpuKernelLoader.ForceCpuFallback = false;
         }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Count_HostLengthIntoAWiderTarget_ClearsTheOtherWords()
+    {
+        // mutant: VectorCountExpression.cs:WriteHostCount `destination.Clear()` removed
+        using var array = new GpuBigIntArray(Workspace, 4, 2);
+        using var target = GpuBigUInt.FromBigInteger(Workspace, (BigInteger.One << 160) - 1, 5);
+        using var countExpr = array.AsVectorizedEnumerable().Count();
+
+        var count = countExpr.Evaluate(target);
+
+        Assert.Equal(new BigInteger(4), count.Value.ToBigInteger());
     }
 
     public static TheoryData<int, int> SkipTakeCases()

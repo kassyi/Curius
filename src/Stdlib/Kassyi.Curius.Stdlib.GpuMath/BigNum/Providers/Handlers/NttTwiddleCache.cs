@@ -39,7 +39,7 @@ internal sealed class NttTwiddleCache
             var (dForward, dInverse) = UploadTwiddles(workspace, k.Length, k.ResidueCount);
             try
             {
-                workspace.Provider.SynchronizeStream(workspace.Stream);
+                workspace.Provider.SynchronizeStream(workspace.OperationStream);
             }
             catch
             {
@@ -131,8 +131,8 @@ internal sealed class NttTwiddleCache
         try
         {
             dInverse = workspace.Provider.AllocateMemory(words);
-            workspace.Provider.CopyHostToDevice(dForward, forward, words, workspace.Stream);
-            workspace.Provider.CopyHostToDevice(dInverse, inverse, words, workspace.Stream);
+            workspace.Provider.CopyHostToDevice(dForward, forward, words, workspace.OperationStream);
+            workspace.Provider.CopyHostToDevice(dInverse, inverse, words, workspace.OperationStream);
             return (dForward, dInverse);
         }
         catch
