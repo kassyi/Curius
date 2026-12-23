@@ -30,12 +30,10 @@ public partial struct StackOrderCounter
     }
 }
 
-/// <summary>A struct whose property has a setter and whose field <c>??=</c> assigns.</summary>
+/// <summary>A struct whose property has a setter.</summary>
 public partial struct StackOrderCell
 {
     public int X;
-
-    public int? N;
 
     public int Prop
     {
@@ -877,106 +875,6 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         (v[i].Prop, x) = ((i = 32) * 0 + Warp.ShuffleSync(Full, 5, 0), 1);
         log[t] = cells[t + 32].X;
         result[t] = cells[t].X + x - 1;
-    }
-
-    // ??= of a field of a span element whose span the value reassigns: the element of the old span gets the 5
-    [GpuKernel]
-    public static void SpanCoalesceTargetKernel(StackOrderCell[] cells, int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        Span<StackOrderCell> v = cells.AsSpan(t, 1);
-        v[0].N ??= (v = cells.AsSpan(t + 32, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
-        log[t] = cells[t + 32].N ?? 0;
-        result[t] = cells[t].N ?? 0;
-    }
-
-    [GpuKernel]
-    public static void SpanCoalesceTargetWithMaskKernel(StackOrderCell[] cells, int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        if (Warp.ActiveMask() == 0u)
-        {
-            return;
-        }
-
-        Span<StackOrderCell> v = cells.AsSpan(t, 1);
-        v[0].N ??= (v = cells.AsSpan(t + 32, 1)).Length * Warp.ShuffleSync(Full, 5, 0);
-        log[t] = cells[t + 32].N ?? 0;
-        result[t] = cells[t].N ?? 0;
-    }
-
-    // ??= of a field of a variable that a call selects: GetCell (1) runs once, before ReduceLog (2)
-    [GpuKernel]
-    public static void RefCallCoalesceTargetKernel(int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        StackOrderCell cell = default;
-        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
-        result[t] = cell.N ?? 0;
-    }
-
-    [GpuKernel]
-    public static void RefCallCoalesceTargetWithMaskKernel(int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        if (Warp.ActiveMask() == 0u)
-        {
-            return;
-        }
-
-        StackOrderCell cell = default;
-        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
-        result[t] = cell.N ?? 0;
-    }
-
-    // The same with the split on one branch of the value
-    [GpuKernel]
-    public static void RefCallCoalesceConditionalKernel(int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        StackOrderCell cell = default;
-        GetCell(ref cell, log, t).N ??= t >= 0 ? ReduceLog(log, t) : 0;
-        result[t] = cell.N ?? 0;
-    }
-
-    [GpuKernel]
-    public static void RefCallCoalesceConditionalWithMaskKernel(int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        if (Warp.ActiveMask() == 0u)
-        {
-            return;
-        }
-
-        StackOrderCell cell = default;
-        GetCell(ref cell, log, t).N ??= t >= 0 ? ReduceLog(log, t) : 0;
-        result[t] = cell.N ?? 0;
-    }
-
-    // The same with a value in the field: GetCell (1) runs, ReduceLog does not
-    [GpuKernel]
-    public static void RefCallCoalesceTargetOfAValueKernel(int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        StackOrderCell cell = default;
-        cell.N = 4;
-        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
-        result[t] = cell.N ?? 0;
-    }
-
-    [GpuKernel]
-    public static void RefCallCoalesceTargetOfAValueWithMaskKernel(int[] log, int[] result)
-    {
-        int t = ThreadIndex.X;
-        if (Warp.ActiveMask() == 0u)
-        {
-            return;
-        }
-
-        StackOrderCell cell = default;
-        cell.N = 4;
-        GetCell(ref cell, log, t).N ??= ReduceLog(log, t);
-        result[t] = cell.N ?? 0;
     }
 
     // A user-defined && whose right operand splits: GetTruth (1), LeftTruth (2), RightTruth (3)

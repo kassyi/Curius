@@ -95,6 +95,9 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         ImmutableArray<StatementSyntax>.Builder hoistedAssignments)
         : CSharpSyntaxRewriter
     {
+        // Whether the visit is in the value of a ??=, which C# evaluates only when the target is null
+        private bool _inCoalescedValue;
+
         // Nested statement lists hoist into their own scope instead of in front of the root statement
         public override SyntaxNode VisitBlock(BlockSyntax node) => parent.VisitBlock(node);
 
@@ -204,8 +207,22 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
 
         // [WHY] ConditionalEvaluationRewriter binds an assignment or a tuple literal that nothing in its statement runs
         // before. One that follows another operand comes here with its splits, after that operand was hoisted
-        public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node) =>
-            Bind(node) is AssignmentExpressionSyntax bound ? base.VisitAssignmentExpression(bound) : node;
+        public override SyntaxNode? VisitAssignmentExpression(AssignmentExpressionSyntax node)
+        {
+            if (!node.IsKind(SyntaxKind.CoalesceAssignmentExpression))
+            {
+                return Bind(node) is AssignmentExpressionSyntax bound ? base.VisitAssignmentExpression(bound) : node;
+            }
+
+            var target = Visit(node.Left) as ExpressionSyntax
+                         ?? throw new InvalidOperationException("Warp instruction hoisting removed a target.");
+            var outer = _inCoalescedValue;
+            _inCoalescedValue = true;
+            var value = Visit(node.Right) as ExpressionSyntax
+                        ?? throw new InvalidOperationException("Warp instruction hoisting removed a value.");
+            _inCoalescedValue = outer;
+            return node.WithLeft(target).WithRight(value);
+        }
 
         public override SyntaxNode? VisitTupleExpression(TupleExpressionSyntax node) =>
             Bind(node) is TupleExpressionSyntax bound ? base.VisitTupleExpression(bound) : node;
@@ -218,8 +235,12 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 return expression;
             }
 
+            // [WHY] The splits of the value of a ??= run even where the target is not null (#3130). What else the value
+            // evaluates stays in it: in front of the statement it would run there too
             var prefix = ImmutableArray.CreateBuilder<StatementSyntax>();
-            var bound = binder.Bind(expression, prefix);
+            var bound = _inCoalescedValue
+                ? binder.BindDeconstructionTargets(expression, prefix)
+                : binder.Bind(expression, prefix);
             hoistedAssignments.AddRange(parent.RewriteStatements(SyntaxFactory.List(prefix)));
             return bound;
         }

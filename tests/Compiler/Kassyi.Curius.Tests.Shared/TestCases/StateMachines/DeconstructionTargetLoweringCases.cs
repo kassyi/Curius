@@ -120,19 +120,6 @@ public static class DeconstructionTargetLoweringCases
         result[i] = slot;
     }
 
-    // The value of ??= runs only when the target is null, which is selected once
-    [GpuKernel]
-    public static void CoalesceKernel(int?[] cells, int[] log)
-    {
-        int i = ThreadIndex.X;
-        if (Warp.ActiveMask() == 0u)
-        {
-            return;
-        }
-
-        cells[i] ??= (i = 0) + Reduce(log, 0);
-    }
-
     // The targets are locals: nothing to bind
     [GpuKernel]
     public static void LocalTargetsKernel(int[] result)

@@ -287,46 +287,6 @@ public class SplitOperandOrderStackDifferentialTests
                 gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 0, static _ => 5),
 
-        // ??= stores in the element of the old span; the one of the new span stays null
-        ["SpanCoalesceTarget"] = LogAndResult(nameof(K.SpanCoalesceTargetKernel),
-            static (l, r, c) => K.LaunchSpanCoalesceTargetKernel(new StackOrderCell[2 * Rows], l, r,
-                gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 0, static _ => 5),
-        ["SpanCoalesceTargetWithMask"] = LogAndResult(nameof(K.SpanCoalesceTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchSpanCoalesceTargetWithMaskKernel(new StackOrderCell[2 * Rows], l, r,
-                gridDimX: c.GridX, blockDimX: c.BlockX),
-            static _ => 0, static _ => 5),
-
-        // GetCell (1) once, ReduceLog (2): the field is 7
-        ["RefCallCoalesceTarget"] = LogAndResult(nameof(K.RefCallCoalesceTargetKernel),
-            static (l, r, c) => K.LaunchRefCallCoalesceTargetKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 12, static _ => 7),
-        ["RefCallCoalesceTargetWithMask"] = LogAndResult(nameof(K.RefCallCoalesceTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchRefCallCoalesceTargetWithMaskKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 12, static _ => 7),
-
-        // The same with the split on one branch of the value
-        ["RefCallCoalesceConditional"] = LogAndResult(nameof(K.RefCallCoalesceConditionalKernel),
-            static (l, r, c) => K.LaunchRefCallCoalesceConditionalKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 12, static _ => 7),
-        ["RefCallCoalesceConditionalWithMask"] = LogAndResult(nameof(K.RefCallCoalesceConditionalWithMaskKernel),
-            static (l, r, c) => K.LaunchRefCallCoalesceConditionalWithMaskKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 12, static _ => 7),
-
-        // GetCell (1) alone: the field keeps its 4
-        ["RefCallCoalesceTargetOfAValue"] = LogAndResult(nameof(K.RefCallCoalesceTargetOfAValueKernel),
-            static (l, r, c) => K.LaunchRefCallCoalesceTargetOfAValueKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 1, static _ => 4),
-        ["RefCallCoalesceTargetOfAValueWithMask"] = LogAndResult(nameof(K.RefCallCoalesceTargetOfAValueWithMaskKernel),
-            static (l, r, c) => K.LaunchRefCallCoalesceTargetOfAValueWithMaskKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 1, static _ => 4),
-
         // GetTruth (1), LeftTruth (2), RightTruth (3): 1 & 2 is 12
         ["RefCallUserDefinedAndTarget"] = LogAndResult(nameof(K.RefCallUserDefinedAndTargetKernel),
             static (l, r, c) => K.LaunchRefCallUserDefinedAndTargetKernel(l, r, gridDimX: c.GridX,

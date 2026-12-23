@@ -424,6 +424,24 @@ public static partial class CrossBarrierRefStructParameterKernels
     // A readonly suspending instance method does not mutate the parameter
     [GpuDeviceFunction]
     public static int CallReadOnlySuspendingMethod(SuspendingCursor cursor) => cursor.ReadAndSync();
+
+    // --- Reported: the index of the target of ??= replaces the parameter before the split of the value ---
+
+    // CURI0039: C# selects the element of the first span, which is written after the shuffle
+    [GpuDeviceFunction]
+    public static void CoalesceElementOfReplacedSpan(Span<int?> s, Span<int?> other)
+    {
+        s[(s = other).Length * 0 + 1] ??= Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+    }
+
+    // CURI0039: the same where the left operand of the value, which runs only for a null element, writes a local
+    [GpuDeviceFunction]
+    public static int CoalesceElementOfReplacedSpanCounted(Span<int?> s, Span<int?> other)
+    {
+        int count = 0;
+        s[(s = other).Length * 0 + 1] ??= (count = 1) + Warp.ShuffleSync(0xFFFFFFFFu, 5, 0);
+        return count;
+    }
 }
 
 /// <summary>A ref struct with a readonly getter and a setter, and a getter that changes it.</summary>

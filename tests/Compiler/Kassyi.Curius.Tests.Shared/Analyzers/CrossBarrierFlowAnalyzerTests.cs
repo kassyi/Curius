@@ -139,7 +139,9 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 374, 55, 374, 61),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 399, 74, 399, 75),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 402, 9, 402, 38),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 407, 76, 407, 77)
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 407, 76, 407, 77),
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 432, 65, 432, 66),
+                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 439, 71, 439, 72)
             ],
             actual);
     }

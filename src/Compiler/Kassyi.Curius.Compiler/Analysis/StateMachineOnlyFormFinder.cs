@@ -18,12 +18,12 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <param name="Name">
 /// What the message names: the variable (<see cref="StateMachineOnlyForm.HeldRefStruct"/>,
 /// <see cref="StateMachineOnlyForm.CapturedVariableOutlivesScope"/>), the function of another assembly
-/// (<see cref="StateMachineOnlyForm.StackOnlyImport"/>) or the callee that splits (the CURI0062 forms). Empty for
+/// (<see cref="StateMachineOnlyForm.StackOnlyImport"/>) or the callee that splits (the two CURI0062 forms). Empty for
 /// the forms whose message names nothing.
 /// </param>
 /// <param name="Detail">
 /// The assembly that declares the function (<see cref="StateMachineOnlyForm.StackOnlyImport"/>) or the placement text
-/// of the split (the CURI0062 forms); empty for the others.
+/// of the split (the two CURI0062 forms); empty for the others.
 /// </param>
 /// <param name="Node">
 /// For a form found after the lowering, the node of the lowered body that the finding stands for: the declarator of a
@@ -57,7 +57,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 
 /// <summary>
 /// Finds the forms that only the CPU state machine cannot keep and that a stack form keeps, in one method, as data: the
-/// eight rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
+/// seven rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
 /// true. The report of each form reads what is found here; whether it is reported (the model of the method,
 /// <see cref="CpuModelChoice"/>) is decided where it was.
 /// </summary>
@@ -65,7 +65,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 /// <para>
 /// Two stages, because the lowering decides which locals move into the frame and the analyzer cannot run it:
 /// <see cref="FindInSource"/> finds the forms that the source shows, <see cref="FindAfterLowering"/> those that the
-/// lowered state machine shows. The other 27 rows of the table are reported on every model, so no model choice
+/// lowered state machine shows. The other 26 rows of the table are reported on every model, so no model choice
 /// depends on them; they are not found here.
 /// </para>
 /// <para>
@@ -79,8 +79,8 @@ internal readonly record struct StateMachineOnlySourceContext(
 /// differ: a body that does not bind has no liveness, and <see cref="StateMachineOnlyForm.HeldRefStruct"/> and
 /// <see cref="StateMachineOnlyForm.HeldStackPointer"/> are then not found (only the <c>foreach (ref ...)</c> loops that
 /// need no liveness are), while <see cref="StateMachineOnlyForm.CapturedVariableOutlivesScope"/> counts every copy as
-/// in the frame. The CURI0062 forms of a target and of a ref struct value need an operation tree and are not found
-/// without one. Closing the first two is a change of what is reported, not of where it is found.
+/// in the frame. The two CURI0062 forms need an operation tree and are not found without one. Closing the first
+/// two is a change of what is reported, not of where it is found.
 /// </para>
 /// </remarks>
 internal static class StateMachineOnlyFormFinder
@@ -93,8 +93,7 @@ internal static class StateMachineOnlyFormFinder
         StateMachineOnlyForm.CapturedVariableOutlivesScope,
         StateMachineOnlyForm.StackOnlyImport,
         StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
-        StateMachineOnlyForm.SuspendingCallAfterRefStructValue,
-        StateMachineOnlyForm.SuspendingCallInRefConditionalBranch
+        StateMachineOnlyForm.SuspendingCallAfterRefStructValue
     ];
 
     /// <summary>The forms <see cref="FindAfterLowering"/> can return.</summary>
@@ -106,7 +105,7 @@ internal static class StateMachineOnlyFormFinder
 
     /// <summary>
     /// The forms of <see cref="SourceForms"/> in <paramref name="declaration"/>, a kernel or a device function: the
-    /// held ref structs and stack pointers first, then the captured copies, the stack-only imports, and the three
+    /// held ref structs and stack pointers first, then the captured copies, the stack-only imports, and the two
     /// suspending call forms, each group in source order.
     /// </summary>
     public static ImmutableArray<StateMachineOnlyFinding> FindInSource(
@@ -137,17 +136,9 @@ internal static class StateMachineOnlyFormFinder
                     found.Add(target);
                     break;
                 case InvocationExpressionSyntax invocation when
-                    !BarrierUsageAnalyzer.IsSyncThreadsInvocation(invocation, model):
-                    if (FindAfterRefStructValue(invocation, model, context.BuildsCpuPaths) is { } afterValue)
-                    {
-                        found.Add(afterValue);
-                    }
-
-                    if (FindRefConditionalBranchSplit(invocation, model, context.BuildsCpuPaths) is { } branch)
-                    {
-                        found.Add(branch);
-                    }
-
+                    !BarrierUsageAnalyzer.IsSyncThreadsInvocation(invocation, model) &&
+                    FindAfterRefStructValue(invocation, model, context.BuildsCpuPaths) is { } afterValue:
+                    found.Add(afterValue);
                     break;
             }
         }
@@ -285,41 +276,6 @@ internal static class StateMachineOnlyFormFinder
         FrameUnholdableSplitContexts.FindHeldRefStructValue(invocation, model, buildsCpuPaths) is { } report
             ? OfReport(StateMachineOnlyForm.SuspendingCallAfterRefStructValue, report)
             : null;
-
-    /// <summary>
-    /// The finding for <paramref name="invocation"/> when it is a split in a branch of a ref conditional
-    /// (<see cref="StateMachineOnlyForm.SuspendingCallInRefConditionalBranch"/>, CURI0062), or <see langword="null"/>:
-    /// a call that suspends, or a warp collective where the CPU paths are built, whose nearest context that the state
-    /// machine cannot split is that branch. The location is the call.
-    /// </summary>
-    internal static StateMachineOnlyFinding? FindRefConditionalBranchSplit(
-        InvocationExpressionSyntax invocation,
-        SemanticModel model,
-        bool buildsCpuPaths)
-    {
-        if (model.GetSymbol(invocation) is not IMethodSymbol callee ||
-            RemovedCalls.IsInRemovedCall(invocation, model))
-        {
-            return null;
-        }
-
-        var intrinsic = SyncIntrinsicClassifier.Classify(callee);
-        var isWarpShuffle = intrinsic.Kind == SyncIntrinsicKind.WarpShuffle;
-        if (isWarpShuffle ? !buildsCpuPaths : !SuspensionAnalysis.IsSuspendingFunction(callee, model.Compilation))
-        {
-            return null;
-        }
-
-        var (suspending, shuffle) = BarrierUsageAnalyzer.FindUnsupportedContexts(invocation, model);
-        return (isWarpShuffle ? shuffle : suspending) ==
-               StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInRefConditionalBranch)
-            ? new StateMachineOnlyFinding(StateMachineOnlyForm.SuspendingCallInRefConditionalBranch,
-                invocation.GetLocation(), callee.Name,
-                isWarpShuffle
-                    ? SplitPointPlacement.GetWarpCallee(intrinsic.Shuffle)
-                    : SplitPointPlacement.SuspendingDeviceFunctionCallee)
-            : null;
-    }
 
     private static StateMachineOnlyFinding OfReport(
         StateMachineOnlyForm form,

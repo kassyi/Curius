@@ -46,14 +46,11 @@ internal static class SplitPointPlacement
     /// are reported for a warp shuffle and a grid barrier: the CPU lowering does not flatten them, so the call would
     /// not split there (#1172); a call that suspends there is CURI0003 / CURI0043 (<c>BarrierDivergenceChecks</c>). A
     /// grid barrier in a lambda or a local function is CURI0037 in every dialect, so it is not reported here again.
-    /// <paramref name="allowsRefConditionalBranch"/>: a branch of a ref conditional is not looked for, as in a kernel
-    /// that every CPU path writes as it is on stacks; the contexts around the conditional still are.
     /// </remarks>
     public static string? FindUnsupportedContext(
         InvocationExpressionSyntax invocation,
         SemanticModel semanticModel,
-        SplitPointKind kind,
-        bool allowsRefConditionalBranch = false)
+        SplitPointKind kind)
     {
         var isWarpShuffle = kind == SplitPointKind.WarpShuffle;
         var isScopeReported = kind != SplitPointKind.SuspendingCall;
@@ -89,17 +86,6 @@ internal static class SplitPointPlacement
                 case BinaryExpressionSyntax binary
                     when child == binary.Right && binary.IsKind(SyntaxKind.CoalesceExpression):
                     return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInCoalesceRightOperand);
-                case AssignmentExpressionSyntax assignment
-                    when child == assignment.Right &&
-                         assignment.IsKind(SyntaxKind.CoalesceAssignmentExpression) &&
-                         IsValueUsed(assignment, semanticModel):
-                    return StateMachineOnlyForms.ContextOf(
-                        StateMachineOnlyForm.SuspendingCallInUsedCoalesceAssignmentValue);
-                // [WHY] The value of a branch is written to a temporary, which cannot be a reference: '? ref a[S()] :'
-                // gives CS8373 in the generated C#, and the split pass of the IR has no form for it either. A kernel that
-                // is written as it is on stacks keeps the split where it stands (BarrierUsageAnalyzer)
-                case ConditionalExpressionSyntax when child is RefExpressionSyntax && !allowsRefConditionalBranch:
-                    return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInRefConditionalBranch);
                 case UsingStatementSyntax usingStatement when isScopeReported && child == usingStatement.Statement:
                     return StateMachineOnlyForms.ContextOf(StateMachineOnlyForm.SuspendingCallInUsingStatement);
                 case FixedStatementSyntax fixedStatement when isScopeReported && child == fixedStatement.Statement:
@@ -111,20 +97,6 @@ internal static class SplitPointPlacement
 
         return null;
     }
-
-    // [WHY] SplitAssignmentBinder writes 't ??= v' out as an if statement, which gives no value. The value is not used
-    // by a statement, a for initializer or incrementor, and the expression body of a function that returns nothing
-    private static bool IsValueUsed(AssignmentExpressionSyntax assignment, SemanticModel model) =>
-        assignment.Parent switch
-        {
-            ExpressionStatementSyntax => false,
-            ForStatementSyntax loop => loop.Condition == assignment,
-            ArrowExpressionClauseSyntax { Parent: MethodDeclarationSyntax method } =>
-                model.GetDeclaredSymbol<IMethodSymbol>(method) is not { ReturnsVoid: true },
-            AnonymousFunctionExpressionSyntax lambda =>
-                model.GetSymbol(lambda) is not IMethodSymbol { ReturnsVoid: true },
-            _ => true
-        };
 
     // Whether a local function, or a lambda that is not the inlined body of a macro, holds node
     private static bool IsInFunctionOfItsOwn(SyntaxNode node, SemanticModel semanticModel)

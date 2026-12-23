@@ -96,7 +96,6 @@ public class DeconstructionTargetsTests
     [InlineData("RefCallTarget")]
     [InlineData("NestedTuple")]
     [InlineData("SetterOfRefCallTarget")]
-    [InlineData("CoalesceOfAField")]
     [InlineData("AssignmentOfATupleLiteral")]
     [InlineData("AssignmentOfAUserDefinedAnd")]
     public void BindsBeforeValue_AssignmentTheBinderHandles_IsTrue(string method)
@@ -106,17 +105,36 @@ public class DeconstructionTargetsTests
         Assert.True(DeconstructionTargets.BindsBeforeValue(assignment, model));
     }
 
-    // The split pass of the IR orders the two plain assignments, and ??= of a computed property is CURI0003
+    // The split pass of the IR orders the two plain assignments. A split in the value of ??= runs even where the target is
+    // not null (#3130)
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("AssignmentOfABoolAnd")]
     [InlineData("CompoundAssignment")]
-    [InlineData("CoalesceOfAComputedProperty")]
-    public void BindsBeforeValue_AssignmentThatAnotherPassOrdersOrRejects_IsFalse(string method)
+    [InlineData("CoalesceOfAField")]
+    public void BindsBeforeValue_AssignmentThatTheBinderLeaves_IsFalse(string method)
     {
         var (assignment, model) = GetAssignment(method);
 
         Assert.False(DeconstructionTargets.BindsBeforeValue(assignment, model));
+    }
+
+    // The binder orders the last three as well, but CURI0062 stays for them in a stack kernel that reads the mask
+    // mutant: asking BindsBeforeValue instead accepts the last three
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("ArrayElementTarget", true)]
+    [InlineData("SpanElementTarget", true)]
+    [InlineData("RefCallTarget", true)]
+    [InlineData("NestedTuple", true)]
+    [InlineData("SetterOfRefCallTarget", false)]
+    [InlineData("AssignmentOfATupleLiteral", false)]
+    [InlineData("AssignmentOfAUserDefinedAnd", false)]
+    public void IsAcceptedOnMaskedStacks_Assignment_IsTrueForADeconstructionWithoutASetter(string method, bool expected)
+    {
+        var (assignment, model) = GetAssignment(method);
+
+        Assert.Equal(expected, DeconstructionTargets.IsAcceptedOnMaskedStacks(assignment, model));
     }
 
     [Fact]

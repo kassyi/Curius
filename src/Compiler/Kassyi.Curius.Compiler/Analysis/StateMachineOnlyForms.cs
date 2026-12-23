@@ -60,8 +60,6 @@ internal enum StateMachineOnlyForm
     SuspendingCallInWhenClause,
     SuspendingCallAfterNullConditional,
     SuspendingCallInCoalesceRightOperand,
-    SuspendingCallInUsedCoalesceAssignmentValue,
-    SuspendingCallInRefConditionalBranch,
     SuspendingCallInUsingStatement,
     SuspendingCallInFixedStatement,
     SuspendingCallInUsingDeclarationScope,
@@ -231,15 +229,6 @@ internal static class StateMachineOnlyForms
             "after '?.'"),
         StateMachineOnlyForm.SuspendingCallInCoalesceRightOperand => Suspending(
             "as the right operand of '??'"),
-        StateMachineOnlyForm.SuspendingCallInUsedCoalesceAssignmentValue => Suspending(
-            "in the value of a '??=' whose own value is used"),
-        // Dropped when every CPU path writes the kernel as it is on stacks (BarrierUsageAnalyzer.IsStackOnlyKernel); a
-        // stack kernel that reaches Warp.ActiveMask() stays reported. Tests:
-        // SplitOperandOrderStackDifferentialTests.Kernel_ReferenceOrSpanBeforeASplit_IsEvaluatedBeforeTheOperandsAfterIt
-        // (RefConditionalBranchTarget, RefConditionalBranchDeconstructionTarget, RefConditionalBranchShuffleTarget)
-        StateMachineOnlyForm.SuspendingCallInRefConditionalBranch => new(SuspendingCallId,
-            "in a branch of a ref conditional", true,
-            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
         StateMachineOnlyForm.SuspendingCallInUsingStatement => Suspending(
             "in a using statement"),
         StateMachineOnlyForm.SuspendingCallInFixedStatement => Suspending(

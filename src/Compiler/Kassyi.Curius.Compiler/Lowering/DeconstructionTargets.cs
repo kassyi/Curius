@@ -32,15 +32,14 @@ internal enum DeconstructionTargetKind
     SetterOfReference,
 
     /// <summary>
-    /// A form the classifier does not list. The binder leaves the assignment as it was, and the analyzer reports it
-    /// where a split follows (CURI0062).
+    /// A form the classifier does not list. The binder leaves the assignment as it was.
     /// </summary>
     Unknown
 }
 
 /// <summary>
 /// The closed classification of the targets of a deconstruction <c>(t0, t1, ...) = value</c>, and of the one target of
-/// <c>??=</c> and of a simple assignment. C# evaluates the parts of every target from left to right before the value
+/// a simple assignment. C# evaluates the parts of every target from left to right before the value
 /// and stores after it (the C# specification, deconstruction assignment), where a lowering that hoists a split point
 /// out of the value would evaluate them after it. <see cref="SplitAssignmentBinder"/> binds each leaf by its kind.
 /// </summary>
@@ -107,23 +106,14 @@ internal static class DeconstructionTargets
 
     /// <summary>
     /// Whether <see cref="SplitAssignmentBinder"/> binds the targets of <paramref name="assignment"/> before its value:
-    /// a deconstruction, a <c>??=</c>, or a simple assignment whose value the split pass of the IR leaves to the syntax
-    /// passes (<see cref="IsLeftBySplitPass"/>), whose targets all have a kind it handles. A stack body that reaches
-    /// <c>Warp.ActiveMask()</c> keeps the C# order for such an assignment, so the analyzer accepts a reference target
-    /// there (CURI0062).
+    /// a deconstruction, or a simple assignment that the split pass of the IR leaves to the syntax passes for its value
+    /// (<see cref="IsLeftBySplitPass"/>), whose targets all have a kind it handles.
     /// </summary>
     public static bool BindsBeforeValue(AssignmentExpressionSyntax assignment, SemanticModel model)
     {
-        var isBound = assignment.Kind() switch
-        {
-            // ??= of a computed property is CURI0003 on every path: the transpiler has no form for it
-            SyntaxKind.CoalesceAssignmentExpression => !IsComputedProperty(assignment.Left, model),
-            SyntaxKind.SimpleAssignmentExpression =>
-                assignment.Left is TupleExpressionSyntax or DeclarationExpressionSyntax ||
-                IsLeftBySplitPass(assignment.Right, model),
-            _ => false
-        };
-        if (!isBound)
+        if (!assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
+            (assignment.Left is not (TupleExpressionSyntax or DeclarationExpressionSyntax) &&
+             !IsLeftBySplitPass(assignment.Right, model)))
         {
             return false;
         }
@@ -141,6 +131,19 @@ internal static class DeconstructionTargets
     }
 
     /// <summary>
+    /// Whether <paramref name="assignment"/> is a deconstruction without a setter of a variable selected by reference
+    /// among its targets, of which <see cref="SplitAssignmentBinder"/> binds every target. A stack body that reaches
+    /// <c>Warp.ActiveMask()</c> keeps the C# order for it, so the analyzer accepts a reference target there (CURI0062).
+    /// </summary>
+    public static bool IsAcceptedOnMaskedStacks(AssignmentExpressionSyntax assignment, SemanticModel model) =>
+        assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) &&
+        assignment.Left is TupleExpressionSyntax targets &&
+        Leaves(targets)
+            .AsStackEnumerable()
+            .All(model, static (leaf, m) => Classify(leaf, m) is DeconstructionTargetKind.InPlace
+                or DeconstructionTargetKind.ValueParts or DeconstructionTargetKind.Reference);
+
+    /// <summary>
     /// Whether <paramref name="tuple"/> is the targets of a deconstruction, or a tuple of targets in it.
     /// </summary>
     public static bool IsTarget(TupleExpressionSyntax tuple)
@@ -156,20 +159,14 @@ internal static class DeconstructionTargets
     }
 
     // A tuple literal and a user-defined && or || have no IR expression, so a statement whose value holds one reaches
-    // the syntax passes with its splits
+    // the syntax passes with its splits. [WHY] A ??= has none either and is not listed: a split in its value runs even
+    // where the target is not null (#3130)
     private static bool IsLeftBySplitPass(ExpressionSyntax value, SemanticModel model) =>
         value.DescendantNodesAndSelf()
             .AsStackEnumerable()
             .Any(model, static (node, m) => node is TupleExpressionSyntax ||
                                             (node is BinaryExpressionSyntax binary &&
                                              OperatorMacroSyntax.IsUserDefinedShortCircuit(binary, m)));
-
-    private static bool IsComputedProperty(ExpressionSyntax target, SemanticModel model) =>
-        model.GetSymbol(target.UnwrapParenthesesAndNullForgiving()) is IPropertySymbol
-        {
-            ReturnsByRef: false
-        } property &&
-        StructAbiMembers.HasAccessorFunctions(property);
 
     private static void CollectLeaves(TupleExpressionSyntax tuple, ImmutableArray<ExpressionSyntax>.Builder leaves)
     {

@@ -243,7 +243,6 @@ public class StackLoweringTests
     [InlineData("EarlierTargetWritesIndexKernel")]
     [InlineData("ConditionalValueKernel")]
     [InlineData("LaterTargetAndElementKernel")]
-    [InlineData("CoalesceKernel")]
     [InlineData("LocalTargetsKernel")]
     public Task LowerForStack_DeconstructionWithASplit_BindsTheTargetsBeforeTheValue(string kernel) =>
         VerifyStackLower(["TestCases", "StateMachines", "DeconstructionTargetLoweringCases.cs"], kernel,

@@ -39,7 +39,7 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
             .Order()
             .ToArray();
 
-        Assert.Equal(8, lifted.Length);
+        Assert.Equal(7, lifted.Length);
         Assert.Equal(lifted, found);
 
         // The held ref struct is the one form that both stages find: the analyzer finds the variable, the lowering the
@@ -229,8 +229,7 @@ public class StateMachineOnlyFormFinderTests(ITestOutputHelper output)
                 foreach (var form in (StateMachineOnlyForm[])
                          [
                              StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue,
-                             StateMachineOnlyForm.SuspendingCallAfterRefStructValue,
-                             StateMachineOnlyForm.SuspendingCallInRefConditionalBranch
+                             StateMachineOnlyForm.SuspendingCallAfterRefStructValue
                          ])
                 {
                     if (message.Contains(StateMachineOnlyForms.ContextOf(form), StringComparison.Ordinal))

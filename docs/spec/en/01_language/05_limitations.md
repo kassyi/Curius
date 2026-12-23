@@ -88,7 +88,7 @@ Because the CPU state machine cannot split every control-flow shape into resumab
 - [CURI0040](../03_bcl_api/diagnostics/CURI0040.md): A `goto` jumping across a barrier.
 - [CURI0041](../03_bcl_api/diagnostics/CURI0041.md): A pointer to a local variable or `stackalloc` memory held across a barrier.
 - [CURI0061](../03_bcl_api/diagnostics/CURI0061.md): A recursive device function reaching a barrier or warp collective.
-- [CURI0062](../03_bcl_api/diagnostics/CURI0062.md): A barrier or warp collective called from a lambda, local function, `switch` arm, `when` clause, `?.`, right operand of `??`, value of a `??=` that is itself used, or branch of a ref conditional, or placed after an assignment target or a ref struct value that a call selects.
+- [CURI0062](../03_bcl_api/diagnostics/CURI0062.md): A barrier or warp collective called from a lambda, local function, `switch` arm, `when` clause, `?.`, or right operand of `??`, or placed after an assignment target or a ref struct value that a call selects.
 - [CURI0120](../03_bcl_api/diagnostics/CURI0120.md): A `goto` jumping into a reconvergence region in a method that reaches `Warp.ActiveMask()`.
 - [CURI0121](../03_bcl_api/diagnostics/CURI0121.md): A `goto` targeting an inner chained label (`first: second:`) across a state boundary (temporary).
 

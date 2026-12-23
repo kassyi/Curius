@@ -10,12 +10,6 @@ public struct TargetCell
 
     public int? N;
 
-    public int? NullableProp
-    {
-        get => N;
-        set => N = value;
-    }
-
     public int Prop
     {
         get => F;
@@ -257,8 +251,6 @@ public static unsafe class TargetCases
 
     // One assignment that is no deconstruction in each of these
     public static void CoalesceOfAField(Span<TargetCell> v) => v[0].N ??= 1;
-
-    public static void CoalesceOfAComputedProperty(TargetCell[] cells) => cells[0].NullableProp ??= 1;
 
     public static void AssignmentOfATupleLiteral((int, int)[] pairs) => pairs[0] = (1, 2);
 
