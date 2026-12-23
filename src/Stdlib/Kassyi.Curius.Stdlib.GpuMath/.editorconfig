@@ -1,0 +1,7 @@
+# GpuMath only: a banned API is an error, because work that does not go through CaptureGate ends up in a capture of the user
+[*.cs]
+dotnet_diagnostic.RS0030.severity = error
+
+# The generated launch wrappers call the driver on the stream that their caller passes, which comes from the gate
+[*.g.cs]
+dotnet_diagnostic.RS0030.severity = none

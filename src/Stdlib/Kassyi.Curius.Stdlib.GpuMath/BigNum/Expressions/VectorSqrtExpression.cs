@@ -17,7 +17,7 @@ internal sealed class VectorSqrtExpression(
         try
         {
             workspace.Provider.CopyDeviceToHost(
-                srcSigns, source.Signs.DevicePointer, evalCount, workspace.Stream);
+                srcSigns, source.Signs.DevicePointer, evalCount, workspace.OperationStream);
 
             var i = 0;
             for (; i < evalCount; i++)
@@ -33,7 +33,7 @@ internal sealed class VectorSqrtExpression(
                 GpuBigIntDivRem.Sqrt(srcElem, destination.Values.GetElement(i));
             }
 
-            workspace.Provider.ClearMemoryAsync(destination.Signs.DevicePointer, evalCount, workspace.Stream);
+            workspace.Provider.ClearMemoryAsync(destination.Signs.DevicePointer, evalCount, workspace.OperationStream);
             RecordedTail.Clear(workspace, destination, i, evalCount);
         }
         finally

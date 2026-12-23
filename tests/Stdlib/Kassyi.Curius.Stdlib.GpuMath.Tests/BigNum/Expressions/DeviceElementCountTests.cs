@@ -147,7 +147,7 @@ public sealed class DeviceElementCountTests : IDisposable
     [Scenario(TestScenario.Boundary)]
     public void Count_HostLength_UnderCpuFallbackWithContext_IsTheLength()
     {
-        // A length known on the host is written with a host copy, as before the device count (#863): under the CPU
+        // A length known on the host is written without a kernel, as before the device count (#863): under the CPU
         // fallback the workspace memory is host memory, and a kernel launched on it with the context of this class
         // current leaves the result untouched (0) or fails with CudaErrorLaunchFailed (#874).
         // mutant: the host-length path launches WriteElementCountKernel
@@ -172,6 +172,20 @@ public sealed class DeviceElementCountTests : IDisposable
         {
             GpuKernelLoader.ForceCpuFallback = false;
         }
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Count_HostLengthIntoAWiderTarget_ClearsTheOtherWords()
+    {
+        // mutant: VectorCountExpression.cs:WriteHostCount `destination.Clear()` removed
+        using var array = new GpuBigIntArray(Workspace, 4, 2);
+        using var target = GpuBigUInt.FromBigInteger(Workspace, (BigInteger.One << 160) - 1, 5);
+        using var countExpr = array.AsVectorizedEnumerable().Count();
+
+        var count = countExpr.Evaluate(target);
+
+        Assert.Equal(new BigInteger(4), count.Value.ToBigInteger());
     }
 
     public static TheoryData<int, int> SkipTakeCases()
@@ -285,6 +299,76 @@ public sealed class DeviceElementCountTests : IDisposable
         // Two counts that only the device can compare (design J4): NotSupportedException, not a silent choice
         using var sum = Leaf(20, Values(7, false)).ZipAdd(Leaf(20, Values(5, false))).Sum();
         Assert.Throws<NotSupportedException>(() => sum.Evaluate(Workspace));
+    }
+
+    /// <summary>The nodes over two vectors whose length is the common length of their inputs.</summary>
+    public enum PairedNode
+    {
+        ZipAdd,
+        CompareVectors,
+        And
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(PairedNode.ZipAdd, false)]
+    [InlineData(PairedNode.ZipAdd, true)]
+    [InlineData(PairedNode.CompareVectors, false)]
+    [InlineData(PairedNode.CompareVectors, true)]
+    [InlineData(PairedNode.And, false)]
+    [InlineData(PairedNode.And, true)]
+    public void Paired_OneSideDynamic_LengthIsKnownOnlyOnTheDevice(PairedNode node, bool dynamicLeft)
+    {
+        // One input has 20 elements on the host, the other a capacity of 20 and 7 elements on the device: the node has
+        // the device count, so its length is not known on the host, whichever side the dynamic input is on.
+        // mutant: VectorShape.Of(left) in VectorBinaryVectorExpressionBase, VectorCompareVectorExpression or
+        // VectorLogicalExpression (dynamicLeft false: TryGetLength gives 20)
+        const int capacity = 20;
+        var staticArray = CreateArray(Values(capacity, false));
+        _owned.Add(staticArray);
+        var zero = new GpuBigInt(GpuBigUInt.FromBigInteger(Workspace, 0, Words), false);
+        _owned.Add(zero);
+        var dynamicLeaf = Leaf(capacity, Values(7, false));
+        IGpuBigIntVectorExpression staticVector = staticArray.AsVectorizedEnumerable();
+        var (left, right) = dynamicLeft ? (dynamicLeaf, staticVector) : (staticVector, dynamicLeaf);
+
+        using IDisposable expression = node switch
+        {
+            PairedNode.ZipAdd => left.ZipAdd(right),
+            PairedNode.CompareVectors => left.IsGreaterThan(right),
+            _ => left.IsGreaterThan(zero).And(right.IsGreaterThan(zero)),
+        };
+        var (known, length, capacityOf) = expression switch
+        {
+            IGpuBigIntVectorExpression ints => (ints.TryGetLength(out var n), n, ints.Capacity),
+            IGpuBoolVectorExpression flags => (flags.TryGetLength(out var n), n, flags.Capacity),
+            _ => throw new InvalidOperationException(expression.GetType().Name),
+        };
+
+        Assert.False(known);
+        Assert.Equal(0, length);
+        Assert.Equal(capacity, capacityOf);
+    }
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ZipCount_OneSideDynamic_IsTheDeviceCount(bool dynamicLeft)
+    {
+        // Count of a zip with one filtered input is the filtered count, not the other input's length
+        // mutant: VectorShape.Of(left) in VectorBinaryVectorExpressionBase (dynamicLeft false: Count gives 20)
+        const int capacity = 20;
+        var staticArray = CreateArray(Values(capacity, false));
+        _owned.Add(staticArray);
+        var dynamicLeaf = Leaf(capacity, Values(7, false));
+        IGpuBigIntVectorExpression staticVector = staticArray.AsVectorizedEnumerable();
+        var zip = dynamicLeft ? dynamicLeaf.ZipAdd(staticVector) : staticVector.ZipAdd(dynamicLeaf);
+
+        using var count = zip.Count();
+        using var result = count.Evaluate(Workspace);
+
+        Assert.Equal(new BigInteger(7), result.Value.ToBigInteger(result.IsNegative));
     }
 
     [SkippableFact]

@@ -18,13 +18,20 @@ public class LocalFunctionResultDiagnosticsTests
     [Scenario(TestScenario.SadPath)]
     public async Task MutuallyRecursiveLocalFunctions_ReturningAQuery_AreRejected(string dialect)
     {
-        var compilation = RoslynTestUtility.CreateCompilation(
-            RoslynTestUtility.ReadTestCase("Diagnostics/LocalFunctionGroupQueryResult.cu.cs"));
-
-        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect);
+        var source = RoslynTestUtility.ReadTestCase("Diagnostics/LocalFunctionGroupQueryResult.cu.cs");
+        var run = await KernelDiagnostics.RunCompilationAsync(RoslynTestUtility.CreateCompilation(source), dialect);
 
         Assert.Equal(
             ["(13,9): CURI0003", "(14,9): CURI0003"],
-            KernelDiagnostics.FindStatedFailures(run).Select(static f => f.Failure).OrderBy(static f => f, StringComparer.Ordinal).ToArray());
+            KernelDiagnostics.FindStatedFailures(run)
+                .Select(static f => f.Failure)
+                .OrderBy(static f => f, StringComparer.Ordinal)
+                .ToArray());
+
+        var diagnostics = await KernelDiagnostics.RunAsync(source, dialect);
+
+        Assert.Equal(
+            [(DiagnosticOrigin.Analyzer, 13, 9, 13, 111), (DiagnosticOrigin.Analyzer, 14, 9, 14, 111)],
+            diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
 }

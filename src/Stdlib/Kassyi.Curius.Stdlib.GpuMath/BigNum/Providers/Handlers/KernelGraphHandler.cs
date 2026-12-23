@@ -1,4 +1,6 @@
 
+#pragma warning disable RS0030 // Banned API: the graph provider: it gets its stream from the gate
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
@@ -32,14 +34,15 @@ public sealed class KernelGraphHandler : IGpuGraphProvider
     public IntPtr InstantiateGraph(IntPtr graph)
     {
         using var scope = new GpuKernelLoader.CudaContextScope();
-        CudaException.ThrowIfError(CudaDriverApi.cuGraphInstantiate(out var graphExec, graph, IntPtr.Zero, IntPtr.Zero,
-            0));
+        CudaException.ThrowIfError(
+            RelaxedDriverCalls.GraphInstantiate(out var graphExec, graph, IntPtr.Zero, IntPtr.Zero, 0));
         return graphExec;
     }
 
     /// <inheritdoc/>
     public void LaunchGraph(IntPtr graphExec, IntPtr stream)
     {
+        CaptureGate.ThrowIfCannotLaunchGraph(stream);
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuGraphLaunch(graphExec, stream));
     }
@@ -50,7 +53,7 @@ public sealed class KernelGraphHandler : IGpuGraphProvider
         using var scope = new GpuKernelLoader.CudaContextScope();
         if (graphExec != IntPtr.Zero)
         {
-            CudaDriverApi.cuGraphExecDestroy(graphExec);
+            RelaxedDriverCalls.GraphExecDestroy(graphExec);
         }
 
         if (graph != IntPtr.Zero)

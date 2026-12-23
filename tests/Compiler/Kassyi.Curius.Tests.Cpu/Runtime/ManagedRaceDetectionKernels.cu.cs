@@ -22,6 +22,19 @@ public struct RaceDetectionPoint
     public int Y { get; set; }
 }
 
+/// <summary>An element with a field and a readonly set accessor, which cannot change the field.</summary>
+public struct RaceReadonlySetterPoint
+{
+    public int FieldX;
+    public int[] Sink;
+
+    public int Mirror
+    {
+        get => FieldX;
+        readonly set => Sink[0] = value;
+    }
+}
+
 /// <summary>
 /// Kernels that the race detector of the managed path judges (<see cref="ManagedRaceDetectionTests"/>): each one is
 /// either free of a data race or has exactly the race its comment names, so that the detector is right when a launch
@@ -124,6 +137,18 @@ public static partial class ManagedRaceDetectionKernels
         if (t < 2)
         {
             a[0].FieldX = t;
+        }
+    }
+
+    // Thread 0 sets a property of an element through its readonly set accessor and thread 1 does the same to another
+    // element: no race
+    [GpuKernel]
+    public static void ReadonlySetterOfOwnElementKernel(RaceReadonlySetterPoint[] a)
+    {
+        int t = ThreadIndex.X;
+        if (t < 2)
+        {
+            a[t].Mirror = t + 1;
         }
     }
 
@@ -420,6 +445,45 @@ public static partial class ManagedRaceDetectionKernels
         sh[0] = t;
         Gpu.SyncThreads();
         output[t] = sh[0];
+    }
+
+    // Thread 0 of each block writes the first element of shared memory and the barrier orders the read. The blocks of
+    // a kernel that is not cooperative use one region of the declaration in turn, and the second block's write to the
+    // same address is not an access that races with the first block's
+    [GpuKernel]
+    public static void SharedBlocksSameElementKernel(int[] output)
+    {
+        var sh = new SharedMemory<int>(8);
+        int t = ThreadIndex.X;
+        if (t == 0)
+        {
+            sh[0] = BlockIndex.X + 1;
+        }
+
+        Gpu.SyncThreads();
+        output[BlockIndex.X * BlockDimension.X + t] = sh[0];
+    }
+
+    // Only the second block races: every thread of it writes the first element, in the region that the first block used
+    [GpuKernel]
+    public static void SharedRaceInSecondBlockKernel(int[] output)
+    {
+        var sh = new SharedMemory<int>(8);
+        int t = ThreadIndex.X;
+        if (BlockIndex.X == 0)
+        {
+            if (t == 0)
+            {
+                sh[0] = 1;
+            }
+        }
+        else
+        {
+            sh[0] = t;
+        }
+
+        Gpu.SyncThreads();
+        output[BlockIndex.X * BlockDimension.X + t] = sh[0];
     }
 
     // The write is in a device function

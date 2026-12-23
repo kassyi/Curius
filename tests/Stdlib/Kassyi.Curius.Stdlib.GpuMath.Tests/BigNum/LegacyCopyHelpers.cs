@@ -81,7 +81,7 @@ internal sealed class LegacyCopyOnCaptureObserver(
     /// <summary>Runs the copy once, the first time this is called while the workspace is capturing.</summary>
     internal void CopyIfCapturing()
     {
-        if (!_fired && CaptureChecks.IsCapturing(workspace))
+        if (!_fired && !CaptureGate.RunsDirectly(workspace))
         {
             Volatile.Write(ref _fired, true);
             start.Set();

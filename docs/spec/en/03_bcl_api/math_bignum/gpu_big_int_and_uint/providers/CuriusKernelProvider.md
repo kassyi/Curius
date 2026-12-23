@@ -173,6 +173,9 @@ The optional CUDA stream handle for asynchronous copy operations.
 `CudaException`<br>
 Thrown when copying data to device memory fails.
 
+`NotSupportedException`<br>
+Thrown when `stream` is capturing a CUDA graph, which would keep the address of `hostData` and not its words.
+
 ## CopyDeviceToHost(UInt32[], IntPtr, Int32, IntPtr)
 
 Copies limb data from GPU device memory to host managed memory and synchronizes `stream` before returning.
@@ -1032,6 +1035,9 @@ The stream on which the graph should be queued.
 
 `CudaException`<br>
 Thrown when `cuGraphLaunch` fails.
+
+`NotSupportedException`<br>
+`stream` is capturing a CUDA graph. A launch cannot be part of a capture. Launch the graph outside it.
 
 ## DestroyGraph(IntPtr, IntPtr)
 

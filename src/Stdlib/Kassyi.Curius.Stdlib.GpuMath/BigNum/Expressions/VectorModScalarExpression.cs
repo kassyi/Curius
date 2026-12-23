@@ -10,7 +10,6 @@ internal sealed class VectorModScalarExpression(
 
     protected override bool DividesByZero(GpuWorkspace workspace, VectorScalarOperands operands)
     {
-        ZeroDivisorCheck.ThrowIfCapturingScalarTest(workspace);
         return operands.Scalar.IsZero();
     }
 
@@ -27,6 +26,6 @@ internal sealed class VectorModScalarExpression(
         using var scratch = DivModScratch.Rent(workspace, ctx.Op, gridDimX);
         ctx.Scratch = scratch?.ToProxy() ?? default;
         GpuBigIntVectorKernels.LaunchVectorModScalarKernelPtr(
-            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.OperationStream);
     }
 }

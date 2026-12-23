@@ -23,7 +23,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     /// <inheritdoc />
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
-        GpuBigUInt resultBuffer)
+        GpuBigUInt resultBuffer) =>
+        CaptureGate.Run(workspace, this, workspace, leftOperand, rightOperand, resultBuffer,
+            static (self, workspace, leftOperand, rightOperand, resultBuffer) =>
+                self.MulCore(workspace, leftOperand, rightOperand, resultBuffer));
+
+    private void MulCore(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer)
     {
         WorkspaceChecks.ThrowIfDifferent(
             workspace, nameof(workspace),
@@ -34,12 +39,18 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuBigIntScalarKernels.LaunchScalarMulKernelPtr(
             leftOperand.ToProxy(), rightOperand, resultBuffer.ToProxy(), leftOperand.NumWords,
             resultBuffer.NumWords, workspace.CorrectionStatusProxy,
-            gridDimX: 1, blockDimX: ScalarResultWidth.BlockSize(leftOperand), hStream: workspace.Stream);
+            gridDimX: 1, blockDimX: ScalarResultWidth.BlockSize(leftOperand), hStream: workspace.OperationStream);
         workspace.CorrectionStatus?.MarkPending();
     }
 
     /// <inheritdoc />
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
+        GpuBigUInt resultBuffer) =>
+        CaptureGate.Run(workspace, this, workspace, leftOperand, rightOperand, resultBuffer,
+            static (self, workspace, leftOperand, rightOperand, resultBuffer) =>
+                self.MulCore(workspace, leftOperand, rightOperand, resultBuffer));
+
+    private void MulCore(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
         WorkspaceChecks.ThrowIfDifferent(
@@ -80,6 +91,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     /// <inheritdoc />
     public void Gcd(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
+        GpuBigUInt resultBuffer) =>
+        CaptureGate.Run(workspace, this, workspace, leftOperand, rightOperand, resultBuffer,
+            static (self, workspace, leftOperand, rightOperand, resultBuffer) =>
+                self.GcdCore(workspace, leftOperand, rightOperand, resultBuffer));
+
+    private void GcdCore(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer)
     {
         WorkspaceChecks.ThrowIfDifferent(
@@ -91,15 +108,15 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         var numWords = leftOperand.NumWords;
         using var a = new GpuBigUInt(workspace, numWords);
         using var b = new GpuBigUInt(workspace, numWords);
-        workspace.Provider.CopyDeviceToDevice(a.DevicePointer, leftOperand.DevicePointer, numWords, workspace.Stream);
-        workspace.Provider.CopyDeviceToDevice(b.DevicePointer, rightOperand.DevicePointer, numWords, workspace.Stream);
+        workspace.Provider.CopyDeviceToDevice(a.DevicePointer, leftOperand.DevicePointer, numWords, workspace.OperationStream);
+        workspace.Provider.CopyDeviceToDevice(b.DevicePointer, rightOperand.DevicePointer, numWords, workspace.OperationStream);
 
         if (a.CompareTo(b) < 0)
         {
             using var t = workspace.RentTemp(numWords);
-            workspace.Provider.CopyDeviceToDevice(t.DevicePointer, a.DevicePointer, numWords, workspace.Stream);
-            workspace.Provider.CopyDeviceToDevice(a.DevicePointer, b.DevicePointer, numWords, workspace.Stream);
-            workspace.Provider.CopyDeviceToDevice(b.DevicePointer, t.DevicePointer, numWords, workspace.Stream);
+            workspace.Provider.CopyDeviceToDevice(t.DevicePointer, a.DevicePointer, numWords, workspace.OperationStream);
+            workspace.Provider.CopyDeviceToDevice(a.DevicePointer, b.DevicePointer, numWords, workspace.OperationStream);
+            workspace.Provider.CopyDeviceToDevice(b.DevicePointer, t.DevicePointer, numWords, workspace.OperationStream);
         }
 
         using var r = new GpuBigUInt(workspace, numWords);
@@ -109,7 +126,7 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
         while (!b.IsZero())
         {
-            workspace.Provider.WriteWord(statusBuf.DevicePointer, 0, 0, workspace.Stream); // 0 = Running
+            workspace.Provider.WriteWord(statusBuf.DevicePointer, 0, 0, workspace.OperationStream); // 0 = Running
 
             // Execute Lehmer GCD loop entirely on GPU up to 1000 iterations per launch
             unsafe
@@ -126,10 +143,10 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
                 };
                 GpuBigIntGcdKernels.LaunchExecuteLehmerGcdMacroKernel(
                     ctx,
-                    gridDimX: 1, blockDimX: 1, hStream: workspace.Stream);
+                    gridDimX: 1, blockDimX: 1, hStream: workspace.OperationStream);
             }
 
-            var status = (int)workspace.Provider.ReadWord(statusBuf.DevicePointer, stream: workspace.Stream);
+            var status = (int)workspace.Provider.ReadWord(statusBuf.DevicePointer, stream: workspace.OperationStream);
 
             if (status == 2)
             {
@@ -138,15 +155,21 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
             // Fallback: Need Mod due to overflow, size mismatch, or negative intermediate
             GpuBigIntDivRem.Mod(a, b, r);
-            workspace.Provider.CopyDeviceToDevice(a.DevicePointer, b.DevicePointer, numWords, workspace.Stream);
-            workspace.Provider.CopyDeviceToDevice(b.DevicePointer, r.DevicePointer, numWords, workspace.Stream);
+            workspace.Provider.CopyDeviceToDevice(a.DevicePointer, b.DevicePointer, numWords, workspace.OperationStream);
+            workspace.Provider.CopyDeviceToDevice(b.DevicePointer, r.DevicePointer, numWords, workspace.OperationStream);
         }
 
-        workspace.Provider.CopyDeviceToDevice(resultBuffer.DevicePointer, a.DevicePointer, numWords, workspace.Stream);
+        workspace.Provider.CopyDeviceToDevice(resultBuffer.DevicePointer, a.DevicePointer, numWords, workspace.OperationStream);
     }
 
     /// <inheritdoc />
-    public unsafe void ModInverse(GpuWorkspace workspace, GpuBigUInt value, GpuBigUInt modulus, GpuBigUInt resultBuffer)
+    public void ModInverse(GpuWorkspace workspace, GpuBigUInt value, GpuBigUInt modulus, GpuBigUInt resultBuffer) =>
+        CaptureGate.Run(workspace, this, workspace, value, modulus, resultBuffer,
+            static (self, workspace, value, modulus, resultBuffer) =>
+                self.ModInverseCore(workspace, value, modulus, resultBuffer));
+
+    private unsafe void ModInverseCore(GpuWorkspace workspace, GpuBigUInt value, GpuBigUInt modulus,
+        GpuBigUInt resultBuffer)
     {
         WorkspaceChecks.ThrowIfDifferent(
             workspace, nameof(workspace),
@@ -156,8 +179,8 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         );
         var numWords = value.NumWords;
 
-        var hostVal0 = workspace.Provider.ReadWord(value.DevicePointer, stream: workspace.Stream);
-        var hostMod0 = workspace.Provider.ReadWord(modulus.DevicePointer, stream: workspace.Stream);
+        var hostVal0 = workspace.Provider.ReadWord(value.DevicePointer, stream: workspace.OperationStream);
+        var hostMod0 = workspace.Provider.ReadWord(modulus.DevicePointer, stream: workspace.OperationStream);
 
         if ((hostVal0 & 1) == 0 && (hostMod0 & 1) == 0)
         {
@@ -178,10 +201,10 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         using var x2 = workspace.RentTemp(numWords);
         using var statusBuf = workspace.RentTemp(1);
 
-        workspace.Provider.CopyDeviceToDevice(u.DevicePointer, value.DevicePointer, numWords, workspace.Stream);
-        workspace.Provider.CopyDeviceToDevice(v.DevicePointer, modulus.DevicePointer, numWords, workspace.Stream);
+        workspace.Provider.CopyDeviceToDevice(u.DevicePointer, value.DevicePointer, numWords, workspace.OperationStream);
+        workspace.Provider.CopyDeviceToDevice(v.DevicePointer, modulus.DevicePointer, numWords, workspace.OperationStream);
 
-        workspace.Provider.WriteWord(x1.DevicePointer, 0, 1, workspace.Stream);
+        workspace.Provider.WriteWord(x1.DevicePointer, 0, 1, workspace.OperationStream);
 
         // Max iterations for binary GCD is up to 4 * bits
         int maxIterations = numWords * 32 * 4 + 100;
@@ -199,9 +222,9 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         };
         GpuBigIntGcdKernels.LaunchExecuteExtendedBinaryGcdMacroKernel(
             ctx,
-            gridDimX: 1, blockDimX: 1, hStream: workspace.Stream);
+            gridDimX: 1, blockDimX: 1, hStream: workspace.OperationStream);
 
-        var statusHost = (int)workspace.Provider.ReadWord(statusBuf.DevicePointer, stream: workspace.Stream);
+        var statusHost = (int)workspace.Provider.ReadWord(statusBuf.DevicePointer, stream: workspace.OperationStream);
 
         switch (statusHost)
         {
@@ -211,13 +234,19 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
                 throw new InvalidOperationException("ModInverse failed: Macro kernel did not converge within max iterations.");
             default:
                 workspace.Provider.CopyDeviceToDevice(resultBuffer.DevicePointer, x1.DevicePointer, numWords,
-                    workspace.Stream);
+                    workspace.OperationStream);
                 break;
         }
     }
 
     /// <inheritdoc />
     public void InverseSqrtMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
+        int marginWords, int actualBits, int iterations) =>
+        CaptureGate.Run(workspace, this, workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations,
+            static (self, workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations) =>
+                self.InverseSqrtMegaCore(workspace, targetOperand, resultBuffer, marginWords, actualBits, iterations));
+
+    private void InverseSqrtMegaCore(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
         int marginWords, int actualBits, int iterations)
     {
         WorkspaceChecks.ThrowIfDifferent(
@@ -250,6 +279,12 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
 
     /// <inheritdoc />
     public void SqrtFloorCorrection(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared,
+        GpuBigUInt root, GpuBigUInt slack, GpuBigUInt trial) =>
+        CaptureGate.Run(workspace, this, workspace, operand, rootSquared, root, slack, trial,
+            static (self, workspace, operand, rootSquared, root, slack, trial) =>
+                self.SqrtFloorCorrectionCore(workspace, operand, rootSquared, root, slack, trial));
+
+    private void SqrtFloorCorrectionCore(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared,
         GpuBigUInt root, GpuBigUInt slack, GpuBigUInt trial)
     {
         WorkspaceChecks.ThrowIfDifferent(
@@ -276,12 +311,18 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuBigIntSqrtKernels.LaunchSqrtFloorCorrectionKernelPtr(operand.ToProxy(), rootSquared.ToProxy(),
             root.ToProxy(), slack.ToProxy(), trial.ToProxy(), operand.NumWords, root.NumWords,
             SqrtCorrectionMaxSteps, workspace.CorrectionStatusProxy, gridDimX: 1, blockDimX: 1024,
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
         workspace.CorrectionStatus?.MarkPending();
     }
 
     /// <inheritdoc />
     public void ReciprocalMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
+        int marginWords, int iterations, int targetBits) =>
+        CaptureGate.Run(workspace, this, workspace, targetOperand, resultBuffer, marginWords, iterations, targetBits,
+            static (self, workspace, targetOperand, resultBuffer, marginWords, iterations, targetBits) =>
+                self.ReciprocalMegaCore(workspace, targetOperand, resultBuffer, marginWords, iterations, targetBits));
+
+    private void ReciprocalMegaCore(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
         int marginWords, int iterations, int targetBits)
     {
         WorkspaceChecks.ThrowIfDifferent(
@@ -321,6 +362,16 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
     /// for one block of the kernel to fit on a multiprocessor of the device.
     /// </exception>
     public void ExecuteModPowNttMegaKernel(
+        GpuWorkspace workspace,
+        GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
+        GpuBigUInt reciprocalMod, GpuBigUInt exponent,
+        int n, int targetBits, uint gridDim, uint blockDim) =>
+        CaptureGate.Run(workspace, this,
+            (workspace, targetOperand, resultBuffer, constant, reciprocalMod, exponent, n, targetBits, gridDim, blockDim),
+            static (self, a) => self.ExecuteModPowNttMegaKernelCore(a.workspace, a.targetOperand, a.resultBuffer,
+                a.constant, a.reciprocalMod, a.exponent, a.n, a.targetBits, a.gridDim, a.blockDim));
+
+    private void ExecuteModPowNttMegaKernelCore(
         GpuWorkspace workspace,
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, GpuBigUInt constant,
         GpuBigUInt reciprocalMod, GpuBigUInt exponent,
@@ -482,13 +533,16 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
             GpuBigIntDivRemKernels.LaunchModPowNttMegaKernelPtr(
                 ctx,
                 gridDimX: gridDim, blockDimX: blockDim, sharedMemBytes: sharedMemBytes,
-                hStream: workspace.Stream);
+                hStream: workspace.OperationStream);
 
             // Sync after each chunk to let the TDR watchdog reset; the wait also carries the correction status words.
+            CaptureGate.ThrowIfCannotRead(workspace.OperationStream);
             var status = workspace.CorrectionStatus?.BeginRead();
             try
             {
-                CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+#pragma warning disable RS0030 // Banned API: waits for a chunk on the stream of the gate
+                CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(workspace.OperationStream));
+#pragma warning restore RS0030
             }
             catch
             {
@@ -591,8 +645,10 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         using var scope = new GpuKernelLoader.CudaContextScope(workspace.IsolatedContext.Handle);
         var hfunc = GpuBigIntDivRemKernels.ResolveModPowNttMegaKernel();
         CudaException.ThrowIfError(
+#pragma warning disable RS0030 // Banned API: a query that takes no stream
             CudaDriverApi.cuOccupancyMaxActiveBlocksPerMultiprocessor(
                 out var blocksPerSm, hfunc, (int)blockDim, sharedMemBytes));
+#pragma warning restore RS0030
         if (blocksPerSm < 1)
         {
             throw new ArgumentOutOfRangeException(
@@ -612,6 +668,6 @@ public sealed class KernelAdvancedMathHandler : IGpuAdvancedMathProvider
         GpuBigIntMulKernels.LaunchMultiplyNttTransposeKernelPtr(
             input, output, width, height,
             gridDimX: totalGrid, gridDimY: 1, blockDimX: 256, blockDimY: 1,
-            sharedMemBytes: 32 * 33 * 4, hStream: workspace.Stream);
+            sharedMemBytes: 32 * 33 * 4, hStream: workspace.OperationStream);
     }
 }
