@@ -493,6 +493,38 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.SpanRewrittenByItsIndexWithMaskKernel), 1,
             static (v, r, s) => K.LaunchSpanRewrittenByItsIndexWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+        ["SpanBeforeAnIndexTheValueWrites"] = ValueResult(
+            nameof(K.SpanBeforeAnIndexTheValueWritesKernel), 215,
+            static (v, r, s) => K.LaunchSpanBeforeAnIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanBeforeAnIndexTheValueWritesWithMask"] = ValueResult(
+            nameof(K.SpanBeforeAnIndexTheValueWritesWithMaskKernel), 215,
+            static (v, r, s) => K.LaunchSpanBeforeAnIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexALaterTargetWrites"] = ValueResult(
+            nameof(K.SpanIndexALaterTargetWritesKernel), 102,
+            static (v, r, s) => K.LaunchSpanIndexALaterTargetWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexALaterTargetWritesWithMask"] = ValueResult(
+            nameof(K.SpanIndexALaterTargetWritesWithMaskKernel), 102,
+            static (v, r, s) => K.LaunchSpanIndexALaterTargetWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexWritesBeforeItsValue"] = ValueResult(
+            nameof(K.SpanIndexWritesBeforeItsValueKernel), 11,
+            static (v, r, s) => K.LaunchSpanIndexWritesBeforeItsValueKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexWritesBeforeItsValueWithMask"] = ValueResult(
+            nameof(K.SpanIndexWritesBeforeItsValueWithMaskKernel), 11,
+            static (v, r, s) => K.LaunchSpanIndexWritesBeforeItsValueWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanElementOfAValueWithASuspendingCall"] = NullableResult(
+            nameof(K.CoalesceSpanElementOfAValueWithASuspendingCallKernel), 30,
+            static (v, r, s) => K.LaunchCoalesceSpanElementOfAValueWithASuspendingCallKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanElementOfAValueWithASuspendingCallWithMask"] = NullableResult(
+            nameof(K.CoalesceSpanElementOfAValueWithASuspendingCallWithMaskKernel), 30,
+            static (v, r, s) => K.LaunchCoalesceSpanElementOfAValueWithASuspendingCallWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
 
         // A user-defined && or ||
         ["UserDefinedAndWritesIndex"] = TruthResult(
