@@ -8081,6 +8081,13 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrFieldReference/Field": {matched: 1, unobservable: 3}
     "IrVariableReference/Parameter": {matched: 2}
+  "HeldAliasHeldElementKernels.OuterHolderAndInnerKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 6}
+    "IrFieldReference/Field": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 4}
+    "IrVariableReference/RefParameter": {matched: 2}
   "HeldAliasHeldElementKernels.ReadOnlyHolderAndInHoldersKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 13}
@@ -8094,6 +8101,18 @@
     "IrFieldReference/Field": {matched: 2, unobservable: 6}
     "IrVariableReference/Parameter": {matched: 4}
     "IrVariableReference/RefParameter": {matched: 2}
+  "HeldAliasHeldElementKernels.RowsAndSliceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasHeldElementKernels.RowsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 15}
+    "IrElementReference/NullChecked": {matched: 6, unobservable: 2}
+    "IrFieldReference/Field": {matched: 4, unobservable: 4}
+    "IrVariableReference/Parameter": {matched: 6}
   "HeldAliasHeldElementKernels.TwoInHoldersKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 5}

@@ -1133,4 +1133,99 @@ public class HostAliasHeldArraysTests
             held.Free();
         }
     }
+
+    // The launcher has no conversion for an array as the element, so its holders keep copies of their own
+    [Fact]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    public void Find_OverlappingViewsOfArrays_FormNoGroup()
+    {
+        int[][] backing = [[1], [2], [3]];
+        var held = new HostAliasHeldArrays { CopiesBack = true };
+        try
+        {
+            held.AddView<int[]>(backing.AsMemory(0, 2), writable: true, deviceAlignment: 0);
+            held.AddView<int[]>(backing.AsMemory(1, 2), writable: true, deviceAlignment: 0);
+            held.Pin();
+
+            Assert.Equal(2, held.Count);
+            Assert.Null(HostAliasGroups.Find(held.Combine(ReadOnlySpan<nint>.Empty),
+                held.Combine(Array.Empty<byte>()), held.Combine("")));
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    // A struct by reference inside an element of the held array has another conversion: each keeps its own copy
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void Find_ArgumentInsideElementThatHoldsReferences_GroupsOnlyTheSameConversion(int key, bool isGrouped)
+    {
+        var elements = CreateReferenceElements();
+        var held = new HostAliasHeldArrays { CopiesBack = true };
+        try
+        {
+            held.MapConversion(typeof(ReferenceElement), key: 1, deviceSize: ReferenceElementDeviceSize);
+            held.Add(elements, deviceAlignment: 8, deviceSize: 0, converted: true);
+            held.Pin();
+
+            var address = held.Combine(ReadOnlySpan<nint>.Empty)[0];
+            var size = Unsafe.SizeOf<ReferenceElement>();
+            var combined = held.Combine([address, size, size, ReferenceElementDeviceSize, 8, key]);
+            var traits = held.Combine([HostAliasGroups.CopiesIn | HostAliasGroups.CopiesBack]);
+
+            Assert.Equal(isGrouped, HostAliasGroups.Find(combined, traits, held.Combine("bag")) is not null);
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
+
+    // No region holds both layouts: raw bytes of a converted element (key 0), or another conversion when the held
+    // elements hold no references
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Category(TestCategory.Runtime)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData(true, 0)]
+    [InlineData(false, 0)]
+    [InlineData(false, 2)]
+    public void Find_ArgumentOfAnotherLayoutInsideHeldElement_ThrowsNotSupportedException(bool holdsReferences, int key)
+    {
+        var held = new HostAliasHeldArrays { CopiesBack = true };
+        try
+        {
+            if (holdsReferences)
+            {
+                held.MapConversion(typeof(ReferenceElement), key: 1, deviceSize: ReferenceElementDeviceSize);
+                held.Add(CreateReferenceElements(), deviceAlignment: 8, deviceSize: 0, converted: true);
+            }
+            else
+            {
+                held.MapConversion(typeof(ConvertedElement), key: 1, deviceSize: 16);
+                held.Add(new ConvertedElement[2], deviceAlignment: 8, deviceSize: 0, converted: true);
+            }
+
+            held.Pin();
+
+            var address = held.Combine(ReadOnlySpan<nint>.Empty)[0];
+            var combined = held.Combine([address, sizeof(int), sizeof(int), sizeof(int), sizeof(int), key]).ToArray();
+            var traits = held.Combine([HostAliasGroups.CopiesIn | HostAliasGroups.CopiesBack]);
+            var names = held.Combine("tag");
+
+            Assert.Throws<NotSupportedException>(() => HostAliasGroups.Find(combined, traits, names));
+        }
+        finally
+        {
+            held.Free();
+        }
+    }
 }

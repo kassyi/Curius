@@ -50,6 +50,9 @@ global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.Warm
 global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.WarmupFunctionPointerHolderPairKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.WarmupFunctionPointerReadOnlyHolderAndInHoldersKernel();
 global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.WarmupFunctionPointerTwoTwinsKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.WarmupFunctionPointerRowsKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.WarmupFunctionPointerRowsAndSliceKernel();
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.WarmupFunctionPointerOuterHolderAndInnerKernel();
 }}}
 
 
@@ -90,24 +93,40 @@ internal static class __curius_sites
 {
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Table = new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[]
 {
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2097730003u, "HeldAliasHeldElementKernels.cs", 31, 13, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1210807944u, "HeldAliasHeldElementKernels.cs", 32, 13, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(167238587u, "HeldAliasHeldElementKernels.cs", 33, 13, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2086090289u, "HeldAliasHeldElementKernels.cs", 33, 27, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1554171097u, "HeldAliasHeldElementKernels.cs", 45, 13, "InHoldersAndInHolderKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(881674239u, "HeldAliasHeldElementKernels.cs", 46, 13, "InHoldersAndInHolderKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1249551983u, "HeldAliasHeldElementKernels.cs", 56, 13, "TwoInHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1779578447u, "HeldAliasHeldElementKernels.cs", 67, 13, "HoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1036032435u, "HeldAliasHeldElementKernels.cs", 69, 13, "HoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1473691355u, "HeldAliasHeldElementKernels.cs", 79, 13, "HolderPairKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(38765800u, "HeldAliasHeldElementKernels.cs", 92, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(539353703u, "HeldAliasHeldElementKernels.cs", 93, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(716823627u, "HeldAliasHeldElementKernels.cs", 94, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1168868911u, "HeldAliasHeldElementKernels.cs", 95, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1164901539u, "HeldAliasHeldElementKernels.cs", 95, 27, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(317078102u, "HeldAliasHeldElementKernels.cs", 95, 27, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(843417519u, "HeldAliasHeldElementKernels.cs", 106, 13, "TwoTwinsKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1463276455u, "HeldAliasHeldElementKernels.cs", 108, 13, "TwoTwinsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1497892423u, "HeldAliasHeldElementKernels.cs", 52, 13, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(806389752u, "HeldAliasHeldElementKernels.cs", 53, 13, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1644015855u, "HeldAliasHeldElementKernels.cs", 54, 13, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1824732017u, "HeldAliasHeldElementKernels.cs", 54, 27, "RefHolderAndHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(184958489u, "HeldAliasHeldElementKernels.cs", 66, 13, "InHoldersAndInHolderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1779578447u, "HeldAliasHeldElementKernels.cs", 67, 13, "InHoldersAndInHolderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(742336827u, "HeldAliasHeldElementKernels.cs", 77, 13, "TwoInHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2119897139u, "HeldAliasHeldElementKernels.cs", 88, 13, "HoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(352319375u, "HeldAliasHeldElementKernels.cs", 90, 13, "HoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(374295639u, "HeldAliasHeldElementKernels.cs", 100, 13, "HolderPairKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(566798880u, "HeldAliasHeldElementKernels.cs", 113, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(15164869u, "HeldAliasHeldElementKernels.cs", 114, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(520352487u, "HeldAliasHeldElementKernels.cs", 115, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1535890365u, "HeldAliasHeldElementKernels.cs", 116, 13, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(984645647u, "HeldAliasHeldElementKernels.cs", 116, 27, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1628690666u, "HeldAliasHeldElementKernels.cs", 116, 27, "ReadOnlyHolderAndInHoldersKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(636881745u, "HeldAliasHeldElementKernels.cs", 127, 13, "TwoTwinsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1088146629u, "HeldAliasHeldElementKernels.cs", 129, 13, "TwoTwinsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(366260352u, "HeldAliasHeldElementKernels.cs", 139, 13, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1472354567u, "HeldAliasHeldElementKernels.cs", 140, 13, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(890954821u, "HeldAliasHeldElementKernels.cs", 140, 27, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(58348042u, "HeldAliasHeldElementKernels.cs", 141, 13, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1543981330u, "HeldAliasHeldElementKernels.cs", 141, 13, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1757511167u, "HeldAliasHeldElementKernels.cs", 142, 13, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1510655610u, "HeldAliasHeldElementKernels.cs", 142, 27, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(834624233u, "HeldAliasHeldElementKernels.cs", 142, 27, "RowsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1624860493u, "HeldAliasHeldElementKernels.cs", 152, 13, "RowsAndSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(649360631u, "HeldAliasHeldElementKernels.cs", 152, 27, "RowsAndSliceKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(971720719u, "HeldAliasHeldElementKernels.cs", 164, 13, "OuterHolderAndInnerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2016834659u, "HeldAliasHeldElementKernels.cs", 164, 27, "OuterHolderAndInnerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1772445765u, "HeldAliasHeldElementKernels.cs", 165, 13, "OuterHolderAndInnerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(136484423u, "HeldAliasHeldElementKernels.cs", 166, 13, "OuterHolderAndInnerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(980310930u, "HeldAliasHeldElementKernels.cs", 166, 27, "OuterHolderAndInnerKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(838560391u, "HeldAliasHeldElementKernels.cs", 166, 27, "OuterHolderAndInnerKernel", "Curius: a null array is read"),
 };
 }
 internal static partial class __curius_functions
@@ -121,6 +140,9 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_HolderPairKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__HolderPairKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_ReadOnlyHolderAndInHoldersKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__ReadOnlyHolderAndInHoldersKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_TwoTwinsKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__TwoTwinsKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RowsKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__RowsKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_RowsAndSliceKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__RowsAndSliceKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
+internal static readonly global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction __curius_hfunc_OuterHolderAndInnerKernel = new global::Kassyi.Curius.Runtime.Aot.CudaKernelFunction("__curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__OuterHolderAndInnerKernel", global::Kassyi.Curius.Generated.CuriusModuleContext_SnapshotTest.GetFatbin);
 }
 }
 [global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
@@ -907,6 +929,628 @@ AliasHeldArrays_HeldRefBag(ref span[i], held);
 }
 }
 }
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 40)]
+public unsafe partial struct HeldRefBagRows
+{
+public const string DebugName_Own = "global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.HeldRefBag Own;
+public const string DebugName_Rows = "global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>>[]";
+[global::System.Runtime.InteropServices.FieldOffset(24)]
+public global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy Rows;
+}
+public static unsafe void Marshal_HeldRefBagRows(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows host, ref AotContexts.HeldRefBagRows native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+Marshal_HeldRefBag(ref host.Own, ref native.Own, deviceArrays, hStream);
+if (host.Rows != null)
+{
+int size = checked(host.Rows.Length * sizeof(AotContexts.__curius_nullable_of_Memory_HeldRefBag));
+if (size > 0)
+{
+if (deviceArrays != null && deviceArrays.TryGetRegion(host.Rows, out global::System.IntPtr region))
+{
+native.Rows.Data = region;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out native.Rows.Data, (global::System.IntPtr)size, hStream));
+deviceArrays?.Add(host.Rows, native.Rows.Data);
+AotContexts.__curius_nullable_of_Memory_HeldRefBag[] tempArray = new AotContexts.__curius_nullable_of_Memory_HeldRefBag[host.Rows.Length];
+for (int i = 0; i < host.Rows.Length; i++)
+{
+Marshal___curius_nullable_of_Memory_HeldRefBag(ref host.Rows[i], ref tempArray[i], deviceArrays, hStream);
+}
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Rows.Data, handle.AddrOfPinnedObject(), (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+else
+{
+native.Rows.Data = deviceArrays?.ShareEmptyArray(host.Rows, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+}
+native.Rows.Length = host.Rows.Length;
+}
+}
+public static unsafe void Unmarshal_HeldRefBagRows(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows host, ref AotContexts.HeldRefBagRows native, global::System.IntPtr hStream = default)
+{
+Unmarshal_HeldRefBag(ref host.Own, ref native.Own, hStream);
+if (native.Rows.Data == global::System.IntPtr.Zero)
+{
+host.Rows = default;
+}
+else if (host.Rows != null)
+{
+int size = checked(host.Rows.Length * sizeof(AotContexts.__curius_nullable_of_Memory_HeldRefBag));
+if (size > 0)
+{
+AotContexts.__curius_nullable_of_Memory_HeldRefBag[] tempArray = new AotContexts.__curius_nullable_of_Memory_HeldRefBag[host.Rows.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Rows.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Rows.Length; i++)
+{
+Unmarshal___curius_nullable_of_Memory_HeldRefBag(ref host.Rows[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+public static unsafe void UnmarshalArrays_HeldRefBagRows(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows host, ref AotContexts.HeldRefBagRows native, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_HeldRefBag(in host.Own, ref native.Own, hStream);
+if (native.Rows.Data != global::System.IntPtr.Zero && host.Rows != null)
+{
+int size = checked(host.Rows.Length * sizeof(AotContexts.__curius_nullable_of_Memory_HeldRefBag));
+if (size > 0)
+{
+AotContexts.__curius_nullable_of_Memory_HeldRefBag[] tempArray = new AotContexts.__curius_nullable_of_Memory_HeldRefBag[host.Rows.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Rows.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Rows.Length; i++)
+{
+Unmarshal___curius_nullable_of_Memory_HeldRefBag(ref host.Rows[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+public static unsafe void Unmarshal_HeldRefBagRows(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows host, ref AotContexts.HeldRefBagRows native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+Unmarshal_HeldRefBag(ref host.Own, ref native.Own, launchArrays, hStream);
+{
+global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Rows, native.Rows);
+if (before != global::System.IntPtr.Zero && host.Rows != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Rows))
+{
+int size = checked(host.Rows.Length * sizeof(AotContexts.__curius_nullable_of_Memory_HeldRefBag));
+if (size > 0)
+{
+AotContexts.__curius_nullable_of_Memory_HeldRefBag[] tempArray = new AotContexts.__curius_nullable_of_Memory_HeldRefBag[host.Rows.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Rows.Length; i++)
+{
+Unmarshal___curius_nullable_of_Memory_HeldRefBag(ref host.Rows[i], ref tempArray[i], launchArrays, hStream);
+}
+}
+}
+if (native.Rows.Data == global::System.IntPtr.Zero) host.Rows = default;
+else if (global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.IsReassigned(before, host.Rows, native.Rows)) host.Rows = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.Resolve<global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>>>(launchArrays, native.Rows, sizeof(AotContexts.__curius_nullable_of_Memory_HeldRefBag), host.Rows, "HeldRefBagRows.Rows");
+}
+}
+public static unsafe void UnmarshalArrays_HeldRefBagRows(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows host, ref AotContexts.HeldRefBagRows native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_HeldRefBag(in host.Own, ref native.Own, launchArrays, hStream);
+{
+global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Rows, native.Rows);
+if (before != global::System.IntPtr.Zero && host.Rows != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Rows))
+{
+int size = checked(host.Rows.Length * sizeof(AotContexts.__curius_nullable_of_Memory_HeldRefBag));
+if (size > 0)
+{
+AotContexts.__curius_nullable_of_Memory_HeldRefBag[] tempArray = new AotContexts.__curius_nullable_of_Memory_HeldRefBag[host.Rows.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Rows.Length; i++)
+{
+Unmarshal___curius_nullable_of_Memory_HeldRefBag(ref host.Rows[i], ref tempArray[i], launchArrays, hStream);
+}
+}
+}
+}
+}
+public static void AliasHeldArrays_HeldRefBagRows(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
+{
+AliasHeldArrays_HeldRefBag(ref host.Own, held);
+if (host.Rows != null)
+{
+held.Add(host.Rows, 8, 0, true);
+for (int i = 0; i < host.Rows.Length; i++)
+{
+AliasHeldArrays___curius_nullable_of_Memory_HeldRefBag(ref host.Rows[i], held);
+}
+}
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 24)]
+public unsafe partial struct __curius_nullable_of_Memory_HeldRefBag
+{
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public byte HasValue;
+[global::System.Runtime.InteropServices.FieldOffset(8)]
+public global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy Value;
+}
+public static unsafe void Marshal___curius_nullable_of_Memory_HeldRefBag(ref global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>> host, ref AotContexts.__curius_nullable_of_Memory_HeldRefBag native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+if (host.HasValue)
+{
+native.HasValue = 1;
+global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> value = host.GetValueOrDefault();
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = value.Span;
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view))
+{
+int size = checked(view.Length * sizeof(AotContexts.HeldRefBag));
+if (size > 0)
+{
+if (deviceArrays != null && deviceArrays.TryGetViewRegion(view, out global::System.IntPtr region))
+{
+native.Value.Data = region;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out native.Value.Data, (global::System.IntPtr)size, hStream));
+deviceArrays?.AddOwned(native.Value.Data);
+AotContexts.HeldRefBag[] tempArray = new AotContexts.HeldRefBag[view.Length];
+for (int i = 0; i < view.Length; i++)
+{
+Marshal_HeldRefBag(ref view[i], ref tempArray[i], deviceArrays, hStream);
+}
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Value.Data, handle.AddrOfPinnedObject(), (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+else
+{
+native.Value.Data = global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+}
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.RecordView(deviceArrays, value, native.Value.Data);
+native.Value.Length = view.Length;
+}
+}
+}
+}
+public static unsafe void Unmarshal___curius_nullable_of_Memory_HeldRefBag(ref global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>> host, ref AotContexts.__curius_nullable_of_Memory_HeldRefBag native, global::System.IntPtr hStream = default)
+{
+if (native.HasValue == 0)
+{
+host = null;
+return;
+}
+global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> value = host.GetValueOrDefault();
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = value.Span;
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Value.Data != global::System.IntPtr.Zero)
+{
+int size = checked(view.Length * sizeof(AotContexts.HeldRefBag));
+if (size > 0)
+{
+AotContexts.HeldRefBag[] tempArray = new AotContexts.HeldRefBag[view.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Value.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < view.Length; i++)
+{
+Unmarshal_HeldRefBag(ref view[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+host = value;
+}
+public static unsafe void UnmarshalArrays___curius_nullable_of_Memory_HeldRefBag(in global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>> host, ref AotContexts.__curius_nullable_of_Memory_HeldRefBag native, global::System.IntPtr hStream = default)
+{
+if (!host.HasValue || native.HasValue == 0)
+{
+return;
+}
+global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> value = host.GetValueOrDefault();
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = value.Span;
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Value.Data != global::System.IntPtr.Zero)
+{
+int size = checked(view.Length * sizeof(AotContexts.HeldRefBag));
+if (size > 0)
+{
+AotContexts.HeldRefBag[] tempArray = new AotContexts.HeldRefBag[view.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Value.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < view.Length; i++)
+{
+Unmarshal_HeldRefBag(ref view[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+}
+public static unsafe void Unmarshal___curius_nullable_of_Memory_HeldRefBag(ref global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>> host, ref AotContexts.__curius_nullable_of_Memory_HeldRefBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+if (native.HasValue == 0)
+{
+if (host.HasValue)
+{
+global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> cleared = host.GetValueOrDefault();
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = cleared.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, cleared, native.Value.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+int size = checked(view.Length * sizeof(AotContexts.HeldRefBag));
+if (size > 0)
+{
+AotContexts.HeldRefBag[] tempArray = new AotContexts.HeldRefBag[view.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), viewBefore, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < view.Length; i++)
+{
+Unmarshal_HeldRefBag(ref view[i], ref tempArray[i], launchArrays, hStream);
+}
+}
+}
+}
+}
+host = null;
+return;
+}
+global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> value = host.GetValueOrDefault();
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = value.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, value, native.Value.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+int size = checked(view.Length * sizeof(AotContexts.HeldRefBag));
+if (size > 0)
+{
+AotContexts.HeldRefBag[] tempArray = new AotContexts.HeldRefBag[view.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), viewBefore, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < view.Length; i++)
+{
+Unmarshal_HeldRefBag(ref view[i], ref tempArray[i], launchArrays, hStream);
+}
+}
+}
+if (native.Value.Length != view.Length || native.Value.Data != viewBefore || (global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && native.Value.Data != global::System.IntPtr.Zero))
+{
+if (native.Value.Data == global::System.IntPtr.Zero && native.Value.Length == 0)
+{
+value = default;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.MarkViewReassigned(launchArrays, "System.Memory<Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>?");
+}
+}
+}
+host = value;
+}
+public static unsafe void UnmarshalArrays___curius_nullable_of_Memory_HeldRefBag(in global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>> host, ref AotContexts.__curius_nullable_of_Memory_HeldRefBag native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+if (!host.HasValue)
+{
+return;
+}
+global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> value = host.GetValueOrDefault();
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> view = value.Span;
+global::System.IntPtr viewBefore = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ViewDataBefore(launchArrays, value, native.Value.Data);
+if (!global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(view) && viewBefore != global::System.IntPtr.Zero)
+{
+int size = checked(view.Length * sizeof(AotContexts.HeldRefBag));
+if (size > 0)
+{
+AotContexts.HeldRefBag[] tempArray = new AotContexts.HeldRefBag[view.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), viewBefore, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < view.Length; i++)
+{
+Unmarshal_HeldRefBag(ref view[i], ref tempArray[i], launchArrays, hStream);
+}
+}
+}
+}
+}
+public static void AliasHeldArrays___curius_nullable_of_Memory_HeldRefBag(ref global::System.Nullable<global::System.Memory<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>> host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
+{
+if (host.HasValue)
+{
+var value = host.GetValueOrDefault();
+held.AddView<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>(value, true, 8, 0, true);
+{
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> span = value.Span;
+for (int i = 0; i < span.Length; i++)
+{
+AliasHeldArrays_HeldRefBag(ref span[i], held);
+}
+}
+}
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 16)]
+public unsafe partial struct HeldRefBagOuterHolder
+{
+public const string DebugName_Outers = "global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter[]";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy Outers;
+}
+public static unsafe void Marshal_HeldRefBagOuterHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder host, ref AotContexts.HeldRefBagOuterHolder native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+if (host.Outers != null)
+{
+int size = checked(host.Outers.Length * sizeof(AotContexts.HeldRefBagOuter));
+if (size > 0)
+{
+if (deviceArrays != null && deviceArrays.TryGetRegion(host.Outers, out global::System.IntPtr region))
+{
+native.Outers.Data = region;
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out native.Outers.Data, (global::System.IntPtr)size, hStream));
+deviceArrays?.Add(host.Outers, native.Outers.Data);
+AotContexts.HeldRefBagOuter[] tempArray = new AotContexts.HeldRefBagOuter[host.Outers.Length];
+for (int i = 0; i < host.Outers.Length; i++)
+{
+Marshal_HeldRefBagOuter(ref host.Outers[i], ref tempArray[i], deviceArrays, hStream);
+}
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(native.Outers.Data, handle.AddrOfPinnedObject(), (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+}
+}
+else
+{
+native.Outers.Data = deviceArrays?.ShareEmptyArray(host.Outers, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData) ?? global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+}
+native.Outers.Length = host.Outers.Length;
+}
+}
+public static unsafe void Unmarshal_HeldRefBagOuterHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder host, ref AotContexts.HeldRefBagOuterHolder native, global::System.IntPtr hStream = default)
+{
+if (native.Outers.Data == global::System.IntPtr.Zero)
+{
+host.Outers = default;
+}
+else if (host.Outers != null)
+{
+int size = checked(host.Outers.Length * sizeof(AotContexts.HeldRefBagOuter));
+if (size > 0)
+{
+AotContexts.HeldRefBagOuter[] tempArray = new AotContexts.HeldRefBagOuter[host.Outers.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Outers.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Outers.Length; i++)
+{
+Unmarshal_HeldRefBagOuter(ref host.Outers[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+public static unsafe void UnmarshalArrays_HeldRefBagOuterHolder(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder host, ref AotContexts.HeldRefBagOuterHolder native, global::System.IntPtr hStream = default)
+{
+if (native.Outers.Data != global::System.IntPtr.Zero && host.Outers != null)
+{
+int size = checked(host.Outers.Length * sizeof(AotContexts.HeldRefBagOuter));
+if (size > 0)
+{
+AotContexts.HeldRefBagOuter[] tempArray = new AotContexts.HeldRefBagOuter[host.Outers.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), native.Outers.Data, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Outers.Length; i++)
+{
+Unmarshal_HeldRefBagOuter(ref host.Outers[i], ref tempArray[i], hStream);
+}
+}
+}
+}
+public static unsafe void Unmarshal_HeldRefBagOuterHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder host, ref AotContexts.HeldRefBagOuterHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+{
+global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Outers, native.Outers);
+if (before != global::System.IntPtr.Zero && host.Outers != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Outers))
+{
+int size = checked(host.Outers.Length * sizeof(AotContexts.HeldRefBagOuter));
+if (size > 0)
+{
+AotContexts.HeldRefBagOuter[] tempArray = new AotContexts.HeldRefBagOuter[host.Outers.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Outers.Length; i++)
+{
+Unmarshal_HeldRefBagOuter(ref host.Outers[i], ref tempArray[i], launchArrays, hStream);
+}
+}
+}
+if (native.Outers.Data == global::System.IntPtr.Zero) host.Outers = default;
+else if (global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.IsReassigned(before, host.Outers, native.Outers)) host.Outers = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.Resolve<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter>(launchArrays, native.Outers, sizeof(AotContexts.HeldRefBagOuter), host.Outers, "HeldRefBagOuterHolder.Outers");
+}
+}
+public static unsafe void UnmarshalArrays_HeldRefBagOuterHolder(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder host, ref AotContexts.HeldRefBagOuterHolder native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+{
+global::System.IntPtr before = global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.DataBefore(launchArrays, host.Outers, native.Outers);
+if (before != global::System.IntPtr.Zero && host.Outers != null && global::Kassyi.Curius.Runtime.Interop.HeldArrayResolution.ClaimCopyBack(launchArrays, host.Outers))
+{
+int size = checked(host.Outers.Length * sizeof(AotContexts.HeldRefBagOuter));
+if (size > 0)
+{
+AotContexts.HeldRefBagOuter[] tempArray = new AotContexts.HeldRefBagOuter[host.Outers.Length];
+global::System.Runtime.InteropServices.GCHandle handle = global::System.Runtime.InteropServices.GCHandle.Alloc(tempArray, global::System.Runtime.InteropServices.GCHandleType.Pinned);
+try
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2(handle.AddrOfPinnedObject(), before, (global::System.IntPtr)size, hStream));
+}
+finally
+{
+handle.Free();
+}
+for (int i = 0; i < host.Outers.Length; i++)
+{
+Unmarshal_HeldRefBagOuter(ref host.Outers[i], ref tempArray[i], launchArrays, hStream);
+}
+}
+}
+}
+}
+public static void AliasHeldArrays_HeldRefBagOuterHolder(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
+{
+if (host.Outers != null)
+{
+held.Add(host.Outers, 8, 0, true);
+for (int i = 0; i < host.Outers.Length; i++)
+{
+AliasHeldArrays_HeldRefBagOuter(ref host.Outers[i], held);
+}
+}
+}
+[global::System.Runtime.InteropServices.StructLayout(global::System.Runtime.InteropServices.LayoutKind.Explicit, Size = 32)]
+public unsafe partial struct HeldRefBagOuter
+{
+public const string DebugName_Bag = "global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag";
+[global::System.Runtime.InteropServices.FieldOffset(0)]
+public AotContexts.HeldRefBag Bag;
+public const string DebugName_Id = "global::System.Int32";
+[global::System.Runtime.InteropServices.FieldOffset(24)]
+public global::System.Int32 Id;
+}
+public static unsafe void Marshal_HeldRefBagOuter(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter host, ref AotContexts.HeldRefBagOuter native, global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions? deviceArrays, global::System.IntPtr hStream = default)
+{
+native = default;
+Marshal_HeldRefBag(ref host.Bag, ref native.Bag, deviceArrays, hStream);
+native.Id = host.Id;
+}
+public static unsafe void Unmarshal_HeldRefBagOuter(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter host, ref AotContexts.HeldRefBagOuter native, global::System.IntPtr hStream = default)
+{
+Unmarshal_HeldRefBag(ref host.Bag, ref native.Bag, hStream);
+host.Id = native.Id;
+}
+public static unsafe void UnmarshalArrays_HeldRefBagOuter(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter host, ref AotContexts.HeldRefBagOuter native, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_HeldRefBag(in host.Bag, ref native.Bag, hStream);
+}
+public static unsafe void Unmarshal_HeldRefBagOuter(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter host, ref AotContexts.HeldRefBagOuter native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+Unmarshal_HeldRefBag(ref host.Bag, ref native.Bag, launchArrays, hStream);
+host.Id = native.Id;
+}
+public static unsafe void UnmarshalArrays_HeldRefBagOuter(in global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter host, ref AotContexts.HeldRefBagOuter native, global::Kassyi.Curius.Runtime.Interop.ILaunchArrayRegions? launchArrays, global::System.IntPtr hStream = default)
+{
+UnmarshalArrays_HeldRefBag(in host.Bag, ref native.Bag, launchArrays, hStream);
+}
+public static void AliasHeldArrays_HeldRefBagOuter(ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter host, global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays held)
+{
+AliasHeldArrays_HeldRefBag(ref host.Bag, held);
+}
 #pragma warning restore CS8500
 }
 public const string RefHolderAndHoldersKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag__
@@ -938,9 +1582,9 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 (*__curius_id_0_one).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32((*__curius_id_0_one).__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_2_observed, 0, 2097730003u)=__curius_id_1_all[0].__curius_mb_Bags[1].__curius_mb_Tag;
-__curius_array_at(__curius_id_1_all[0].__curius_mb_Bags[2].__curius_mb_Data, 0, 1210807944u)=__curius_add_i32(__curius_array_at(__curius_id_1_all[0].__curius_mb_Bags[2].__curius_mb_Data, 0, 1210807944u),100);
-__curius_array_at(__curius_id_2_observed, 1, 167238587u)=__curius_array_at((*__curius_id_0_one).__curius_mb_Bags[2].__curius_mb_Data, 0, 2086090289u);
+__curius_array_at(__curius_id_2_observed, 0, 1497892423u)=__curius_id_1_all[0].__curius_mb_Bags[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_1_all[0].__curius_mb_Bags[2].__curius_mb_Data, 0, 806389752u)=__curius_add_i32(__curius_array_at(__curius_id_1_all[0].__curius_mb_Bags[2].__curius_mb_Data, 0, 806389752u),100);
+__curius_array_at(__curius_id_2_observed, 1, 1644015855u)=__curius_array_at((*__curius_id_0_one).__curius_mb_Bags[2].__curius_mb_Data, 0, 1824732017u);
 }
 }
 ";
@@ -1309,16 +1953,16 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_all, 0, 1554171097u).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_array_at(__curius_id_0_all, 0, 1554171097u).__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_2_observed, 0, 881674239u)=__curius_id_1_one.__curius_mb_Bags[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_0_all, 0, 184958489u).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_array_at(__curius_id_0_all, 0, 184958489u).__curius_mb_Bags[1].__curius_mb_Tag,10);
+__curius_array_at(__curius_id_2_observed, 0, 1779578447u)=__curius_id_1_one.__curius_mb_Bags[1].__curius_mb_Tag;
 }
 }
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__InHoldersAndInHolderKernel__curius_in_by_address(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagMemory> __curius_id_0_all, const __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagMemory* __curius_id_1_one, CuriusArray<int> __curius_id_2_observed, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_0_all, 0, 1554171097u).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_array_at(__curius_id_0_all, 0, 1554171097u).__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_2_observed, 0, 881674239u)=(*__curius_id_1_one).__curius_mb_Bags[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_0_all, 0, 184958489u).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_array_at(__curius_id_0_all, 0, 184958489u).__curius_mb_Bags[1].__curius_mb_Tag,10);
+__curius_array_at(__curius_id_2_observed, 0, 1779578447u)=(*__curius_id_1_one).__curius_mb_Bags[1].__curius_mb_Tag;
 }
 }
 ";
@@ -1696,7 +2340,7 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 __curius_id_0_a.__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_id_0_a.__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_2_observed, 0, 1249551983u)=__curius_id_1_b.__curius_mb_Bags[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_2_observed, 0, 742336827u)=__curius_id_1_b.__curius_mb_Bags[1].__curius_mb_Tag;
 }
 }
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__TwoInHoldersKernel__curius_in_by_address(const __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagMemory* __curius_id_0_a, const __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagMemory* __curius_id_1_b, CuriusArray<int> __curius_id_2_observed, unsigned int __curius_epoch){
@@ -1704,7 +2348,7 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 (*__curius_id_0_a).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32((*__curius_id_0_a).__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_2_observed, 0, 1249551983u)=(*__curius_id_1_b).__curius_mb_Bags[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_2_observed, 0, 742336827u)=(*__curius_id_1_b).__curius_mb_Bags[1].__curius_mb_Tag;
 }
 }
 ";
@@ -2069,9 +2713,9 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 __curius_id_0_all[0].__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_id_0_all[0].__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_1_observed, 0, 1779578447u)=__curius_id_0_all[1].__curius_mb_Bags[0].__curius_mb_Tag;
+__curius_array_at(__curius_id_1_observed, 0, 2119897139u)=__curius_id_0_all[1].__curius_mb_Bags[0].__curius_mb_Tag;
 __curius_id_0_all[1].__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_id_0_all[1].__curius_mb_Bags[1].__curius_mb_Tag,100);
-__curius_array_at(__curius_id_1_observed, 1, 1036032435u)=__curius_id_0_all[0].__curius_mb_Bags[2].__curius_mb_Tag;
+__curius_array_at(__curius_id_1_observed, 1, 352319375u)=__curius_id_0_all[0].__curius_mb_Bags[2].__curius_mb_Tag;
 }
 }
 ";
@@ -2412,7 +3056,7 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 __curius_id_0_pair.__curius_mb_First.__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_id_0_pair.__curius_mb_First.__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_1_observed, 0, 1473691355u)=__curius_id_0_pair.__curius_mb_Second.__curius_mb_Bags[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_1_observed, 0, 374295639u)=__curius_id_0_pair.__curius_mb_Second.__curius_mb_Bags[1].__curius_mb_Tag;
 }
 }
 ";
@@ -2652,10 +3296,10 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Different
 __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
-__curius_array_at(__curius_id_1_holders, 0, 38765800u).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_array_at(__curius_id_1_holders, 0, 38765800u).__curius_mb_Bags[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_2_observed, 0, 539353703u)=__curius_id_0_h.__curius_mb_Bags[1].__curius_mb_Tag;
-__curius_array_at(__curius_id_0_h.__curius_mb_Bags[2].__curius_mb_Data, 0, 716823627u)=__curius_add_i32(__curius_array_at(__curius_id_0_h.__curius_mb_Bags[2].__curius_mb_Data, 0, 716823627u),100);
-__curius_array_at(__curius_id_2_observed, 1, 1168868911u)=__curius_array_at(__curius_array_at(__curius_id_1_holders, 0, 317078102u).__curius_mb_Bags[2].__curius_mb_Data, 0, 1164901539u);
+__curius_array_at(__curius_id_1_holders, 0, 566798880u).__curius_mb_Bags[1].__curius_mb_Tag=__curius_add_i32(__curius_array_at(__curius_id_1_holders, 0, 566798880u).__curius_mb_Bags[1].__curius_mb_Tag,10);
+__curius_array_at(__curius_id_2_observed, 0, 15164869u)=__curius_id_0_h.__curius_mb_Bags[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_0_h.__curius_mb_Bags[2].__curius_mb_Data, 0, 520352487u)=__curius_add_i32(__curius_array_at(__curius_id_0_h.__curius_mb_Bags[2].__curius_mb_Data, 0, 520352487u),100);
+__curius_array_at(__curius_id_2_observed, 1, 1535890365u)=__curius_array_at(__curius_array_at(__curius_id_1_holders, 0, 1628690666u).__curius_mb_Bags[2].__curius_mb_Data, 0, 984645647u);
 }
 }
 ";
@@ -2992,9 +3636,9 @@ __curius_launch_epoch = __curius_epoch;
 if((int)threadIdx.x==0)
 {
 __curius_id_0_a.__curius_mb_First[1].__curius_mb_Tag=__curius_add_i32(__curius_id_0_a.__curius_mb_First[1].__curius_mb_Tag,10);
-__curius_array_at(__curius_id_2_observed, 0, 843417519u)=__curius_id_1_b.__curius_mb_First[1].__curius_mb_Tag;
+__curius_array_at(__curius_id_2_observed, 0, 636881745u)=__curius_id_1_b.__curius_mb_First[1].__curius_mb_Tag;
 __curius_id_1_b.__curius_mb_Second[2].__curius_mb_Tag=__curius_add_i32(__curius_id_1_b.__curius_mb_Second[2].__curius_mb_Tag,100);
-__curius_array_at(__curius_id_2_observed, 1, 1463276455u)=__curius_id_0_a.__curius_mb_Second[2].__curius_mb_Tag;
+__curius_array_at(__curius_id_2_observed, 1, 1088146629u)=__curius_id_0_a.__curius_mb_Second[2].__curius_mb_Tag;
 }
 }
 ";
@@ -3182,6 +3826,864 @@ void** __curius_kernel_params = stackalloc void*[4];
 __curius_kernel_params[0] = &a;
 // Marshal device struct: b
 __curius_kernel_params[1] = &b;
+// Marshal device array: observed
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = observed.Data;
+((int*)(__curius_proxy_2 + 1))[0] = observed.Length;
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+__curius_kernel_params[2] = __curius_proxy_2;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string RowsKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag
+{
+CuriusArray<int> __curius_mb_Data;
+int __curius_mb_Tag;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag)==24,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag,__curius_mb_Data)==0,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag.Data: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag,__curius_mb_Tag)==16,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag.Tag: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag __curius_mb_Own;
+CuriusArray<System_Nullable<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>> __curius_mb_Rows;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows)==40,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows,__curius_mb_Own)==0,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows.Own: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows,__curius_mb_Rows)==24,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows.Rows: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__RowsKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows __curius_id_0_h, CuriusArray<int> __curius_id_1_observed, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 366260352u);
+return __curius_seq_0.HasValue?__curius_seq_0.Value:__curius_type<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>();
+}())[1].__curius_mb_Tag=__curius_add_i32(([&]() {
+auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 366260352u);
+return __curius_seq_1.HasValue?__curius_seq_1.Value:__curius_type<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>();
+}())[1].__curius_mb_Tag,10);
+__curius_array_at(__curius_id_1_observed, 0, 1472354567u)=([&]() {
+auto&& __curius_seq_2 = __curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 890954821u);
+return __curius_seq_2.HasValue?__curius_seq_2.Value:__curius_type<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>();
+}())[0].__curius_mb_Tag;
+__curius_array_at(([&]() {
+auto&& __curius_seq_3 = __curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1543981330u);
+return __curius_seq_3.HasValue?__curius_seq_3.Value:__curius_type<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>();
+}())[1].__curius_mb_Data, 0, 58348042u)=__curius_add_i32(__curius_array_at(([&]() {
+auto&& __curius_seq_4 = __curius_array_at(__curius_id_0_h.__curius_mb_Rows, 1, 1543981330u);
+return __curius_seq_4.HasValue?__curius_seq_4.Value:__curius_type<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>();
+}())[1].__curius_mb_Data, 0, 58348042u),100);
+__curius_array_at(__curius_id_1_observed, 1, 1757511167u)=__curius_array_at(([&]() {
+auto&& __curius_seq_5 = __curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 834624233u);
+return __curius_seq_5.HasValue?__curius_seq_5.Value:__curius_type<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>();
+}())[2].__curius_mb_Data, 0, 1510655610u);
+}
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerRowsKernel() => global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_RowsKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchRowsKernel(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows h, global::System.Int32[] observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "HeldAliasHeldElementKernels.RowsKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "HeldAliasHeldElementKernels.RowsKernel");
+global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows __curius_csharp_arg_0 = h;
+global::System.Int32[] __curius_csharp_arg_1 = observed;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.RowsKernel(__curius_csharp_arg_0, __curius_csharp_arg_1));
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_RowsKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "HeldAliasHeldElementKernels.RowsKernel");
+global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions __curius_device_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
+global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Find the arguments that overlap and give each group one device region
+__curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag));
+__curius_alias_held.CopiesBack = true;
+__curius_alias_held.ViewsMayBeWritten = true;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.AliasHeldArrays_HeldRefBagRows(ref h, __curius_alias_held);
+__curius_alias_held.Pin();
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[1] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), __curius_alias_held.Combine(new byte[] {10}), __curius_alias_held.Combine("observed"));
+if (__curius_aliases != null)
+{
+__curius_aliases.CopyToDevice(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), hStream);
+__curius_alias_held.AddRegions(__curius_aliases, 1, __curius_device_arrays);
+if (__curius_aliases.IsMember(0)) __curius_device_arrays.AddShared(observed, __curius_aliases.GetDevicePointer(0));
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
+{
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
+}
+}
+}
+}
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBagRows __curius_native_0 = default;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBagRows(ref h, ref __curius_native_0, __curius_device_arrays, hStream);
+// Marshal scalar struct: h
+__curius_kernel_params[0] = &__curius_native_0;
+// Marshal array: observed
+int __curius_size_1 = checked((observed?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(observed) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_1 + 1))[0] = (observed?.Length ?? 0);
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_d_1 = __curius_aliases.GetDevicePointer(0);
+}
+else
+{
+if (!__curius_device_arrays.TryGetRegion(observed, out __curius_d_1))
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+__curius_device_arrays.Add(observed, __curius_d_1);
+// Skip HtoD copy for [Out] array: observed
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+else if (observed is not null) __curius_proxy_1[0] = __curius_device_arrays.ShareEmptyArray(observed, __curius_proxy_1[0]);
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__curius_aliases != null)
+{
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[6];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[1] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[2] = sizeof(global::System.Int32);
+__curius_alias_ranges[3] = sizeof(global::System.Int32);
+__curius_alias_ranges[4] = 4;
+__curius_alias_ranges[5] = 0;
+__curius_aliases.CopyToHost(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)), hStream);
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
+{
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+}
+}
+}
+}
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBagRows(ref h, ref __curius_native_0, __curius_device_arrays, hStream);
+// Copy back array: observed
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(0) == true) && __curius_device_arrays.TryClaimCopyBack(observed))
+{
+fixed (global::System.Int32* __curius_p_1 = observed)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+__curius_device_arrays.ThrowIfUnresolved("HeldAliasHeldElementKernels.RowsKernel");
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+__curius_device_arrays.Free(hStream);
+__curius_aliases?.FreeDevice(hStream);
+__curius_alias_held?.Free();
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchRowsKernelPtr(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBagRows h, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(observed, "observed");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "HeldAliasHeldElementKernels.RowsKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("HeldAliasHeldElementKernels.RowsKernel", "LaunchRowsKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRowsKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_RowsKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "HeldAliasHeldElementKernels.RowsKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[3];
+// Marshal device struct: h
+__curius_kernel_params[0] = &h;
+// Marshal device array: observed
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = observed.Data;
+((int*)(__curius_proxy_1 + 1))[0] = observed.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+__curius_kernel_params[2] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string RowsAndSliceKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag
+{
+CuriusArray<int> __curius_mb_Data;
+int __curius_mb_Tag;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag)==24,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag,__curius_mb_Data)==0,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag.Data: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag,__curius_mb_Tag)==16,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag.Tag: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag __curius_mb_Own;
+CuriusArray<System_Nullable<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>> __curius_mb_Rows;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows)==40,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows,__curius_mb_Own)==0,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows.Own: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows,__curius_mb_Rows)==24,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows.Rows: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__RowsAndSliceKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagRows __curius_id_0_h, CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag> __curius_id_1_slice, CuriusArray<int> __curius_id_2_observed, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+__curius_id_1_slice[0].__curius_mb_Tag=__curius_add_i32(__curius_id_1_slice[0].__curius_mb_Tag,10);
+__curius_array_at(__curius_id_2_observed, 0, 1624860493u)=([&]() {
+auto&& __curius_seq_0 = __curius_array_at(__curius_id_0_h.__curius_mb_Rows, 0, 649360631u);
+return __curius_seq_0.HasValue?__curius_seq_0.Value:__curius_type<CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag>>();
+}())[1].__curius_mb_Tag;
+}
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerRowsAndSliceKernel() => global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_RowsAndSliceKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchRowsAndSliceKernel(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows h, global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> slice, global::System.Int32[] observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "HeldAliasHeldElementKernels.RowsAndSliceKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "HeldAliasHeldElementKernels.RowsAndSliceKernel");
+global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagRows __curius_csharp_arg_0 = h;
+global::System.Int32[] __curius_csharp_arg_2 = observed;
+fixed (global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag* __curius_csharp_pin_1 = &global::Kassyi.Curius.Runtime.Interop.ArrayPinning.GetPinnableReference(slice))
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag* __curius_csharp_arg_1 = __curius_csharp_pin_1;
+int __curius_csharp_len_1 = slice.Length;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.RowsAndSliceKernel(__curius_csharp_arg_0, global::System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref *__curius_csharp_arg_1, __curius_csharp_len_1), __curius_csharp_arg_2));
+}
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_RowsAndSliceKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "HeldAliasHeldElementKernels.RowsAndSliceKernel");
+global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions __curius_device_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
+global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
+byte[]? __curius_shadow_1 = null;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_2 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Find the arguments that overlap and give each group one device region
+__curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag));
+__curius_alias_held.CopiesBack = true;
+__curius_alias_held.ViewsMayBeWritten = true;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.AliasHeldArrays_HeldRefBagRows(ref h, __curius_alias_held);
+__curius_alias_held.CopiesBack = true;
+__curius_alias_held.ViewsMayBeWritten = false;
+for (int __curius_alias_index = 0; __curius_alias_index < slice.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.AliasHeldArrays_HeldRefBag(ref slice[__curius_alias_index], __curius_alias_held);
+}
+__curius_alias_held.Pin();
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(slice), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[1] = (global::System.IntPtr)slice.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[2] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[3] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag);
+__curius_alias_ranges[4] = 8;
+__curius_alias_ranges[5] = 1;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[7] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[8] = sizeof(global::System.Int32);
+__curius_alias_ranges[9] = sizeof(global::System.Int32);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {3, 10}), __curius_alias_held.Combine("slice,observed"));
+if (__curius_aliases != null)
+{
+__curius_aliases.CopyToDevice(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), hStream);
+__curius_alias_held.AddRegions(__curius_aliases, 2, __curius_device_arrays);
+if (__curius_aliases.IsMember(1)) __curius_device_arrays.AddShared(observed, __curius_aliases.GetDevicePointer(1));
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
+{
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
+}
+}
+}
+}
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBagRows __curius_native_0 = default;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBagRows(ref h, ref __curius_native_0, __curius_device_arrays, hStream);
+// Marshal scalar struct: h
+__curius_kernel_params[0] = &__curius_native_0;
+// Marshal array element by element: slice
+int __curius_size_1 = checked(slice.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag));
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(slice) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_1 + 1))[0] = slice.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+if (__curius_size_1 > 0)
+{
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_d_1 = __curius_aliases.GetDevicePointer(0);
+}
+else
+{
+__curius_shadow_1 = global::System.Buffers.ArrayPool<byte>.Shared.Rent(__curius_size_1);
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_shadow_1.AsSpan(0, __curius_size_1));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_host_1 = slice;
+for (int __curius_index_1 = 0; __curius_index_1 < __curius_native_1.Length; __curius_index_1++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBag(ref __curius_host_1[__curius_index_1], ref __curius_native_1[__curius_index_1], __curius_device_arrays, hStream);
+}
+fixed (byte* __curius_p_1 = __curius_shadow_1)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)__curius_p_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+__curius_proxy_1[0] = __curius_d_1;
+}
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal array: observed
+int __curius_size_2 = checked((observed?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(observed) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_2 + 1))[0] = (observed?.Length ?? 0);
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+if (__curius_size_2 > 0)
+{
+if (__curius_aliases?.IsMember(1) == true)
+{
+__curius_d_2 = __curius_aliases.GetDevicePointer(1);
+}
+else
+{
+if (!__curius_device_arrays.TryGetRegion(observed, out __curius_d_2))
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream));
+__curius_device_arrays.Add(observed, __curius_d_2);
+// Skip HtoD copy for [Out] array: observed
+}
+}
+__curius_proxy_2[0] = __curius_d_2;
+}
+else if (observed is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(observed, __curius_proxy_2[0]);
+__curius_kernel_params[2] = __curius_proxy_2;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__curius_aliases != null)
+{
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(slice), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[1] = (global::System.IntPtr)slice.Length * sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[2] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[3] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag);
+__curius_alias_ranges[4] = 8;
+__curius_alias_ranges[5] = 1;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[7] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[8] = sizeof(global::System.Int32);
+__curius_alias_ranges[9] = sizeof(global::System.Int32);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_aliases.CopyToHost(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), hStream);
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
+{
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+}
+}
+}
+}
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBagRows(ref h, ref __curius_native_0, __curius_device_arrays, hStream);
+// Copy back array element by element: slice
+if (__curius_size_1 > 0 && __curius_d_1 != global::System.IntPtr.Zero && __curius_shadow_1 != null)
+{
+fixed (byte* __curius_p_1 = __curius_shadow_1)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_1, __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_native_1 = global::System.Runtime.InteropServices.MemoryMarshal.Cast<byte, global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_shadow_1.AsSpan(0, __curius_size_1));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_host_1 = slice;
+for (int __curius_index_1 = 0; __curius_index_1 < __curius_native_1.Length; __curius_index_1++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBag(ref __curius_host_1[__curius_index_1], ref __curius_native_1[__curius_index_1], __curius_device_arrays, hStream);
+}
+}
+// Copy back array: observed
+if (__curius_size_2 > 0 && __curius_d_2 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true) && __curius_device_arrays.TryClaimCopyBack(observed))
+{
+fixed (global::System.Int32* __curius_p_2 = observed)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_2, __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+__curius_device_arrays.ThrowIfUnresolved("HeldAliasHeldElementKernels.RowsAndSliceKernel");
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_shadow_1 != null) global::System.Buffers.ArrayPool<byte>.Shared.Return(__curius_shadow_1);
+if (__curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(0) == true)) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+__curius_device_arrays.Free(hStream);
+__curius_aliases?.FreeDevice(hStream);
+__curius_alias_held?.Free();
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchRowsAndSliceKernelPtr(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBagRows h, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy slice, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(slice, "slice");
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(observed, "observed");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "HeldAliasHeldElementKernels.RowsAndSliceKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("HeldAliasHeldElementKernels.RowsAndSliceKernel", "LaunchRowsAndSliceKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchRowsAndSliceKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_RowsAndSliceKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "HeldAliasHeldElementKernels.RowsAndSliceKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device struct: h
+__curius_kernel_params[0] = &h;
+// Marshal device array: slice
+global::System.IntPtr* __curius_proxy_1 = stackalloc global::System.IntPtr[2];
+__curius_proxy_1[0] = slice.Data;
+((int*)(__curius_proxy_1 + 1))[0] = slice.Length;
+((int*)(__curius_proxy_1 + 1))[1] = 0;
+__curius_kernel_params[1] = __curius_proxy_1;
+// Marshal device array: observed
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = observed.Data;
+((int*)(__curius_proxy_2 + 1))[0] = observed.Length;
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+__curius_kernel_params[2] = __curius_proxy_2;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+}
+finally
+{
+}
+}
+}
+#pragma warning restore CS8500
+public const string OuterHolderAndInnerKernel_Source = @"#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag
+{
+CuriusArray<int> __curius_mb_Data;
+int __curius_mb_Tag;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag)==24,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag,__curius_mb_Data)==0,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag.Data: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag,__curius_mb_Tag)==16,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBag.Tag: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter
+{
+__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag __curius_mb_Bag;
+int __curius_mb_Id;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter)==32,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter,__curius_mb_Bag)==0,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter.Bag: offset"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter,__curius_mb_Id)==24,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuter.Id: offset"");
+#endif
+#ifndef __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuterHolder__
+#define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuterHolder__
+struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuterHolder
+{
+CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuter> __curius_mb_Outers;
+}
+;
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuterHolder)==16,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder: size"");
+static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuterHolder)==8,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder: alignment"");
+static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuterHolder,__curius_mb_Outers)==0,""Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder.Outers: offset"");
+#endif
+extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__HeldAliasHeldElementKernels__OuterHolderAndInnerKernel(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBagOuterHolder __curius_id_0_h, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__HeldRefBag* __curius_id_1_bag, CuriusArray<int> __curius_id_2_observed, unsigned int __curius_epoch){
+__curius_launch_epoch = __curius_epoch;
+if((int)threadIdx.x==0)
+{
+(*__curius_id_1_bag).__curius_mb_Tag=__curius_add_i32((*__curius_id_1_bag).__curius_mb_Tag,10);
+__curius_array_at(__curius_id_2_observed, 0, 971720719u)=__curius_array_at(__curius_id_0_h.__curius_mb_Outers, 1, 2016834659u).__curius_mb_Bag.__curius_mb_Tag;
+__curius_array_at((*__curius_id_1_bag).__curius_mb_Data, 0, 1772445765u)=__curius_add_i32(__curius_array_at((*__curius_id_1_bag).__curius_mb_Data, 0, 1772445765u),100);
+__curius_array_at(__curius_id_2_observed, 1, 136484423u)=__curius_array_at(__curius_array_at(__curius_id_0_h.__curius_mb_Outers, 0, 838560391u).__curius_mb_Bag.__curius_mb_Data, 0, 980310930u);
+}
+}
+";
+/// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
+public static void WarmupFunctionPointerOuterHolderAndInnerKernel() => global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_OuterHolderAndInnerKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOuterHolderAndInnerKernel(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder h, ref global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag bag, global::System.Int32[] observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "HeldAliasHeldElementKernels.OuterHolderAndInnerKernel");
+if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
+{
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckTargetSharedMemory(sharedMemBytes, 0, 101376, "sm_86", "HeldAliasHeldElementKernels.OuterHolderAndInnerKernel");
+global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBagOuterHolder __curius_csharp_arg_0 = h;
+global::System.Int32[] __curius_csharp_arg_2 = observed;
+fixed (global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag* __curius_csharp_pin_1 = &bag)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag* __curius_csharp_arg_1 = __curius_csharp_pin_1;
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.Run(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, __curius_csharp_thread => global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.OuterHolderAndInnerKernel(__curius_csharp_arg_0, ref *__curius_csharp_arg_1, __curius_csharp_arg_2));
+}
+return;
+}
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_OuterHolderAndInnerKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "HeldAliasHeldElementKernels.OuterHolderAndInnerKernel");
+global::Kassyi.Curius.Runtime.Interop.DeviceArrayRegions __curius_device_arrays = new();
+global::Kassyi.Curius.Runtime.Interop.HostAliasGroups? __curius_aliases = null;
+global::Kassyi.Curius.Runtime.Interop.HostAliasHeldArrays? __curius_alias_held = null;
+global::System.IntPtr __curius_d_1 = global::System.IntPtr.Zero;
+global::System.IntPtr __curius_d_2 = global::System.IntPtr.Zero;
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, true);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Find the arguments that overlap and give each group one device region
+__curius_alias_held = new();
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag));
+__curius_alias_held.CopiesBack = true;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.AliasHeldArrays_HeldRefBagOuterHolder(ref h, __curius_alias_held);
+__curius_alias_held.CopiesBack = true;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.AliasHeldArrays_HeldRefBag(ref bag, __curius_alias_held);
+__curius_alias_held.Pin();
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref bag), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[1] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[2] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[3] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag);
+__curius_alias_ranges[4] = 8;
+__curius_alias_ranges[5] = 1;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[7] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[8] = sizeof(global::System.Int32);
+__curius_alias_ranges[9] = sizeof(global::System.Int32);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {3, 10}), __curius_alias_held.Combine("bag,observed"));
+if (__curius_aliases != null)
+{
+__curius_aliases.CopyToDevice(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), hStream);
+__curius_alias_held.AddRegions(__curius_aliases, 2, __curius_device_arrays);
+if (__curius_aliases.IsMember(1)) __curius_device_arrays.AddShared(observed, __curius_aliases.GetDevicePointer(1));
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
+{
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
+}
+}
+}
+}
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBagOuterHolder __curius_native_0 = default;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBagOuterHolder(ref h, ref __curius_native_0, __curius_device_arrays, hStream);
+// Marshal scalar struct: h
+__curius_kernel_params[0] = &__curius_native_0;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag __curius_native_1 = default;
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Marshal_HeldRefBag(ref bag, ref __curius_native_1, __curius_device_arrays, hStream);
+// Marshal ref/out struct: bag
+int __curius_size_1 = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag);
+if (__curius_aliases?.IsMember(0) == true)
+{
+__curius_d_1 = __curius_aliases.GetDevicePointer(0);
+}
+else
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+// Fast zero-allocation copy to device
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyHtoDAsync_v2(__curius_d_1, (global::System.IntPtr)(&__curius_native_1), (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+__curius_kernel_params[1] = &__curius_d_1;
+// Marshal array: observed
+int __curius_size_2 = checked((observed?.Length ?? 0) * sizeof(global::System.Int32));
+global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
+__curius_proxy_2[0] = global::Kassyi.Curius.Runtime.Interop.ArrayPinning.IsNull(observed) ? global::System.IntPtr.Zero : (global::System.IntPtr)global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.EmptyArrayData;
+((int*)(__curius_proxy_2 + 1))[0] = (observed?.Length ?? 0);
+((int*)(__curius_proxy_2 + 1))[1] = 0;
+if (__curius_size_2 > 0)
+{
+if (__curius_aliases?.IsMember(1) == true)
+{
+__curius_d_2 = __curius_aliases.GetDevicePointer(1);
+}
+else
+{
+if (!__curius_device_arrays.TryGetRegion(observed, out __curius_d_2))
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemAllocAsync(out __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream));
+__curius_device_arrays.Add(observed, __curius_d_2);
+// Skip HtoD copy for [Out] array: observed
+}
+}
+__curius_proxy_2[0] = __curius_d_2;
+}
+else if (observed is not null) __curius_proxy_2[0] = __curius_device_arrays.ShareEmptyArray(observed, __curius_proxy_2[0]);
+__curius_kernel_params[2] = __curius_proxy_2;
+__curius_kernel_params[3] = &__curius_epoch;
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuLaunchKernel(
+__curius_hfunc,
+gridDimX, gridDimY, gridDimZ, // Grid dim
+blockDimX, blockDimY, blockDimZ, // Block dim
+sharedMemBytes, // Shared mem
+hStream, // Stream
+__curius_kernel_params,
+global::System.IntPtr.Zero // Extra
+));
+if (__curius_aliases != null)
+{
+fixed (byte* __curius_alias_pin_1 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.StartOf(ref bag), __curius_alias_pin_2 = &global::Kassyi.Curius.Runtime.Interop.HostAliasPins.Start(observed))
+{
+global::System.IntPtr* __curius_alias_ranges = stackalloc global::System.IntPtr[12];
+__curius_alias_ranges[0] = (global::System.IntPtr)__curius_alias_pin_1;
+__curius_alias_ranges[1] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[2] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag);
+__curius_alias_ranges[3] = sizeof(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag);
+__curius_alias_ranges[4] = 8;
+__curius_alias_ranges[5] = 1;
+__curius_alias_ranges[6] = (global::System.IntPtr)__curius_alias_pin_2;
+__curius_alias_ranges[7] = (global::System.IntPtr)(observed?.Length ?? 0) * sizeof(global::System.Int32);
+__curius_alias_ranges[8] = sizeof(global::System.Int32);
+__curius_alias_ranges[9] = sizeof(global::System.Int32);
+__curius_alias_ranges[10] = 4;
+__curius_alias_ranges[11] = 0;
+__curius_aliases.CopyToHost(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), hStream);
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 1) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.HeldRefBag>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBag>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
+{
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+}
+}
+}
+}
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBagOuterHolder(ref h, ref __curius_native_0, __curius_device_arrays, hStream);
+if (!(__curius_aliases?.IsMember(0) == true))
+{
+// Fast zero-allocation copy from device
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)(&__curius_native_1), __curius_d_1, (global::System.IntPtr)__curius_size_1, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.Unmarshal_HeldRefBag(ref bag, ref __curius_native_1, __curius_device_arrays, hStream);
+}
+// Copy back array: observed
+if (__curius_size_2 > 0 && __curius_d_2 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(1) == true) && __curius_device_arrays.TryClaimCopyBack(observed))
+{
+fixed (global::System.Int32* __curius_p_2 = observed)
+{
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemcpyDtoHAsync_v2((global::System.IntPtr)__curius_p_2, __curius_d_2, (global::System.IntPtr)__curius_size_2, hStream));
+global::Kassyi.Curius.Runtime.Interop.CudaException.ThrowIfError(global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuStreamSynchronize(hStream));
+}
+}
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ThrowIfLaunchError(__curius_epoch);
+__curius_device_arrays.ThrowIfUnresolved("HeldAliasHeldElementKernels.OuterHolderAndInnerKernel");
+}
+finally
+{
+global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.ReleaseLaunchEpoch(__curius_epoch);
+if (__curius_d_1 != global::System.IntPtr.Zero && !(__curius_aliases?.IsMember(0) == true)) global::Kassyi.Curius.Runtime.Interop.CudaDriverApi.cuMemFreeAsync(__curius_d_1, hStream);
+__curius_device_arrays.Free(hStream);
+__curius_aliases?.FreeDevice(hStream);
+__curius_alias_held?.Free();
+}
+}
+}
+#pragma warning restore CS8500
+#pragma warning disable CS8500 // Takes the address of, gets the size of, or declares a pointer to a managed type
+[global::System.CodeDom.Compiler.GeneratedCodeAttribute("Kassyi.Curius.Compiler", "1.0.0.0")]
+[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+public static unsafe void LaunchOuterHolderAndInnerKernelPtr(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.AotContexts.HeldRefBagOuterHolder h, global::System.IntPtr bag, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy observed, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
+{
+global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(observed, "observed");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, "HeldAliasHeldElementKernels.OuterHolderAndInnerKernel");
+global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("HeldAliasHeldElementKernels.OuterHolderAndInnerKernel", "LaunchOuterHolderAndInnerKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchOuterHolderAndInnerKernel");
+using (global::Kassyi.Curius.Runtime.Aot.GpuKernelLoader.CudaContextScope __curius_cuda_context_scope = new())
+{
+global::System.IntPtr __curius_hfunc = global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_functions.__curius_hfunc_OuterHolderAndInnerKernel.Resolve(global::Kassyi.Curius.Tests.Shared.Differential.HeldAliasHeldElementKernels.__curius_host.__curius_sites.Table);
+global::Kassyi.Curius.Runtime.Aot.DynamicSharedMemoryOptIn.Prepare(__curius_hfunc, sharedMemBytes, "HeldAliasHeldElementKernels.OuterHolderAndInnerKernel");
+uint __curius_epoch = global::Kassyi.Curius.Runtime.Aot.LaunchErrorRecords.NextLaunchEpoch(hStream, false);
+try
+{
+void** __curius_kernel_params = stackalloc void*[4];
+// Marshal device struct: h
+__curius_kernel_params[0] = &h;
+// Marshal device struct: bag
+__curius_kernel_params[1] = &bag;
 // Marshal device array: observed
 global::System.IntPtr* __curius_proxy_2 = stackalloc global::System.IntPtr[2];
 __curius_proxy_2[0] = observed.Data;

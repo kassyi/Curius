@@ -79,4 +79,36 @@ public sealed class HeldAliasHeldElementTests
             return $"{HeldAliasRunner.Join(first.Select(static b => b.Tag))}|" +
                 HeldAliasRunner.Join(second.Select(static b => b.Tag));
         });
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughFirstRow_SecondRowOverlapsIt_OneMemory() =>
+        HeldAliasRunner.RunBags(static (bags, seen) =>
+            K.LaunchRowsKernel(
+                new HeldRefBagRows { Rows = [bags.AsMemory(0, 3), bags.AsMemory(1, 3)] }, seen, blockDimX: 1),
+            [12, 102], [1, 12, 3, 4], [0, 1, 102, 3]);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughSlice_RowOfTheSameArray_OneMemory() =>
+        HeldAliasRunner.RunBags(static (bags, seen) =>
+            K.LaunchRowsAndSliceKernel(
+                new HeldRefBagRows { Rows = [bags.AsMemory(0, 3)] }, bags.AsSpan(1, 2), seen, blockDimX: 1),
+            [12], [1, 12, 3, 4], [0, 1, 2, 3]);
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughInnerStruct_HeldArrayOfItsOuterStruct_WriteReachesTheCaller() =>
+        HeldAliasRunner.Run("11,2|100,1", [2, 100], static seen =>
+        {
+            HeldRefBagOuter[] outers =
+            [
+                new() { Bag = new HeldRefBag { Data = [0], Tag = 1 } },
+                new() { Bag = new HeldRefBag { Data = [1], Tag = 2 } },
+            ];
+            K.LaunchOuterHolderAndInnerKernel(
+                new HeldRefBagOuterHolder { Outers = outers }, ref outers[0].Bag, seen, blockDimX: 1);
+            return $"{HeldAliasRunner.Join(outers.Select(static o => o.Bag.Tag))}|" +
+                HeldAliasRunner.Join(outers.Select(static o => o.Bag.Data[0]));
+        });
 }
