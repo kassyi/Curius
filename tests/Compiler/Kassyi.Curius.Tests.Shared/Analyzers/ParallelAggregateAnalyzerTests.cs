@@ -63,6 +63,9 @@ public class ParallelAggregateAnalyzerTests : TranspilerTestBase
             // #1414: a condition on the result of a delegate call
             // mutant: UniformityValueReader.IsThreadVariantCall without DelegateInvoke (the aggregate is shared)
             (332, 62, 67, ParallelAggregateFallback.DivergentCall),
+            // A variable that a conditional assigns: the capture of the assignment target carries the thread index
+            // mutant: UniformityWriteTargets.CollectCapture that adds no symbol (the aggregate is shared, wrong values)
+            (342, 88, 93, ParallelAggregateFallback.ThreadVariantInput),
         ];
         var actual = diagnostics
             .Where(static d => d.Id == CuriusDiagnostics.ParallelAggregateRunsSequentially.Id)

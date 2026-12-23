@@ -12,7 +12,13 @@ internal sealed class GpuBigFloatVectorLeafExpression(GpuBigFloatArray array) : 
         GpuWorkspace workspace,
         int elementOffset = 0,
         int? elementCount = null,
-        GpuBigFloatArrayView targetResult = default)
+        GpuBigFloatArrayView targetResult = default) =>
+        CaptureGate.Run(workspace, this, workspace, elementOffset, elementCount, targetResult,
+            static (self, workspace, elementOffset, elementCount, targetResult) =>
+                self.EvaluateCore(workspace, elementOffset, elementCount, targetResult));
+
+    private GpuBigFloatArrayView EvaluateCore(GpuWorkspace workspace, int elementOffset, int? elementCount,
+        GpuBigFloatArrayView targetResult)
     {
         WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), array.Workspace, "array",
             targetResult.Workspace, nameof(targetResult));

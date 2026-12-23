@@ -25,6 +25,9 @@ import {
 import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
+import { JobTuner, stepTowards, type TuneStatus } from "./job-tuner.ts";
+import { UncountedMb } from "./memory-use.ts";
+import { PriorityShares, readPriorities, savePriorities, type PriorityEntry } from "./priority.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
 import { errorMessage, RunHistory, type CompileMemory } from "./history.ts";
@@ -51,6 +54,7 @@ import {
   type QuarantineSummary,
   type ServerMessage,
 } from "./protocol.ts";
+import { exclusiveField, type ExclusiveStatus } from "./exclusive.ts";
 import { MachineProfile } from "./machine.ts";
 import { MemoryWatch } from "./memory-watch.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
@@ -125,10 +129,18 @@ export class JobServer {
   private readonly stateDirectory: string;
   /** The machine's free memory, recorded for the realized ratio of the memory headroom (none without one). */
   private freeMemory: FreeMemoryRecord | undefined;
+  /** Works the number of jobs out from this machine's record (tune); undefined without a memory headroom. */
+  readonly tuner: JobTuner | undefined;
+  /** Fixed mode runs the tuner's number (mode tuned). */
+  private tuned = false;
   /** Where the mode of the grants is kept (job-queue.js mode), beside the state file of the jobs. */
   private readonly grantModePath: string;
   /** The mode is the one in that file, or none was ever set: the next scheduler will have it. */
   grantModeKept = true;
+  /** Where the priorities of the chats are kept (job-queue.js priority). */
+  private readonly prioritiesPath: string;
+  /** The priorities are those in that file, or none were ever set. */
+  prioritiesKept = true;
   readonly store: JobStore;
   private readonly legacyTestPattern: RegExp | null;
   nextId: number;
@@ -209,9 +221,30 @@ export class JobServer {
       this.memoryHeadroom(),
     );
     this.grantModePath = path.join(stateDirectory, "grant-mode.json");
-    const { mode, fixedJobs } = readGrantMode(this.grantModePath, this.log);
+    const { mode, fixedJobs, tuned } = readGrantMode(this.grantModePath, this.log);
+    this.tuned = tuned === true;
     this.scheduler.fixedMode = mode === "fixed";
     this.scheduler.fixedJobs = fixedJobs;
+    if (this.freeMemory !== undefined) {
+      this.tuner = new JobTuner({
+        directory: stateDirectory,
+        log: this.log,
+        totalMb: os.totalmem() / 1048576,
+        reserveMb: this.config.compilerMemory?.reserveMb ?? DefaultCompilerReserveMb,
+        slots,
+      });
+    }
+    this.prioritiesPath = path.join(stateDirectory, "priorities.json");
+    this.scheduler.priorities = new PriorityShares(this.config.priorities?.shares);
+    const { entries, last } = this.scheduler.priorities;
+    for (const entry of readPriorities(this.prioritiesPath, this.log)) {
+      // The shares were shortened since: the chat has the last priority now, as one without an entry
+      if (entry.level >= last) {
+        this.log(`dropped the kept priority ${entry.level} of ${entry.name ?? entry.session}: the last one is ${last}`);
+      } else {
+        entries.set(entry.session, entry);
+      }
+    }
     this.history = new RunHistory(path.join(stateDirectory, "history.json"), this.log);
     this.nextId = this.history.nextId;
     for (const remote of remotes) {
@@ -312,6 +345,33 @@ export class JobServer {
       blockedBy: this.scheduler.awaitsPredecessor(job) ? job.after : null,
       ...(waitFor !== undefined ? { waitFor } : {}),
       ...(onTurn ? { waitResource: resourceOf(job) } : {}),
+      ...(waitFor === "exclusive" ? { exclusiveId: this.scheduler.exclusiveJob()?.id } : {}),
+    };
+  }
+
+  /** How many jobs run beside this one; a GPU turn and the command it started are one job. */
+  private runningBeside(job: ServerJob): number {
+    const { running } = this.scheduler;
+    const started = (other: ServerJob): boolean => other.gpu && running.some((turn) => turn.id === other.turn);
+    return running.filter((other) => other !== job && !started(other)).length;
+  }
+
+  /** The exclusive job that holds the queue now, as status shows it; undefined without one. */
+  exclusiveStatus(forecast: Map<ServerJob, Expected>): ExclusiveStatus | undefined {
+    const { running, waiting } = this.scheduler;
+    const job = this.scheduler.exclusiveJob();
+    if (job?.exclusive === undefined) {
+      return undefined;
+    }
+    const runs = running.includes(job);
+    return {
+      ...job.exclusive,
+      id: job.id,
+      state: runs ? "running" : "draining",
+      since: runs ? job.grantedAt : job.queuedAt,
+      left: this.runningBeside(job),
+      waiting: waiting.filter((other) => other !== job).length,
+      endAt: forecast.get(job)?.endAt ?? null,
     };
   }
 
@@ -322,6 +382,14 @@ export class JobServer {
       type: "queued",
       id: job.id,
       ...(scheduler.paused && !scheduler.isStartedTurn(job) ? { paused: true } : {}),
+      ...(job.exclusive !== undefined
+        ? {
+            exclusive: {
+              left: this.runningBeside(job),
+              waiting: scheduler.waiting.filter((other) => other !== job).length,
+            },
+          }
+        : {}),
       ...this.outlook(job, scheduler.forecast()),
     };
   }
@@ -397,6 +465,7 @@ export class JobServer {
       // Told only of a turn that counts as shared: the client then takes the lock as shared, so that both agree
       ...(job.gpuTurn === true && job.share === "shared" ? { share: "shared" as const, downgrade: true as const } : {}),
       ...(job.remote !== undefined ? { remote: job.remote } : {}),
+      ...(job.exclusive !== undefined ? { exclusive: true as const } : {}),
     };
   }
 
@@ -404,7 +473,7 @@ export class JobServer {
   private compileMemoryOf(job: ServerJob): CompileMemory {
     const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
     const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return this.history.compileMemory(job.command, context, unknownMb, job.keys);
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys, job.compiles);
   }
 
   /**
@@ -470,7 +539,7 @@ export class JobServer {
       return undefined;
     }
     if (fixedMode) {
-      return { mode: "fixed", fixedJobs };
+      return { mode: "fixed", fixedJobs, ...(this.tuned ? { tuned: true as const } : {}) };
     }
     const ratio = headroom.ratio?.();
     return ratio !== undefined
@@ -482,9 +551,93 @@ export class JobServer {
   setGrantMode(mode: GrantMode): boolean {
     this.scheduler.fixedMode = mode.mode === "fixed";
     this.scheduler.fixedJobs = mode.fixedJobs;
-    this.log(`mode ${mode.mode}, fixed number ${mode.fixedJobs}`);
+    this.tuned = mode.tuned === true;
+    this.log(`mode ${this.tuned ? "tuned" : mode.mode}, fixed number ${mode.fixedJobs}`);
     this.grantModeKept = saveGrantMode(this.grantModePath, mode, this.log);
     return this.grantModeKept;
+  }
+
+  /** What tune worked out, and whether the readings it needs are being taken; undefined without a memory headroom. */
+  tuneStatus(): TuneStatus | undefined {
+    return this.tuner?.status(this.memory.active);
+  }
+
+  /** The mode in which the tuner sets the number; it starts at the tuner's number at once. */
+  tunedMode(): GrantMode | undefined {
+    const status = this.tuneStatus();
+    return status === undefined ? undefined : { mode: "fixed", fixedJobs: status.jobs, tuned: true };
+  }
+
+  /** In tuned mode, moves the number in use one job towards the tuner's: more jobs may be granted (settle). */
+  private followTuner(): void {
+    const wanted = this.tuned ? this.tuneStatus()?.jobs : undefined;
+    if (wanted === undefined || wanted === this.scheduler.fixedJobs) {
+      return;
+    }
+    this.setGrantMode({ mode: "fixed", fixedJobs: stepTowards(this.scheduler.fixedJobs, wanted), tuned: true });
+    this.settle();
+  }
+
+  /** What each running job that the number counts holds now; undefined when that is not known now. */
+  private heldByJob(now: number): Map<number, number> | undefined {
+    const held = new Map<number, number>();
+    for (const job of this.scheduler.countedRunning()) {
+      const mb = this.memory.tracker.holdsNowMb(job.id, now);
+      if (mb === undefined) {
+        return undefined;
+      }
+      held.set(job.id, mb + UncountedMb);
+    }
+    return held;
+  }
+
+  /** Gives a chat its priority, or takes it away with the last one; false when it could not be kept (logged). */
+  setPriority(entry: PriorityEntry): boolean {
+    const { entries, last } = this.scheduler.priorities;
+    if (entry.level >= last) {
+      entries.delete(entry.session);
+    } else {
+      entries.set(entry.session, entry);
+    }
+    return this.keepPriorities(`${entry.level} for ${entry.name ?? "a chat"} (${entry.session})`, entry.by);
+  }
+
+  /**
+   * Moves the priority of the chat `from` to the one that takes over its work, which keeps one of its own; without a
+   * priority of `from` nothing changes. Saved once, so that no file has both; false when it could not be kept (logged).
+   * Asking again after that saves again: the entry of `from` is gone from memory by then, but not from the file.
+   */
+  handOverPriority(from: string, to: Omit<PriorityEntry, "level">): boolean {
+    const { entries } = this.scheduler.priorities;
+    const old = entries.get(from);
+    if (old === undefined) {
+      return this.prioritiesKept || this.keepPriorities("saved again after a save that failed", to.by);
+    }
+    entries.delete(from);
+    const own = entries.get(to.session) ?? { ...to, level: old.level };
+    entries.set(to.session, own);
+    const taker = `${to.name ?? "a chat"} (${to.session})`;
+    return this.keepPriorities(`${old.level} of ${from} handed over to ${taker}, which has ${own.level}`, to.by);
+  }
+
+  /** Takes every chat's priority away; false when that could not be kept (logged). */
+  clearPriorities(by: string | undefined): boolean {
+    this.scheduler.priorities.entries.clear();
+    return this.keepPriorities("cleared for every chat", by);
+  }
+
+  private keepPriorities(change: string, by: string | undefined): boolean {
+    this.log(`priority ${change}${by !== undefined ? ` by ${by}` : ""}`);
+    const entries = [...this.scheduler.priorities.entries.values()];
+    this.prioritiesKept = savePriorities(this.prioritiesPath, entries, this.log);
+    return this.prioritiesKept;
+  }
+
+  /** The priority of the job's chat, as `status` shows it: only one that is not the last. */
+  priorityView(job: ServerJob): { priority?: number } {
+    const { priorities } = this.scheduler;
+    const priority = priorities.levelOf(job.session);
+    return priority < priorities.last ? { priority } : {};
   }
 
   /** The compile memory of the job's command in MB, as `status` shows it: learned, or what stands in for it. */
@@ -494,10 +647,11 @@ export class JobServer {
     }
     const memory = this.compileMemoryOf(job);
     const growth = this.memory.tracker.growthMb(job.id);
-    // A guess (the largest learned, the configured default) is shown for the jobs that take a test budget alone
+    // A guess (the largest learned, the configured default) is shown for the jobs that compile or take a test budget
+    const told = job.compiles === true || (job.memoryMb ?? 0) > 0;
     const learned = memory.from !== "default" && memory.from !== "largest";
     return {
-      ...(learned || (job.memoryMb ?? 0) > 0 ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
+      ...(learned || told ? { compileMb: Math.round(memory.mb), compileFrom: memory.from } : {}),
       ...(growth !== null ? { compileGrowthMb: Math.round(growth) } : {}),
     };
   }
@@ -511,7 +665,8 @@ export class JobServer {
       const share = job.gpuTurn === true ? ` share=${shareFlag(job)}` : "";
       const gpu = `${job.gpu ? " gpu" : ""}${job.gpuTurn ? " gpu-turn" : ""}${share}`;
       const remote = job.remote !== undefined ? ` remote=${job.remote}` : "";
-      const flags = `${gpu}${remote}${job.backfilled ? " backfilled" : ""}`;
+      const alone = job.exclusive !== undefined ? ` exclusive (${job.exclusive.reason})` : "";
+      const flags = `${gpu}${alone}${remote}${job.backfilled ? " backfilled" : ""}`;
       // The machine's available memory at the grant: the compiler server that builds share holds memory no budget
       // counts, and the log shows how low it gets while builds overlap
       const available = `available ${Math.round(process.availableMemory() / 1048576)} MB`;
@@ -565,9 +720,15 @@ export class JobServer {
     const compiles = compilesField(message);
     const resource = resourceField(message);
     const gpuTurn = message.gpuTurn === true;
-    const share = gpuTurn ? shareField(message) : undefined;
+    // A record whose reason cannot be read still runs alone (a request with one is refused before it gets here)
+    const asked = exclusiveField(message);
+    const exclusive =
+      asked.kind === "run" ? asked.run : asked.kind === "bad" ? { reason: "(unreadable reason)" } : undefined;
+    const parent = idField(message, "parent");
+    const company = idField(message, "company");
+    const share = gpuTurn && exclusive === undefined ? shareField(message) : undefined;
     const shareReason = gpuTurn ? shareReasonField(message, share) : undefined;
-    const offload = offloadField(message);
+    const offload = exclusive !== undefined ? "never" : offloadField(message);
     const remote = remoteField(message);
     const quarantine = quarantineField(message);
     const remoteEstimates = new Map<string, Estimate | null>();
@@ -604,6 +765,9 @@ export class JobServer {
       ...(resource !== undefined ? { resource } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),
+      ...(parent !== null ? { parent } : {}),
+      ...(exclusive !== undefined ? { exclusive } : {}),
+      ...(company !== null ? { company } : {}),
       ...(offload !== undefined ? { offload } : {}),
       ...(remote !== undefined ? { remote } : {}),
       ...(remoteEstimates.size > 0 ? { remoteEstimates } : {}),
@@ -663,6 +827,12 @@ export class JobServer {
   finish(job: ServerJob, outcome: Outcome, why: string): void {
     this.log(`end ${formatJobId(job.id)}: ${outcome} (${why}${outcome === "failed" ? this.sharedWith(job) : ""})`);
     const compile = this.memory.tracker.finish(job.id);
+    this.tuner?.record.ended(
+      job.id,
+      outcome === "succeeded" && !job.adopted && job.grantedAt > 0
+        ? { command: job.command, worktree: job.worktree, ms: Date.now() - job.grantedAt }
+        : undefined,
+    );
     if (this.records.get(job.id) === job) {
       this.records.delete(job.id);
     }
@@ -702,6 +872,7 @@ export class JobServer {
         job.keys,
         learned?.mb,
         learned?.mayLower,
+        job.compiles,
       );
     }
     this.scheduler.detach(job);
@@ -769,8 +940,21 @@ export class JobServer {
       }
     }
     this.announce(scheduler.grant());
+    this.noteCompany();
     this.store.persist();
     this.startProbes();
+  }
+
+  /** Tells the client of the running exclusive job, once, that another job runs beside it. */
+  private noteCompany(): void {
+    const job = this.scheduler.running.find((other) => other.exclusive !== undefined);
+    const other = job !== undefined && job.company === undefined ? this.scheduler.companyOf(job) : undefined;
+    if (job === undefined || other === undefined) {
+      return;
+    }
+    job.company = other.id;
+    this.log(`${formatJobId(job.id)} is exclusive, but ${formatJobId(other.id)} runs beside it: ${other.command}`);
+    this.tell(job, { type: "not-alone", id: job.id, other: other.id });
   }
 
   /**
@@ -907,6 +1091,9 @@ export class JobServer {
       return;
     }
     const sample = (): void => {
+      if (this.stopping) {
+        return; // the record is saved already
+      }
       let mb = Number.NaN;
       try {
         mb = read();
@@ -914,7 +1101,11 @@ export class JobServer {
         this.log(`could not read the free memory: ${errorMessage(error)}`);
       }
       // What the running jobs owed, with the free memory it is set against
-      record.add(Date.now(), mb, this.scheduler.owedMb());
+      const now = Date.now();
+      record.add(now, mb, this.scheduler.owedMb());
+      if (this.tuner?.read(now, mb, this.heldByJob(now)) === true) {
+        this.followTuner();
+      }
     };
     sample();
     setInterval(sample, FreeMemorySampleMs).unref();
@@ -925,7 +1116,6 @@ export class JobServer {
     const { options, scheduler } = this;
     setInterval(() => void this.observer.observe(), OrphanPollMs).unref();
     void this.memory.start();
-    this.recordFreeMemory();
     this.server.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code === "EADDRINUSE") {
         this.log(`port ${options.port} is in use; another scheduler runs`);
@@ -942,8 +1132,11 @@ export class JobServer {
       );
       // Only the scheduler that owns the port restores. A current state file holds every job: the slots of the running
       // ones count from the first event, so nothing needs to wait.
+      // The free memory is read after that: a reading can move the number of jobs of mode tuned, which grants and saves
+      // the state, and before the restore that would save an empty one over the file.
       if (this.store.restore() === "current") {
         scheduler.holdUntil = Date.now();
+        this.recordFreeMemory();
         this.settle();
         return;
       }
@@ -952,6 +1145,7 @@ export class JobServer {
       // nothing is granted (holdUntil stays Infinity) before settle has run with the re-registered jobs.
       setTimeout(() => {
         scheduler.holdUntil = Date.now();
+        this.recordFreeMemory();
         this.pendingAwaits.splice(0).forEach(({ socket, id }) => this.awaitJob(socket, id));
         this.settle();
       }, StartupGraceMs);
@@ -960,11 +1154,21 @@ export class JobServer {
     // between two events, so grant again now and then while jobs wait
     setInterval(() => this.settle(), RegrantMs).unref();
     setInterval(() => {
-      // A paused queue stays: the scheduler would forget the pause when it exits
-      if (scheduler.isIdle() && !scheduler.paused && Date.now() - this.idleSince >= IdleExitMs) {
-        this.log("idle; exiting");
+      if (this.leavesIdle()) {
         process.exit(0);
       }
     }, 60 * 1000).unref();
+  }
+
+  /** Whether nothing was queued for IdleExitMs, so that the scheduler exits; the record is then saved. */
+  private leavesIdle(now = Date.now()): boolean {
+    const { scheduler } = this;
+    // A paused queue stays: the scheduler would forget the pause when it exits
+    if (!scheduler.isIdle() || scheduler.paused || now - this.idleSince < IdleExitMs) {
+      return false;
+    }
+    this.log("idle; exiting");
+    this.tuner?.record.flush();
+    return true;
   }
 }

@@ -585,7 +585,7 @@ finally
 public const string RecursionBeforeDeclarationKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionRecursionKernels__RecursionBeforeDeclarationKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_4_Bump = [&](int __curius_id_5_x) {
+auto __curius_id_4_Bump = [&](int __curius_id_5_x) -> int {
 return __curius_add_i32(__curius_id_5_x,3);
 }
 ;

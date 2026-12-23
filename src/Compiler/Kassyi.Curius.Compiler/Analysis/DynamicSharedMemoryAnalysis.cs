@@ -126,7 +126,8 @@ internal static class DynamicSharedMemoryAnalysis
         declaration.DescendantNodes()
             .AsStackEnumerable()
             .OfType<BaseObjectCreationExpressionSyntax>()
-            .Where(semanticModel, static (creation, model) => IsDynamicCreation(creation, model))
+            .Where(semanticModel, static (creation, model) =>
+                IsDynamicCreation(creation, model) && SharedMemorySiteKey.IsInMemberBody(model, creation))
             .Select(semanticModel, static (creation, model) => SharedMemorySiteKey.Compute(model, creation))
             .AddTo(sites);
 

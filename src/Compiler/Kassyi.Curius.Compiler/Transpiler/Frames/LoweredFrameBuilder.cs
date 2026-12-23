@@ -5,7 +5,8 @@ internal static class LoweredFrameBuilder
 {
     /// <summary>
     /// The frame of the native state machine of <paramref name="plan"/>: a slot per hoisted local, split as
-    /// <see cref="ResumeLocalEmitter.Separate"/> splits them, with the C++ name of each.
+    /// <see cref="ResumeLocalEmitter.Separate"/> splits them, with the C++ name of each, then a slot per array value of
+    /// the body that keeps its elements in the frame (<see cref="FrameSlotKind.StackStorage"/>).
     /// </summary>
     public static StateMachineFrame BuildNative(
         LoweredStateMachine lowered,
@@ -27,6 +28,7 @@ internal static class LoweredFrameBuilder
         }
 
         var slots = ImmutableArray.CreateBuilder<FrameSlot>(lowered.ContextFields.Count);
+        var resumeLocalKinds = new Dictionary<DeclarationKey, ResumeLocalKind>();
         foreach (var field in lowered.ContextFields)
         {
             var type = HoistedFieldTypeResolver.Resolve(field, semanticModel, kernelName);
@@ -54,6 +56,7 @@ internal static class LoweredFrameBuilder
             else
             {
                 var local = ResumeLocals.Describe(field, type, semanticModel);
+                resumeLocalKinds[key] = local.Kind;
                 switch (local.Kind)
                 {
                     case ResumeLocalKind.Bound:
@@ -80,7 +83,8 @@ internal static class LoweredFrameBuilder
             slots.Add(new FrameSlot(kind, type, name, elementType, length, unsupportedLocation, Managed: null));
         }
 
-        return new StateMachineFrame(copiedParameters, slots.MoveToImmutable(), callFrameCallees.MoveToImmutable(),
+        slots.AddRange(StackStorageSlots.Create(lowered.LoweredBody, semanticModel, resumeLocalKinds));
+        return new StateMachineFrame(copiedParameters, slots.ToImmutable(), callFrameCallees.MoveToImmutable(),
             warpSiteCount);
     }
 }

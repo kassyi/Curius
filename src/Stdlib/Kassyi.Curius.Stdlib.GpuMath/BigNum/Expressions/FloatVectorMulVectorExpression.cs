@@ -18,6 +18,6 @@ internal sealed class FloatVectorMulVectorExpression(
             FloatOp = CreateZipFloatOp(operands)
         };
         GpuBigIntVectorKernels.LaunchVectorFloatZipMulKernelPtr(
-            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.OperationStream);
     }
 }

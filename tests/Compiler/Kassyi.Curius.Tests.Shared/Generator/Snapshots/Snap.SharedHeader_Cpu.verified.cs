@@ -103,6 +103,23 @@ __forceinline__ unsigned char _BitScanForward(unsigned long* idx, uint32_t m) { 
 __forceinline__ unsigned char _BitScanForward64(unsigned long* idx, uint64_t m) { if (!m) return 0; *idx = (unsigned long)__builtin_ctzll(m); return 1; }
 #endif
 
+// The C++ compiler that built this module. C++ leaves the order of the arguments of a call unspecified: MSVC and GCC
+// evaluate them right to left, Clang left to right except for an MSVC target. Tests whose expected divergence depends
+// on that order read this name. Clang is tested first: it defines __GNUC__ too, and _MSC_VER when it targets MSVC
+extern ""C"" __declspec(dllexport) CURIUS_EXPORT_INLINE const char* __curius_native_compiler() noexcept {
+#if defined(__clang__) && defined(_MSC_VER)
+return ""clang-cl"";
+#elif defined(__clang__)
+return ""clang"";
+#elif defined(_MSC_VER)
+return ""msvc"";
+#elif defined(__GNUC__)
+return ""gcc"";
+#else
+return ""unknown"";
+#endif
+}
+
 // --- Standard Types & Structures ---
 struct float2 { float x, y; };
 struct float3 { float x, y, z; };
@@ -156,6 +173,14 @@ template <class T> __device__ __host__ inline T __curius_unaligned_copy(const vo
 static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
 alignas(T) unsigned char bytes[sizeof(T)];
 memcpy(bytes, source, sizeof(T));
+return T(*reinterpret_cast<const T*>(bytes));
+}
+// The same for a volatile field: memcpy takes no volatile source, and each read must stay a read of the memory.
+template <class T> __device__ __host__ inline T __curius_unaligned_copy(const volatile void* source) {
+static_assert(std::is_trivially_copyable<T>::value, ""Curius: an unaligned receiver is copied by its bytes"");
+alignas(T) unsigned char bytes[sizeof(T)];
+const volatile unsigned char* from = static_cast<const volatile unsigned char*>(source);
+for (size_t i = 0; i < sizeof(T); i++) bytes[i] = from[i];
 return T(*reinterpret_cast<const T*>(bytes));
 }
 // A copy of such a struct that is stored back: the bytes of target as they were (before) and the copy the call writes
@@ -486,9 +511,9 @@ inline CuriusArray<T> AsSpan(int start, int count, uint32_t startSite, uint32_t 
 inline bool IsEmpty() const { return length <= 0; }
 
 // Implicit conversion from CuriusArray<U> to CuriusArray<T> where U and T differ only in const: T to const T, and
-// const T back to T. C# converts a [GpuReadOnly] array (const elements here) to every array and span type of its
-// element, so the const is removed here and the code that only reads builds. [GpuReadOnly] promises that no
-// thread writes the array during the launch, through any alias; Curius reports the writes it sees (CURI0118)
+// const T back to T. A ReadOnlySpan<T> holds const elements, so the const is added when an array becomes one and
+// removed again where code that only reads takes the span apart. [GpuReadOnly] promises that no thread writes the
+// array during the launch, through any alias; Curius reports the writes it sees (CURI0118)
 template <typename U>
 inline CuriusArray(const CuriusArray<U>& other)
 : data(const_cast<T*>(other.data)), length(other.length), flags(other.flags) {}

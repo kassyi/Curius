@@ -2704,7 +2704,7 @@ finally
 public const string DelegateKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__DelegateKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_i = __curius_id_1_x;
-auto __curius_id_3_digits = [&](int __curius_id_4_a, int __curius_id_5_b) {
+auto __curius_id_3_digits = [&](int __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_a,10),__curius_id_5_b);
 }
 ;
@@ -6170,7 +6170,7 @@ finally
 public const string DelegateArgumentKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__DelegateArgumentKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_i = __curius_id_1_x;
-auto __curius_id_3_next = [&](int __curius_id_4_v) {
+auto __curius_id_3_next = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,1);
 }
 ;
@@ -6295,7 +6295,7 @@ finally
 public const string DelegateWithInParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__DelegateWithInParameterKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_i = __curius_id_1_x;
-auto __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) {
+auto __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32((*__curius_id_4_a),10),__curius_id_5_b);
 }
 ;
@@ -6424,7 +6424,7 @@ finally
 public const string DelegateWithInParameterTakesValueKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__DelegateWithInParameterTakesValueKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_i = __curius_id_1_x;
-auto __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) {
+auto __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32((*__curius_id_4_a),10),__curius_id_5_b);
 }
 ;
@@ -6553,7 +6553,7 @@ finally
 public const string DelegateWithRefReadonlyParameterKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__DelegateWithRefReadonlyParameterKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_i = __curius_id_1_x;
-auto __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) {
+auto __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32((*__curius_id_4_a),10),__curius_id_5_b);
 }
 ;

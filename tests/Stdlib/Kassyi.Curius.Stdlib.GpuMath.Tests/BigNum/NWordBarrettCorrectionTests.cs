@@ -194,8 +194,9 @@ public class NWordBarrettCorrectionTests
         NWordBarrett.Correct(gpuRemainder, gpuModulus);
         Assert.Equal(residue, gpuRemainder.ToBigInteger());
 
+        // Correct is a part of a public operation, which opens the record; outside one its launch is refused
         workspace.Provider.BeginCapture(workspace.Stream);
-        NWordBarrett.Correct(gpuRemainder, gpuModulus);
+        CaptureGate.Run(workspace, gpuRemainder, gpuModulus, static (r, m) => NWordBarrett.Correct(r, m));
         var graph = workspace.Provider.EndCapture(workspace.Stream);
         var graphExec = workspace.Provider.InstantiateGraph(graph);
         try

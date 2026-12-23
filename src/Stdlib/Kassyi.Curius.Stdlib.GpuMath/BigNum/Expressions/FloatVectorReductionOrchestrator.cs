@@ -45,7 +45,7 @@ internal static class FloatVectorReductionOrchestrator
         if (kind == FloatReductionKind.Sum)
         {
             var zero = new GpuBigUInt(workspace, numWords);
-            workspace.Provider.ClearMemoryAsync(zero.DevicePointer, numWords, workspace.Stream);
+            workspace.Provider.ClearMemoryAsync(zero.DevicePointer, numWords, workspace.OperationStream);
             return new GpuBigFloat(zero, 0, false);
         }
 
@@ -107,7 +107,7 @@ internal static class FloatVectorReductionOrchestrator
         var numWords = element.Significand.NumWords;
         var significand = new GpuBigUInt(workspace, numWords);
         workspace.Provider.CopyDeviceToDevice(significand.DevicePointer, element.Significand.DevicePointer, numWords,
-            workspace.Stream);
+            workspace.OperationStream);
         return new GpuBigFloat(significand, element.Exponent, element.IsNegative);
     }
 
@@ -146,15 +146,15 @@ internal static class FloatVectorReductionOrchestrator
         {
             case FloatReductionKind.Sum:
                 GpuBigIntVectorKernels.LaunchVectorFloatSumReductionChunkKernelPtr(
-                    chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+                    chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
                 break;
             case FloatReductionKind.Max:
                 GpuBigIntVectorKernels.LaunchVectorFloatMaxReductionChunkKernelPtr(
-                    chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+                    chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
                 break;
             case FloatReductionKind.Min:
                 GpuBigIntVectorKernels.LaunchVectorFloatMinReductionChunkKernelPtr(
-                    chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+                    chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
                 break;
         }
     }

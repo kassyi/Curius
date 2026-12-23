@@ -336,10 +336,10 @@ public const string TupleComparison_Source = @"#ifndef __CURIUS_STRUCT___curius_
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullablePairOperands__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullablePairOperands
 {
-CuriusArray<const int> __curius_mb_FirstPresence;
-CuriusArray<const int> __curius_mb_FirstValues;
-CuriusArray<const int> __curius_mb_SecondPresence;
-CuriusArray<const int> __curius_mb_SecondValues;
+CuriusArray<int> __curius_mb_FirstPresence;
+CuriusArray<int> __curius_mb_FirstValues;
+CuriusArray<int> __curius_mb_SecondPresence;
+CuriusArray<int> __curius_mb_SecondValues;
 }
 ;
 static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullablePairOperands)==64,""Kassyi.Curius.Tests.Shared.Differential.NullablePairOperands: size"");

@@ -151,10 +151,23 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         var callArguments = SyntaxFactory.SeparatedList<ArgumentSyntax>();
-        var argumentsByParameter =
-            ArgumentMatchingHelper.MatchArgumentsToParameters(call.ArgumentList.Arguments, callee);
+        var written = call.ArgumentList.Arguments;
+
+        // The arguments of an expanded params parameter go into one collection expression, which C# evaluates in the
+        // written order as it does the arguments; the declaration of the parameter is CURI0034
+        var expandedFrom = ArgumentMatchingHelper.FindExpandedParamsArgument(written, callee, call, semanticModel) is null
+            ? -1
+            : callee.Parameters.Length - 1;
+        var (single, expanded) = SplitExpandedArguments(written, callee, expandedFrom);
+        var argumentsByParameter = ArgumentMatchingHelper.MatchArgumentsToParameters(single, callee);
         for (var i = 0; i < argumentsByParameter.Length; i++)
         {
+            if (i == expandedFrom)
+            {
+                callArguments = callArguments.Add(SyntaxFactory.Argument(CollectExpandedArguments(expanded)));
+                continue;
+            }
+
             if (argumentsByParameter[i] is not { } argument)
             {
                 callArguments = callArguments.Add(
@@ -189,6 +202,46 @@ internal sealed partial class ManagedExecutionRewriter
         return SyntaxFactory.InvocationExpression(
             SyntaxFactory.ParseExpression(ManagedStateMachineEmitter.GetDeviceFunctionMember(callee, prefix)),
             SyntaxFactory.ArgumentList(callArguments));
+    }
+
+    // The arguments that the expanded params parameter at paramsOrdinal receives, and the others; all of them are
+    // others when paramsOrdinal is -1. C# lets the call name the parameter, so its arguments need not be the last ones
+    private static (SeparatedSyntaxList<ArgumentSyntax> Single, SeparatedSyntaxList<ArgumentSyntax> Expanded)
+        SplitExpandedArguments(SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol callee, int paramsOrdinal)
+    {
+        var expanded = SyntaxFactory.SeparatedList<ArgumentSyntax>();
+        if (paramsOrdinal < 0)
+        {
+            return (arguments, expanded);
+        }
+
+        var single = SyntaxFactory.SeparatedList<ArgumentSyntax>();
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            if (callee.FindParameter(arguments, i)?.Ordinal == paramsOrdinal)
+            {
+                expanded = expanded.Add(arguments[i]);
+            }
+            else
+            {
+                single = single.Add(arguments[i]);
+            }
+        }
+
+        return (single, expanded);
+    }
+
+    // [<the arguments, each visited>]
+    private CollectionExpressionSyntax CollectExpandedArguments(SeparatedSyntaxList<ArgumentSyntax> arguments)
+    {
+        var elements = SyntaxFactory.SeparatedList<CollectionElementSyntax>();
+        foreach (var argument in arguments)
+        {
+            var expression = argument.Expression;
+            elements = elements.Add(SyntaxFactory.ExpressionElement(Visit(expression) as ExpressionSyntax ?? expression));
+        }
+
+        return SyntaxFactory.CollectionExpression(elements);
     }
 
     // In a stack form, a block barrier or grid barrier becomes the barrier of the managed stack model:

@@ -177,8 +177,8 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
 
         if (made.Kind == IrTemporaryKind.Reference)
         {
-            output.Add(DeclareReference(Name(declaration.Variable, made.Kind, origin), value.WithoutTrivia(),
-                declaration.Variable.RefKind == RefKind.RefReadOnly, origin));
+            output.Add(LoweringSyntax.DeclareReference(Name(declaration.Variable, made.Kind, origin),
+                value.WithoutTrivia(), origin, compilation, declaration.Variable.RefKind == RefKind.RefReadOnly));
             return true;
         }
 
@@ -196,25 +196,6 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
             : LoweringSyntax.DeclareTemporary(name, value.WithSpilledTypeSpanFrom(origin, compilation), origin,
                 compilation));
         return true;
-    }
-
-    // ref var t = ref <value>;     (ref readonly var for a read-only reference). The declarator carries the spilled type
-    // span of the location, as the declarator of a value does
-    private LocalDeclarationStatementSyntax DeclareReference(string name, ExpressionSyntax value, bool isReadOnly,
-        SyntaxNode origin)
-    {
-        var declarator = SyntaxFactory.VariableDeclarator(SyntaxFactory.Identifier(name))
-            .WithInitializer(SyntaxFactory.EqualsValueClause(SyntaxFactory.RefExpression(value)))
-            .WithSpilledTypeSpanFrom(origin, compilation)
-            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind));
-        var type = SyntaxFactory.RefType(
-            SyntaxFactory.Token(SyntaxKind.RefKeyword),
-            isReadOnly ? SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword) : default,
-            SyntaxFactory.IdentifierName("var")
-        );
-        return SyntaxFactory.LocalDeclarationStatement(
-            SyntaxFactory.VariableDeclaration(type, SyntaxFactory.SingletonSeparatedList(declarator))
-        ).NormalizeWhitespace();
     }
 
     // var t = default; (?:, the default carries the span of the conditional, which gives it its type) or
@@ -527,17 +508,15 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         return value;
     }
 
-    // A temporary of an operand, a warp operation or a call carries the spilled type span of what it holds; the one of
-    // a conditional carries nothing, as ConditionalEvaluationRewriter writes it
+    // A temporary carries the spilled type span of what it holds (an operand, a warp operation, a call or a
+    // conditional), so that the transpiler spells an element access, a length or a null test through it as it does
+    // for the value
     private ExpressionSyntax Reference(Temporary temporary)
     {
         var name = SyntaxFactory.IdentifierName(temporary.Name);
         return temporary.Kind switch
         {
-            IrTemporaryKind.Condition => name,
-            IrTemporaryKind.Reference => name
-                .WithSpilledTypeSpanFrom(temporary.Origin, compilation)
-                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind)),
+            IrTemporaryKind.Reference => LoweringSyntax.ReferenceTo(temporary.Name, temporary.Origin, compilation),
             _ => name.WithSpilledTypeSpanFrom(temporary.Origin, compilation)
         };
     }

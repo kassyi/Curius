@@ -66,7 +66,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKe
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel(CuriusArray<int> __curius_id_0_output, CuriusArray<const int> __curius_id_1_table, const int __curius_id_2_scale, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel(CuriusArray<int> __curius_id_0_output, CuriusArray<int> __curius_id_1_table, int __curius_id_2_scale, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -77,7 +77,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_3_tid = (int)threadIdx.x;
-auto __curius_id_4_Lookup = [&](CuriusArray<const int> __curius_id_5_values, const int __curius_id_6_factor, int __curius_id_7_index) {
+auto __curius_id_4_Lookup = [&](CuriusArray<int> __curius_id_5_values, int __curius_id_6_factor, int __curius_id_7_index) -> int {
 return __curius_mul_i32(__curius_array_at(__curius_id_5_values, __curius_id_7_index, 1502772212u),__curius_id_6_factor);
 }
 ;
@@ -90,7 +90,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_output, CuriusArray<const int> __curius_id_1_table, const int __curius_id_2_scale)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionParameterKernels__ReadOnlyLocalFunctionParameterKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_output, CuriusArray<int> __curius_id_1_table, int __curius_id_2_scale)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;

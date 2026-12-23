@@ -23,6 +23,6 @@ internal sealed class FloatVectorDivVectorExpression(
         using var scratch = DivModScratch.Rent(workspace, ctx.FloatOp.Core, gridDimX);
         ctx.Scratch = scratch?.ToProxy() ?? default;
         GpuBigIntVectorKernels.LaunchVectorFloatZipDivKernelPtr(
-            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.OperationStream);
     }
 }

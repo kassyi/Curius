@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -52,58 +51,35 @@ internal static class JumpRegionPlanner
             maxLast[i] = -1;
         }
 
-        var allGotos = new List<(int K, int L, GotoStatementSyntax Statement)>();
+        // Created by the first goto: a list of statements with a label and no goto plans nothing
+        ImmutableArray<(int K, int L, GotoStatementSyntax Statement)>.Builder? allGotos = null;
 
         for (var k = 0; k < statements.Count; k++)
         {
-            var gotos = new List<GotoStatementSyntax>();
-            CollectGotos(statements[k], gotos);
-
-            foreach (var gotoStmt in gotos)
+            if (statements[k] is GotoStatementSyntax directGoto && directGoto.IsKind(SyntaxKind.GotoStatement))
             {
-                if (gotoStmt.Expression is not IdentifierNameSyntax { Identifier.ValueText: var labelName })
-                {
-                    continue;
-                }
+                RecordGoto(directGoto, k, statements, canonicalIndices, minFirst, maxLast, ref allGotos);
+                continue;
+            }
 
-                if (labelName.StartsWith(CuriusInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal))
+            foreach (var node in statements[k].DescendantNodes(static n =>
+                         n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+            {
+                if (node is GotoStatementSyntax gotoStmt && gotoStmt.IsKind(SyntaxKind.GotoStatement))
                 {
-                    continue;
-                }
-
-                var targetLabel = ReconvergenceSyntax.FindLabel(gotoStmt, labelName);
-                if (targetLabel == null)
-                {
-                    continue;
-                }
-
-                var rawL = FindStatementIndexForLabel(statements, targetLabel);
-                if (rawL < 0)
-                {
-                    continue;
-                }
-
-                var l = canonicalIndices[rawL];
-
-                allGotos.Add((k, l, gotoStmt));
-                if (k < l)
-                {
-                    if (minFirst[l] == -1 || k < minFirst[l])
-                    {
-                        minFirst[l] = k;
-                    }
-                }
-                else
-                {
-                    if (k > maxLast[l])
-                    {
-                        maxLast[l] = k;
-                    }
+                    RecordGoto(gotoStmt, k, statements, canonicalIndices, minFirst, maxLast, ref allGotos);
                 }
             }
         }
 
-        var adopted = new List<CandidateRange>();
+        if (allGotos is null)
+        {
+            return JumpRegionPlan.Empty;
+        }
+
+        // [WHY] A label has at most one forward range (HasForwardRangeForLabel guards every addition of one) and one
+        // goto loop (its first statement is the label's), so the ranges are at most two for each statement
+        var adopted = ImmutableArray.CreateBuilder<CandidateRange>(2 * statements.Count);
         for (var l = 0; l < statements.Count; l++)
         {
             var first = minFirst[l];
@@ -185,10 +161,12 @@ internal static class JumpRegionPlanner
         }
 
         var rejected = ImmutableArray.CreateBuilder<GotoStatementSyntax>();
-        foreach (var (k, l, gotoStmt) in allGotos)
+        for (var g = 0; g < allGotos.Count; g++)
         {
-            foreach (var range in adopted)
+            var (k, l, gotoStmt) = allGotos[g];
+            for (var r = 0; r < adopted.Count; r++)
             {
+                var range = adopted[r];
                 if (l > range.First && l <= range.Last && (k < range.First || k > range.Last))
                 {
                     if (!rejected.Contains(gotoStmt))
@@ -219,8 +197,9 @@ internal static class JumpRegionPlanner
         });
 
         var regions = ImmutableArray.CreateBuilder<JumpRegion>(adopted.Count);
-        foreach (var r in adopted)
+        for (var i = 0; i < adopted.Count; i++)
         {
+            var r = adopted[i];
             regions.Add(new JumpRegion(r.Kind, r.LabelIndex, r.First, r.Last));
         }
 
@@ -238,7 +217,59 @@ internal static class JumpRegionPlanner
             .Take(end - start + 1)
             .Any(holdsSplitPoint);
 
-    private static bool HasForwardRangeForLabel(List<CandidateRange> adopted, int labelIndex) =>
+    // Notes the goto statement of the statement at index k, when it names a label of statements that it does not leave
+    private static void RecordGoto(
+        GotoStatementSyntax gotoStmt,
+        int k,
+        SyntaxList<StatementSyntax> statements,
+        int[] canonicalIndices,
+        int[] minFirst,
+        int[] maxLast,
+        ref ImmutableArray<(int K, int L, GotoStatementSyntax Statement)>.Builder? allGotos)
+    {
+        if (gotoStmt.Expression is not IdentifierNameSyntax { Identifier.ValueText: var labelName })
+        {
+            return;
+        }
+
+        if (labelName.StartsWith(CuriusInternalNames.Lowering.SyncGridNextLabelPrefix, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        var targetLabel = ReconvergenceSyntax.FindLabel(gotoStmt, labelName);
+        if (targetLabel == null)
+        {
+            return;
+        }
+
+        var rawL = FindStatementIndexForLabel(statements, targetLabel);
+        if (rawL < 0)
+        {
+            return;
+        }
+
+        var l = canonicalIndices[rawL];
+
+        (allGotos ??= ImmutableArray.CreateBuilder<(int K, int L, GotoStatementSyntax Statement)>())
+            .Add((k, l, gotoStmt));
+        if (k < l)
+        {
+            if (minFirst[l] == -1 || k < minFirst[l])
+            {
+                minFirst[l] = k;
+            }
+        }
+        else
+        {
+            if (k > maxLast[l])
+            {
+                maxLast[l] = k;
+            }
+        }
+    }
+
+    private static bool HasForwardRangeForLabel(ImmutableArray<CandidateRange>.Builder adopted, int labelIndex) =>
         adopted
             .AsStackEnumerable()
             .Any(labelIndex, static (range, label) =>
@@ -246,7 +277,7 @@ internal static class JumpRegionPlanner
             );
 
     // A label l whose earliest forward goto k lies before an adopted ForwardRange [First, Last] with First < l <= Last
-    private static bool AdoptRangesIntoMiddle(int[] minFirst, List<CandidateRange> adopted)
+    private static bool AdoptRangesIntoMiddle(int[] minFirst, ImmutableArray<CandidateRange>.Builder adopted)
     {
         var changed = false;
         for (var l = 0; l < minFirst.Length; l++)
@@ -279,7 +310,7 @@ internal static class JumpRegionPlanner
 
     // A label m whose earliest forward goto a starts inside an adopted GotoLoop [First, Last] and lands after it
     // (First <= a <= Last < m): the lanes that jump skip the split points of the loop, so the range must wrap it
-    private static bool AdoptRangesExitingLoop(int[] minFirst, List<CandidateRange> adopted)
+    private static bool AdoptRangesExitingLoop(int[] minFirst, ImmutableArray<CandidateRange>.Builder adopted)
     {
         var changed = false;
         for (var m = 0; m < minFirst.Length; m++)
@@ -314,24 +345,6 @@ internal static class JumpRegionPlanner
         statements
             .AsStackEnumerable()
             .Any(static statement => statement is LabeledStatementSyntax);
-
-    private static void CollectGotos(StatementSyntax statement, List<GotoStatementSyntax> gotos)
-    {
-        if (statement is GotoStatementSyntax directGoto && directGoto.IsKind(SyntaxKind.GotoStatement))
-        {
-            gotos.Add(directGoto);
-            return;
-        }
-
-        foreach (var node in statement.DescendantNodes(static n =>
-                     n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
-        {
-            if (node is GotoStatementSyntax gotoStmt && gotoStmt.IsKind(SyntaxKind.GotoStatement))
-            {
-                gotos.Add(gotoStmt);
-            }
-        }
-    }
 
     internal static ImmutableArray<CrossSectionRejectedGoto> FindCrossSectionRejectedGotos(
         SwitchStatementSyntax switchStatement,
@@ -463,7 +476,7 @@ internal static class JumpRegionPlanner
             return string.Empty;
         }
 
-        var groupLabels = new List<LabeledStatementSyntax>();
+        var groupLabels = ImmutableArray.CreateBuilder<LabeledStatementSyntax>();
         for (var i = range.LabelIndex; i < statements.Count; i++)
         {
             for (var cur = statements[i]; cur is LabeledStatementSyntax labeled; cur = labeled.Statement)
@@ -486,25 +499,50 @@ internal static class JumpRegionPlanner
         {
             var start = range.First;
             var end = range.Kind == JumpRegionKind.GotoLoop ? range.Last : range.LabelIndex - 1;
-            var gotos = new List<GotoStatementSyntax>();
             for (var k = start; k <= end; k++)
             {
-                gotos.Clear();
-                CollectGotos(statements[k], gotos);
-                foreach (var gotoStmt in gotos)
+                if (FindTargetInGroup(statements[k], groupLabels) is { } targetLabel)
                 {
-                    if (gotoStmt.Expression is IdentifierNameSyntax { Identifier.ValueText: var name } &&
-                        ReconvergenceSyntax.FindLabel(gotoStmt, name) is { } targetLabel &&
-                        groupLabels.Contains(targetLabel))
-                    {
-                        return targetLabel.Identifier.ValueText;
-                    }
+                    return targetLabel.Identifier.ValueText;
                 }
             }
         }
 
         return groupLabels[0].Identifier.ValueText;
     }
+
+    // The first label of labels that a goto of the statement names, in source order
+    private static LabeledStatementSyntax? FindTargetInGroup(
+        StatementSyntax statement,
+        ImmutableArray<LabeledStatementSyntax>.Builder labels)
+    {
+        if (statement is GotoStatementSyntax directGoto && directGoto.IsKind(SyntaxKind.GotoStatement))
+        {
+            return GetTargetInGroup(directGoto, labels);
+        }
+
+        foreach (var node in statement.DescendantNodes(static n =>
+                     n is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
+        {
+            if (node is GotoStatementSyntax gotoStmt &&
+                gotoStmt.IsKind(SyntaxKind.GotoStatement) &&
+                GetTargetInGroup(gotoStmt, labels) is { } targetLabel)
+            {
+                return targetLabel;
+            }
+        }
+
+        return null;
+    }
+
+    private static LabeledStatementSyntax? GetTargetInGroup(
+        GotoStatementSyntax gotoStmt,
+        ImmutableArray<LabeledStatementSyntax>.Builder labels) =>
+        gotoStmt.Expression is IdentifierNameSyntax { Identifier.ValueText: var name } &&
+        ReconvergenceSyntax.FindLabel(gotoStmt, name) is { } targetLabel &&
+        labels.Contains(targetLabel)
+            ? targetLabel
+            : null;
 
     internal static int FindStatementIndexForLabel(
         SyntaxList<StatementSyntax> statements,

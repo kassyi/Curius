@@ -59,13 +59,25 @@ internal static class ArgumentNullCheckEmitter
         {
             writer.Append(", [](const auto& s) { return ");
             writer.Append(CuriusInternalNames.Prelude.ArrayRef);
-            writer.Append("(s");
+            writer.Append('(');
+            // [WHY] A reference to an array proxy at an unaligned offset of a packed struct would be read with the
+            // proxy's alignment (CUDA error 716), by the check as by the callee: the check reads its copy
+            var unaligned = UnalignedMemberPath.IsAnyUnaligned(fieldCheck.Path, context.Emitter.Dialect);
+            if (unaligned)
+            {
+                writer.Append(CuriusInternalNames.Prelude.UnalignedCopy).Append('<');
+                context.Emitter.Dialect.AppendType(ref context, fieldCheck.Path[^1].Type);
+                writer.Append(">(").Append(UnalignedValueReadEmitter.GetAddressCast(fieldCheck.Path[^1]));
+            }
+
+            writer.Append('s');
             foreach (var field in fieldCheck.Path)
             {
                 writer.Append(".");
                 CppNameResolver.AppendSymbolName(field, ref context);
             }
 
+            writer.AppendIf(unaligned, "))");
             writer.Append(", ");
             NullCheckSiteWriter.AppendSite(writer, fieldCheck.Site);
             writer.Append("); }");

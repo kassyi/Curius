@@ -5,6 +5,14 @@
   "sharedRoot": "git-main-checkout",
   "plugins": [
     {
+      "name": "./scripts/human/job-queue-remote-tests",
+      "options": {
+        "project": "tests/Compiler/Kassyi.Curius.Tests.Cpu",
+        "names": ["Transpiler.Ir.", "Backends.Cpp."],
+        "auto": false
+      }
+    },
+    {
       "name": "./scripts/human/job-queue-curius",
       "options": {
         "exclusiveCategories": ["Stress", "Benchmark", "GpuTrap"],
@@ -51,6 +59,7 @@
       "holderWatch": ["scripts/human/job-queue/plugins/nvidia-gpu/holder-watch.js"]
     }
   },
+  "priorities": { "shares": [6, 3, 1] },
   "legacyClients": {
     "testPattern": "\\bdotnet(\\.exe)?\"?\\s+(test|vstest)\\b|\\bjust\\b[^;&|\\n]*?\\s(test[\\w-]*|coverage-diff|mutate)(\\s|$)",
     "testMemoryMb": 2880

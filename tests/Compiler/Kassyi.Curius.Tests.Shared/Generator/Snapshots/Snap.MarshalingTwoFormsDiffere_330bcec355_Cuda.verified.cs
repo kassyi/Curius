@@ -1265,7 +1265,7 @@ return __curius_self;
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingTwoFormsDifferentialKernels__NestedFunctionsAndCtorKernel(int __curius_id_0_first, int* __curius_id_1_second, CuriusArray<int> __curius_id_2_observed, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_3_LocalAdd = [&](int __curius_id_4_x) {
+auto __curius_id_3_LocalAdd = [&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_id_4_x,1);
 }
 ;
@@ -1280,7 +1280,7 @@ __curius_array_at(__curius_id_2_observed, 0, 509665487u)=__curius_id_0_first;
 }
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingTwoFormsDifferentialKernels__NestedFunctionsAndCtorKernel__curius_in_by_address(const int* __curius_id_0_first, int* __curius_id_1_second, CuriusArray<int> __curius_id_2_observed, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-auto __curius_id_3_LocalAdd = [&](int __curius_id_4_x) {
+auto __curius_id_3_LocalAdd = [&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_id_4_x,1);
 }
 ;

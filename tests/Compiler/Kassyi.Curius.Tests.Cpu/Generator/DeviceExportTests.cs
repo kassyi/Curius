@@ -757,7 +757,7 @@ public class DeviceExportTests
                 CppBody: cppFailed ? "" : $"inline void __curius_fn_N__C__{methodName}() {{}}",
                 CudaIncludes: default,
                 CppIncludes: default,
-                InternalError: "",
+                InternalError: null,
                 Export: new DeviceExportRecord(
                     Kind: DeviceExportRecord.FunctionKind,
                     Id: id,

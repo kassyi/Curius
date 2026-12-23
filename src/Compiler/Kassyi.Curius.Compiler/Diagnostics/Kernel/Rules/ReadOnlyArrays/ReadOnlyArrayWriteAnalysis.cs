@@ -22,13 +22,6 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
     public const string WritingMethod = "a method that writes its operand is called on it";
     public const string PassedToWriter = "it is passed to a method that writes that parameter";
 
-    // Operand positions that a span or array method writes: the receiver of an instance or extension call counts as
-    // the first operand
-    private static readonly ImmutableArray<int> s_firstOperand = ImmutableArray.Create(0);
-    private static readonly ImmutableArray<int> s_secondOperand = ImmutableArray.Create(1);
-    private static readonly ImmutableArray<int> s_thirdOperand = ImmutableArray.Create(2);
-    private static readonly ImmutableArray<int> s_sortOperands = ImmutableArray.Create(0, 1);
-
     private readonly Dictionary<IParameterSymbol, bool> _parameterWritten = new(SymbolEqualityComparer.Default);
     private readonly HashSet<IParameterSymbol> _inProgress = new(SymbolEqualityComparer.Default);
 
@@ -113,61 +106,22 @@ internal sealed class ReadOnlyArrayWriteAnalysis(Compilation compilation)
 
         var kind = SpanWriteClassifier.ClassifyMethod(method);
         return kind != SpanMemberKind.None
-            ? WritesOfSpanMethod(invocation, method, kind, model, roots)
+            ? WritesOfSpanMethod(invocation, method, model, roots)
             : WritesOfWritingCallee(invocation, model, roots);
     }
 
-    // Fill, Clear, Reverse, Sort, CopyTo and Array.Copy write the operands that WrittenIndexes names
+    // Fill, Clear, Reverse, Sort, CopyTo and Array.Copy write the operands that WrittenSpanOperands names
     private static IEnumerable<ReadOnlyArrayWrite> WritesOfSpanMethod(InvocationExpressionSyntax invocation,
-        IMethodSymbol method, SpanMemberKind kind, SemanticModel model, ReadOnlyArrayRoots roots)
+        IMethodSymbol method, SemanticModel model, ReadOnlyArrayRoots roots)
     {
-        var operands = OperandsOf(invocation, method);
-        foreach (var index in WrittenIndexes(kind))
+        foreach (var operand in WrittenSpanOperands.Of(invocation, method, model))
         {
-            // Array.Sort(keys, items) reorders the items only when they are an array
-            var isSecondSortOperand = kind == SpanMemberKind.Sort && index == 1;
-            if (index >= operands.Length ||
-                (isSecondSortOperand && !model.GetTypeInfo(operands[index]).Type.TryGetArrayLikeElementType(out _)))
-            {
-                continue;
-            }
-
-            foreach (var write in Report(roots, operands[index], invocation, WritingMethod))
+            foreach (var write in Report(roots, operand.Expression, invocation, WritingMethod))
             {
                 yield return write;
             }
         }
     }
-
-    private static ImmutableArray<ExpressionSyntax> OperandsOf(InvocationExpressionSyntax invocation,
-        IMethodSymbol method)
-    {
-        var operands = ImmutableArray.CreateBuilder<ExpressionSyntax>();
-        if (invocation.Expression is MemberAccessExpressionSyntax access &&
-            (!method.IsStatic || method.ReducedFrom != null))
-        {
-            operands.Add(access.Expression);
-        }
-
-        foreach (var argument in invocation.ArgumentList.Arguments)
-        {
-            operands.Add(argument.Expression);
-        }
-
-        return operands.ToImmutable();
-    }
-
-    private static ImmutableArray<int> WrittenIndexes(SpanMemberKind kind) => kind switch
-    {
-        SpanMemberKind.Fill or SpanMemberKind.Clear or SpanMemberKind.Reverse or
-            SpanMemberKind.ArrayFill2 or SpanMemberKind.ArrayFill4 or SpanMemberKind.ArrayClear1 or
-            SpanMemberKind.ArrayClear3 or SpanMemberKind.ArrayReverse1 or
-            SpanMemberKind.ArrayReverse3 => s_firstOperand,
-        SpanMemberKind.Sort => s_sortOperands,
-        SpanMemberKind.CopyTo or SpanMemberKind.TryCopyTo or SpanMemberKind.ArrayCopy3 => s_secondOperand,
-        SpanMemberKind.ArrayCopy5 => s_thirdOperand,
-        _ => ImmutableArray<int>.Empty
-    };
 
     // A method of this compilation that writes the parameter that a read-only array is passed to
     private IEnumerable<ReadOnlyArrayWrite> WritesOfWritingCallee(InvocationExpressionSyntax invocation,

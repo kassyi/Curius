@@ -238,7 +238,7 @@ finally
 public const string LocalFunctionValueReturnKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionLoweringKernels__LocalFunctionValueReturnKernel(CuriusArray<int> __curius_id_0_data, int __curius_id_1_bonus, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = (int)threadIdx.x;
-auto __curius_id_3_ComputeTotal = [&](int __curius_id_4_val) {
+auto __curius_id_3_ComputeTotal = [&](int __curius_id_4_val) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_val,3),__curius_id_1_bonus);
 }
 ;
@@ -363,7 +363,7 @@ finally
 public const string LocalFunctionExpressionBodyKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionLoweringKernels__LocalFunctionExpressionBodyKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_Square = [&](int __curius_id_3_x) {
+auto __curius_id_2_Square = [&](int __curius_id_3_x) -> int {
 return __curius_mul_i32(__curius_id_3_x,__curius_id_3_x);
 }
 ;
@@ -483,11 +483,11 @@ finally
 public const string NestedLocalFunctionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionLoweringKernels__NestedLocalFunctionKernel(CuriusArray<int> __curius_id_0_data, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_InnerAdd = [&](int __curius_id_3_a, int __curius_id_4_b) {
+auto __curius_id_2_InnerAdd = [&](int __curius_id_3_a, int __curius_id_4_b) -> int {
 return __curius_add_i32(__curius_id_3_a,__curius_id_4_b);
 }
 ;
-auto __curius_id_5_OuterMultiplyAndAdd = [&](int __curius_id_6_x) {
+auto __curius_id_5_OuterMultiplyAndAdd = [&](int __curius_id_6_x) -> int {
 int __curius_id_7_doubled = __curius_mul_i32(__curius_id_6_x,2);
 return __curius_id_2_InnerAdd(__curius_id_7_doubled,10);
 }
@@ -608,7 +608,7 @@ finally
 public const string MultiParamLocalFunctionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionLoweringKernels__MultiParamLocalFunctionKernel(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_b, CuriusArray<int> __curius_id_2_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_tid = (int)threadIdx.x;
-auto __curius_id_4_ClampAdd = [&](int __curius_id_5_val1, int __curius_id_6_val2, int __curius_id_7_minVal, int __curius_id_8_maxVal) {
+auto __curius_id_4_ClampAdd = [&](int __curius_id_5_val1, int __curius_id_6_val2, int __curius_id_7_minVal, int __curius_id_8_maxVal) -> int {
 int __curius_id_9_sum = __curius_add_i32(__curius_id_5_val1,__curius_id_6_val2);
 if(__curius_id_9_sum<__curius_id_7_minVal)
 {

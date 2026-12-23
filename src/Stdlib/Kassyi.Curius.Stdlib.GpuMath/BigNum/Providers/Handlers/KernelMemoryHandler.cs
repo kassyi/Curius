@@ -1,5 +1,7 @@
 using Kassyi.Curius.Runtime;
 
+#pragma warning disable RS0030 // Banned API: the memory provider: it gets its stream from the gate
+
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers.Handlers;
 
 /// <summary>
@@ -44,7 +46,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
     public IntPtr AllocateMemory(int numWords)
     {
         var dPtr = IntPtr.Zero;
-        return InvokeCuda(() => CudaDriverApi.cuMemAlloc_v2(out dPtr, numWords * 4), () => dPtr);
+        return InvokeCuda(() => RelaxedDriverCalls.MemAlloc(out dPtr, numWords * 4), () => dPtr);
     }
 
     /// <inheritdoc/>
@@ -59,8 +61,8 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         // (NVIDIA, "Using the NVIDIA CUDA Stream-Ordered Memory Allocator, Part 1"). Allocations from cuMemAlloc_v2 may
         // be released either way.
         InvokeCuda(stream == IntPtr.Zero
-            ? () => CudaDriverApi.cuMemFree_v2(devicePointer)
-            : () => CudaDriverApi.cuMemFreeAsync(devicePointer, stream));
+            ? () => RelaxedDriverCalls.MemFree(devicePointer)
+            : () => RelaxedDriverCalls.MemFreeAsync(devicePointer, stream));
     }
 
     /// <inheritdoc/>
@@ -71,10 +73,13 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        // The context is made current first: the query of the stream needs one, like the copy
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        CaptureGate.ThrowIfCannotUpload(stream);
         fixed (uint* pHost = hostData)
         {
-            var hostPtr = (IntPtr)pHost;
-            InvokeCuda(() => CudaDriverApi.cuMemcpyHtoDAsync_v2(devicePointer, hostPtr, Math.Min(hostData.Length, numWords) * 4, stream));
+            CudaException.ThrowIfError(CudaDriverApi.cuMemcpyHtoDAsync_v2(
+                devicePointer, (IntPtr)pHost, Math.Min(hostData.Length, numWords) * 4, stream));
         }
     }
 
@@ -86,6 +91,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         fixed (uint* pHost = hostData)
         {
             using var scope = new GpuKernelLoader.CudaContextScope();
@@ -94,7 +100,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
 
             // A pageable destination already makes the copy synchronous, but a page-locked one does not. Waiting
             // explicitly keeps the synchronous contract for both, and before 'fixed' unpins the array.
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
             GpuKernelLoader.ThrowIfDeviceError();
         }
     }
@@ -111,6 +117,7 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
                 : ValueTask.CompletedTask;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
         return CudaHostTransfer.CopyToHostAsync(devicePointer, hostData[..numWords], stream, cancellationToken);
     }
 
@@ -129,11 +136,13 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return word;
         }
 
+        CaptureGate.ThrowIfCannotRead(stream);
+
         // Ordered on 'stream' only. The destination is pageable stack memory, so the host must wait for the stream
         // before reading it; that wait covers this stream and does not involve any other stream.
         using var scope = new GpuKernelLoader.CudaContextScope();
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2(ptr, source, 4, stream));
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
         return *pWord;
     }
@@ -176,7 +185,8 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
             return;
         }
 
-        InvokeCuda(() => CudaDriverApi.cuStreamSynchronize(stream));
+        CaptureGate.ThrowIfCannotRead(stream);
+        InvokeCuda(() => RelaxedDriverCalls.StreamSynchronize(stream));
         GpuKernelLoader.ThrowIfDeviceError();
     }
 
@@ -189,8 +199,12 @@ public sealed class KernelMemoryHandler : IGpuMemoryProvider
         }
 
         // Mirrors SynchronizeStream, which has nothing to wait for on the null stream.
-        return stream == IntPtr.Zero
-            ? ValueTask.CompletedTask
-            : CudaStreamCompletion.WaitAsync(stream, cancellationToken);
+        if (stream == IntPtr.Zero)
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        CaptureGate.ThrowIfCannotRead(stream);
+        return CudaStreamCompletion.WaitAsync(stream, cancellationToken);
     }
 }

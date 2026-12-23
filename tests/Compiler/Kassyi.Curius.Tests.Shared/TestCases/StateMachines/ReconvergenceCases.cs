@@ -1422,4 +1422,28 @@ public static class ReconvergenceCases
             break;
         }
     }
+
+    // Two goto loops whose last goto back is in one statement: again, the inner region, closes before top
+    [GpuKernel]
+    public static void TwoGotoLoopsEndingInOneStatementKernel(uint[] r)
+    {
+        int t = ThreadIndex.X;
+        int n = 0;
+        int m = 0;
+    top:
+        r[t] = Warp.ActiveMask();
+    again:
+        r[t + 32] = Warp.ActiveMask();
+        if ((t & 1) == 1 && n++ < 1)
+        {
+            goto top;
+        }
+        else if ((t & 2) != 0 && m++ < 1)
+        {
+            goto again;
+        }
+
+        Mark(96);
+        r[t + 64] = Warp.ActiveMask();
+    }
 }

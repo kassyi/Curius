@@ -37,6 +37,10 @@ public static class GpuBigNumberAlgorithms
     /// <returns>Less than zero if <paramref name="left"/> &lt; <paramref name="right"/>; zero if equal; greater than zero if <paramref name="left"/> &gt; <paramref name="right"/>.</returns>
     /// <exception cref="ArgumentException"><paramref name="left"/> and <paramref name="right"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public static int Compare<T>(T left, T right)
+        where T : struct, IGpuBigNumber<T> =>
+        CaptureGate.Run(left.Workspace, left, right, CompareCore);
+
+    private static int CompareCore<T>(T left, T right)
         where T : struct, IGpuBigNumber<T>
     {
         WorkspaceChecks.ThrowIfDifferent(left.Workspace, nameof(left), right.Workspace, nameof(right));
@@ -113,7 +117,10 @@ public static class GpuBigNumberAlgorithms
     /// <param name="right">The right magnitude and its exact bit length.</param>
     /// <returns>A signed integer indicating the relative order of the virtually aligned magnitudes.</returns>
     /// <exception cref="ArgumentException"><paramref name="left"/> and <paramref name="right"/> do not belong to one <see cref="GpuWorkspace"/>.</exception>
-    public static int CompareAlignedMagnitudes(BitSizedMagnitude left, BitSizedMagnitude right)
+    public static int CompareAlignedMagnitudes(BitSizedMagnitude left, BitSizedMagnitude right) =>
+        CaptureGate.Run(left.Magnitude.Workspace, left, right, CompareAlignedMagnitudesCore);
+
+    private static int CompareAlignedMagnitudesCore(BitSizedMagnitude left, BitSizedMagnitude right)
     {
         WorkspaceChecks.ThrowIfDifferent(left.Magnitude.Workspace, nameof(left), right.Magnitude.Workspace,
             nameof(right));
@@ -135,9 +142,9 @@ public static class GpuBigNumberAlgorithms
         try
         {
             left.Magnitude.Workspace.Provider.CopyDeviceToHost(
-                leftHost, left.Magnitude.DevicePointer, leftActiveWords, left.Magnitude.Workspace.Stream);
+                leftHost, left.Magnitude.DevicePointer, leftActiveWords, left.Magnitude.Workspace.OperationStream);
             right.Magnitude.Workspace.Provider.CopyDeviceToHost(
-                rightHost, right.Magnitude.DevicePointer, rightActiveWords, right.Magnitude.Workspace.Stream);
+                rightHost, right.Magnitude.DevicePointer, rightActiveWords, right.Magnitude.Workspace.OperationStream);
 
             var leftReader = new VirtualShiftedLimbReader(leftHost.AsSpan(0, leftActiveWords), leftShift);
             var rightReader = new VirtualShiftedLimbReader(rightHost.AsSpan(0, rightActiveWords), rightShift);

@@ -22,6 +22,6 @@ internal static class FloatVectorCompareLaunch
     {
         var blockDimX = (uint)Math.Clamp(Math.Max(leftWords, rightWords), 32, 1024);
         GpuBigIntVectorKernels.LaunchVectorFloatCompareKernelPtr(
-            ctx, (uint)capacity, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+            ctx, (uint)capacity, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
     }
 }

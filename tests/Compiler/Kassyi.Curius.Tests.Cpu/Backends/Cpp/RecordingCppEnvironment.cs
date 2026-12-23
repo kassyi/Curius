@@ -43,9 +43,6 @@ internal sealed class RecordingCppEnvironment(CppBodyProfile profile) : IIrCppEn
     public string ThisText { get; init; } = "(*this)";
 
     /// <inheritdoc/>
-    public bool QualifiesImplicitThis { get; init; }
-
-    /// <inheritdoc/>
     public void AppendThis() => _writer.Append(ThisText);
 
     /// <inheritdoc/>

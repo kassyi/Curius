@@ -4,6 +4,7 @@
 // into lines, with no I/O, so that the self-test checks it.
 
 import type { ResourceStatus, StatusJob, StatusReply } from "./protocol.ts";
+import { describeExclusive } from "./exclusive.ts";
 import type { PanelJob, ViewPanel } from "./plugin-api.ts";
 import { type LegendEntry, type Style, ScreenLine, displayWidth, duration, fit } from "./screen-line.ts";
 import { FlashMs, overlayFlash } from "./view-flash.ts";
@@ -51,10 +52,11 @@ function waitsForProbe(job: StatusJob, reply: StatusReply): boolean {
 /**
  * What a waiting job waits for, in words a person reads without the docs: "after j0821" (its --after job), "GPU busy"
  * (another job has the GPU), "GPU memory" (a shared turn waits for the probe of the free GPU memory), "CPU full"
- * (every slot in use), "mem full" (the memory pool of the test runs), "mem low" (the machine's free memory, with
- * the compiler servers counted), or
- * "in line" (there is room, but an earlier job goes first), "paused" (the queue is paused; start <id> still runs it),
- * "away" (its client is gone for now) or "restart" (the scheduler waits for the running jobs to re-register).
+ * (every slot in use), "mem full" (the memory pool of the test runs), "mem low" (the machine's free memory, with the
+ * compiler servers counted), "in line" (there is room, but an earlier job goes first), "paused" (the queue is paused;
+ * start <id> still runs it), "alone j0821" (an exclusive job has the machine, or is about to), "draining" (that job,
+ * while others still run), "away" (its client is gone for now) or "restart" (the scheduler waits for the running jobs
+ * to re-register).
  */
 function waitReason(job: StatusJob, reply: StatusReply): string {
   // The scheduler's own answer (Scheduler.waitFor); the guesses below are for an older scheduler
@@ -67,6 +69,10 @@ function waitReason(job: StatusJob, reply: StatusReply): string {
       return "restart";
     case "paused":
       return "paused";
+    case "exclusive":
+      return job.exclusiveId != null ? `alone ${formatJobId(job.exclusiveId)}` : "alone";
+    case "drain":
+      return "draining";
     case "gpu":
       return "GPU busy";
     case "gpu-memory":
@@ -421,10 +427,24 @@ function headerLine(reply: StatusReply | null, jobs: ScreenJob[], columns: numbe
   // What limits the jobs that take memory, while it is a number: chosen by hand, or because auto is still learning
   const mode = reply.grantMode;
   if (mode !== undefined && (mode.mode === "fixed" || mode.learning !== undefined)) {
-    line.add(`  max ${mode.fixedJobs}${mode.mode === "auto" ? " (learning)" : ""}`, "dim");
+    line.add(
+      `  max ${mode.fixedJobs}${mode.mode === "auto" ? " (learning)" : mode.tuned === true ? " (tuned)" : ""}`,
+      "dim",
+    );
   }
   const keys = "  ?:keys";
   return line.width + keys.length <= columns ? line.padTo(columns - keys.length).add(keys, "dim") : line.padTo();
+}
+
+/** The line under the header while an exclusive job holds the queue: who has the machine, until when, and why. */
+function exclusiveLine(reply: StatusReply | null, columns: number, now: number): ScreenLine | null {
+  const exclusive = reply?.exclusive;
+  return exclusive === undefined
+    ? null
+    : new ScreenLine(columns)
+        .add(` EXCLUSIVE ${formatJobId(exclusive.id)} `, "warn")
+        .add(describeExclusive(exclusive, now))
+        .padTo();
 }
 
 /** A key and what it does, for the Keys column of the help. */
@@ -459,6 +479,8 @@ const HelpLegend: LegendEntry[] = [
   { sample: "GPU memory", style: "warn", text: "a shared turn waits for the probe" },
   { sample: "remote busy", style: "warn", text: "waits for a remote CPU worker" },
   { sample: "paused", style: "warn", text: "the queue is paused (Space)" },
+  { sample: "alone jnnnn", style: "warn", text: "job n has the machine alone" },
+  { sample: "draining", style: "warn", text: "it runs alone, after these" },
   { sample: "in line", style: "warn", text: "an earlier job goes first" },
   { sample: "after jnnnn", style: "warn", text: "until job n has ended" },
   { sample: "away", style: "warn", text: "its client is gone for now" },
@@ -571,7 +593,9 @@ function detailLine(job: ScreenJob | undefined, jobs: ScreenJob[], columns: numb
     `w${job.weight}`,
     job.memoryMb ? `${(job.memoryMb / 1024).toFixed(1)}GB` : "",
     job.gpu ? "gpu" : "",
+    job.exclusive !== undefined ? "exclusive" : "",
     job.remote ? `remote:${job.remote}` : "",
+    job.priority !== undefined ? `priority ${job.priority}` : "",
     job.pin != null ? "pinned" : "",
     job.before != null ? `before ${formatJobId(job.before)}` : "",
     job.after != null ? `after ${formatJobId(job.after)}` : "",
@@ -658,17 +682,19 @@ export function renderScreen(
     bottom = detailLine(selected, jobs, columns, now);
   }
   const header = headerLine(reply, jobs, columns, now);
+  const exclusive = exclusiveLine(reply, columns, now);
   if (rows < 5) {
-    return [header, bottom].slice(0, rows).map((line) => line.render(color));
+    return [exclusive ?? header, bottom].slice(0, rows).map((line) => line.render(color));
   }
   // The panel takes its rows from the job list, which keeps at least half of them or MinJobRows (or all its jobs)
   const read = panel === null || panel.data === null ? null : { view: panel.view, data: panel.data };
-  const jobRows = Math.max(MinJobRows, Math.floor((rows - 4) / 2));
-  const room = rows >= TallRows ? rows - 4 - Math.min(jobRows, Math.max(1, jobs.length)) : 1;
+  const fixedRows = exclusive !== null && rows > 5 ? 5 : 4; // the header, the exclusive line, the axis, the rule, the bottom
+  const jobRows = Math.max(MinJobRows, Math.floor((rows - fixedRows) / 2));
+  const room = rows >= TallRows ? rows - fixedRows - Math.min(jobRows, Math.max(1, jobs.length)) : 1;
   const panelRows =
     read === null || state.panelHidden ? [] : read.view.render(read.data, panelJobs(jobs), columns, room, now);
-  const panelShown = panelRows.length < rows - 4 ? panelRows : []; // the job list keeps at least one row
-  const listRows = rows - 4 - panelShown.length;
+  const panelShown = panelRows.length < rows - fixedRows ? panelRows : []; // the job list keeps at least one row
+  const listRows = rows - fixedRows - panelShown.length;
   const idWidth = jobs.reduce((max, item) => Math.max(max, jobIdLabel(item).length), JobIdWidth);
   const left = 1 + idWidth + 1 + 1 + Math.min(22, columns - idWidth - 14) + 1;
   const cells = columns - left;
@@ -677,7 +703,8 @@ export function renderScreen(
   if (window !== null && jobs.length > 0) {
     axis.add(axisLine(window, now), "dim");
   }
-  const lines: string[] = [header.render(color), axis.padTo().render(color)];
+  const top = exclusive === null ? [header] : fixedRows === 5 ? [header, exclusive] : [exclusive];
+  const lines: string[] = [...top, axis.padTo()].map((line) => line.render(color));
   // The help takes the job rows, a page at a time; ? turns the page and closes it after the last
   const help = helpLines(columns, panel === null ? [] : panel.view.help(panel.data));
   state.helpPages = Math.max(1, Math.ceil(help.length / listRows));
