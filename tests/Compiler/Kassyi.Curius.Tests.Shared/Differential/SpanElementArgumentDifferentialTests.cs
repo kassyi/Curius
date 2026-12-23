@@ -35,8 +35,12 @@ public class SpanElementArgumentDifferentialTests
             Seeds = [0],
             Inputs = static (rng, shape) => new DiffBuffers()
                 .In("cells", new int[shape.Rows])
-                .Out<int>("result", shape.Rows, 1, OutputPolicy.Exact),
+                .Out<int>("result", shape.Rows, OutputPolicy.Exact),
             Launch = (buffers, shape) => launch(buffers.Get<int>("cells"), buffers.Get<int>("result"), shape),
-            Reference = static (buffers, _) => Array.Fill(buffers.Get<int>("result"), 5),
+            Reference = static (buffers, _) =>
+            {
+                Array.Fill(buffers.Get<int>("cells"), 5);
+                Array.Fill(buffers.Get<int>("result"), 5);
+            },
         };
 }

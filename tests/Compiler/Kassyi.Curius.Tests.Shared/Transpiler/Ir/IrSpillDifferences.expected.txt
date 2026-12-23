@@ -47,6 +47,14 @@
     ir:     spill(cursor++) check(data[cursor++]) split(IncrementAcrossBarrier(ref data[cursor++], published))
     syntax: spill(cursor++) split(IncrementAcrossBarrier(ref data[cursor++], published))
 #991 a location C# checks before the split
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.ElementArgumentKernel: Add(ref r[i], Reduce(r));
+    ir:     check(r[i]) split(Reduce(r))
+    syntax: split(Reduce(r))
+#991 a location C# checks before the split
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.SpanElementArgumentKernel: WriteThenRead(s[i], s, z);
+    ir:     check(s[i]) split(WriteThenRead(s[i], s, z))
+    syntax: split(WriteThenRead(s[i], s, z))
+#991 a location C# checks before the split
   InstanceDeviceFunctionKernels.cu.cs InstanceDeviceFunctionKernels.InstanceMultiArgSplitOrderKernel: s1 = items[k++].AddTwo(k++ - baseIdx, Warp.ShuffleSync(0xFu, k - baseIdx, 0));
     ir:     spill(k++) check(items[k++]) spill(k++ - baseIdx) spill(k - baseIdx) split(Warp.ShuffleSync(0xFu, k - baseIdx, 0))
     syntax: spill(k++) spill(k++ - baseIdx) spill(k - baseIdx) split(Warp.ShuffleSync(0xFu, k - baseIdx, 0))
@@ -170,6 +178,14 @@
   RefReturnTargetSplitKernels.cu.cs RefReturnTargetSplitKernels.AllowedTargetsKernel: holders[i].X = ReduceLog(log, i);
     ir:     check(holders[i]) split(ReduceLog(log, i))
     syntax: split(ReduceLog(log, i))
+#991 a location C# checks before the split
+  SpanElementArgumentDifferentialKernels.cu.cs SpanElementArgumentDifferentialKernels.WithKeywordKernel: => WriteThenRead(in cells[ThreadIndex.X], cells, result)
+    ir:     spill(ThreadIndex.X) check(cells[ThreadIndex.X]) split(WriteThenRead(in cells[ThreadIndex.X], cells, result))
+    syntax: spill(ThreadIndex.X) split(WriteThenRead(in cells[ThreadIndex.X], cells, result))
+#991 a location C# checks before the split
+  SpanElementArgumentDifferentialKernels.cu.cs SpanElementArgumentDifferentialKernels.WithoutKeywordKernel: => WriteThenRead(cells[ThreadIndex.X], cells, result)
+    ir:     spill(ThreadIndex.X) check(cells[ThreadIndex.X]) split(WriteThenRead(cells[ThreadIndex.X], cells, result))
+    syntax: spill(ThreadIndex.X) split(WriteThenRead(cells[ThreadIndex.X], cells, result))
 #991 a location C# checks before the split
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.FieldOfElementBeforeDivisionKernel: cells[i].F = SyncThenDivide(counts, zero);
     ir:     check(cells[i]) split(SyncThenDivide(counts, zero))
@@ -406,6 +422,14 @@
   GenericDeviceFunction.cu.cs GenericDeviceFunctionCases.K: xs[tid] = Pick(xs[tid], AfterSync(tid), true) + GenericDeviceFunctionHolder<long>.Twice(tid);
     ir:     spill(xs[tid]) split(AfterSync(tid))
     syntax: split(AfterSync(tid))
+#991 an earlier operand of an operation that does not split
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.ConstructorThatThrowsKernel: z[i] = new Divided(z[i]) { Value = Reduce(r) }.Value;
+    ir:     spill(z[i]) split(Reduce(r))
+    syntax: split(Reduce(r))
+#991 an earlier operand of an operation that does not split
+  HeldOperandSplitKernels.cu.cs HeldOperandSplitKernels.ValueOfARefCallKernel: z[i] = AddValues(Slot(r, i), Reduce(r));
+    ir:     spill(Slot(r, i)) split(Reduce(r))
+    syntax: split(Reduce(r))
 #991 an earlier operand of an operation that does not split
   IrDecisionSiteOracleCases.cu.cs SiteOracleKernels.ParenthesizedSpillKernel: r[0] = (PickH(h).Data)[Bar()];
     ir:     spill(PickH(h).Data) split(Bar())
