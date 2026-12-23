@@ -20,6 +20,7 @@ import {
   type Style,
   type ViewState,
 } from "./view.ts";
+import { describeRefusal } from "./exclusive.ts";
 import { formatJobId, pickSuffixMatch } from "./job-id.ts";
 
 const RefreshMs = 1000;
@@ -126,6 +127,10 @@ export function reduceKey(state: ViewState, key: string, reply: StatusReply | nu
       if (reply === null) {
         return { state: note(state, "no scheduler running", now) };
       }
+      const held = refusedByExclusive(reply, reply.paused === true ? "resume" : "pause");
+      if (held !== null) {
+        return { state: note(state, held, now) };
+      }
       const kind = reply.paused === true ? "resume" : "pause";
       return { state: { ...state, flash: { kind, until: now + FlashMs } }, action: { type: kind } };
     }
@@ -152,9 +157,11 @@ export function reduceKey(state: ViewState, key: string, reply: StatusReply | nu
     if (key === "s" && selected.state === "waiting") {
       // what start refuses, said before asking
       const refusal =
-        selected.blockedBy != null
-          ? `${formatJobId(selected.id)} waits for ${formatJobId(selected.blockedBy)} to end`
-          : null;
+        reply?.exclusive !== undefined
+          ? refusedByExclusive(reply, "start")
+          : selected.blockedBy != null
+            ? `${formatJobId(selected.id)} waits for ${formatJobId(selected.blockedBy)} to end`
+            : null;
       return refusal === null
         ? { state: { ...state, help: 0, prompt: { kind: "start", id: selected.id } } }
         : { state: note(state, refusal, now) };
@@ -169,6 +176,12 @@ export function reduceKey(state: ViewState, key: string, reply: StatusReply | nu
     };
   }
   return { state };
+}
+
+/** Why a key is refused while an exclusive job holds the queue (the scheduler would refuse it too); null otherwise. */
+function refusedByExclusive(reply: StatusReply, verb: string): string | null {
+  const held = reply.exclusive;
+  return held === undefined ? null : describeRefusal(held, formatJobId(held.id), verb);
 }
 
 /** The line that tells what an action did, from the scheduler's reply. */
