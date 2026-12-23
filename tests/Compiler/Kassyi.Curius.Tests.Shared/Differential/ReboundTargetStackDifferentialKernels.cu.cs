@@ -188,6 +188,76 @@ public static partial class ReboundTargetStackDifferentialKernels
         result[ThreadIndex.X] = a * 100 + b * 10 + d;
     }
 
+    // The later target is the variable that a ref assignment yields, and the value binds the first target again
+    [GpuKernel]
+    public static void VariableAfterFieldTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        int d = 0;
+        int e = 0;
+        ref ReboundTargetPlain r = ref a;
+        ref int q = ref e;
+        (r.X, (q = ref d)) = ((r = ref b).X + Warp.ShuffleSync(Full, 5, 0), 2);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10 + d + e;
+    }
+
+    // A simple assignment to the ref variable itself: here .NET prints the same number
+    [GpuKernel]
+    public static void WholeSimpleTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int a = 0;
+        int b = 0;
+        int d = 0;
+        ref int r = ref a;
+        r = (r = ref b) + Warp.ShuffleSync(Full, 5, 0);
+        result[ThreadIndex.X] = a * 100 + b * 10 + d;
+    }
+
+    // A simple assignment calls the setter on the variable that r named before the value
+    [GpuKernel]
+    public static void SimpleSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        r.Value = (r = ref b).X + Warp.ShuffleSync(Full, 5, 0);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // A compound assignment reads and sets the same variable
+    [GpuKernel]
+    public static void CompoundSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        r.Value += (r = ref b).X + Warp.ShuffleSync(Full, 5, 0);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
     // A simple assignment keeps the same order
     [GpuKernel]
     public static void SimpleTargetKernel(int[] result)
