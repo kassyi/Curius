@@ -1298,6 +1298,21 @@
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCell.Sum", reason: "None", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCounter.Bump", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Differential/ReferenceFormGetterKernels.cu.cs", method: "ReferenceFormCounter.Bump", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandCell.AddToThis", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "OperandPair.AddToFirst", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.AddAndReadLeft", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadAfterWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadCounted", unsupported: "Cuda:IrPropertyReference/Getter", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/ReferenceOperandDifferentialKernels.cu.cs", method: "ReferenceOperandDifferentialKernels.Same", reason: "None", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.AddTo", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentDifferentialKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}

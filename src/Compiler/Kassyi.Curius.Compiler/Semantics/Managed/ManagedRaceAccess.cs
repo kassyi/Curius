@@ -368,6 +368,8 @@ internal static class ManagedRaceAccess
     private static RaceUse GetReceiverUse(MemberAccessExpressionSyntax access, ExpressionSyntax receiver,
         SemanticModel model)
     {
+        // (x) and x! have no operation of their own and are the variable x
+        receiver = receiver.UnwrapParenthesesAndNullForgiving();
         if (access.IsKind(SyntaxKind.PointerMemberAccessExpression) ||
             model.GetTypeSymbol(receiver) is not { IsValueType: true })
         {
