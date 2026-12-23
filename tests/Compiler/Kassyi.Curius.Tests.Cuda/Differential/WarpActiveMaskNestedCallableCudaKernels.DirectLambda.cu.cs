@@ -404,4 +404,25 @@ public static partial class WarpActiveMaskNestedCallableCudaKernels
 
     [GpuDeviceFunction]
     public static uint CallStored(Func<uint> function) => function();
+
+    // A lambda that is only called, but returns a closure that reads the mask after the call has ended
+    [GpuKernel]
+    public static void ClosureReturnedByLambdaKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> Wrap(Func<uint> f) => f;
+        Func<Func<uint>> make = () => Wrap(() => Warp.ActiveMask());
+        Func<Func<uint>> makeInside = () =>
+        {
+            Func<uint> Own(Func<uint> f) => f;
+            return Own(() => Warp.ActiveMask());
+        };
+        Func<uint> made = make();
+        Func<uint> madeInside = makeInside();
+        if ((t & 3) == 1)
+        {
+            result[t] = made();
+            result[t + 32] = madeInside();
+        }
+    }
 }

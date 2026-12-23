@@ -322,9 +322,21 @@ internal static class SuspensionAnalysis
         return reaches;
     }
 
+    /// <summary>
+    /// Whether the body of <paramref name="lambda"/> may reach <c>Warp.ActiveMask()</c>: as
+    /// <see cref="LambdaReachesActiveMask"/>, but every lambda that a called local is declared with counts, direct or not.
+    /// </summary>
+    /// <remarks>
+    /// [WHY] <see cref="DirectLambdas"/> asks this while it decides whether a lambda is direct, so the answer must not
+    /// depend on that decision. The answer that says yes too often only leaves a lambda without the hidden parameter.
+    /// </remarks>
+    public static bool LambdaMayReachActiveMask(AnonymousFunctionExpressionSyntax lambda, Compilation compilation) =>
+        BodyReaches(lambda.Body, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default),
+            followsEveryLambda: true);
+
     // One walk of the body of the local function
     private static bool LocalFunctionReaches(IMethodSymbol localFunction, Compilation compilation,
-        HashSet<IMethodSymbol> visited)
+        HashSet<IMethodSymbol> visited, bool followsEveryLambda = false)
     {
         if (!visited.Add(localFunction))
         {
@@ -335,7 +347,7 @@ internal static class SuspensionAnalysis
         {
             if (reference.GetSyntax() is LocalFunctionStatementSyntax declaration &&
                 ((SyntaxNode?)declaration.Body ?? declaration.ExpressionBody) is { } body &&
-                BodyReaches(body, compilation, visited))
+                BodyReaches(body, compilation, visited, followsEveryLambda))
             {
                 return true;
             }
@@ -347,7 +359,8 @@ internal static class SuspensionAnalysis
     // Warp.ActiveMask() answers at once (its overload with ActiveMaskScope.AnyIteration tells no iterations apart, so it
     // needs no mask); a device function the body calls is asked as a function, and a local function or a direct lambda it
     // calls is walked where it is called
-    private static bool BodyReaches(SyntaxNode body, Compilation compilation, HashSet<IMethodSymbol> visited)
+    private static bool BodyReaches(SyntaxNode body, Compilation compilation, HashSet<IMethodSymbol> visited,
+        bool followsEveryLambda = false)
     {
         if (!compilation.ContainsSyntaxTree(body.SyntaxTree))
         {
@@ -372,7 +385,7 @@ internal static class SuspensionAnalysis
         {
             var callee = ToCanonicalDefinitionPart(site.Callee.GetConstructedReducedFrom() ?? site.Callee);
             if (callee.MethodKind == MethodKind.LocalFunction
-                    ? LocalFunctionReaches(callee.OriginalDefinition, compilation, visited)
+                    ? LocalFunctionReaches(callee.OriginalDefinition, compilation, visited, followsEveryLambda)
                     : IsFollowedCallee(callee, compilation) &&
                       Reaches(callee, s_activeMaskOnStack, compilation))
             {
@@ -380,19 +393,23 @@ internal static class SuspensionAnalysis
             }
         }
 
-        return CallsReachingLambda(root, semanticModel, visited);
+        return CallsReachingLambda(root, semanticModel, visited, followsEveryLambda);
     }
 
-    // Whether the code below the root calls a direct lambda, declared around it, whose body reaches Warp.ActiveMask()
-    private static bool CallsReachingLambda(SyntaxNode root, SemanticModel semanticModel, HashSet<IMethodSymbol> visited) =>
+    // Whether the code below the root calls a direct lambda (or, with followsEveryLambda, any lambda that a local is declared
+    // with), declared around it, whose body reaches Warp.ActiveMask()
+    private static bool CallsReachingLambda(SyntaxNode root, SemanticModel semanticModel, HashSet<IMethodSymbol> visited,
+        bool followsEveryLambda) =>
         RemovedCalls.DescendantNodesThatRun(root, semanticModel)
             .AsStackEnumerable()
-            .Any((semanticModel, visited), static (node, state) =>
+            .Any((semanticModel, visited, followsEveryLambda), static (node, state) =>
                 node is InvocationExpressionSyntax invocation &&
-                DirectLambdas.TryGetCalled(invocation, state.semanticModel, out var lambda) &&
+                (state.followsEveryLambda
+                    ? DirectLambdas.TryGetCalledHeld(invocation, state.semanticModel, out var lambda)
+                    : DirectLambdas.TryGetCalled(invocation, state.semanticModel, out lambda)) &&
                 state.semanticModel.GetSymbol(lambda) is IMethodSymbol symbol &&
                 state.visited.Add(symbol) &&
-                BodyReaches(lambda.Body, state.semanticModel.Compilation, state.visited)
+                BodyReaches(lambda.Body, state.semanticModel.Compilation, state.visited, state.followsEveryLambda)
             );
 
     /// <summary>

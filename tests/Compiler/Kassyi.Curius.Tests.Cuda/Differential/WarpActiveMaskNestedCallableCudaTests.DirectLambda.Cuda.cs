@@ -111,4 +111,12 @@ public partial class WarpActiveMaskNestedCallableCudaTests
             static output => WarpActiveMaskNestedCallableCudaKernels
                 .LaunchLambdaCalledByStoredCallersKernel(output, blockDimX: 32),
             Enumerable.Range(0, 4).SelectMany(static _ => PerLane(static t => (t & 3) == 1, 0x22222222u)).ToArray());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMask_ClosureReturnedByLambda_ReturnsTheLanesOfTheCall() =>
+        RunExact(64,
+            static output => WarpActiveMaskNestedCallableCudaKernels
+                .LaunchClosureReturnedByLambdaKernel(output, blockDimX: 32),
+            Enumerable.Range(0, 2).SelectMany(static _ => PerLane(static t => (t & 3) == 1, 0x22222222u)).ToArray());
 }
