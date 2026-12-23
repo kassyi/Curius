@@ -7,10 +7,11 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <see cref="LivenessRecorder"/> follows (CURI0039, #3065).
 /// </summary>
 /// <remarks>
-/// The parameter itself and its fields are <see cref="ParameterChanges"/>'s, which judges each use alone. A reference to an
-/// element is often kept in a local or handed to a function that only reads it, which changes nothing, so
-/// <see cref="ReferenceWrites"/> looks for the write. The writes are looked for in the operations of the source, because
-/// the flow graph takes a <c>foreach</c> and a conditional value apart, and are found again there by their syntax.
+/// The parameter itself and its fields are <see cref="ParameterChanges"/>'s, which judges each use alone. A reference
+/// to an element is often kept in a local or handed to a function that only reads it, which changes nothing, so
+/// <see cref="ReferenceWrites"/> looks for the write. The writes are looked for in the operations of the source,
+/// because the flow graph takes a <c>foreach</c> and a conditional value apart, and are found again there by their
+/// syntax.
 /// </remarks>
 internal sealed class ParameterPartChanges
 {
@@ -23,8 +24,8 @@ internal sealed class ParameterPartChanges
     }
 
     /// <summary>
-    /// The parameters that the operation of <paramref name="syntax"/> changes a part of: an assignment, or a reference
-    /// to the parameter or to a local that refers to the part.
+    /// The parameters that the operation of <paramref name="syntax"/> changes a part of: an assignment, a call, or a
+    /// reference to the parameter or to a local that refers to the part.
     /// </summary>
     public ImmutableArray<IParameterSymbol> At(SyntaxNode syntax) =>
         _changes.TryGetValue(syntax, out var parameters) ? parameters : ImmutableArray<IParameterSymbol>.Empty;
@@ -84,6 +85,10 @@ internal sealed class ParameterPartChanges
         }
     }
 
+    // The call that takes use as an argument or as its receiver
+    private static IInvocationOperation? GetCall(IOperation use) =>
+        use.Parent as IInvocationOperation ?? (use.Parent as IArgumentOperation)?.Parent as IInvocationOperation;
+
     // Whether the way from the parameter to use goes through an element, or through a span or a pointer to one
     private static bool NamesPart(IOperation reference, IOperation use)
     {
@@ -104,7 +109,8 @@ internal sealed class ParameterPartChanges
         return use.Parent is IForEachLoopOperation;
     }
 
-    // An assignment writes after its value is evaluated, which may split the state machine; any other use where it stands
+    // An assignment writes after its value is evaluated, and a call after its arguments are, which may split the state
+    // machine; any other use writes where it stands
     private static SyntaxNode GetChangingSyntax(ReferenceWrite write)
     {
         var target = write.Use;
@@ -116,6 +122,6 @@ internal sealed class ParameterPartChanges
         return target.Parent is ISimpleAssignmentOperation or ICompoundAssignmentOperation
             or IDeconstructionAssignmentOperation && ((IAssignmentOperation)target.Parent).Target == target
             ? target.Parent.Syntax
-            : write.Reference.Syntax;
+            : (GetCall(write.Use) ?? write.Reference).Syntax;
     }
 }

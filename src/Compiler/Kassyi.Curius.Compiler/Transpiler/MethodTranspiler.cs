@@ -208,7 +208,7 @@ public static class MethodTranspiler
         if (isSuspendingDevice && lowered != null && plan.Symbol is { } suspendingSymbol)
         {
             MethodSignatureTranspiler.WriteSuspendingDeviceSignature(
-                plan.Declaration, suspendingSymbol, lowered.CopiedParameters, ref context);
+                plan.Declaration, suspendingSymbol, KeptParameterEmitter.GetRenamed(lowered), ref context);
         }
         else
         {
@@ -422,6 +422,11 @@ public static class MethodTranspiler
             foreach (var parameter in frame.CopiedParameters)
             {
                 WriteCopiedParameterMember(parameter, ref context);
+            }
+
+            foreach (var kept in frame.KeptParameters)
+            {
+                WriteCopiedParameterMember(kept.Parameter, ref context);
             }
 
             foreach (var slot in frame.Slots)
@@ -668,6 +673,7 @@ public static class MethodTranspiler
         }
 
         WriteCopiedParameterInitialization(frame.CopiedParameters, ref context);
+        KeptParameterEmitter.WriteDeclarations(frame.KeptParameters, ref context);
         ResumeLocalEmitter.WriteDeclarations(frame, resumeLocals, ref context);
         context.Visitor.Visit(lowered.LoweredBody);
 

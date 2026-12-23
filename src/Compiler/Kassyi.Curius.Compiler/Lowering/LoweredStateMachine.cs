@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Analysis;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>A kernel or device function body lowered into a switch-based state machine, with the contents of its frame.</summary>
@@ -29,6 +31,13 @@ public sealed record LoweredStateMachine(
     int RegionCount = 0,
     int WarpSiteCount = 0)
 {
+    /// <summary>
+    /// The by-value ref struct parameters that the body changes and the frame keeps
+    /// (<see cref="Analysis.KeptParameters"/>).
+    /// Empty when the body has no split point.
+    /// </summary>
+    public ImmutableArray<KeptParameter> KeptParameters { get; init; } = ImmutableArray<KeptParameter>.Empty;
+
     /// <summary>
     /// The <c>ref</c> locals among <see cref="ContextFields"/>. Neither frame can hold one (a managed class has no ref
     /// fields, CS9059; the native frame would hold a copy of the target), so the managed state machine of such a body

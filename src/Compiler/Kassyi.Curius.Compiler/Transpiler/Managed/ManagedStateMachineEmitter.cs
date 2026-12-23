@@ -135,6 +135,8 @@ internal static class ManagedStateMachineEmitter
                 writer.AppendLine($" {parameter.Name.ToCSharpIdentifier()};");
             }
 
+            ManagedKeptParameters.AppendFields(writer, members, frame.KeptParameters);
+
             foreach (var slot in frame.Slots)
             {
                 if (slot.Kind == FrameSlotKind.Field)
@@ -249,7 +251,8 @@ internal static class ManagedStateMachineEmitter
         StateMachineFrame frame,
         string bodySource,
         Accessibility accessibility,
-        bool isUnsafe)
+        bool isUnsafe,
+        ManagedKeptParameters keptParameters)
     {
         // An unsafe frame is taken by pointer (ManagedPointerWarning.PinnedContext)
         using (writer.WarningSuppressed(ManagedPointerWarning.Id, ManagedPointerWarning.PinnedContext, isUnsafe))
@@ -270,9 +273,12 @@ internal static class ManagedStateMachineEmitter
                 }
 
                 AppendCopiedParameterInitialization(writer, frame.CopiedParameters, isUnsafe);
-                writer.AppendLine(bodySource);
-                writer.AppendLine("throw new global::System.InvalidOperationException(" +
-                                  "\"The device function state machine reached an unknown state.\");");
+                using (keptParameters.Scope(writer, isUnsafe))
+                {
+                    writer.AppendLine(bodySource);
+                    writer.AppendLine("throw new global::System.InvalidOperationException(" +
+                                      "\"The device function state machine reached an unknown state.\");");
+                }
             }
         }
 

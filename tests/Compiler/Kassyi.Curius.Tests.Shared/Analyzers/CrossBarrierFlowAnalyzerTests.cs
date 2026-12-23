@@ -119,27 +119,19 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 72, 54, 72, 55),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 84, 41, 84, 42),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 93, 46, 93, 47),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 102, 50, 102, 56),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 111, 51, 111, 57),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 171, 55, 171, 56),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 179, 55, 179, 56),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 195, 54, 195, 55),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 205, 19, 205, 23),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 213, 50, 213, 56),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 222, 56, 222, 62),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 231, 52, 231, 58),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 240, 60, 240, 66),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 249, 53, 249, 59),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 318, 66, 318, 67),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 326, 66, 326, 67),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 335, 74, 335, 75),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 345, 19, 345, 23),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 358, 59, 358, 60),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 366, 69, 366, 75),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 374, 55, 374, 61),
                 (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 399, 74, 399, 75),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 402, 9, 402, 38),
-                (CuriusDiagnostics.CrossBarrierRefStructProhibited.Id, 407, 76, 407, 77)
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 402, 9, 402, 38)
             ],
             actual);
     }
@@ -157,12 +149,50 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
         var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCase, s_analyzer).GetDiagnosticsAsync();
 
         // Each function of ChangedParameterPartKernels is a form that changes its parameter c, and no other function is
+        // reported
         var root = await compilation.SyntaxTrees
             .Single(static t => t.ToString().Contains("class ChangedParameterPartKernels", StringComparison.Ordinal))
             .GetRootAsync();
         var expected = root.DescendantNodes()
             .OfType<ClassDeclarationSyntax>()
             .Single(static c => c.Identifier.Text == "ChangedParameterPartKernels")
+            .Members
+            .OfType<MethodDeclarationSyntax>()
+            .Select(static m => $"{CuriusDiagnostics.CrossBarrierRefStructProhibited.Id} {m.Identifier.Text}(c)")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        Assert.NotEmpty(expected);
+
+        var actual = diagnostics
+            .Select(d =>
+            {
+                var node = root.FindNode(d.Location.SourceSpan);
+                var method = node.FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.Text;
+                return $"{d.Id} {method}({root.GetText().ToString(d.Location.SourceSpan)})";
+            })
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Equal(expected, actual);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task ChangedRefStructParameters_OnlyThoseTheFrameCannotKeep_AreReported()
+    {
+        // mutant: ReferencePartChanges that finds no change, or KeptParameters that takes a kernel or a ref field
+        const string TestCase = "Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs";
+        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(TestCase);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCase, s_analyzer).GetDiagnosticsAsync();
+
+        var root = await compilation.SyntaxTrees
+            .Single(static t => t.ToString().Contains("class LostParameterKernels", StringComparison.Ordinal))
+            .GetRootAsync();
+        var expected = root.DescendantNodes()
+            .OfType<ClassDeclarationSyntax>()
+            .Single(static c => c.Identifier.Text == "LostParameterKernels")
             .Members
             .OfType<MethodDeclarationSyntax>()
             .Select(static m => $"{CuriusDiagnostics.CrossBarrierRefStructProhibited.Id} {m.Identifier.Text}(c)")

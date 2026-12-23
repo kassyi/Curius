@@ -103,8 +103,8 @@ internal sealed class LivenessRecorder : IFlowRecorder
         !parameter.Type.IsSharedMemoryType();
 
     /// <summary>
-    /// Records a read of the local variable unless it is captured on the left of a simple assignment, and the change of a
-    /// tracked parameter that the local refers to a part of.
+    /// Records a read of the local variable unless it is captured on the left of a simple assignment, and the change of
+    /// a tracked parameter that the local refers to a part of.
     /// </summary>
     public void OnLocalReference(ILocalReferenceOperation reference, int node)
     {
@@ -191,10 +191,12 @@ internal sealed class LivenessRecorder : IFlowRecorder
     {
     }
 
-    /// <summary>Invoked for invocation operations.</summary>
-    public void OnCall(IInvocationOperation invocation, int node)
-    {
-    }
+    /// <summary>
+    /// Records the changes that the callee makes to parts of tracked parameters: after the arguments, and before the
+    /// split of a callee that suspends, which would resume the caller with the unchanged parameter.
+    /// </summary>
+    public void OnCall(IInvocationOperation invocation, int node) =>
+        AddPartChanges(invocation.Syntax, invocation.Syntax, node);
 
     /// <summary>Invoked for the Add that C# calls for an element of a collection expression.</summary>
     public void OnImplicitAdd(ICollectionExpressionOperation collection, ImplicitAddCall call, int node)

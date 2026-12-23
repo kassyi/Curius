@@ -169,7 +169,10 @@ internal static class ManagedCSharpTranspiler
                 lowered.ContextFields, semanticModel, functionName, lowered.LoweredBody);
         var copiedParameters = plan.GetCopiedParameters(lowered);
         var callees = GetCallees(lowered.CallSites, semanticModel);
-        var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount);
+        var frame = new StateMachineFrame(copiedParameters, slots, callees, lowered.WarpSiteCount)
+        {
+            KeptParameters = lowered.KeptParameters
+        };
 
         var isUnsafe = ManagedStateMachineAvailability.NeedsUnsafe(methodSymbol, methodDecl) ||
                        ManagedStateMachineEmitter.HasPointerField(frame);
@@ -185,6 +188,7 @@ internal static class ManagedCSharpTranspiler
             isUnsafe, callFrames) { RaceFirstSiteName = raceNames.FirstSite, FailureNode = plan.FailureNode };
         var bodySource = CreateBody(lowered, unhoistedLocals, renamedLocals, semanticModel, functionName,
             methodSymbol.AreLocalsZeroed(), rewriter);
+        var keptParameters = ManagedKeptParameters.Create(frame.KeptParameters, accessors, methodSymbol, compilation);
 
         // As visible as the function, narrowed to the types its frame holds: the one answer that every caller uses
         // (ManagedStateMachineAvailability), so the frame, its entries and its callers cannot disagree
@@ -194,8 +198,8 @@ internal static class ManagedCSharpTranspiler
             writer, frameName, frame, callFrames, accessibility, Accessibility.Internal,
             isUnsafe: isUnsafe);
         ManagedStateMachineEmitter.EmitDeviceStateMachineMethod(
-            writer, frameName, stateMachineName, methodSymbol, frame, bodySource, accessibility,
-            isUnsafe: isUnsafe);
+            writer, frameName, stateMachineName, methodSymbol, frame, bodySource, accessibility, isUnsafe,
+            keptParameters);
         if (ManagedStateMachineAvailability.HasEntries(methodSymbol, accessibility))
         {
             // With the function's declared accessibility: the callers of other classes run the private frame through

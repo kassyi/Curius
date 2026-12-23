@@ -20,6 +20,9 @@ public partial struct PartCounter
     public void Bump() => N++;
 
     [GpuDeviceFunction]
+    public void Add(int by) => N += by;
+
+    [GpuDeviceFunction]
     public readonly int Get() => N;
 
     // Not readonly, but changes nothing
@@ -39,6 +42,12 @@ public struct PartCounters
     private PartCounter _element;
 }
 
+[InlineArray(2)]
+public struct PartChars
+{
+    private char _element;
+}
+
 public struct PartInner
 {
     public int A;
@@ -51,7 +60,10 @@ public struct PartInners
     private PartInner _element;
 }
 
-/// <summary>A ref struct whose value contains inline arrays and a fixed-size buffer.</summary>
+/// <summary>
+/// A ref struct whose value has inline arrays and a fixed-size buffer. The ref field, which the frame of the managed
+/// path cannot hold, keeps the CPU paths from keeping a changed parameter, so every change is reported.
+/// </summary>
 public unsafe ref struct PartCursor
 {
     public int Position;
@@ -59,7 +71,9 @@ public unsafe ref struct PartCursor
     public PartCounters Items;
     public PartInner In;
     public PartInners Rows;
+    public PartChars Chars;
     public fixed int Buffer[2];
+    public ref int Anchor;
 }
 
 /// <summary>A ref struct that refers to other memory.</summary>
@@ -124,17 +138,41 @@ public static unsafe partial class PartHelpers
     [GpuDeviceFunction]
     public static int PeekDeep(ref int v, int n) => n == 0 ? v : PeekDeep(ref v, n - 1);
 
+    // Suspends after its write, so its caller is resumed with the parameter that it had before
+    [GpuDeviceFunction]
+    public static void IncAndSync(ref int v)
+    {
+        v++;
+        Gpu.SyncThreads();
+    }
+
     [GpuDeviceFunction]
     public static int Broadcast(int value) => Warp.ShuffleSync(0xFFFFFFFFu, value, 0);
 }
 
 /// <summary>
-/// Each function changes an element of an inline array or of a fixed-size buffer inside its parameter before a barrier and
-/// reads it after: CURI0039 at the parameter.
+/// Each function changes an element of an inline array or of a fixed-size buffer inside its parameter before a barrier
+/// and reads it after: CURI0039 at the parameter.
 /// </summary>
 [SkipSnapshotConsistency("Analyzer-only case")]
 public static unsafe partial class ChangedParameterPartKernels
 {
+    [GpuDeviceFunction]
+    public static int SuspendingCallee(PartCursor c, int o)
+    {
+        IncAndSync(ref c.Cells[0]);
+        return c.Cells[0];
+    }
+
+    // A method of a library that fills a span, and has an out parameter beside it
+    [GpuDeviceFunction]
+    public static int LibraryFill(PartCursor c, int o)
+    {
+        o.TryFormat(c.Chars, out int written);
+        Gpu.SyncThreads();
+        return c.Chars[0] + written;
+    }
+
     [GpuDeviceFunction]
     public static int Assign(PartCursor c, int o)
     {
@@ -587,9 +625,10 @@ public static unsafe partial class ChangedParameterPartKernels
 }
 
 /// <summary>
-/// No function changes its parameter before a barrier that it reads the change after: it only reads, writes other memory
-/// through a span, or changes the parameter after the last split point. The functions that write through a span take a
-/// <see cref="PartCursor"/> as well, because elements are looked for only next to a parameter that can contain one.
+/// No function changes its parameter before a barrier that it reads the change after: it only reads, writes other
+/// memory through a span, or changes the parameter after the last split point. The functions that write through a span
+/// take a <see cref="PartCursor"/> as well, because elements are looked for only next to a parameter that can contain
+/// one.
 /// </summary>
 [SkipSnapshotConsistency("Analyzer-only case")]
 public static unsafe partial class UnchangedParameterPartKernels
@@ -958,6 +997,36 @@ public static unsafe partial class UnchangedParameterPartKernels
     {
         c.Cells[0] = o == 0 ? 1 : Broadcast(1);
         return c.Cells[0];
+    }
+
+    // The callee runs after the argument that suspends
+    [GpuDeviceFunction]
+    public static int CallAfterSuspend(PartCursor c, int o)
+    {
+        Inc2(ref c.Cells[0], Broadcast(1));
+        return c.Cells[0];
+    }
+
+    [GpuDeviceFunction]
+    public static int ReceiverAfterSuspend(PartCursor c, int o)
+    {
+        c.Items[0].Add(Broadcast(1));
+        return c.Items[0].N;
+    }
+
+    // The split is in another block than the reference to the element
+    [GpuDeviceFunction]
+    public static int CallAfterConditionalSuspend(PartCursor c, int o)
+    {
+        Inc2(ref c.Cells[0], o == 0 ? 1 : Broadcast(1));
+        return c.Cells[0];
+    }
+
+    [GpuDeviceFunction]
+    public static int ReceiverAfterConditionalSuspend(PartCursor c, int o)
+    {
+        c.Items[0].Add(o == 0 ? 1 : Broadcast(1));
+        return c.Items[0].N;
     }
 
     [GpuDeviceFunction]

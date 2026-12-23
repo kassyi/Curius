@@ -3,7 +3,9 @@ using Microsoft.CodeAnalysis.Operations;
 namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>A write that <see cref="ReferenceWrites"/> found.</summary>
-/// <param name="Reference">The reference to the variable, or to a local that refers to it, where the write starts.</param>
+/// <param name="Reference">
+/// The reference to the variable, or to a local that refers to it, where the write starts.
+/// </param>
 /// <param name="Use">The last operation that stands for the variable; its parent writes it.</param>
 internal readonly record struct ReferenceWrite(IOperation Reference, IOperation Use);
 
@@ -13,14 +15,14 @@ internal readonly record struct ReferenceWrite(IOperation Reference, IOperation 
 /// </summary>
 /// <remarks>
 /// <para>
-/// The forms are those of <see cref="VariableUses"/>. A function that takes the reference writes the variable when its own
-/// body does, so passing it to one that only reads it is a read. What cannot be followed counts as a write: a form that
-/// the table does not list, a reference that a callee gives back or that is stored outside a local, and a callee without a
-/// body whose record does not say that it writes nothing.
+/// The forms are those of <see cref="VariableUses"/>. A function that takes the reference writes the variable when its
+/// own body does, so passing it to one that only reads it is a read. What cannot be followed counts as a write: a form
+/// that the table does not list, a reference that a callee gives back or that is stored outside a local, and a callee
+/// without a body whose record does not say that it writes nothing.
 /// </para>
 /// <para>
-/// The locals are followed without regard to the order of the statements: a local that is given two variables is taken to
-/// refer to both.
+/// The locals are followed without regard to the order of the statements: a local that is given two variables is taken
+/// to refer to both.
 /// </para>
 /// </remarks>
 internal sealed class ReferenceWrites
@@ -30,7 +32,8 @@ internal sealed class ReferenceWrites
 
     private readonly Compilation _compilation;
     private readonly HashSet<ISymbol> _visited;
-    private readonly Dictionary<ILocalSymbol, ImmutableArray<IOperation>.Builder> _locals = new(SymbolEqualityComparer.Default);
+    private readonly Dictionary<ILocalSymbol, ImmutableArray<IOperation>.Builder> _locals =
+        new(SymbolEqualityComparer.Default);
 
     /// <param name="body">The operations of the body, where the uses of its locals are looked for.</param>
     /// <param name="compilation">The compilation of the body.</param>
@@ -210,7 +213,8 @@ internal sealed class ReferenceWrites
             return DeviceFunctionEffects.Classify(method, _compilation) switch
             {
                 DeviceFunctionEffect.None => false,
-                DeviceFunctionEffect.RefParameters => variable is not IParameterSymbol { RefKind: RefKind.None },
+                DeviceFunctionEffect.RefParameters => variable is not IParameterSymbol parameter ||
+                                                      WritesParameter(parameter, method),
                 _ => true
             };
         }
@@ -227,6 +231,14 @@ internal sealed class ReferenceWrites
 
         return false;
     }
+
+    // Of a method without a body that writes only through its parameters. The record of a device function counts a
+    // write through a span or a pointer as one of memory. The declaration of any other method
+    // (int.TryFormat(span, out n)) tells nothing about what it writes there
+    private bool WritesParameter(IParameterSymbol parameter, IMethodSymbol method) =>
+        parameter.RefKind is RefKind.Ref or RefKind.Out ||
+        ((SpanWriteClassifier.IsWritableSpan(parameter.Type) || parameter.Type is IPointerTypeSymbol) &&
+         !DeviceExportTable.TryFindFunction(method, _compilation, out _));
 
     private bool WritesIn(IOperation root, ISymbol variable)
     {
@@ -251,7 +263,11 @@ internal sealed class ReferenceWrites
         return writes.Count > 0;
     }
 
-    private static bool IsReferenceTo(IOperation operation, ISymbol variable) => operation switch
+    /// <summary>
+    /// Whether the operation names the variable: a parameter, or the struct that a method runs on, for which the method
+    /// itself stands.
+    /// </summary>
+    internal static bool IsReferenceTo(IOperation operation, ISymbol variable) => operation switch
     {
         IParameterReferenceOperation reference => SymbolEqualityComparer.Default.Equals(reference.Parameter, variable),
         IInstanceReferenceOperation { ReferenceKind: InstanceReferenceKind.ContainingTypeInstance } =>

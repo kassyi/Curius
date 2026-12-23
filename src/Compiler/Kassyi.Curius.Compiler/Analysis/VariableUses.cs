@@ -44,8 +44,9 @@ internal enum VariableUse
 /// <remarks>
 /// A use is a variable (an instance, a field that is a value, an element of an inline array or a fixed-size buffer, a
 /// <c>ref</c> conditional) or a value that refers to one: a writable <c>Span&lt;T&gt;</c> made from an inline array, or a
-/// local that holds one, and the name of a fixed-size buffer, which Roslyn gives as a pointer. Any other span or pointer
-/// (a parameter, a local that holds a pointer) stands for itself, unless the caller says that it refers to the variable.
+/// local that holds one, and the name of a fixed-size buffer, which Roslyn gives as a pointer. Any other span or
+/// pointer (a parameter, a local that holds a pointer) stands for itself, unless the caller says that it refers to the
+/// variable.
 /// </remarks>
 internal static class VariableUses
 {
@@ -61,8 +62,8 @@ internal static class VariableUses
     /// <param name="refersToVariable">
     /// Whether <paramref name="reference"/> is a span or a pointer whose value refers to the variable.
     /// </param>
-    public static VariableUse Follow(IOperation reference, Func<IMethodSymbol, bool> accessorChanges, out IOperation use,
-        bool refersToVariable = false)
+    public static VariableUse Follow(IOperation reference, Func<IMethodSymbol, bool> accessorChanges,
+        out IOperation use, bool refersToVariable = false)
     {
         use = reference;
         while (true)
@@ -114,7 +115,8 @@ internal static class VariableUses
         _ => null
     };
 
-    // F[i], *F and p->M name what the pointer points to; arithmetic, a cast and a conditional value make another pointer
+    // F[i], *F and p->M name what the pointer points to; arithmetic, a cast and a conditional value make another
+    // pointer
     private static VariableUse ClassifyPointer(IOperation use, IOperation parent)
     {
         switch (parent)
@@ -146,7 +148,8 @@ internal static class VariableUses
     private static bool NamesTarget(IOperation use, SyntaxNode syntax) =>
         syntax is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } ||
         (syntax is ElementAccessExpressionSyntax element && element.Expression.Span.Contains(use.Syntax.Span)) ||
-        (syntax.Parent is MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } arrow &&
+        (syntax.Parent is MemberAccessExpressionSyntax
+             { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } arrow &&
          arrow.Expression == syntax);
 
     // A writable Span over an inline array: (Span<T>)a, a[1..], a slice or a choice of these, and a local that holds one
