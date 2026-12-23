@@ -2958,6 +2958,7 @@
 - {file: "Differential/NullableLiftedOperatorDifferentialKernels.cu.cs", method: "NullableLiftedOperatorDifferentialKernels.Step", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.CaseNullKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.CasesAndDefaultKernel", kind: "Kernel", count: 1}
+- {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConversionCallsAcrossABarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectAcrossABarrierKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.ConvertedSubjectKernel", kind: "Kernel", count: 1}
 - {file: "Differential/NullableSwitchDifferentialKernels.cu.cs", method: "NullableSwitchDifferentialKernels.GotoCaseNullKernel", kind: "Kernel", count: 1}
