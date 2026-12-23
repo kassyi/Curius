@@ -13,6 +13,9 @@ public class RefParameterAcrossSplitDiagnosticsTests
     // The seven functions marked "Reported" in the test case and none of the others
     // mutant: LivenessRecorder.IsTrackedParameter without RefBindings.IsRebound (nothing is reported)
     // mutant: LivenessAssignments.IsWrittenWhole without the by-reference arm (WrittenAfter is not reported)
+    // mutant: FlowCaptureTable.IndexOfWholeParameter without isRefAssignment (ValueWrittenBefore is reported; without
+    // the one of the capture, EitherValueWrittenBefore)
+    // mutant: LivenessAssignments.IsRefAssignmentLeft without the capture (BoundAgainToEither is reported)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]

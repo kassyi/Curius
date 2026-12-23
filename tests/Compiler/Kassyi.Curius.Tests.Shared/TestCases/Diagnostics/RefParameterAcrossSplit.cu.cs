@@ -122,6 +122,39 @@ public static partial class RefParameterAcrossSplitKernels
         return x;
     }
 
+    // Not reported: a value is written before the barrier, the parameter is bound after it
+    [GpuDeviceFunction]
+    public static int ValueWrittenBefore(ref int x, ref int y)
+    {
+        x = 5;
+        Gpu.SyncThreads();
+        int first = x;
+        x = ref y;
+        return first + x;
+    }
+
+    // Not reported: the same with a value that the graph computes on two paths
+    [GpuDeviceFunction]
+    public static int EitherValueWrittenBefore(ref int x, ref int y, bool c)
+    {
+        x = c ? 1 : 2;
+        Gpu.SyncThreads();
+        int first = x;
+        x = ref y;
+        return first + x;
+    }
+
+    // Not reported: bound again after the barrier, to one of two variables
+    [GpuDeviceFunction]
+    public static int BoundAgainToEither(ref int x, ref int y, ref int z, bool c)
+    {
+        x = ref y;
+        x += 1;
+        Gpu.SyncThreads();
+        x = ref c ? ref y : ref z;
+        return x;
+    }
+
     [GpuDeviceFunction]
     public static void Bump(ref int x)
     {
@@ -145,6 +178,9 @@ public static partial class RefParameterAcrossSplitKernels
         sum += BoundAgain(ref a, ref b);
         sum += BoundAfter(ref a, ref b);
         sum += NeverBound(ref a, ref b, true);
+        sum += ValueWrittenBefore(ref a, ref b);
+        sum += EitherValueWrittenBefore(ref a, ref b, true);
+        sum += BoundAgainToEither(ref a, ref b, ref c, true);
         r[ThreadIndex.X] = sum + a + b + c;
     }
 }

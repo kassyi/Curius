@@ -15,6 +15,7 @@ public struct RefParameterPair
 /// after it reads and writes the other variable, and the variable that the caller passed keeps its value. Each kernel
 /// packs what the function returns and the caller's variables after the call.
 /// </summary>
+[SkipSnapshotConsistency("Verified by RefParameterRebindingDifferentialTests on the managed, native and CUDA paths")]
 public static partial class RefParameterRebindingDifferentialKernels
 {
     [GpuDeviceFunction]
@@ -200,6 +201,37 @@ public static partial class RefParameterRebindingDifferentialKernels
         result[t] = Pack(0, a, b);
     }
 
+    // The value binds x to y: the store goes to the variable that x named first
+    [GpuDeviceFunction]
+    private static void BindInValue(ref RefParameterPair x, ref RefParameterPair y) => x.X = (x = ref y).X + 1;
+
+    [GpuKernel]
+    public static void ValueOrderKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = 100 };
+        var b = new RefParameterPair { X = t };
+        BindInValue(ref a, ref b);
+        result[t] = Pack(0, a.X, b.X);
+    }
+
+    // The second target binds x to y: the 5 goes to the variable that x named first
+    [GpuDeviceFunction]
+    private static void BindInTarget(ref RefParameterPair x, ref RefParameterPair y)
+    {
+        (x.X, (x = ref y).X) = (5, 2);
+    }
+
+    [GpuKernel]
+    public static void TargetOrderKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        var a = new RefParameterPair { X = t };
+        var b = new RefParameterPair { X = t };
+        BindInTarget(ref a, ref b);
+        result[t] = Pack(0, a.X, b.X);
+    }
+
     // The callee of a callee writes through the parameter that was bound
     [GpuDeviceFunction]
     private static void AddOne(ref int value) => value++;
@@ -237,6 +269,17 @@ public static partial class RefParameterRebindingDifferentialKernels
         int a = 1;
         int f = BindElement(ref a, result, t);
         result[t] = Pack(f, a, result[t]);
+    }
+
+    // The element is read before the call and after it: the write through x reaches memory that no argument names
+    [GpuKernel]
+    public static void ElementOrderKernel(int[] result)
+    {
+        int t = ThreadIndex.X;
+        int a = 1;
+        result[t] = 5;
+        int f = result[t] + BindElement(ref a, result, t) * 10 + result[t];
+        result[t] = Pack(f, a, 0);
     }
 
     // The write through x after the call is evaluated in the C# order: y is written before it is read
