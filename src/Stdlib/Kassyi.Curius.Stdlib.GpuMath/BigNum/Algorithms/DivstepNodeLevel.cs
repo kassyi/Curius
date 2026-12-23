@@ -211,10 +211,10 @@ internal sealed class DivstepNodeLevel : IDisposable
     /// <summary>
     /// The rows <c>[rowStart, rowEnd)</c> of pass <paramref name="pass"/> of the batched transform of slots
     /// <paramref name="first"/> .. <c>first + count - 1</c>. Pass 0 is followed by <see cref="Transpose"/>, then pass 1
-    /// (four-step path). A pass may be split into any ranges, inside a transform included.
+    /// (four-step path). A pass may be split into any non-empty ranges, inside a transform included.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The slots pass <see cref="Slots"/>, the pass is not 0 or 1, or the
-    /// rows are not a range of <see cref="PassRows"/>.</exception>
+    /// rows are not a non-empty range of <see cref="PassRows"/>.</exception>
     public void RowPass(int first, int count, bool inverse, int pass, int rowStart, int rowEnd)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(first);
@@ -223,7 +223,7 @@ internal sealed class DivstepNodeLevel : IDisposable
         ArgumentOutOfRangeException.ThrowIfNegative(pass);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(pass, 1);
         ArgumentOutOfRangeException.ThrowIfNegative(rowStart);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(rowStart, rowEnd);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(rowStart, rowEnd);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(rowEnd, PassRows(count, inverse, pass));
         var stack = StackSlice(first, count);
         if (M <= 512)

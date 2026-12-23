@@ -546,9 +546,12 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepNodeLevel.cs:RowPass `ArgumentOutOfRangeException.ThrowIfGreaterThan(rowEnd, PassRows(count, inverse, pass));` -> `` (rows past the pass)
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Algorithms/DivstepNodeLevel.cs:RowPass `ArgumentOutOfRangeException.ThrowIfGreaterThan(count, Slots - first);` -> `` (slots past the stack)
+    // Removing the rowStart >= rowEnd check is an equivalent mutant: the row-range launcher repeats it before any launch
     [SkippableTheory]
     [InlineData(0, 4, 0, 0, 1)]
     [InlineData(4, 5, 0, 0, 0)]
+    // Past the slice cache (key 7 * 8 + 9 - 1 = 64): without the slot check this is an IndexOutOfRangeException
+    [InlineData(7, 9, 0, 0, 0)]
     [InlineData(-1, 1, 0, 0, 0)]
     [InlineData(0, 0, 0, 0, 0)]
     [InlineData(0, 1, 2, 0, 0)]
@@ -563,6 +566,17 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
         var node = harness.Node;
         var rowEnd = (count is > 0 and <= DivstepNodeLevel.Slots && pass is 0 or 1 ? node.PassRows(count, false, pass) : 0) + rowEndPastPass;
         Assert.Throws<ArgumentOutOfRangeException>(() => node.RowPass(first, count, false, pass, rowStart, rowEnd));
+    }
+
+    // An empty range is refused before the launch, as the row-range launcher refuses it
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void RowPass_EmptyRange_Throws()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(1 << 24);
+        using var harness = new DivstepNodeHarness(workspace, 32, 1 << 12);
+        Assert.Throws<ArgumentOutOfRangeException>(() => harness.Node.RowPass(0, 1, false, 0, 0, 0));
     }
 
     // A node operand (an entry the unpack reads) with a top word of 2 sets the fault word
