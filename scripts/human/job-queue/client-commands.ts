@@ -24,9 +24,10 @@ import {
   type PriorityEntry,
   type PriorityStatus,
 } from "./priority.ts";
-import { clientContext } from "./client.ts";
+import { clientContext, ownChatName } from "./client.ts";
 import type { NamedChat } from "./plugin-api.ts";
 import type { PluginHost } from "./plugin-host.ts";
+import { describeExclusive } from "./exclusive.ts";
 import { describeGrantMode, type GrantModeName, type GrantModeStatus } from "./grant-mode.ts";
 
 function gigabytes(mb: number): string {
@@ -43,6 +44,7 @@ function formatJob(job: StatusJob, now: number): string {
     job.share === "shared" ? " shared" : "",
     job.remote ? ` remote=${job.remote}` : "",
     job.memoryMb ? ` ${gigabytes(job.memoryMb)}GB` : "",
+    job.exclusive !== undefined ? " exclusive" : "",
     job.orphan ? " client-lost" : "",
     job.priority !== undefined ? ` priority ${job.priority}` : "",
     job.pin != null ? " pinned" : "",
@@ -109,6 +111,12 @@ export function describeWaitFor(outlook: object): string {
       return "waits for the running jobs to re-register after a scheduler restart";
     case "paused":
       return "waits for the queue to resume";
+    case "exclusive":
+      return typeof view.exclusiveId === "number"
+        ? `waits for the exclusive ${formatJobId(view.exclusiveId)} to end`
+        : "waits for an exclusive job to end";
+    case "drain":
+      return "waits for the running jobs to end (it runs alone)";
     case "gpu":
       return `waits for a turn at ${resource}`;
     case "gpu-memory":
@@ -298,6 +306,9 @@ export async function status(port: number, id: number, json: boolean, here: stri
         "starts below count from a resume now",
     );
   }
+  if (reply.exclusive !== undefined) {
+    lines.push(`EXCLUSIVE ${formatJobId(reply.exclusive.id)}: ${describeExclusive(reply.exclusive, now)}`);
+  }
   if (reply.grantMode !== undefined) {
     lines.push(`mode ${describeGrantMode(reply.grantMode)}`);
   }
@@ -477,6 +488,38 @@ export async function resume(port: number): Promise<void> {
     return;
   }
   process.stdout.write(reply.changed === true ? "resumed\n" : "was not paused\n");
+}
+
+/** release-exclusive: lets other jobs run beside a running exclusive job; prints the refusal otherwise (exit 1). */
+export async function releaseExclusive(
+  port: number,
+  plugins: PluginHost | undefined,
+  id: number,
+  force: boolean,
+): Promise<void> {
+  const context = plugins !== undefined ? clientContext("", plugins.configRoot, process.cwd()) : undefined;
+  const by = context !== undefined && plugins !== undefined ? ownChatName(plugins, context) : undefined;
+  const reply = await request(port, {
+    type: "release-exclusive",
+    id,
+    ...(force ? { force: true as const } : {}),
+    ...(by !== undefined ? { by } : {}),
+  });
+  if (reply === null) {
+    process.stdout.write("no scheduler running (no jobs)\n");
+    process.exitCode = 1;
+    return;
+  }
+  if (isOlderSchedulerReply(reply)) {
+    process.stdout.write(`scheduler: ${String(reply.message)}; ${OlderSchedulerHint}\n`);
+    process.exitCode = 1;
+    return;
+  }
+  if (reply.type !== "release-result") {
+    printReplyError(reply);
+    return;
+  }
+  process.stdout.write(`${formatJobId(id)} goes on; other jobs may run beside it now, and its caller was told\n`);
 }
 
 /** mode: switches how many jobs that take memory run at once, or with no mode shows it. */
