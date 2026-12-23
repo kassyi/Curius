@@ -13399,6 +13399,60 @@
     "IrUnary/Folded": {matched: 4}
     "IrVariableReference/Local": {matched: 107, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 47}
+"Differential/ReferenceOperandDifferentialKernels.cu.cs":
+  "OperandCell.AddToThis":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/This": {matched: 2}
+  "OperandPair.AddToFirst":
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ReferenceOperandDifferentialKernels.AddAndReadLeft":
+    "IrBinary/Helper": {matched: 3}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 6}
+    "IrVariableReference/RefParameter": {matched: 6}
+  "ReferenceOperandDifferentialKernels.InArgumentKernel":
+    "IrBinary/Helper": {matched: 10, unobservable: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 12}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 10, unobservable: 1}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 36}
+    "IrVariableReference/Parameter": {matched: 11}
+  "ReferenceOperandDifferentialKernels.MacroOperandKernel":
+    "IrBinary/Helper": {matched: 9, unobservable: 2}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 12}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 9, unobservable: 1}
+    "IrFieldReference/Field": {matched: 12, unobservable: 2}
+    "IrUnary/Folded": {matched: 1}
+    "IrVariableReference/Local": {matched: 57}
+    "IrVariableReference/Parameter": {matched: 10}
+  "ReferenceOperandDifferentialKernels.ReadAfterWrite":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 3}
+  "ReferenceOperandDifferentialKernels.ReadCounted":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "ReferenceOperandDifferentialKernels.ReadOnlyAfterWrite":
+    "IrBinary/Helper": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 3}
+  "ReferenceOperandDifferentialKernels.Same":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "ReferenceOperandDifferentialKernels.SuppressedReceiverKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
 "Differential/SameNameLabelDifferentialKernels.cu.cs":
   "SameNameLabelDifferentialKernels.SiblingLabelsKernel":
     "IrBinary/Helper": {matched: 3}

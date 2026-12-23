@@ -368,6 +368,8 @@ internal static class ManagedRaceAccess
     private static RaceUse GetReceiverUse(MemberAccessExpressionSyntax access, ExpressionSyntax receiver,
         SemanticModel model)
     {
+        // (x) and x! have no operation of their own and are the variable x
+        receiver = receiver.UnwrapParenthesesAndNullForgiving();
         if (access.IsKind(SyntaxKind.PointerMemberAccessExpression) ||
             model.GetTypeSymbol(receiver) is not { IsValueType: true })
         {
@@ -662,8 +664,9 @@ internal static class ManagedRaceAccess
             return IsDeconstructionTarget(tuple) ? RaceUse.Write : RaceUse.Read;
         }
 
-        // A variable passed to an in or ref readonly parameter without a keyword is passed by reference
-        return model.GetSafeOperation(argument.Expression)?.Parent is IArgumentOperation
+        // A variable passed to an in or ref readonly parameter without a keyword is passed by reference. (x) and x! have
+        // no operation of their own and are the variable x
+        return model.GetSafeOperation(argument.Expression.UnwrapParenthesesAndNullForgiving())?.Parent is IArgumentOperation
         {
             Parameter.RefKind: RefKind.In or RefKind.RefReadOnlyParameter
         }

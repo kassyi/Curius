@@ -465,7 +465,7 @@ internal sealed partial class ManagedExecutionRewriter(
     // the innermost node
     private bool IsVariableToRefReadOnlyWithoutKeyword(ArgumentSyntax node) =>
         node.RefKindKeyword.IsKind(SyntaxKind.None) &&
-        semanticModel.GetSafeOperation(node.Expression) is
+        semanticModel.GetSafeOperation(node.Expression.UnwrapParenthesesAndNullForgiving()) is
         {
             Parent: IArgumentOperation { Parameter: { } parameter }
         } value &&

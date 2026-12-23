@@ -415,20 +415,23 @@ internal static class ManagedOperatorMacroExpander
             return WithModifier(reference, parameter.RefKind);
         }
 
-        // The storage that <operand> names, spelled for a by-reference argument, or null when it names none (a value):
-        // a local, a parameter, an array element, a call or property that returns by reference, a field of a class or
-        // of storage, and an auto-property of storage (its backing field, which the device uses for it)
+        // The storage that <operand> names, spelled for a by-reference argument, or null when it names none (a value): a C#
+        // variable (OperationExtensions.IsVariable), and an auto-property of storage (its backing field, which the device
+        // uses for it) or a field of one
         private ExpressionSyntax? TryCreateReference(ExpressionSyntax operand)
         {
-            switch (semanticModel.GetSafeOperation(operand))
+            // (x) and x! have no operation of their own and are the variable x
+            var storage = operand.UnwrapParenthesesAndNullForgiving();
+            var operation = semanticModel.GetSafeOperation(storage);
+            if (operation.IsVariable())
             {
-                case ILocalReferenceOperation or IParameterReferenceOperation or IArrayElementReferenceOperation
-                    or IInvocationOperation { TargetMethod.RefKind: not RefKind.None }
-                    or IPropertyReferenceOperation { Property.RefKind: not RefKind.None }:
-                case IFieldReferenceOperation { Instance: null or { Type.IsValueType: false } }:
-                    return VisitStorage(operand);
-                case IFieldReferenceOperation { Field: var field }
-                    when operand is MemberAccessExpressionSyntax { Expression: var receiver }:
+                return VisitStorage(storage);
+            }
+
+            switch (operation)
+            {
+                case IFieldReferenceOperation { Field: { IsConst: false } field }
+                    when storage is MemberAccessExpressionSyntax { Expression: var receiver }:
                     // <receiver storage>.<field>
                     return TryCreateReference(receiver) is { } receiverReference
                         ? SyntaxFactory.MemberAccessExpression(
@@ -439,7 +442,7 @@ internal static class ManagedOperatorMacroExpander
                         : null;
                 case IPropertyReferenceOperation { Property: var property, Instance.Type.IsValueType: true }
                     when StructAbiMembers.IsAutoProperty(property) &&
-                         operand is MemberAccessExpressionSyntax { Expression: var receiver }:
+                         storage is MemberAccessExpressionSyntax { Expression: var receiver }:
                     // <accessor>(in <receiver storage>)
                     return TryCreateReference(receiver) is { } structReference
                         ? accessors.SpellBackingField(property, structReference)
@@ -451,8 +454,9 @@ internal static class ManagedOperatorMacroExpander
 
         // The operand passed by reference, which the function that uses it reports (ManagedExecutionRewriter.VisitAsReference)
         private ExpressionSyntax VisitStorage(ExpressionSyntax node) =>
-            ((visitor as ManagedExecutionRewriter)?.VisitAsReference(node) as ExpressionSyntax ?? Visit(node))
-            .WithoutTrivia();
+            ManagedExecutionRewriter.ParenthesizeConditional(
+                ((visitor as ManagedExecutionRewriter)?.VisitAsReference(node) as ExpressionSyntax ?? Visit(node))
+                .WithoutTrivia());
 
         private ExpressionSyntax Visit(ExpressionSyntax node) =>
             (visitor.Visit(node) as ExpressionSyntax ?? node).WithoutTrivia();
