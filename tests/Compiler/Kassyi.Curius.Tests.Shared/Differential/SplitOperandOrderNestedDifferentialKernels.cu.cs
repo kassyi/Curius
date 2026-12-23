@@ -722,6 +722,28 @@ public static partial class SplitOperandOrderNestedDifferentialKernels
             data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
     }
 
+    // The expression body of a macro, whose out variable is declared in each copy of the body
+    [GpuKernel]
+    public static void ForUnrollOutExpressionKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        Gpu.ForUnroll(0, 2, k =>
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12);
+    }
+
+    [GpuKernel]
+    public static void ForUnrollOutExpressionWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        Gpu.ForUnroll(0, 2, k =>
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12);
+    }
+
     // The condition of an if whose branch holds a macro that is expanded
     [GpuKernel]
     public static void IfWithForUnrollBranchKernel(int[] data, int[] other)
