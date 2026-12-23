@@ -1,0 +1,68 @@
+#if CURIUS_BOTH_STACKS
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Kassyi.Curius.Core;
+using Xunit;
+using K = Kassyi.Curius.Tests.Shared.Differential.ReboundTargetStackDifferentialKernels;
+
+namespace Kassyi.Curius.Tests.Shared.Differential;
+
+/// <summary>
+/// A store through a <c>ref</c> variable that a later target or the value binds to another variable, with a split in
+/// the value, on the CPU paths with both barrier models on stacks and on CUDA. Every thread shuffles from lane 0, which
+/// passes the same value, so the C# of one thread alone defines the result: the digits are the values of the variables.
+/// </summary>
+[Category(TestCategory.Differential)]
+[TestTarget(ExecutionTarget.GpuExecution)]
+public class ReboundTargetStackDifferentialTests
+{
+    private const int Rows = 32;
+
+    private static readonly LaunchShape s_shape = LaunchShape.ForRows(Rows, blockX: Rows);
+
+    private static readonly Dictionary<string, DifferentialCase> s_cases = new()
+    {
+        ["LaterTarget"] = Case(nameof(K.LaterTargetKernel),
+            static (r, c) => K.LaunchLaterTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 520),
+        ["ThreeTargets"] = Case(nameof(K.ThreeTargetsKernel),
+            static (r, c) => K.LaunchThreeTargetsKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 523),
+        ["SecondTarget"] = Case(nameof(K.SecondTargetKernel),
+            static (r, c) => K.LaunchSecondTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 521),
+        ["NestedTarget"] = Case(nameof(K.NestedTargetKernel),
+            static (r, c) => K.LaunchNestedTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 523),
+        ["Value"] = Case(nameof(K.ValueKernel),
+            static (r, c) => K.LaunchValueKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 503),
+        ["SetterTarget"] = Case(nameof(K.SetterTargetKernel),
+            static (r, c) => K.LaunchSetterTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 520),
+        ["LaterSetterTarget"] = Case(nameof(K.LaterSetterTargetKernel),
+            static (r, c) => K.LaunchLaterSetterTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 520),
+        ["InlineArrayTarget"] = Case(nameof(K.InlineArrayTargetKernel),
+            static (r, c) => K.LaunchInlineArrayTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 520),
+        ["VariableTarget"] = Case(nameof(K.VariableTargetKernel),
+            static (r, c) => K.LaunchVariableTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 25),
+        ["SimpleTarget"] = Case(nameof(K.SimpleTargetKernel),
+            static (r, c) => K.LaunchSimpleTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 500),
+    };
+
+    public static TheoryData<string> CaseNames => new(s_cases.Keys);
+
+    [SkippableTheory]
+    [Scenario(TestScenario.Boundary)]
+    [MemberData(nameof(CaseNames))]
+    public void Kernel_RefVariableReboundAfterTheTarget_StoresToTheVariableNamedFirst(string name) =>
+        DifferentialRunner.Run(s_cases[name]);
+
+    private static DifferentialCase Case(string kernel, Action<int[], LaunchShape> launch, int expected)
+    {
+        return new DifferentialCase($"{nameof(ReboundTargetStackDifferentialKernels)}.{kernel}")
+        {
+            Shape = s_shape,
+            Seeds = [0],
+            Inputs = static (_, shape) => new DiffBuffers().Out<int>("result", shape.Rows, OutputPolicy.Exact),
+            Launch = (buffers, shape) => launch(buffers.Get<int>("result"), shape),
+            Reference = (buffers, shape) => Array.Fill(buffers.Get<int>("result"), expected, 0, shape.Rows),
+        };
+    }
+}
+#endif

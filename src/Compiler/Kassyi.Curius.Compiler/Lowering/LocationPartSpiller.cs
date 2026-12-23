@@ -14,7 +14,8 @@ internal static class LocationPartSpiller
         SemanticModel? Model,
         Func<ExpressionSyntax, ExpressionSyntax> Spill,
         bool LaterOnly,
-        Func<ExpressionSyntax, ExpressionSyntax>? Visit);
+        Func<ExpressionSyntax, ExpressionSyntax>? Visit,
+        Func<IdentifierNameSyntax, ExpressionSyntax>? BindRebound);
 
     /// <summary>
     /// Evaluates the parts of <paramref name="location"/> (the argument at <paramref name="index"/> of
@@ -24,7 +25,9 @@ internal static class LocationPartSpiller
     /// <remarks>
     /// <paramref name="visit"/> hoists the splits of a part when the location is given as written: it is called on each
     /// part in turn, right before the part is spilled, so that a split in an index runs after the array is read.
-    /// Without it, the splits of the location are already hoisted.
+    /// Without it, the splits of the location are already hoisted. <paramref name="bindRebound"/> binds the ref variable
+    /// that the location goes through to a reference when a later operand binds it to another variable
+    /// (<see cref="SpilledArguments.IsReboundLater"/>).
     /// </remarks>
     public static ExpressionSyntax SpillLocation(
         ExpressionSyntax location,
@@ -33,9 +36,10 @@ internal static class LocationPartSpiller
         SemanticModel? model,
         Func<ExpressionSyntax, ExpressionSyntax> spill,
         bool laterOnly = false,
-        Func<ExpressionSyntax, ExpressionSyntax>? visit = null) =>
+        Func<ExpressionSyntax, ExpressionSyntax>? visit = null,
+        Func<IdentifierNameSyntax, ExpressionSyntax>? bindRebound = null) =>
         SpillLocation(location, ImmutableArray<ExpressionSyntax>.Empty,
-            new Rule(arguments, index, model, spill, laterOnly, visit));
+            new Rule(arguments, index, model, spill, laterOnly, visit, bindRebound));
 
     /// <summary>
     /// Whether the spiller evaluates a part of <paramref name="location"/> (an array, an index or a pointer), or
@@ -105,6 +109,12 @@ internal static class LocationPartSpiller
                     .WithExpression(spilledReceiver)
                     .WithArgumentList(elementAccess.ArgumentList.WithArguments(
                         SyntaxFactory.SeparatedList(spilledIndices, indices.GetSeparators())));
+            // [WHY] C# fixes the variable that r names here, before the operand that binds r again, as the split pass of
+            // the IR does for the target of a simple assignment (IrLocationSpills)
+            case IdentifierNameSyntax name when rule is { BindRebound: { } bindRebound, Model: { } model } &&
+                                                SpilledArguments.IsReboundLater(name, laterParts, rule.Arguments,
+                                                    rule.Index, model):
+                return bindRebound(name);
             default:
                 // A name, this or base, or a variable that a call or a ref conditional selects: its operands are
                 // evaluated where it stays. A deconstruction never binds a target of a form HasParts does not list
