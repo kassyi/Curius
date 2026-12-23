@@ -7,10 +7,10 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 /// <summary>
 /// Forms of the order of evaluation that differ from C# on main, each listed in <c>KnownDivergences.yaml</c> under its
 /// issue: #2822 (an array element assigned from <c>&amp;&amp;</c> or <c>||</c> over operator macros is checked before
-/// the operands, so their exception or writes are lost), #2783 (when two call arguments each check, the native CPU
-/// path can throw the later argument's exception first). The kernels of #2978 (<c>q.GetValueOrDefault(d)</c> passed to
+/// the operands, so their exception or writes are lost). The kernels of #2783 (when two call arguments each check, the
+/// native CPU path can throw the later argument's exception first) and #2978 (<c>q.GetValueOrDefault(d)</c> passed to
 /// an <c>in</c> parameter aliases <c>q</c> or <c>d</c> on the native CPU and CUDA paths) stay as regression cases of
-/// that fixed form. Each device function holds one form and each kernel calls it once on one thread.
+/// those fixed forms. Each device function holds one form and each kernel calls it once on one thread.
 /// </summary>
 #pragma warning disable CS8602, CS8604 // C#: NullReferenceException on a null array, which the tests check
 [SkipSnapshotConsistency("Pending bug verification")]

@@ -48,12 +48,12 @@
     - case: BoundsAndMemoryDifferentialKernels.BoundsCheckEliminationUpperOnlyKernel
       paths: [Native]
       columns: [$exception]
-    # Nullable<T>.Value and Math.Clamp traps on native and CUDA
+    # Nullable<T>.Value traps on CUDA, Math.Clamp traps on native and CUDA
     - case: BclExceptionDifferentialKernels.NullableInt32ValueAccessKernel
-      paths: [Native, Cuda]
+      paths: [Cuda]
       columns: [$exception]
     - case: BclExceptionDifferentialKernels.NullableStructValueAccessKernel
-      paths: [Native, Cuda]
+      paths: [Cuda]
       columns: [$exception]
     - case: BclExceptionDifferentialKernels.MathClampInt32Kernel
       paths: [Native, Cuda]
@@ -201,21 +201,3 @@
     - case: EvaluationOrderPendingBugsDifferentialKernels.OrRightWritesKernel
       paths: [Managed, Native, Cuda]
       columns: [o]
-
-- issue: 2783
-  title: "[Bug]: When two call arguments each check, the native CPU path can throw the later argument's exception first"
-  entries:
-    # MSVC, g++ and clang-cl evaluate the arguments right to left; clang++ on Linux and macOS evaluates them left to
-    # right, as C# does, so the column matches there
-    - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullDivideKernel
-      paths: [Native]
-      compilers: [Msvc, Gcc, ClangCl]
-      columns: [$exception]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.CallNullConversionKernel
-      paths: [Native]
-      compilers: [Msvc, Gcc, ClangCl]
-      columns: [$exception]
-    - case: EvaluationOrderPendingBugsDifferentialKernels.CallDivideNullKernel
-      paths: [Native]
-      compilers: [Msvc, Gcc, ClangCl]
-      columns: [$exception]

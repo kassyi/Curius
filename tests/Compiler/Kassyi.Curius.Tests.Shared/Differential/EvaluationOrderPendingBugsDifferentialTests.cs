@@ -206,21 +206,21 @@ public class EvaluationOrderPendingBugsDifferentialTests
         DifferentialRunner.Run(s_orRightWrites);
 
     // #2783 (when two call arguments each check, the native CPU path can throw the later argument's exception first):
-    // the entry in KnownDivergences.yaml lists the cells that still differ
+    // every path now keeps the C# order, so the case has no entry in KnownDivergences.yaml
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void Call_NullElementThenZeroDivisor_ThrowsNullReferenceFirst() =>
         DifferentialRunner.Run(s_callNullDivide);
 
     // #2783 (when two call arguments each check, the native CPU path can throw the later argument's exception first):
-    // the entry in KnownDivergences.yaml lists the cells that still differ
+    // every path now keeps the C# order, so the case has no entry in KnownDivergences.yaml
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void Call_NullElementThenThrowingConversion_ThrowsNullReferenceFirst() =>
         DifferentialRunner.Run(s_callNullConversion);
 
     // #2783 (when two call arguments each check, the native CPU path can throw the later argument's exception first):
-    // the entry in KnownDivergences.yaml lists the cells that still differ
+    // every path now keeps the C# order, so the case has no entry in KnownDivergences.yaml
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void Call_ZeroDivisorThenNullElement_ThrowsDivideByZeroFirst() =>

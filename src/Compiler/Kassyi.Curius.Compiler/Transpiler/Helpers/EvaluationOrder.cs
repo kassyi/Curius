@@ -281,7 +281,8 @@ internal static class EvaluationOrder
             var effectsSpan = effects.AsSpan(0, arguments.Count);
             CollectCallEffects(default, arguments, callee, model, effectsSpan);
             var last = LastSpilledOperand(effectsSpan);
-            return last >= 0 && InterferesWithReceiver(receiver, effectsSpan, arguments.Count - 1, model);
+            return last >= 0 && OperandEvaluationOrder.InterferesWithAny(
+                ExpressionEffects.OfLocation(receiver, model), effectsSpan, withChecks: false);
         }
         finally
         {
@@ -439,7 +440,7 @@ internal static class EvaluationOrder
 
             // The null check of a non-nullable array argument (ArgumentNullCheckEmitter.PlanArgument) is written around the
             // argument in the call, after every argument is evaluated
-            effects[i + offset] = argument.WithThrow(
+            effects[i + offset] = argument.WithCallCheck(
                 parameter != null && ArgumentNullCheck.ChecksArgument(arguments[i].Expression, parameter, model));
         }
     }
@@ -448,17 +449,9 @@ internal static class EvaluationOrder
         ReadOnlySpan<ExpressionEffects> effects,
         ExpressionSyntax? instanceReceiver,
         bool spillAll,
-        SemanticModel model)
-    {
-        if (spillAll)
-        {
-            return true;
-        }
-
-        var last = LastSpilledOperand(effects);
-        return last >= 0 &&
-               (instanceReceiver == null || !InterferesWithReceiver(instanceReceiver, effects, last, model));
-    }
+        SemanticModel model) =>
+        spillAll || OperandEvaluationOrder.MustSequenceArguments(effects,
+            instanceReceiver == null ? null : ExpressionEffects.OfLocation(instanceReceiver, model));
 
     // Writes the operands and the start of the call over them. Every operand is moved, also one after the last that
     // interferes: the temporaries of an operand that stays in the lambda would end with it, before a reference that the
@@ -752,23 +745,6 @@ internal static class EvaluationOrder
         }
 
         return current is MemberAccessExpressionSyntax or ElementAccessExpressionSyntax;
-    }
-
-    // Whether an argument up to last interferes with the location of the receiver, which the lambda would evaluate
-    // after it
-    private static bool InterferesWithReceiver(ExpressionSyntax receiver, ReadOnlySpan<ExpressionEffects> effects, int last,
-        SemanticModel model)
-    {
-        var receiverEffects = ExpressionEffects.OfLocation(receiver, model);
-        for (var i = 0; i <= last && i < effects.Length; i++)
-        {
-            if (!effects[i].IsEmpty && receiverEffects.InterferesWith(effects[i]))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     // <P> __curius_seq_<n> = <argument>; where <P> is the parameter type (a value is converted when it is evaluated, as
