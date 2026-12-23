@@ -110,8 +110,8 @@ internal readonly record struct KernelHostModel
     public ManagedKernelMode ManagedMode { get; init; }
 
     /// <summary>
-    /// For <see cref="ManagedKernelMode.Unavailable"/>, the message of the exception that the managed launch throws
-    /// (CURI0119); <see langword="null"/> otherwise.
+    /// For <see cref="ManagedKernelMode.Unavailable"/> (CURI0119) and <see cref="ManagedKernelMode.Stopped"/>
+    /// (CURI0138), the message of the exception that the managed launch throws; <see langword="null"/> otherwise.
     /// </summary>
     public string? ManagedUnavailableReason { get; init; }
 
@@ -328,7 +328,7 @@ internal readonly record struct KernelHostModel
         if (ManagedMemberCopies.FindLaunchBlock(kernel, model.Compilation) is { } member)
         {
             // <kernel> cannot run on the managed path of the CPU dialect: '<member>' needs a rewrite ... (CURI0138).
-            return (ManagedKernelMode.Unavailable,
+            return (ManagedKernelMode.Stopped,
                 $"{kernel.Name} cannot run on the managed path of the CPU dialect: " +
                 $"'{ManagedMemberCopies.FormatMember(member.Member)}' needs a rewrite (of an operator macro, for " +
                 $"example) that it does not get: {member.Obstacle.Reason}. {member.Obstacle.Advice} " +

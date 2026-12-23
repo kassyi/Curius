@@ -53,6 +53,7 @@ internal static class ManagedFallbackEmitter
                     WriteUserMethodRun(writer, kernel, sharing);
                     return;
                 case ManagedKernelMode.Unavailable:
+                case ManagedKernelMode.Stopped:
                     writer.AppendLine(
                         $"throw new global::System.NotSupportedException({Literal(kernel.ManagedUnavailableReason)});");
                     return;

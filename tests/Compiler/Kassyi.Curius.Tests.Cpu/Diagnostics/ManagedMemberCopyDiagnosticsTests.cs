@@ -4,7 +4,7 @@ using Kassyi.Curius.Compiler.Marshaling;
 namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
 /// <summary>
-/// Verifies CURI0135: a struct member that needs a managed copy (it expands an operator macro) and that a kernel runs
+/// Verifies CURI0138: a struct member that needs a managed copy (it expands an operator macro) and that a kernel runs
 /// although Curius cannot copy it (#1073). A member that has a copy, or that needs none, is not reported, and only the
 /// dialect with a managed path warns.
 /// </summary>
@@ -178,6 +178,35 @@ public class ManagedMemberCopyDiagnosticsTests
         var diagnostic = Assert.Single(diagnostics);
         Assert.Equal(s_id, diagnostic.Id);
         Assert.Contains("grow without end", diagnostic.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+    }
+
+    // The GPU and the native path run these kernels correctly, so a launch that only the managed path stops is a warning
+    // for every CPU model. Two of them live across a barrier in a way that only stacks keep
+    // mutant: CpuModelChoice.cs:FindLauncherObstacle without Stopped (CURI0039 and CURI0137)
+    // mutant: KernelModelReports.cs:NeedsStackForm without Stopped (CURI0137)
+    // mutant: HeldRefLocalReports.cs:CreateKernelStackStatuses without Stopped (CURI0039 under the project switch)
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("")]
+    [InlineData("Stack")]
+    public async Task Member_WithoutCopyInKernelOnStacks_OnlyWarns(string managedModel)
+    {
+        var options = new Dictionary<string, string>
+        {
+            ["build_property.CuriusNativeStacksAvailable"] = "true",
+            ["build_property.CuriusManagedBarrierModel"] = managedModel
+        };
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_OnStacks.cu.cs");
+        var compilation = RoslynTestUtility.CreateCompilation(source);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu", options);
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu", options);
+
+        Assert.Equal([s_id, s_id, s_id, s_id, s_id],
+            run.Analyzer.Concat(run.Generator)
+                .Where(static d => d.Severity >= DiagnosticSeverity.Warning)
+                .Select(static d => d.Id));
         Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
 

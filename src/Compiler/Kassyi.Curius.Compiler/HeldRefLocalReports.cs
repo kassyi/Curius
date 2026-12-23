@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler.Aot;
 using Kassyi.Curius.Compiler.Instantiation;
+using Kassyi.Curius.Compiler.Marshaling;
 using Kassyi.Curius.Compiler.Models;
 using Kassyi.Curius.Compiler.Targets;
 using Kassyi.Curius.Compiler.Transpiler.Managed;
@@ -28,7 +29,8 @@ internal static class HeldRefLocalReports
                 kernel.Host.KernelName,
                 kernel.Host.MessageName,
                 kernel.RunsOnNativeStack,
-                kernel.ManagedStackSource.Length > 0,
+                // A managed launch that CURI0138 stops runs no state machine either, so it does not fall back to one
+                kernel.ManagedStackSource.Length > 0 || kernel.Host.ManagedMode == ManagedKernelMode.Stopped,
                 kernel.NativeFallback));
         }
 
