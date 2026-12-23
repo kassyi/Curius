@@ -161,4 +161,47 @@ public static partial class DelegateCallUniformityKernels
 
         buffer[ThreadIndex.X] = k;
     }
+
+    [GpuDeviceFunction]
+    private static void RunWhen(Action action, bool condition)
+    {
+        if (condition)
+        {
+            action();
+        }
+    }
+
+    // The device function calls the delegate in some threads only
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void CalledByPartOfBlockKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        k = n;
+        RunWhen(set, ThreadIndex.X > 3);
+        if (k > 4) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // Every thread takes the same branch in the device function
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void CalledByWholeBlockKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        k = n;
+        RunWhen(set, n > 3);
+        if (k > 4)
+        {
+            Gpu.SyncThreads(); // not reported
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
 }

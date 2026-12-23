@@ -20,8 +20,8 @@ The analysis is a forward data flow on the method's control flow graph, with lam
 | :--- | :--- |
 | **Local function** | Spliced at each call site (except recursive calls). Parameters start with the call's argument variance, and returned or `ref` / `out` values propagate back to the call. |
 | **Device function, struct member, or getter** | Summarized per argument mask (`UniformityValueReader.GetCalleeSummary`) when the body is in the compilation. Bodies read `this` fields as uniform, so the receiver's variance is merged into the result. |
-| **Inline lambda** (StackLinq or delegate-taking device function) | Evaluated with its own parameters (and enclosing lambda parameters) assumed uniform (`UniformitySolver.EvaluateAssigned`), adding captured variables and thread indices it reads. Does not follow thread-variant memory elements, method groups / local functions passed as delegates, or captures written between creation and invocation. |
-| **Delegate call** | Because lambdas are spliced where created rather than at indirect call sites, a delegate invocation is not tied to a body: its return value and `ref` / `out` arguments are treated as thread-variant. |
+| **Inline lambda** (StackLinq or delegate-taking device function) | Evaluated with its own parameters (and enclosing lambda parameters) assumed uniform (`UniformitySolver.EvaluateAssigned`), adding captured variables and thread indices it reads. Does not follow thread-variant memory elements. |
+| **Delegate call** | The bodies that the delegate may refer to run again on the values at the call (`UniformityDelegateReplay`), so the captured variables they write get their variance there, with the lambda's own parameters thread-variant. When only some threads make the call inside a device function (`CalleeVariance.DelegateReach`), or the method has no body to analyze (`Gpu.SingleThread`), those variables are thread-variant. The return value and `ref` / `out` arguments of the call are always treated as thread-variant. Writes to memory are not replayed. |
 
 Every value has a variance:
 

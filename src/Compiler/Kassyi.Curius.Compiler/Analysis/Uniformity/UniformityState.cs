@@ -59,6 +59,12 @@ internal sealed class UniformityState
     /// <summary>The variance of each node's own branch.</summary>
     public ThreadVariance[] Branch { get; set; } = [];
 
+    /// <summary>
+    /// How far the threads that make the calls through a delegate vary: the variance of the branches that decide whether
+    /// each runs, in the callees too. It only grows while the graph is solved.
+    /// </summary>
+    public ThreadVariance DelegateReach { get; set; }
+
     /// <summary>The variance of each expression the graph evaluates, once recorded (<see cref="UniformitySolver.Observe"/>).</summary>
     public Dictionary<SyntaxNode, ThreadVariance>? Observed { get; set; }
 

@@ -22,6 +22,16 @@ public static partial class DelegateCallUniformityDifferentialKernels
         action();
     }
 
+    // Only the threads above 3 call it
+    [GpuDeviceFunction]
+    public static void RunAboveThree(Action action)
+    {
+        if (ThreadIndex.X > 3)
+        {
+            action();
+        }
+    }
+
     [GpuDeviceFunction]
     public static bool IsAboveOwnIndex(int x) => x > ThreadIndex.X;
 
@@ -129,6 +139,39 @@ public static partial class DelegateCallUniformityDifferentialKernels
             set();
         }
 
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The branch around the call is in the device function
+    [GpuKernel]
+    public static void CalledByPartOfBlockKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        k = n;
+        RunAboveThree(set);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The threads run the body a different number of times: once below 4, never above
+    [GpuKernel]
+    public static void CalledPerIterationKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Gpu.GridStrideLoop(n, i => { k += 1; });
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The second call of the local function runs the delegate after the uniform assignment
+    [GpuKernel]
+    public static void LocalFunctionCalledTwiceKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = ThreadIndex.X;
+        void CallSet() => set();
+        CallSet();
+        k = n;
+        CallSet();
         o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
     }
 

@@ -113,6 +113,27 @@ public class DelegateCallUniformityDifferentialTests
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_CalledByPartOfBlock_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchCalledByPartOfBlockKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t > 3 ? 5 : Count));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_CalledPerIteration_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchCalledPerIterationKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t < Count ? 1 : 0));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_LocalFunctionCalledTwice_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchLocalFunctionCalledTwiceKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
     public void AsParallelSum_BranchInBody_StaysPerThread() =>
         AssertEveryPath(
             static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchBranchInBodyKernel(s, o, Count, blockDimX: Threads),

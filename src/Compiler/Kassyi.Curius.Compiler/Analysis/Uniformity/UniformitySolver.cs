@@ -89,8 +89,11 @@ internal sealed class UniformitySolver(UniformityState state)
                     when state.Observed != null:
                     state.Reader.Evaluate(observed, observedGraph, current);
                     break;
-                case { Kind: UniformityEventKind.DelegateCall, Operation: { } delegateCall }:
-                    RunDelegateCall(delegateCall, current, isReplay);
+                case
+                {
+                    Kind: UniformityEventKind.DelegateCall, Operation: { } delegateCall, Graph: { } delegateGraph
+                }:
+                    RunDelegateCall(delegateCall, delegateGraph, node, current, isReplay);
                     break;
                 case { Kind: UniformityEventKind.Site, Operation: { } callOperation, Graph: { } callGraph }
                     when state.SiteMasks != null && !isReplay:
@@ -105,8 +108,12 @@ internal sealed class UniformitySolver(UniformityState state)
         }
     }
 
-    private void RunDelegateCall(IOperation operation, ThreadVariance[] current, bool isReplay)
+    private void RunDelegateCall(IOperation operation, ControlFlowGraph graph, int node, ThreadVariance[] current,
+        bool isReplay)
     {
+        // The callers of this method need the reach also of a delegate that has no body here (a parameter)
+        var reach = state.Reader.GetDelegateReach(operation, graph, current);
+        state.DelegateReach |= reach | state.Region[node];
         if (!state.Recorder.DelegateCalls.TryGet(operation, out var call))
         {
             return;
@@ -120,6 +127,8 @@ internal sealed class UniformitySolver(UniformityState state)
         {
             Replay.Run(call, current);
         }
+
+        UniformityDelegateReplay.AddReach(call, reach, current);
     }
 
     /// <summary>Records the variance of every expression the graph evaluates, from the solved state.</summary>

@@ -42,12 +42,29 @@ internal sealed class UniformityDelegateReplay(UniformityState state, Uniformity
             }
         } while (changed);
 
-        foreach (var value in call.Outputs)
+        foreach (var value in call.Writes)
+        {
+            current[value] |= _collected[value];
+        }
+
+        foreach (var value in call.Returned)
         {
             current[value] |= _collected[value];
         }
 
         AddToCarriers(call, current);
+    }
+
+    /// <summary>
+    /// What the bodies of <paramref name="call"/> write differs between the threads that ran them and those that did
+    /// not: <paramref name="reach"/> says how far that varies (<see cref="UniformityValueReader.GetDelegateReach"/>).
+    /// </summary>
+    public static void AddReach(UniformityDelegateCall call, ThreadVariance reach, ThreadVariance[] current)
+    {
+        foreach (var value in call.Writes)
+        {
+            current[value] |= reach;
+        }
     }
 
     /// <summary>

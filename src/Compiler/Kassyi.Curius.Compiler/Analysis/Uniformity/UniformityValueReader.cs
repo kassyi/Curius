@@ -274,8 +274,85 @@ internal sealed class UniformityValueReader(UniformityState state)
             state.Recorder.Memory.Summarize(state.Method, state.In[state.Graph.Exit], check);
         return new CalleeVariance(returned, byReference, state.Barriers.SummarizeBarriers(), memory, fieldMemory,
             otherFieldMemory, unfollowedMemory, repointsFields, check.StoresStructs, aliases, barrierOnEveryPath,
-            self);
+            self, state.DelegateReach);
     }
+
+    /// <summary>
+    /// How far the threads vary that run the delegates which the call <paramref name="operation"/> is given: a device
+    /// function may call them in only some threads. The branches around the call itself are not counted.
+    /// </summary>
+    public ThreadVariance GetDelegateReach(IOperation operation, ControlFlowGraph graph, ThreadVariance[] current) =>
+        operation switch
+        {
+            IInvocationOperation invocation => GetDelegateReach(invocation, graph, current),
+            IObjectCreationOperation { Constructor: { } constructor } creation =>
+                GetMemberReach(constructor, GetArgumentMasks(creation.Arguments, graph, current)),
+            IPropertyReferenceOperation { Property: var property } reference =>
+                GetAccessorReach(property, GetArgumentMasks(reference.Arguments, graph, current)),
+            IBinaryOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            IUnaryOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            IConversionOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            IIncrementOrDecrementOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            ICompoundAssignmentOperation { OperatorMethod: { } method } => GetMemberReach(method, ArgumentMasks.All),
+            _ => ThreadVariance.Block
+        };
+
+    // A call through a delegate runs it in every thread that makes the call, and the body of a local function is spliced
+    // at its call, where its own branches count (a recursive call has none). A StackLinq terminal runs its lambdas once
+    // per element it reads, which its operands decide. Any other method without a body here that takes a delegate may
+    // run it in some threads (Gpu.SingleThread) or a different number of times in each (Gpu.GridStrideLoop)
+    private ThreadVariance GetDelegateReach(IInvocationOperation invocation, ControlFlowGraph graph,
+        ThreadVariance[] current)
+    {
+        var method = invocation.TargetMethod;
+        if (method.MethodKind == MethodKind.DelegateInvoke)
+        {
+            return ThreadVariance.Uniform;
+        }
+
+        if (method.MethodKind == MethodKind.LocalFunction)
+        {
+            return state.Recorder.TryGetResult(invocation.Syntax, out _) ? ThreadVariance.Uniform : ThreadVariance.Block;
+        }
+
+        if (TryGetSummarizedCallee(method, out var callee, out var declaration))
+        {
+            return GetCallVariance(callee, declaration, invocation, graph, current).DelegateReach;
+        }
+
+        return StackLinqSymbols.IsStackLinqMethod(method)
+            ? EvaluateOperands(invocation, graph, current)
+            : TakesDelegate(method)
+                ? ThreadVariance.Block
+                : ThreadVariance.Uniform;
+    }
+
+    private static bool TakesDelegate(IMethodSymbol method) =>
+        method.Parameters
+            .AsStackEnumerable()
+            .Any(static parameter => parameter.Type.TypeKind == TypeKind.Delegate);
+
+    private ThreadVariance GetAccessorReach(IPropertySymbol property, ArgumentMasks masks)
+    {
+        var reach = ThreadVariance.Uniform;
+        if (property.GetMethod is { } getter)
+        {
+            reach |= GetMemberReach(getter, masks);
+        }
+
+        if (property.SetMethod is { } setter)
+        {
+            reach |= GetMemberReach(setter, ArgumentMasks.All);
+        }
+
+        return reach;
+    }
+
+    // A member without a body to analyze (an auto property, a member of a span) only stores or returns a delegate
+    private ThreadVariance GetMemberReach(IMethodSymbol method, ArgumentMasks masks) =>
+        TryGetSummarizedCallee(method, out var callee, out var declaration)
+            ? GetCalleeSummary(callee, declaration, masks).DelegateReach
+            : ThreadVariance.Uniform;
 
     // A parameter of the analyzed method has a value from the start; one of a lambda or local function that is not
     // defined where it is spliced belongs to a body whose callers are not followed

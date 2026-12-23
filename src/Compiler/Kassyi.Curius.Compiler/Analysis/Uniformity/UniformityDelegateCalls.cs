@@ -39,7 +39,9 @@ internal sealed class UniformityDelegateCalls(ImmutableArray<UniformityNode>.Bui
     private readonly ImmutableArray<(IOperation Call, int Node)>.Builder _calls =
         ImmutableArray.CreateBuilder<(IOperation Call, int Node)>();
 
-    private readonly HashSet<IOperation> _recorded = new();
+    // By node as well: the graph of a local function is the same object in each of its splices, so a call in it is the
+    // same operation at another node
+    private readonly HashSet<(IOperation Call, int Node)> _recorded = new();
 
     private readonly Dictionary<IOperation, UniformityDelegateCall> _resolved = new();
 
@@ -62,7 +64,7 @@ internal sealed class UniformityDelegateCalls(ImmutableArray<UniformityNode>.Bui
     /// </summary>
     public void Add(IOperation operation, ControlFlowGraph graph, SyntaxNode? opaque, int node)
     {
-        if (!MayRunDelegate(operation) || !_recorded.Add(operation))
+        if (!MayRunDelegate(operation) || !_recorded.Add((operation, node)))
         {
             return;
         }
@@ -118,18 +120,19 @@ internal sealed class UniformityDelegateCalls(ImmutableArray<UniformityNode>.Bui
             }
 
             var bodies = Close(direct[i], direct);
-            var outputs = ImmutableArray.CreateBuilder<int>();
+            var writes = ImmutableArray.CreateBuilder<int>();
             foreach (var value in GetOuterWrites(bodies, symbols))
             {
-                outputs.Add(value);
+                writes.Add(value);
                 outer.Add((_calls[i].Node, value));
             }
 
-            AddResults(bodies, outputs);
+            var returned = ImmutableArray.CreateBuilder<int>();
+            AddResults(bodies, returned);
             var results = ImmutableArray.CreateBuilder<int>();
             AddResults(direct[i], results);
-            _resolved[_calls[i].Call] = new UniformityDelegateCall(bodies.ToImmutableArray(), outputs.ToImmutable(),
-                results.ToImmutable(), GetCarriers(_calls[i].Call));
+            _resolved[_calls[i].Call] = new UniformityDelegateCall(bodies.ToImmutableArray(), writes.ToImmutable(),
+                returned.ToImmutable(), results.ToImmutable(), GetCarriers(_calls[i].Call));
         }
 
         foreach (var (node, value) in outer)
