@@ -441,7 +441,8 @@ public class IrCppSequenceWriterTests
             var outputs = new IrEmissionOutputs(compilation, "Method", table, [],
                 ImmutableArray.CreateBuilder<INamedTypeSymbol>(), ImmutableArray.CreateBuilder<IMethodSymbol>());
             var context = new IrCppContext(environment, IrCppNames.Create(body, new TranspilerCppNameSource()),
-                outputs, body, IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind);
+                outputs, body, IrCppReturnForm.DeviceFunction, IrCppParameterPointers.ByRefKind,
+                IrCppImplicitThis.Omitted);
             IrCppBodyWriter.Write(in context);
         }
     }

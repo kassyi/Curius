@@ -164,13 +164,11 @@ internal sealed class IrSpillPlanner
                 return [forEach.Collection];
             case IrFor @for:
                 var parts = ImmutableArray.CreateBuilder<IrExpression>();
-                foreach (var initializer in @for.Before)
-                {
-                    if (ExpressionOf(initializer) is { } expression)
-                    {
-                        parts.Add(expression);
-                    }
-                }
+                @for.Before
+                    .AsStackEnumerable()
+                    .Select(ExpressionOf)
+                    .OfType<IrExpression>()
+                    .AddTo(parts);
 
                 if (@for.Condition is { } condition)
                 {

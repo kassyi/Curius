@@ -110,8 +110,8 @@ public class IrNodeChildrenTests
         var intType = compilation.GetSpecialType(SpecialType.System_Int32);
         var source = method.Body.Source;
         var reference = IrNodeChildren.DescendantsAndSelf(method.Body).OfType<IrVariableReference>().First();
-        var jumps = IrTestCases.Build(IrTestCases.JumpCases, "IrJumpCases.Jumps", "BreakInFor");
-        var loops = IrTestCases.Build(IrTestCases.LoopCases, "IrLoopCases.Loops", "ForEachString");
+        var jumps = IrTestCases.BuildJump("BreakInFor");
+        var loops = IrTestCases.BuildLoop("ForEachString");
         var opaque = IrNodeChildren.DescendantsAndSelf(loops.Body).OfType<IrOpaqueStatement>().First();
         return
         [

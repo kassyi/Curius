@@ -281,11 +281,11 @@ internal static class IrStatementBuilder
         var condition = loop.Condition is { } written ? IrExpressionBuilder.BuildRead(written, context) : null;
         IrLoopShape.TryIncrementors(loop, out var bottom);
         var incrementors = ImmutableArray.CreateBuilder<IrExpression>(bottom.Length);
-        foreach (var incrementor in bottom)
-        {
-            incrementors.Add(IrExpressionBuilder.BuildRead(((IExpressionStatementOperation)incrementor).Operation,
-                context));
-        }
+        bottom
+            .AsStackEnumerable()
+            .Select(context, static (incrementor, state) =>
+                IrExpressionBuilder.BuildRead(((IExpressionStatementOperation)incrementor).Operation, state)
+            ).AddTo(incrementors);
 
         return new IrFor(before.ToImmutable(), condition, incrementors.MoveToImmutable(), Build(loop.Body, context),
             LocalsOf(loop.Locals, context), LocalsOf(loop.ConditionLocals, context), continueLabel, exitLabel,
@@ -359,10 +359,10 @@ internal static class IrStatementBuilder
         }
 
         var locals = ImmutableArray.CreateBuilder<IrVariable>(symbols.Length);
-        foreach (var local in symbols)
-        {
-            locals.Add(context.Variables.GetLocal(local));
-        }
+        symbols
+            .AsStackEnumerable()
+            .Select(context, static (local, state) => state.Variables.GetLocal(local))
+            .AddTo(locals);
 
         return locals.MoveToImmutable();
     }

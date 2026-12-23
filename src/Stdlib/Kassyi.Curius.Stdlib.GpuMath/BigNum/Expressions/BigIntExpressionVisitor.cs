@@ -55,7 +55,11 @@ public ref struct BigIntExpressionVisitor(GpuBigIntExecutionContext context, Sco
     /// </summary>
     /// <param name="node">The expression node to visit.</param>
     /// <returns>A scoped memory segment holding the evaluated result.</returns>
-    public ScopedBigIntMemory Visit(IGpuBigUIntExpression node)
+    public ScopedBigIntMemory Visit(IGpuBigUIntExpression node) =>
+        CaptureGate.Run(Context.GpuWorkspace, ref this, node,
+            static (scoped ref BigIntExpressionVisitor self, IGpuBigUIntExpression node) => self.VisitCore(node));
+
+    private ScopedBigIntMemory VisitCore(IGpuBigUIntExpression node)
     {
         var prev = _isRoot;
         _isRoot = false;

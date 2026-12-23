@@ -140,7 +140,17 @@ The support check is the table of node shapes the writer can spell (`Backends/Cp
 
 Folder: `Backends/Cpp/`. Open `IrCppBodyWriter.Write`, then `IrCppStatementWriter`.
 
-The writer takes an `IrCppContext` and returns the C++ text of the statements, in the dense form of the syntax transpiler. The context holds the environment, the plan of names (`IrCppNames`), the output tables (`IrEmissionOutputs`), the body and the form of `return`. The writer decides nothing: names are planned before it starts, and it gets no semantic model.
+The writer takes an `IrCppContext` and returns the C++ text of the statements, in the dense form of the syntax transpiler. The context holds:
+
+- the environment
+- the plan of names (`IrCppNames`)
+- the output tables (`IrEmissionOutputs`)
+- the body
+- the form of `return` (`IrCppReturnForm`)
+- which parameters are pointers (`IrCppParameterPointers`)
+- the form of an implicit `this` (`IrCppImplicitThis`)
+
+The writer decides nothing: names and forms are planned before it starts, and it gets no semantic model.
 
 The writer reaches the legacy transpiler only through the `IIrCppEnvironment` interface (type spelling, used structs, counters). The glue is in `Transpiler/IrCppMethodBodies.cs`, and `MethodEmissionPlan.GetIrBodyFor` decides per method whether to take the route.
 

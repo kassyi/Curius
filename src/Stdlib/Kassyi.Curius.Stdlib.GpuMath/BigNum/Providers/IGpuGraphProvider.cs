@@ -30,6 +30,9 @@ public interface IGpuGraphProvider
     /// </summary>
     /// <param name="graphExec">The instantiated <c>cudaGraphExec_t</c> handle.</param>
     /// <param name="stream">The stream on which the graph should be queued.</param>
+    /// <exception cref="NotSupportedException">
+    /// <paramref name="stream"/> is capturing a CUDA graph, which cannot take the launch of another graph.
+    /// </exception>
     void LaunchGraph(IntPtr graphExec, IntPtr stream);
 
     /// <summary>

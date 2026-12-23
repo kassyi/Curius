@@ -64,12 +64,16 @@ public readonly ref struct GpuBigIntArrayView
     /// <param name="index">The zero-based index of the element.</param>
     /// <returns>A view of the element's magnitude with its sign.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="index"/> is outside the view.</exception>
-    public GpuBigIntView GetElement(int index)
+    public GpuBigIntView GetElement(int index) =>
+        CaptureGate.Run(Workspace, this, index,
+            static (self, index) => self.GetElementCore(index));
+
+    private GpuBigIntView GetElementCore(int index)
     {
         var value = Values.GetElement(index);
         var signWord = Signs.GetElement(index);
         var workspace = signWord.Workspace;
-        var isNegative = workspace.Provider.ReadWord(signWord.DevicePointer, stream: workspace.Stream) != 0;
+        var isNegative = workspace.Provider.ReadWord(signWord.DevicePointer, stream: workspace.OperationStream) != 0;
         return new GpuBigIntView(value, isNegative);
     }
 

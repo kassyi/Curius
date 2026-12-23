@@ -18,6 +18,7 @@ import { QueueHintChecks } from "./queue-hint-checks.ts";
 import { SchedulerChecks } from "./scheduler-checks.ts";
 import { FairnessChecks } from "./scheduler-fairness-checks.ts";
 import { HeadroomChecks } from "./scheduler-headroom-checks.ts";
+import { ExclusiveChecks } from "./exclusive-checks.ts";
 import { PriorityChecks } from "./priority-checks.ts";
 import { RealizedRatioChecks } from "./realized-ratio-checks.ts";
 import { StartTurnChecks, StartTurnServerChecks } from "./scheduler-start-turn-checks.ts";
@@ -49,6 +50,7 @@ import {
 import { checkPlacementAndDependencies } from "./self-test-dependencies.ts";
 import { checkGpuTurnsEndToEnd, checkRegrant, checkStart, checkWait } from "./self-test-parts.ts";
 import { checkReconnects } from "./self-test-reconnect.ts";
+import { checkExclusiveRuns } from "./self-test-exclusive.ts";
 import { checkPause } from "./self-test-pause.ts";
 import { checkRestarts } from "./self-test-restart.ts";
 import { checkView } from "./self-test-view.ts";
@@ -268,6 +270,7 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
         ...JobIdChecks,
         ...FairnessChecks,
         ...PriorityChecks,
+        ...ExclusiveChecks,
         ...SchedulerChecks,
         ...HeadroomChecks,
         ...RealizedRatioChecks,
@@ -696,6 +699,10 @@ async function selfTestChecks(options?: { languageFuzz?: number }): Promise<void
       //     that ignores SIGTERM, a setsid grandchild; the marker of one job never reaches another.
       fixture.part = "part 17 (checkCancelLeavesNothing)";
       await checkCancelLeavesNothing(fixture, port + 22);
+
+      // 18. run --exclusive: nothing beside it, and the queue goes on after a failure, a dead client and a release.
+      fixture.part = "part 18 (checkExclusiveRuns)";
+      await checkExclusiveRuns(fixture, port + 24);
     } catch (error) {
       process.stderr.write(`${fixture.part} failed\n${fixture.schedulerLogTail()}`);
       throw error;

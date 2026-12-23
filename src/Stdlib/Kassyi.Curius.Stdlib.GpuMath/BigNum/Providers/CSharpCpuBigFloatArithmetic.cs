@@ -48,7 +48,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
             Array.Clear(resultWords, 0, resultSig.NumWords);
             ToWords(significand, resultWords.AsSpan(0, resultSig.NumWords), resultSig.NumWords);
             context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords,
-                context.Stream);
+                context.OperationStream);
         }
         finally
         {
@@ -82,7 +82,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         try
         {
             context.GpuWorkspace.Provider.CopyDeviceToHost(words, significand.DevicePointer, significand.NumWords,
-                context.Stream);
+                context.OperationStream);
             return ToBigInteger(words.AsSpan(0, significand.NumWords));
         }
         finally
@@ -169,8 +169,8 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var resultWords = ArrayPool<uint>.Shared.Rent(resultSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(leftWords, leftSig.DevicePointer, leftSig.NumWords, context.Stream);
-            context.GpuWorkspace.Provider.CopyDeviceToHost(rightWords, rightSig.DevicePointer, rightSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(leftWords, leftSig.DevicePointer, leftSig.NumWords, context.OperationStream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(rightWords, rightSig.DevicePointer, rightSig.NumWords, context.OperationStream);
 
             var vLeft = ToBigInteger(leftWords.AsSpan(0, leftSig.NumWords));
             var vRight = ToBigInteger(rightWords.AsSpan(0, rightSig.NumWords));
@@ -182,7 +182,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
             if (vProd.IsZero)
             {
                 Array.Clear(resultWords, 0, resultSig.NumWords);
-                context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.Stream);
+                context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.OperationStream);
                 return new GpuFloatResult(0, false);
             }
 
@@ -193,7 +193,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
             var vNormalized = shift >= 0 ? (vProd << shift) : (vProd >> -shift);
 
             ToWords(vNormalized, resultWords.AsSpan(0, resultSig.NumWords), resultSig.NumWords);
-            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.OperationStream);
 
             // eL + eR is computed in long; the exponent of the result must fit in int (#661 §4.1).
             return new GpuFloatResult(checked((int)(tempExp - shift)), tempSign);
@@ -219,8 +219,8 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var rightWords = ArrayPool<uint>.Shared.Rent(rightSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(leftWords, leftSig.DevicePointer, leftSig.NumWords, context.Stream);
-            context.GpuWorkspace.Provider.CopyDeviceToHost(rightWords, rightSig.DevicePointer, rightSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(leftWords, leftSig.DevicePointer, leftSig.NumWords, context.OperationStream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(rightWords, rightSig.DevicePointer, rightSig.NumWords, context.OperationStream);
 
             var vLeft = ToBigInteger(leftWords.AsSpan(0, leftSig.NumWords));
             var vRight = ToBigInteger(rightWords.AsSpan(0, rightSig.NumWords));
@@ -250,7 +250,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
             try
             {
                 ToWords(vQuotient, tempWords.AsSpan(0, tempResult.NumWords), tempResult.NumWords);
-                context.GpuWorkspace.Provider.CopyHostToDevice(tempHandle.DevicePointer, tempWords, tempResult.NumWords, context.Stream);
+                context.GpuWorkspace.Provider.CopyHostToDevice(tempHandle.DevicePointer, tempWords, tempResult.NumWords, context.OperationStream);
             }
             finally
             {
@@ -276,7 +276,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var valueWords = ArrayPool<uint>.Shared.Rent(valueSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.OperationStream);
 
             var vValue = ToBigInteger(valueWords.AsSpan(0, valueSig.NumWords));
 
@@ -301,7 +301,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
             try
             {
                 ToWords(vQuotient, tempWords.AsSpan(0, tempResult.NumWords), tempResult.NumWords);
-                context.GpuWorkspace.Provider.CopyHostToDevice(tempHandle.DevicePointer, tempWords, tempResult.NumWords, context.Stream);
+                context.GpuWorkspace.Provider.CopyHostToDevice(tempHandle.DevicePointer, tempWords, tempResult.NumWords, context.OperationStream);
             }
             finally
             {
@@ -332,14 +332,14 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var resultWords = ArrayPool<uint>.Shared.Rent(resultSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.OperationStream);
 
             var vValue = ToBigInteger(valueWords.AsSpan(0, valueSig.NumWords));
 
             if (vValue.IsZero)
             {
                 Array.Clear(resultWords, 0, resultSig.NumWords);
-                context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.Stream);
+                context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.OperationStream);
                 return new GpuFloatResult(0, false);
             }
 
@@ -365,7 +365,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
             resultExp -= shift;
 
             ToWords(vNormalized, resultWords.AsSpan(0, resultSig.NumWords), resultSig.NumWords);
-            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.OperationStream);
 
             return new GpuFloatResult(resultExp, false);
         }
@@ -392,7 +392,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var resultWords = ArrayPool<uint>.Shared.Rent(resultSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.OperationStream);
 
             var vValue = ToBigInteger(valueWords.AsSpan(0, valueSig.NumWords));
             if (vValue.IsZero)
@@ -421,7 +421,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
             resultExp -= shift;
 
             ToWords(vNormalized, resultWords.AsSpan(0, resultSig.NumWords), resultSig.NumWords);
-            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.OperationStream);
 
             return new GpuFloatResult(resultExp, false);
         }
@@ -442,7 +442,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var valueWords = ArrayPool<uint>.Shared.Rent(valueSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.OperationStream);
             var vValue = ToBigInteger(valueWords.AsSpan(0, valueSig.NumWords));
 
             var (significand, exponent) = BigFloatTranscendentalMath.Exp(
@@ -471,7 +471,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var valueWords = ArrayPool<uint>.Shared.Rent(valueSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.OperationStream);
             var vValue = ToBigInteger(valueWords.AsSpan(0, valueSig.NumWords));
 
             if (vValue.IsZero)
@@ -509,8 +509,8 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         try
         {
             var provider = context.GpuWorkspace.Provider;
-            provider.CopyDeviceToHost(baseWords, baseSig.DevicePointer, baseSig.NumWords, context.Stream);
-            provider.CopyDeviceToHost(exponentWords, exponentSig.DevicePointer, exponentSig.NumWords, context.Stream);
+            provider.CopyDeviceToHost(baseWords, baseSig.DevicePointer, baseSig.NumWords, context.OperationStream);
+            provider.CopyDeviceToHost(exponentWords, exponentSig.DevicePointer, exponentSig.NumWords, context.OperationStream);
             var vBase = ToBigInteger(baseWords.AsSpan(0, baseSig.NumWords));
             var vExponent = ToBigInteger(exponentWords.AsSpan(0, exponentSig.NumWords));
 
@@ -544,7 +544,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
         var resultWords = ArrayPool<uint>.Shared.Rent(resultSig.NumWords);
         try
         {
-            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyDeviceToHost(valueWords, valueSig.DevicePointer, valueSig.NumWords, context.OperationStream);
 
             var vValue = ToBigInteger(valueWords.AsSpan(0, valueSig.NumWords));
             var vDivisor = new BigInteger(divisor);
@@ -554,7 +554,7 @@ public sealed class CSharpCpuBigFloatArithmetic : IGpuBigFloatArithmetic
 
             ToWords(vQuotient, resultWords.AsSpan(0, resultSig.NumWords), resultSig.NumWords);
 
-            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.CopyHostToDevice(resultSig.DevicePointer, resultWords, resultSig.NumWords, context.OperationStream);
 
             return new GpuFloatScalarDivResult(value.Exponent, value.IsNegative, remainder);
         }
