@@ -11,8 +11,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// not have (CURI0130 when no target GPU has it, CURI0131 when only some do, when the targets include PTX or an unknown
 /// GPU, or when only the static shared memory of the kernel, with the bytes that Curius uses, brings it above the limit).
 /// The grid of a cooperative kernel is CURI0135 when the smallest GPU of a target architecture (the largest one when
-/// the smallest is not known) does not hold it at once, and CURI0130 on the CPU dialect when not even the largest does,
-/// which the CPU launch check rejects. Neither is judged for a <c>[CudaImport]</c> method.
+/// the smallest is not known) does not hold it at once, on the CPU dialect too, where the launch check rejects a grid
+/// that not even the largest one holds. It is not judged for a <c>[CudaImport]</c> method.
 /// </summary>
 /// <remarks>
 /// The generated launchers already throw for these values (<c>LaunchLimits.CheckLaunch</c>, and
@@ -148,14 +148,14 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
 
         if (!hasDimensionProblem && !hasGridProblem && kernel.IsCooperativeKernel())
         {
-            ReportCooperativeGrid(context, dimensions, written, sharedMemBytes, name, limits, isCuda);
+            ReportCooperativeGrid(context, dimensions, written, sharedMemBytes, name, limits);
         }
     }
 
     // [WHY] A dimension that is not a constant is at least 1, so the constants give the fewest blocks of the grid and
     // the fewest threads of a block: the launch has at least these blocks, and no more of them fit than counted here
     private static void ReportCooperativeGrid(OperationAnalysisContext context, long[] dimensions,
-        ArgumentSyntax?[] written, long sharedMemBytes, string name, in TargetLimits limits, bool isCuda)
+        ArgumentSyntax?[] written, long sharedMemBytes, string name, in TargetLimits limits)
     {
         long blocks = 1;
         long threadsPerBlock = 1;
@@ -200,18 +200,6 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
                 // No confirmed number, or a block that takes more shared memory than a multiprocessor has: no grid
                 // helps, and ReportSharedMemory names the argument at fault
                 continue;
-            }
-
-            if (!isCuda && capacity.MaxMultiprocessors > 0 && blocks > perMultiprocessor * capacity.MaxMultiprocessors)
-            {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    CuriusDiagnostics.LaunchArgumentOutOfRange,
-                    argument.GetLocation(),
-                    name,
-                    $"the cooperative grid has at least {blocks} blocks; the CPU paths allow at most " +
-                    $"{perMultiprocessor * capacity.MaxMultiprocessors}, as many as fit at once on the largest GPU " +
-                    $"of the target architecture {architecture.Name} (CuriusTargetArchitectures)"));
-                return;
             }
 
             var fits = perMultiprocessor * capacity.MultiprocessorsToWarn;

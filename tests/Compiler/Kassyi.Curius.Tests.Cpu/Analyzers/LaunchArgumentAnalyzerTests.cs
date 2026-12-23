@@ -443,8 +443,9 @@ public class LaunchArgumentAnalyzerTests
         }
     }
 
-    // The grid of a cooperative kernel against the smallest GPU (CURI0135) and, on the CPU dialect, against the largest
-    // one of each target architecture, which the CPU launch check rejects (CURI0130) (#799)
+    // The grid of a cooperative kernel against the smallest GPU of the target architectures (CURI0135). It stays a
+    // warning on the CPU dialect above the largest GPU too, where the CPU launch check throws: the launch may never
+    // run, or the caller may expect the exception (#799)
     [Theory]
     [Scenario(TestScenario.Boundary)]
     // The largest GPU of sm_121 (48 multiprocessors) holds 1152 blocks, the smallest one (40) 960; 6 multiprocessors
@@ -455,9 +456,9 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cpu", null, "Grid", "gridDimX: 96", null, null)]
     [InlineData("Cpu", null, "Grid", "gridDimX: 97", "gridDimX: 97", "CURI0135")]
     [InlineData("Cpu", null, "Grid", "gridDimX: 1152", "gridDimX: 1152", "CURI0135")]
-    [InlineData("Cpu", null, "Grid", "gridDimX: 1153", "gridDimX: 1153", "CURI0130")]
+    [InlineData("Cpu", null, "Grid", "gridDimX: 1153", "gridDimX: 1153", "CURI0135")]
     [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1344", "gridDimX: 1344", "CURI0135")]
-    [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1345", "gridDimX: 1345", "CURI0130")]
+    [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1345", "gridDimX: 1345", "CURI0135")]
     [InlineData("Cuda", "compute_121,sm_121", "Grid", "gridDimX: 960", null, null)]
     [InlineData("Cuda", "compute_121,sm_121", "Grid", "gridDimX: 961", "gridDimX: 961", "CURI0135")]
     // A block of 96 threads takes exactly 3 warps: 16 blocks on each of the 6 multiprocessors
@@ -484,7 +485,7 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cuda", "compute_90,sm_90", "Grid", "gridDimX: 4608", null, null)]
     [InlineData("Cuda", "compute_90,sm_90", "Grid", "gridDimX: 4609", "gridDimX: 4609", "CURI0135")]
     [InlineData("Cpu", "compute_90,sm_90", "Grid", "gridDimX: 4608", null, null)]
-    [InlineData("Cpu", "compute_90,sm_90", "Grid", "gridDimX: 4609", "gridDimX: 4609", "CURI0130")]
+    [InlineData("Cpu", "compute_90,sm_90", "Grid", "gridDimX: 4609", "gridDimX: 4609", "CURI0135")]
     [InlineData("Cpu", "compute_130,sm_130", "Grid", "gridDimX: 100000", null, null)]
     [InlineData("Cpu", null, "Fill", "gridDimX: 100000", null, null)]
     // A dimension that every GPU rejects is reported alone
@@ -522,9 +523,8 @@ public class LaunchArgumentAnalyzerTests
         "The cooperative launch of 'Kernels.Grid' has at least 1000 blocks, but at most 96 fit at once on a target " +
         "GPU sm_86 with 6 multiprocessors (CuriusTargetArchitectures); that GPU rejects the launch")]
     [InlineData("gridDimX: 2000",
-        "The launch of 'Kernels.Grid' always fails: the cooperative grid has at least 2000 blocks; the CPU paths " +
-        "allow at most 1344, as many as fit at once on the largest GPU of the target architecture sm_86 " +
-        "(CuriusTargetArchitectures)")]
+        "The cooperative launch of 'Kernels.Grid' has at least 2000 blocks, but at most 96 fit at once on a target " +
+        "GPU sm_86 with 6 multiprocessors (CuriusTargetArchitectures); that GPU rejects the launch")]
     public async Task LaunchArgument_CooperativeGridMessages_NameTheBlocksAndTheGpu(string arguments, string expected)
     {
         var source = KernelSource + $$"""
