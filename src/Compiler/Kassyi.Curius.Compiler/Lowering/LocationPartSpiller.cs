@@ -15,7 +15,7 @@ internal static class LocationPartSpiller
         Func<ExpressionSyntax, ExpressionSyntax> Spill,
         bool LaterOnly,
         Func<ExpressionSyntax, ExpressionSyntax>? Visit,
-        Func<IdentifierNameSyntax, ExpressionSyntax>? BindRebound);
+        Func<ExpressionSyntax, ExpressionSyntax, ExpressionSyntax>? BindRebound);
 
     /// <summary>
     /// Evaluates the parts of <paramref name="location"/> (the argument at <paramref name="index"/> of
@@ -27,7 +27,8 @@ internal static class LocationPartSpiller
     /// part in turn, right before the part is spilled, so that a split in an index runs after the array is read.
     /// Without it, the splits of the location are already hoisted. <paramref name="bindRebound"/> binds the ref variable
     /// that the location goes through to a reference when a later operand binds it to another variable
-    /// (<see cref="SpilledArguments.IsReboundLater"/>).
+    /// (<see cref="SpilledArguments.IsReboundLater"/>), and the variable that a ref assignment in the location yields; it
+    /// is given the variable with its splits hoisted, and as written.
     /// </remarks>
     public static ExpressionSyntax SpillLocation(
         ExpressionSyntax location,
@@ -37,7 +38,7 @@ internal static class LocationPartSpiller
         Func<ExpressionSyntax, ExpressionSyntax> spill,
         bool laterOnly = false,
         Func<ExpressionSyntax, ExpressionSyntax>? visit = null,
-        Func<IdentifierNameSyntax, ExpressionSyntax>? bindRebound = null) =>
+        Func<ExpressionSyntax, ExpressionSyntax, ExpressionSyntax>? bindRebound = null) =>
         SpillLocation(location, ImmutableArray<ExpressionSyntax>.Empty,
             new Rule(arguments, index, model, spill, laterOnly, visit, bindRebound));
 
@@ -65,6 +66,47 @@ internal static class LocationPartSpiller
             or BaseExpressionSyntax => false,
         _ => null
     };
+
+    /// <summary>
+    /// Evaluates what selects <paramref name="target"/>, the assignment target of kind <paramref name="kind"/> at
+    /// <paramref name="index"/> of <paramref name="arguments"/> (<see cref="DeconstructionTargets.AsArguments"/>), before
+    /// what follows it, and returns the target through the temporaries and references.
+    /// </summary>
+    /// <remarks>The functions are those of the other method.</remarks>
+    public static ExpressionSyntax BindTarget(
+        ExpressionSyntax target,
+        DeconstructionTargetKind kind,
+        SeparatedSyntaxList<ArgumentSyntax> arguments,
+        int index,
+        SemanticModel model,
+        Func<ExpressionSyntax, ExpressionSyntax> spill,
+        Func<ExpressionSyntax, ExpressionSyntax>? visit,
+        Func<ExpressionSyntax, ExpressionSyntax, ExpressionSyntax> bindReference) => kind switch
+    {
+        DeconstructionTargetKind.InPlace or DeconstructionTargetKind.ValueParts =>
+            SpillLocation(target, arguments, index, model, spill, laterOnly: true, visit, bindReference),
+        DeconstructionTargetKind.Reference => bindReference(visit?.Invoke(target) ?? target, target),
+        _ => throw new InvalidOperationException(
+            $"An assignment target of kind {kind} has no lowering: {target.Kind()}.")
+    };
+
+    /// <summary>
+    /// Evaluates the receiver and the indices of <paramref name="access"/>, whose receiver an index binds to another
+    /// variable (<see cref="RefBindings.IsReceiverRebound"/>), in the C# order into temporaries and references.
+    /// </summary>
+    /// <remarks>The functions are those of the first method.</remarks>
+    public static ExpressionSyntax BindElement(
+        ElementAccessExpressionSyntax access,
+        SemanticModel model,
+        Func<ExpressionSyntax, ExpressionSyntax> spill,
+        Func<ExpressionSyntax, ExpressionSyntax>? visit,
+        Func<ExpressionSyntax, ExpressionSyntax, ExpressionSyntax> bindReference)
+    {
+        var argument = SyntaxFactory.Argument(access.WithoutTrivia())
+            .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword));
+        return SpillLocation(access, SyntaxFactory.SingletonSeparatedList(argument), 0, model, spill, laterOnly: true,
+            visit, bindReference);
+    }
 
     // laterParts are the parts of the whole location that C# evaluates after this one. The forms are those of HasParts
     private static ExpressionSyntax SpillLocation(ExpressionSyntax location,
@@ -114,7 +156,10 @@ internal static class LocationPartSpiller
             case IdentifierNameSyntax name when rule is { BindRebound: { } bindRebound, Model: { } model } &&
                                                 SpilledArguments.IsReboundLater(name, laterParts, rule.Arguments,
                                                     rule.Index, model):
-                return bindRebound(name);
+                return bindRebound(name, name);
+            // (r = ref p).P: the ref assignment runs before the operands that follow, which may use r
+            case AssignmentExpressionSyntax { Right: RefExpressionSyntax } when rule.BindRebound is { } bindYielded:
+                return bindYielded(rule.Visit?.Invoke(location) ?? location, location);
             default:
                 // A name, this or base, or a variable that a call or a ref conditional selects: its operands are
                 // evaluated where it stays. A deconstruction never binds a target of a form HasParts does not list

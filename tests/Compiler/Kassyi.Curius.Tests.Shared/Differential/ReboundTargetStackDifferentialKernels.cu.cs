@@ -13,6 +13,12 @@ public partial struct ReboundTargetPlain
         get => X;
         set => X = value;
     }
+
+    public int this[int index]
+    {
+        get => X + index;
+        set => X = value + index * 10;
+    }
 }
 
 [System.Runtime.CompilerServices.InlineArray(2)]
@@ -255,6 +261,241 @@ public static partial class ReboundTargetStackDifferentialKernels
         a.X = 1;
         ref ReboundTargetPlain r = ref a;
         r.Value += (r = ref b).X + Warp.ShuffleSync(Full, 5, 0);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // The split and the rebinding are in one branch of a conditional operator
+    [GpuKernel]
+    public static void ConditionalSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        r.Value = ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1;
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // A compound assignment whose value splits in one branch
+    [GpuKernel]
+    public static void ConditionalCompoundSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        r.Value += ThreadIndex.X >= 0 ? (r = ref b).X + Warp.ShuffleSync(Full, 5, 0) : 1;
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // The condition binds r again, a branch splits
+    [GpuKernel]
+    public static void ConditionSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        r.Value = (r = ref b).X == 0 ? Warp.ShuffleSync(Full, 5, 0) : 1;
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // The left operand of && binds r again, the right one splits
+    [GpuKernel]
+    public static void LogicalAndSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        r.Value = (r = ref b).X == 0 && Warp.ShuffleSync(Full, 5, 0) == 5 ? 5 : 1;
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // The left operand of || binds r again, the right one splits
+    [GpuKernel]
+    public static void LogicalOrSetterTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        ref ReboundTargetPlain r = ref a;
+        r.Value = (r = ref b).X != 0 || Warp.ShuffleSync(Full, 5, 0) == 5 ? 5 : 1;
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // An index of the target binds r before the split: the element is one of a
+    [GpuKernel]
+    public static void IndexTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetInlineInt2 a = default;
+        ReboundTargetInlineInt2 b = default;
+        ref ReboundTargetInlineInt2 r = ref a;
+        r[(r = ref b)[0] + Warp.ShuffleSync(Full, 1, 0)] = 5;
+        result[ThreadIndex.X] = a[1] * 100 + b[1] * 10;
+    }
+
+    // An increment of such an element
+    [GpuKernel]
+    public static void IndexIncrementTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetInlineInt2 a = default;
+        ReboundTargetInlineInt2 b = default;
+        ref ReboundTargetInlineInt2 r = ref a;
+        r[(r = ref b)[0] + Warp.ShuffleSync(Full, 1, 0)]++;
+        result[ThreadIndex.X] = a[1] * 100 + b[1] * 10;
+    }
+
+    // A compound assignment to such an element
+    [GpuKernel]
+    public static void IndexCompoundTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetInlineInt2 a = default;
+        ReboundTargetInlineInt2 b = default;
+        ref ReboundTargetInlineInt2 r = ref a;
+        r[(r = ref b)[0] + Warp.ShuffleSync(Full, 1, 0)] += 4;
+        result[ThreadIndex.X] = a[1] * 100 + b[1] * 10;
+    }
+
+    // The index splits in one branch of a conditional operator
+    [GpuKernel]
+    public static void IndexConditionalTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetInlineInt2 a = default;
+        ReboundTargetInlineInt2 b = default;
+        ref ReboundTargetInlineInt2 r = ref a;
+        r[ThreadIndex.X >= 0 ? (r = ref b)[0] + Warp.ShuffleSync(Full, 1, 0) : 0] = 5;
+        result[ThreadIndex.X] = a[1] * 100 + b[1] * 10;
+    }
+
+    // A read of such an element
+    [GpuKernel]
+    public static void IndexReadKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetInlineInt2 a = default;
+        ReboundTargetInlineInt2 b = default;
+        a[1] = 4;
+        ref ReboundTargetInlineInt2 r = ref a;
+        int d = r[(r = ref b)[0] + Warp.ShuffleSync(Full, 1, 0)];
+        result[ThreadIndex.X] = a[1] * 100 + b[1] * 10 + d;
+    }
+
+    // A read through a read-only reference
+    [GpuKernel]
+    public static void IndexReadOnlyReadKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetInlineInt2 a = default;
+        ReboundTargetInlineInt2 b = default;
+        a[1] = 4;
+        ref readonly ReboundTargetInlineInt2 r = ref a;
+        int d = r[(r = ref b)[0] + Warp.ShuffleSync(Full, 1, 0)];
+        result[ThreadIndex.X] = a[1] * 100 + b[1] * 10 + d;
+    }
+
+    // The setter of an indexer, whose index binds r before the split
+    [GpuKernel]
+    public static void IndexerTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        ref ReboundTargetPlain r = ref a;
+        r[(r = ref b).X + Warp.ShuffleSync(Full, 1, 0)] = 5;
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // The target binds r, which the value reads
+    [GpuKernel]
+    public static void SetterOfRebindingTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        b.X = 3;
+        ref ReboundTargetPlain r = ref a;
+        (r = ref b).Value = r.X + Warp.ShuffleSync(Full, 5, 0);
+        result[ThreadIndex.X] = a.X * 100 + b.X * 10;
+    }
+
+    // The target binds r, which a branch of the value reads
+    [GpuKernel]
+    public static void SetterOfRebindingConditionalTargetKernel(int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        ReboundTargetPlain a = default;
+        ReboundTargetPlain b = default;
+        a.X = 1;
+        b.X = 3;
+        ref ReboundTargetPlain r = ref a;
+        (r = ref b).Value = ThreadIndex.X >= 0 ? r.X + Warp.ShuffleSync(Full, 5, 0) : 1;
         result[ThreadIndex.X] = a.X * 100 + b.X * 10;
     }
 

@@ -63,6 +63,31 @@ internal static class RefBindings
     }
 
     /// <summary>
+    /// Whether the target or the value of <paramref name="assignment"/> holds a ref assignment
+    /// (<c>r.P = (r = ref p).X + 1</c>, <c>(r = ref p).P = r.X + 1</c>), so that the order of the two decides which
+    /// variable the other one uses. Not for a ref assignment itself (<c>r = ref p</c>).
+    /// </summary>
+    public static bool HoldsRefAssignment(AssignmentExpressionSyntax assignment) =>
+        assignment.Right is not RefExpressionSyntax &&
+        assignment.DescendantNodes()
+            .AsStackEnumerable()
+            .Any(static node => node is AssignmentExpressionSyntax { Right: RefExpressionSyntax });
+
+    /// <summary>
+    /// Whether <paramref name="variable"/>, a ref variable or the ref assignment that yields one, refers to a variable
+    /// that C# does not let it write (<c>ref readonly</c>, <c>in</c>).
+    /// </summary>
+    public static bool IsReadOnlyReference(ExpressionSyntax variable, SemanticModel model)
+    {
+        var name = variable.UnwrapParentheses() is AssignmentExpressionSyntax { Right: RefExpressionSyntax } binding
+            ? binding.Left
+            : variable;
+        return model.GetSymbol(name.UnwrapParentheses()) is
+            ILocalSymbol { RefKind: RefKind.RefReadOnly } or
+            IParameterSymbol { RefKind: RefKind.In or RefKind.RefReadOnlyParameter };
+    }
+
+    /// <summary>
     /// Whether nothing reads the value of <paramref name="assignment"/>: a statement, or an initializer or incrementor
     /// of a <c>for</c>.
     /// </summary>

@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Ir.Splitting;
+
 namespace Kassyi.Curius.Compiler.Lowering;
 
 /// <summary>
@@ -29,6 +31,12 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
 {
     private readonly LoweringTempNames _names = names ?? new LoweringTempNames();
     private readonly SemanticModel? _semanticModel = semanticModel;
+
+    /// <summary>
+    /// Where the temporaries of the method live. A target is bound to a reference only on the stack models: the frame
+    /// of a state machine cannot hold it across a split.
+    /// </summary>
+    internal IrSpillForm Form { get; init; } = IrSpillForm.Frame;
 
     /// <summary>Rewrites the conditional operators in the block that need it.</summary>
     public BlockSyntax Rewrite(BlockSyntax block) =>
@@ -95,6 +103,18 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
                 continue;
             }
 
+            // The statement goes back with its target bound: the conditional is found again on the next round
+            if (TryBindBeforeConditional(statement, conditional, out var binding, out var boundStatement))
+            {
+                pending.Push(boundStatement);
+                for (var i = binding.Length - 1; i >= 0; i--)
+                {
+                    pending.Push(binding[i]);
+                }
+
+                continue;
+            }
+
             if (conditional is BinaryExpressionSyntax logical && IsUserDefined(logical))
             {
                 var (targetPrefix, spilledLeft) = SpillAssignmentTarget(statement, logical);
@@ -145,6 +165,101 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
             Test: not null
         };
 
+    // [WHY] C# finds the variable of a target before any part of the value runs, and the receiver of an element before
+    // its indices. The conditional moves in front of the statement here, before WarpInstructionRewriter binds them, so a
+    // ref assignment in a branch (r.P = c ? (r = ref p).X + S() : 1) would move the store to p. What stands around the
+    // conditional is bound first, the outermost one first, by the rule of that pass
+    private bool TryBindBeforeConditional(StatementSyntax statement, ExpressionSyntax conditional,
+        out ImmutableArray<StatementSyntax> prefix, [NotNullWhen(true)] out StatementSyntax? boundStatement)
+    {
+        prefix = [];
+        boundStatement = null;
+        if (Form != IrSpillForm.Stack || _semanticModel is not { } model)
+        {
+            return false;
+        }
+
+        ExpressionSyntax? target = null;
+        for (var node = conditional.Parent; node != null && node != statement; node = node.Parent)
+        {
+            if (FindBoundBefore(node, conditional, model) is { } location)
+            {
+                target = location;
+            }
+        }
+
+        if (target == null)
+        {
+            return false;
+        }
+
+        // Marked, since the statement comes back here: a location is bound once
+        var (declarations, bound) = Bind(target, model);
+        prefix = declarations;
+        boundStatement = statement.ReplaceNode(target, bound
+            .WithTriviaFrom(target)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.BoundTargetAnnotationKind)));
+        return true;
+    }
+
+    // The location in node that C# finds before the conditional runs, where a ref assignment makes the order visible:
+    // the target of an assignment whose value holds the conditional, or an element whose index holds it
+    private static ExpressionSyntax? FindBoundBefore(SyntaxNode node, ExpressionSyntax conditional,
+        SemanticModel model) => node switch
+    {
+        AssignmentExpressionSyntax { Left: not TupleExpressionSyntax } assignment when
+            !assignment.Left.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind) &&
+            IsDescendant(conditional, assignment.Right) && RefBindings.HoldsRefAssignment(assignment) &&
+            DeconstructionTargets.ClassifySingle(assignment.Left, model) != DeconstructionTargetKind.Unknown =>
+            assignment.Left,
+        ElementAccessExpressionSyntax access when
+            !access.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind) &&
+            IsDescendant(conditional, access.ArgumentList) && RefBindings.IsReceiverRebound(access, model) => access,
+        _ => null
+    };
+
+    // ref var __curius_ref_<n> = ref r; and the location through it, with its parts in temporaries
+    private (ImmutableArray<StatementSyntax> Declarations, ExpressionSyntax Location) Bind(ExpressionSyntax location,
+        SemanticModel model)
+    {
+        var declarations = ImmutableArray.CreateBuilder<StatementSyntax>();
+        var bound = location.Parent is AssignmentExpressionSyntax assignment && assignment.Left == location
+            ? LocationPartSpiller.BindTarget(location, DeconstructionTargets.ClassifySingle(location, model),
+                DeconstructionTargets.AsArguments([location], assignment.Right), 0, model, Declare, visit: null,
+                DeclareReference)
+            : location is ElementAccessExpressionSyntax access
+                ? LocationPartSpiller.BindElement(access, model, Declare, visit: null, DeclareReference)
+                : throw new InvalidOperationException($"A {location.Kind()} is not bound before a conditional.");
+        return (declarations.ToImmutable(), bound);
+
+        ExpressionSyntax Declare(ExpressionSyntax part) => DeclarePart(part, declarations);
+
+        ExpressionSyntax DeclareReference(ExpressionSyntax variable, ExpressionSyntax original)
+        {
+            var name = _names.NextReference();
+            declarations.Add(LoweringSyntax.DeclareReference(name, variable.WithoutTrivia(), original,
+                model.Compilation, RefBindings.IsReadOnlyReference(original, model)));
+            return LoweringSyntax.ReferenceTo(name, original, model.Compilation);
+        }
+    }
+
+    // var __curius_arg_temp_<n> = <part of a target>;
+    private IdentifierNameSyntax DeclarePart(ExpressionSyntax part,
+        ImmutableArray<StatementSyntax>.Builder declarations)
+    {
+        var compilation = _semanticModel?.Compilation;
+        var name = _names.NextArgument();
+        declarations.Add(LoweringSyntax.DeclareTemporary(
+            name,
+            part.WithoutTrivia().WithSpilledTypeSpanFrom(part, compilation),
+            part,
+            compilation,
+            new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
+        return SyntaxFactory.IdentifierName(name)
+            .WithSpilledTypeSpanFrom(part, compilation)
+            .WithTriviaFrom(part);
+    }
+
     // Spills the parts of a simple assignment's target (indices, array or pointer receiver, pointer of *p / p->F)
     // before a user-defined && or || in its right operand, so C# evaluates the target parts before the left operand
     // while keeping any element check on the final store
@@ -172,25 +287,12 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
             ]
         );
         var prefix = ImmutableArray.CreateBuilder<StatementSyntax>();
-        var compilation = _semanticModel?.Compilation;
         var spilledLeft = LocationPartSpiller.SpillLocation(
             assignment.Left,
             arguments,
             0,
             _semanticModel,
-            expression =>
-            {
-                var tempName = _names.NextArgument();
-                prefix.Add(LoweringSyntax.DeclareTemporary(
-                    tempName,
-                    expression.WithoutTrivia().WithSpilledTypeSpanFrom(expression, compilation),
-                    expression,
-                    compilation,
-                    new SyntaxAnnotation(LoweringAnnotations.ArgumentTempAnnotationKind)));
-                return SyntaxFactory.IdentifierName(tempName)
-                    .WithSpilledTypeSpanFrom(expression, compilation)
-                    .WithTriviaFrom(expression);
-            });
+            expression => DeclarePart(expression, prefix));
         return prefix.Count == 0
             ? (ImmutableArray<StatementSyntax>.Empty, null)
             : (prefix.ToImmutable(), spilledLeft);
