@@ -1,6 +1,6 @@
 namespace Kassyi.Curius.Compiler.Generators;
 
-/// <summary>Represents a diagnostic definition entry read from diagnostics.yml.</summary>
+/// <summary>Represents a diagnostic definition entry read from diagnostics.yml or provisional.yml.</summary>
 public sealed class DiagnosticDefinition
 {
     /// <summary>Gets or sets the identifier name for the diagnostic descriptor property.</summary>
@@ -32,6 +32,15 @@ public sealed class DiagnosticDefinition
 
     /// <summary>Gets or sets a value indicating whether this diagnostic is obsolete.</summary>
     public bool IsObsolete
+    {
+        get; set;
+    }
+
+    /// <summary>Gets or sets the optional address of a page about the diagnostic.</summary>
+    public string HelpLinkUri { get; set; } = "";
+
+    /// <summary>Gets or sets a value indicating whether the user cannot suppress the diagnostic or change its severity.</summary>
+    public bool IsNotConfigurable
     {
         get; set;
     }

@@ -1198,7 +1198,6 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels
 new global::Kassyi.Curius.Core.ManagedRaceSite("LocalFunctionAcrossStatesKernels.cs", 65, 9, "UnreachableFirstUseKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.ReadWrite),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__UnreachableFirstUseKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__UnreachableFirstUseKernel);
-#pragma warning restore CS0162
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_UnreachableFirstUseKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy data);
@@ -3043,6 +3042,8 @@ private unsafe delegate void __curius_delegate_SyncGridBodyKernel(uint gridDimX,
 public static unsafe void LaunchSyncGridBodyKernel(global::System.Int32[] data, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", "it reaches Gpu.SyncGrid(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
@@ -3210,6 +3211,8 @@ public static unsafe void LaunchSyncGridBodyKernelPtr(global::Kassyi.Curius.Runt
 {
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("LocalFunctionAcrossStatesKernels.SyncGridBodyKernel", "LaunchSyncGridBodyKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchSyncGridBodyKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchSyncGridBodyKernelPtr", "LaunchSyncGridBodyKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Syntax__LocalFunctionAcrossStatesKernels__SyncGridBodyKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Syntax.LocalFunctionAcrossStatesKernels.__curius_host.__curius_sites.Table);

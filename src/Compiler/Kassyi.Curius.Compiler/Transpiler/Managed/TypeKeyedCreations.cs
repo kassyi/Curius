@@ -35,8 +35,7 @@ internal static class TypeKeyedCreations
         };
         if (called is { } constructor &&
             StructConstructorEmitter.IsEmittedStructConstructor(constructor, model.Compilation) &&
-            ManagedTypeKeyedMembers.AsScopeStruct(constructor.ContainingType, model.Compilation) is { } constructed &&
-            SharedMemoryReach.MayReach(constructor, model.Compilation))
+            ManagedTypeKeyedMembers.GetScopeStruct(constructor, model.Compilation) is { } constructed)
         {
             first = constructed;
         }

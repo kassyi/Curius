@@ -31,7 +31,7 @@ During the build, the source generator of the `Kassyi.Curius.Compiler` package (
 | Barriers, warp collectives & sync | `CURI0030`, `CURI0037`, `CURI0039`–`CURI0045`, `CURI0061`–`CURI0062`, `CURI0083`–`CURI0084`, `CURI0095`, `CURI0120`–`CURI0121`, `CURI0132` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Shared memory, WMMA & async copy | `CURI0013`, `CURI0063`, `CURI0069`, `CURI0074`–`CURI0077`, `CURI0116`–`CURI0117`, `CURI0128`–`CURI0129` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Resource ownership & host lifecycle | `CURI0005`, `CURI0015`, `CURI0020`–`CURI0029`, `CURI0049`–`CURI0051`, `CURI0067`–`CURI0068` | [Diagnostics Catalog](diagnostics/00_index.md) |
-| Launchers, exports & native API | `CURI0018`, `CURI0031`, `CURI0036`, `CURI0052`–`CURI0059`, `CURI0088`–`CURI0090`, `CURI0106`–`CURI0114`, `CURI0130`–`CURI0131` | [Diagnostics Catalog](diagnostics/00_index.md) |
+| Launchers, exports & native API | `CURI0018`, `CURI0031`, `CURI0036`, `CURI0052`–`CURI0059`, `CURI0088`–`CURI0090`, `CURI0106`–`CURI0114`, `CURI0130`–`CURI0131`, `CURI0135` | [Diagnostics Catalog](diagnostics/00_index.md) |
 | Compiler limits & analyzer rules | `CURI0048`, `CURI0102`–`CURI0103`, `SLQ0001`, `RS0030` | [Diagnostics Catalog](diagnostics/00_index.md) |
 
 ---
