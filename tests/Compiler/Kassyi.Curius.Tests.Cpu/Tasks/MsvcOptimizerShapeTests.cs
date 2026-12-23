@@ -59,7 +59,7 @@ public sealed class MsvcOptimizerShapeTests
             }
 
             Assert.True(
-                toolchain.TryCompileCppToSharedLibrary(source, library, "x64", log),
+                toolchain.TryCompileCppToSharedLibrary(source, library, "x64", runsOnNativeStacks: false, log),
                 string.Join(Environment.NewLine, engine.LoggedErrors));
 
             var handle = NativeLibrary.Load(library);

@@ -1,4 +1,4 @@
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -10,8 +10,9 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// A store through a <c>ref</c> variable that a later target or the value binds to another variable, with a split in
-/// the value, on the CPU paths with both barrier models on stacks and on CUDA. Every thread shuffles from lane 0, which
-/// passes the same value, so the C# of one thread alone defines the result: the digits are the values of the variables.
+/// the value, on the CPU paths on stacks and on CUDA. The digits of the result are the values of the variables. In all
+/// kernels but the <c>PerLane</c> ones every thread shuffles from lane 0, which passes the same value, so the C# of one
+/// thread alone defines the result.
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -104,6 +105,12 @@ public class ReboundTargetStackDifferentialTests
             6021),
         ["SimpleTarget"] = Case(nameof(K.SimpleTargetKernel),
             static (r, c) => K.LaunchSimpleTargetKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX), 500),
+        ["PerLaneValue"] = Case(nameof(K.PerLaneValueKernel),
+            static (r, c) => K.LaunchPerLaneValueKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => (Rows - t) * 1000 + 3),
+        ["PerLaneValueWithoutMask"] = Case(nameof(K.PerLaneValueWithoutMaskKernel),
+            static (r, c) => K.LaunchPerLaneValueWithoutMaskKernel(r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static t => (Rows - t) * 1000 + 3),
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);
@@ -114,7 +121,10 @@ public class ReboundTargetStackDifferentialTests
     public void Kernel_RefVariableReboundAfterTheTarget_StoresToTheVariableNamedFirst(string name) =>
         DifferentialRunner.Run(s_cases[name]);
 
-    private static DifferentialCase Case(string kernel, Action<int[], LaunchShape> launch, int expected)
+    private static DifferentialCase Case(string kernel, Action<int[], LaunchShape> launch, int expected) =>
+        Case(kernel, launch, _ => expected);
+
+    private static DifferentialCase Case(string kernel, Action<int[], LaunchShape> launch, Func<int, int> expected)
     {
         return new DifferentialCase($"{nameof(ReboundTargetStackDifferentialKernels)}.{kernel}")
         {
@@ -122,7 +132,14 @@ public class ReboundTargetStackDifferentialTests
             Seeds = [0],
             Inputs = static (_, shape) => new DiffBuffers().Out<int>("result", shape.Rows, OutputPolicy.Exact),
             Launch = (buffers, shape) => launch(buffers.Get<int>("result"), shape),
-            Reference = (buffers, shape) => Array.Fill(buffers.Get<int>("result"), expected, 0, shape.Rows),
+            Reference = (buffers, shape) =>
+            {
+                var result = buffers.Get<int>("result");
+                for (int t = 0; t < shape.Rows; t++)
+                {
+                    result[t] = expected(t);
+                }
+            },
         };
     }
 }

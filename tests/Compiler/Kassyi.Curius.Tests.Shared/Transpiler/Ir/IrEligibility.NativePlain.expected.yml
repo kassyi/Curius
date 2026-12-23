@@ -272,12 +272,14 @@
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "Generic.Step", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "Nested.Step", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.Step", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeBase.Scale", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeCallers.OtherClassChainKernel", kind: "Kernel", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeCallers.OtherClassKernel", kind: "Kernel", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeCallers.OtherClassWarpKernel", kind: "Kernel", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeCallers.PointerFrameKernel", kind: "Kernel", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeCallers.SpillOtherClassKernel", kind: "Kernel", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeCallers.UnsafeStructFrameKernel", kind: "Kernel", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeDerived.DerivedClassKernel", kind: "Kernel", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.Build", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeKernels.Exchange", kind: "SuspendingDeviceFunction", count: 1}

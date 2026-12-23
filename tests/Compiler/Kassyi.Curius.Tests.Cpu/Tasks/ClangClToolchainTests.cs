@@ -42,8 +42,9 @@ public class ClangClToolchainTests
         Assert.Equal(ToolchainPreparationResult.Ready, toolchain.PrepareEnvironment(["x64"], log));
         var source = ctx.CreateDummySource("kernel.cpp", "// source");
         var obj = Path.Combine(objectDir, "kernel.obj");
-        return toolchain.TryCompileToObject(source, obj, "x64", log) &&
-               toolchain.TryLinkSharedLibrary([obj], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", log);
+        return toolchain.TryCompileToObject(source, obj, "x64", runsOnNativeStacks: false, log) &&
+               toolchain.TryLinkSharedLibrary(
+                   [obj], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", runsOnNativeStacks: false, log);
     }
 
     [Theory]
@@ -55,7 +56,7 @@ public class ClangClToolchainTests
         using var ctx = new CompileTaskTestContext();
         var toolchain = ctx.CreateClangClToolchain(set);
 
-        var args = toolchain.BuildCompileObjectArguments("a.cpp", "a.obj", "x64");
+        var args = toolchain.BuildCompileObjectArguments("a.cpp", "a.obj", "x64", runsOnNativeStacks: false);
 
         foreach (var flag in new[]
                  {
@@ -128,12 +129,12 @@ public class ClangClToolchainTests
         Assert.True(CompileAndLink(ctx, v3, objDir));
         Assert.Single(ClangClCalls(ctx), c => c.Arguments.Contains("curius-cpu-guard.cpp", StringComparison.Ordinal));
 
-        Assert.True(v3.TryLinkSharedLibrary([Path.Combine(objDir, "kernel.obj")], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", log));
+        Assert.True(v3.TryLinkSharedLibrary([Path.Combine(objDir, "kernel.obj")], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", runsOnNativeStacks: false, log));
         Assert.Single(ClangClCalls(ctx), c => c.Arguments.Contains("curius-cpu-guard.cpp", StringComparison.Ordinal));
 
         var v4 = ctx.CreateClangClToolchain(NativeInstructionSet.X8664V4);
         Assert.Equal(ToolchainPreparationResult.Ready, v4.PrepareEnvironment(["x64"], log));
-        Assert.True(v4.TryLinkSharedLibrary([Path.Combine(objDir, "kernel.obj")], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", log));
+        Assert.True(v4.TryLinkSharedLibrary([Path.Combine(objDir, "kernel.obj")], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", runsOnNativeStacks: false, log));
         Assert.True(File.Exists(Path.Combine(objDir, "curius-cpu-guard-v4.obj")));
         Assert.Equal(2, ClangClCalls(ctx).Count(c => c.Arguments.Contains("curius-cpu-guard.cpp", StringComparison.Ordinal)));
     }

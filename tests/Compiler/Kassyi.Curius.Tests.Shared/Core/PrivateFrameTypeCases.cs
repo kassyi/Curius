@@ -58,6 +58,11 @@ internal static class PrivateFrameTypeCases
         static (data, result) => PrivateFrameTypeCallers.LaunchPointerFrameKernel(data, result, blockDimX: 4),
         [8, 13, 18, 23]);
 
+    // 5v + 3, the same struct frame with no pointer kept across the barrier
+    public static readonly PrivateFrameTypeCase UnsafeStructFrame = new(
+        static (data, result) => PrivateFrameTypeCallers.LaunchUnsafeStructFrameKernel(data, result, blockDimX: 4),
+        [8, 13, 18, 23]);
+
     // 6v + 1, a private struct returned by one suspending function and passed to another
     public static readonly PrivateFrameTypeCase StructParameter = new(
         static (data, result) => PrivateFrameTypeKernels.LaunchStructParameterKernel(data, result, blockDimX: 4),
