@@ -100,7 +100,7 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                     .WithRight(BindElements(assignment.Right, prefix, CountBoundElements(assignment))),
             AssignmentExpressionSyntax compound => compound.WithLeft(BindTargets(compound, prefix)),
             ElementAccessExpressionSyntax element => BindElement(element, prefix),
-            TupleExpressionSyntax tuple => BindElements(tuple, prefix, int.MaxValue),
+            TupleExpressionSyntax tuple => BindElements(tuple, prefix, CountBoundElements(tuple)),
             _ => expression
         };
         return prefix.Count == count ? expression : bound;
@@ -289,6 +289,28 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
             ? int.MaxValue
             : HeldTargets.FindFirstElementInPlace(assignment, model);
 
+    // [WHY] The literal that an assignment deconstructs is visited after it as an expression of its own. The elements
+    // that the assignment left in the statement stay there then too
+    private int CountBoundElements(TupleExpressionSyntax tuple)
+    {
+        if (DeconstructionTargets.FindDeconstructionOf(tuple) is not { } assignment || !IsBound(assignment))
+        {
+            return int.MaxValue;
+        }
+
+        var count = CountBoundElements(assignment);
+        if (count == int.MaxValue)
+        {
+            return count;
+        }
+
+        // A literal under a cast is one element of the whole one, whose own elements the assignment did not visit
+        var element = DeconstructionTargets.Elements(assignment.Right)
+            .AsStackEnumerable()
+            .IndexOf(tuple, static (value, literal) => value.Contains(literal));
+        return element >= 0 && element < count ? int.MaxValue : 0;
+    }
+
     private static bool IsSelectedByReference(ExpressionSyntax leaf, SemanticModel model) =>
         DeconstructionTargets.Classify(leaf, model) is DeconstructionTargetKind.Reference
             or DeconstructionTargetKind.SetterOfReference;
@@ -336,10 +358,11 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                                                        !selecting.ArgumentList.Contains(split));
     }
 
+    // An argument that reads nothing (ThreadIndex.X) is the same after the split: it needs no field in the frame
     private ExpressionSyntax SpillSelection(ExpressionSyntax target, SeparatedSyntaxList<ArgumentSyntax> arguments,
         int index, ImmutableArray<StatementSyntax>.Builder prefix, bool firstSelectionOnly) =>
-        LocationPartSpiller.SpillSelection(target, arguments, index, model, part => Spill(part, prefix),
-            firstSelectionOnly);
+        LocationPartSpiller.SpillSelection(target, arguments, index, model,
+            part => ExpressionEffects.Of(part, model).IsEmpty ? part : Spill(part, prefix), firstSelectionOnly);
 
     // The call that selects the variable that the target is, or is a member or an element of: Slot(a, i).F[k]
     private static InvocationExpressionSyntax? FindSelectingCall(ExpressionSyntax target) => target switch
@@ -437,19 +460,20 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     private ExpressionSyntax BindElements(ExpressionSyntax value, ImmutableArray<StatementSyntax>.Builder prefix,
         int count)
     {
-        if (GetTupleLiteral(value) is not { } tuple)
+        var elements = DeconstructionTargets.Elements(value);
+        if (elements.IsEmpty)
         {
             return value;
         }
 
-        var elements = DeconstructionTargets.Leaves(tuple);
         var arguments = SyntaxFactory.SeparatedList(ImmutableArray.CreateRange(elements,
             static element => SyntaxFactory.Argument(element.WithoutTrivia())));
         var lastSplit = FindLastSplit(elements);
         var bound = new Dictionary<SyntaxNode, SyntaxNode>();
         for (var i = 0; i < Math.Min(lastSplit, count); i++)
         {
-            if (!SpilledArguments.CanStayInPlace(elements[i], arguments, i, model, laterOnly: true))
+            if (!IsConditionTemporary(elements[i]) &&
+                !SpilledArguments.CanStayInPlace(elements[i], arguments, i, model, laterOnly: true))
             {
                 bound[elements[i]] = Spill(elements[i], prefix);
             }
@@ -458,16 +482,11 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         return value.ReplaceNodes(bound.Keys, (element, _) => bound[element]);
     }
 
-    // A tuple literal inside parentheses, x! and casts, whose conversions run after its elements
-    private static TupleExpressionSyntax? GetTupleLiteral(ExpressionSyntax value) => value switch
-    {
-        TupleExpressionSyntax tuple => tuple,
-        ParenthesizedExpressionSyntax parenthesized => GetTupleLiteral(parenthesized.Expression),
-        PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed =>
-            GetTupleLiteral(suppressed.Operand),
-        CastExpressionSyntax cast => GetTupleLiteral(cast.Expression),
-        _ => null
-    };
+    // Whether an element is the temporary of a conditional expression that was written as an if: nothing writes it after
+    // the if, so it needs no second temporary
+    private static bool IsConditionTemporary(ExpressionSyntax element) =>
+        element.UnwrapParentheses() is IdentifierNameSyntax name &&
+        LoweringTempNames.IsConditionTemp(name.Identifier.ValueText);
 
     // The index of the last expression that holds a split, or -1
     private static int FindLastSplit(ImmutableArray<ExpressionSyntax> expressions)

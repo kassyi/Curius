@@ -82,10 +82,17 @@ internal static class HeldTargets
     }
 
     /// <summary>
-    /// The index of the first element of the tuple literal that <paramref name="assignment"/> deconstructs which the state
-    /// machine leaves in the statement, with every element after it, because it writes the span variable of a target
-    /// (<see cref="SpanTargetRewrites.KeepsWriteOf"/>); <see cref="int.MaxValue"/> when there is none.
+    /// The index of the first element of the tuple literal that <paramref name="assignment"/> deconstructs
+    /// (<see cref="DeconstructionTargets.Elements"/>) which the state machine leaves in the statement, with every element
+    /// after it; <see cref="int.MaxValue"/> when there is none.
     /// </summary>
+    /// <remarks>
+    /// [WHY] An element in a temporary runs in front of the statement, so before what the targets still evaluate there:
+    /// a held target and those after it, or the element of a span variable that is selected again
+    /// (<see cref="SpanTargetRewrites.KeepsWriteOf"/>). C# runs the element after them, so it moves only when neither
+    /// sees what the other writes. The order of a write and an exception is not kept: leaving a write in place for it
+    /// would run the write after a later split.
+    /// </remarks>
     /// <param name="assignment">An assignment of the source, or one of a lowered tree that maps to it.</param>
     /// <param name="model">A semantic model of the compilation.</param>
     public static int FindFirstElementInPlace(AssignmentExpressionSyntax assignment, SemanticModel model)
@@ -95,13 +102,27 @@ internal static class HeldTargets
             return int.MaxValue;
         }
 
-        var values = GetValues(operation, sourceModel);
+        var elements = operation.Syntax is AssignmentExpressionSyntax source
+            ? DeconstructionTargets.Elements(source.Right)
+            : ImmutableArray<ExpressionSyntax>.Empty;
         var first = int.MaxValue;
-        foreach (var target in CollectTargets(operation.Target))
+        var targets = CollectTargets(operation.Target);
+        var held = FindFirst(assignment, model) ?? new HeldTarget(0, BindsArguments: false);
+        for (var i = 0; i < targets.Length; i++)
         {
-            if (FindSpanElement(target) is { } element)
+            if (i >= held.Index)
             {
-                var index = values
+                var effects = EffectsInPlace(targets[i], held.BindsArguments && i == held.Index, sourceModel);
+                var index = elements
+                    .AsStackEnumerable()
+                    .IndexOf((effects, sourceModel),
+                        static (value, s) => s.effects.DataInterferesWith(ExpressionEffects.Of(value, s.sourceModel)));
+                first = index < 0 ? first : Math.Min(first, index);
+            }
+
+            if (FindSpanElement(targets[i]) is { } element)
+            {
+                var index = elements
                     .AsStackEnumerable()
                     .IndexOf((element, sourceModel),
                         static (value, s) => SpanTargetRewrites.KeepsWriteOf(value, s.element, s.sourceModel));
@@ -110,6 +131,74 @@ internal static class HeldTargets
         }
 
         return first;
+    }
+
+    // What a target that stays in the statement evaluates there: all of it, or the call that selects it and the indices
+    // around the call when the arguments are in temporaries
+    private static ExpressionEffects EffectsInPlace(IOperation target, bool bindsArguments, SemanticModel model)
+    {
+        if (!bindsArguments || FindSelection(target) is not { } selection)
+        {
+            var unknown = default(VariableSet);
+            unknown.AddUnknown();
+            return target.Syntax is ExpressionSyntax location
+                ? ExpressionEffects.OfLocation(location, model)
+                : new ExpressionEffects(unknown, unknown);
+        }
+
+        var (method, instance, arguments) = selection switch
+        {
+            IInvocationOperation call => (call.TargetMethod, call.Instance, call.Arguments),
+            IPropertyReferenceOperation { Property.GetMethod: { } getter } property =>
+                (getter, property.Instance, property.Arguments),
+            _ => throw new InvalidOperationException($"A selection of kind {selection.Kind} binds no arguments.")
+        };
+        var effects = AddVariable(ExpressionEffects.OfCall(method, referenceArgument: null, model), instance);
+        foreach (var argument in arguments)
+        {
+            if (argument.Parameter is { RefKind: not RefKind.None })
+            {
+                effects = AddVariable(effects, argument.Value);
+            }
+        }
+
+        foreach (var index in IndicesAround(selection))
+        {
+            effects = effects.Union(ExpressionEffects.Of(index, model));
+        }
+
+        return effects;
+
+        // A variable that the call may read and write
+        ExpressionEffects AddVariable(in ExpressionEffects current, IOperation? variable)
+        {
+            if (variable?.Syntax is not ExpressionSyntax location)
+            {
+                return current;
+            }
+
+            var root = ExpressionEffects.RootOf(location, model);
+            return current.Union(new ExpressionEffects(root, root));
+        }
+    }
+
+    // The indices around a selection that belong to its target: C# evaluates them after it
+    private static ImmutableArray<ExpressionSyntax> IndicesAround(IOperation selection)
+    {
+        var indices = ImmutableArray.CreateBuilder<ExpressionSyntax>();
+        for (var parent = selection.Parent; parent is not (null or IAssignmentOperation or ITupleOperation);
+             parent = parent.Parent)
+        {
+            if (parent.Syntax is ElementAccessExpressionSyntax element)
+            {
+                foreach (var index in element.ArgumentList.Arguments)
+                {
+                    indices.Add(index.Expression);
+                }
+            }
+        }
+
+        return indices.ToImmutable();
     }
 
     private static bool TryGetSource(AssignmentExpressionSyntax assignment, SemanticModel model,
@@ -187,16 +276,9 @@ internal static class HeldTargets
         // What the statement evaluates after an argument: the later ones, the indices around the selection, which belong
         // to the target, the later targets and the value
         var written = ExpressionEffects.Of(expression, place.Model).Writes;
-        for (var parent = selection.Parent; parent is not (null or IAssignmentOperation or ITupleOperation);
-             parent = parent.Parent)
+        foreach (var index in IndicesAround(selection))
         {
-            if (parent.Syntax is ElementAccessExpressionSyntax element)
-            {
-                foreach (var index in element.ArgumentList.Arguments)
-                {
-                    written = written.Union(ExpressionEffects.Of(index.Expression, place.Model).Writes);
-                }
-            }
+            written = written.Union(ExpressionEffects.Of(index, place.Model).Writes);
         }
 
         foreach (var following in place.Following)

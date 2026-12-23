@@ -91,6 +91,40 @@ internal static class DeconstructionTargets
     }
 
     /// <summary>
+    /// The elements of the tuple literal that <paramref name="value"/> is, in the order C# evaluates them, with those of
+    /// nested literals in their place; empty when it is no literal. The conversions of a cast run after the elements.
+    /// </summary>
+    public static ImmutableArray<ExpressionSyntax> Elements(ExpressionSyntax value) => value switch
+    {
+        TupleExpressionSyntax tuple => Leaves(tuple),
+        ParenthesizedExpressionSyntax parenthesized => Elements(parenthesized.Expression),
+        PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed =>
+            Elements(suppressed.Operand),
+        CastExpressionSyntax cast => Elements(cast.Expression),
+        _ => ImmutableArray<ExpressionSyntax>.Empty
+    };
+
+    /// <summary>
+    /// The deconstruction whose value <paramref name="tuple"/> is, or is a literal in, with nothing around it but tuple
+    /// literals, parentheses, <c>x!</c> and casts; <see langword="null"/> when there is none.
+    /// </summary>
+    public static AssignmentExpressionSyntax? FindDeconstructionOf(TupleExpressionSyntax tuple)
+    {
+        SyntaxNode node = tuple;
+        while (node.Parent is ParenthesizedExpressionSyntax or CastExpressionSyntax or TupleExpressionSyntax
+                   or ArgumentSyntax { Parent: TupleExpressionSyntax }
+                   or PostfixUnaryExpressionSyntax
+                   {
+                       RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                   })
+        {
+            node = node.Parent;
+        }
+
+        return node.Parent is AssignmentExpressionSyntax assignment && assignment.Right == node ? assignment : null;
+    }
+
+    /// <summary>
     /// <c>ref &lt;leaf 0&gt;, ..., ref &lt;leaf n&gt;, &lt;value&gt;</c> as the arguments of a call, which
     /// <see cref="SpilledArguments"/> reads: a later argument is what runs after a leaf, and a leaf is a location.
     /// </summary>
@@ -212,7 +246,7 @@ internal static class DeconstructionTargets
     {
         foreach (var argument in tuple.Arguments)
         {
-            if (argument.Expression.UnwrapParentheses() is TupleExpressionSyntax nested)
+            if (argument.Expression.UnwrapParenthesesAndNullForgiving() is TupleExpressionSyntax nested)
             {
                 CollectLeaves(nested, leaves);
             }

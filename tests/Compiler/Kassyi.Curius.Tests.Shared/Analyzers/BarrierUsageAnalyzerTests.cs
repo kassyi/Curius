@@ -1653,7 +1653,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // mutant: asking only for the mask, without the statements the IR wrote, reports the twins
     [Fact]
     [Scenario(TestScenario.HappyPath)]
-    public async Task FrameUnholdableSplit_StackDifferentialKernelsOnBothStacks_HaveNoReport()
+    public async Task FrameUnholdableSplit_StackDifferentialKernelsOnBothStacks_ReportOnlyTheListedKernels()
     {
         var path = StackDifferentialKernelsPath();
         var compilation = RoslynTestUtility.CreateCompilationAt(path, await File.ReadAllTextAsync(path),
@@ -1671,13 +1671,33 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         // The by-reference argument of a call that splits (AddAfterBarrier(ref GetHolder(...).X, ...)) is a report of
         // its own, made for every model, which these kernels have kept since before the assignment and span forms
         Assert.Contains("RefCallTargetWithMaskKernel", await File.ReadAllTextAsync(path), StringComparison.Ordinal);
-        Assert.DoesNotContain(diagnostics, static d =>
-            d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
-            (d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefReturnTargetContext,
-                 StringComparison.Ordinal) ||
-             d.GetMessage(CultureInfo.InvariantCulture).Contains(FrameUnholdableSplitContexts.RefStructValueContext,
-                 StringComparison.Ordinal)));
+        var reported = diagnostics
+            .Where(static d =>
+                d.Id == CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id &&
+                (d.GetMessage(CultureInfo.InvariantCulture).Contains(
+                     FrameUnholdableSplitContexts.RefReturnTargetContext, StringComparison.Ordinal) ||
+                 d.GetMessage(CultureInfo.InvariantCulture).Contains(
+                     FrameUnholdableSplitContexts.RefStructValueContext, StringComparison.Ordinal)))
+            .Select(static d => d.Location.SourceTree?.GetRoot().FindNode(d.Location.SourceSpan)
+                .FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.ValueText)
+            .Distinct()
+            .Order(StringComparer.Ordinal);
+        Assert.Equal(s_stackKernelsReportedWithTheMask, reported);
     }
+
+    // The kernels of the file that read the mask and whose value is a split on a branch, whose target is a setter or
+    // whose value is a user-defined &&: their order is kept and tested, and CURI0062 still names them
+    private static readonly string[] s_stackKernelsReportedWithTheMask =
+    [
+        "NullForgivingRefCallSetterTargetWithMaskKernel",
+        "RefCallAndValueWithMaskKernel",
+        "RefCallConditionalValueWithMaskKernel",
+        "RefCallElseValueWithMaskKernel",
+        "RefCallOrValueWithMaskKernel",
+        "RefCallSetterTargetWithMaskKernel",
+        "RefCallUserDefinedAndTargetWithMaskKernel",
+        "SpanSetterTargetWithMaskKernel"
+    ];
 
     // An expression-bodied kernel that reaches Warp.ActiveMask() is one statement of its stack body, which the split
     // pass of the IR records by the span of its arrow clause: a target that a call returns is written out and accepted,
