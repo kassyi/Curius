@@ -105,8 +105,8 @@ public class DeconstructionTargetsTests
         Assert.True(DeconstructionTargets.BindsBeforeValue(assignment, model));
     }
 
-    // The split pass of the IR orders the two plain assignments. A split in the value of ??= runs even where the target is
-    // not null (#3130)
+    // The split pass of the IR orders the two plain assignments. A split in the value of ??= runs even where the target
+    // is not null (#3130)
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("AssignmentOfABoolAnd")]

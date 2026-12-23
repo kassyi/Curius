@@ -11,7 +11,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// keeps no span, so the state machine selects the element after the split and the variable has to hold the same span
 /// then. A by-value parameter gets the argument of the call again at every resume, so a write before a split is lost,
 /// while a write through a <c>ref</c> parameter stays. A write of a <c>ref</c> parameter in the value or before a split
-/// of a later target selects the element of the new span in either place (#2645 runs such a kernel on stacks).
+/// of a later target selects the element of the new span in either place, and only a kernel on stacks keeps the old
+/// one.
 /// </remarks>
 internal static class SpanTargetRewrites
 {
@@ -68,9 +69,9 @@ internal static class SpanTargetRewrites
     }
 
     /// <summary>
-    /// Whether <paramref name="value"/>, an element of the value, writes the variable of <paramref name="element"/>, which
-    /// keeps the write across a split. [WHY] Such an element stays in the statement: in front of it, it would run before
-    /// the target is selected.
+    /// Whether <paramref name="value"/>, an element of the value, writes the variable of <paramref name="element"/>,
+    /// which keeps the write across a split. [WHY] Such an element stays in the statement: in front of it, it would run
+    /// before the target is selected.
     /// </summary>
     public static bool KeepsWriteOf(ExpressionSyntax value, IPropertyReferenceOperation element, SemanticModel model) =>
         element.Instance is { } span && Classify(span) != SpanVariable.Value &&
@@ -87,8 +88,8 @@ internal static class SpanTargetRewrites
         _ => SpanVariable.Reference
     };
 
-    // Whether the value names the variable before a split that every thread reaches. [WHY] A split on one branch does not
-    // take the write back where the other branch runs
+    // Whether the value names the variable before a split that every thread reaches. [WHY] A split on one branch does
+    // not take the write back where the other branch runs
     private static bool ReadsBeforeASplit(ImmutableArray<ExpressionSyntax> values, IOperation span, SemanticModel model)
     {
         var reads = false;
@@ -154,7 +155,8 @@ internal static class SpanTargetRewrites
         operation is IInvocationOperation call &&
         FrameUnholdableSplitContexts.IsSplit(call, model, buildsCpuPaths: true);
 
-    // Whether no operator between the two may skip the operation: only the first operand of one that chooses always runs
+    // Whether no operator between the two may skip the operation: only the first operand of one that chooses always
+    // runs
     private static bool IsCertain(IOperation operation, IOperation root)
     {
         for (var child = operation; child != root && child.Parent is { } parent; child = parent)
@@ -258,11 +260,11 @@ internal static class SpanTargetRewrites
     }
 
     // Whether the expression may write a variable of the span type that has another name (a ref parameter). [WHY] No
-    // array, static field, class or shared memory holds a ref struct, so a write to an element or a field writes no span:
-    // only an assignment of the type, a ref or out argument that names it, or a pointer to it does, or the same with a
-    // ref struct of the user, which may hold the span, and a member of one that may write its own fields. The ref span of
-    // a kernel is one variable of all its threads, but every thread runs the value up to the same split, so what another
-    // thread writes there stands in the expression too
+    // array, static field, class or shared memory holds a ref struct, so a write to an element or a field writes no
+    // span: only an assignment of the type, a ref or out argument that names it, or a pointer to it does, or the same
+    // with a ref struct of the user, which may hold the span, and a member of one that may write its own fields. The
+    // ref span of a kernel is one variable of all its threads, but every thread runs the value up to the same split, so
+    // what another thread writes there stands in the expression too
     private static bool MayWriteRefStruct(ExpressionSyntax expression, ITypeSymbol? span, SemanticModel model)
     {
         if (model.GetOperation(expression.UnwrapParenthesesAndNullForgiving()) is not { } root)
@@ -283,7 +285,10 @@ internal static class SpanTargetRewrites
                     MayHoldSpan(assignment.Target.Type, span),
                 IArgumentOperation argument => argument.Value.Type is IPointerTypeSymbol pointer
                     ? MayHoldSpan(pointer.PointedAtType, span)
-                    : argument.Parameter is not { RefKind: RefKind.None or RefKind.In or RefKind.RefReadOnlyParameter } &&
+                    : argument.Parameter is not
+                      {
+                          RefKind: RefKind.None or RefKind.In or RefKind.RefReadOnlyParameter
+                      } &&
                       MayHoldSpan(argument.Value.Type, span),
                 IInvocationOperation { TargetMethod.IsReadOnly: false, Instance.Type: { } receiver } =>
                     IsUserRefStruct(receiver),

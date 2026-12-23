@@ -67,8 +67,8 @@ internal static class DeconstructionTargets
     }
 
     /// <summary>
-    /// The kind of <paramref name="target"/>, a target of an assignment that <see cref="SplitAssignmentBinder"/> binds on
-    /// the stack models: <see cref="Classify"/>, and a setter on the variable that a ref assignment yields
+    /// The kind of <paramref name="target"/>, a target of an assignment that <see cref="SplitAssignmentBinder"/> binds
+    /// on the stack models: <see cref="Classify"/>, and a setter on the variable that a ref assignment yields
     /// (<c>(r = ref p).P</c>), which has parts.
     /// </summary>
     public static DeconstructionTargetKind ClassifyRebinding(ExpressionSyntax target, SemanticModel model)
@@ -91,8 +91,9 @@ internal static class DeconstructionTargets
     }
 
     /// <summary>
-    /// The elements of the tuple literal that <paramref name="value"/> is, in the order C# evaluates them, with those of
-    /// nested literals in their place; empty when it is no literal. The conversions of a cast run after the elements.
+    /// The elements of the tuple literal that <paramref name="value"/> is, in the order C# evaluates them, with those
+    /// of nested literals in their place; empty when it is no literal. The conversions of a cast run after the
+    /// elements.
     /// </summary>
     public static ImmutableArray<ExpressionSyntax> Elements(ExpressionSyntax value) => value switch
     {

@@ -71,8 +71,8 @@ public class SplitAssignmentOrderDifferentialTests
                 blockDimX: s.BlockX)),
         ["NullForgivingRefCallBeforeALaterSplitTargetWithMask"] = ValueResult(
             nameof(K.NullForgivingRefCallBeforeALaterSplitTargetWithMaskKernel), 75,
-            static (v, r, s) => K.LaunchNullForgivingRefCallBeforeALaterSplitTargetWithMaskKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
+            static (v, r, s) => K.LaunchNullForgivingRefCallBeforeALaterSplitTargetWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["IndexWritesIndexAfterRefCallTarget"] = ValueResult(
             nameof(K.IndexWritesIndexAfterRefCallTargetKernel), 75,
             static (v, r, s) => K.LaunchIndexWritesIndexAfterRefCallTargetKernel(v, r, gridDimX: s.GridX,
@@ -277,16 +277,16 @@ public class SplitAssignmentOrderDifferentialTests
                 blockDimX: s.BlockX)),
         ["RefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMask"] = ValueResult(
             nameof(K.RefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMaskKernel), 1205,
-            static (v, r, s) => K.LaunchRefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
+            static (v, r, s) => K.LaunchRefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["RefConditionalBeforeAnIndexALaterTargetWrites"] = ValueResult(
             nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesKernel), 1203,
             static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexALaterTargetWritesKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
         ["RefConditionalBeforeAnIndexALaterTargetWritesWithMask"] = ValueResult(
             nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel), 1203,
-            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
+            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["RefConditionalReadsWhatALaterIndexWrites"] = ValueResult(
             nameof(K.RefConditionalReadsWhatALaterIndexWritesKernel), 1051,
             static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesKernel(v, r, gridDimX: s.GridX,
@@ -297,12 +297,12 @@ public class SplitAssignmentOrderDifferentialTests
                 blockDimX: s.BlockX)),
         ["RefConditionalReadsWhatALaterIndexWritesBeforeTheValue"] = ValueResult(
             nameof(K.RefConditionalReadsWhatALaterIndexWritesBeforeTheValueKernel), 1037,
-            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesBeforeTheValueKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
+            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesBeforeTheValueKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["RefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMask"] = ValueResult(
             nameof(K.RefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMaskKernel), 1037,
-            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMaskKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
+            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["SpanIndexTheValueWrites"] = ValueResult(
             nameof(K.SpanIndexTheValueWritesKernel), 501,
             static (v, r, s) => K.LaunchSpanIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
@@ -333,8 +333,8 @@ public class SplitAssignmentOrderDifferentialTests
                 blockDimX: s.BlockX)),
         ["RefConditionalBeforeASpanIndexTheValueWritesWithMask"] = ValueResult(
             nameof(K.RefConditionalBeforeASpanIndexTheValueWritesWithMaskKernel), 1205,
-            static (v, r, s) => K.LaunchRefConditionalBeforeASpanIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
-                blockDimX: s.BlockX)),
+            static (v, r, s) => K.LaunchRefConditionalBeforeASpanIndexTheValueWritesWithMaskKernel(v, r,
+                gridDimX: s.GridX, blockDimX: s.BlockX)),
         ["SpanElementsAfterARefCallTarget"] = ValueResult(
             nameof(K.SpanElementsAfterARefCallTargetKernel), 735,
             static (v, r, s) => K.LaunchSpanElementsAfterARefCallTargetKernel(v, r, gridDimX: s.GridX,
@@ -363,7 +363,8 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanElementAcrossAnArrayWriteWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanElementAcrossAnArrayWriteWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanIndexTheValueWrites"] = ValueResult(
             nameof(K.RefSpanIndexTheValueWritesKernel), 531,
@@ -406,14 +407,16 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanRewrittenByTheSplitOfItsIndexKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanRewrittenByTheSplitOfItsIndexKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanRewrittenByTheSplitOfItsIndexWithMask"] = OneThreadSpanResult(
             nameof(K.RefSpanRewrittenByTheSplitOfItsIndexWithMaskKernel), 510,
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanRewrittenByTheSplitOfItsIndexWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanRewrittenByTheSplitOfItsIndexWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["SpanTheValueAssigns"] = SpanResult(
             nameof(K.SpanTheValueAssignsKernel), 15,
@@ -516,28 +519,32 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanTheValuePassesByRefAfterItsSplitKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanTheValuePassesByRefAfterItsSplitKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanTheValuePassesByRefAfterItsSplitWithMask"] = OneThreadSpanResult(
             nameof(K.RefSpanTheValuePassesByRefAfterItsSplitWithMaskKernel), 15,
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanTheValuePassesByRefAfterItsSplitWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanTheValuePassesByRefAfterItsSplitWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanTheValuePassesByOutAfterItsSplit"] = OneThreadSpanResult(
             nameof(K.RefSpanTheValuePassesByOutAfterItsSplitKernel), 15,
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanTheValuePassesByOutAfterItsSplitKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanTheValuePassesByOutAfterItsSplitKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanTheValuePassesByOutAfterItsSplitWithMask"] = OneThreadSpanResult(
             nameof(K.RefSpanTheValuePassesByOutAfterItsSplitWithMaskKernel), 15,
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanTheValuePassesByOutAfterItsSplitWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanTheValuePassesByOutAfterItsSplitWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanALaterElementAssigns"] = OneThreadSpanResult(
             nameof(K.RefSpanALaterElementAssignsKernel), 15,
@@ -551,7 +558,8 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanALaterElementAssignsWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanALaterElementAssignsWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanAnEarlierElementAssigns"] = OneThreadSpanResult(
             nameof(K.RefSpanAnEarlierElementAssignsKernel), 15,
@@ -565,7 +573,8 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanAnEarlierElementAssignsWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanAnEarlierElementAssignsWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanALaterTargetPassesByRef"] = OneThreadSpanResult(
             nameof(K.RefSpanALaterTargetPassesByRefKernel), 215,
@@ -579,7 +588,8 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanALaterTargetPassesByRefWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanALaterTargetPassesByRefWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanALaterTargetPassesByOut"] = OneThreadSpanResult(
             nameof(K.RefSpanALaterTargetPassesByOutKernel), 215,
@@ -593,7 +603,8 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanALaterTargetPassesByOutWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanALaterTargetPassesByOutWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanASimpleValuePassesByRef"] = OneThreadSpanResult(
             nameof(K.RefSpanASimpleValuePassesByRefKernel), 15,
@@ -607,7 +618,8 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanASimpleValuePassesByRefWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanASimpleValuePassesByRefWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["RefSpanUsedAfterTheValueReplacesIt"] = OneThreadSpanResult(
             nameof(K.RefSpanUsedAfterTheValueReplacesItKernel), 715,
@@ -621,7 +633,8 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) =>
             {
                 Span<int> values = v;
-                K.LaunchRefSpanUsedAfterTheValueReplacesItWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+                K.LaunchRefSpanUsedAfterTheValueReplacesItWithMaskKernel(ref values, r, gridDimX: s.GridX,
+                    blockDimX: s.BlockX);
             }),
         ["SpanBeforeAnIndexTheValueWrites"] = ValueResult(
             nameof(K.SpanBeforeAnIndexTheValueWritesKernel), 215,

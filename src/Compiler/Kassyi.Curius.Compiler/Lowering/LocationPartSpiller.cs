@@ -37,8 +37,8 @@ internal static class LocationPartSpiller
     /// </summary>
     /// <remarks>
     /// <paramref name="bindRebound"/> binds the ref variable that the location goes through to a reference when a later
-    /// operand binds it to another variable (<see cref="SpilledArguments.IsReboundLater"/>), and the variable that a ref
-    /// assignment in the location yields.
+    /// operand binds it to another variable (<see cref="SpilledArguments.IsReboundLater"/>), and the variable that a
+    /// ref assignment in the location yields.
     /// </remarks>
     public static ExpressionSyntax SpillLocation(
         ExpressionSyntax location,

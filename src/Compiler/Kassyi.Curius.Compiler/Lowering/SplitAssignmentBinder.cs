@@ -7,7 +7,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// assignment or a tuple literal, before any pass moves the split in front of its statement. It handles the statements
 /// that the split pass of the IR leaves to the syntax passes: a deconstruction, an assignment of a user-defined
 /// <c>&amp;&amp;</c> or <c>||</c>, and a tuple literal; on the stack models also a setter target of an assignment that
-/// holds a ref assignment, and an element whose index binds the ref variable of its receiver (<see cref="RefBindings"/>).
+/// holds a ref assignment, and an element whose index binds the ref variable of its receiver
+/// (<see cref="RefBindings"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -29,7 +30,7 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// that selects a target stays in the statement, with its arguments in temporaries. When it names the variable by them
 /// alone, it gives the same one after the split. Otherwise (the function reads memory or writes) every target after it
 /// stays where it stands too (<see cref="HeldTargets.FindFirst"/>): what moves in front of the statement then runs
-/// before that selection, and only a kernel on stacks keeps the order of C# (#2645).
+/// before that selection, and only a kernel on stacks keeps the order of C#.
 /// </para>
 /// </remarks>
 /// <param name="names">The names of the temporaries of the method.</param>
@@ -65,8 +66,8 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                 continue;
             }
 
-            // [WHY] Only the variables of the targets have to be found before the ref assignment of a branch, which moves
-            // in front of the statement; what else the expression evaluates waits for the operands before it
+            // [WHY] Only the variables of the targets have to be found before the ref assignment of a branch, which
+            // moves in front of the statement; what else the expression evaluates waits for the operands before it
             var replacement = isFirst ? Bind(expression, bound) : BindTargetsOnly(expression, bound);
             if (bound.Count > 0)
             {
@@ -107,9 +108,9 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     }
 
     /// <summary>
-    /// <paramref name="expression"/>, in the value of a <c>??=</c> or after an operand that has not run yet, with only the
-    /// targets of an assignment in temporaries, up to the first one that the state machine cannot keep; no element of a
-    /// tuple literal and no argument of a call that selects a target is evaluated in front of the statement.
+    /// <paramref name="expression"/>, in the value of a <c>??=</c> or after an operand that has not run yet, with only
+    /// the targets of an assignment in temporaries, up to the first one that the state machine cannot keep; no element
+    /// of a tuple literal and no argument of a call that selects a target is evaluated in front of the statement.
     /// </summary>
     /// <param name="expression">An expression whose splits are still in it.</param>
     /// <param name="prefix">Receives the declarations of the temporaries, which may hold splits.</param>
@@ -482,8 +483,8 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         return value.ReplaceNodes(bound.Keys, (element, _) => bound[element]);
     }
 
-    // Whether an element is the temporary of a conditional expression that was written as an if: nothing writes it after
-    // the if, so it needs no second temporary
+    // Whether an element is the temporary of a conditional expression that was written as an if: nothing writes it
+    // after the if, so it needs no second temporary
     private static bool IsConditionTemporary(ExpressionSyntax element) =>
         element.UnwrapParentheses() is IdentifierNameSyntax name &&
         LoweringTempNames.IsConditionTemp(name.Identifier.ValueText);

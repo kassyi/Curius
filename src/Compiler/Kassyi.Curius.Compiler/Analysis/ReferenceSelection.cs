@@ -82,7 +82,11 @@ internal static class ReferenceSelection
             case IArrayElementReferenceOperation element:
                 return ReadsAny(element, scope);
             // The indexer of a span; one of a ref struct of the user runs its body
-            case IPropertyReferenceOperation { Property.RefKind: not RefKind.None, Instance.Type: INamedTypeSymbol type } element
+            case IPropertyReferenceOperation
+                {
+                    Property.RefKind: not RefKind.None,
+                    Instance.Type: INamedTypeSymbol type
+                } element
                 when type.IsRefLikeType && !EmittedUserTypes.IsEmittedUserType(type):
                 return ReadsAny(element, scope);
             case IInvocationOperation { TargetMethod.RefKind: not RefKind.None } when !named:
@@ -92,7 +96,8 @@ internal static class ReferenceSelection
                     scope.Model.Compilation, out _):
                 return ReadsMemory(call.TargetMethod, scope.Model.Compilation, scope.Visiting) || ReadsAny(call, scope);
             case IBlockOperation or IExpressionStatementOperation or IVariableDeclarationGroupOperation or
-                IVariableDeclarationOperation or IForLoopOperation or IWhileLoopOperation or ICompoundAssignmentOperation { OperatorMethod: null } or
+                IVariableDeclarationOperation or IForLoopOperation or IWhileLoopOperation or
+                ICompoundAssignmentOperation { OperatorMethod: null } or
                 IIncrementOrDecrementOperation { OperatorMethod: null } or IBinaryOperation { OperatorMethod: null } or
                 IUnaryOperation { OperatorMethod: null } or IConversionOperation { OperatorMethod: null }:
                 return ReadsAny(operation, scope);

@@ -74,7 +74,8 @@ internal static class HeldTargets
             var place = new TargetPlace(operation, targets[i], laterTargets.ToImmutable(), values, sourceModel);
             if (IsHeld(place))
             {
-                return new HeldTarget(i, FindSelection(targets[i]) is { } selection && BindsArguments(selection, place));
+                return new HeldTarget(i,
+                    FindSelection(targets[i]) is { } selection && BindsArguments(selection, place));
             }
         }
 
@@ -83,8 +84,8 @@ internal static class HeldTargets
 
     /// <summary>
     /// The index of the first element of the tuple literal that <paramref name="assignment"/> deconstructs
-    /// (<see cref="DeconstructionTargets.Elements"/>) which the state machine leaves in the statement, with every element
-    /// after it; <see cref="int.MaxValue"/> when there is none.
+    /// (<see cref="DeconstructionTargets.Elements"/>) which the state machine leaves in the statement, with every
+    /// element after it; <see cref="int.MaxValue"/> when there is none.
     /// </summary>
     /// <remarks>
     /// [WHY] An element in a temporary runs in front of the statement, so before what the targets still evaluate there:
@@ -216,16 +217,16 @@ internal static class HeldTargets
     private static bool IsHeld(in TargetPlace place) =>
         (place.SelectsByReference(place.Target) && !IsSelectedAgain(place)) || IsHeldSpanElement(place);
 
-    // Whether the target may be selected once more after the split: a call that names a variable by its arguments alone,
-    // Slot(a, i), gives the same one there once the arguments are in temporaries
+    // Whether the target may be selected once more after the split: a call that names a variable by its arguments
+    // alone, Slot(a, i), gives the same one there once the arguments are in temporaries
     private static bool IsSelectedAgain(in TargetPlace place) =>
         FindSelection(place.Target) is IInvocationOperation { Instance: null } call &&
         ReferenceSelection.NamesByArguments(call.TargetMethod, place.Model.Compilation) &&
         BindsArguments(call, place);
 
-    // [WHY] The binder binds the index of a span element, but no temporary keeps the span across a split: the element is
-    // selected again after it. SpanTargetRewrites says where that gives the element that C# selects. A span that a call
-    // selects by reference is selected again too
+    // [WHY] The binder binds the index of a span element, but no temporary keeps the span across a split: the element
+    // is selected again after it. SpanTargetRewrites says where that gives the element that C# selects. A span that a
+    // call selects by reference is selected again too
     private static bool IsHeldSpanElement(in TargetPlace place) =>
         FindSpanElement(place.Target) is { } element &&
         (place.SelectsByReference(element.Instance) ||
@@ -248,8 +249,8 @@ internal static class HeldTargets
     };
 
     // Whether the binder evaluates what the selection takes in front of the statement (LocationPartSpiller). [WHY] The
-    // arguments are bound together or not at all, so the C# order holds among them. No temporary keeps a span or another
-    // ref struct: one that a variable holds is read again after the split, so nothing may write it before
+    // arguments are bound together or not at all, so the C# order holds among them. No temporary keeps a span or
+    // another ref struct: one that a variable holds is read again after the split, so nothing may write it before
     private static bool BindsArguments(IOperation selection, in TargetPlace place)
     {
         var (instance, arguments) = selection switch
@@ -273,8 +274,8 @@ internal static class HeldTargets
             }
         }
 
-        // What the statement evaluates after an argument: the later ones, the indices around the selection, which belong
-        // to the target, the later targets and the value
+        // What the statement evaluates after an argument: the later ones, the indices around the selection, which
+        // belong to the target, the later targets and the value
         var written = ExpressionEffects.Of(expression, place.Model).Writes;
         foreach (var index in IndicesAround(selection))
         {

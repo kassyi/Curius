@@ -24,8 +24,8 @@ public struct SplitAssignmentPair
 
 /// <summary>
 /// A value with operator macros for <c>&amp;</c> and <c>|</c> and its own truth test: a negative one is false. The
-/// operators are macros as a plain user-defined <c>&amp;</c> that the CPU lowering writes out of a split <c>&amp;&amp;</c>
-/// does not reach the native C++ (C2678), a limit of its own outside these kernels.
+/// operators are macros as a plain user-defined <c>&amp;</c> that the CPU lowering writes out of a split
+/// <c>&amp;&amp;</c> does not reach the native C++ (C2678), a limit of its own outside these kernels.
 /// </summary>
 public struct SplitAssignmentTruth
 {
