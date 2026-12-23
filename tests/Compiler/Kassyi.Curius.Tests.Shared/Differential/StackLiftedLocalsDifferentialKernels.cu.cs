@@ -61,6 +61,26 @@ public static partial class StackLiftedLocalsDifferentialKernels
         return s[0];
     }
 
+    // A by-reference parameter that the device function binds to another variable before the barrier and writes after it
+    [GpuDeviceFunction]
+    public static int BindAcrossBarrier(ref int x, ref int y)
+    {
+        x = ref y;
+        Gpu.SyncThreads();
+        x += 2;
+        return x;
+    }
+
+    [GpuKernel]
+    public static void RefParameterAcrossBarrierKernel(int[] output)
+    {
+        int t = ThreadIndex.X;
+        int a = 1;
+        int b = t;
+        int bound = BindAcrossBarrier(ref a, ref b);
+        output[t] = (bound * 10000) + (a * 100) + b;
+    }
+
     [GpuKernel]
     public static void SpanParameterAcrossBarrierKernel(int[] data, int[] output)
     {

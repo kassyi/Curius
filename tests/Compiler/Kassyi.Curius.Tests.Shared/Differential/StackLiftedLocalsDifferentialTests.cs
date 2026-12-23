@@ -36,6 +36,12 @@ public class StackLiftedLocalsDifferentialTests
                 blockDimX: Threads),
             static () => PerThread(static t => (t * 5) + (((t + 1) & 31) * 5)),
             static () => PerThread(static t => (t * 5) + (((t + 1) & 31) * 5))),
+        ["RefParameterAcrossBarrier"] = (0,
+            static (_, o) => StackLiftedLocalsDifferentialKernels.LaunchRefParameterAcrossBarrierKernel(o,
+                blockDimX: Threads),
+            null,
+            // a keeps 1; the function writes b, which it returns
+            static () => PerThread(static t => ((t + 2) * 10000) + 100 + t + 2)),
         ["SpanParameterAcrossBarrier"] = (Threads + 1,
             static (d, o) => StackLiftedLocalsDifferentialKernels.LaunchSpanParameterAcrossBarrierKernel(d, o,
                 blockDimX: Threads),

@@ -21,6 +21,7 @@ namespace Kassyi.Curius.Compiler.Analysis;
 internal static class RefBindings
 {
     private static readonly ConditionalWeakTable<SyntaxNode, HashSet<TextSpan>> s_rebound = new();
+    private static readonly ConditionalWeakTable<SyntaxNode, HashSet<string>> s_reboundNames = new();
 
     /// <summary>
     /// Whether <paramref name="variable"/> is a ref local or by-reference parameter that an expression of its member
@@ -39,6 +40,36 @@ internal static class RefBindings
     /// </summary>
     public static bool IsRefVariable(object variable) =>
         variable is ILocalSymbol { IsRef: true } or IParameterSymbol { RefKind: not RefKind.None };
+
+    /// <summary>
+    /// Whether <paramref name="parameter"/> is a by-reference parameter that its member binds to another variable, in a
+    /// statement or inside an expression (<c>x = ref y;</c>): from there on, a use of it is a use of a variable that is
+    /// not the one the caller passed.
+    /// </summary>
+    /// <remarks>
+    /// Read from the syntax alone, by name, so that the operations of a control flow graph, which have no semantic
+    /// model, get the same answer. Another variable of the same name in the member counts as the parameter, and so does
+    /// every by-reference parameter without syntax: the answer for one that may be bound is always yes.
+    /// </remarks>
+    public static bool IsRebound(IParameterSymbol parameter)
+    {
+        if (parameter.RefKind == RefKind.None || parameter.IsThis)
+        {
+            return false;
+        }
+
+        // The defining part of a partial method has no body
+        parameter = parameter.OriginalDefinition;
+        if (parameter.ContainingSymbol is IMethodSymbol { PartialImplementationPart: { } implementation } &&
+            parameter.Ordinal < implementation.Parameters.Length)
+        {
+            parameter = implementation.Parameters[parameter.Ordinal];
+        }
+
+        return parameter.DeclaringSyntaxReferences is not [var reference, ..] ||
+               AliasedVariables.GetOutermostMember(reference.GetSyntax()) is not { } member ||
+               s_reboundNames.GetValue(member, static m => CollectNames(m)).Contains(parameter.Name);
+    }
 
     /// <summary>
     /// Whether an argument of <paramref name="access"/> binds a ref variable that its receiver uses to another variable
@@ -94,6 +125,21 @@ internal static class RefBindings
     public static bool IsStatement(AssignmentExpressionSyntax assignment) =>
         assignment.Parent is ExpressionStatementSyntax ||
         (assignment.Parent is ForStatementSyntax loop && loop.Condition != assignment);
+
+    private static HashSet<string> CollectNames(SyntaxNode member)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var node in member.DescendantNodesAndSelf())
+        {
+            if (node is AssignmentExpressionSyntax { Right: RefExpressionSyntax } assignment &&
+                assignment.Left.UnwrapParentheses() is IdentifierNameSyntax target)
+            {
+                names.Add(target.Identifier.ValueText);
+            }
+        }
+
+        return names;
+    }
 
     private static HashSet<TextSpan> Collect(SyntaxNode member, Compilation compilation)
     {

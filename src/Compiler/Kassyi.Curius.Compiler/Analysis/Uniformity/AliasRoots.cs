@@ -46,7 +46,9 @@ internal static class AliasRoots
         {
             ILocalReferenceOperation { Local.IsRef: false } => AliasRoot.Held,
             IParameterReferenceOperation { Parameter.RefKind: RefKind.None } => AliasRoot.Held,
-            IParameterReferenceOperation { Parameter.RefKind: RefKind.Ref or RefKind.Out } => AliasRoot.RefParameter,
+            // One that the method binds to another variable may name a struct that is anywhere
+            IParameterReferenceOperation { Parameter: { RefKind: RefKind.Ref or RefKind.Out } parameter } =>
+                RefBindings.IsRebound(parameter) ? AliasRoot.None : AliasRoot.RefParameter,
             IFlowCaptureReferenceOperation capture when madeHere.Contains(capture.Id) => AliasRoot.Held,
             _ => AliasRoot.None
         };
