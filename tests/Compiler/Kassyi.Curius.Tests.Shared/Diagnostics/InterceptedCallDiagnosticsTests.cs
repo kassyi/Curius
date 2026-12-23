@@ -13,7 +13,18 @@ namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 public class InterceptedCallDiagnosticsTests
 {
     private const string Case = "Diagnostics/InterceptedCalls.cs";
+    private const string ExpandedCase = "Diagnostics/InterceptedExpandedCalls.cs";
     private const string InterceptorNamespace = "InterceptedCallInterceptors";
+
+    private const string ForUnrollInterceptor =
+        "public static void {0}(int start, int count, System.Action<int> body) { }";
+
+    private const string TripleInterceptor = "public static int {0}(int a) => a;";
+
+    private const string AsStackEnumerableInterceptor =
+        "public static Kassyi.ZeroAlloc.Linq.StackEnumerable<Kassyi.ZeroAlloc.Linq.ArrayEnumerator<int>, int> {0}(this int[] source) => default;";
+
+    private const string TraceInterceptor = "public static void {0}(int a) { }";
 
     private const string AttributeDeclaration = """
         namespace System.Runtime.CompilerServices
@@ -25,27 +36,37 @@ public class InterceptedCallDiagnosticsTests
         }
         """;
 
-    // The invocations of Add in source order: the device function (0), the host method (1) and the kernel (2)
-    private static InvocationExpressionSyntax[] AddCalls(SyntaxTree tree) =>
+    // The invocations of a method in source order. Add: the device function (0), the host method (1) and the kernel (2)
+    private static InvocationExpressionSyntax[] CallsOf(SyntaxTree tree, string method) =>
         tree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>()
-            .Where(static call => call.Expression is IdentifierNameSyntax { Identifier.ValueText: "Add" })
+            .Where(call => call.Expression switch
+            {
+                IdentifierNameSyntax name => name.Identifier.ValueText == method,
+                MemberAccessExpressionSyntax access => access.Name.Identifier.ValueText == method,
+                _ => false
+            })
             .ToArray();
 
-    // The compilation of the case plus a tree with one interceptor of Add for each invocation of <calls>
-    private static (CSharpCompilation Compilation, InvocationExpressionSyntax[] Calls) Intercept(int[] callNumbers)
+    private static (CSharpCompilation Compilation, InvocationExpressionSyntax[] Calls) Intercept(int[] callNumbers) =>
+        Intercept(Case, "Add", callNumbers, "public static int {0}(int a, int b) => a - b;");
+
+    // The compilation of <testCase> plus a tree with one interceptor for each of the numbered calls of <method>;
+    // {0} in <interceptor> is its name
+    private static (CSharpCompilation Compilation, InvocationExpressionSyntax[] Calls) Intercept(string testCase,
+        string method, int[] callNumbers, string interceptor)
     {
-        var source = RoslynTestUtility.ReadTestCase(Case);
+        var source = RoslynTestUtility.ReadTestCase(testCase);
         var plain = RoslynTestUtility.CreateCompilation(source);
         var tree = plain.SyntaxTrees.Last();
         var model = plain.GetSemanticModel(tree);
-        var calls = AddCalls(tree);
+        var calls = CallsOf(tree, method);
         var attributes = new StringBuilder();
         for (var i = 0; i < callNumbers.Length; i++)
         {
             var location = model.GetInterceptableLocation(calls[callNumbers[i]])
                            ?? throw new InvalidOperationException("The call cannot be intercepted.");
             attributes.AppendLine(location.GetInterceptsLocationAttributeSyntax());
-            attributes.AppendLine($"public static int Subtract{i}(int a, int b) => a - b;");
+            attributes.AppendLine(interceptor.Replace("{0}", $"Replacement{i}", StringComparison.Ordinal));
         }
 
         var interceptors = $"namespace {InterceptorNamespace} {{ public static class Replacements {{ {attributes} }} }}"
@@ -69,7 +90,7 @@ public class InterceptedCallDiagnosticsTests
             }
         }
 
-        return (withFeatures.AddSyntaxTrees(interceptorTree), AddCalls(featureTree));
+        return (withFeatures.AddSyntaxTrees(interceptorTree), CallsOf(featureTree, method));
     }
 
     private static CSharpParseOptions ParseOptionsOf(Compilation compilation) =>
@@ -116,6 +137,54 @@ public class InterceptedCallDiagnosticsTests
 
         Assert.DoesNotContain(run.Analyzer, static d => d.Id == CuriusDiagnostics.InterceptedCallInGpuCode.Id);
         Assert.DoesNotContain(run.Generator, static d => d.Id == CuriusDiagnostics.InterceptedCallInGpuCode.Id);
+    }
+
+    // Calls that the transpiler expands without translating them as calls: a macro statement, a call inside its lambda
+    // and a stage of a StackLinq chain. The call of a method that C# removes runs no interceptor either
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu", "ForUnroll", ForUnrollInterceptor, 1)]
+    [InlineData("Cuda", "ForUnroll", ForUnrollInterceptor, 1)]
+    [InlineData("Cpu", "Triple", TripleInterceptor, 1)]
+    [InlineData("Cuda", "Triple", TripleInterceptor, 1)]
+    [InlineData("Cpu", "AsStackEnumerable", AsStackEnumerableInterceptor, 1)]
+    [InlineData("Cuda", "AsStackEnumerable", AsStackEnumerableInterceptor, 1)]
+    [InlineData("Cpu", "Trace", TraceInterceptor, 0)]
+    [InlineData("Cuda", "Trace", TraceInterceptor, 0)]
+    public async Task Call_InterceptedInAnExpandedForm_ReportsOnceAtTheCall(string dialect, string method,
+        string interceptor, int expected)
+    {
+        var (compilation, calls) = Intercept(ExpandedCase, method, [0], interceptor);
+        Assert.Empty(compilation.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect,
+            parseOptions: ParseOptionsOf(compilation));
+
+        var reported = run.Analyzer
+            .Where(static d => d.Id == CuriusDiagnostics.InterceptedCallInGpuCode.Id)
+            .Select(static d => ReportedDiagnostic.From(Analyzer, d))
+            .Select(static d => (d.Origin, d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+            .ToList();
+        Assert.Equal(Enumerable.Repeat(RangeOf(calls[0], Analyzer), expected), reported);
+    }
+
+    // The generator does not expand the macro either: it states the failure
+    [Theory]
+    [TestTarget(ExecutionTarget.CpuExecution)]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task MacroStatement_InterceptedByASourceInterceptor_GeneratorStatesTheFailure(string dialect)
+    {
+        var (compilation, _) = Intercept(ExpandedCase, "ForUnroll", [0], ForUnrollInterceptor);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, dialect,
+            parseOptions: ParseOptionsOf(compilation));
+
+        Assert.Contains(KernelDiagnostics.FindStatedFailures(run), static f =>
+            f.Failure.EndsWith(": " + CuriusDiagnostics.InterceptedCallInGpuCode.Id, StringComparison.Ordinal) &&
+            f.IsReported);
     }
 
     // A call of a host method is not translated, so intercepting it changes nothing for Curius

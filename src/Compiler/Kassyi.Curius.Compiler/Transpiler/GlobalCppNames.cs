@@ -404,6 +404,22 @@ internal static class GlobalCppNames
     }
 
     /// <summary>
+    /// Whether the C++ name of <paramref name="symbol"/>, a type of the source or a member of one, differs from the
+    /// name of every declaration of a reference with the same path: its top-level type is numbered or is a file type.
+    /// </summary>
+    public static bool HasOwnIdentity(ISymbol symbol)
+    {
+        var type = symbol as INamedTypeSymbol ?? symbol.ContainingType;
+        while (type?.ContainingType is { } outer)
+        {
+            type = outer;
+        }
+
+        return type?.OriginalDefinition is { } definition &&
+               (definition.IsFileLocal || GetCollisionOrdinal(definition) >= 0);
+    }
+
+    /// <summary>
     /// Whether the types of <paramref name="reference"/> are reachable only through an extern alias. A type of the
     /// source then shares its full name with a type that the source can still use (<c>X::N.T</c> next to <c>N.T</c>);
     /// without an alias the source type hides the other one, as in C#.
