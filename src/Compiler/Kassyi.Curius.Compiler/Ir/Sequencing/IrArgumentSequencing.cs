@@ -216,10 +216,12 @@ internal static class IrArgumentSequencing
 
     /// <summary>
     /// How the syntax path declares the temporary of a value passed to a parameter of <paramref name="parameterType"/>:
-    /// named for a type C++ can spell (an enum included), deduced for a pointer or a type without a direct C++ type.
+    /// named for a type C++ can spell (an enum included), deduced for a pointer (<c>SharedMemory&lt;T&gt;</c> is one in
+    /// C++) or a type without a direct C++ type.
     /// </summary>
     public static IrDeclaredTypeForm DeclaredFormOf(ITypeSymbol parameterType) =>
-        parameterType is not IPointerTypeSymbol && CppTypeMapping.HasDirectCppType(parameterType)
+        parameterType is not IPointerTypeSymbol && !parameterType.IsSharedMemoryType() &&
+        CppTypeMapping.HasDirectCppType(parameterType)
             ? IrDeclaredTypeForm.Named
             : IrDeclaredTypeForm.Deduced;
 

@@ -249,6 +249,34 @@ internal sealed class DeviceExportTable
         return false;
     }
 
+    /// <summary>
+    /// Whether device code of <paramref name="compilation"/> takes the C++ name of <paramref name="record"/>:
+    /// <see cref="IsDeclaredIn"/>, unless the record's assembly is extern-aliased (<paramref name="isAliased"/>) and
+    /// every such declaration has a name of its own (<see cref="GlobalCppNames.HasOwnIdentity"/>).
+    /// </summary>
+    /// <remarks>
+    /// [WHY] An alias alone does not separate the names: a type <c>I</c> of the namespace <c>N.O</c> and a type
+    /// <c>I</c> nested in a type <c>N.O</c> share one path, but neither has the full name of the other, so neither is
+    /// numbered.
+    /// </remarks>
+    public static bool IsNameTakenIn(DeviceExportRecord record, Compilation compilation, bool isAliased)
+    {
+        if (!isAliased)
+        {
+            return IsDeclaredIn(record, compilation);
+        }
+
+        foreach (var symbol in DocumentationCommentId.GetSymbolsForDeclarationId(ToDefinitionId(record.Id), compilation))
+        {
+            if (!IsOutside(symbol, compilation) && !GlobalCppNames.HasOwnIdentity(symbol))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static DeviceExportTable Read(IAssemblySymbol assembly)
     {
         var records = ImmutableArray.CreateBuilder<ImportedDeviceRecord>();

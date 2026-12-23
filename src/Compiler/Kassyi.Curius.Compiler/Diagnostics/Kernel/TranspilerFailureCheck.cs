@@ -28,6 +28,8 @@ internal static class TranspilerFailureCheck
         // CallTargetRule reports a call that the project's dialect does not implement, with the project's dialect;
         // this run's verdict is the CUDA dialect's
         (CuriusDiagnostics.UnmappedMethodCalledFromGpuCode.Id, static _ => true),
+        // InterceptedCallRule reports every intercepted call, also one that the transpiler expands without visiting it
+        (CuriusDiagnostics.InterceptedCallInGpuCode.Id, static _ => true),
         // UserDefinedOperatorRule reports an operator without a device definition from the same decision, with the
         // project's dialect
         (CuriusDiagnostics.UserDefinedOperatorNotSupported.Id, static _ => true),
