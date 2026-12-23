@@ -308,7 +308,8 @@ internal static class ManagedCSharpTranspiler
             method = ManagedStackCheck.Add(
                 method,
                 declaration.Identifier.ValueText,
-                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, declaration, declaration.Identifier)));
+                SourcePlace.Format(RecursionStackCheck.GetPlace(semanticModel, declaration, declaration.Identifier)),
+                RecursionCycles.GetReserve(methodSymbol, semanticModel.Compilation).Managed);
         }
 
         method = method.WithoutTrivia();

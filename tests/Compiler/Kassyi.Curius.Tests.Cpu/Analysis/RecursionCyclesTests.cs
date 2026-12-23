@@ -144,6 +144,64 @@ public class RecursionCyclesTests
         Assert.Equal(ring, RecursionCycles.Describe(Function("K"), compilation) != null);
     }
 
+    // What the check asks for beyond its margin: the deepest chain below the function and the next frame of its cycle
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("F", 0, 0)] // small frames stay with the margin
+    [InlineData("OverLeaf", 40_000, 40_000)] // the leaf it calls
+    [InlineData("OverChain", 80_000, 80_000)] // two frames in a row, not two calls side by side
+    [InlineData("OverSiblings", 40_000, 40_000)]
+    [InlineData("Own", 40_000, 80_000)] // the next level; on the managed path its own stackalloc too
+    [InlineData("OwnArray", 40_000, 0)] // new T[N] is on the heap of the managed path
+    [InlineData("OverStruct", 40_000, 40_000)] // a struct local
+    [InlineData("OverGeneric", 40_000, 40_000)] // a local of the type argument
+    [InlineData("OverRecursive", 40_000, 40_000)] // up to the check of the other recursion
+    public void GetReserve_FramesUntilTheNextCheck_AddsTheDeepestChain(string name, long native, long managed)
+    {
+        const string Source = """
+            using System; using Kassyi.Curius.Core;
+            namespace P;
+            [System.Runtime.CompilerServices.InlineArray(10_000)] public struct Big { public int E; }
+            public static class C
+            {
+                [GpuDeviceFunction]
+                static int Leaf(int n) { Span<int> b = stackalloc int[10_000]; return b[n]; }
+                [GpuDeviceFunction]
+                static int Middle(int n) { Span<int> b = stackalloc int[10_000]; return b[n] + Leaf(n); }
+                [GpuDeviceFunction]
+                static int InStruct(int n) { Big b = default; return b[n]; }
+                [GpuDeviceFunction]
+                static int InGeneric<T>(T v) where T : unmanaged { T b; b = v; return 0; }
+                [GpuDeviceFunction]
+                static int F(int n) => n == 0 ? 0 : F(n - 1);
+                [GpuDeviceFunction]
+                static int OverLeaf(int n) => n == 0 ? 0 : Leaf(n) + OverLeaf(n - 1);
+                [GpuDeviceFunction]
+                static int OverChain(int n) => n == 0 ? 0 : Middle(n) + OverChain(n - 1);
+                [GpuDeviceFunction]
+                static int OverSiblings(int n) =>
+                    n == 0 ? 0 : Leaf(n) + Leaf(n) + OverSiblings(n - 1);
+                [GpuDeviceFunction]
+                static int Own(int n) { Span<int> b = stackalloc int[10_000];
+                    return n == 0 ? 0 : b[n] + Own(n - 1); }
+                [GpuDeviceFunction]
+                static int OwnArray(int n) { int[] b = new int[10_000]; return n == 0 ? 0 : b[n] + OwnArray(n - 1); }
+                [GpuDeviceFunction]
+                static int OverStruct(int n) => n == 0 ? 0 : InStruct(n) + OverStruct(n - 1);
+                [GpuDeviceFunction]
+                static int OverGeneric(int n) => n == 0 ? 0 : InGeneric<Big>(default) + OverGeneric(n - 1);
+                [GpuDeviceFunction]
+                static int OverRecursive(int n) => n == 0 ? 0 : Own(n) + OverRecursive(n - 1);
+            }
+            """;
+        var compilation = RoslynTestUtility.CreateCompilation(Source);
+        var method = compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
+
+        var reserve = RecursionCycles.GetReserve(method, compilation);
+
+        Assert.Equal((native, managed), (reserve.Native, reserve.Managed));
+    }
+
     private static IMethodSymbol Method(string name) =>
         s_compilation.GetSymbolsWithName(name, SymbolFilter.Member).OfType<IMethodSymbol>().Single();
 

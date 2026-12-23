@@ -259,10 +259,10 @@ inline void __curius_translate_sort_failure(CuriusErrorCode& code, const char*& 
 // stack model sets it to the stack of each GPU thread it resumes (StackThreads.hpp)
 inline thread_local uintptr_t __curius_stack_floor = 0;
 
-// [WHY] The documented limit of what runs between two checks is 64 KiB; the margin is twice that. Raising the failure
-// takes stack of its own below the last frame: on Windows x64 the C++ throw dispatches through RaiseException and runs
-// the catch before the stack is unwound, and the OS keeps its own guard pages above the low end of the stack. With a
-// margin of 64 KiB, a frame of 40 KiB ended the process there instead of failing the call
+// [WHY] A check asks for the large frames that run until the next one (__curius_ensure_stack_check); the margin holds
+// the rest. Raising the failure takes stack of its own below the last frame: on Windows x64 the C++ throw dispatches
+// through RaiseException and runs the catch before the stack is unwound, and the OS keeps its own guard pages above the
+// low end of the stack. With a margin of 64 KiB, a frame of 40 KiB ended the process there instead of failing the call
 inline constexpr uintptr_t __curius_stack_margin_bytes = 128u * 1024u;
 
 inline uintptr_t __curius_stack_floor_of(uintptr_t low, uintptr_t high) noexcept
@@ -319,16 +319,19 @@ inline uintptr_t __curius_os_stack_floor() noexcept
 }
 
 // The first statement of a device function, struct member or local function that can call itself (RecursionCycles). The
-// site is the error site of the function (uint32_t) or a message that names it (const char*)
+// site is the error site of the function (uint32_t) or a message that names it (const char*). <reserve> is what the
+// function uses until the next check beyond the margin, when that is large (RecursionStackReserve): the frames of the
+// functions it calls and of the next level of the recursion, which their prologues allocate before any check runs
 template <typename TSite>
-inline void __curius_ensure_stack_check(TSite site)
+inline void __curius_ensure_stack_check(TSite site, uintptr_t reserve)
 {
     uintptr_t floor = __curius_stack_floor;
     if (floor == 0) {
         floor = __curius_os_stack_floor();
         __curius_stack_floor = floor;
     }
-    if (reinterpret_cast<uintptr_t>(__curius_stack_pointer()) < floor) {
+    const uintptr_t stack = reinterpret_cast<uintptr_t>(__curius_stack_pointer());
+    if (stack < floor || stack - floor < reserve) {
         __curius_stack_exhausted(site);
     }
 }
@@ -340,9 +343,9 @@ inline void __curius_ensure_stack_check(TSite site)
 // the call from being the last thing the function does. MSVC does not make that transformation.
 struct __curius_stack_scope {
     template <typename TSite>
-    explicit __curius_stack_scope(TSite site)
+    explicit __curius_stack_scope(TSite site, uintptr_t reserve = 0)
     {
-        __curius_ensure_stack_check(site);
+        __curius_ensure_stack_check(site, reserve);
     }
     __curius_stack_scope(const __curius_stack_scope&) = delete;
     __curius_stack_scope& operator=(const __curius_stack_scope&) = delete;
@@ -350,7 +353,7 @@ struct __curius_stack_scope {
     ~__curius_stack_scope() { __asm__ volatile("" ::: "memory"); }
 #endif
 };
-#define __curius_ensure_stack(site) __curius_stack_scope __curius_stack_scope_local(site)
+#define __curius_ensure_stack(...) __curius_stack_scope __curius_stack_scope_local(__VA_ARGS__)
 
 // The failure path of a using on the CPU. The transpiler writes the body of a using in a try, and its catch disposes
 // the resource as C# runs Dispose in a finally, then rethrows (UsingCpuEmitter):

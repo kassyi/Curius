@@ -342,8 +342,23 @@ internal static class DeviceExportEmitter
             names,
             BuildStructDialectText(cppName, names.DefinedNames, cuda),
             BuildStructDialectText(cppName, names.DefinedNames, cpp),
-            DeviceExportRecord.FunctionTraits.None,
+            DeviceExportRecord.FunctionTraits.None with { StackBytes = GetMemberStackBytes(type, compilation) },
             internalError);
+    }
+
+    // The most stack that a call of a member of the struct uses before a stack check runs
+    private static int GetMemberStackBytes(INamedTypeSymbol type, Compilation compilation)
+    {
+        var bytes = 0;
+        foreach (var member in type.GetMembers())
+        {
+            if (member is IMethodSymbol method)
+            {
+                bytes = Math.Max(bytes, RecursionCycles.GetEntryStackBytes(method, compilation));
+            }
+        }
+
+        return bytes;
     }
 
     // The names of a struct and of the functions defined with it: the emitted constructors, conversions and operators
@@ -575,6 +590,7 @@ internal static class DeviceExportEmitter
             // [WHY] true is the attribute's default (a record of an older Curius has no key), so only false is written
             writer.AppendIf(!traits.MayThrow, $", {AttributeNames.Traits.MayThrow} = false");
             AppendArrayProperty(writer, AttributeNames.Traits.StaticSharedMemorySites, traits.StaticSharedMemorySites);
+            AppendIntProperty(writer, AttributeNames.Traits.StackBytes, traits.StackBytes);
         }
 
         writer.AppendLine("]");
