@@ -215,17 +215,20 @@ public sealed class ManagedBlockContextTests
             result);
     }
 
-    // Every block of a cooperative kernel is running at once, so its contexts are those of the grid
+    // Every block of a cooperative kernel is running at once, so its contexts are those of the grid. The check of the
+    // blocks that fit on the target architecture rejects this grid before the managed path counts them; the limit of the
+    // contexts itself is tested in LaunchLimitsTests
     [Fact]
     [Scenario(TestScenario.SadPath)]
-    public void Launch_CooperativeGridBeyondTheArrayLimit_ThrowsNotSupported()
+    public void Launch_CooperativeGridBeyondTheArrayLimit_ThrowsBeforeABlockRuns()
     {
         var output = new int[1];
 
-        var exception = Assert.Throws<NotSupportedException>(() => ManagedKernelRun.Run(() =>
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => ManagedKernelRun.Run(() =>
             ManagedBlockContextKernels.LaunchCooperativeKernel(output, gridDimX: LaunchLimits.MaxGridDimX)));
 
-        Assert.Contains("cooperative", exception.Message);
+        Assert.Equal("gridDimX", exception.ParamName);
+        Assert.Contains("the cooperative launch has 2147483647 blocks", exception.Message);
         Assert.Contains("ManagedBlockContextKernels.CooperativeKernel", exception.Message);
         Assert.Equal(0, output[0]);
     }
