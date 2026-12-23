@@ -14,6 +14,8 @@ namespace Kassyi.Curius.Tests.Shared.Helpers;
 /// one. The declarations are the ones <see cref="CppNameResolver.GetDeclaredIdentifier"/> numbers; they and every
 /// reference that binds to them are renamed. A <c>nameof</c> that names one of them becomes the string literal of its
 /// value first: its text is a value of the program, not a reference to the symbol, and the value stays what it was.
+/// A tuple element that C# names after a renamed variable, <c>(v, 1)</c>, gets that name written out,
+/// <c>(v: probe, 1)</c>: the element keeps its name, so <c>t.v</c> still binds.
 /// </remarks>
 public sealed class UserNameProbeRenamer
 {
@@ -184,6 +186,35 @@ public sealed class UserNameProbeRenamer
             GetReferencedProbe(node) is { } probe
                 ? node.WithIdentifier(Rename(node.Identifier, probe))
                 : base.VisitIdentifierName(node);
+
+        // A tuple on the left of a deconstruction takes no element names
+        public override SyntaxNode? VisitTupleExpression(TupleExpressionSyntax node)
+        {
+            var visited = base.VisitTupleExpression(node);
+            if (visited is not TupleExpressionSyntax renamed ||
+                model.GetTypeInfo(node).Type is not INamedTypeSymbol { IsTupleType: true } type ||
+                (model.GetOperation(node) is ITupleOperation tuple && ParameterChanges.IsDeconstructionTarget(tuple)))
+            {
+                return visited;
+            }
+
+            var arguments = renamed.Arguments;
+            for (var i = 0; i < arguments.Count; i++)
+            {
+                // A name that C# does not infer (two elements of one name) is the name of the field itself, Item<n>
+                var name = type.TupleElements[i].Name;
+                if (node.Arguments[i] is { NameColon: null, Expression: IdentifierNameSyntax element } &&
+                    element.Identifier.ValueText == name &&
+                    GetReferencedProbe(element) != null)
+                {
+                    // <name>: <probe>
+                    arguments = arguments.Replace(arguments[i], arguments[i].WithNameColon(
+                        SyntaxFactory.NameColon(SyntaxFactory.IdentifierName(element.Identifier.WithoutTrivia()))));
+                }
+            }
+
+            return renamed.WithArguments(arguments);
+        }
 
         public override SyntaxToken VisitToken(SyntaxToken token)
         {
