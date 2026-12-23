@@ -25,6 +25,10 @@ public class MemoryBudgetBreachTests
         $"{typeof(MemoryBudgetFixtureTests).FullName}." +
         nameof(MemoryBudgetFixtureTests.Allocate_PastBudget_TouchesAllBytes);
 
+    private static readonly string s_blockedPoolTest =
+        $"{typeof(MemoryBudgetFixtureTests).FullName}." +
+        nameof(MemoryBudgetFixtureTests.Snapshot_WhileThePoolIsBlocked_IsTaken);
+
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
@@ -63,6 +67,7 @@ public class MemoryBudgetBreachTests
 
         Assert.True(exitCode == 0, output);
         Assert.Contains($"Passed {s_fixtureTest}", output, StringComparison.Ordinal);
+        Assert.Contains($"Passed {s_blockedPoolTest}", output, StringComparison.Ordinal);
         Assert.Contains($"Passed {FinalCheck}", output, StringComparison.Ordinal);
         Assert.DoesNotContain("exceeded its memory budget", output, StringComparison.Ordinal);
     }
