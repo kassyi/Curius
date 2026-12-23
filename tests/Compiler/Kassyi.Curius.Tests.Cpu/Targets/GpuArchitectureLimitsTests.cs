@@ -161,6 +161,32 @@ public class GpuArchitectureLimitsTests
         Assert.Equal(major == 8 && minor == 7, row.IsTegra);
     }
 
+    // Blocks, warps, threads and shared memory per multiprocessor: the same table of the guide. Multiprocessors of the
+    // full chip: the architecture whitepapers of NVIDIA; of the smallest product (0: not confirmed): its data sheet
+    // mutant: any number of the cooperative columns of GpuArchitectureLimits.Table
+    [Theory]
+    [Scenario(TestScenario.HappyPath)]
+    [InlineData(7, 5, 72, 6, 16, 32, 1024, 64)]
+    [InlineData(8, 0, 128, 0, 32, 64, 2048, 164)]
+    [InlineData(8, 6, 84, 6, 16, 48, 1536, 100)]
+    [InlineData(8, 7, 0, 0, 0, 0, 0, 0)]
+    [InlineData(8, 9, 144, 0, 24, 48, 1536, 100)]
+    [InlineData(9, 0, 144, 0, 32, 64, 2048, 228)]
+    [InlineData(10, 0, 0, 0, 0, 0, 0, 0)]
+    [InlineData(10, 3, 160, 0, 32, 64, 2048, 228)]
+    [InlineData(10, 7, 0, 0, 0, 0, 0, 0)]
+    [InlineData(11, 0, 0, 0, 0, 0, 0, 0)]
+    [InlineData(12, 0, 192, 0, 24, 48, 1536, 100)]
+    [InlineData(12, 1, 48, 40, 24, 48, 1536, 100)]
+    public void Table_CooperativeCapacity_MatchesThePublishedNumbers(int major, int minor, int largest, int smallest,
+        int blocks, int warps, int threads, int sharedKiB)
+    {
+        var row = Assert.Single(GpuArchitectureLimits.Table, r => r.Major == major && r.Minor == minor);
+
+        Assert.Equal(new CooperativeCapacity(largest, smallest, blocks, warps, threads, sharedKiB * KiB),
+            row.Cooperative);
+    }
+
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Table_Rows_AreDistinctAndOldestFirst()

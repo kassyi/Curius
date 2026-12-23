@@ -13,7 +13,8 @@ namespace Kassyi.Curius.Compiler.Targets;
 /// The multiprocessors of the largest GPU, or 0 when Curius has no confirmed number (no grid is rejected for it).
 /// </param>
 /// <param name="MinMultiprocessors">
-/// The multiprocessors of the smallest GPU, or 0 when Curius has no confirmed number (no grid is warned about for it).
+/// The multiprocessors of the smallest GPU, or 0 when Curius has no confirmed number
+/// (<see cref="MultiprocessorsToWarn"/>).
 /// </param>
 /// <param name="Blocks">The most resident blocks per multiprocessor.</param>
 /// <param name="Warps">The most resident warps per multiprocessor.</param>
@@ -28,6 +29,12 @@ internal readonly record struct CooperativeCapacity(
     int SharedMemory)
 {
     private const int WarpSize = 32;
+
+    /// <summary>
+    /// The multiprocessors whose capacity a grid is warned about: those of the smallest GPU, or of the largest one when
+    /// the smallest is not confirmed (every GPU then rejects the grid); 0 when neither is.
+    /// </summary>
+    public int MultiprocessorsToWarn => MinMultiprocessors > 0 ? MinMultiprocessors : MaxMultiprocessors;
 
     /// <summary>
     /// The most blocks of <paramref name="threadsPerBlock"/> threads and <paramref name="sharedMemBytes"/> bytes of

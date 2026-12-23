@@ -465,7 +465,7 @@ The same table holds the cooperative capacity (§1.4.1). The multiprocessors are
 | 9.0 | 144 (GH100) | not confirmed | 32 / 64 / 2048 | 228 KB |
 | 10.3 | 160 (Blackwell Ultra) | not confirmed | 32 / 64 / 2048 | 228 KB |
 | 12.0 | 192 (GB202) | not confirmed | 24 / 48 / 1536 | 100 KB |
-| 12.1 | 48 (GB10) | 48 (GB10) | 24 / 48 / 1536 | 100 KB |
+| 12.1 | 48 (GB10) | 40 (RTX Spark N1X, 5120 cores) | 24 / 48 / 1536 | 100 KB |
 
 An architecture without a confirmed number (8.7, 10.0, 10.7 and 11.0 have none) is not checked. With the default setting, a grid of one-thread blocks may have 1152 blocks (`sm_121`).
 

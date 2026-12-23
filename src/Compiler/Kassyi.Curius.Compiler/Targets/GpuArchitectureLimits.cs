@@ -15,8 +15,8 @@ namespace Kassyi.Curius.Compiler.Targets;
 /// The cooperative capacity takes the resident blocks, warps and threads and the shared memory per multiprocessor from
 /// the same table of the guide, and the multiprocessors of the full chip from the architecture whitepapers of NVIDIA
 /// (TU102, GA100, GA102, AD102, GH100, GB202, Blackwell Ultra, GB10): no product has more. The smallest GPUs are
-/// the T400 and the RTX A400 (6 multiprocessors each) and the GB10, the only GPU of 12.1. A compute capability without
-/// a confirmed number has none and is not checked.
+/// the T400 and the RTX A400 (6 multiprocessors each) and the RTX Spark N1X with 5120 cores (40 multiprocessors). A
+/// compute capability without a confirmed number for the full chip is not checked.
 /// </para>
 /// </remarks>
 internal static class GpuArchitectureLimits
@@ -39,7 +39,7 @@ internal static class GpuArchitectureLimits
         new(10, 7, 227 * KiB, MaxOversizedSharedMemoryPerBlock: 327 * KiB),
         new(11, 0, 227 * KiB),
         new(12, 0, 99 * KiB, Cooperative: new(192, 0, 24, 48, 1536, 100 * KiB)),
-        new(12, 1, 99 * KiB, Cooperative: new(48, 48, 24, 48, 1536, 100 * KiB))
+        new(12, 1, 99 * KiB, Cooperative: new(48, 40, 24, 48, 1536, 100 * KiB))
     );
 
     /// <summary>

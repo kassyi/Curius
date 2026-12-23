@@ -447,8 +447,8 @@ public class LaunchArgumentAnalyzerTests
     // one of each target architecture, which the CPU launch check rejects (CURI0130) (#799)
     [Theory]
     [Scenario(TestScenario.Boundary)]
-    // The GB10 (sm_121), the smallest and the largest GPU of its architecture, holds 1152 blocks; 6 multiprocessors of
-    // sm_86 hold 96
+    // The largest GPU of sm_121 (48 multiprocessors) holds 1152 blocks, the smallest one (40) 960; 6 multiprocessors
+    // of sm_86 hold 96
     [InlineData("Cuda", null, "Grid", "gridDimX: 96", null, null)]
     [InlineData("Cuda", null, "Grid", "gridDimX: 97", "gridDimX: 97", "CURI0135")]
     [InlineData("Cuda", null, "Grid", "gridDimX: 100000", "gridDimX: 100000", "CURI0135")]
@@ -458,6 +458,11 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cpu", null, "Grid", "gridDimX: 1153", "gridDimX: 1153", "CURI0130")]
     [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1344", "gridDimX: 1344", "CURI0135")]
     [InlineData("Cpu", "compute_86,sm_86", "Grid", "gridDimX: 1345", "gridDimX: 1345", "CURI0130")]
+    [InlineData("Cuda", "compute_121,sm_121", "Grid", "gridDimX: 960", null, null)]
+    [InlineData("Cuda", "compute_121,sm_121", "Grid", "gridDimX: 961", "gridDimX: 961", "CURI0135")]
+    // A block of 97 threads takes 4 warps: 12 blocks on each of the 6 multiprocessors
+    [InlineData("Cuda", null, "Grid", "gridDimX: 72, blockDimX: 97", null, null)]
+    [InlineData("Cuda", null, "Grid", "gridDimX: 73, blockDimX: 97", "gridDimX: 73", "CURI0135")]
     // The blocks of all dimensions, reported at the largest one; the block size and the shared memory lower the
     // capacity
     [InlineData("Cuda", null, "Grid", "gridDimX: 7, gridDimY: 14", "gridDimY: 14", "CURI0135")]
@@ -468,8 +473,12 @@ public class LaunchArgumentAnalyzerTests
     [InlineData("Cuda", null, "Grid", "gridDimX: n, blockDimX: 1024", null, null)]
     [InlineData("Cuda", null, "Grid", "gridDimX: 97, gridDimY: n", "gridDimX: 97", "CURI0135")]
     [InlineData("Cuda", null, "Grid", "gridDimX: 96, blockDimX: n, sharedMemBytes: n", null, null)]
-    // No confirmed smallest GPU, no known architecture, a kernel that is not cooperative
-    [InlineData("Cuda", "compute_90,sm_90", "Grid", "gridDimX: 100000", null, null)]
+    // More shared memory than a multiprocessor has is reported alone: no grid fits
+    [InlineData("Cuda", null, "Grid", "gridDimX: 1, sharedMemBytes: 110000", "sharedMemBytes: 110000", "CURI0131")]
+    [InlineData("Cpu", null, "Grid", "gridDimX: 1, sharedMemBytes: 110000", "sharedMemBytes: 110000", "CURI0130")]
+    // No confirmed smallest GPU (the largest one decides), no known architecture, a kernel that is not cooperative
+    [InlineData("Cuda", "compute_90,sm_90", "Grid", "gridDimX: 4608", null, null)]
+    [InlineData("Cuda", "compute_90,sm_90", "Grid", "gridDimX: 4609", "gridDimX: 4609", "CURI0135")]
     [InlineData("Cpu", "compute_90,sm_90", "Grid", "gridDimX: 4608", null, null)]
     [InlineData("Cpu", "compute_90,sm_90", "Grid", "gridDimX: 4609", "gridDimX: 4609", "CURI0130")]
     [InlineData("Cpu", "compute_130,sm_130", "Grid", "gridDimX: 100000", null, null)]

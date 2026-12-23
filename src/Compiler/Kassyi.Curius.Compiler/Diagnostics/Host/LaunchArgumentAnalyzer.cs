@@ -192,9 +192,16 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
         foreach (var architecture in limits.Architectures)
         {
             var capacity = architecture.Cooperative;
-            var perMultiprocessor = capacity.MaxMultiprocessors > 0 || capacity.MinMultiprocessors > 0
+            var perMultiprocessor = capacity.MultiprocessorsToWarn > 0
                 ? capacity.GetBlocksPerMultiprocessor(threadsPerBlock, sharedMemBytes)
                 : 0;
+            if (perMultiprocessor == 0)
+            {
+                // No confirmed number, or a block that takes more shared memory than a multiprocessor has: no grid
+                // helps, and ReportSharedMemory names the argument at fault
+                continue;
+            }
+
             if (!isCuda && capacity.MaxMultiprocessors > 0 && blocks > perMultiprocessor * capacity.MaxMultiprocessors)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -207,8 +214,8 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
                 return;
             }
 
-            var fits = perMultiprocessor * capacity.MinMultiprocessors;
-            if (capacity.MinMultiprocessors > 0 && (tightest is null || fits < tightestBlocks))
+            var fits = perMultiprocessor * capacity.MultiprocessorsToWarn;
+            if (tightest is null || fits < tightestBlocks)
             {
                 tightest = architecture;
                 tightestBlocks = fits;
@@ -224,7 +231,7 @@ public sealed class LaunchArgumentAnalyzer : DiagnosticAnalyzer
                 blocks,
                 tightestBlocks,
                 smallest.Name,
-                smallest.Cooperative.MinMultiprocessors));
+                smallest.Cooperative.MultiprocessorsToWarn));
         }
     }
 
