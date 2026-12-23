@@ -215,7 +215,7 @@ public static partial class ActiveMaskDirectLambdaKernels
 
     // A direct lambda in the body of a direct lambda, and the body of a macro in one: both read the mask during the call
     [GpuKernel]
-    public static void LambdaHoldsDirectLambdaKernel(uint[] result)
+    public static void LambdaHoldsCalledLambdaKernel(uint[] result)
     {
         int t = ThreadIndex.X;
         Func<uint> read = () =>
