@@ -171,7 +171,7 @@ public static partial class ManagedGpuContext
     /// <param name="blockDimY">The number of threads of a block in y.</param>
     /// <param name="linearBlock">The index of the block in the grid, x fastest.</param>
     internal static void RaceBeginBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY,
-        int linearBlock)
+        long linearBlock)
     {
         ManagedRaceTally.Current?.RecordBlockStart();
         BeginRaceBlock(blockX, blockY, blockZ, blockDimX, blockDimY, linearBlock);

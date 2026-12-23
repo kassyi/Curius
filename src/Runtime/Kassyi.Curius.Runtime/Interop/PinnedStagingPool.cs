@@ -112,8 +112,9 @@ internal static class PinnedStagingPool
                     buffer.Dispose();
                 }
                 // smell-scan: ignore swallowed-exception -- the failure is reported through Logger.Warning; the memory
-                // stays allocated but untracked, and a broken context cannot reuse it either way
-                catch (CudaException ex)
+                // stays allocated but untracked, and a broken context cannot reuse it either way. Any exception is
+                // caught: one that escapes a thread-pool work item ends the process.
+                catch (Exception ex)
                 {
                     Logger.Warning(nameof(PinnedStagingPool), $"Failed to free a pinned staging buffer: {ex.Message}");
                 }

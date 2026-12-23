@@ -74,7 +74,7 @@ public static class HostAliasStaging
         ref var state = ref groups.GroupAt(group);
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyHtoDAsync_v2(
             state.Base, GetBufferStart(ref state), state.DeviceLength, stream));
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
     }
 
     /// <summary>CUDA: copies the region of group <paramref name="group"/> into its buffer and waits.</summary>
@@ -86,7 +86,7 @@ public static class HostAliasStaging
         ref var state = ref groups.GroupAt(group);
         CudaException.ThrowIfError(CudaDriverApi.cuMemcpyDtoHAsync_v2(
             GetBufferStart(ref state), state.Base, state.DeviceLength, stream));
-        CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(stream));
+        CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(stream));
     }
 
     private static unsafe IntPtr GetBufferStart(ref HostAliasGroup state)

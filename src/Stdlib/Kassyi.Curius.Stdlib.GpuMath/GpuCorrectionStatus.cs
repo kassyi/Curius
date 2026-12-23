@@ -573,7 +573,7 @@ internal sealed class GpuCorrectionStatus : IDisposable
         {
             using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
             CudaException.ThrowIfError(
-                CudaDriverApi.cuMemHostAlloc(out var page, SlotsPerPage * SlotBytes, PortableFlag));
+                RelaxedDriverCalls.MemHostAlloc(out var page, SlotsPerPage * SlotBytes, PortableFlag));
             for (var i = SlotsPerPage - 1; i >= 0; i--)
             {
                 s_free.Push(IntPtr.Add(page, i * SlotBytes));

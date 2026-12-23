@@ -602,8 +602,16 @@ public static class GpuBigNumberStackLinqExtensions
             words.AsSpan(0, numWords).Clear();
             words[0] = value;
             var sig = new GpuBigUInt(workspace, numWords);
-            workspace.Provider.CopyHostToDevice(sig.DevicePointer, words, numWords, workspace.Stream);
-            return T.Create(sig, 0, false);
+            try
+            {
+                workspace.Provider.CopyHostToDevice(sig.DevicePointer, words, numWords, workspace.Stream);
+                return T.Create(sig, 0, false);
+            }
+            catch
+            {
+                sig.Dispose();
+                throw;
+            }
         }
         finally
         {
