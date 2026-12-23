@@ -3379,6 +3379,8 @@
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForUnrollKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForUnrollNestedKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForUnrollNestedWithMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForUnrollOutExpressionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForUnrollOutExpressionWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForUnrollWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.ForWithoutBracesKernel", kind: "Kernel", count: 1}
@@ -3418,6 +3420,8 @@
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyExpressionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyExpressionWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyOutExpressionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyOutExpressionWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyReturnDeclaratorsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyReturnDeclaratorsWithMaskKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SplitOperandOrderNestedDifferentialKernels.cu.cs", method: "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyReturnIfKernel", kind: "Kernel", count: 1}

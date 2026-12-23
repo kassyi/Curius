@@ -14255,6 +14255,11 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Local": {matched: 4}
     "IrVariableReference/Parameter": {matched: 2}
+  "SplitOperandOrderNestedDifferentialKernels.ForUnrollOutExpressionKernel":
+    "IrConstant/Literal": {matched: 2}
+  "SplitOperandOrderNestedDifferentialKernels.ForUnrollOutExpressionWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
   "SplitOperandOrderNestedDifferentialKernels.ForUnrollWithMaskKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 3}
@@ -14411,6 +14416,9 @@
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyExpressionWithMaskKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+  "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyOutExpressionWithMaskKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
   "SplitOperandOrderNestedDifferentialKernels.SyncGridBodyReturnDeclaratorsWithMaskKernel":
