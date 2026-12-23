@@ -42,6 +42,7 @@ internal sealed class UniformityValueReader(UniformityState state)
                 recorder.TryGetResult(function.Syntax, out var lambdaResult)
                     ? current[lambdaResult]
                     : ThreadVariance.Uniform,
+            IMethodReferenceOperation reference => EvaluateMethodGroup(reference, graph, current),
             IInstanceReferenceOperation { Type: { } self } =>
                 recorder.TryGetValue(self, out var thisIndex) ? current[thisIndex] : ThreadVariance.Uniform,
             IPropertyReferenceOperation { Property.GetMethod: { } getter } read
@@ -321,6 +322,30 @@ internal sealed class UniformityValueReader(UniformityState state)
         return !method.ReturnsVoid && IsThreadVariantCall(method)
             ? ThreadVariance.Block
             : operands;
+    }
+
+    // A method converted to a delegate is what it returns for uniform arguments, as a lambda is: a local function by its
+    // body, spliced where it is converted; a device function by its summary; any other as a call of it is
+    private ThreadVariance EvaluateMethodGroup(IMethodReferenceOperation reference, ControlFlowGraph graph,
+        ThreadVariance[] current)
+    {
+        var method = reference.Method;
+        if (method.ReturnsVoid)
+        {
+            return ThreadVariance.Uniform;
+        }
+
+        if (DelegateCarrierScanner.GetDelegateBody(reference) is { } localFunction)
+        {
+            return state.Recorder.TryGetResult(localFunction, out var result) ? current[result] : ThreadVariance.Block;
+        }
+
+        return TryGetSummarizedCallee(method, out var callee, out var declaration)
+            ? GetCalleeSummary(callee, declaration, default).Return |
+              EvaluateReceiver(reference.Instance, graph, current)
+            : IsThreadVariantCall(method)
+                ? ThreadVariance.Block
+                : EvaluateReceiver(reference.Instance, graph, current);
     }
 
     // A method, operator, conversion, constructor (primary included) or accessor with a block or expression body, or

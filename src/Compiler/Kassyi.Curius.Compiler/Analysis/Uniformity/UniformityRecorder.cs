@@ -30,9 +30,14 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     // The parameters of each lambda and of the lambdas that enclose it, by its syntax
     private readonly Dictionary<SyntaxNode, ImmutableArray<IParameterSymbol>> _lambdaParameters = new();
 
+    // The parameters that the result of a body that becomes a delegate reads as uniform, by its syntax
+    private readonly Dictionary<SyntaxNode, ImmutableArray<IParameterSymbol>> _resultParameters = new();
+
     private UniformityValues? _values;
 
     private MemoryUniformity? _memory;
+
+    private UniformityDelegateCalls? _delegateCalls;
 
     public ImmutableArray<UniformityNode>.Builder Nodes { get; } = ImmutableArray.CreateBuilder<UniformityNode>();
 
@@ -53,16 +58,23 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     /// </summary>
     public MemoryUniformity Memory => _memory ??= new MemoryUniformity(this);
 
+    /// <summary>The calls that may run a lambda or local function through a delegate.</summary>
+    public UniformityDelegateCalls DelegateCalls => _delegateCalls ??= new UniformityDelegateCalls(Nodes, Values);
+
     /// <summary>The number of values: locals, parameters, flow captures, local function results and memory.</summary>
     public int ValueCount => Values.Count + Memory.Count;
 
     private UniformityValues Values => _values ??= new UniformityValues(this);
 
     /// <summary>
-    /// Resolves every write recorded, once the whole graph was recorded (<see cref="UniformityValues.Complete"/>); the
-    /// <see cref="UniformityState"/> that solves the graph calls it first.
+    /// Resolves every write recorded, once the whole graph was recorded (<see cref="UniformityValues.Complete"/>), then
+    /// the calls through a delegate; the <see cref="UniformityState"/> that solves the graph calls it first.
     /// </summary>
-    public void Complete() => Values.Complete();
+    public void Complete(SemanticModel model)
+    {
+        Values.Complete();
+        DelegateCalls.Complete(model);
+    }
 
     /// <summary>What a write to <paramref name="target"/> changes, by the table of <see cref="UniformityWriteTargets"/>.</summary>
     public WriteTarget GetWriteTarget(IOperation target, ControlFlowGraph graph, bool isRebind) =>
@@ -324,6 +336,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     // any variable whose address the method takes
     public void OnCallReturned(IInvocationOperation invocation, ControlFlowGraph graph, int node)
     {
+        DelegateCalls.Add(invocation, graph, _bodies.Opaque, node);
         if (UniformityWrites.WritesReceiver(invocation) || UniformityWrites.PassesAddress(invocation))
         {
             AddWrite(invocation, graph, node);
@@ -342,6 +355,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     public void OnObjectCreationReturned(IObjectCreationOperation creation, ControlFlowGraph graph, int node)
     {
+        DelegateCalls.Add(creation, graph, _bodies.Opaque, node);
         if (UniformityWrites.PassesAddress(creation))
         {
             AddWrite(creation, graph, node);
@@ -376,16 +390,28 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
         }
 
         _bodies.Push(body);
-        if (body.Kind == SplicedBodyKind.Lambda)
+        DelegateCalls.OnBodyEntered();
+        switch (body.Kind)
         {
-            _lambdaParameters[body.Syntax] = _bodies.LambdaParameters;
+            case SplicedBodyKind.Lambda:
+                _lambdaParameters[body.Syntax] = _resultParameters[body.Syntax] = _bodies.LambdaParameters;
+                break;
+            case SplicedBodyKind.LocalFunctionDelegate:
+                // Not in _lambdaParameters: a call of the local function gives its parameters, and so its locals, the
+                // variance of the arguments
+                _resultParameters[body.Syntax] = body.Parameters.AddRange(_bodies.LambdaParameters);
+                break;
         }
     }
 
-    public void OnBodyExited(SplicedBody body, int node) => _bodies.Pop(body);
+    public void OnBodyExited(SplicedBody body, int node)
+    {
+        _bodies.Pop(body);
+        DelegateCalls.OnBodyExited(body);
+    }
 
-    // return <value> of a local function body spliced where it is called: the result of that call; of a lambda: the
-    // result of the lambda, which a call it is passed to reads as its operand
+    // return <value> of a local function body spliced where it is called: the result of that call; of a body that
+    // becomes a delegate: the result of the delegate, which a call it is passed to reads as its operand
     public void OnBodyReturn(IOperation value, ControlFlowGraph graph, int node)
     {
         switch (_bodies.Innermost)
@@ -397,7 +423,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
                     new UniformityEvent(UniformityEventKind.Bind, value, graph, _bodies.Opaque, result)
                 );
                 break;
-            case { Kind: SplicedBodyKind.Lambda } lambda:
+            case { Kind: SplicedBodyKind.Lambda or SplicedBodyKind.LocalFunctionDelegate } lambda:
                 var lambdaResult = Values.ResultOf(lambda.Syntax);
                 UniformityWrites.AddWritten(Nodes[node], lambdaResult);
                 Nodes[node].Events.Add(
@@ -408,14 +434,22 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
     }
 
     /// <summary>
-    /// The parameters of the lambda, and of the lambdas that enclose it, that its result and the locals its body
-    /// declares read as uniform (<see cref="UniformityEventKind.BindLambdaResult"/>).
+    /// The parameters of the lambda, and of the lambdas that enclose it, that the locals its body declares read as
+    /// uniform.
     /// </summary>
     public ImmutableArray<IParameterSymbol> GetLambdaParameters(SyntaxNode lambda) =>
         _lambdaParameters.TryGetValue(lambda, out var parameters) ? parameters : ImmutableArray<IParameterSymbol>.Empty;
 
+    /// <summary>
+    /// The parameters of the lambda or local function <paramref name="body"/>, and of the lambdas that enclose it, that
+    /// its result reads as uniform (<see cref="UniformityEventKind.BindLambdaResult"/>).
+    /// </summary>
+    public ImmutableArray<IParameterSymbol> GetResultParameters(SyntaxNode body) =>
+        _resultParameters.TryGetValue(body, out var parameters) ? parameters : ImmutableArray<IParameterSymbol>.Empty;
+
     public void OnTopOperation(IOperation operation, ControlFlowGraph graph, int node)
     {
+        DelegateCalls.AddNested(operation, graph, _bodies.Opaque, node);
         Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Observe, operation, graph, _bodies.Opaque));
         Memory.AddTopOperation(operation);
         foreach (var descendant in operation.DescendantsAndSelf())
@@ -483,6 +517,7 @@ internal sealed class UniformityRecorder(IMethodSymbol method, ArgumentMasks mas
 
     private void AddWrite(IOperation operation, ControlFlowGraph graph, int node)
     {
+        DelegateCalls.AddNested(operation, graph, _bodies.Opaque, node);
         UniformityWrites.AllocateTargets(Values, Nodes[node], operation, graph);
         Nodes[node].Events.Add(new UniformityEvent(UniformityEventKind.Write, operation, graph, _bodies.Opaque));
     }

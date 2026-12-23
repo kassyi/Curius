@@ -78,8 +78,21 @@ internal sealed class UniformityValues(UniformityRecorder recorder)
     /// <summary>The value index of a local or parameter, when the graph writes it.</summary>
     public bool TryGetValue(ISymbol symbol, out int index) => _symbols.TryGetValue(symbol, out index);
 
+    /// <summary>The local, parameter or struct type (for <c>this</c>) of each value index that has one.</summary>
+    public Dictionary<int, ISymbol> GetSymbols()
+    {
+        var symbols = new Dictionary<int, ISymbol>(_symbols.Count);
+        foreach (var pair in _symbols)
+        {
+            symbols.Add(pair.Value, pair.Key);
+        }
+
+        return symbols;
+    }
+
     /// <summary>
-    /// The value index of the result of a local function call, when its body is spliced where it is called.
+    /// The value index of the result of a local function call, when its body is spliced where it is called, or of a body
+    /// that becomes a delegate, by its syntax.
     /// </summary>
     public bool TryGetResult(SyntaxNode call, out int index) => _results.TryGetValue(call, out index);
 

@@ -13,9 +13,9 @@ internal enum UniformityEventKind
     Bind,
 
     /// <summary>
-    /// The result of a lambda receives the variance of a value it returns, with the lambda's own parameters taken as
-    /// uniform: what the lambda adds to a call it is passed to (the values it captures and the thread indices it
-    /// reads).
+    /// The result of a lambda, or of a local function converted to a delegate, receives the variance of a value it
+    /// returns, with its own parameters taken as uniform: what the lambda adds to a call it is passed to (the values it
+    /// captures and the thread indices it reads).
     /// </summary>
     BindLambdaResult,
 
@@ -24,6 +24,12 @@ internal enum UniformityEventKind
 
     /// <summary>An operation is evaluated; only read while recording the variance of each expression.</summary>
     Observe,
+
+    /// <summary>
+    /// A call that may run a lambda or local function through a delegate: the body writes and returns what the values at
+    /// the call make it (<see cref="UniformityDelegateCalls"/>).
+    /// </summary>
+    DelegateCall,
 
     /// <summary>A call that reaches a barrier; only read while recording the variance of its arguments.</summary>
     Site,

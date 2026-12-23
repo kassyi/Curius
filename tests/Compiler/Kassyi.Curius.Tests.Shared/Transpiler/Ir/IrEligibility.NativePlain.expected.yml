@@ -1363,6 +1363,25 @@
 - {file: "Differential/DelegateAnonymousMethodKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.AnonymousMethodWithoutParameterListDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/AnonymousMethodExpression", count: 1}
 - {file: "Differential/DelegateAnonymousMethodKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.AnonymousMethodWithoutParameterListDeviceFunctionKernel", kind: "Kernel", count: 1}
 - {file: "Differential/DelegateAnonymousMethodKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.AnonymousMethodWithoutParameterListKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.BranchInBodyKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledAfterUniformWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledInBranchKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledInLoopKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.CalledThroughCopyKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.DelegateCallsDelegateKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.DeviceFunctionPredicateKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", unsupported: "NativePlain:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LambdaCallsLocalFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LocalFunctionMethodGroupKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.LocalFunctionPredicateKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.PassedToDeviceFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.PredicateReadsLaterWriteKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.ReadsVariantValueAtCallKernel", kind: "Kernel", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Run", kind: "DeviceFunction", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Run", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.UniformWriteAfterCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunction", kind: "DeviceFunction", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunctionKernel", kind: "Kernel", count: 1}
@@ -9149,6 +9168,11 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossSuspendingCallRefStructKernels.cu.cs", method: "CrossSuspendingCallRefStructKernels.Broadcast", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossSuspendingCallRefStructKernels.cu.cs", method: "CrossSuspendingCallRefStructKernels.BroadcastIntoSpan", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossSuspendingCallRefStructKernels.cu.cs", method: "CrossSuspendingCallRefStructKernels.CallerKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.OtherDelegateCalledKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.ReadsValueAtCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformAfterCallKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.UniformBodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", method: "DelegateCallUniformityKernels.WrittenByCallKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs", method: "DelegateVarianceKernels.Apply", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs", method: "DelegateVarianceKernels.Apply", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs", method: "DelegateVarianceKernels.DeviceFunctionKernel", kind: "Kernel", count: 1}

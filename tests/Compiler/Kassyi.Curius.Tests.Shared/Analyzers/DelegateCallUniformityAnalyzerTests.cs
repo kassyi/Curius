@@ -1,0 +1,33 @@
+#nullable enable
+namespace Kassyi.Curius.Tests.Shared.Analyzers;
+
+/// <summary>
+/// A barrier under a condition on a local that a lambda writes: what counts is where the lambda is called, not where it
+/// is created.
+/// </summary>
+[Category(TestCategory.Compiler)]
+public class DelegateCallUniformityAnalyzerTests : TranspilerTestBase
+{
+    private static readonly BarrierUsageAnalyzer s_analyzer = new();
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task BarrierUnderLocalWrittenByDelegate_OnlyVariantAtTheCall_IsReported()
+    {
+        var diagnostics = await GeneratorTestRunner
+            .TestAnalyzer("Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs", s_analyzer)
+            .GetDiagnosticsAsync();
+
+        // At the condition that sends threads out past the last barrier. 17: WrittenByCallKernel. 97: ReadsValueAtCallKernel,
+        // after the call; the condition before it is not reported
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 17),
+                (CuriusDiagnostics.BarrierAfterDivergentExit.Id, 97)
+            ],
+            diagnostics
+                .Select(static d => (d.Id, Line: d.Location.GetLineSpan().StartLinePosition.Line + 1))
+                .OrderBy(static d => d.Line)
+                .ToArray());
+    }
+}
