@@ -468,7 +468,8 @@ public class GpuWorkspace : IGpuResourceScope
     /// A result did not fit in the buffer the caller chose, or an unsigned result was below zero (a domain error).
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// An on-device correction did not converge, or the workspace stream is capturing a CUDA graph, which cannot wait.
+    /// An on-device correction did not converge, the workspace stream is capturing a CUDA graph, which cannot wait, or
+    /// the workspace belongs to the other execution mode.
     /// </exception>
     /// <exception cref="AggregateException">Both a domain error and a correction failure were reported.</exception>
     /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
@@ -535,7 +536,8 @@ public class GpuWorkspace : IGpuResourceScope
                     contextScope = scope;
                     break;
                 case TeardownEntry.CpuFallback:
-                    // The disposing thread runs on the CPU: there is no context to enter, and the release goes on as before
+                    // Not expected: the disposing thread is in the mode of the workspace by now, and that mode is the
+                    // GPU. Without a context to enter, the release goes on as before
                     break;
                 case TeardownEntry.UnsupportedDriver:
                 case TeardownEntry.GlobalContextReset:
