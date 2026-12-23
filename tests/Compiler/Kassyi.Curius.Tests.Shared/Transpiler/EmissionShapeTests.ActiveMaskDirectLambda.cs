@@ -79,8 +79,8 @@ public partial class EmissionShapeTests
     [Theory]
     [InlineData("LambdaWithWrappedBodyKernel", "_inParentheses")]
     [InlineData("LambdaWithWrappedBodyKernel", "_inUnchecked")]
-    [InlineData("LambdaHoldsDirectLambdaKernel", "_read")]
-    [InlineData("LambdaHoldsDirectLambdaKernel", "_inner")]
+    [InlineData("LambdaHoldsCalledLambdaKernel", "_read")]
+    [InlineData("LambdaHoldsCalledLambdaKernel", "_inner")]
     [InlineData("LambdaHoldsMacroBodyKernel", "_read")]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMaskIterations_ReadInTheBodyOfADirectLambda_TakesTheMask(string name, string local)
