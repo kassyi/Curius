@@ -52066,6 +52066,23 @@
     "IrVariableReference/Parameter": {matched: 1}
   "ActiveMaskDirectLambdaKernels.LambdaCalledInMacroBodyKernel":
     "IrConstant/Literal": {matched: 2}
+  "ActiveMaskDirectLambdaKernels.LambdaHoldsClosureWithoutReadKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureOfCallsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "ActiveMaskDirectLambdaKernels.PassedLambdaKernel":
     "IrBinary/Helper": {matched: 2}
     "IrBinary/Plain": {matched: 2, unobservable: 1}
