@@ -1258,10 +1258,7 @@ __curius_alias_ranges[10] = 4;
 __curius_alias_ranges[11] = 0;
 __curius_aliases = global::Kassyi.Curius.Runtime.Interop.HostAliasGroups.Find(__curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_alias_held.Combine(new byte[] {5, 11}), __curius_alias_held.Combine("holders,o"), __curius_alias_held.CombineDeviceAlignments(stackalloc int[] {-1, 4}));
 __curius_array_copies.Keep(o);
-if (__curius_aliases != null)
-{
 __curius_alias_held.ShareCopies(__curius_aliases, 2, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), __curius_array_copies);
-}
 if (__curius_aliases != null)
 {
 global::Kassyi.Curius.Runtime.Interop.HostAliasCopies.TryGetHostCopy<global::Kassyi.Curius.Tests.Shared.Syntax.ArrayHolderElement>(__curius_aliases, 0, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 12)), out _, out _, __curius_array_copies, global::Kassyi.Curius.Tests.Shared.Syntax.ParameterValueKernels.AotContexts.CopyArrays_ArrayHolderElement);

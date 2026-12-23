@@ -2648,6 +2648,7 @@ void** __curius_kernel_params = stackalloc void*[3];
 // Find the arguments that overlap and give each group one device region
 __curius_alias_held = new();
 __curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteBag));
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf), 2, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf));
 __curius_alias_held.CopiesBack = true;
 __curius_alias_held.ViewsMayBeWritten = true;
 global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.AliasHeldArrays_ViewWriteBag(ref bag, __curius_alias_held);
@@ -2679,6 +2680,20 @@ if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Marshal_ViewWriteBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
+}
+}
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
+{
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Marshal_ViewWriteLeaf(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], null, hStream);
 }
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
 }
@@ -2738,6 +2753,20 @@ global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_alias
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Unmarshal_ViewWriteBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+}
+}
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
+{
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Unmarshal_ViewWriteLeaf(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], null, hStream);
 }
 }
 }
@@ -3671,6 +3700,7 @@ void** __curius_kernel_params = stackalloc void*[2];
 // Find the arguments that overlap and give each group one device region
 __curius_alias_held = new();
 __curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeafBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeafBag));
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf), 2, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf));
 __curius_alias_held.CopiesBack = true;
 __curius_alias_held.ViewsMayBeWritten = true;
 for (int __curius_alias_index = 0; __curius_alias_index < bags.Length; __curius_alias_index++)
@@ -3703,6 +3733,20 @@ if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Marshal_ViewWriteLeafBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
+}
+}
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
+{
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Marshal_ViewWriteLeaf(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], null, hStream);
 }
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
 }
@@ -3782,6 +3826,20 @@ global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_alias
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Unmarshal_ViewWriteLeafBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+}
+}
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
+{
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Unmarshal_ViewWriteLeaf(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], null, hStream);
 }
 }
 }
@@ -4840,6 +4898,7 @@ void** __curius_kernel_params = stackalloc void*[2];
 // Find the arguments that overlap and give each group one device region
 __curius_alias_held = new();
 __curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeafBag), 1, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeafBag));
+__curius_alias_held.MapConversion(typeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf), 2, sizeof(global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf));
 __curius_alias_held.CopiesBack = true;
 __curius_alias_held.ViewsMayBeWritten = true;
 for (int __curius_alias_index = 0; __curius_alias_index < bags.Length; __curius_alias_index++)
@@ -4872,6 +4931,20 @@ if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Marshal_ViewWriteLeafBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
+}
+}
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesIn)
+{
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Marshal_ViewWriteLeaf(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], null, hStream);
 }
 global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToDevice(__curius_aliases, __curius_alias_group, hStream);
 }
@@ -4951,6 +5024,20 @@ global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_alias
 for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
 {
 global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Unmarshal_ViewWriteLeafBag(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], __curius_device_arrays, hStream);
+}
+}
+}
+for (int __curius_alias_group = 0; __curius_alias_group < __curius_aliases.GroupCount; __curius_alias_group++)
+{
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).ConversionKey != 2) continue;
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf> __curius_alias_host = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetHostElements<global::Kassyi.Curius.Tests.Shared.Differential.ViewWriteLeaf>(__curius_aliases, __curius_alias_group, __curius_alias_held.Combine(new global::System.ReadOnlySpan<global::System.IntPtr>(__curius_alias_ranges, 6)));
+global::System.Span<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf> __curius_alias_native = global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.GetBuffer<global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.ViewWriteLeaf>(__curius_aliases, __curius_alias_group);
+if (__curius_aliases.GetGroupLayout(__curius_alias_group).CopiesBack)
+{
+global::Kassyi.Curius.Runtime.Interop.HostAliasStaging.CopyToHost(__curius_aliases, __curius_alias_group, hStream);
+for (int __curius_alias_index = 0; __curius_alias_index < __curius_alias_host.Length; __curius_alias_index++)
+{
+global::Kassyi.Curius.Tests.Shared.Differential.ViewFieldWriteBackDifferentialKernels.AotContexts.Unmarshal_ViewWriteLeaf(ref __curius_alias_host[__curius_alias_index], ref __curius_alias_native[__curius_alias_index], null, hStream);
 }
 }
 }

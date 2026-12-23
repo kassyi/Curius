@@ -2026,6 +2026,7 @@
 - {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.InElementAndRefFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.ReadOnlyMemoryInSliceAndInElementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.RefReadonlyElementAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.ThreeInElementsAndRefFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.TwoInElementsAndInArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.TwoInElementsAndRefFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoArrayFieldAndArrayKernel", kind: "Kernel", count: 1}
@@ -2050,6 +2051,21 @@
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.TwoAutoArrayFieldsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.TwoRefArrayFieldsKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.TwoRefMemoryFieldsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.HolderPairKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.HoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.InHoldersAndInHolderKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.ReadOnlyHolderAndInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.RefHolderAndHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.TwoInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasHeldElementKernels.cu.cs", method: "HeldAliasHeldElementKernels.TwoTwinsKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.BagHolderAndInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.IntHolderAndInHoldersKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.PinnedFieldAndReadOnlySliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyBagsAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyBagsInSliceAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyIntsAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.ReadOnlyLeavesAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasValueHolderKernels.cu.cs", method: "HeldAliasValueHolderKernels.TupleTwinKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CollectionBuilderKernel", kind: "Kernel", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", kind: "DeviceFunction", count: 1}
 - {file: "Differential/ImplicitCallDifferentialKernels.cu.cs", method: "ImplicitCallDifferentialKernels.CreateWeightedBag", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}

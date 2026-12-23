@@ -7901,6 +7901,13 @@
     "IrElementReference/NullChecked": {matched: 2, unobservable: 3}
     "IrFieldReference/Field": {unobservable: 5}
     "IrVariableReference/Parameter": {matched: 5}
+  "HeldAliasDifferentialInStructKernels.ThreeInElementsAndRefFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 10}
+    "IrElementReference/NullChecked": {matched: 6, unobservable: 3}
+    "IrFieldReference/Field": {matched: 1, unobservable: 3}
+    "IrVariableReference/Parameter": {matched: 6}
+    "IrVariableReference/RefParameter": {matched: 1}
   "HeldAliasDifferentialInStructKernels.TwoInElementsAndInArrayKernel":
     "IrBinary/Plain": {unobservable: 1}
     "IrConstant/Literal": {matched: 9}
@@ -8052,6 +8059,100 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrFieldReference/Field": {matched: 2, unobservable: 2}
     "IrVariableReference/Parameter": {matched: 3}
+"Differential/HeldAliasHeldElementKernels.cu.cs":
+  "HeldAliasHeldElementKernels.HolderPairKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 4, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasHeldElementKernels.HoldersKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {unobservable: 8}
+    "IrVariableReference/Parameter": {matched: 6}
+  "HeldAliasHeldElementKernels.InHoldersAndInHolderKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "HeldAliasHeldElementKernels.ReadOnlyHolderAndInHoldersKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrElementReference/NullChecked": {matched: 4, unobservable: 2}
+    "IrFieldReference/Field": {matched: 4, unobservable: 4}
+    "IrVariableReference/Parameter": {matched: 6}
+  "HeldAliasHeldElementKernels.RefHolderAndHoldersKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 13}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 2}
+    "IrFieldReference/Field": {matched: 2, unobservable: 6}
+    "IrVariableReference/Parameter": {matched: 4}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "HeldAliasHeldElementKernels.TwoInHoldersKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {unobservable: 4}
+    "IrVariableReference/Parameter": {matched: 1}
+  "HeldAliasHeldElementKernels.TwoTwinsKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 4, unobservable: 4}
+    "IrVariableReference/Parameter": {matched: 6}
+"Differential/HeldAliasValueHolderKernels.cu.cs":
+  "HeldAliasValueHolderKernels.BagHolderAndInHoldersKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrFieldReference/Field": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasValueHolderKernels.IntHolderAndInHoldersKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasValueHolderKernels.PinnedFieldAndReadOnlySliceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "HeldAliasValueHolderKernels.ReadOnlyBagsAndInSliceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 17}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 4}
+    "IrFieldReference/Field": {matched: 2, unobservable: 6}
+    "IrVariableReference/Parameter": {matched: 8}
+  "HeldAliasValueHolderKernels.ReadOnlyBagsInSliceAndInElementKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 1, unobservable: 3}
+    "IrFieldReference/Field": {matched: 1, unobservable: 3}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasValueHolderKernels.ReadOnlyIntsAndInSliceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasValueHolderKernels.ReadOnlyLeavesAndInSliceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrFieldReference/Field": {matched: 1, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasValueHolderKernels.TupleTwinKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 7}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
 "Differential/ImplicitCallDifferentialKernels.cu.cs":
   "ImplicitCallDifferentialKernels.CollectionBuilderKernel":
     "IrBinary/Helper": {matched: 4, unobservable: 2}
