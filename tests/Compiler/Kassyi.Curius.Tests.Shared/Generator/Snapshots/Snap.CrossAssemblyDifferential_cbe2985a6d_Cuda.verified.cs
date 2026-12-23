@@ -216,7 +216,7 @@ struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB;
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA
 {
 int __curius_mb_V;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA() {}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB v);
 }
 ;
@@ -232,7 +232,7 @@ struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB;
 struct __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB
 {
 int __curius_mb_W;
-__device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB() {}
+__device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleB(__curius_ty_Kassyi__Curius__Tests__DeviceLibrary__LibRefCycleA v);
 }
 ;

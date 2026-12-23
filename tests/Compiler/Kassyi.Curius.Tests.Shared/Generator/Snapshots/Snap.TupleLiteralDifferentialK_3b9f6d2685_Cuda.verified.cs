@@ -188,6 +188,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1324790348u, "TupleLiteral
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1145306808u, "TupleLiteralDifferentialKernels.cs", 171, 9, "ElementConversions", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(764419204u, "TupleLiteralDifferentialKernels.cs", 172, 9, "ElementConversions", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2077066813u, "TupleLiteralDifferentialKernels.cs", 205, 17, "TupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(796502086u, "TupleLiteralDifferentialKernels.cs", 220, 33, "TupleConversionForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(541676544u, "TupleLiteralDifferentialKernels.cs", 238, 9, "TupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(78488212u, "TupleLiteralDifferentialKernels.cs", 239, 9, "TupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(246952724u, "TupleLiteralDifferentialKernels.cs", 240, 9, "TupleConversionForms", "Curius: a null array is read"),
@@ -206,12 +207,17 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(72563084u, "TupleLiteralDi
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(877237988u, "TupleLiteralDifferentialKernels.cs", 255, 9, "TupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(178325006u, "TupleLiteralDifferentialKernels.cs", 271, 9, "op_Implicit", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2068352989u, "TupleLiteralDifferentialKernels.cs", 306, 17, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(302543854u, "TupleLiteralDifferentialKernels.cs", 332, 31, "NullableTupleConversionForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1995749460u, "TupleLiteralDifferentialKernels.cs", 334, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(137286491u, "TupleLiteralDifferentialKernels.cs", 334, 30, "NullableTupleConversionForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(738560616u, "TupleLiteralDifferentialKernels.cs", 335, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(577835912u, "TupleLiteralDifferentialKernels.cs", 335, 29, "NullableTupleConversionForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(76888908u, "TupleLiteralDifferentialKernels.cs", 336, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2048019000u, "TupleLiteralDifferentialKernels.cs", 337, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(171689748u, "TupleLiteralDifferentialKernels.cs", 338, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1527343940u, "TupleLiteralDifferentialKernels.cs", 338, 29, "NullableTupleConversionForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2019714976u, "TupleLiteralDifferentialKernels.cs", 339, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(727419442u, "TupleLiteralDifferentialKernels.cs", 339, 29, "NullableTupleConversionForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(314379032u, "TupleLiteralDifferentialKernels.cs", 340, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1714004052u, "TupleLiteralDifferentialKernels.cs", 341, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1859045084u, "TupleLiteralDifferentialKernels.cs", 342, 9, "NullableTupleConversionForms", "Curius: a null array is read"),
@@ -222,14 +228,19 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2064150244u, "TupleLiteral
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1871208448u, "TupleLiteralDifferentialKernels.cs", 383, 9, "ConditionalCommonTypeForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(478978816u, "TupleLiteralDifferentialKernels.cs", 384, 9, "ConditionalCommonTypeForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1956129255u, "TupleLiteralDifferentialKernels.cs", 413, 17, "TupleCastForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(538421376u, "TupleLiteralDifferentialKernels.cs", 421, 31, "TupleCastForms", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1599622006u, "TupleLiteralDifferentialKernels.cs", 422, 21, "TupleCastForms", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1446268504u, "TupleLiteralDifferentialKernels.cs", 426, 24, "TupleCastForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(244787000u, "TupleLiteralDifferentialKernels.cs", 430, 9, "TupleCastForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(430534996u, "TupleLiteralDifferentialKernels.cs", 431, 9, "TupleCastForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(596325680u, "TupleLiteralDifferentialKernels.cs", 432, 9, "TupleCastForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(723953444u, "TupleLiteralDifferentialKernels.cs", 433, 9, "TupleCastForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1982435277u, "TupleLiteralDifferentialKernels.cs", 433, 47, "TupleCastForms", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2027450200u, "TupleLiteralDifferentialKernels.cs", 434, 9, "TupleCastForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(385544588u, "TupleLiteralDifferentialKernels.cs", 435, 9, "TupleCastForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1102796960u, "TupleLiteralDifferentialKernels.cs", 436, 9, "TupleCastForms", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1703517756u, "TupleLiteralDifferentialKernels.cs", 437, 9, "TupleCastForms", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1289846973u, "TupleLiteralDifferentialKernels.cs", 437, 48, "TupleCastForms", "Nullable object must have a value."),
 };
 }
 internal static partial class __curius_functions
@@ -1135,7 +1146,7 @@ int __curius_id_14_unwrapped;
 int __curius_id_15_four;
 ([&]() {
 auto __curius_tuple_src_0 = __curius_id_13_withNullable;
-auto __curius_tuple_0 = (__curius_tuple_src_0.Item1).Value;
+auto __curius_tuple_0 = __curius_nullable_value(__curius_tuple_src_0.Item1, 796502086u);
 auto __curius_tuple_1 = __curius_tuple_src_0.Item2;
 __curius_id_14_unwrapped = __curius_tuple_0;
 __curius_id_15_four = __curius_tuple_1;
@@ -1457,7 +1468,7 @@ return System_ValueTuple<int, int>{__curius_seq_11.Item1, __curius_seq_11.Item2}
 }())), 3};
 bool __curius_id_22_castShapeEqual = ([&]() {
 auto __curius_seq_12 = __curius_id_21_withPair;
-auto __curius_seq_13 = (__curius_seq_12.Item1).Value;
+auto __curius_seq_13 = __curius_nullable_value(__curius_seq_12.Item1, 302543854u);
 int __curius_seq_14 = __curius_seq_13.Item1;
 int __curius_seq_15 = __curius_seq_13.Item2;
 int __curius_seq_16 = __curius_seq_12.Item2;
@@ -1466,12 +1477,12 @@ int __curius_seq_18 = 2;
 int __curius_seq_19 = 3;
 return ((__curius_seq_14==__curius_seq_17) && (__curius_seq_15==__curius_seq_18) && (__curius_seq_16==__curius_seq_19));
 }());
-__curius_array_at(__curius_id_1_dst, __curius_id_5_col+0, 1995749460u)=(int)(__curius_add_i64(__curius_id_8_converted.Item1.Value.Item1,__curius_id_8_converted.Item2));
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,1), 738560616u)=(int)__curius_id_8_converted.Item1.Value.Item2;
+__curius_array_at(__curius_id_1_dst, __curius_id_5_col+0, 1995749460u)=(int)(__curius_add_i64(__curius_nullable_value(__curius_id_8_converted.Item1, 137286491u).Item1,__curius_id_8_converted.Item2));
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,1), 738560616u)=(int)__curius_nullable_value(__curius_id_8_converted.Item1, 577835912u).Item2;
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,2), 76888908u)=(__curius_id_9_convertedAbsent.Item1.HasValue?1:__curius_id_9_convertedAbsent.Item2);
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,3), 2048019000u)=__curius_add_i32(__curius_id_11_withCast.Item1,__curius_id_11_withCast.Item2);
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,4), 171689748u)=__curius_add_i32((int)__curius_id_14_stored.Value.Item1,__curius_id_16_count);
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,5), 2019714976u)=(int)__curius_id_14_stored.Value.Item2;
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,4), 171689748u)=__curius_add_i32((int)__curius_nullable_value(__curius_id_14_stored, 1527343940u).Item1,__curius_id_16_count);
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,5), 2019714976u)=(int)__curius_nullable_value(__curius_id_14_stored, 727419442u).Item2;
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,6), 314379032u)=(__curius_id_15_storedAbsent.HasValue?1:0);
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,7), 1714004052u)=__curius_add_i32((int)__curius_id_19_chosen.Item1,__curius_id_20_chosenCount);
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_5_col,8), 1859045084u)=(int)__curius_id_19_chosen.Item2;
@@ -1889,7 +1900,7 @@ long long __curius_id_10_first;
 long long __curius_id_11_second;
 ([&]() {
 auto __curius_tuple_src_0 = ([&]() {
-auto __curius_seq_5 = (__curius_id_5_p).Value;
+auto __curius_seq_5 = __curius_nullable_value(__curius_id_5_p, 538421376u);
 return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_5.Item1), static_cast<long long>(__curius_seq_5.Item2)};
 }());
 auto __curius_tuple_0 = __curius_tuple_src_0.Item1;
@@ -1898,7 +1909,7 @@ __curius_id_10_first = __curius_tuple_0;
 __curius_id_11_second = __curius_tuple_1;
 }());
 auto __curius_id_12_plain = ([&]() {
-auto __curius_seq_6 = (__curius_id_5_p).Value;
+auto __curius_seq_6 = __curius_nullable_value(__curius_id_5_p, 1599622006u);
 return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_6.Item1), static_cast<long long>(__curius_seq_6.Item2)};
 }());
 auto __curius_id_13_lifted = ([&]() {
@@ -1920,7 +1931,7 @@ auto __curius_seq_11 = __curius_id_7_pair;
 return System_ValueTuple<long long, long long>{static_cast<long long>(__curius_seq_11.Item1), static_cast<long long>(__curius_seq_11.Item2)};
 }());
 auto __curius_id_16_narrowed = ([&]() {
-auto __curius_seq_12 = (__curius_id_8_real).Value;
+auto __curius_seq_12 = __curius_nullable_value(__curius_id_8_real, 1446268504u);
 return System_ValueTuple<int, short>{__curius_to_i32(__curius_seq_12.Item1), static_cast<short>(__curius_seq_12.Item2)};
 }());
 auto __curius_id_17_wrapped = System_Nullable<System_ValueTuple<long long, long long>>(([&]() {
@@ -1931,11 +1942,11 @@ int __curius_id_18_col = __curius_mul_i32(__curius_id_3_t,8);
 __curius_array_at(__curius_id_1_dst, __curius_id_18_col+0, 244787000u)=(__curius_id_9_equal?1:0);
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,1), 430534996u)=(int)(__curius_add_i64(__curius_mul_i64(__curius_id_10_first,10),__curius_id_11_second));
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,2), 596325680u)=(int)(__curius_add_i64(__curius_id_12_plain.Item1,__curius_mul_i64(__curius_id_12_plain.Item2,3)));
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,3), 723953444u)=(__curius_id_13_lifted.HasValue?(int)__curius_id_13_lifted.Value.Item2:(-1));
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,3), 723953444u)=(__curius_id_13_lifted.HasValue?(int)__curius_nullable_value(__curius_id_13_lifted, 1982435277u).Item2:(-1));
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,4), 2027450200u)=(__curius_id_14_absent.HasValue?1:0);
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,5), 385544588u)=(int)(__curius_sub_i64(__curius_id_15_tuple.Item1,__curius_id_15_tuple.Item2));
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,6), 1102796960u)=__curius_add_i32(__curius_id_16_narrowed.Item1,__curius_id_16_narrowed.Item2);
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,7), 1703517756u)=(__curius_id_17_wrapped.HasValue?(int)__curius_id_17_wrapped.Value.Item1:(-1));
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_18_col,7), 1703517756u)=(__curius_id_17_wrapped.HasValue?(int)__curius_nullable_value(__curius_id_17_wrapped, 1289846973u).Item1:(-1));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

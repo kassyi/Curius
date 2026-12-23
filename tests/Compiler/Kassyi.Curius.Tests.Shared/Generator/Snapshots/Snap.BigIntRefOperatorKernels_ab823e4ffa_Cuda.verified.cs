@@ -113,7 +113,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Algo
 struct __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef
 {
 CuriusArray<unsigned int> __curius_mb_Data;
-__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef() {}
+__device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef() = default;
 __device__ inline __curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__GpuBigIntRef(CuriusArray<unsigned int> v);
 __device__ inline operator CuriusArray<unsigned int>() const;
 }

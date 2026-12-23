@@ -175,11 +175,14 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1814540041u, "RefArrayThro
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1630870884u, "RefArrayThrowDifferentialKernels.cs", 269, 13, "SameDeepKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(655062037u, "RefArrayThrowDifferentialKernels.cs", 283, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1450049861u, "RefArrayThrowDifferentialKernels.cs", 284, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1186814461u, "RefArrayThrowDifferentialKernels.cs", 284, 46, "SameHeldNullableKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(377348249u, "RefArrayThrowDifferentialKernels.cs", 285, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(598274u, "RefArrayThrowDifferentialKernels.cs", 285, 50, "SameHeldNullableKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(203293705u, "RefArrayThrowDifferentialKernels.cs", 286, 9, "SameHeldNullableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1787965956u, "RefArrayThrowDifferentialKernels.cs", 287, 13, "SameHeldNullableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(949211857u, "RefArrayThrowDifferentialKernels.cs", 353, 13, "TwoOutKernel", "assigned a, then threw"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1960346525u, "RefArrayThrowDifferentialKernels.cs", 366, 9, "SameNullableHolderKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1065803556u, "RefArrayThrowDifferentialKernels.cs", 366, 40, "SameNullableHolderKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1185597302u, "RefArrayThrowDifferentialKernels.cs", 367, 13, "SameNullableHolderKernel", "Curius: a null array is read"),
 };
 }
@@ -6429,8 +6432,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameHeldNullableKernel(CuriusArray<int> __curius_id_0_first, CuriusArray<int>* __curius_id_1_a, __curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefArrayNullableHolder __curius_id_2_holder, CuriusArray<int> __curius_id_3_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_3_o, 3, 655062037u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue?1:0);
-__curius_array_at(__curius_id_3_o, 0, 1450049861u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&(*__curius_id_1_a)==__curius_id_2_holder.__curius_mb_Inner.Value.__curius_mb_Items?1:0);
-__curius_array_at(__curius_id_3_o, 1, 377348249u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&__curius_id_0_first==__curius_id_2_holder.__curius_mb_Inner.Value.__curius_mb_Items?1:0);
+__curius_array_at(__curius_id_3_o, 0, 1450049861u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&(*__curius_id_1_a)==__curius_nullable_value(__curius_id_2_holder.__curius_mb_Inner, 1186814461u).__curius_mb_Items?1:0);
+__curius_array_at(__curius_id_3_o, 1, 377348249u)=(__curius_id_2_holder.__curius_mb_Inner.HasValue&&__curius_id_0_first==__curius_nullable_value(__curius_id_2_holder.__curius_mb_Inner, 598274u).__curius_mb_Items?1:0);
 __curius_array_at(__curius_id_3_o, 2, 203293705u)=(__curius_id_0_first==(*__curius_id_1_a)?1:0);
 if(__curius_array_ref(__curius_id_3_o, 1787965956u).length>100)
 {
@@ -8124,7 +8127,7 @@ static_assert(sizeof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__
 static_assert(offsetof(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefArrayHolder>,Value)==8,""Kassyi.Curius.Tests.Shared.Differential.RefArrayHolder?: value offset"");
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__RefArrayThrowDifferentialKernels__SameNullableHolderKernel(CuriusArray<int>* __curius_id_0_a, System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__RefArrayHolder> __curius_id_1_holder, CuriusArray<int> __curius_id_2_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_2_o, 0, 1960346525u)=(__curius_id_1_holder.HasValue&&(*__curius_id_0_a)==__curius_id_1_holder.Value.__curius_mb_Items?1:0);
+__curius_array_at(__curius_id_2_o, 0, 1960346525u)=(__curius_id_1_holder.HasValue&&(*__curius_id_0_a)==__curius_nullable_value(__curius_id_1_holder, 1065803556u).__curius_mb_Items?1:0);
 if(__curius_array_ref(__curius_id_2_o, 1185597302u).length>100)
 {
 (*__curius_id_0_a)=__curius_id_2_o;

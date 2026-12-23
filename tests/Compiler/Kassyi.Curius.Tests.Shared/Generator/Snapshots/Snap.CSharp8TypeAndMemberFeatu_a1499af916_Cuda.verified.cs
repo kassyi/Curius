@@ -362,13 +362,15 @@ __curius_id_2_h.__curius_mb_F=__curius_id_0_v;
 auto& __curius_coalesce_target = __curius_id_2_h.__curius_mb_F;
 return !__curius_coalesce_target.HasValue ? (__curius_coalesce_target = 7).Value : __curius_coalesce_target.Value;
 }());
-return __curius_add_i32(([&]() {
-auto __curius_seq_0 = __curius_id_1_a[0].Value;
-auto __curius_seq_1 = __curius_mul_i32(__curius_id_1_a[1].Value,3);
+return ([&]() {
+auto __curius_seq_0 = __curius_nullable_value(__curius_id_1_a[0], ""Nullable object must have a value. at CSharp8TypeAndMemberFeatureKernels.cs(276,16)"");
+auto __curius_seq_1 = __curius_mul_i32(__curius_nullable_value(__curius_id_1_a[1], ""Nullable object must have a value. at CSharp8TypeAndMemberFeatureKernels.cs(276,29)""),3);
 auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
-auto __curius_seq_3 = __curius_mul_i32(__curius_id_1_a[2].Value,5);
-return __curius_add_i32(__curius_seq_2,__curius_seq_3);
-}()),__curius_mul_i32(__curius_id_2_h.__curius_mb_F.Value,7));
+auto __curius_seq_3 = __curius_mul_i32(__curius_nullable_value(__curius_id_1_a[2], ""Nullable object must have a value. at CSharp8TypeAndMemberFeatureKernels.cs(276,46)""),5);
+auto __curius_seq_4 = __curius_add_i32(__curius_seq_2,__curius_seq_3);
+auto __curius_seq_5 = __curius_mul_i32(__curius_nullable_value(__curius_id_2_h.__curius_mb_F, ""Nullable object must have a value. at CSharp8TypeAndMemberFeatureKernels.cs(276,63)""),7);
+return __curius_add_i32(__curius_seq_4,__curius_seq_5);
+}());
 }
 
 ";
@@ -1246,6 +1248,10 @@ internal static readonly global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite[] Tab
 {
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(8419885u, "CSharp8TypeAndMemberFeatureKernels.cs", 283, 17, "InlineKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2054241426u, "CSharp8TypeAndMemberFeatureKernels.cs", 296, 9, "InlineKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(362397887u, "CSharp8TypeAndMemberFeatureKernels.cs", 296, 16, "InlineKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1870901777u, "CSharp8TypeAndMemberFeatureKernels.cs", 296, 29, "InlineKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(715588535u, "CSharp8TypeAndMemberFeatureKernels.cs", 296, 46, "InlineKernel", "Nullable object must have a value."),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1350525058u, "CSharp8TypeAndMemberFeatureKernels.cs", 296, 63, "InlineKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1845235150u, "CSharp8TypeAndMemberFeatureKernels.cs", 303, 9, "DeviceKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1512333381u, "CSharp8TypeAndMemberFeatureKernels.cs", 303, 20, "DeviceKernel", "Curius: a null array is read"),
 };
@@ -1299,13 +1305,15 @@ __curius_id_5_h.__curius_mb_F=__curius_id_3_v;
 auto& __curius_coalesce_target = __curius_id_5_h.__curius_mb_F;
 return !__curius_coalesce_target.HasValue ? (__curius_coalesce_target = 7).Value : __curius_coalesce_target.Value;
 }());
-__curius_array_at(__curius_id_1_o, __curius_id_2_t, 2054241426u)=__curius_add_i32(([&]() {
-auto __curius_seq_0 = __curius_id_4_a[0].Value;
-auto __curius_seq_1 = __curius_mul_i32(__curius_id_4_a[1].Value,3);
+__curius_array_at(__curius_id_1_o, __curius_id_2_t, 2054241426u)=([&]() {
+auto __curius_seq_0 = __curius_nullable_value(__curius_id_4_a[0], 362397887u);
+auto __curius_seq_1 = __curius_mul_i32(__curius_nullable_value(__curius_id_4_a[1], 1870901777u),3);
 auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
-auto __curius_seq_3 = __curius_mul_i32(__curius_id_4_a[2].Value,5);
-return __curius_add_i32(__curius_seq_2,__curius_seq_3);
-}()),__curius_mul_i32(__curius_id_5_h.__curius_mb_F.Value,7));
+auto __curius_seq_3 = __curius_mul_i32(__curius_nullable_value(__curius_id_4_a[2], 715588535u),5);
+auto __curius_seq_4 = __curius_add_i32(__curius_seq_2,__curius_seq_3);
+auto __curius_seq_5 = __curius_mul_i32(__curius_nullable_value(__curius_id_5_h.__curius_mb_F, 1350525058u),7);
+return __curius_add_i32(__curius_seq_4,__curius_seq_5);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

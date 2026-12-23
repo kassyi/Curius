@@ -225,18 +225,18 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(624255663u, "ArrayCallSour
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(216221146u, "ArrayCallSourceDifferentialKernels.cs", 70, 44, "ElementArrayCallKernel", "destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1469339574u, "ArrayCallSourceDifferentialKernels.cs", 70, 44, "ElementArrayCallKernel", "Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2101303117u, "ArrayCallSourceDifferentialKernels.cs", 70, 55, "ElementArrayCallKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(728711789u, "ArrayCallSourceDifferentialKernels.cs", 71, 51, "ElementArrayCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1196204978u, "ArrayCallSourceDifferentialKernels.cs", 71, 37, "ElementArrayCallKernel", "length must be a non-negative value. (Parameter 'length')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1468238145u, "ArrayCallSourceDifferentialKernels.cs", 71, 37, "ElementArrayCallKernel", "sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(828253227u, "ArrayCallSourceDifferentialKernels.cs", 71, 37, "ElementArrayCallKernel", "Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(689061182u, "ArrayCallSourceDifferentialKernels.cs", 71, 37, "ElementArrayCallKernel", "destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(222870922u, "ArrayCallSourceDifferentialKernels.cs", 71, 37, "ElementArrayCallKernel", "Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(728711789u, "ArrayCallSourceDifferentialKernels.cs", 71, 51, "ElementArrayCallKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(179134736u, "ArrayCallSourceDifferentialKernels.cs", 72, 59, "ElementArrayCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(698636218u, "ArrayCallSourceDifferentialKernels.cs", 72, 42, "ElementArrayCallKernel", "length must be a non-negative value. (Parameter 'length')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1098809289u, "ArrayCallSourceDifferentialKernels.cs", 72, 42, "ElementArrayCallKernel", "sourceIndex must be greater than or equal to '0'. (Parameter 'sourceIndex')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1552011251u, "ArrayCallSourceDifferentialKernels.cs", 72, 42, "ElementArrayCallKernel", "Source array was not long enough. Check the source index, length, and the array's lower bounds. (Parameter 'sourceArray')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(83373334u, "ArrayCallSourceDifferentialKernels.cs", 72, 42, "ElementArrayCallKernel", "destinationIndex must be greater than or equal to '0'. (Parameter 'destinationIndex')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(620647298u, "ArrayCallSourceDifferentialKernels.cs", 72, 42, "ElementArrayCallKernel", "Destination array was not long enough. Check the destination index, length, and the array's lower bounds. (Parameter 'destinationArray')"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(179134736u, "ArrayCallSourceDifferentialKernels.cs", 72, 59, "ElementArrayCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1085260837u, "ArrayCallSourceDifferentialKernels.cs", 73, 53, "ElementArrayCallKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1362174465u, "ArrayCallSourceDifferentialKernels.cs", 73, 42, "ElementArrayCallKernel", "Index was out of range. Must be non-negative and less than or equal to the size of the collection. (Parameter 'startIndex')"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1294194512u, "ArrayCallSourceDifferentialKernels.cs", 73, 42, "ElementArrayCallKernel", "Count must be positive and count must refer to a location within the string/array/collection. (Parameter 'count')"),
@@ -747,13 +747,21 @@ break;
 case 8:
 __curius_switch_1_state_8:
 {
-__curius_copy_arguments(__curius_id_2_o,__curius_array_at(__curius_id_0_hs, 0, 728711789u).__curius_mb_Data).CopySlice(0,0, 1196204978u, 1468238145u, 828253227u).CopyTo(__curius_array_at(__curius_id_0_hs, 0, 728711789u).__curius_mb_Data.CopySlice(0,0, 1196204978u, 689061182u, 222870922u));
+([&]() {
+auto __curius_seq_0 = __curius_id_2_o;
+auto __curius_seq_1 = __curius_array_at(__curius_id_0_hs, 0, 728711789u).__curius_mb_Data;
+return __curius_copy_arguments(__curius_seq_0,__curius_seq_1).CopySlice(0,0, 1196204978u, 1468238145u, 828253227u).CopyTo(__curius_seq_1.CopySlice(0,0, 1196204978u, 689061182u, 222870922u));
+}());
 break;
 }
 case 9:
 __curius_switch_1_state_9:
 {
-__curius_copy_arguments(__curius_id_2_o,__curius_array_at(__curius_id_0_hs, 0, 179134736u).__curius_mb_Data).CopySlice(0,0, 698636218u, 1098809289u, 1552011251u).CopyTo(__curius_array_at(__curius_id_0_hs, 0, 179134736u).__curius_mb_Data.CopySlice(0,0, 698636218u, 83373334u, 620647298u));
+([&]() {
+auto __curius_seq_2 = __curius_id_2_o;
+auto __curius_seq_3 = __curius_array_at(__curius_id_0_hs, 0, 179134736u).__curius_mb_Data;
+return __curius_copy_arguments(__curius_seq_2,__curius_seq_3).CopySlice(0,0, 698636218u, 1098809289u, 1552011251u).CopyTo(__curius_seq_3.CopySlice(0,0, 698636218u, 83373334u, 620647298u));
+}());
 break;
 }
 case 10:

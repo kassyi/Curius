@@ -2966,7 +2966,7 @@ finally
 #pragma warning restore CS8500
 public const string RefCompoundKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__RefCompoundKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
-__curius_array_at(__curius_id_0_o, 0, 628895356u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__RefCompound(&__curius_array_at(__curius_id_1_a, 0, 2116093484u),__curius_array_ref(__curius_id_1_a, 1444536977u));
+__curius_array_at(__curius_id_0_o, 0, 628895356u)=(__curius_args{&__curius_array_at(__curius_id_1_a, 0, 2116093484u), static_cast<CuriusArray<int>>(__curius_id_1_a)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__EvaluationOrderDifferentialKernels__RefCompound(__curius_seq_0,__curius_array_ref(__curius_seq_1, 1444536977u)); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

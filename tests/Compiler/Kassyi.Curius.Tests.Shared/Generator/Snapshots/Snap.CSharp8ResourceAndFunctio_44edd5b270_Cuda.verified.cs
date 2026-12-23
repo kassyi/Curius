@@ -2240,7 +2240,7 @@ finally
 public const string DeviceKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationKernels__DeviceKernel(CuriusArray<int> __curius_id_0_i, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationKernels__Work(__curius_array_ref(__curius_id_1_o, 130451326u),__curius_id_2_t,__curius_array_at(__curius_id_0_i, __curius_id_2_t, 32827381u));
+(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_o), static_cast<int>(__curius_id_2_t), static_cast<int>(__curius_array_at(__curius_id_0_i, __curius_id_2_t, 32827381u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationKernels__Work(__curius_array_ref(__curius_seq_0, 130451326u),__curius_seq_1,__curius_seq_2); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -2497,7 +2497,7 @@ public static partial class AotContexts
 public const string DeviceKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationRefStructKernels__DeviceKernel(CuriusArray<int> __curius_id_0_i, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
-__curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationRefStructKernels__Work(__curius_array_ref(__curius_id_1_o, 1970864468u),__curius_id_2_t,__curius_array_at(__curius_id_0_i, __curius_id_2_t, 1940468325u));
+(__curius_args{static_cast<CuriusArray<int>>(__curius_id_1_o), static_cast<int>(__curius_id_2_t), static_cast<int>(__curius_array_at(__curius_id_0_i, __curius_id_2_t, 1940468325u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__UsingDeclarationRefStructKernels__Work(__curius_array_ref(__curius_seq_0, 1970864468u),__curius_seq_1,__curius_seq_2); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

@@ -177,11 +177,11 @@ return (__curius_id_3_q==nullptr?100:__curius_add_i32(200,*(int*)__curius_id_3_q
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableEnum(int __curius_id_0_t, System_Nullable<int> __curius_id_1_e){
-return (__curius_id_1_e.HasValue?__curius_add_i32(__curius_id_0_t,(int)__curius_id_1_e.Value):__curius_neg_i32(__curius_id_0_t));
+return (__curius_id_1_e.HasValue?__curius_add_i32(__curius_id_0_t,(int)__curius_nullable_value(__curius_id_1_e, ""Nullable object must have a value. at CSharpFormsConstantDifferentialKernels.cs(194,110)"")):__curius_neg_i32(__curius_id_0_t));
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNullableNull(int __curius_id_0_t, System_Nullable<int> __curius_id_1_e){
-return (__curius_id_1_e.HasValue?__curius_add_i32(__curius_id_0_t,(int)__curius_id_1_e.Value):__curius_neg_i32(__curius_id_0_t));
+return (__curius_id_1_e.HasValue?__curius_add_i32(__curius_id_0_t,(int)__curius_nullable_value(__curius_id_1_e, ""Nullable object must have a value. at CSharpFormsConstantDifferentialKernels.cs(197,98)"")):__curius_neg_i32(__curius_id_0_t));
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__CSharpFormsConstantDifferentialKernels__OptionalNegativeZero(double __curius_id_0_d){

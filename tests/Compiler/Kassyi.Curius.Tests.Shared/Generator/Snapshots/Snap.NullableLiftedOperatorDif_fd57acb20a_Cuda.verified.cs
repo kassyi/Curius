@@ -85,11 +85,11 @@ inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__N
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__NativeQuotient(System_Nullable<long long> __curius_id_0_value);
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__Code(System_Nullable<int> __curius_id_0_value){
-return (__curius_id_0_value.HasValue?__curius_id_0_value.Value:(-2147483647-1));
+return (__curius_id_0_value.HasValue?__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableLiftedOperatorDifferentialKernels.cs(14,60)""):(-2147483647-1));
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__BoolCode(System_Nullable<bool> __curius_id_0_value){
-return (__curius_id_0_value.HasValue?((__curius_id_0_value.Value?1:0)):2);
+return (__curius_id_0_value.HasValue?((__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableLiftedOperatorDifferentialKernels.cs(17,66)"")?1:0)):2);
 }
 
 inline __device__ System_Nullable<int> __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__Step(int* __curius_id_0_log, int __curius_id_1_digit, int __curius_id_2_value){
@@ -113,15 +113,15 @@ return __curius_id_2_result;
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__Quotient(System_Nullable<int> __curius_id_0_value){
-return (__curius_id_0_value.HasValue?__curius_id_0_value.Value:7);
+return (__curius_id_0_value.HasValue?__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableLiftedOperatorDifferentialKernels.cs(298,64)""):7);
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__LongQuotient(System_Nullable<long long> __curius_id_0_value){
-return (__curius_id_0_value.HasValue?((__curius_id_0_value.Value==(-9223372036854775807LL-1)?1:((__curius_id_0_value.Value==0?2:3)))):7);
+return (__curius_id_0_value.HasValue?((__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableLiftedOperatorDifferentialKernels.cs(303,27)"")==(-9223372036854775807LL-1)?1:((__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableLiftedOperatorDifferentialKernels.cs(303,63)"")==0?2:3)))):7);
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__NativeQuotient(System_Nullable<long long> __curius_id_0_value){
-return (__curius_id_0_value.HasValue?((__curius_id_0_value.Value==(long long)(-9223372036854775807LL-1)?1:((__curius_id_0_value.Value==0?2:3)))):7);
+return (__curius_id_0_value.HasValue?((__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableLiftedOperatorDifferentialKernels.cs(435,27)"")==(long long)(-9223372036854775807LL-1)?1:((__curius_nullable_value(__curius_id_0_value, ""Nullable object must have a value. at NullableLiftedOperatorDifferentialKernels.cs(435,69)"")==0?2:3)))):7);
 }
 
 ";
@@ -350,6 +350,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1634977044u, "NullableLift
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(640137284u, "NullableLiftedOperatorDifferentialKernels.cs", 359, 9, "LiftedNullConstantFormsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(572886752u, "NullableLiftedOperatorDifferentialKernels.cs", 360, 9, "LiftedNullConstantFormsKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1872794008u, "NullableLiftedOperatorDifferentialKernels.cs", 361, 9, "LiftedNullConstantFormsKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1573083687u, "NullableLiftedOperatorDifferentialKernels.cs", 485, 88, "op_Explicit", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1164059513u, "NullableLiftedOperatorDifferentialKernels.cs", 375, 17, "LiftedCompoundDivisionAtTheMinimumKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1713869716u, "NullableLiftedOperatorDifferentialKernels.cs", 379, 9, "LiftedCompoundDivisionAtTheMinimumKernel", "Attempted to divide by zero."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(786027622u, "NullableLiftedOperatorDifferentialKernels.cs", 380, 9, "LiftedCompoundDivisionAtTheMinimumKernel", "Attempted to divide by zero."),
@@ -398,6 +399,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1913406520u, "NullableLift
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(619932168u, "NullableLiftedOperatorDifferentialKernels.cs", 546, 9, "LiftedUserConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(87763660u, "NullableLiftedOperatorDifferentialKernels.cs", 547, 9, "LiftedUserConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(507948420u, "NullableLiftedOperatorDifferentialKernels.cs", 548, 9, "LiftedUserConversionKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(273874551u, "NullableLiftedOperatorDifferentialKernels.cs", 548, 48, "LiftedUserConversionKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(351158920u, "NullableLiftedOperatorDifferentialKernels.cs", 549, 9, "LiftedUserConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1695460860u, "NullableLiftedOperatorDifferentialKernels.cs", 550, 9, "LiftedUserConversionKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1798909556u, "NullableLiftedOperatorDifferentialKernels.cs", 551, 9, "LiftedUserConversionKernel", "Curius: a null array is read"),
@@ -2714,7 +2716,7 @@ static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__Nu
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullConvertible)==4,""Kassyi.Curius.Tests.Shared.Differential.NullConvertible: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullConvertible,__curius_mb_Value)==0,""Kassyi.Curius.Tests.Shared.Differential.NullConvertible.Value: offset"");
 __device__ inline System_Nullable<int> __curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullConvertible__op_uExplicit(System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Differential__NullConvertible> __curius_id_0_source) {
-return (__curius_id_0_source.HasValue?__curius_id_0_source.Value.__curius_mb_Value:7);
+return (__curius_id_0_source.HasValue?__curius_nullable_value(__curius_id_0_source, 1573083687u).__curius_mb_Value:7);
 }
 #endif
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__LiftedNullConstantFormsKernel(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_dst, int __curius_id_2_n, unsigned int __curius_epoch){
@@ -3721,7 +3723,7 @@ System_Nullable<int> __curius_seq_14 = __curius_id_5_p;
 System_Nullable<int> __curius_seq_15 = System_Nullable<int>(__curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConvertsToInt__op_uImplicit(__curius_id_7_s));
 return (__curius_seq_14.Value<__curius_seq_15.Value && __curius_seq_14.HasValue && __curius_seq_15.HasValue);
 }())?1:0);
-__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_12_col,5), 507948420u)=(__curius_id_11_wideSum.HasValue?(int)__curius_id_11_wideSum.Value:(-2147483647-1));
+__curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_12_col,5), 507948420u)=(__curius_id_11_wideSum.HasValue?(int)__curius_nullable_value(__curius_id_11_wideSum, 273874551u):(-2147483647-1));
 __curius_array_at(__curius_id_1_dst, __curius_add_i32(__curius_id_12_col,6), 351158920u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__NullableLiftedOperatorDifferentialKernels__Code(([&]() {
 System_Nullable<int> __curius_seq_16 = __curius_id_5_p;
 System_Nullable<int> __curius_seq_17 = __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ConvertsToNullableInt__op_uImplicit(__curius_id_8_maybe);

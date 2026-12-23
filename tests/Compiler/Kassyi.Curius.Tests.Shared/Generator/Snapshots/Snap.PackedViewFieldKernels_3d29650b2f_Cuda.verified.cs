@@ -590,7 +590,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Packed
 #endif
 #pragma pack(pop)
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__Layout__PackedViewFieldKernels__ValueOfOptionalPair(const __curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedViewValues* __curius_id_0_d){
-auto __curius_id_1_v = __curius_unaligned_copy<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedViewPair>(static_cast<const void*>(&(*__curius_id_0_d).__curius_mb_O.Value));
+auto __curius_id_1_v = __curius_nullable_value(__curius_unaligned_copy<System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedViewPair>>(static_cast<const void*>(&(*__curius_id_0_d).__curius_mb_O)), ""Nullable object must have a value. at PackedViewFieldKernels.cs(487,17)"");
 return __curius_add_i32(__curius_mul_i32(__curius_id_1_v.__curius_mb_X,100),__curius_id_1_v.__curius_mb_Y);
 }
 
@@ -844,7 +844,9 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1509790260u, "PackedViewFi
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1768431588u, "PackedViewFieldKernels.cs", 256, 33, "MemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(695874705u, "PackedViewFieldKernels.cs", 263, 9, "OptionalMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1954287476u, "PackedViewFieldKernels.cs", 263, 16, "OptionalMemoryKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1536846872u, "PackedViewFieldKernels.cs", 263, 34, "OptionalMemoryKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(368758248u, "PackedViewFieldKernels.cs", 263, 34, "OptionalMemoryKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(717957290u, "PackedViewFieldKernels.cs", 263, 57, "OptionalMemoryKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(19972940u, "PackedViewFieldKernels.cs", 263, 57, "OptionalMemoryKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2068335045u, "PackedViewFieldKernels.cs", 270, 9, "ImmutableArrayKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(106181816u, "PackedViewFieldKernels.cs", 270, 16, "ImmutableArrayKernel", "Curius: a null array is read"),
@@ -904,16 +906,19 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(747419741u, "PackedViewFie
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1688038100u, "PackedViewFieldKernels.cs", 432, 33, "InlineArrayForEachKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(534273865u, "PackedViewFieldKernels.cs", 439, 9, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(974981508u, "PackedViewFieldKernels.cs", 439, 20, "NullableReadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(759120701u, "PackedViewFieldKernels.cs", 439, 38, "NullableReadKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1459698470u, "PackedViewFieldKernels.cs", 439, 38, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1176994309u, "PackedViewFieldKernels.cs", 440, 9, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1373877200u, "PackedViewFieldKernels.cs", 440, 24, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(642246209u, "PackedViewFieldKernels.cs", 441, 9, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1182565110u, "PackedViewFieldKernels.cs", 441, 24, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1416894009u, "PackedViewFieldKernels.cs", 442, 9, "NullableReadKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(540832202u, "PackedViewFieldKernels.cs", 442, 24, "NullableReadKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1262084868u, "PackedViewFieldKernels.cs", 442, 24, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(371242696u, "PackedViewFieldKernels.cs", 442, 42, "NullableReadKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(325154401u, "PackedViewFieldKernels.cs", 449, 9, "NullableAssignKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1642239681u, "PackedViewFieldKernels.cs", 450, 9, "NullableAssignKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(792003388u, "PackedViewFieldKernels.cs", 450, 20, "NullableAssignKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(874663186u, "PackedViewFieldKernels.cs", 450, 20, "NullableAssignKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2118398586u, "PackedViewFieldKernels.cs", 453, 13, "NullableAssignKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(934510585u, "PackedViewFieldKernels.cs", 456, 9, "NullableAssignKernel", "Curius: a null array is read"),
@@ -921,18 +926,22 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1806728998u, "PackedViewFi
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1379637421u, "PackedViewFieldKernels.cs", 463, 9, "NullableCompoundKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1903643713u, "PackedViewFieldKernels.cs", 464, 9, "NullableCompoundKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(973545945u, "PackedViewFieldKernels.cs", 465, 9, "NullableCompoundKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1404609264u, "PackedViewFieldKernels.cs", 465, 16, "NullableCompoundKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1985753084u, "PackedViewFieldKernels.cs", 465, 16, "NullableCompoundKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(630706556u, "PackedViewFieldKernels.cs", 474, 13, "NullableCoalesceAssignKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1184561905u, "PackedViewFieldKernels.cs", 477, 9, "NullableCoalesceAssignKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1077608813u, "PackedViewFieldKernels.cs", 478, 9, "NullableCoalesceAssignKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(2079622225u, "PackedViewFieldKernels.cs", 479, 9, "NullableCoalesceAssignKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(639464266u, "PackedViewFieldKernels.cs", 479, 16, "NullableCoalesceAssignKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1412181566u, "PackedViewFieldKernels.cs", 479, 16, "NullableCoalesceAssignKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1101404713u, "PackedViewFieldKernels.cs", 495, 9, "NullableStructValueKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1002996438u, "PackedViewFieldKernels.cs", 495, 36, "NullableStructValueKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(291261893u, "PackedViewFieldKernels.cs", 502, 9, "NullableBagKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(353248428u, "PackedViewFieldKernels.cs", 502, 16, "NullableBagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(712767005u, "PackedViewFieldKernels.cs", 502, 16, "NullableBagKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1437831664u, "PackedViewFieldKernels.cs", 502, 16, "NullableBagKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(744179206u, "PackedViewFieldKernels.cs", 502, 41, "NullableBagKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1286876060u, "PackedViewFieldKernels.cs", 502, 41, "NullableBagKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(50287902u, "PackedViewFieldKernels.cs", 502, 41, "NullableBagKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1436366950u, "PackedViewFieldKernels.cs", 517, 27, "InlineArrayForEachWriteKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(364339900u, "PackedViewFieldKernels.cs", 520, 13, "InlineArrayForEachWriteKernel", "Curius: a null array is read"),
@@ -5842,8 +5851,8 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__P
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_k = (int)threadIdx.x;
 __curius_array_at(__curius_id_1_o, __curius_id_2_k, 695874705u)=(__curius_unaligned_copy<System_Nullable<CuriusArray<int>>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 1954287476u).__curius_mb_M)).HasValue?([&]() {
-auto __curius_seq_0 = __curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 368758248u).__curius_mb_M.Value))[0];
-auto __curius_seq_1 = __curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 19972940u).__curius_mb_M.Value)).length;
+auto __curius_seq_0 = __curius_nullable_value(__curius_unaligned_copy<System_Nullable<CuriusArray<int>>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 368758248u).__curius_mb_M)), 1536846872u)[0];
+auto __curius_seq_1 = __curius_nullable_value(__curius_unaligned_copy<System_Nullable<CuriusArray<int>>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 19972940u).__curius_mb_M)), 717957290u).length;
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }()):(-1));
 }
@@ -9731,7 +9740,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Layout__Packed
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__PackedViewFieldKernels__NullableReadKernel(CuriusArray<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedViewValues> __curius_id_0_d, CuriusArray<int> __curius_id_1_o, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_k = (int)threadIdx.x;
-__curius_array_at(__curius_id_1_o, __curius_mul_i32(__curius_id_2_k,4), 534273865u)=(__curius_array_at(__curius_id_0_d, __curius_id_2_k, 974981508u).__curius_mb_M.HasValue?__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1459698470u).__curius_mb_M.Value:(-1));
+__curius_array_at(__curius_id_1_o, __curius_mul_i32(__curius_id_2_k,4), 534273865u)=(__curius_array_at(__curius_id_0_d, __curius_id_2_k, 974981508u).__curius_mb_M.HasValue?__curius_nullable_value(__curius_unaligned_copy<System_Nullable<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1459698470u).__curius_mb_M)), 759120701u):(-1));
 __curius_array_at(__curius_id_1_o, __curius_add_i32(__curius_mul_i32(__curius_id_2_k,4),1), 1176994309u)=([&]() {
 auto __curius_coalesce_tmp = __curius_unaligned_copy<System_Nullable<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1373877200u).__curius_mb_M));
 return __curius_coalesce_tmp.HasValue ? __curius_coalesce_tmp.Value : 3;
@@ -9741,7 +9750,7 @@ auto&& __curius_seq_0 = __curius_unaligned_copy<System_Nullable<int>>(static_cas
 return __curius_seq_0.HasValue?__curius_seq_0.Value:__curius_type<int>();
 }()),1);
 __curius_array_at(__curius_id_1_o, __curius_add_i32(__curius_mul_i32(__curius_id_2_k,4),3), 1416894009u)=([&]() {
-auto __curius_seq_1 = __curius_array_at(__curius_id_0_d, __curius_id_2_k, 1262084868u).__curius_mb_O.Value.__curius_mb_X;
+auto __curius_seq_1 = __curius_nullable_value(__curius_unaligned_copy<System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedViewPair>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1262084868u).__curius_mb_O)), 540832202u).__curius_mb_X;
 auto __curius_seq_2 = (([&]() {
 auto __curius_coalesce_tmp = ([&]() {
 auto __curius_seq_3 = __curius_array_at(__curius_id_0_d, __curius_id_2_k, 371242696u).__curius_mb_O;
@@ -9988,7 +9997,7 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__P
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_k = (int)threadIdx.x;
 __curius_array_at(__curius_id_0_d, __curius_id_2_k, 325154401u).__curius_mb_M=5;
-__curius_array_at(__curius_id_1_o, __curius_mul_i32(__curius_id_2_k,2), 1642239681u)=__curius_array_at(__curius_id_0_d, __curius_id_2_k, 874663186u).__curius_mb_M.Value;
+__curius_array_at(__curius_id_1_o, __curius_mul_i32(__curius_id_2_k,2), 1642239681u)=__curius_nullable_value(__curius_unaligned_copy<System_Nullable<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, __curius_id_2_k, 874663186u).__curius_mb_M)), 792003388u);
 if(__curius_id_2_k==0)
 {
 __curius_array_at(__curius_id_0_d, __curius_id_2_k, 2118398586u).__curius_mb_M=nullptr;
@@ -10238,7 +10247,7 @@ int __curius_seq_2 = 2;
 __curius_seq_0.__curius_mb_M = __curius_seq_1.HasValue ? System_Nullable<int>(__curius_add_i32(__curius_seq_1.Value,__curius_seq_2)) : System_Nullable<int>();
 ;
 }());
-__curius_array_at(__curius_id_1_o, __curius_id_2_k, 973545945u)=__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1985753084u).__curius_mb_M.Value;
+__curius_array_at(__curius_id_1_o, __curius_id_2_k, 973545945u)=__curius_nullable_value(__curius_unaligned_copy<System_Nullable<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1985753084u).__curius_mb_M)), 1404609264u);
 }
 ";
 private static bool __curius_layout_checked_NullableCompoundKernel;
@@ -10487,7 +10496,7 @@ return !__curius_seq_0.__curius_mb_M.HasValue ? (__curius_seq_0.__curius_mb_M = 
 auto&& __curius_seq_1 = __curius_array_at(__curius_id_0_d, __curius_id_2_k, 1077608813u);
 return !__curius_seq_1.__curius_mb_M.HasValue ? (__curius_seq_1.__curius_mb_M = 1, __curius_seq_1.__curius_mb_M.Value) : __curius_seq_1.__curius_mb_M.Value;
 }());
-__curius_array_at(__curius_id_1_o, __curius_id_2_k, 2079622225u)=__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1412181566u).__curius_mb_M.Value;
+__curius_array_at(__curius_id_1_o, __curius_id_2_k, 2079622225u)=__curius_nullable_value(__curius_unaligned_copy<System_Nullable<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_d, __curius_id_2_k, 1412181566u).__curius_mb_M)), 639464266u);
 }
 ";
 private static bool __curius_layout_checked_NullableCoalesceAssignKernel;
@@ -10934,8 +10943,8 @@ extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Layout__P
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_k = (int)threadIdx.x;
 __curius_array_at(__curius_id_1_o, __curius_id_2_k, 291261893u)=([&]() {
-auto __curius_seq_0 = __curius_array_at(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 1437831664u).__curius_mb_Bag.Value.__curius_mb_Data)), 0, 353248428u);
-auto __curius_seq_1 = __curius_array_ref(__curius_unaligned_copy<CuriusArray<int>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 50287902u).__curius_mb_Bag.Value.__curius_mb_Data)), 744179206u).length;
+auto __curius_seq_0 = __curius_array_at(__curius_nullable_value(__curius_unaligned_copy<System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedViewBag>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 1437831664u).__curius_mb_Bag)), 712767005u).__curius_mb_Data, 0, 353248428u);
+auto __curius_seq_1 = __curius_array_ref(__curius_nullable_value(__curius_unaligned_copy<System_Nullable<__curius_ty_Kassyi__Curius__Tests__Shared__Layout__PackedViewBag>>(static_cast<const void*>(&__curius_array_at(__curius_id_0_p, __curius_id_2_k, 50287902u).__curius_mb_Bag)), 1286876060u).__curius_mb_Data, 744179206u).length;
 return __curius_add_i32(__curius_seq_0,__curius_seq_1);
 }());
 }

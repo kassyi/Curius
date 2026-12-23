@@ -5789,7 +5789,7 @@ finally
 public const string InElementOfConditionalArrayKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__InElementOfConditionalArrayKernel(CuriusArray<int> __curius_id_0_o, int __curius_id_1_x, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_0_o, 0, 1484547875u)=__curius_id_1_x;
-__curius_array_at(__curius_id_0_o, 0, 2014117331u)=__curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__ReadAfterStore(&__curius_array_at(((__curius_id_1_x>100?__curius_id_0_o:__curius_id_0_o)), 0, 846942549u),2,&__curius_array_at(__curius_id_0_o, 0, 655801886u));
+__curius_array_at(__curius_id_0_o, 0, 2014117331u)=(__curius_args{&__curius_array_at(((__curius_id_1_x>100?__curius_id_0_o:__curius_id_0_o)), 0, 846942549u), &__curius_array_at(__curius_id_0_o, 0, 655801886u)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__Shared__Differential__SequencedArgumentDifferentialKernels__ReadAfterStore(__curius_seq_0,2,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

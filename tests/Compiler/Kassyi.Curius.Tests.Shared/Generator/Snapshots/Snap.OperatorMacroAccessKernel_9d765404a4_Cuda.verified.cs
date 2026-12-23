@@ -563,7 +563,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Access
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroAccessKernels__DeviceFunctionKernel(CuriusArray<int> __curius_id_0_values, CuriusArray<int> __curius_id_1_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__AccessCtx __curius_id_2_ctx = {};
-__curius_array_at(__curius_id_1_result, 0, 1032934071u)=__curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroAccessKernels__SumOfSquares(&__curius_id_2_ctx,__curius_array_at(__curius_id_0_values, 0, 607212398u),__curius_array_at(__curius_id_0_values, 1, 1028962935u));
+__curius_array_at(__curius_id_1_result, 0, 1032934071u)=(__curius_args{&__curius_id_2_ctx, static_cast<int>(__curius_array_at(__curius_id_0_values, 0, 607212398u)), static_cast<int>(__curius_array_at(__curius_id_0_values, 1, 1028962935u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2) { return __curius_fn_Kassyi__Curius__Tests__Shared__Syntax__OperatorMacroAccessKernels__SumOfSquares(__curius_seq_0,__curius_seq_1,__curius_seq_2); }));
 __curius_array_at(__curius_id_1_result, 1, 1837890057u)=__curius_id_2_ctx.__curius_mb_Calls;
 }
 ";

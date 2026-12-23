@@ -343,7 +343,7 @@ int __curius_id_1_tid = (int)__curius_gsl_0;
 {
 float __curius_id_2_c;
 float __curius_id_3_p;
-__curius_fn_Kassyi__Curius__Benchmarks__ComputeBenchmarks__BlackScholesKernels__CalculateOptionPrice(__curius_array_at(__curius_id_0_ctx.__curius_mb_S, __curius_id_1_tid, 1518676323u),__curius_array_at(__curius_id_0_ctx.__curius_mb_X, __curius_id_1_tid, 1618486772u),__curius_array_at(__curius_id_0_ctx.__curius_mb_T, __curius_id_1_tid, 904618238u),__curius_id_0_ctx.__curius_mb_R,__curius_id_0_ctx.__curius_mb_V,&__curius_id_2_c,&__curius_id_3_p);
+(__curius_args{static_cast<float>(__curius_array_at(__curius_id_0_ctx.__curius_mb_S, __curius_id_1_tid, 1518676323u)), static_cast<float>(__curius_array_at(__curius_id_0_ctx.__curius_mb_X, __curius_id_1_tid, 1618486772u)), static_cast<float>(__curius_array_at(__curius_id_0_ctx.__curius_mb_T, __curius_id_1_tid, 904618238u)), static_cast<float>(__curius_id_0_ctx.__curius_mb_R), static_cast<float>(__curius_id_0_ctx.__curius_mb_V)}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1, auto&& __curius_seq_2, auto&& __curius_seq_3, auto&& __curius_seq_4) { return __curius_fn_Kassyi__Curius__Benchmarks__ComputeBenchmarks__BlackScholesKernels__CalculateOptionPrice(__curius_seq_0,__curius_seq_1,__curius_seq_2,__curius_seq_3,__curius_seq_4,&__curius_id_2_c,&__curius_id_3_p); }));
 __curius_array_at(__curius_id_0_ctx.__curius_mb_CallResult, __curius_id_1_tid, 1677887815u)=__curius_id_2_c;
 __curius_array_at(__curius_id_0_ctx.__curius_mb_PutResult, __curius_id_1_tid, 1698584356u)=__curius_id_3_p;
 }

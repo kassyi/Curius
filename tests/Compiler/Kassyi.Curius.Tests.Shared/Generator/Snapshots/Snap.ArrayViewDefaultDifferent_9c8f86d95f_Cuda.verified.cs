@@ -108,6 +108,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(492583244u, "ArrayViewDefa
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1179131704u, "ArrayViewDefaultDifferentialKernels.cs", 106, 9, "NullableImmutableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1458759484u, "ArrayViewDefaultDifferentialKernels.cs", 108, 9, "NullableImmutableKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1117241618u, "ArrayViewDefaultDifferentialKernels.cs", 108, 36, "NullableImmutableKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(565514400u, "ArrayViewDefaultDifferentialKernels.cs", 108, 36, "NullableImmutableKernel", "Nullable object must have a value."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(592682028u, "ArrayViewDefaultDifferentialKernels.cs", 114, 9, "NullableImmutableHasValueKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1436695316u, "ArrayViewDefaultDifferentialKernels.cs", 115, 9, "NullableImmutableHasValueKernel", "Curius: a null array is read"),
 };
@@ -1445,7 +1446,7 @@ finally
 public const string NullableImmutableKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Differential__ArrayViewDefaultDifferentialKernels__NullableImmutableKernel(System_Nullable<CuriusArray<int>> __curius_id_0_s, CuriusArray<int> __curius_id_1_dst, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 __curius_array_at(__curius_id_1_dst, 0, 1179131704u)=1;
-__curius_array_at(__curius_id_1_dst, 1, 1458759484u)=(__curius_id_0_s.HasValue?__curius_add_i32(10,__curius_array_ref(__curius_id_0_s.Value, 1117241618u).length):2);
+__curius_array_at(__curius_id_1_dst, 1, 1458759484u)=(__curius_id_0_s.HasValue?__curius_add_i32(10,__curius_array_ref(__curius_nullable_value(__curius_id_0_s, 565514400u), 1117241618u).length):2);
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

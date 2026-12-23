@@ -336,7 +336,7 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kern
 extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Stdlib__CrossAssemblyStdlibKernels__WarpScanKernel(CuriusArray<unsigned int> __curius_id_0_generate, CuriusArray<unsigned int> __curius_id_1_propagate, CuriusArray<unsigned int> __curius_id_2_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_lane = (int)threadIdx.x;
-auto __curius_id_4_scanned = __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp(__curius_ctor_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__curius_array_at(__curius_id_0_generate, __curius_id_3_lane, 725398113u), __curius_array_at(__curius_id_1_propagate, __curius_id_3_lane, 1530641885u)),__curius_id_3_lane);
+auto __curius_id_4_scanned = __curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__WarpScanGp((__curius_args{static_cast<unsigned int>(__curius_array_at(__curius_id_0_generate, __curius_id_3_lane, 725398113u)), static_cast<unsigned int>(__curius_array_at(__curius_id_1_propagate, __curius_id_3_lane, 1530641885u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_ctor_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__CarryState(__curius_seq_0, __curius_seq_1); })),__curius_id_3_lane);
 __curius_array_at(__curius_id_2_result, __curius_id_3_lane, 1981840685u)=__curius_fn_Kassyi__Curius__Stdlib__GpuMath__BigNum__Kernels__GpuBigIntKernels__PackCarryState(__curius_id_4_scanned);
 }
 ";

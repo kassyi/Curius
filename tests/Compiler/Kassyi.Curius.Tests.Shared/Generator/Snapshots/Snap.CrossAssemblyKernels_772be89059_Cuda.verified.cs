@@ -995,7 +995,7 @@ finally
 public const string QuotientKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__CrossAssemblyKernels__QuotientKernel(CuriusArray<int> __curius_id_0_a, CuriusArray<int> __curius_id_1_d, CuriusArray<int> __curius_id_2_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_3_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 779343035u)=__curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__Quotient(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 8240549u),__curius_array_at(__curius_id_1_d, __curius_id_3_tid, 543646469u));
+__curius_array_at(__curius_id_2_result, __curius_id_3_tid, 779343035u)=(__curius_args{static_cast<int>(__curius_array_at(__curius_id_0_a, __curius_id_3_tid, 8240549u)), static_cast<int>(__curius_array_at(__curius_id_1_d, __curius_id_3_tid, 543646469u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return __curius_fn_Kassyi__Curius__Tests__DeviceLibrary__LibMath__Quotient(__curius_seq_0,__curius_seq_1); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

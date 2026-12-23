@@ -1240,8 +1240,8 @@ CuriusArray<float> __curius_id_5_floatBases = __curius_id_1_singleBuffers.__curi
 CuriusArray<float> __curius_id_6_floatExponents = __curius_id_1_singleBuffers.__curius_mb_Exponents;
 CuriusArray<float> __curius_id_7_floatResults = __curius_id_1_singleBuffers.__curius_mb_Results;
 int __curius_id_8_tid = (int)threadIdx.x;
-__curius_array_at(__curius_id_4_doubleResults, __curius_id_8_tid, 1640596110u)=pow(__curius_array_at(__curius_id_2_doubleBases, __curius_id_8_tid, 317629306u),__curius_array_at(__curius_id_3_doubleExponents, __curius_id_8_tid, 122697990u));
-__curius_array_at(__curius_id_7_floatResults, __curius_id_8_tid, 1835812825u)=powf(__curius_array_at(__curius_id_5_floatBases, __curius_id_8_tid, 2065002860u),__curius_array_at(__curius_id_6_floatExponents, __curius_id_8_tid, 742702287u));
+__curius_array_at(__curius_id_4_doubleResults, __curius_id_8_tid, 1640596110u)=(__curius_args{static_cast<double>(__curius_array_at(__curius_id_2_doubleBases, __curius_id_8_tid, 317629306u)), static_cast<double>(__curius_array_at(__curius_id_3_doubleExponents, __curius_id_8_tid, 122697990u))}.call([&](auto&& __curius_seq_0, auto&& __curius_seq_1) { return pow(__curius_seq_0,__curius_seq_1); }));
+__curius_array_at(__curius_id_7_floatResults, __curius_id_8_tid, 1835812825u)=(__curius_args{static_cast<float>(__curius_array_at(__curius_id_5_floatBases, __curius_id_8_tid, 2065002860u)), static_cast<float>(__curius_array_at(__curius_id_6_floatExponents, __curius_id_8_tid, 742702287u))}.call([&](auto&& __curius_seq_2, auto&& __curius_seq_3) { return powf(__curius_seq_2,__curius_seq_3); }));
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
