@@ -1,3 +1,4 @@
+using System.Globalization;
 using Kassyi.Curius.Compiler.Marshaling;
 
 namespace Kassyi.Curius.Tests.Shared.Diagnostics;
@@ -142,6 +143,40 @@ public class ManagedMemberCopyDiagnosticsTests
         Assert.Contains($"'MemberCopyForms.{member}'", diagnostic.Message, StringComparison.Ordinal);
         Assert.All(diagnostics.Where(static d => d.Id == s_id),
             d => Assert.Contains("// form: ", lines[d.StartLine - 1], StringComparison.Ordinal));
+    }
+
+    // An assembly is the user's when it references Core, whatever its name is
+    // mutant: ImportedStructMembers.cs:IsFrameworkOrCore without ReferencesCore
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Microsoft.Sample")]
+    [InlineData("System.Sample")]
+    public async Task HiddenCall_InAssemblyWithFrameworkName_IsReported(string assemblyName)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(s_formsSource).WithAssemblyName(assemblyName);
+        var expected = await KernelDiagnostics.RunAsync(s_formsSource, "Cpu");
+
+        var run = await KernelDiagnostics.RunCompilationAsync(compilation, "Cpu");
+
+        Assert.Equal(expected.Count(static d => d.Id == s_id), run.Analyzer.Count(static d => d.Id == s_id));
+        Assert.Contains(run.Analyzer, static d => d.Id == s_id &&
+            d.GetMessage(CultureInfo.InvariantCulture).Contains("Fresh constructor", StringComparison.Ordinal));
+    }
+
+    // .NET cannot load a type whose interface names larger and larger constructions of it: only the managed path stops
+    // mutant: ManagedMemberCopies.cs:IsEndless `=> false` does not end; run it with a memory limit
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task HiddenCall_OfTypeArgumentsWithoutEnd_WarnsAndCompiles()
+    {
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, "Cpu");
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
+
+        var diagnostic = Assert.Single(diagnostics);
+        Assert.Equal(s_id, diagnostic.Id);
+        Assert.Contains("grow without end", diagnostic.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
 
     // Around a yield, the copy opens a try, which would hide the local function from the code before it

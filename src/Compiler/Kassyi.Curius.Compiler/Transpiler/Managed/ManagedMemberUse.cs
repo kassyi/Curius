@@ -11,6 +11,13 @@ internal enum ManagedMemberUseKind
     Other,
 
     /// <summary>
+    /// The member of a type argument whose type arguments grow without end, as those of
+    /// <c>struct W&lt;T&gt; : I&lt;W&lt;W&lt;T&gt;&gt;&gt;</c>.
+    /// What such a member runs is not searched, and .NET cannot load the type, so the managed path does not run it.
+    /// </summary>
+    Endless,
+
+    /// <summary>
     /// A call or a method group of a device function, which names it (<see cref="ManagedRouting"/>), or the target of an
     /// operator macro, which the managed body calls by its name (<see cref="ManagedOperatorMacroExpander"/>).
     /// </summary>

@@ -487,6 +487,34 @@ public static partial class ManagedMemberCopyKernels
         }
     }
 
+    // The fields of a using variable, of a ref struct and of another struct, have an address
+    [GpuKernel]
+    public static unsafe void UsingFieldAddressKernel(int[] result)
+    {
+        using (var scope = new MemberCopyRefAddressScope { Log = result, V = 2 })
+        {
+            int* values = scope.Values;
+            values[1] = 3;
+            int* inner = scope.Inner.Values;
+            inner[2] = 4;
+            int* v = &scope.V;
+            *v += 5;
+            int* element = &scope.Values[1];
+            result[1] = scope.V + *element * 10 + ReadThird(scope.Inner.Values) * 100;
+        }
+
+        using (var scope = new MemberCopyAddressScope { Log = result, V = 1 })
+        {
+            int* values = scope.Values;
+            values[1] = 3;
+            int* v = &(scope).V;
+            *v += 5;
+            MemberCopyBuffer* inner = &scope.Inner;
+            inner->Values[2] = 5;
+            result[3] = scope.V + scope.Values[1] * 10 + ReadThird(scope.Inner.Values) * 100;
+        }
+    }
+
     [GpuDeviceFunction]
     private static unsafe int ReadThird(int* values) => values[2] * 10;
 }
@@ -554,5 +582,45 @@ public unsafe partial struct MemberCopyBufferScope : IDisposable
         MemberCopyValue c = default;
         c = a + b;
         Log[0] = c.V;
+    }
+}
+
+/// <summary>A ref struct with a fixed-size buffer, whose <c>Dispose</c> expands an operator macro.</summary>
+public unsafe ref partial struct MemberCopyRefAddressScope : IDisposable
+{
+    public fixed int Values[4];
+    public MemberCopyBuffer Inner;
+    public int V;
+    public int[] Log;
+
+    public void Dispose()
+    {
+        MemberCopyValue a = default;
+        a.V = Values[1];
+        MemberCopyValue b = default;
+        b.V = V;
+        MemberCopyValue c = default;
+        c = a + b;
+        Log[0] = c.V + Inner.Values[2] * 100;
+    }
+}
+
+/// <summary>The same as <see cref="MemberCopyRefAddressScope"/>, not as a ref struct.</summary>
+public unsafe partial struct MemberCopyAddressScope : IDisposable
+{
+    public fixed int Values[4];
+    public MemberCopyBuffer Inner;
+    public int V;
+    public int[] Log;
+
+    public void Dispose()
+    {
+        MemberCopyValue a = default;
+        a.V = Values[1];
+        MemberCopyValue b = default;
+        b.V = V;
+        MemberCopyValue c = default;
+        c = a + b;
+        Log[2] = c.V + Inner.Values[2] * 100;
     }
 }

@@ -52,6 +52,11 @@ internal static class ManagedMemberCopies
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_runsWrong = new();
 
+    // How often a type may grow, and how many members may lead to each other, before the chain counts as endless
+    // (AddMembersOfTypeArguments)
+    private const int MaxGrowths = 4;
+    private const int MaxChainLength = 32;
+
     // The functions known to reach no launch block and no wrong member (FindReached)
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_withoutLaunchBlock = new();
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_withoutWrongMember = new();
@@ -136,7 +141,8 @@ internal static class ManagedMemberCopies
 
         foreach (var use in GetUses(definition, compilation))
         {
-            if (FindsRewrite(GetBodyPart(use.Definition), compilation, visited))
+            if (use.Kind == ManagedMemberUseKind.Endless ||
+                FindsRewrite(GetBodyPart(use.Definition), compilation, visited))
             {
                 return true;
             }
@@ -599,42 +605,73 @@ internal static class ManagedMemberCopies
             known.Add((use.Site, use.Member));
         }
 
+        // The use whose member led to each use, or -1 for a use of the body itself
+        var parents = new List<int>();
+        for (var i = 0; i < uses.Count; i++)
+        {
+            parents.Add(-1);
+        }
+
         // A local function is no use of its own, but it can be generic
         foreach (var call in calls)
         {
             if (call.Callee.MethodKind == MethodKind.LocalFunction)
             {
-                AddOf(call.Callee, call.Site);
+                AddOf(call.Callee, call.Site, parent: -1);
             }
         }
 
-        // The list grows while it is read: a member of a type argument can belong to a generic struct of its own. This
-        // ends, because the type arguments of that struct are parts of the type argument
+        // The list grows while it is read: a member of a type argument can belong to a generic struct or interface of
+        // its own. An Endless use is not followed, and every chain of constructions without end reaches one
         for (var i = 0; i < uses.Count; i++)
         {
-            AddOf(uses[i].Member, uses[i].Site);
+            if (uses[i].Kind != ManagedMemberUseKind.Endless)
+            {
+                AddOf(uses[i].Member, uses[i].Site, i);
+            }
         }
 
         return;
 
-        void AddOf(IMethodSymbol callee, SyntaxNode site)
+        void AddOf(IMethodSymbol callee, SyntaxNode site, int parent)
         {
-            AddOfGeneric(callee, site);
+            AddOfGeneric(callee, site, parent);
             for (var type = callee.ContainingType; type is not null; type = type.ContainingType)
             {
-                AddOfGeneric(type, site);
+                AddOfGeneric(type, site, parent);
             }
         }
 
-        void AddOfGeneric(ISymbol generic, SyntaxNode site)
+        void AddOfGeneric(ISymbol generic, SyntaxNode site, int parent)
         {
             foreach (var member in HiddenMemberCalls.OfTypeArguments(generic, site, compilation))
             {
                 if (known.Add((site, member)))
                 {
-                    uses.Add(new ManagedMemberUse(member, ManagedMemberUseKind.Other, site));
+                    uses.Add(new ManagedMemberUse(member,
+                        IsEndless(member, parent) ? ManagedMemberUseKind.Endless : ManagedMemberUseKind.Other, site));
+                    parents.Add(parent);
                 }
             }
+        }
+
+        // Whether the members that led to this one belong to smaller and smaller constructions of its type
+        // [WHY] One growth can be finite (I<A> and then I<W<A>>, each written once), and each member asked about stays
+        // cheap to compare only while the types are small. The length limit covers chains that grow in no single type
+        bool IsEndless(IMethodSymbol member, int parent)
+        {
+            var growths = 0;
+            var length = 0;
+            for (var i = parent; i >= 0; i = parents[i])
+            {
+                length++;
+                if (GrowingGenericStructs.GrowsOutOf(member.ContainingType, uses[i].Member.ContainingType))
+                {
+                    growths++;
+                }
+            }
+
+            return growths >= MaxGrowths || length >= MaxChainLength;
         }
     }
 
@@ -846,6 +883,7 @@ internal static class ManagedMemberCopies
     }
 
     private static bool RunsWrong(ManagedMemberUse use, Compilation compilation) =>
+        use.Kind == ManagedMemberUseKind.Endless ||
         RunsWrong(use.Definition, compilation) ||
         (DeviceExportTable.IsOutside(use.Definition, compilation) && RunsWrongOutside(use.Member, compilation));
 
@@ -956,6 +994,13 @@ internal static class ManagedMemberCopies
     private static ManagedMemberObstacle ExplainUse(ManagedMemberUse use, IMethodSymbol definition,
         ManagedMemberObstacle? ownObstacle, Compilation compilation)
     {
+        if (use.Kind == ManagedMemberUseKind.Endless)
+        {
+            return new ManagedMemberObstacle(
+                "the type arguments of its type grow without end, and .NET cannot load such a type",
+                "Break the cycle of the generic types.");
+        }
+
         if (use.Kind == ManagedMemberUseKind.Other)
         {
             return DescribeForm(definition, compilation) ??

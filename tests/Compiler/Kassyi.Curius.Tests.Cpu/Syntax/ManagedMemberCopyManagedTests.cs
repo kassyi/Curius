@@ -146,7 +146,19 @@ public class ManagedMemberCopyManagedTests : TranspilerTestBase
         Assert.Equal(ManagedMemberCopyCases.ConditionalCall, result);
     }
 
-    // mutant: ManagedExecutionRewriter_MemberCopies.cs:EndsAtFixedBuffer `return false;` first (CS1666)
+    // mutant: ManagedExecutionRewriter_MemberCopies.cs:ReadsFieldByValue without the case of the address (CS0212)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedAddressOfField_ReadsAndWritesTheVariable()
+    {
+        var result = new int[ManagedMemberCopyCases.UsingFieldAddress.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchUsingFieldAddressKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.UsingFieldAddress, result);
+    }
+
+    // mutant: ManagedExecutionRewriter_MemberCopies.cs:ReadsFieldByValue without the test of the buffer (CS1666)
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public void Using_ManagedFixedBufferReadAsPointer_WritesTheVariable()

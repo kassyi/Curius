@@ -31,46 +31,30 @@ internal sealed partial class ManagedExecutionRewriter
 
     // The statements that declare the using variable <g> and the disposer <d> of it, in place of the using:
     // <S> <g> = <value>; using <disposer> <d> = new <disposer>(ref <g>);
-    // and for a ref struct, which the disposer holds itself:
-    // using <disposer> <d> = new <disposer>(<value>); ref <S> <g> = ref <d>.GetValue();
+    // [WHY] <g> is an ordinary local for every struct, a ref struct included: like the using variable, it does not
+    // move, so C# takes the address of a field of it and reads a fixed-size buffer of it as a pointer
     // <leading> is the trivia before the resource in the user's code, and the value keeps its own: a #pragma there
     // covers the statement that holds the value
     private void OpenResource(ImmutableArray<StatementSyntax>.Builder statements, INamedTypeSymbol type, string disposer,
         string variable, ExpressionSyntax value, SyntaxTriviaList leading, bool yields)
     {
-        // [WHY] A ref struct does not live across a yield: CloseResource makes the disposer after it
+        statements.Add(DeclareResource(type, variable, value, leading));
+        // [WHY] A disposer is a ref struct and does not live across a yield: CloseResource makes it after the scope
         if (yields)
         {
-            statements.Add(DeclareResource(type, variable, value, leading));
             return;
         }
 
         var name = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;
         var disposerType = SyntaxFactory.ParseTypeName(disposer);
-        var argument = type.IsRefLikeType
-            ? SyntaxFactory.Argument(value)
-            : SyntaxFactory.Argument(SyntaxFactory.IdentifierName(variable))
-                .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword));
-        var open = SyntaxFactory.LocalDeclarationStatement(DeclareVariable(
+        var argument = SyntaxFactory.Argument(SyntaxFactory.IdentifierName(variable))
+            .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword));
+        statements.Add(SyntaxFactory.LocalDeclarationStatement(DeclareVariable(
                 disposerType,
                 name,
                 SyntaxFactory.ObjectCreationExpression(disposerType)
                     .WithArgumentList(SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(argument)))))
-            .WithUsingKeyword(SyntaxFactory.Token(SyntaxKind.UsingKeyword));
-        if (!type.IsRefLikeType)
-        {
-            statements.Add(DeclareResource(type, variable, value, leading));
-            statements.Add(open);
-            return;
-        }
-
-        statements.Add(open.WithLeadingTrivia(leading));
-        var resource = SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(
-            SyntaxKind.SimpleMemberAccessExpression,
-            SyntaxFactory.IdentifierName(name),
-            SyntaxFactory.IdentifierName(ManagedMemberCopyWriter.GetValue)));
-        statements.Add(SyntaxFactory.LocalDeclarationStatement(DeclareVariable(
-            SyntaxFactory.RefType(type.ToCsharpTypeSyntax()), variable, SyntaxFactory.RefExpression(resource))));
+            .WithUsingKeyword(SyntaxFactory.Token(SyntaxKind.UsingKeyword)));
     }
 
     // <S> <g> = <value>;
@@ -244,8 +228,7 @@ internal sealed partial class ManagedExecutionRewriter
     private ExpressionSyntax? TryReadOnlyResource(IdentifierNameSyntax node)
     {
         if (semanticModel.GetSymbol(node) is not ILocalSymbol { IsUsing: true } local ||
-            !ReadsFieldOf(node) ||
-            EndsAtFixedBuffer(node) ||
+            !ReadsFieldByValue(node) ||
             !TryGetDisposer(local.Type, out _, out var disposer))
         {
             return null;
@@ -261,11 +244,14 @@ internal sealed partial class ManagedExecutionRewriter
                     .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword)))));
     }
 
-    // <g>.B, <g>.F.B and <g>.F[i].B of a fixed-size buffer B, which C# reads as a pointer into <g>
-    // [WHY] C# takes the pointer of a variable that does not move only (CS1666), and a returned reference is none. No
-    // copy is lost: the elements of the buffer are primitive values, which have no method that changes them
-    private bool EndsAtFixedBuffer(ExpressionSyntax variable)
+    // Whether <g> is read through a field or an inline array element of it (<g>.F, (<g>).F, <g>!.F, <g>[i]); a method, a
+    // property or an indexer that is called on <g> itself runs in place
+    // [WHY] Two forms need a variable that does not move, which a returned reference is not: the address of a field
+    // (&<g>.F, CS0212) and a fixed-size buffer read as a pointer (<g>.F.B, CS1666). C# has no others. Both are read from
+    // <g> itself, and no copy is lost: neither runs a member that could change the field
+    private bool ReadsFieldByValue(ExpressionSyntax variable)
     {
+        var readsField = false;
         SyntaxNode node = variable;
         while (true)
         {
@@ -275,48 +261,31 @@ internal sealed partial class ManagedExecutionRewriter
                 {
                     RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
                 }:
-                case ElementAccessExpressionSyntax element when element.Expression == node:
-                    node = node.Parent;
                     break;
-                case MemberAccessExpressionSyntax access when access.Expression == node:
-                    if (semanticModel.GetSymbol(access) is not IFieldSymbol field)
+                case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression }:
+                    return false;
+                case MemberAccessExpressionSyntax access when access.Expression == node &&
+                                                              semanticModel.GetSymbol(access) is IFieldSymbol field:
+                    if (field.IsFixedSizeBuffer)
                     {
                         return false;
                     }
 
-                    if (field.IsFixedSizeBuffer)
-                    {
-                        return true;
-                    }
-
-                    node = access;
+                    readsField = true;
+                    break;
+                case ElementAccessExpressionSyntax element when element.Expression == node &&
+                                                                semanticModel.GetSymbol(element) is not IPropertySymbol
+                                                                {
+                                                                    IsIndexer: true
+                                                                }:
+                    readsField = true;
                     break;
                 default:
-                    return false;
+                    return readsField;
             }
-        }
-    }
 
-    // <g>.F, (<g>).F, <g>!.F and <g>[i] of an inline array; a method, a property or an indexer runs on <g> itself
-    private bool ReadsFieldOf(ExpressionSyntax variable)
-    {
-        SyntaxNode node = variable;
-        while (node.Parent is ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax
-               {
-                   RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
-               })
-        {
             node = node.Parent;
         }
-
-        return node.Parent switch
-        {
-            MemberAccessExpressionSyntax access when access.Expression == node =>
-                semanticModel.GetSymbol(access) is IFieldSymbol,
-            ElementAccessExpressionSyntax element when element.Expression == node =>
-                semanticModel.GetSymbol(element) is not IPropertySymbol { IsIndexer: true },
-            _ => false
-        };
     }
 
     // global::System.MemoryExtensions.Sort(<keys>[, <items>]) of a key whose CompareTo has a copy becomes

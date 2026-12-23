@@ -79,8 +79,7 @@ internal static class HiddenMemberCalls
         walker.AddConstraintMembers(parameters, arguments, site);
         // [WHY] By contract, no generic of .NET or Core that device code may use creates its type argument. Counting them
         // would stop every kernel with a T? or a SharedMemory<T> of a struct whose constructor has no copy
-        if (generic.ContainingAssembly is not { Identity.Name: var assembly } ||
-            !ImportedStructMembers.IsFrameworkOrCore(assembly))
+        if (generic.ContainingAssembly is not { } assembly || !ImportedStructMembers.IsFrameworkOrCore(assembly))
         {
             walker.AddConstructors(parameters, arguments, site);
         }

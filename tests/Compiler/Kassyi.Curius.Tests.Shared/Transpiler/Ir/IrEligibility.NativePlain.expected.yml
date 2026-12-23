@@ -7492,6 +7492,7 @@
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.SetterKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.SortKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingFieldAddressKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingFixedBufferKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingVariableKernel", kind: "Kernel", count: 1}
@@ -10813,6 +10814,8 @@
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollVariableFactor", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollWhile", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/MacroArgumentSadPath.cs", method: "GEN_36_MacroArgumentSadPath.MyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Endless", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Finite", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.NotReported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.Reported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", kind: "DeviceFunction", count: 1}

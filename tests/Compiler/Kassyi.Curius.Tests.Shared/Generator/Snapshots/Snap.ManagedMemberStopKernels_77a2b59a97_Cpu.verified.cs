@@ -3487,8 +3487,12 @@ switch (__curius_ctx.__curius_state)
 {
 case 0:
 {
-using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose __curius_using_resource_0 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope { Log = result, X = 3 });
-ref global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope scope = ref __curius_using_resource_0.GetValue();
+global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope scope = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope
+{
+Log = result,
+X = 3
+};
+using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose __curius_using_resource_0 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(ref scope);
 scope.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Raise();
 __curius_ctx.__curius_state = -1;
 return;
@@ -4295,8 +4299,12 @@ X = 4
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__Dispose __curius_using_resource_1 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__Dispose(ref second);
 #pragma warning disable CS0618
-using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose __curius_using_resource_2 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope { Log = result, X = 5 });
-ref global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope third = ref __curius_using_resource_2.GetValue();
+global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope third = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope
+{
+Log = result,
+X = 5
+};
+using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose __curius_using_resource_2 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(ref third);
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel) = 0;
 __curius_ctx.__curius_state = -1;
 return;
@@ -4842,13 +4850,11 @@ new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberStopKernels.cs", 38
 private static readonly int __curius_race_first_site_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose);
 #pragma warning disable
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-public ref struct __curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose
+public unsafe ref struct __curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose
 {
-private global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope _value;
-public __curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope value) { _value = value; }
-[global::System.Diagnostics.CodeAnalysis.UnscopedRef]
-public ref global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope GetValue() => ref _value;
-public void Dispose() => _value.__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose();
+private readonly global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope* _value;
+public __curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(scoped ref global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope value) { fixed (global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope* p = &value) { _value = p; } }
+public void Dispose() => _value->__curius_managed_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose();
 public static ref readonly global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope AsReadOnly(in global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope value) => ref value;
 }
 

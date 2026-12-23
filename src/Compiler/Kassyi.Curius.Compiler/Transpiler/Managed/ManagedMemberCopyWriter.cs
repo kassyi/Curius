@@ -17,9 +17,6 @@ internal static class ManagedMemberCopyWriter
     /// <summary>The method of a disposer that gives a variable to be read only: <c>ref readonly S AsReadOnly(in S)</c>.</summary>
     public const string AsReadOnly = "AsReadOnly";
 
-    /// <summary>The method of the disposer of a ref struct that gives the resource it holds.</summary>
-    public const string GetValue = "GetValue";
-
     /// <summary>
     /// The method of a key type that gives the user's keys as that type: <c>Span&lt;K&gt; Wrap(Span&lt;S&gt;)</c>.
     /// </summary>
@@ -168,21 +165,22 @@ internal static class ManagedMemberCopyWriter
     //     public void Dispose() => _value.<copy>();
     //     public static ref readonly <S> AsReadOnly(in <S> value) => ref value;
     // }
-    // [WHY] A ref field cannot refer to a ref struct (CS9050), so the disposer of one holds the resource itself and
-    // gives a reference to it (GetValue): the body and the Dispose see one resource either way
+    // and for a ref struct: private readonly <S>* _value; public <disposer>(scoped ref <S> value) { ... }
+    // [WHY] A ref field cannot refer to a ref struct (CS9050). The variable is a local that no lambda captures, so it
+    // stays where it is for as long as the disposer lives, and a pointer to it is valid. The garbage collector finds
+    // what the variable refers to through the variable
     private static void WriteDisposer(SourceWriter writer, IMethodSymbol dispose, string type, string copy)
     {
         var name = ManagedMemberCopies.GetHelperName(ManagedMemberCopies.DisposerPrefix, dispose);
-        var holdsValue = dispose.ContainingType.IsRefLikeType;
-        writer.AppendLine($"public ref struct {name}");
+        var isRefStruct = dispose.ContainingType.IsRefLikeType;
+        writer.AppendLine($"public {(isRefStruct ? "unsafe " : "")}ref struct {name}");
         using (writer.Scope())
         {
-            if (holdsValue)
+            if (isRefStruct)
             {
-                writer.AppendLine($"private {type} _value;");
-                writer.AppendLine($"public {name}({type} value) {{ _value = value; }}");
-                writer.AppendLine("[global::System.Diagnostics.CodeAnalysis.UnscopedRef]");
-                writer.AppendLine($"public ref {type} {GetValue}() => ref _value;");
+                writer.AppendLine($"private readonly {type}* _value;");
+                writer.AppendLine(
+                    $"public {name}(scoped ref {type} value) {{ fixed ({type}* p = &value) {{ _value = p; }} }}");
             }
             else
             {
@@ -190,7 +188,7 @@ internal static class ManagedMemberCopyWriter
                 writer.AppendLine($"public {name}(ref {type} value) {{ _value = ref value; }}");
             }
 
-            writer.AppendLine($"public void Dispose() => _value.{copy}();");
+            writer.AppendLine($"public void Dispose() => _value{(isRefStruct ? "->" : ".")}{copy}();");
             writer.AppendLine($"public static ref readonly {type} {AsReadOnly}(in {type} value) => ref value;");
         }
 

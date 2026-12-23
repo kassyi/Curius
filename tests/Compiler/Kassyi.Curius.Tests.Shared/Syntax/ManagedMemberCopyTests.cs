@@ -143,6 +143,17 @@ public class ManagedMemberCopyTests : TranspilerTestBase
 
         Assert.Equal(ManagedMemberCopyCases.UsingFixedBuffer, result);
     }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_AddressOfField_ReadsAndWritesTheVariable()
+    {
+        var result = new int[ManagedMemberCopyCases.UsingFieldAddress.Length];
+
+        ManagedMemberCopyKernels.LaunchUsingFieldAddressKernel(result, blockDimX: 1);
+
+        Assert.Equal(ManagedMemberCopyCases.UsingFieldAddress, result);
+    }
 }
 
 /// <summary>
@@ -183,4 +194,8 @@ internal static class ManagedMemberCopyCases
 
     // 3 + 4 from the Dispose, and 3 + 4 * 10
     public static readonly int[] UsingFixedBuffer = [7, 43];
+
+    // For each struct: 3 + V + 100 times the third inner value from the Dispose, and V + 3 * 10 + 1000 times that value.
+    // V is 2 + 5 and then 1 + 5, the third inner value 4 and then 5
+    public static readonly int[] UsingFieldAddress = [410, 4037, 509, 5036];
 }
