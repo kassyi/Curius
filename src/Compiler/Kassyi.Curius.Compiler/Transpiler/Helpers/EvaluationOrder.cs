@@ -824,6 +824,7 @@ internal static class EvaluationOrder
     private static bool IsPassedAsLocation(ArgumentSyntax argument, IParameterSymbol? parameter, SemanticModel model) =>
         IsByReference(argument, parameter) &&
         !NeedsConversion(argument.Expression, model) &&
+        !MemberEffects.IsValueGetterCall(argument.Expression, model) &&
         !RefSyntaxHelper.NeedsTemporaryValueCopy(argument.Expression, model);
 
     private static bool NeedsConversion(ExpressionSyntax expression, SemanticModel model)

@@ -117,7 +117,8 @@ internal static class OperatorMacroCallPlanner
             }
 
             effects[(int)role] = macro.TryGetNested(operand, out var inner) ? GetNestedEffects(inner, site, model)
-                : IsPassedByReference(parameter) ? ExpressionEffects.OfLocation(operand, model)
+                : IsPassedByReference(parameter) && !MemberEffects.IsValueGetterCall(operand, model)
+                    ? ExpressionEffects.OfLocation(operand, model)
                 : ExpressionEffects.Of(operand, model);
         }
 

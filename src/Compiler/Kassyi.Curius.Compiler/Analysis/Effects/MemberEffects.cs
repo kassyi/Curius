@@ -109,12 +109,33 @@ internal static class MemberEffects
     /// implicit <c>this</c>), or an indexer that returns by value (an element of an <c>ImmutableArray&lt;T&gt;</c> or
     /// an <c>ArraySegment&lt;T&gt;</c> lives in memory, not in the struct).
     /// </summary>
-    public static bool IsGetterCall(ExpressionSyntax expression, SemanticModel model)
+    public static bool IsGetterCall(ExpressionSyntax expression, SemanticModel model) =>
+        FindGetterProperty(expression, model) is { } property &&
+        (IsUserAccessorProperty(property) || property is { IsIndexer: true, RefKind: RefKind.None });
+
+    /// <summary>
+    /// Whether naming <paramref name="expression"/> as a location calls the getter of a property or an indexer of a user
+    /// struct that returns a reference: the getter finds the location, and may write its receiver, whatever the location
+    /// is used for (read, assigned, or passed by reference).
+    /// </summary>
+    public static bool IsRefGetterCall(ExpressionSyntax expression, SemanticModel model) =>
+        FindGetterProperty(expression, model) is { RefKind: not RefKind.None } property &&
+        IsUserAccessorProperty(property);
+
+    /// <summary>
+    /// Whether <paramref name="expression"/> reads a computed property or an indexer that returns by value: a value, which
+    /// C# copies when it evaluates the argument, also where an <c>in</c> parameter takes it.
+    /// </summary>
+    public static bool IsValueGetterCall(ExpressionSyntax expression, SemanticModel model) =>
+        IsGetterCall(expression, model) && FindGetterProperty(expression, model) is { RefKind: RefKind.None };
+
+    // The property or the indexer that expression names, in parentheses or with ! as well
+    private static IPropertySymbol? FindGetterProperty(ExpressionSyntax expression, SemanticModel model)
     {
         expression = expression.UnwrapParenthesesAndNullForgiving();
-        return expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax &&
-               model.GetSymbol(expression) is IPropertySymbol property &&
-               (IsUserAccessorProperty(property) || property is { IsIndexer: true, RefKind: RefKind.None });
+        return expression is IdentifierNameSyntax or MemberAccessExpressionSyntax or ElementAccessExpressionSyntax
+            ? model.GetSymbol(expression) as IPropertySymbol
+            : null;
     }
 
     // __curius_ctx-><local>: ContextHoister moves a local (or a lowering temporary) of a state machine into its frame,
@@ -129,8 +150,7 @@ internal static class MemberEffects
     /// side runs.
     /// </summary>
     public static bool IsRefPropertyAccess(ExpressionSyntax expression, SemanticModel model) =>
-        expression.UnwrapParentheses() is IdentifierNameSyntax or MemberAccessExpressionSyntax &&
-        model.GetSymbol(expression.UnwrapParentheses()) is IPropertySymbol { ReturnsByRef: true };
+        FindGetterProperty(expression, model) is { IsIndexer: false, ReturnsByRef: true };
 
     // A computed property (with accessor bodies), or an indexer, of a user struct that Curius defines on the device
     public static bool IsUserAccessorProperty(IPropertySymbol property) =>

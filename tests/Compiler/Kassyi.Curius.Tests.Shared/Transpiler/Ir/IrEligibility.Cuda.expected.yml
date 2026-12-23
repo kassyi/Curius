@@ -848,6 +848,16 @@
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomSync", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomSync", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Differential/GenericPhantomDifferentialKernels.cu.cs", method: "GenericPhantomDifferentialKernels.PhantomSync", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", reason: "UnsupportedForm", detail: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Bump", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Peek", reason: "None", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadAfterBarrier", reason: "UnsupportedForm", detail: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadAfterBarrier", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.ReadFirst", reason: "None", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Reset", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Differential/GetterCallEffectsDifferentialKernels.cu.cs", method: "GetterCallEffectsDifferentialKernels.Store", unsupported: "Cuda:IrAssignment/-", count: 3}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.ComputeLeaderSeed", reason: "None", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.InnerGridStep", reason: "Macro", count: 1}
 - {file: "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs", method: "GridSyncAndSingleThreadDifferentialKernels.OuterGridStep", reason: "UnsupportedForm", detail: "Cuda:IrCall/DeviceFunction", count: 1}

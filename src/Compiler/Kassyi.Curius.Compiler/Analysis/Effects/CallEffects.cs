@@ -151,7 +151,8 @@ internal static class CallEffects
                 continue;
             }
 
-            var root = walker.AddLocation(argument.Expression);
+            // A getter whose value an in parameter takes is called here, before the later arguments
+            var root = walker.AddReceiver(argument.Expression);
 
             // The callee reads through a ref / in / ref readonly parameter, as part of this call
             if (refKind is not RefKind.Out)

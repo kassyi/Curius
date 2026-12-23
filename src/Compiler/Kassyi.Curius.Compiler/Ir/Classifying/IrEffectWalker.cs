@@ -145,6 +145,11 @@ internal sealed class IrEffectWalker(Compilation compilation)
                 AddValue(element.Receiver);
                 AddValue(element.Index);
                 return new EffectRoot(null);
+            // The getter of a ref-returning property or indexer runs to find the location, which is memory
+            case IrPropertyReference { Property: { RefKind: not RefKind.None } symbol } getter
+                when MemberEffects.IsUserAccessorProperty(symbol):
+                AddValue(getter);
+                return new EffectRoot(null);
             case IrPropertyReference property:
                 return IrMemberEffects.AddPropertyLocation(this, property);
             case IrConditional { IsRef: true } conditional:

@@ -7408,6 +7408,57 @@
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
+"Differential/GetterCallEffectsDifferentialKernels.cu.cs":
+  "GetterCallEffectsDifferentialKernels.Bump":
+    "IrConstant/Literal": {matched: 1}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 2}
+  "GetterCallEffectsDifferentialKernels.InGetterArgumentKernel":
+    "IrBinary/Helper": {matched: 5, unobservable: 3}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 5}
+    "IrConstant/Value": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 5}
+    "IrFieldReference/Field": {matched: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 21}
+    "IrVariableReference/Parameter": {matched: 5}
+  "GetterCallEffectsDifferentialKernels.Peek":
+    "IrVariableReference/RefParameter": {matched: 1}
+  "GetterCallEffectsDifferentialKernels.ReadAfterBarrier":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Value": {matched: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "GetterCallEffectsDifferentialKernels.ReadFirst":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Value": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "GetterCallEffectsDifferentialKernels.RefGetterTargetKernel":
+    "IrBinary/Helper": {matched: 10, unobservable: 2}
+    "IrBinary/Plain": {matched: 4}
+    "IrConstant/Literal": {matched: 20}
+    "IrConstant/Value": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrFieldReference/Field": {matched: 1, unobservable: 5}
+    "IrVariableReference/Local": {matched: 45}
+    "IrVariableReference/Parameter": {matched: 8}
+  "GetterCallEffectsDifferentialKernels.Reset":
+    "IrBinary/Helper": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 5}
+    "IrVariableReference/RefParameter": {matched: 3}
+  "GetterCallEffectsDifferentialKernels.Store":
+    "IrBinary/Helper": {matched: 4}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/None": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 9}
+    "IrVariableReference/RefParameter": {matched: 3}
 "Differential/GridSyncAndSingleThreadDifferentialKernels.cu.cs":
   "GridSyncAndSingleThreadDifferentialKernels.ComputeLeaderSeed":
     "IrBinary/Helper": {matched: 2}
