@@ -78,11 +78,12 @@ public class LaunchDuringCaptureTests
     public void ModuleLaunchWithoutAStream_WhileAnotherContextCaptures_SucceedsAndKeepsTheCapture() =>
         RunInChild(static () =>
         {
-            using var isolated = IsolatedContext.Create();
+            using var context = IsolatedContext.Create();
+            var (primary, isolated) = (Primary(), Isolated(context));
             foreach (var mode in s_modes)
             {
-                AssertSucceedsDuringCapture(LaunchModule, isolated.Handle, IntPtr.Zero, NonBlockingStream, mode, true);
-                AssertSucceedsDuringCapture(LaunchModule, IntPtr.Zero, isolated.Handle, BlockingStream, mode, true);
+                AssertSucceedsDuringCapture(LaunchModule, isolated, primary, NonBlockingStream, mode, true);
+                AssertSucceedsDuringCapture(LaunchModule, primary, isolated, BlockingStream, mode, true);
             }
         });
 
@@ -93,9 +94,10 @@ public class LaunchDuringCaptureTests
     public void Launches_InThePrimaryContextDuringACapture_SucceedAndKeepTheCapture()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        var primary = Primary();
         foreach (var launch in new Action<IntPtr>[] { LaunchArray, LaunchStruct, LaunchParallelSum })
         {
-            AssertSucceedsDuringCapture(launch, IntPtr.Zero, IntPtr.Zero, BlockingStream, CUstreamCaptureMode.Global,
+            AssertSucceedsDuringCapture(launch, primary, primary, BlockingStream, CUstreamCaptureMode.Global,
                 capturesOnThisThread: true);
         }
     }
@@ -106,8 +108,9 @@ public class LaunchDuringCaptureTests
     public void FirstLaunchInTheContext_WhileAnotherStreamCaptures_SucceedsAndKeepsTheCapture() =>
         RunInChild(static () =>
         {
-            using var isolated = IsolatedContext.Create();
-            AssertSucceedsDuringCapture(LaunchArray, isolated.Handle, isolated.Handle, NonBlockingStream,
+            using var context = IsolatedContext.Create();
+            var isolated = Isolated(context);
+            AssertSucceedsDuringCapture(LaunchArray, isolated, isolated, NonBlockingStream,
                 CUstreamCaptureMode.Global, capturesOnThisThread: true, launchesBefore: false);
         });
 
@@ -119,7 +122,7 @@ public class LaunchDuringCaptureTests
         RunInChild(static () =>
         {
             using var isolated = IsolatedContext.Create();
-            foreach (var context in new[] { IntPtr.Zero, isolated.Handle })
+            foreach (var context in new[] { Primary(), Isolated(isolated) })
             {
                 foreach (var kind in new[] { BlockingStream, NonBlockingStream })
                 {
@@ -151,7 +154,7 @@ public class LaunchDuringCaptureTests
         RunInChild(static () =>
         {
             using var isolated = IsolatedContext.Create();
-            foreach (var context in new[] { IntPtr.Zero, isolated.Handle })
+            foreach (var context in new[] { Primary(), Isolated(isolated) })
             {
                 foreach (var mode in s_modes)
                 {
@@ -171,7 +174,7 @@ public class LaunchDuringCaptureTests
     public void SlotCheck_OnTheDefaultStreamWhileABlockingStreamCaptures_ThrowsAndKeepsTheCapture()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
-        AssertRefused("SomeKernel", IntPtr.Zero, BlockingStream, CUstreamCaptureMode.Global,
+        AssertRefused("SomeKernel", Primary(), BlockingStream, CUstreamCaptureMode.Global,
             static _ => ArrayReferenceMatch.ThrowIfCapturing(IntPtr.Zero, "SomeKernel", "a"));
     }
 
@@ -182,14 +185,15 @@ public class LaunchDuringCaptureTests
     public void ModuleLaunchWithAStream_WhileABlockingStreamCaptures_ThrowsOnlyWhenItCopiesBack()
     {
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
-        using var other = CudaTestEnvironment.InContext(static () => new CudaStream());
-        AssertRefused("ModuleArgumentKernels.ScaleOnStream", IntPtr.Zero, BlockingStream, CUstreamCaptureMode.Global,
+        var primary = Primary();
+        using var other = InContext(primary, static () => new CudaStream());
+        AssertRefused("ModuleArgumentKernels.ScaleOnStream", primary, BlockingStream, CUstreamCaptureMode.Global,
             _ => LaunchModuleOnStream(other.Handle));
 
         // An empty array has nothing to copy back
         // mutant: ModuleKernelLaunchEmitter.cs:EmitCopyBackCheck writes `Length >= 0`
         AssertSucceedsDuringCapture(
-            static stream => ModuleArgumentKernels.ScaleOnStream([], 0, 2f, 1, stream), IntPtr.Zero, IntPtr.Zero,
+            static stream => ModuleArgumentKernels.ScaleOnStream([], 0, 2f, 1, stream), primary, primary,
             BlockingStream, CUstreamCaptureMode.Global, capturesOnThisThread: true);
     }
 
@@ -399,12 +403,10 @@ public class LaunchDuringCaptureTests
     // each; both kinds of captured stream; every capture mode; the capture on the launching thread or on another one
     private static void AssertSucceedsDuringCaptures(Action<IntPtr> launch, bool capturesBlocking = true)
     {
-        using var isolated = IsolatedContext.Create();
-        (IntPtr Captures, IntPtr Launches)[] contexts =
-        [
-            (isolated.Handle, isolated.Handle), (IntPtr.Zero, IntPtr.Zero), (isolated.Handle, IntPtr.Zero),
-            (IntPtr.Zero, isolated.Handle)
-        ];
+        using var context = IsolatedContext.Create();
+        var (primary, isolated) = (Primary(), Isolated(context));
+        (NamedContext Captures, NamedContext Launches)[] contexts =
+            [(isolated, isolated), (primary, primary), (isolated, primary), (primary, isolated)];
         uint[] kinds = capturesBlocking ? [NonBlockingStream, BlockingStream] : [NonBlockingStream];
         foreach (var (captures, launches) in contexts)
         {
@@ -421,38 +423,43 @@ public class LaunchDuringCaptureTests
 
     // Launches on a stream of its own while another stream captures: the launch checks its result, the mode of the
     // thread is the one it had, and the capture is still valid and holds nothing of the launch
-    private static void AssertSucceedsDuringCapture(Action<IntPtr> launch, IntPtr capturingContext,
-        IntPtr launchingContext, uint kind, CUstreamCaptureMode mode, bool capturesOnThisThread,
+    private static void AssertSucceedsDuringCapture(Action<IntPtr> launch, NamedContext capturing,
+        NamedContext launching, uint kind, CUstreamCaptureMode mode, bool capturesOnThisThread,
         bool launchesBefore = true)
     {
-        var other = InContext(launchingContext, static () => CreateStream(NonBlockingStream));
-        if (launchesBefore)
+        InCase($"capture in the {capturing.Name} context on {(capturesOnThisThread ? "this" : "another")} thread, " +
+               $"{KindName(kind)} stream, mode {mode}; launch in the {launching.Name} context, " +
+               $"{(launchesBefore ? "not " : "")}the first one", () =>
         {
-            InContext(launchingContext, () => { launch(other); return 0; });
-        }
+            var other = InContext(launching, static () => CreateStream(NonBlockingStream));
+            if (launchesBefore)
+            {
+                InContext(launching, () => { launch(other); return 0; });
+            }
 
-        Exception? thrown = null;
-        var threadMode = CUstreamCaptureMode.Relaxed;
-        CaptureWhile(capturingContext, kind, mode, capturesOnThisThread, () => InContext(launchingContext, () =>
-        {
-            thrown = Record.Exception(() => launch(other));
-            threadMode = ExchangeMode(CUstreamCaptureMode.Global);
-            return 0;
-        }));
+            Exception? thrown = null;
+            var threadMode = CUstreamCaptureMode.Relaxed;
+            CaptureWhile(capturing, kind, mode, capturesOnThisThread, () => InContext(launching, () =>
+            {
+                thrown = Record.Exception(() => launch(other));
+                threadMode = ExchangeMode(CUstreamCaptureMode.Global);
+                return 0;
+            }));
 
-        Assert.Null(thrown);
-        Assert.Equal(CUstreamCaptureMode.Global, threadMode);
-        InContext(launchingContext, () =>
-        {
-            launch(other);
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamDestroy(other));
-            return 0;
+            Assert.Null(thrown);
+            Assert.Equal(CUstreamCaptureMode.Global, threadMode);
+            InContext(launching, () =>
+            {
+                launch(other);
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamDestroy(other));
+                return 0;
+            });
         });
     }
 
     // Runs body on this thread while a stream of the context captures, begun and ended on this thread or on another one (a
     // thread-local capture ends on the thread that began it); the capture is then still valid and empty
-    private static void CaptureWhile(IntPtr context, uint kind, CUstreamCaptureMode mode, bool onThisThread, Action body)
+    private static void CaptureWhile(NamedContext context, uint kind, CUstreamCaptureMode mode, bool onThisThread, Action body)
     {
         using var begun = new ManualResetEventSlim();
         using var bodyEnded = new ManualResetEventSlim();
@@ -487,37 +494,40 @@ public class LaunchDuringCaptureTests
             var captured = CreateStream(kind);
             CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(captured, mode));
             whileCapturing();
+            AssertCurrent(context);
             AssertCaptureIsValidAndEmpty(captured);
             return 0;
         });
     }
 
-    private static void AssertOwnStreamRefused(Action<IntPtr> launch, string kernel, IntPtr context, uint kind,
+    private static void AssertOwnStreamRefused(Action<IntPtr> launch, string kernel, NamedContext context, uint kind,
         CUstreamCaptureMode mode) =>
         AssertRefused(kernel, context, kind, mode, launch);
 
-    private static void AssertDefaultStreamRefused(Action<IntPtr> launch, string kernel, IntPtr context,
+    private static void AssertDefaultStreamRefused(Action<IntPtr> launch, string kernel, NamedContext context,
         CUstreamCaptureMode mode) =>
         AssertRefused(kernel, context, BlockingStream, mode, _ => launch(IntPtr.Zero));
 
     // Launches while a stream of the context captures; the argument of the launch is the captured stream. The launch
     // names the kernel, the mode of the thread is the one it had, and the capture is still valid and holds nothing of it
-    private static void AssertRefused(string kernel, IntPtr context, uint kind, CUstreamCaptureMode mode,
+    private static void AssertRefused(string kernel, NamedContext context, uint kind, CUstreamCaptureMode mode,
         Action<IntPtr> launch) =>
-        InContext(context, () =>
-        {
-            var captured = CreateStream(kind);
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(captured, mode));
-            var thrown = Record.Exception(() => launch(captured));
-            var threadMode = ExchangeMode(CUstreamCaptureMode.Global);
-            AssertCaptureIsValidAndEmpty(captured);
+        InCase($"{kernel}, {KindName(kind)} stream captured in the {context.Name} context, mode {mode}", () =>
+            InContext(context, () =>
+            {
+                var captured = CreateStream(kind);
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(captured, mode));
+                var thrown = Record.Exception(() => launch(captured));
+                var threadMode = ExchangeMode(CUstreamCaptureMode.Global);
+                AssertCurrent(context);
+                AssertCaptureIsValidAndEmpty(captured);
 
-            var error = Assert.IsType<InvalidOperationException>(thrown);
-            Assert.Contains($"'{kernel}'", error.Message);
-            Assert.Contains("captured into a CUDA Graph", error.Message);
-            Assert.Equal(CUstreamCaptureMode.Global, threadMode);
-            return 0;
-        });
+                var error = Assert.IsType<InvalidOperationException>(thrown);
+                Assert.Contains($"'{kernel}'", error.Message);
+                Assert.Contains("captured into a CUDA Graph", error.Message);
+                Assert.Equal(CUstreamCaptureMode.Global, threadMode);
+                return 0;
+            }));
 
     // Ends the capture and destroys the stream
     private static void AssertCaptureIsValidAndEmpty(IntPtr stream)
@@ -543,6 +553,8 @@ public class LaunchDuringCaptureTests
     private static IntPtr CreateStream(uint kind)
     {
         CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, kind));
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamGetCtx(stream, out var owner));
+        Assert.Equal(CurrentContext(), owner);
         return stream;
     }
 
@@ -559,11 +571,55 @@ public class LaunchDuringCaptureTests
         return values;
     }
 
-    // Runs action in the context, zero for the primary one
-    private static T InContext<T>(IntPtr context, Func<T> action)
+    // The primary context, whatever scope this thread has open: a new thread has none
+    private static NamedContext Primary()
     {
-        using var scope = new GpuKernelLoader.CudaContextScope(context);
+        var handle = IntPtr.Zero;
+        Exception? error = null;
+        var thread = new Thread(() => error = Record.Exception(() =>
+        {
+            handle = CudaTestEnvironment.InContext(static () => CurrentContext());
+        }));
+        thread.Start();
+        thread.Join();
+        Assert.Null(error);
+        Assert.NotEqual(IntPtr.Zero, handle);
+        return new NamedContext("primary", handle);
+    }
+
+    private static NamedContext Isolated(IsolatedContext context)
+    {
+        Assert.NotEqual(IntPtr.Zero, context.Handle);
+        Assert.NotEqual(Primary().Handle, context.Handle);
+        return new NamedContext("isolated", context.Handle);
+    }
+
+    // [WHY] The context is always a handle: a scope of IntPtr.Zero keeps the context of the scope around it
+    private static T InContext<T>(NamedContext context, Func<T> action)
+    {
+        Assert.NotEqual(IntPtr.Zero, context.Handle);
+        using var scope = new GpuKernelLoader.CudaContextScope(context.Handle);
+        AssertCurrent(context);
         return action();
+    }
+
+    private static void AssertCurrent(NamedContext context) => Assert.Equal(context.Handle, CurrentContext());
+
+    private static IntPtr CurrentContext()
+    {
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxGetCurrent(out var current));
+        return current;
+    }
+
+    private static string KindName(uint kind) => kind == BlockingStream ? "blocking" : "non-blocking";
+
+    // Names the combination that failed; an access violation ends the process before the assertion, so the name is also
+    // written first, and a failed child shows it
+    private static void InCase(string description, Action body)
+    {
+        Console.Error.WriteLine($"Case: {description}");
+        var error = Record.Exception(body);
+        Assert.True(error is null, $"Case: {description}\n{error}");
     }
 
     private static void RunInChild(Action body, [CallerMemberName] string testMethodName = "")
@@ -577,6 +633,8 @@ public class LaunchDuringCaptureTests
 
         IsolatedTestProcess.Run(typeof(LaunchDuringCaptureTests), testMethodName);
     }
+
+    private readonly record struct NamedContext(string Name, IntPtr Handle);
 
     // Records the capture mode of the thread whenever a launcher reads the memory
     private sealed class ModeRecordingMemory(int[] values) : MemoryManager<int>
