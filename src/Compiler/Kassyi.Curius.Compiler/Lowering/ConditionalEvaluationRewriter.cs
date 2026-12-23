@@ -179,58 +179,107 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
             return false;
         }
 
-        ExpressionSyntax? target = null;
+        SyntaxNode? holder = null;
+        var targets = ImmutableArray<ExpressionSyntax>.Empty;
         for (var node = conditional.Parent; node != null && node != statement; node = node.Parent)
         {
-            if (FindBoundBefore(node, conditional, model) is { } location)
+            if (FindBoundBefore(node, conditional, model) is { Length: > 0 } locations)
             {
-                target = location;
+                holder = node;
+                targets = locations;
             }
         }
 
-        if (target == null)
+        if (holder == null)
         {
             return false;
         }
 
-        // Marked, since the statement comes back here: a location is bound once
-        var (declarations, bound) = Bind(target, model);
-        prefix = declarations;
-        boundStatement = statement.ReplaceNode(target, bound
-            .WithTriviaFrom(target)
-            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.BoundTargetAnnotationKind)));
+        var declarations = ImmutableArray.CreateBuilder<StatementSyntax>();
+        var bound = new Dictionary<SyntaxNode, SyntaxNode>(targets.Length);
+        foreach (var target in targets)
+        {
+            // Marked, since the statement comes back here: a location is bound once
+            bound[target] = Bind(target, holder, model, declarations)
+                .WithTriviaFrom(target)
+                .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.BoundTargetAnnotationKind));
+        }
+
+        prefix = declarations.ToImmutable();
+        boundStatement = statement.ReplaceNodes(targets, (target, _) => bound[target]);
         return true;
     }
 
-    // The location in node that C# finds before the conditional runs, where a ref assignment makes the order visible:
-    // the target of an assignment whose value holds the conditional, or an element whose index holds it
-    private static ExpressionSyntax? FindBoundBefore(SyntaxNode node, ExpressionSyntax conditional,
+    // The locations in node that C# finds before the conditional runs, in its order, where a ref assignment makes the
+    // order visible: the targets of an assignment that stand before the conditional, or an element whose index holds it
+    private static ImmutableArray<ExpressionSyntax> FindBoundBefore(SyntaxNode node, ExpressionSyntax conditional,
         SemanticModel model) => node switch
     {
+        AssignmentExpressionSyntax { Left: TupleExpressionSyntax targets } assignment when
+            RefBindings.HoldsRefAssignment(assignment) => LeavesBefore(targets, conditional, model),
         AssignmentExpressionSyntax { Left: not TupleExpressionSyntax } assignment when
-            !assignment.Left.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind) &&
+            !IsBound(assignment.Left) &&
             IsDescendant(conditional, assignment.Right) && RefBindings.HoldsRefAssignment(assignment) &&
             DeconstructionTargets.ClassifySingle(assignment.Left, model) != DeconstructionTargetKind.Unknown =>
-            assignment.Left,
+            [assignment.Left],
         ElementAccessExpressionSyntax access when
-            !access.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind) &&
-            IsDescendant(conditional, access.ArgumentList) && RefBindings.IsReceiverRebound(access, model) => access,
-        _ => null
+            !IsBound(access) &&
+            IsDescendant(conditional, access.ArgumentList) && RefBindings.IsReceiverRebound(access, model) => [access],
+        _ => []
     };
 
-    // ref var __curius_ref_<n> = ref r; and the location through it, with its parts in temporaries
-    private (ImmutableArray<StatementSyntax> Declarations, ExpressionSyntax Location) Bind(ExpressionSyntax location,
-        SemanticModel model)
+    // The targets of a deconstruction that C# finds before the conditional and that are not bound yet: all of them when
+    // the value holds it, else the ones on the left of the target that holds it. None when one has no lowering, as in
+    // WarpInstructionRewriter
+    private static ImmutableArray<ExpressionSyntax> LeavesBefore(TupleExpressionSyntax targets,
+        ExpressionSyntax conditional, SemanticModel model)
     {
-        var declarations = ImmutableArray.CreateBuilder<StatementSyntax>();
-        var bound = location.Parent is AssignmentExpressionSyntax assignment && assignment.Left == location
-            ? LocationPartSpiller.BindTarget(location, DeconstructionTargets.ClassifySingle(location, model),
-                DeconstructionTargets.AsArguments([location], assignment.Right), 0, model, Declare, visit: null,
-                DeclareReference)
-            : location is ElementAccessExpressionSyntax access
-                ? LocationPartSpiller.BindElement(access, model, Declare, visit: null, DeclareReference)
-                : throw new InvalidOperationException($"A {location.Kind()} is not bound before a conditional.");
-        return (declarations.ToImmutable(), bound);
+        var leaves = ImmutableArray.CreateBuilder<ExpressionSyntax>();
+        foreach (var leaf in DeconstructionTargets.Leaves(targets))
+        {
+            if (IsDescendant(conditional, leaf))
+            {
+                break;
+            }
+
+            if (IsBound(leaf))
+            {
+                continue;
+            }
+
+            if (DeconstructionTargets.ClassifySingle(leaf, model) == DeconstructionTargetKind.Unknown)
+            {
+                return [];
+            }
+
+            leaves.Add(leaf);
+        }
+
+        return leaves.ToImmutable();
+    }
+
+    private static bool IsBound(ExpressionSyntax location) =>
+        location.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind);
+
+    // ref var __curius_ref_<n> = ref r; and the location through it, with its parts in temporaries. holder is the
+    // assignment or the element access that FindBoundBefore found the location in
+    private ExpressionSyntax Bind(ExpressionSyntax location, SyntaxNode holder, SemanticModel model,
+        ImmutableArray<StatementSyntax>.Builder declarations)
+    {
+        switch (holder)
+        {
+            case AssignmentExpressionSyntax assignment:
+                var leaves = assignment.Left is TupleExpressionSyntax targets
+                    ? DeconstructionTargets.Leaves(targets)
+                    : [assignment.Left];
+                return LocationPartSpiller.BindTarget(location, DeconstructionTargets.ClassifySingle(location, model),
+                    DeconstructionTargets.AsArguments(leaves, assignment.Right), leaves.IndexOf(location), model,
+                    Declare, visit: null, DeclareReference);
+            case ElementAccessExpressionSyntax access:
+                return LocationPartSpiller.BindElement(access, model, Declare, visit: null, DeclareReference);
+            default:
+                throw new InvalidOperationException($"A {holder.Kind()} is not bound before a conditional.");
+        }
 
         ExpressionSyntax Declare(ExpressionSyntax part) => DeclarePart(part, declarations);
 

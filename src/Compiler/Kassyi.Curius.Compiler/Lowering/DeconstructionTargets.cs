@@ -107,7 +107,8 @@ internal static class DeconstructionTargets
     /// value: a deconstruction whose leaves all have a kind that the rewriter handles. A stack body that reaches
     /// <c>Warp.ActiveMask()</c> keeps the C# order for such an assignment, so the analyzer accepts a reference target
     /// there (CURI0062), unless a split runs only on one branch of the value: <see cref="ConditionalEvaluationRewriter"/>
-    /// moves it in front of the statement before the targets are bound.
+    /// moves it in front of the statement, and binds the targets before it only when the assignment holds a ref
+    /// assignment.
     /// </summary>
     public static bool BindsBeforeValue(AssignmentExpressionSyntax assignment, SemanticModel model)
     {
