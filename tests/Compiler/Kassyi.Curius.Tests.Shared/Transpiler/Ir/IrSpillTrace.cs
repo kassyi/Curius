@@ -165,7 +165,8 @@ internal static class IrSpillTrace
 
     /// <summary>
     /// The operands of <paramref name="statement"/> that the plan evaluates before the split and the syntax-based
-    /// passes never do, each with the reason: the array of an element that its own index writes, and the receiver of a
+    /// passes never do, each with the reason: the array of an element that its own index writes (except in an argument of
+    /// a splitting call whose index holds no split, where the syntax passes make the spill too), and the receiver of a
     /// member that C# calls on a copy of a read-only variable. Each is one the plan (<paramref name="steps"/>) really
     /// spills, and the second under the planner's own condition (the method <paramref name="enclosing"/> is the one the
     /// call is in, and an argument holds a split or writes the receiver of a call that splits), so that no other spill
@@ -175,7 +176,7 @@ internal static class IrSpillTrace
         Compilation compilation, HashSet<IrExpression> structDeviceReceivers, IMethodSymbol enclosing,
         IEnumerable<IrSpillStep> steps)
     {
-        var spilled = new HashSet<IrExpression>(ReferenceEqualityComparer.Instance);
+        var spilled = new Dictionary<IrExpression, IrSpillRole>(ReferenceEqualityComparer.Instance);
         CollectSpilled(steps, spilled);
         var spills = new Dictionary<IrExpression, string>();
         foreach (var node in IrNodeChildren.DescendantsAndSelf(statement))
@@ -183,14 +184,15 @@ internal static class IrSpillTrace
             switch (node)
             {
                 case IrElementReference { Receiver: var array } element
-                    when spilled.Contains(array) &&
+                    when spilled.TryGetValue(array, out var role) &&
+                         (role != IrSpillRole.SplitArgument || HoldsSplit(element.Index)) &&
                          IrStayInPlace.WithoutBuiltInImplicitConversions(array) is IrVariableReference &&
                          IrEffects.Of(array, compilation)
                              .InterferesWith(IrStayInPlace.EffectsOf(element.Index, compilation)):
                     spills[array] = "#991 the array of an element, which the index of the element writes";
                     break;
                 case IrCall { Receiver: { } receiver } call
-                    when spilled.Contains(receiver) && !structDeviceReceivers.Contains(receiver) &&
+                    when spilled.ContainsKey(receiver) && !structDeviceReceivers.Contains(receiver) &&
                          IrReadOnlyReceivers.IsCopiedBeforeTheCall(receiver, call.Method, enclosing) &&
                          ArgumentsReachTheCall(call, receiver, compilation):
                     spills[receiver] = "#991 the copy of a read-only receiver that the method writes";
@@ -201,14 +203,19 @@ internal static class IrSpillTrace
         return spills;
     }
 
-    private static void CollectSpilled(IEnumerable<IrSpillStep> steps, HashSet<IrExpression> spilled)
+    // The syntax passes hoist the splits of an index before they look at the array, so the index no longer writes it
+    private static bool HoldsSplit(IrExpression index) =>
+        IrNodeChildren.DescendantsAndSelf(index)
+            .Any(static node => node is IrCall { Classification.Split.IsSplit: true });
+
+    private static void CollectSpilled(IEnumerable<IrSpillStep> steps, Dictionary<IrExpression, IrSpillRole> spilled)
     {
         foreach (var step in steps)
         {
             switch (step)
             {
-                case IrSpillValue:
-                    spilled.Add(step.Node);
+                case IrSpillValue value:
+                    spilled[step.Node] = value.Role;
                     break;
                 case IrSpillConditional conditional:
                     foreach (var branch in conditional.Branches)
