@@ -17,12 +17,16 @@ namespace Kassyi.Curius.Compiler.Targets;
 /// The most shared memory (static and dynamic), in bytes, one block may use when configured for oversized shared
 /// memory, or 0 when the compute capability has no oversized shared memory configuration.
 /// </param>
+/// <param name="Cooperative">
+/// How many blocks of a cooperative grid the GPUs hold at once; the default value when Curius does not know it.
+/// </param>
 internal readonly record struct GpuArchitecture(
     int Major,
     int Minor,
     int MaxSharedMemoryPerBlockOptIn,
     bool IsTegra = false,
-    int MaxOversizedSharedMemoryPerBlock = 0)
+    int MaxOversizedSharedMemoryPerBlock = 0,
+    CooperativeCapacity Cooperative = default)
 {
     /// <summary>The SASS name of the compute capability (<c>sm_86</c>).</summary>
     public string Name => $"sm_{Major}{Minor}";

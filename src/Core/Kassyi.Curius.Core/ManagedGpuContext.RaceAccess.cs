@@ -171,7 +171,7 @@ public static partial class ManagedGpuContext
     /// <param name="blockDimY">The number of threads of a block in y.</param>
     /// <param name="linearBlock">The index of the block in the grid, x fastest.</param>
     internal static void RaceBeginBlock(int blockX, int blockY, int blockZ, int blockDimX, int blockDimY,
-        int linearBlock)
+        long linearBlock)
     {
         ManagedRaceTally.Current?.RecordBlockStart();
         BeginRaceBlock(blockX, blockY, blockZ, blockDimX, blockDimY, linearBlock);
@@ -230,6 +230,23 @@ public static partial class ManagedGpuContext
     [EditorBrowsable(EditorBrowsableState.Never)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ref readonly T __curius_race_read_ref<T>(in T location, int site)
+        where T : allows ref struct
+    {
+        ReportRead(in location, site);
+        return ref location;
+    }
+
+    /// <summary>
+    /// Reports a read of <paramref name="location"/> and returns the location, which the caller may change without a
+    /// report: the receiver of a library method that is not readonly. For generated code only.
+    /// </summary>
+    /// <typeparam name="T">The type of the location.</typeparam>
+    /// <param name="location">The location, which the caller evaluated once.</param>
+    /// <param name="site">The site number of the read.</param>
+    /// <returns>The same location.</returns>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static ref T __curius_race_read_writable<T>(ref T location, int site)
         where T : allows ref struct
     {
         ReportRead(in location, site);

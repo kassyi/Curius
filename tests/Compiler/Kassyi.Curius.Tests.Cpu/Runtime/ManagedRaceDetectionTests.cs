@@ -148,6 +148,21 @@ public class ManagedRaceDetectionTests
         AssertThreadsInOrder(race, "(0, 0, 0)", "(1, 0, 0)");
     }
 
+    // The set accessor reports its receiver as a whole, which the detector does not check (a property of a struct says more
+    // than the accessor touches): setting properties of elements, one thread each, is no race
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadonlySetterOfOwnElementKernel_EachThreadSetsAPropertyOfItsOwnElement_RunsWithoutARace()
+    {
+        var a = new RaceReadonlySetterPoint[2];
+        a[0].Sink = new int[1];
+        a[1].Sink = new int[1];
+
+        Quiet(() => ManagedRaceDetectionKernels.LaunchReadonlySetterOfOwnElementKernel(a, blockDimX: Threads));
+
+        Assert.Equal((1, 2), (a[0].Sink[0], a[1].Sink[0]));
+    }
+
     // A volatile field is not a plain access on the GPU: the detector does not check it
     [Fact]
     [Scenario(TestScenario.Boundary)]
@@ -433,6 +448,32 @@ public class ManagedRaceDetectionTests
         var race = Race(() => ManagedRaceDetectionKernels.LaunchSharedSameElementKernel(output, blockDimX: Threads));
 
         Assert.Contains("of shared memory region #1 (4 bytes)", race.Message, StringComparison.Ordinal);
+    }
+
+    // The blocks of a kernel that is not cooperative use one region of a static declaration in turn: the second block's
+    // write to the address that the first block wrote is not a race
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void StaticSharedMemory_SameOffsetInTwoBlocks_IsNotARace()
+    {
+        var output = new int[3 * 4];
+
+        Quiet(() => ManagedRaceDetectionKernels.LaunchSharedBlocksSameElementKernel(output, gridDimX: 3, blockDimX: 4));
+
+        Assert.Equal([1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3], output);
+    }
+
+    // The detector still sees a race inside a block that runs in the region of the block before it
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public void StaticSharedMemory_RaceInTheSecondBlock_IsReportedInTheRegionOfTheFirst()
+    {
+        var output = new int[2 * 4];
+
+        var race = Race(() =>
+            ManagedRaceDetectionKernels.LaunchSharedRaceInSecondBlockKernel(output, gridDimX: 2, blockDimX: 4));
+
+        Assert.Contains("of shared memory region #", race.Message, StringComparison.Ordinal);
     }
 
     [Fact]

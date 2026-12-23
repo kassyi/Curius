@@ -226,15 +226,15 @@ public class EvaluationOrderPendingBugsDifferentialTests
     public void Call_ZeroDivisorThenNullElement_ThrowsDivideByZeroFirst() =>
         DifferentialRunner.Run(s_callDivideNull);
 
-    // #2978 (q.GetValueOrDefault(d) passed to an in parameter aliases q or d on the native CPU and CUDA paths): the
-    // entry in KnownDivergences.yaml lists the cells that still differ
+    // #2978 (q.GetValueOrDefault(d) passed to an in parameter aliases q or d on the native CPU and CUDA paths): every
+    // path now passes a copy, so the case has no entry in KnownDivergences.yaml
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void GetValueOrDefault_ValuePassedByInAndWrittenByTheCallee_PassesACopy() =>
         DifferentialRunner.Run(s_getValueOrDefaultAliasesValue);
 
-    // #2978 (q.GetValueOrDefault(d) passed to an in parameter aliases q or d on the native CPU and CUDA paths): the
-    // entry in KnownDivergences.yaml lists the cells that still differ
+    // #2978 (q.GetValueOrDefault(d) passed to an in parameter aliases q or d on the native CPU and CUDA paths): every
+    // path now passes a copy, so the case has no entry in KnownDivergences.yaml
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]
     public void GetValueOrDefault_FallbackPassedByInAndWrittenByTheCallee_PassesACopy() =>

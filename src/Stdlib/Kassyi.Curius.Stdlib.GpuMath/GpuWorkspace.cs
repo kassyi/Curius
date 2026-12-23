@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Kassyi.Curius.Stdlib.GpuMath.BigNum.Constants;
 
 namespace Kassyi.Curius.Stdlib.GpuMath;
@@ -36,7 +37,18 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the active GPU arithmetic execution provider implementation.
     /// </summary>
-    public IGpuExecutionProvider Provider => CuriusKernelProvider.Instance;
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IGpuExecutionProvider Provider
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return CuriusKernelProvider.Instance;
+        }
+    }
 
     /// <summary>
     /// Gets the dedicated CUDA Stream for this context, used for operations, CUDA Graph playback and captures
@@ -50,11 +62,46 @@ public class GpuWorkspace : IGpuResourceScope
     /// </para>
     /// <para>
     /// Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other
-    /// threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream
-    /// cannot be tracked: buffers freed during it stay parked until disposal, and allocations come only from the pool.
+    /// threads using the workspace meanwhile go through the shared pool.
+    /// </para>
+    /// <para>
+    /// While you capture this stream yourself, each GpuMath operation becomes one child graph node of your graph, and
+    /// every launch computes it from the values that its operands hold then. An operation that needs a value of the
+    /// device to go on (a comparison, a division, a square root) or that copies host memory (the graph would keep the
+    /// address of the host memory and not its words) throws <see cref="NotSupportedException"/> and leaves your graph and
+    /// the capture as they were. Buffers freed during your capture stay parked until the workspace is disposed, because
+    /// your graph may still write them. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
     /// </para>
     /// </remarks>
-    public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IntPtr Stream
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return _manager?.Sessions.CurrentStream ?? _stream;
+        }
+    }
+
+    /// <summary>
+    /// Gets the stream that GpuMath enqueues the work of an operation on. Every launch and copy inside GpuMath takes its
+    /// stream here, so that <see cref="CaptureGate"/> decides whether it runs, is recorded or is refused.
+    /// </summary>
+    /// <exception cref="NotSupportedException">
+    /// The user captures the stream, and the operation is not recorded (<see cref="CaptureGate.Take"/>).
+    /// </exception>
+    /// <exception cref="InvalidOperationException">The workspace belongs to the other execution mode.</exception>
+    internal IntPtr OperationStream
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return _manager is { } manager ? CaptureGate.Take(manager) : _stream;
+        }
+    }
 
     // The workspace's own CUDA stream, ignoring any active capture session on the current thread.
     internal IntPtr BaseStream => _stream;
@@ -75,6 +122,10 @@ public class GpuWorkspace : IGpuResourceScope
 
     private readonly IntPtr _stream;
     private readonly DefaultGpuMemoryManager? _manager;
+
+    // Whether the constructor ran on the CPU: the buffers are host memory then, and device memory otherwise. The
+    // finalizer thread has no ForceCpuFallback, so the workspace records it.
+    private readonly bool _isCpuFallback;
     private int _disposed;
     private int _inverseSqrtDoublingRuns;
     private int _inverseSqrtLadderRuns;
@@ -89,8 +140,77 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Gets the memory manager for this context.
     /// </summary>
-    public IGpuMemoryManager MemoryManager =>
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public IGpuMemoryManager MemoryManager
+    {
+        get
+        {
+            ThrowIfExecutionModeChanged();
+            return OwnMemoryManager;
+        }
+    }
+
+    // The memory manager in any execution mode, for a release and for the counters
+    internal DefaultGpuMemoryManager OwnMemoryManager =>
         _manager ?? throw new InvalidOperationException("The workspace has not been initialized.");
+
+    /// <summary>
+    /// Throws when the calling thread runs in another execution mode than the one the workspace was created in: the CPU
+    /// code would read device addresses, or a kernel host addresses, which ends the process or faults the GPU.
+    /// </summary>
+    internal void ThrowIfExecutionModeChanged()
+    {
+        if (GpuKernelLoader.IsCpuFallbackMode != _isCpuFallback)
+        {
+            ThrowExecutionModeChanged(_isCpuFallback);
+        }
+    }
+
+    [DoesNotReturn]
+    private static void ThrowExecutionModeChanged(bool createdOnCpu) =>
+        throw new InvalidOperationException(createdOnCpu
+            ? "The GpuWorkspace was created in CPU fallback mode, so its numbers are in host memory, and it cannot " +
+              "be used on the GPU. Create a workspace after GpuKernelLoader.ForceCpuFallback is turned off."
+            : "The GpuWorkspace was created on the GPU, so its numbers are in device memory, and it cannot be used " +
+              "in CPU fallback mode. Create a workspace after GpuKernelLoader.ForceCpuFallback is turned on.");
+
+    /// <summary>
+    /// Runs the calling thread in the execution mode the workspace was created in until the scope is disposed. Only for
+    /// a release: a buffer must go back to the allocator it came from, and a <c>Dispose</c> must not throw because the
+    /// mode changed.
+    /// </summary>
+    internal ExecutionModeScope EnterOwnExecutionMode() => new(_isCpuFallback);
+
+    /// <summary>
+    /// Returns the buffer of <paramref name="handle"/> to the pool of this workspace, in any execution mode.
+    /// </summary>
+    internal void Free(GpuBigIntMemoryHandle handle) => OwnMemoryManager.Free(handle);
+
+    /// <summary>The execution mode of a workspace on the calling thread, and the previous one after it.</summary>
+    internal readonly ref struct ExecutionModeScope
+    {
+        private readonly bool _previous;
+
+        public ExecutionModeScope(bool cpuFallback)
+        {
+            _previous = GpuKernelLoader.ForceCpuFallback;
+            if (GpuKernelLoader.IsCpuFallbackMode != cpuFallback)
+            {
+                GpuKernelLoader.ForceCpuFallback = cpuFallback;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (GpuKernelLoader.ForceCpuFallback != _previous)
+            {
+                GpuKernelLoader.ForceCpuFallback = _previous;
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the device words through which unconverged on-device corrections are reported, or <see langword="null"/> in
@@ -239,11 +359,18 @@ public class GpuWorkspace : IGpuResourceScope
     /// <param name="maxWords">The maximum word count for BigInteger operations.</param>
     /// <param name="engine">The GPU execution backend engine to utilize.</param>
     /// <param name="useIsolatedContext">
-    /// Whether to create and use an isolated CUDA context instead of the shared global context. Do not make a
-    /// potentially unsafe call (an allocation of a number larger than every pooled buffer, a free, or an event query)
-    /// while the stream of an isolated workspace captures in global or thread-local mode: in a context of
-    /// <c>cuCtxCreate</c> the driver currently ends the process with an access violation instead of returning
-    /// <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c> (NVIDIA bug 7081224). Relaxed mode is not affected.
+    /// Whether to create and use an isolated CUDA context instead of the shared global context. The calls that
+    /// Curius makes for itself (allocations, frees, waits for its own streams) are made in relaxed capture mode, so
+    /// they work while any stream captures in global or thread-local mode, with two exceptions: a wait for the
+    /// stream of this workspace while that stream captures cannot be recorded, so an operation that reads a value back
+    /// throws <see cref="NotSupportedException"/> and the capture goes on; and the launch methods
+    /// that Curius generates for kernels can call <c>cuStreamSynchronize</c>, <c>cuCtxSynchronize</c>,
+    /// <c>cuMemAllocAsync</c> and <c>cuMemFreeAsync</c> directly, in Debug and Release builds, so call no generated
+    /// launch method while another stream captures in global mode.
+    /// A direct call of the driver is affected too: a
+    /// potentially unsafe call of the user (an allocation, a free, or an event query) while a stream captures fails,
+    /// and in a context of <c>cuCtxCreate</c> the driver currently ends the process with an access violation instead
+    /// of returning <c>CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED</c> (NVIDIA bug 7081224).
     /// </param>
     /// <exception cref="InvalidOperationException">Thrown when CUDA context or native workspace allocation fails.</exception>
     public GpuWorkspace(int maxWords, GpuExecutionEngine engine = GpuExecutionEngine.CuriusAot,
@@ -254,51 +381,71 @@ public class GpuWorkspace : IGpuResourceScope
 
         Constants = new GpuBigFloatConstantCache(this);
 
-        GpuKernelLoader.CudaContextScope? scope = null;
-        if (GpuKernelLoader.IsCpuFallbackMode)
+        _isCpuFallback = GpuKernelLoader.IsCpuFallbackMode;
+        if (_isCpuFallback)
         {
             DeviceSmCount = 1;
-        }
-        else
-        {
-            // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
-            GpuKernelLoader.EnsureInitialized();
-            var isolatedContext = IntPtr.Zero;
-            if (useIsolatedContext)
-            {
-                CudaDriverApi.cuInit(0);
-                CudaDriverApi.cuDeviceGet(out var dev, 0);
-                CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out isolatedContext, 0, dev));
-            }
-
-            scope = new GpuKernelLoader.CudaContextScope(isolatedContext);
-            if (useIsolatedContext)
-            {
-                IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
-            }
-
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
-            _stream = stream;
-
-            CudaDriverApi.cuCtxGetDevice(out var device);
-            DeviceOrdinal = device;
-            CudaDriverApi.cuDeviceGetAttribute(out var smCount, CudaDriverApi.CuDeviceAttribute.MultiprocessorCount,
-                device);
-            DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
+            _manager = new DefaultGpuMemoryManager(this, Provider, _stream);
+            return;
         }
 
         try
         {
-            _manager = new DefaultGpuMemoryManager(Provider, _stream);
-            if (_stream != IntPtr.Zero)
+            // Throws on a driver older than the CUDA 13.0 driver before an isolated context is created
+            GpuKernelLoader.EnsureInitialized();
+            var isolatedContext = useIsolatedContext ? CreateIsolatedContext() : IntPtr.Zero;
+            IsolatedContext = (isolatedContext, 0);
+
+            using (new GpuKernelLoader.CudaContextScope(isolatedContext))
             {
+                if (useIsolatedContext)
+                {
+                    // The number is that of the context the scope makes current
+                    IsolatedContext = (isolatedContext, CudaModuleCache.CurrentContextId);
+                }
+
+#pragma warning disable RS0030 // Banned API: creates the stream that the gate guards
+                CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT
+                _stream = stream;
+
+                CudaDriverApi.cuCtxGetDevice(out var device);
+                DeviceOrdinal = device;
+                CudaDriverApi.cuDeviceGetAttribute(out var smCount,
+                    CudaDriverApi.CuDeviceAttribute.MultiprocessorCount, device);
+                DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
+#pragma warning restore RS0030
+
+                _manager = new DefaultGpuMemoryManager(this, Provider, _stream, IsolatedContext.Handle);
                 CorrectionStatus = new GpuCorrectionStatus(Provider, _stream, IsolatedContext.Handle);
             }
         }
-        finally
+        catch
         {
-            scope?.Dispose();
+            // The scope is closed here. Release what the constructor made (the stream and the isolated context
+            // included): the caller gets no object to dispose, and the finalizer has nothing left to do. The caller
+            // gets the exception of the constructor, also when the driver cannot be entered any more.
+            DisposeCore(false);
+            throw;
         }
+    }
+
+    // cuCtxCreate pushes the new context on the context stack of the calling thread. Pop it at once: the caller's
+    // current context stays what it was, and no thread keeps a context that another thread may destroy.
+    private static IntPtr CreateIsolatedContext()
+    {
+#pragma warning disable RS0030 // Banned API: creates a context, no stream
+        CudaException.ThrowIfError(CudaDriverApi.cuDeviceGet(out var device, 0));
+        CudaException.ThrowIfError(CudaDriverApi.cuCtxCreate_v2(out var context, 0, device));
+        var popped = CudaDriverApi.cuCtxPopCurrent_v2(out _);
+        if (popped != CUresult.CudaSuccess)
+        {
+            // The new context is still current on this thread: destroying it also takes it off the stack
+            CudaDriverApi.cuCtxDestroy_v2(context);
+#pragma warning restore RS0030
+            throw new CudaException(popped);
+        }
+
+        return context;
     }
 
     /// <summary>
@@ -321,26 +468,33 @@ public class GpuWorkspace : IGpuResourceScope
     /// A result did not fit in the buffer the caller chose, or an unsigned result was below zero (a domain error).
     /// </exception>
     /// <exception cref="InvalidOperationException">
-    /// An on-device correction did not converge, or the workspace stream is capturing a CUDA graph, which cannot wait.
+    /// An on-device correction did not converge, the workspace stream is capturing a CUDA graph, which cannot wait, or
+    /// the workspace belongs to the other execution mode.
     /// </exception>
     /// <exception cref="AggregateException">Both a domain error and a correction failure were reported.</exception>
+    /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
     public void ThrowIfDeviceErrors()
     {
-        if (GpuKernelLoader.IsCpuFallbackMode)
+        ThrowIfExecutionModeChanged();
+        if (_isCpuFallback)
         {
             return;
         }
 
+        // Before the context is entered: Dispose destroyed an isolated one
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
         using (ActivateContext())
         {
-            if (CaptureChecks.IsCapturing(this))
+            if (CaptureGate.RunsDirectly(this))
+            {
+                Provider.SynchronizeStream(OperationStream);
+            }
+            else
             {
                 throw new InvalidOperationException(
                     "The workspace stream is capturing a CUDA graph, which cannot wait for the device; check " +
                     "after the graph is launched instead.");
             }
-
-            Provider.SynchronizeStream(Stream);
         }
     }
 
@@ -357,46 +511,65 @@ public class GpuWorkspace : IGpuResourceScope
     /// Releases the unmanaged resources used by the <see cref="GpuWorkspace"/> and optionally releases the managed resources.
     /// </summary>
     /// <param name="disposing"><see langword="true"/> to release both managed and unmanaged resources; <see langword="false"/> to release only unmanaged resources.</param>
-    protected virtual void Dispose(bool disposing)
+    protected virtual void Dispose(bool disposing) => DisposeCore(disposing);
+
+    // The body of Dispose(bool), which the constructor calls too when it fails (it must not call a virtual method)
+    private void DisposeCore(bool disposing)
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 1)
         {
             return;
         }
 
+        using var ownMode = EnterOwnExecutionMode();
         List<Exception>? exceptions = disposing ? [] : null;
 
         IDisposable? contextScope = null;
-        if (Engine == GpuExecutionEngine.CuriusAot)
+        var canReleaseDeviceObjects = true;
+        // A workspace built on the CPU owns no device object and enters no context, whatever thread disposes it
+        if (Engine == GpuExecutionEngine.CuriusAot && !_isCpuFallback)
         {
-            try
+            var entry = GpuKernelLoader.TryEnterForTeardown(IsolatedContext.Handle, out var scope, out var failure);
+            switch (entry)
             {
-                contextScope = new GpuKernelLoader.CudaContextScope(IsolatedContext.Handle);
-            }
-            catch (CudaException ex)
-            {
-                // The context could not be made current: still release what can be released, and report the failure
-                // with the other teardown errors (dropped on the finalizer thread, which must not throw).
-                exceptions?.Add(ex);
+                case TeardownEntry.Entered:
+                    contextScope = scope;
+                    break;
+                case TeardownEntry.CpuFallback:
+                    // Not expected: the disposing thread is in the mode of the workspace by now, and that mode is the
+                    // GPU. Without a context to enter, the release goes on as before
+                    break;
+                case TeardownEntry.UnsupportedDriver:
+                case TeardownEntry.GlobalContextReset:
+                    // The stream, the buffers and the status words belong to a context that is gone, or to a driver that
+                    // must not be called, and their release reads memory of the global context: release nothing, and
+                    // report why (dropped on the finalizer thread, which must not throw). An isolated context is
+                    // destroyed below, which frees what it holds.
+                    canReleaseDeviceObjects = false;
+                    AddFailure(exceptions, failure);
+                    break;
+                case TeardownEntry.Failed:
+                    // The context could not be made current: still release what can be released, and report the failure
+                    // with the other teardown errors
+                    AddFailure(exceptions, failure);
+                    break;
+                default:
+                    // A new kind of entry must be handled above: releasing on an unknown state could read freed memory
+                    throw new InvalidOperationException($"Unhandled teardown entry {entry}.");
             }
         }
 
         try
         {
-            // Must precede every release: stream-ordered frees on a capturing stream would become nodes of the
-            // discarded graph instead of releasing memory.
-            AbortLeakedCapture(exceptions);
-            DisposeTrackedResources(exceptions);
-            // Before the memory manager, which owns the buffers of the constants.
-            DisposeMember(Constants, exceptions);
-            // The manager releases its buffers in stream order on _stream; DisposeEngineResources waits for those
-            // frees before it destroys the stream.
-            DisposeMember(_manager, exceptions);
-            // Stream-ordered release of the device words; the page-locked slot goes back to the process-wide pool
-            // once no read copies into it.
-            DisposeMember(CorrectionStatus, exceptions);
-
-            DisposeEngineResources(exceptions);
+            if (canReleaseDeviceObjects)
+            {
+                ReleaseDeviceObjects(exceptions);
+            }
+            else
+            {
+                // The values that outlive the workspace ask the manager, which must not let them enter the context
+                _manager?.Abandon();
+            }
         }
         finally
         {
@@ -408,12 +581,42 @@ public class GpuWorkspace : IGpuResourceScope
             {
                 exceptions?.Add(ex);
             }
+
+            // After the scope, so that the scope of this method does not hold the context when it is destroyed. An
+            // activation of the caller that still holds it is left by DestroyContext.
+            DestroyIsolatedContext(exceptions);
         }
 
         if (exceptions is { Count: > 0 })
         {
             throw new AggregateException("One or more errors occurred while disposing GpuWorkspace.", exceptions);
         }
+    }
+
+    private static void AddFailure(List<Exception>? exceptions, Exception? failure)
+    {
+        if (failure is not null)
+        {
+            exceptions?.Add(failure);
+        }
+    }
+
+    private void ReleaseDeviceObjects(List<Exception>? exceptions)
+    {
+        // Must precede every release: stream-ordered frees on a capturing stream would become nodes of the
+        // discarded graph instead of releasing memory.
+        AbortLeakedCapture(exceptions);
+        DisposeTrackedResources(exceptions);
+        // Before the memory manager, which owns the buffers of the constants.
+        DisposeMember(Constants, exceptions);
+        // The manager releases its buffers in stream order on _stream; DisposeEngineResources waits for those
+        // frees before it destroys the stream.
+        DisposeMember(_manager, exceptions);
+        // Stream-ordered release of the device words; the page-locked slot goes back to the process-wide pool
+        // once no read copies into it.
+        DisposeMember(CorrectionStatus, exceptions);
+
+        DisposeEngineResources(exceptions);
     }
 
     private void AbortLeakedCapture(List<Exception>? exceptions)
@@ -427,7 +630,7 @@ public class GpuWorkspace : IGpuResourceScope
         {
             // Abort and discard an uncommitted graph of a stream abandoned in a capturing state (e.g., due to an
             // exception), to prevent cross-test / cross-task contamination
-            CaptureChecks.EndLeakedCapture(_stream);
+            StreamCaptures.EndLeaked(_stream);
         }
         catch (Exception ex)
         {
@@ -482,7 +685,9 @@ public class GpuWorkspace : IGpuResourceScope
             // its stream is destroyed never returns the memory to the driver (#659), so wait for this stream (only
             // this one, not the whole device) before destroying it. A failed wait is reported, and the stream is
             // still destroyed.
-            CudaException.ThrowIfError(CudaDriverApi.cuStreamSynchronize(_stream));
+#pragma warning disable RS0030 // Banned API: teardown: waits for the stream before it goes
+            CudaException.ThrowIfError(RelaxedDriverCalls.StreamSynchronize(_stream));
+#pragma warning restore RS0030
             GpuKernelLoader.ThrowIfDeviceError();
         }
         catch (Exception ex)
@@ -492,13 +697,32 @@ public class GpuWorkspace : IGpuResourceScope
 
         try
         {
+#pragma warning disable RS0030 // Banned API: teardown
             CudaDriverApi.cuStreamDestroy(_stream);
+#pragma warning restore RS0030
 
             if (IsolatedContext.Handle != IntPtr.Zero)
             {
+                // Releases device memory: still inside the scope of the context
                 CuriusKernelProvider.Instance.KernelAdvancedMath.Twiddles.Forget(IsolatedContext.Id);
-                GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
             }
+        }
+        catch (Exception ex)
+        {
+            exceptions?.Add(ex);
+        }
+    }
+
+    private void DestroyIsolatedContext(List<Exception>? exceptions)
+    {
+        if (IsolatedContext.Handle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        try
+        {
+            GpuKernelLoader.DestroyContext(IsolatedContext.Handle);
         }
         catch (Exception ex)
         {
@@ -515,17 +739,18 @@ public class GpuWorkspace : IGpuResourceScope
     }
 
     /// <summary>
-    /// Reads the allocation counters of <see cref="MemoryManager"/>, also after the workspace has been disposed.
+    /// Reads the allocation counters of <see cref="MemoryManager"/>, also after the workspace has been disposed
+    /// and in the other execution mode.
     /// </summary>
     /// <returns>A snapshot of the counters; see <see cref="GpuMemoryStatistics"/>.</returns>
-    internal GpuMemoryStatistics GetMemoryStatistics() => ((DefaultGpuMemoryManager)MemoryManager).GetStatistics();
+    internal GpuMemoryStatistics GetMemoryStatistics() => OwnMemoryManager.GetStatistics();
 
     /// <summary>The total number of 32-bit words of the freed buffers the pool keeps for reuse.</summary>
-    internal long PooledWords => ((DefaultGpuMemoryManager)MemoryManager).PooledWords;
+    internal long PooledWords => OwnMemoryManager.PooledWords;
 
     /// <summary>Frees the buffers the pool keeps for reuse; see <see cref="PooledWords"/>.</summary>
     /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
-    internal void TrimMemoryPool() => ((DefaultGpuMemoryManager)MemoryManager).TrimPool();
+    internal void TrimMemoryPool() => OwnMemoryManager.TrimPool();
 
     /// <summary>
     /// Rents a temporary buffer from the pool; the caller owns it and returns it with <c>Dispose</c>.

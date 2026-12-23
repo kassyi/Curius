@@ -115,6 +115,9 @@ The CUDA stream handle (`CUstream`) on which to enqueue the graph execution.
 `CudaException`<br>
 Thrown when `cuGraphLaunch` returns an error.
 
+`NotSupportedException`<br>
+`stream` is capturing a CUDA graph. A launch cannot be part of a capture. Launch the graph outside it.
+
 ## DestroyGraph(IntPtr, IntPtr)
 
 Destroys the executable `CUgraphExec` handle (`cuGraphExecDestroy`) and the underlying `CUgraph` handle (`cuGraphDestroy`) when non-zero.

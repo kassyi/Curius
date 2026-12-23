@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The list has six cases today:
+/// The list has seven cases today:
 /// <list type="bullet">
 /// <item><description>an operator macro assignment (<c>c = a + b;</c> with a <c>[GpuOperatorMacro]</c> operator), whose
 /// operator body throws <c>GpuOnlyException</c> and has no run-time stand-in;</description></item>
@@ -27,7 +27,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// that a delegate call gives the GPU result too;</description></item>
 /// <item><description>a use of a property or an indexer of a generic struct that declares
 /// <c>SharedMemory&lt;T&gt;</c> (<see cref="ManagedTypeKeyedMembers"/>, #543), which runs inside the type-key scope of
-/// the closed struct so that each closed type gets its own buffer, as on CUDA.</description></item>
+/// the closed struct so that each closed type gets its own buffer, as on CUDA;</description></item>
+/// <item><description>a user-defined conversion or <c>operator true</c> of such a struct, which C# runs on the value of
+/// an expression (<see cref="ManagedTypeKeyedMembers.FindOperatorScopes"/>) and runs in the same scope.</description></item>
 /// </list>
 /// </para>
 /// <para>
@@ -62,6 +64,8 @@ internal static class ManagedRewriteClassifier
             "Math.DivRem named as a method group (int.MinValue / -1 is int.MinValue on the GPU and throws in C#)",
         ExpressionSyntax use when ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) != null =>
             "a use of a member of a generic struct that declares SharedMemory<T> (one buffer per closed type)",
+        ExpressionSyntax use when ManagedTypeKeyedMembers.HasOperatorScope(use, semanticModel) =>
+            "a conversion or a truth test of a generic struct that declares SharedMemory<T> (one buffer per closed type)",
         _ => null
     };
 

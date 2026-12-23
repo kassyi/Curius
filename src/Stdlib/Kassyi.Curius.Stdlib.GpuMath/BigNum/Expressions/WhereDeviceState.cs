@@ -133,8 +133,8 @@ internal sealed class WhereDeviceState : IDisposable
     {
         var n = inputLength;
         var mapped = index < n
-            ? workspace.Provider.ReadWord(scan.DevicePointer, index, workspace.Stream)
-            : workspace.Provider.ReadWord(_count.DevicePointer, 0, workspace.Stream);
+            ? workspace.Provider.ReadWord(scan.DevicePointer, index, workspace.OperationStream)
+            : workspace.Provider.ReadWord(_count.DevicePointer, 0, workspace.OperationStream);
         var j = checked((int)mapped) - offset;
         if (j < 0)
         {
