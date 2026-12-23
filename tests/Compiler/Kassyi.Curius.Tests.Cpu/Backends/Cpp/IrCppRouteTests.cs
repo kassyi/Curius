@@ -28,6 +28,35 @@ public class IrCppRouteTests(ITestOutputHelper output)
     private const string NullSpellingKind = "NullSpelling";
     private const string SessionFailure = "// Curius Transpilation failed for ";
 
+    // The transpiler throws on a call of a function named like the marker of a lowered suspending call that wraps no
+    // call. Here it is in a field initializer of a struct, which is written after the body of the method that reads the
+    // struct. The source is not a file of TestCases/, which the IR corpus tests would list
+    private const string ThrowAfterBodySource = """
+        using Kassyi.Curius.Core;
+
+        namespace ThrowAfterBodyCase;
+
+        public struct ThrowingInitializer
+        {
+            public int A;
+
+            public int Size = __curius_resume(2);
+
+            public ThrowingInitializer(int a)
+            {
+                A = a;
+            }
+
+            private static int __curius_resume(int value) => value;
+        }
+
+        public static class Functions
+        {
+            [GpuDeviceFunction]
+            public static int Read(ThrowingInitializer v) => v.Size;
+        }
+        """;
+
     private static readonly CppBodyProfile s_plain = CppBodyProfile.For(new StandardCppDialect());
 
     private static readonly Lazy<CorpusScan> s_scan = new(ScanCorpus);
@@ -172,6 +201,11 @@ public class IrCppRouteTests(ITestOutputHelper output)
             .ToArray();
         Assert.Empty(unlisted);
 
+        // A generation that threw after the IR route wrote the body would have only its message compared
+        Assert.Empty(eligible
+            .Where(static result => result.Comparison?.Ir.ThrewAfterIr == true)
+            .Select(static result => result.Method.File + " " + result.Method.Method));
+
         IrExpectedFiles.AssertMatches(DifferencesFile, RenderDifferences([.. differing.Select(static result =>
             (NullSpellingKind, result.Method.File + " " + result.Method.Method,
                 LinesDiffering(result.Comparison?.Legacy.Source ?? "", result.Comparison?.Ir.Source ?? "")))
@@ -198,6 +232,25 @@ public class IrCppRouteTests(ITestOutputHelper output)
         Assert.Equal(6, written.Count);
         Assert.Equal(5, written.Count(static line =>
             line.Contains(CuriusInternalNames.Prelude.TypedValue + "<", StringComparison.Ordinal)));
+    }
+
+    // The two routes throw the same message after the body, which says nothing about the bodies: the comparison fails
+    // mutant: IrCppRouteComparer.cs Generate without the assertion on thrown
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.SadPath)]
+    public void Compare_ThrowAfterTheIrBody_FailsUnlessAllowed(bool onCuda)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(ThrowAfterBodySource);
+        var method = IrTestCases.FindMethod(compilation, "ThrowAfterBodyCase.Functions", "Read");
+        ITranspilerDialect dialect = onCuda ? new CuriusCudaDialect() : new StandardCppDialect();
+
+        var allowed = IrCppRouteComparer.Compare(compilation, method, dialect, allowThrowAfterIr: true);
+
+        Assert.True(allowed.Ir.ThrewAfterIr);
+        Assert.Equal(allowed.Legacy.Source, allowed.Ir.Source);
+        Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => IrCppRouteComparer.Compare(compilation, method, dialect));
     }
 
     [Fact]
@@ -508,7 +561,9 @@ public class IrCppRouteTests(ITestOutputHelper output)
 
         var uses = plan.UsesIr(s_plain);
         return (plan.Kind, new ScanResult(where, uses,
-            uses ? IrCppRouteComparer.Compare(compilation, symbol, new StandardCppDialect()) : null,
+            uses
+                ? IrCppRouteComparer.Compare(compilation, symbol, new StandardCppDialect(), allowThrowAfterIr: true)
+                : null,
             uses && HoldsNullConstant(symbol, compilation)));
     }
 
