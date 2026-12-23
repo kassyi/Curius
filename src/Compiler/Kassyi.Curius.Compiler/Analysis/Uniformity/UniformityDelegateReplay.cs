@@ -108,7 +108,7 @@ internal sealed class UniformityDelegateReplay(UniformityState state, Uniformity
                 _node[value] |= variance;
             }
 
-            // state.Region has the branches as they were where the body is spliced; the callers need them as they are here
+            // state.Region has the branches as they were where the body is spliced; the callers need them as at the call
             if (regions.HasDelegateCallInRegion(node))
             {
                 state.DelegateReach |= variance;

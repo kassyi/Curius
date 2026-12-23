@@ -318,7 +318,7 @@ internal sealed class UniformityValueReader(UniformityState state)
 
         if (TryGetSummarizedCallee(method, out var callee, out var declaration))
         {
-            // The member reads the fields of this as uniform, so its receiver may decide in which threads it makes the call
+            // The member reads the fields of this as uniform, so its receiver may decide which threads make the call
             return GetCallVariance(callee, declaration, invocation, graph, current).DelegateReach |
                    EvaluateReceiver(invocation.Instance, graph, current);
         }
