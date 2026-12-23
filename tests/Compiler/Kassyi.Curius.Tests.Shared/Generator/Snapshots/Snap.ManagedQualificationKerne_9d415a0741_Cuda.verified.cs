@@ -963,7 +963,11 @@ public const string RefStructInitializerKernel_Source = @"extern ""C"" __global_
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = (int)threadIdx.x;
 __shared__ int __curius_id_3_shared[9];
-__curius_id_3_shared[__curius_id_2_tid]=__curius_array_at(__curius_id_0_values, __curius_id_2_tid, 2045498307u);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_3_shared[__curius_id_2_tid];
+int __curius_seq_1 = __curius_array_at(__curius_id_0_values, __curius_id_2_tid, 2045498307u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __syncthreads();
 __curius_array_at(__curius_id_1_result, __curius_id_2_tid, 1320318530u)=__curius_add_i32(__curius_id_3_shared[(__curius_add_i32(__curius_id_2_tid,1))%4],5);
 }

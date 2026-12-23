@@ -3883,7 +3883,7 @@ CuriusArray<int> __curius_id_0_input;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
 int __curius_id_3_blockStart;
-int* __curius_id_4_smem;
+__curius_shared_memory<int> __curius_id_4_smem;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__IntrinsicDifferentialKernels__CopyAsyncAndSleepKernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Differential__IntrinsicDifferentialKernels__CopyAsyncAndSleepKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -3901,7 +3901,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_blockStart=__curius_mul_i32((int)blockIdx.x,32);
-__curius_ctx->__curius_id_4_smem={ (int*)__curius_allocate_smem_static(0x6bac12e5f10866b0ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_4_smem={ __curius_new_smem_static<int>(0x6bac12e5f10866b0ull, 32) };
 if(__curius_ctx->__curius_id_2_tid<16)
 {
 __curius_cp_async(&__curius_ctx->__curius_id_4_smem[__curius_ctx->__curius_id_2_tid],&__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_add_i32(__curius_ctx->__curius_id_3_blockStart,__curius_ctx->__curius_id_2_tid), 997984846u));

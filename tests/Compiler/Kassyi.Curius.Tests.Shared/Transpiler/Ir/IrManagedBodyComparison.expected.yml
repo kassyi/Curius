@@ -20,6 +20,7 @@
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.BlockOptional", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/ExtensionBlockDeviceFunctionDifferentialKernels.cu.cs", method: "ExtensionBlockDeviceFunctions.Four", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/InstanceDeviceFunctionKernels.cu.cs", method: "InstanceDeviceFunctionKernels.IdPtr", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Same", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "Differential/StringParameterDifferentialKernels.cu.cs", method: "StringParameterDifferentialKernels.Ignore", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "LanguageFeatures/CSharp10To12TypeFeatureKernels.cu.cs", method: "StaticFactoryValue.Id", outcome: "Listed", differences: "ExpressionBody:1", count: 1}
 - {file: "LanguageFeatures/CSharp1And2DirectivesKernels.cu.cs", method: "ModuleAttributeKernels.ModuleAttribute", outcome: "Equal", differences: "", count: 1}

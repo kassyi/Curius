@@ -7,15 +7,15 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </summary>
 internal static class SharedMemoryDeclarationWriter
 {
-    /// <param name="name">The name of the declared pointer.</param>
+    /// <param name="name">The name of the declared handle.</param>
     /// <param name="creation">The creation; it supplies the count and the site key.</param>
-    /// <param name="elementType">The element type <c>T</c>.</param>
+    /// <param name="type">The type <c>SharedMemory&lt;T&gt;</c>.</param>
     /// <param name="splitDeclaration">
     /// Whether a <c>goto</c> may jump past the declaration, which C++ forbids for an initialized one; the CPU dialects
-    /// then declare the pointer and assign it in two statements.
+    /// then declare the handle and assign it in two statements.
     /// </param>
     public static void Write(SharedMemoryName name, BaseObjectCreationExpressionSyntax creation,
-        ITypeSymbol elementType, bool splitDeclaration, ref TranspileContext context)
+        INamedTypeSymbol type, bool splitDeclaration, ref TranspileContext context)
     {
         if (SharedMemorySiteKey.TryFailOutsideBody(creation, ref context))
         {
@@ -24,10 +24,11 @@ internal static class SharedMemoryDeclarationWriter
 
         if (!context.Emitter.Dialect.IsCuda)
         {
-            WriteCpu(name, creation, elementType, splitDeclaration, ref context);
+            WriteCpu(name, creation, type, splitDeclaration, ref context);
             return;
         }
 
+        var elementType = type.TypeArguments[0];
         if (!DynamicSharedMemoryAnalysis.TryGetCount(creation, context.Query.SemanticModel, out var count,
                 out var constantCount))
         {
@@ -44,24 +45,24 @@ internal static class SharedMemoryDeclarationWriter
         }
     }
 
-    // <T>* <name> = <allocation>;
+    // __curius_shared_memory<<T>> <name> = <allocation>;
     private static void WriteCpu(SharedMemoryName name, BaseObjectCreationExpressionSyntax creation,
-        ITypeSymbol elementType, bool splitDeclaration, ref TranspileContext context)
+        INamedTypeSymbol type, bool splitDeclaration, ref TranspileContext context)
     {
-        context.Emitter.Dialect.AppendType(ref context, elementType);
-        context.Emitter.Writer.Append("* ");
+        context.Emitter.Dialect.AppendType(ref context, type);
+        context.Emitter.Writer.Append(' ');
         name.Append(ref context);
         if (splitDeclaration)
         {
             // A goto may jump past the declaration, and C++ forbids that jump past an initialization:
-            // <T>* <name>;
+            // __curius_shared_memory<<T>> <name>;
             // <name> = <allocation>;
             context.Emitter.Writer.AppendLine(";");
             name.Append(ref context);
         }
 
         context.Emitter.Writer.Append(" = ");
-        SharedMemorySiteKey.AppendCpuAllocation(creation, elementType, ref context);
+        SharedMemorySiteKey.AppendCpuAllocation(creation, type.TypeArguments[0], ref context);
         context.Emitter.Writer.Append(';');
     }
 

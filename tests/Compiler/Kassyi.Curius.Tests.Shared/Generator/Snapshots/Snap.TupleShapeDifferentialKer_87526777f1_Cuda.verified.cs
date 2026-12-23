@@ -2404,14 +2404,26 @@ public const string SharedTupleKernel_Source = @"extern ""C"" __global__ void __
 __curius_launch_epoch = __curius_epoch;
 __shared__ System_ValueTuple<int, int> __curius_id_2_shared[32];
 int __curius_id_3_i = (int)threadIdx.x;
-__curius_id_2_shared[__curius_id_3_i].Item1=__curius_array_at(__curius_id_0_values, __curius_id_3_i, 1559018847u);
-__curius_id_2_shared[__curius_id_3_i].Item2=([&]() {
-auto __curius_seq_0 = __curius_array_at(__curius_id_0_values, __curius_id_3_i, 957610823u);
-auto __curius_seq_1 = __curius_array_at(__curius_id_0_values, __curius_id_3_i, 174218032u);
-return __curius_mul_i32(__curius_seq_0,__curius_seq_1);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_2_shared[__curius_id_3_i].Item1;
+int __curius_seq_1 = __curius_array_at(__curius_id_0_values, __curius_id_3_i, 1559018847u);
+return __curius_seq_0 = __curius_seq_1;
+}());
+([&]() {
+auto&& __curius_seq_2 = __curius_id_2_shared[__curius_id_3_i].Item2;
+int __curius_seq_3 = ([&]() {
+auto __curius_seq_4 = __curius_array_at(__curius_id_0_values, __curius_id_3_i, 957610823u);
+auto __curius_seq_5 = __curius_array_at(__curius_id_0_values, __curius_id_3_i, 174218032u);
+return __curius_mul_i32(__curius_seq_4,__curius_seq_5);
+}());
+return __curius_seq_2 = __curius_seq_3;
 }());
 __syncthreads();
-__curius_array_at(__curius_id_1_o, __curius_id_3_i, 69069112u)=__curius_add_i32(__curius_id_2_shared[__curius_sub_i32(31,__curius_id_3_i)].Item1,__curius_id_2_shared[__curius_sub_i32(31,__curius_id_3_i)].Item2);
+__curius_array_at(__curius_id_1_o, __curius_id_3_i, 69069112u)=([&]() {
+auto __curius_seq_6 = __curius_id_2_shared[__curius_sub_i32(31,__curius_id_3_i)].Item1;
+auto __curius_seq_7 = __curius_id_2_shared[__curius_sub_i32(31,__curius_id_3_i)].Item2;
+return __curius_add_i32(__curius_seq_6,__curius_seq_7);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

@@ -34,7 +34,7 @@ int __curius_state = 0;
 int __curius_id_0_value;
 int __curius_id_1_length;
 int __curius_id_2_tid;
-int* __curius_id_3_shared;
+__curius_shared_memory<int> __curius_id_3_shared;
 };
 template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange(int __curius_in___curius_id_0_value, int __curius_in___curius_id_1_length, __curius_frame_Kassyi__Curius__Tests__Shared__TestCases__Analyzers__BarrierUsage__NonRecursiveDeviceFunctionBarrierKernels__Exchange* __curius_ctx, TRoot* __curius_root, int* __curius_result){
 #define __curius_state __curius_ctx->__curius_state
@@ -50,7 +50,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_3_shared={ (int*)__curius_allocate_smem_static(0x12200e0da837e542ull, (256) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_3_shared={ __curius_new_smem_static<int>(0x12200e0da837e542ull, 256) };
 __curius_ctx->__curius_id_3_shared[__curius_ctx->__curius_id_2_tid]=__curius_ctx->__curius_id_0_value;
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;

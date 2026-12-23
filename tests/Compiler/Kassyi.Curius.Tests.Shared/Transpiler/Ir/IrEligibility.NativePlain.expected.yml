@@ -3230,6 +3230,33 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "NativePlain:IrCall/TargetNull", count: 2}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "NativePlain:IrConversion/Unsupported", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.CompoundKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.DynamicReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.FieldReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", reason: "UnsupportedForm", detail: "NativePlain:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ParameterReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.RefElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.RefParameterReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReturnedReadKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Same", kind: "DeviceFunction", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Same", reason: "None", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.SmallerAgainKernel", kind: "Kernel", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.StoreThenCallKernel", kind: "Kernel", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", kind: "DeviceFunction", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}

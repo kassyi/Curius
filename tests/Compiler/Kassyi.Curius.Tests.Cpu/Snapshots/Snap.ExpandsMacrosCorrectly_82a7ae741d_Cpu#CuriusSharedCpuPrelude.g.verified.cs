@@ -245,22 +245,6 @@ A a; B b; C c; D d; E e; F f; G g; H h;
 template <class Fn> __device__ __host__ decltype(auto) call(Fn&& fn) { return fn(a, b, c, d, e, f, g, h); }
 };
 
-// The C++ form of a C# SharedMemory<T>, in a struct field and in the frame of a state machine: the pointer to the
-// block's buffer, with the operators that read it as one
-template <typename T>
-struct Kassyi_Curius_Core_SharedMemory {
-T* data;
-// The length of the Span<T> that the C# SharedMemory<T> holds, which nothing reads here: it gives the wrapper the
-// size of the C# struct, so that a struct with a SharedMemory<T> field has the layout of its C# struct
-int length;
-// A const wrapper is a readonly handle (a field read through an in or readonly receiver): the handle cannot be
-// assigned, while the memory it points to stays writable, as the elements of a readonly C# SharedMemory<T> are
-__device__ inline T& operator[](int index) const { return data[index]; }
-// The frame of a state machine keeps a SharedMemory<T> local, which a device function result or a copy assigns
-__device__ inline Kassyi_Curius_Core_SharedMemory<T>& operator=(T* pointer) { data = pointer; return *this; }
-__device__ inline operator T*() const { return data; }
-};
-
 // T as a single name, so that __curius_type<unsigned char>() and __curius_type<int*>() are valid functional casts
 template <class T> using __curius_type = T;
 
@@ -2342,6 +2326,32 @@ region->size = (size_t)bytes;
 arena.dynamic_cursor = region->offset + (size_t)bytes;
 }
 return arena.dynamic_buffer() + region->offset;
+}
+
+// A SharedMemory<T>: the memory of its declaration and the count it was created with. C# throws IndexOutOfRangeException
+// for an index outside [0, length) when it takes the element, whoever holds the handle (a device function, a struct), so
+// the count travels with it. The elements of a readonly handle can be written, as in C#. A trivial type: a goto may jump
+// past the declaration of one
+template <typename T>
+struct __curius_shared_memory {
+T* data;
+int length;
+T& operator[](int index) const {
+if (static_cast<unsigned int>(index) >= static_cast<unsigned int>(length)) {
+__curius_trap_abort(CuriusErrorCode::IndexOutOfRange, __curius_range_message<CuriusErrorCode::IndexOutOfRange>());
+}
+return data[index];
+}
+};
+
+template <typename T>
+inline __curius_shared_memory<T> __curius_new_smem_static(unsigned long long siteKey, int count) {
+return {static_cast<T*>(__curius_allocate_smem_static(siteKey, static_cast<size_t>(count) * sizeof(T), alignof(T))), count};
+}
+
+template <typename T>
+inline __curius_shared_memory<T> __curius_new_smem_dynamic(unsigned long long siteKey, int count, const char* place) {
+return {static_cast<T*>(__curius_allocate_smem_dynamic(siteKey, count, sizeof(T), alignof(T), place)), count};
 }
 
 // --- Grid syncs of cooperative kernels (#664) ---

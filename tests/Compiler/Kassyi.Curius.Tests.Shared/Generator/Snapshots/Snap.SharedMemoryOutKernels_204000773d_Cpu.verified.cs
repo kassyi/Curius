@@ -20,9 +20,9 @@ namespace Kassyi.Curius.Generated
 [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
 internal static class CuriusSharedCpuDeviceCode
 {
-public const string Source = @"inline void __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryOutKernels__PickOut(int* __curius_id_0_a, int** __curius_id_1_result);
+public const string Source = @"inline void __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryOutKernels__PickOut(__curius_shared_memory<int> __curius_id_0_a, __curius_shared_memory<int>* __curius_id_1_result);
 
-inline void __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryOutKernels__PickOut(int* __curius_id_0_a, int** __curius_id_1_result){
+inline void __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryOutKernels__PickOut(__curius_shared_memory<int> __curius_id_0_a, __curius_shared_memory<int>* __curius_id_1_result){
 (*__curius_id_1_result)=__curius_id_0_a;
 }
 
@@ -84,8 +84,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0xfe2810232805d5abull, (8) * sizeof(int), alignof(int));
-int* __curius_id_3_o;
+__curius_shared_memory<int> __curius_id_2_a = __curius_new_smem_static<int>(0xfe2810232805d5abull, 8);
+__curius_shared_memory<int> __curius_id_3_o;
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryOutKernels__PickOut(__curius_id_2_a,&__curius_id_3_o);
 __curius_id_3_o[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 843477817u)=__curius_id_2_a[__curius_id_1_tid];
@@ -389,8 +389,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0xc729107f510e7746ull, (8) * sizeof(int), alignof(int));
-int* __curius_id_3_o;
+__curius_shared_memory<int> __curius_id_2_a = __curius_new_smem_static<int>(0xc729107f510e7746ull, 8);
+__curius_shared_memory<int> __curius_id_3_o;
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryOutKernels__PickOut(__curius_id_2_a,&__curius_id_3_o);
 __curius_id_3_o[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1827697971u)=__curius_id_2_a[__curius_id_1_tid];
@@ -694,8 +694,8 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_id_2_a = (int*)__curius_allocate_smem_static(0xab5ceeda813d129cull, (8) * sizeof(int), alignof(int));
-int* __curius_discard_0{};
+__curius_shared_memory<int> __curius_id_2_a = __curius_new_smem_static<int>(0xab5ceeda813d129cull, 8);
+__curius_shared_memory<int> __curius_discard_0{};
 __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryOutKernels__PickOut(__curius_id_2_a,&__curius_discard_0);
 __curius_id_2_a[__curius_id_1_tid]=__curius_add_i32(__curius_id_1_tid,1);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 2118765017u)=__curius_id_2_a[__curius_id_1_tid];

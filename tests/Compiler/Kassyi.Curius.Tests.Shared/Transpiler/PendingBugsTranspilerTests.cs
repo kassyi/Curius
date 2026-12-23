@@ -129,11 +129,11 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
             methodDecl, model, failures.Add, isDevice: false, new StandardCppDialect(), out _);
 
         Assert.Empty(failures);
-        Assert.Contains("int* __curius_id_1_s", cppSource, StringComparison.Ordinal);
-        Assert.Contains("int* __curius_id_2_alias", cppSource, StringComparison.Ordinal);
+        Assert.Contains("__curius_shared_memory<int> __curius_id_1_s", cppSource, StringComparison.Ordinal);
+        Assert.Contains("__curius_shared_memory<int> __curius_id_2_alias", cppSource, StringComparison.Ordinal);
     }
 
-    // #1085: The result of a device function that returns a SharedMemory<T> is declared as the pointer it is.
+    // #1085: The result of a device function that returns a SharedMemory<T> is declared as the handle it is.
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void SharedMemoryLocal_PassToHelperFunction_EmitsReturnedLocalDeclarationInCpuDialect()
@@ -151,7 +151,7 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
             methodDecl, model, failures.Add, isDevice: false, new StandardCppDialect(), out _);
 
         Assert.Empty(failures);
-        Assert.Contains("int* __curius_id_2_returned =", cppSource, StringComparison.Ordinal);
+        Assert.Contains("__curius_shared_memory<int> __curius_id_2_returned =", cppSource, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
         Assert.Empty(failures);
 
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; compares the hash site keys of two allocations
-        var siteKeys = Regex.Matches(cppSource, @"__curius_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
+        var siteKeys = Regex.Matches(cppSource, @"__curius_new_smem_static<[^(]+>\((0x[0-9a-fA-F]+ull)")
             .Select(m => m.Groups[1].Value)
             .ToArray();
 #pragma warning restore RS0030
@@ -220,7 +220,7 @@ public class PendingBugsTranspilerTests : TranspilerTestBase
             kernel, model, failures.Add, isDevice: false, new StandardCppDialect(), out _);
 
 #pragma warning disable RS0030 // Generated C++ has no syntax tree; reads the hash site keys of its allocations
-        var siteKeys = Regex.Matches(cppSource, @"__curius_allocate_smem_static\((0x[0-9a-fA-F]+ull)")
+        var siteKeys = Regex.Matches(cppSource, @"__curius_new_smem_static<[^(]+>\((0x[0-9a-fA-F]+ull)")
             .Select(m => m.Groups[1].Value)
             .ToArray();
 #pragma warning restore RS0030

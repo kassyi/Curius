@@ -132,11 +132,23 @@ int __curius_id_2_tid = (int)threadIdx.x;
 __shared__ int __curius_id_3_sStatic[256];
 int* __curius_id_4_sDyn1 = (int*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel::Slot<0xd50be27365844ddeull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_dynSize) * sizeof(int), __CURIUS_DSMEM_ALIGN(int));
 float* __curius_id_5_sDyn2 = (float*)__curius_dsmem_place<__curius_dsmem_Kassyi__Curius__Tests__Shared__Syntax__ConcurrencyAndWarpKernels__SharedMemoryKernel::Slot<0xd50be17365844c2bull>>(__curius_dsmem, (unsigned long long)(long long)(__curius_id_1_dynSize) * sizeof(float), __CURIUS_DSMEM_ALIGN(float));
-__curius_id_3_sStatic[__curius_id_2_tid]=__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 816080162u);
-__curius_id_4_sDyn1[__curius_id_2_tid]=__curius_mul_i32(__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 1232396550u),2);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_3_sStatic[__curius_id_2_tid];
+int __curius_seq_1 = __curius_array_at(__curius_id_0_data, __curius_id_2_tid, 816080162u);
+return __curius_seq_0 = __curius_seq_1;
+}());
+([&]() {
+auto&& __curius_seq_2 = __curius_id_4_sDyn1[__curius_id_2_tid];
+int __curius_seq_3 = __curius_mul_i32(__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 1232396550u),2);
+return __curius_seq_2 = __curius_seq_3;
+}());
 __curius_id_5_sDyn2[__curius_id_2_tid]=3.14f;
 __syncthreads();
-__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 1957542271u)=__curius_add_i32(__curius_id_3_sStatic[__curius_id_2_tid],__curius_id_4_sDyn1[__curius_id_2_tid]);
+__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 1957542271u)=([&]() {
+auto __curius_seq_4 = __curius_id_3_sStatic[__curius_id_2_tid];
+auto __curius_seq_5 = __curius_id_4_sDyn1[__curius_id_2_tid];
+return __curius_add_i32(__curius_seq_4,__curius_seq_5);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>
@@ -253,7 +265,11 @@ int __curius_id_2_tid = (int)threadIdx.x;
 __shared__ int __curius_id_3_sMem[256];
 if(__curius_id_2_tid<__curius_id_1_size)
 {
-__curius_id_3_sMem[__curius_id_2_tid]=__curius_array_at(__curius_id_0_data, __curius_id_2_tid, 1213243930u);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_3_sMem[__curius_id_2_tid];
+int __curius_seq_1 = __curius_array_at(__curius_id_0_data, __curius_id_2_tid, 1213243930u);
+return __curius_seq_0 = __curius_seq_1;
+}());
 }
 __syncthreads();
 if(__curius_id_2_tid<__curius_id_1_size)

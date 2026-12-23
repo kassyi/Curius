@@ -234,7 +234,11 @@ for(int __curius_id_7_stride = (int)blockDim.x/2;__curius_id_7_stride>0;__curius
 {
 if(__curius_id_6_localTid<__curius_id_7_stride)
 {
-__curius_id_5_shared[__curius_id_6_localTid]=__curius_add_i32(__curius_id_5_shared[__curius_id_6_localTid],__curius_id_5_shared[__curius_add_i32(__curius_id_6_localTid,__curius_id_7_stride)]);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_5_shared[__curius_id_6_localTid];
+auto __curius_seq_1 = __curius_id_5_shared[__curius_add_i32(__curius_id_6_localTid,__curius_id_7_stride)];
+return __curius_seq_0 = (int)__curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 }
 __syncthreads();
 }

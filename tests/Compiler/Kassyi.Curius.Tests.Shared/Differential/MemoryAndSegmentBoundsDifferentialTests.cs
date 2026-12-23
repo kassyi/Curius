@@ -146,13 +146,9 @@ public class MemoryAndSegmentBoundsDifferentialTests
         shape: LaunchShapes.Linear(DefaultRows, 32),
         seeds: [0, 1, 2, 3, 4],
         inputName: "indices",
-        skippedPaths: new Dictionary<DiffPath, string>
-        {
-            [DiffPath.Native] = "#718 (shared memory out-of-bounds access terminates process on native)",
-        },
         expectedException: static (rng, _) => rng.Seed == 0
             ? null
-            : ExceptionPolicy.For<IndexOutOfRangeException>(DiffPath.Managed),
+            : ExceptionPolicy.For<IndexOutOfRangeException>(DiffPath.Managed | DiffPath.Native),
         reference: static (b, s) =>
         {
             var indices = b.Get<int>("indices");
@@ -208,7 +204,7 @@ public class MemoryAndSegmentBoundsDifferentialTests
         DifferentialRunner.Run(s_memoryBounds);
 
     [SkippableFact]
-    public void BoundsCheck_SharedMemory_MatchesTheReferenceAndTrapsOnManaged() =>
+    public void BoundsCheck_SharedMemory_MatchesTheReferenceAndThrowsOnTheCpuPaths() =>
         DifferentialRunner.Run(s_sharedMemoryBounds);
 
     [SkippableFact]

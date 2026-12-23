@@ -220,13 +220,12 @@ public class IrTrapsTests
     [Scenario(TestScenario.Boundary)]
     [InlineData("PointerRead")]
     [InlineData("PointerElementRead")]
-    [InlineData("SharedMemoryElementRead")]
-    public void EmitsCheck_PointerOrSharedMemoryAccess_ReturnsFalse(string method)
+    public void EmitsCheck_PointerAccess_ReturnsFalse(string method)
     {
         var (irMethod, syntax, model, compilation) = GetMethod(method);
         var result = IrTestCases.Result(irMethod);
 
-        // mutant: removing the pointer or the SharedMemory line of IrTraps.IsUnchecked makes EmitsCheck true here
+        // mutant: removing the pointer line of IrTraps.IsUnchecked makes EmitsCheck true here
         Assert.False(IrTraps.EmitsCheck(result, IrTrapReading.Undecided));
         Assert.False(IrEffects.Of(result, compilation).EmitsCheck);
         Assert.False(ExpressionEffects.Of(GetResultInitializerSyntax(syntax), model).EmitsCheck);
@@ -239,6 +238,7 @@ public class IrTrapsTests
     [InlineData("ElementAtNullableValue")]
     [InlineData("PointerAtElement")]
     [InlineData("SharedMemoryAtElement")]
+    [InlineData("SharedMemoryElementRead")]
     public void EmitsCheck_ElementOrDivision_ReturnsTrue(string method)
     {
         var (irMethod, _, _, compilation) = GetMethod(method);

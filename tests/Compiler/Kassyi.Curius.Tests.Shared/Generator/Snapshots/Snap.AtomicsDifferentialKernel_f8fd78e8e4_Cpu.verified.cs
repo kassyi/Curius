@@ -2222,13 +2222,13 @@ int __curius_id_3_dynSize;
 int __curius_id_4_localTid;
 int __curius_id_5_gid;
 int __curius_id_6_bucket;
-int* __curius_id_7_sAdd;
-int* __curius_id_8_sSub;
-int* __curius_id_9_sMin;
-int* __curius_id_10_sAnd;
-int* __curius_id_11_sXor;
-int* __curius_id_12_sCas;
-int* __curius_id_13_sDyn;
+__curius_shared_memory<int> __curius_id_7_sAdd;
+__curius_shared_memory<int> __curius_id_8_sSub;
+__curius_shared_memory<int> __curius_id_9_sMin;
+__curius_shared_memory<int> __curius_id_10_sAnd;
+__curius_shared_memory<int> __curius_id_11_sXor;
+__curius_shared_memory<int> __curius_id_12_sCas;
+__curius_shared_memory<int> __curius_id_13_sDyn;
 int __curius_id_14_v;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsInt32Kernel(const CuriusArray<int>& __curius_in___curius_id_0_input, const CuriusArray<int>& __curius_in___curius_id_1_threadOutput, const CuriusArray<int>& __curius_in___curius_id_2_globalSummary, int __curius_in___curius_id_3_dynSize, __curius_context_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsInt32Kernel* __curius_ctx){
@@ -2250,13 +2250,13 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_4_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_5_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_4_localTid);
 __curius_ctx->__curius_id_6_bucket=__curius_ctx->__curius_id_4_localTid&7;
-__curius_ctx->__curius_id_7_sAdd={ (int*)__curius_allocate_smem_static(0x9f533f99940ee9a0ull, (8) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_8_sSub={ (int*)__curius_allocate_smem_static(0x9f534099940eeb53ull, (8) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_9_sMin={ (int*)__curius_allocate_smem_static(0x9f534199940eed06ull, (8) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_10_sAnd={ (int*)__curius_allocate_smem_static(0x9f534299940eeeb9ull, (8) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_11_sXor={ (int*)__curius_allocate_smem_static(0x9f534399940ef06cull, (8) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_12_sCas={ (int*)__curius_allocate_smem_static(0x9f534499940ef21full, (4) * sizeof(int), alignof(int)) };
-__curius_ctx->__curius_id_13_sDyn={ (int*)__curius_allocate_smem_dynamic(0x9f534599940ef3d2ull, (long long)(__curius_ctx->__curius_id_3_dynSize), sizeof(int), alignof(int), ""AtomicsDifferentialKernels.cs(417,20)"") };
+__curius_ctx->__curius_id_7_sAdd={ __curius_new_smem_static<int>(0x9f533f99940ee9a0ull, 8) };
+__curius_ctx->__curius_id_8_sSub={ __curius_new_smem_static<int>(0x9f534099940eeb53ull, 8) };
+__curius_ctx->__curius_id_9_sMin={ __curius_new_smem_static<int>(0x9f534199940eed06ull, 8) };
+__curius_ctx->__curius_id_10_sAnd={ __curius_new_smem_static<int>(0x9f534299940eeeb9ull, 8) };
+__curius_ctx->__curius_id_11_sXor={ __curius_new_smem_static<int>(0x9f534399940ef06cull, 8) };
+__curius_ctx->__curius_id_12_sCas={ __curius_new_smem_static<int>(0x9f534499940ef21full, 4) };
+__curius_ctx->__curius_id_13_sDyn={ __curius_new_smem_dynamic<int>(0x9f534599940ef3d2ull, __curius_ctx->__curius_id_3_dynSize, ""AtomicsDifferentialKernels.cs(417,20)"") };
 if(__curius_ctx->__curius_id_4_localTid<8)
 {
 __curius_ctx->__curius_id_7_sAdd[__curius_ctx->__curius_id_4_localTid]=100;
@@ -2747,8 +2747,8 @@ CuriusArray<unsigned int> __curius_id_2_globalSummary;
 int __curius_id_3_localTid;
 int __curius_id_4_gid;
 int __curius_id_5_bucket;
-unsigned int* __curius_id_6_sMaxU;
-unsigned int* __curius_id_7_sOrU;
+__curius_shared_memory<unsigned int> __curius_id_6_sMaxU;
+__curius_shared_memory<unsigned int> __curius_id_7_sOrU;
 unsigned int __curius_id_8_vu;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsUInt32Kernel(const CuriusArray<unsigned int>& __curius_in___curius_id_0_input, const CuriusArray<unsigned int>& __curius_in___curius_id_1_threadOutput, const CuriusArray<unsigned int>& __curius_in___curius_id_2_globalSummary, __curius_context_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsUInt32Kernel* __curius_ctx){
@@ -2769,8 +2769,8 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_3_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_3_localTid);
 __curius_ctx->__curius_id_5_bucket=__curius_ctx->__curius_id_3_localTid&7;
-__curius_ctx->__curius_id_6_sMaxU={ (unsigned int*)__curius_allocate_smem_static(0x21a4b613bd91faf5ull, (8) * sizeof(unsigned int), alignof(unsigned int)) };
-__curius_ctx->__curius_id_7_sOrU={ (unsigned int*)__curius_allocate_smem_static(0x21a4b513bd91f942ull, (8) * sizeof(unsigned int), alignof(unsigned int)) };
+__curius_ctx->__curius_id_6_sMaxU={ __curius_new_smem_static<unsigned int>(0x21a4b613bd91faf5ull, 8) };
+__curius_ctx->__curius_id_7_sOrU={ __curius_new_smem_static<unsigned int>(0x21a4b513bd91f942ull, 8) };
 if(__curius_ctx->__curius_id_3_localTid<8)
 {
 __curius_ctx->__curius_id_6_sMaxU[__curius_ctx->__curius_id_3_localTid]=0u;
@@ -3170,7 +3170,7 @@ CuriusArray<unsigned long long> __curius_id_1_threadOutput;
 CuriusArray<unsigned long long> __curius_id_2_globalSummary;
 int __curius_id_3_localTid;
 int __curius_id_4_gid;
-unsigned long long* __curius_id_5_sU64;
+__curius_shared_memory<unsigned long long> __curius_id_5_sU64;
 unsigned long long __curius_id_6_vu64;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsUInt64Kernel(const CuriusArray<unsigned long long>& __curius_in___curius_id_0_input, const CuriusArray<unsigned long long>& __curius_in___curius_id_1_threadOutput, const CuriusArray<unsigned long long>& __curius_in___curius_id_2_globalSummary, __curius_context_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__IntegerSharedMemoryTwoStageAtomicsUInt64Kernel* __curius_ctx){
@@ -3190,7 +3190,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_3_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_3_localTid);
-__curius_ctx->__curius_id_5_sU64={ (unsigned long long*)__curius_allocate_smem_static(0xe5b7afb4b549d7c5ull, (4) * sizeof(unsigned long long), alignof(unsigned long long)) };
+__curius_ctx->__curius_id_5_sU64={ __curius_new_smem_static<unsigned long long>(0xe5b7afb4b549d7c5ull, 4) };
 if(__curius_ctx->__curius_id_3_localTid<4)
 {
 __curius_ctx->__curius_id_5_sU64[__curius_ctx->__curius_id_3_localTid]=0ull;
@@ -3214,7 +3214,15 @@ __curius_switch_1_state_2:
 __curius_array_at(__curius_ctx->__curius_id_1_threadOutput, __curius_ctx->__curius_id_4_gid, 1925691957u)=__curius_ctx->__curius_id_5_sU64[__curius_ctx->__curius_id_3_localTid&3];
 if(__curius_ctx->__curius_id_3_localTid==0)
 {
-unsigned long long __curius_id_7_blockU64Xor = __curius_ctx->__curius_id_5_sU64[0]^__curius_ctx->__curius_id_5_sU64[1]^__curius_ctx->__curius_id_5_sU64[2]^__curius_ctx->__curius_id_5_sU64[3];
+unsigned long long __curius_id_7_blockU64Xor = ([&]() {
+auto __curius_seq_0 = __curius_ctx->__curius_id_5_sU64[0];
+auto __curius_seq_1 = __curius_ctx->__curius_id_5_sU64[1];
+auto __curius_seq_2 = __curius_seq_0^__curius_seq_1;
+auto __curius_seq_3 = __curius_ctx->__curius_id_5_sU64[2];
+auto __curius_seq_4 = __curius_seq_2^__curius_seq_3;
+auto __curius_seq_5 = __curius_ctx->__curius_id_5_sU64[3];
+return __curius_seq_4^__curius_seq_5;
+}());
 atomicXor(&__curius_array_at(__curius_ctx->__curius_id_2_globalSummary, 0, 1861195111u),__curius_id_7_blockU64Xor);
 }
 __curius_state=-1;
@@ -3564,7 +3572,7 @@ CuriusArray<int> __curius_id_3_contendedState;
 int __curius_id_4_tid;
 int __curius_id_5_localTid;
 int __curius_id_6_v;
-int* __curius_id_7_sInterlocked;
+__curius_shared_memory<int> __curius_id_7_sInterlocked;
 int __curius_id_8_retAdd;
 int __curius_id_9_retExch;
 int __curius_id_10_expectedCas;
@@ -3590,7 +3598,7 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_4_tid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),(int)threadIdx.x);
 __curius_ctx->__curius_id_5_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_6_v=__curius_sub_i32(__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_4_tid, 1619840841u)&0x3FFF,0x1FFF);
-__curius_ctx->__curius_id_7_sInterlocked={ (int*)__curius_allocate_smem_static(0x3e878e36c3b500dfull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_7_sInterlocked={ __curius_new_smem_static<int>(0x3e878e36c3b500dfull, 4) };
 if(__curius_ctx->__curius_id_5_localTid<4)
 {
 __curius_ctx->__curius_id_7_sInterlocked[__curius_ctx->__curius_id_5_localTid]=1000;
@@ -3618,7 +3626,15 @@ __curius_switch_1_state_2:
 {
 if(__curius_ctx->__curius_id_5_localTid==0)
 {
-int __curius_id_13_blockSharedSum = __curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_ctx->__curius_id_7_sInterlocked[0],__curius_ctx->__curius_id_7_sInterlocked[1]),__curius_ctx->__curius_id_7_sInterlocked[2]),__curius_ctx->__curius_id_7_sInterlocked[3]);
+int __curius_id_13_blockSharedSum = ([&]() {
+auto __curius_seq_0 = __curius_ctx->__curius_id_7_sInterlocked[0];
+auto __curius_seq_1 = __curius_ctx->__curius_id_7_sInterlocked[1];
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_ctx->__curius_id_7_sInterlocked[2];
+auto __curius_seq_4 = __curius_add_i32(__curius_seq_2,__curius_seq_3);
+auto __curius_seq_5 = __curius_ctx->__curius_id_7_sInterlocked[3];
+return __curius_add_i32(__curius_seq_4,__curius_seq_5);
+}());
 __curius_atomicAdd(&__curius_array_at(__curius_ctx->__curius_id_3_contendedState, 2, 1796078136u),__curius_id_13_blockSharedSum);
 }
 __curius_atomicAdd(&__curius_array_at(__curius_ctx->__curius_id_3_contendedState, 0, 845054873u),__curius_ctx->__curius_id_6_v);
@@ -5443,8 +5459,8 @@ CuriusArray<float> __curius_id_7_oldExchOut;
 int __curius_id_8_dynLen;
 int __curius_id_9_localTid;
 int __curius_id_10_gid;
-float* __curius_id_11_sStatic;
-float* __curius_id_12_sDyn;
+__curius_shared_memory<float> __curius_id_11_sStatic;
+__curius_shared_memory<float> __curius_id_12_sDyn;
 float __curius_id_13_oldAdd;
 float __curius_id_14_threadExchVal;
 float __curius_id_15_oldExch;
@@ -5472,8 +5488,8 @@ __curius_ctx->__curius_id_7_oldExchOut=__curius_ctx->__curius_id_1_oldValues.__c
 __curius_ctx->__curius_id_8_dynLen=__curius_ctx->__curius_id_2_sharedBufferLength;
 __curius_ctx->__curius_id_9_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_10_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_9_localTid);
-__curius_ctx->__curius_id_11_sStatic={ (float*)__curius_allocate_smem_static(0x7f254d14e53ea221ull, (4) * sizeof(float), alignof(float)) };
-__curius_ctx->__curius_id_12_sDyn={ (float*)__curius_allocate_smem_dynamic(0x7f254c14e53ea06eull, (long long)(__curius_ctx->__curius_id_8_dynLen), sizeof(float), alignof(float), ""AtomicsDifferentialKernels.cs(751,20)"") };
+__curius_ctx->__curius_id_11_sStatic={ __curius_new_smem_static<float>(0x7f254d14e53ea221ull, 4) };
+__curius_ctx->__curius_id_12_sDyn={ __curius_new_smem_dynamic<float>(0x7f254c14e53ea06eull, __curius_ctx->__curius_id_8_dynLen, ""AtomicsDifferentialKernels.cs(751,20)"") };
 if(__curius_ctx->__curius_id_9_localTid<4)
 {
 __curius_ctx->__curius_id_11_sStatic[__curius_ctx->__curius_id_9_localTid]=1.0f;
@@ -5504,8 +5520,24 @@ __curius_switch_1_state_2:
 {
 if(__curius_ctx->__curius_id_9_localTid==0)
 {
-float __curius_id_16_blockStaticSum = __curius_ctx->__curius_id_11_sStatic[0]+__curius_ctx->__curius_id_11_sStatic[1]+__curius_ctx->__curius_id_11_sStatic[2]+__curius_ctx->__curius_id_11_sStatic[3];
-float __curius_id_17_blockDynSum = __curius_ctx->__curius_id_12_sDyn[0]+__curius_ctx->__curius_id_12_sDyn[1]+__curius_ctx->__curius_id_12_sDyn[2]+__curius_ctx->__curius_id_12_sDyn[3];
+float __curius_id_16_blockStaticSum = ([&]() {
+auto __curius_seq_0 = __curius_ctx->__curius_id_11_sStatic[0];
+auto __curius_seq_1 = __curius_ctx->__curius_id_11_sStatic[1];
+auto __curius_seq_2 = __curius_seq_0+__curius_seq_1;
+auto __curius_seq_3 = __curius_ctx->__curius_id_11_sStatic[2];
+auto __curius_seq_4 = __curius_seq_2+__curius_seq_3;
+auto __curius_seq_5 = __curius_ctx->__curius_id_11_sStatic[3];
+return __curius_seq_4+__curius_seq_5;
+}());
+float __curius_id_17_blockDynSum = ([&]() {
+auto __curius_seq_6 = __curius_ctx->__curius_id_12_sDyn[0];
+auto __curius_seq_7 = __curius_ctx->__curius_id_12_sDyn[1];
+auto __curius_seq_8 = __curius_seq_6+__curius_seq_7;
+auto __curius_seq_9 = __curius_ctx->__curius_id_12_sDyn[2];
+auto __curius_seq_10 = __curius_seq_8+__curius_seq_9;
+auto __curius_seq_11 = __curius_ctx->__curius_id_12_sDyn[3];
+return __curius_seq_10+__curius_seq_11;
+}());
 atomicAdd(&__curius_array_at(__curius_ctx->__curius_id_3_summaryFloats, 2, 1989992121u),__curius_id_16_blockStaticSum);
 atomicAdd(&__curius_array_at(__curius_ctx->__curius_id_3_summaryFloats, 3, 517040353u),__curius_id_17_blockDynSum);
 }
@@ -5915,7 +5947,7 @@ CuriusArray<float> __curius_id_1_accumulators;
 int __curius_id_2_localTid;
 int __curius_id_3_gid;
 float __curius_id_4_x;
-float* __curius_id_5_sBlock;
+__curius_shared_memory<float> __curius_id_5_sBlock;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__FloatTwoStageRoundingBoundKernel(const CuriusArray<float>& __curius_in___curius_id_0_input, const CuriusArray<float>& __curius_in___curius_id_1_accumulators, __curius_context_Kassyi__Curius__Tests__Shared__Differential__AtomicsDifferentialKernels__FloatTwoStageRoundingBoundKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -5934,7 +5966,7 @@ __curius_switch_1_state_0:
 __curius_ctx->__curius_id_2_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_2_localTid);
 __curius_ctx->__curius_id_4_x=__curius_array_at(__curius_ctx->__curius_id_0_input, __curius_ctx->__curius_id_3_gid, 654820543u);
-__curius_ctx->__curius_id_5_sBlock={ (float*)__curius_allocate_smem_static(0x88907aa414a2abb6ull, (4) * sizeof(float), alignof(float)) };
+__curius_ctx->__curius_id_5_sBlock={ __curius_new_smem_static<float>(0x88907aa414a2abb6ull, 4) };
 if(__curius_ctx->__curius_id_2_localTid<4)
 {
 __curius_ctx->__curius_id_5_sBlock[__curius_ctx->__curius_id_2_localTid]=0.0f;
@@ -5958,7 +5990,15 @@ __curius_switch_1_state_2:
 {
 if(__curius_ctx->__curius_id_2_localTid==0)
 {
-float __curius_id_6_blockTotal = (__curius_ctx->__curius_id_5_sBlock[0]+__curius_ctx->__curius_id_5_sBlock[1])+(__curius_ctx->__curius_id_5_sBlock[2]+__curius_ctx->__curius_id_5_sBlock[3]);
+float __curius_id_6_blockTotal = ([&]() {
+auto __curius_seq_0 = __curius_ctx->__curius_id_5_sBlock[0];
+auto __curius_seq_1 = __curius_ctx->__curius_id_5_sBlock[1];
+auto __curius_seq_2 = __curius_seq_0+__curius_seq_1;
+auto __curius_seq_3 = __curius_ctx->__curius_id_5_sBlock[2];
+auto __curius_seq_4 = __curius_ctx->__curius_id_5_sBlock[3];
+auto __curius_seq_5 = __curius_seq_3+__curius_seq_4;
+return __curius_seq_2+__curius_seq_5;
+}());
 atomicAdd(&__curius_array_at(__curius_ctx->__curius_id_1_accumulators, 2, 2141727850u),__curius_id_6_blockTotal);
 }
 __curius_state=-1;
@@ -6300,7 +6340,7 @@ CuriusArray<float> __curius_id_0_specialInputs;
 CuriusArray<float> __curius_id_1_specialOutputs;
 int __curius_id_2_localTid;
 int __curius_id_3_gid;
-float* __curius_id_4_sSubnormal;
+__curius_shared_memory<float> __curius_id_4_sSubnormal;
 float __curius_id_5_subnormalStep;
 float __curius_id_6_nanPayload;
 float __curius_id_7_negZero;
@@ -6323,7 +6363,7 @@ __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_2_localTid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_ctx->__curius_id_2_localTid);
-__curius_ctx->__curius_id_4_sSubnormal={ (float*)__curius_allocate_smem_static(0x2df05ebb6b9d6942ull, (1) * sizeof(float), alignof(float)) };
+__curius_ctx->__curius_id_4_sSubnormal={ __curius_new_smem_static<float>(0x2df05ebb6b9d6942ull, 1) };
 if(__curius_ctx->__curius_id_2_localTid==0)
 {
 __curius_ctx->__curius_id_4_sSubnormal[0]=0.0f;

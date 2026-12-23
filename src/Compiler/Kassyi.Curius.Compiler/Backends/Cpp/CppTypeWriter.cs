@@ -1,14 +1,15 @@
 namespace Kassyi.Curius.Compiler.Backends.Cpp;
 
 /// <summary>
-/// Emits C++ type spellings (<c>SharedMemory&lt;T&gt;</c> as <c>T*</c>) and parameter signatures
+/// Emits C++ type spellings (<c>SharedMemory&lt;T&gt;</c> as the handle of the dialect) and parameter signatures
 /// without depending on <c>TranspileContext</c> or syntax nodes.
 /// </summary>
 internal static class CppTypeWriter
 {
     /// <summary>
     /// Emits the target C++ type representation for <paramref name="typeSymbol"/> into <paramref name="context"/>;
-    /// a <c>SharedMemory&lt;T&gt;</c> is written as <c>T*</c>.
+    /// a <c>SharedMemory&lt;T&gt;</c> is written as <c>T*</c> (CUDA) or
+    /// <c>__curius_shared_memory&lt;T&gt;</c> (CPU).
     /// </summary>
     public static void AppendType<TServices>(in CppTypeContext<TServices> context, ITypeSymbol? typeSymbol)
         where TServices : struct, ICppTypeServices
@@ -34,10 +35,18 @@ internal static class CppTypeWriter
 
         if (typeSymbol is INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory && typeSymbol.IsSharedMemoryType())
         {
-            // Every spelling of a SharedMemory<T> is the pointer: CUDA has no wrapper type, and the CPU frame holds
-            // the pointer the wrapper would hold
+            // Every spelling of a SharedMemory<T> is the pointer on CUDA, which does not check its index. The CPU type
+            // holds the count as well, for the check of the index
+            if (context.Dialect.IsCuda)
+            {
+                AppendType(in context, sharedMemory.TypeArguments[0]);
+                context.Writer.Append('*');
+                return;
+            }
+
+            context.Writer.Append(CuriusInternalNames.Prelude.SharedMemory).Append('<');
             AppendType(in context, sharedMemory.TypeArguments[0]);
-            context.Writer.Append('*');
+            context.Writer.Append('>');
             return;
         }
 
@@ -67,7 +76,8 @@ internal static class CppTypeWriter
 
     /// <summary>
     /// Emits the target C++ parameter type: an array as <c>CuriusArray&lt;T&gt;</c> (<c>const T</c> with
-    /// <c>[GpuReadOnly]</c>), a <c>SharedMemory&lt;T&gt;</c> as <c>T*</c>, and a pointer for <c>ref</c> / <c>out</c>
+    /// <c>[GpuReadOnly]</c>), a <c>SharedMemory&lt;T&gt;</c> as <c>T*</c> (CUDA) or
+    /// <c>__curius_shared_memory&lt;T&gt;</c> (CPU), and a pointer for <c>ref</c> / <c>out</c>
     /// (and <c>in</c> outside kernels or when <paramref name="isPassedByAddress"/> holds); a kernel's <c>ref</c> array
     /// that <paramref name="isArrayPassedByValue"/> names is a value.
     /// </summary>

@@ -6260,10 +6260,16 @@ static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadSto
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopSharedSlot_g1_bSystem__Int32_e,__curius_mb_Value)==0,""Kassyi.Curius.Tests.Shared.Core.ThreadStopSharedSlot<System.Int32>.Value: offset"");
 __device__ inline __curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopSharedSlot_g1_bSystem__Int32_e __curius_ctor_Kassyi__Curius__Tests__Shared__Core__ThreadStopSharedSlot_g1_bSystem__Int32_e(bool __curius_id_0_read, int __curius_id_1_lane, int __curius_id_2_value, CuriusArray<int> __curius_id_3_source, int __curius_id_4_count) {
 __curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopSharedSlot_g1_bSystem__Int32_e __curius_self{};
-int* __curius_id_5_shared = (int*)__curius_allocate_smem_static(0x658a4ff3a8fae21eull, (32) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_5_shared = __curius_new_smem_static<int>(0x658a4ff3a8fae21eull, 32);
 if(__curius_id_0_read)
 {
-__curius_self.__curius_mb_Value=__curius_add_i32(__curius_add_i32(__curius_id_5_shared[0],__curius_id_5_shared[2]),__curius_id_5_shared[3]);
+__curius_self.__curius_mb_Value=([&]() {
+auto __curius_seq_0 = __curius_id_5_shared[0];
+auto __curius_seq_1 = __curius_id_5_shared[2];
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_id_5_shared[3];
+return __curius_add_i32(__curius_seq_2,__curius_seq_3);
+}());
 }
 else
 {

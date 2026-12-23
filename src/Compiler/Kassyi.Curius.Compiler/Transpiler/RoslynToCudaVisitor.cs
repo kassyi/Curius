@@ -192,7 +192,7 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     {
         if (node.Parent is ReturnStatementSyntax or ArrowExpressionClauseSyntax)
         {
-            // A ref return of a SharedMemory<T> field returns the field, which is the T* itself (T*&)
+            // A ref return of a SharedMemory<T> field returns the field, which is the handle itself
             Visit(node.Expression);
             return;
         }

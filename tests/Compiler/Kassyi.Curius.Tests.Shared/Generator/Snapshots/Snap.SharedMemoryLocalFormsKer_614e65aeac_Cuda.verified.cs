@@ -1172,7 +1172,11 @@ __shared__ int __curius_id_2_a[8];
 int* __curius_id_3_first = __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__Identity(__curius_id_2_a);
 int* __curius_id_4_second = __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__Identity(__curius_id_3_first);
 __curius_id_4_second[__curius_id_1_tid]=__curius_add_i32(80,__curius_id_1_tid);
-__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1188517601u)=__curius_add_i32(__curius_id_3_first[__curius_id_1_tid],__curius_id_2_a[__curius_id_1_tid]);
+__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1188517601u)=([&]() {
+auto __curius_seq_0 = __curius_id_3_first[__curius_id_1_tid];
+auto __curius_seq_1 = __curius_id_2_a[__curius_id_1_tid];
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

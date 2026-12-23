@@ -8861,10 +8861,10 @@ public const string AssignSharedMemoryMemberKernel_Source = @"#ifndef __CURIUS_S
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder
 {
-int* __curius_mb_Tile;
+__curius_shared_memory<int> __curius_mb_Tile;
 }
 ;
-static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder)==8,""Kassyi.Curius.Tests.Shared.Core.ReadOnlySharedHolder: size"");
+static_assert(sizeof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder)==16,""Kassyi.Curius.Tests.Shared.Core.ReadOnlySharedHolder: size"");
 static_assert(alignof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder)==8,""Kassyi.Curius.Tests.Shared.Core.ReadOnlySharedHolder: alignment"");
 static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder,__curius_mb_Tile)==0,""Kassyi.Curius.Tests.Shared.Core.ReadOnlySharedHolder.Tile: offset"");
 #endif
@@ -8886,7 +8886,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_1_t = (int)threadIdx.x;
 __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySharedHolder __curius_id_2_h = {};
-__curius_id_2_h.__curius_mb_Tile={ (int*)__curius_allocate_smem_static(0xa5838c7b49a83228ull, (8) * sizeof(int), alignof(int)) };
+__curius_id_2_h.__curius_mb_Tile={ __curius_new_smem_static<int>(0xa5838c7b49a83228ull, 8) };
 __curius_id_2_h.__curius_mb_Tile[__curius_id_1_t]=__curius_add_i32(__curius_id_1_t,1);
 __curius_array_at(__curius_id_0_data, __curius_id_1_t, 554125874u)=__curius_id_2_h.__curius_mb_Tile[__curius_id_1_t];
 __curius_state=-1;

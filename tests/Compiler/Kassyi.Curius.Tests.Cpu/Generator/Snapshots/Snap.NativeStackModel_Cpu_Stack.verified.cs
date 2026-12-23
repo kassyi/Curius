@@ -2769,9 +2769,13 @@ return __curius_auto_result;
 }
 #pragma warning restore CS8500
 public const string SharedMemoryBarrierKernel_Source = @"extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Cpu__Core__NativeStackKernels__SharedMemoryBarrierKernel(CuriusArray<int> __curius_id_0_input, CuriusArray<int> __curius_id_1_output){
-int* __curius_id_2_shared = (int*)__curius_allocate_smem_static(0x656271f94eb16672ull, (8) * sizeof(int), alignof(int));
+__curius_shared_memory<int> __curius_id_2_shared = __curius_new_smem_static<int>(0x656271f94eb16672ull, 8);
 int __curius_id_3_tid = (int)threadIdx.x;
-__curius_id_2_shared[__curius_id_3_tid]=__curius_mul_i32(__curius_array_at(__curius_id_0_input, __curius_id_3_tid, 1827757498u),2);
+([&]() {
+auto&& __curius_seq_0 = __curius_id_2_shared[__curius_id_3_tid];
+int __curius_seq_1 = __curius_mul_i32(__curius_array_at(__curius_id_0_input, __curius_id_3_tid, 1827757498u),2);
+return __curius_seq_0 = __curius_seq_1;
+}());
 __curius_stack_barrier();
 __curius_array_at(__curius_id_1_output, __curius_id_3_tid, 1911565930u)=__curius_id_2_shared[(__curius_add_i32(__curius_id_3_tid,3))%(int)blockDim.x];
 }

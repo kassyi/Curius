@@ -91,7 +91,7 @@ uint32_t __curius_warp_visits[8] = {};
 CuriusArray<__curius_ty_Kassyi__Curius__Core__Float4> __curius_id_0_input;
 CuriusArray<float> __curius_id_1_output;
 int __curius_id_2_n;
-float* __curius_id_3_sdata;
+__curius_shared_memory<float> __curius_id_3_sdata;
 int __curius_id_4_tid;
 int __curius_id_5_i;
 float __curius_id_6_sum;
@@ -121,7 +121,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_3_sdata={ (float*)__curius_allocate_smem_static(0x770e984564408857ull, (8) * sizeof(float), alignof(float)) };
+__curius_ctx->__curius_id_3_sdata={ __curius_new_smem_static<float>(0x770e984564408857ull, 8) };
 __curius_ctx->__curius_id_4_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_5_i=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x*2),__curius_ctx->__curius_id_4_tid);
 __curius_ctx->__curius_id_6_sum=0.0f;
