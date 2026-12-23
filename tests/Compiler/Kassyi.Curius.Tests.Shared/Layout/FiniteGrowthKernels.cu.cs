@@ -27,4 +27,61 @@ public static partial class FiniteGrowthKernels
         int tid = ThreadIndex.X;
         data[tid] = new Fin<int>(tid).N;
     }
+
+    // head is the first element of the array that the second argument holds: the writes show through it
+    [GpuKernel]
+    public static void SingleConstructionKernel(in int head, GrowthSelf<int[]> b)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            b.Leaf[1] = head;
+            b.Leaf[0] += 10;
+            b.Leaf[2] = head;
+        }
+    }
+
+    [GpuKernel]
+    public static void SecondConstructionKernel(
+        in int head,
+        GrowthTag<GrowthSelf<int[]>> tag,
+        ReadOnlySpan<GrowthSelf<int>> first,
+        GrowthSelf<int[]> second)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            second.Leaf[1] = head;
+            second.Leaf[0] += 10;
+            second.Leaf[2] = head;
+        }
+    }
+
+    [GpuKernel]
+    public static void TwoFieldsKernel(in int head, GrowthPair pair)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            pair.Second.Leaf[1] = head;
+            pair.Second.Leaf[0] += 10;
+            pair.Second.Leaf[2] = head;
+        }
+    }
+}
+
+// Names its own construction in a property: every construction of it ends, and the launcher names each one
+public struct GrowthSelf<T>
+{
+    public T Leaf;
+    public GrowthSelf<T> Me => this;
+}
+
+// Does not use its type argument
+public struct GrowthTag<T>
+{
+    public int X;
+}
+
+public struct GrowthPair
+{
+    public GrowthSelf<int> First;
+    public GrowthSelf<int[]> Second;
 }

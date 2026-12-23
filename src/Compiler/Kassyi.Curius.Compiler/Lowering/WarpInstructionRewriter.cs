@@ -225,9 +225,21 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             // The leaves and the value as the arguments of a call: what a leaf may read after the next ones are bound
             var arguments = DeconstructionTargets.AsArguments(leaves, node.Right);
             var bound = new Dictionary<SyntaxNode, SyntaxNode>(leaves.Length);
+            // [WHY] The state machine leaves a reference target in place (BindReference), where it runs after every
+            // split of the statement. Binding a later target in front of the statement would run it before that
+            // reference, which may write what it reads ((El(a, i++), b[i + S()])), so the later targets stay in place
+            // too and keep their C# order with the reference
+            var afterReferenceInPlace = false;
             for (var i = 0; i < leaves.Length; i++)
             {
                 var kind = DeconstructionTargets.Classify(leaves[i], model);
+                if (afterReferenceInPlace)
+                {
+                    bound[leaves[i]] = VisitTarget(leaves[i]);
+                    continue;
+                }
+
+                afterReferenceInPlace = kind == DeconstructionTargetKind.Reference && parent.Form != IrSpillForm.Stack;
                 bound[leaves[i]] = kind switch
                 {
                     DeconstructionTargetKind.InPlace => VisitTarget(leaves[i]),

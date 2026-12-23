@@ -52,6 +52,7 @@ import {
   type QuarantineSummary,
   type ServerMessage,
 } from "./protocol.ts";
+import { exclusiveField, type ExclusiveStatus } from "./exclusive.ts";
 import { MachineProfile } from "./machine.ts";
 import { MemoryWatch } from "./memory-watch.ts";
 import { remoteSpecsFromConfig } from "./remote/spec.ts";
@@ -328,6 +329,33 @@ export class JobServer {
       blockedBy: this.scheduler.awaitsPredecessor(job) ? job.after : null,
       ...(waitFor !== undefined ? { waitFor } : {}),
       ...(onTurn ? { waitResource: resourceOf(job) } : {}),
+      ...(waitFor === "exclusive" ? { exclusiveId: this.scheduler.exclusiveJob()?.id } : {}),
+    };
+  }
+
+  /** How many jobs run beside this one; a GPU turn and the command it started are one job. */
+  private runningBeside(job: ServerJob): number {
+    const { running } = this.scheduler;
+    const started = (other: ServerJob): boolean => other.gpu && running.some((turn) => turn.id === other.turn);
+    return running.filter((other) => other !== job && !started(other)).length;
+  }
+
+  /** The exclusive job that holds the queue now, as status shows it; undefined without one. */
+  exclusiveStatus(forecast: Map<ServerJob, Expected>): ExclusiveStatus | undefined {
+    const { running, waiting } = this.scheduler;
+    const job = this.scheduler.exclusiveJob();
+    if (job?.exclusive === undefined) {
+      return undefined;
+    }
+    const runs = running.includes(job);
+    return {
+      ...job.exclusive,
+      id: job.id,
+      state: runs ? "running" : "draining",
+      since: runs ? job.grantedAt : job.queuedAt,
+      left: this.runningBeside(job),
+      waiting: waiting.filter((other) => other !== job).length,
+      endAt: forecast.get(job)?.endAt ?? null,
     };
   }
 
@@ -338,6 +366,14 @@ export class JobServer {
       type: "queued",
       id: job.id,
       ...(scheduler.paused && !scheduler.isStartedTurn(job) ? { paused: true } : {}),
+      ...(job.exclusive !== undefined
+        ? {
+            exclusive: {
+              left: this.runningBeside(job),
+              waiting: scheduler.waiting.filter((other) => other !== job).length,
+            },
+          }
+        : {}),
       ...this.outlook(job, scheduler.forecast()),
     };
   }
@@ -413,6 +449,7 @@ export class JobServer {
       // Told only of a turn that counts as shared: the client then takes the lock as shared, so that both agree
       ...(job.gpuTurn === true && job.share === "shared" ? { share: "shared" as const, downgrade: true as const } : {}),
       ...(job.remote !== undefined ? { remote: job.remote } : {}),
+      ...(job.exclusive !== undefined ? { exclusive: true as const } : {}),
     };
   }
 
@@ -514,6 +551,24 @@ export class JobServer {
     return this.keepPriorities(`${entry.level} for ${entry.name ?? "a chat"} (${entry.session})`, entry.by);
   }
 
+  /**
+   * Moves the priority of the chat `from` to the one that takes over its work, which keeps one of its own; without a
+   * priority of `from` nothing changes. Saved once, so that no file has both; false when it could not be kept (logged).
+   * Asking again after that saves again: the entry of `from` is gone from memory by then, but not from the file.
+   */
+  handOverPriority(from: string, to: Omit<PriorityEntry, "level">): boolean {
+    const { entries } = this.scheduler.priorities;
+    const old = entries.get(from);
+    if (old === undefined) {
+      return this.prioritiesKept || this.keepPriorities("saved again after a save that failed", to.by);
+    }
+    entries.delete(from);
+    const own = entries.get(to.session) ?? { ...to, level: old.level };
+    entries.set(to.session, own);
+    const taker = `${to.name ?? "a chat"} (${to.session})`;
+    return this.keepPriorities(`${old.level} of ${from} handed over to ${taker}, which has ${own.level}`, to.by);
+  }
+
   /** Takes every chat's priority away; false when that could not be kept (logged). */
   clearPriorities(by: string | undefined): boolean {
     this.scheduler.priorities.entries.clear();
@@ -559,7 +614,8 @@ export class JobServer {
       const share = job.gpuTurn === true ? ` share=${shareFlag(job)}` : "";
       const gpu = `${job.gpu ? " gpu" : ""}${job.gpuTurn ? " gpu-turn" : ""}${share}`;
       const remote = job.remote !== undefined ? ` remote=${job.remote}` : "";
-      const flags = `${gpu}${remote}${job.backfilled ? " backfilled" : ""}`;
+      const alone = job.exclusive !== undefined ? ` exclusive (${job.exclusive.reason})` : "";
+      const flags = `${gpu}${alone}${remote}${job.backfilled ? " backfilled" : ""}`;
       // The machine's available memory at the grant: the compiler server that builds share holds memory no budget
       // counts, and the log shows how low it gets while builds overlap
       const available = `available ${Math.round(process.availableMemory() / 1048576)} MB`;
@@ -613,9 +669,15 @@ export class JobServer {
     const compiles = compilesField(message);
     const resource = resourceField(message);
     const gpuTurn = message.gpuTurn === true;
-    const share = gpuTurn ? shareField(message) : undefined;
+    // A record whose reason cannot be read still runs alone (a request with one is refused before it gets here)
+    const asked = exclusiveField(message);
+    const exclusive =
+      asked.kind === "run" ? asked.run : asked.kind === "bad" ? { reason: "(unreadable reason)" } : undefined;
+    const parent = idField(message, "parent");
+    const company = idField(message, "company");
+    const share = gpuTurn && exclusive === undefined ? shareField(message) : undefined;
     const shareReason = gpuTurn ? shareReasonField(message, share) : undefined;
-    const offload = offloadField(message);
+    const offload = exclusive !== undefined ? "never" : offloadField(message);
     const remote = remoteField(message);
     const quarantine = quarantineField(message);
     const remoteEstimates = new Map<string, Estimate | null>();
@@ -652,6 +714,9 @@ export class JobServer {
       ...(resource !== undefined ? { resource } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),
+      ...(parent !== null ? { parent } : {}),
+      ...(exclusive !== undefined ? { exclusive } : {}),
+      ...(company !== null ? { company } : {}),
       ...(offload !== undefined ? { offload } : {}),
       ...(remote !== undefined ? { remote } : {}),
       ...(remoteEstimates.size > 0 ? { remoteEstimates } : {}),
@@ -818,8 +883,21 @@ export class JobServer {
       }
     }
     this.announce(scheduler.grant());
+    this.noteCompany();
     this.store.persist();
     this.startProbes();
+  }
+
+  /** Tells the client of the running exclusive job, once, that another job runs beside it. */
+  private noteCompany(): void {
+    const job = this.scheduler.running.find((other) => other.exclusive !== undefined);
+    const other = job !== undefined && job.company === undefined ? this.scheduler.companyOf(job) : undefined;
+    if (job === undefined || other === undefined) {
+      return;
+    }
+    job.company = other.id;
+    this.log(`${formatJobId(job.id)} is exclusive, but ${formatJobId(other.id)} runs beside it: ${other.command}`);
+    this.tell(job, { type: "not-alone", id: job.id, other: other.id });
   }
 
   /**

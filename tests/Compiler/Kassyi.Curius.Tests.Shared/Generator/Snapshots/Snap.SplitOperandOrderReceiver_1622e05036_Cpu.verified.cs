@@ -9838,7 +9838,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) {
+__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }
@@ -10221,7 +10221,7 @@ if(__curius_ctx->__curius_warp_temp_0==0u)
 __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) {
+__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }
@@ -10648,7 +10648,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) {
+__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }
@@ -11047,7 +11047,7 @@ if(__curius_ctx->__curius_warp_temp_0==0u)
 __curius_state = -1;return;
 }
 __curius_ctx->__curius_id_1_t=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) {
+__curius_ctx->__curius_id_2_twice=[&](int __curius_id_3_v) -> int {
 int __curius_id_4_y = __curius_mul_i32(__curius_id_3_v,2);
 return __curius_id_4_y;
 }

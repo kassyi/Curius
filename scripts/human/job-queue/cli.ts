@@ -21,6 +21,7 @@ import {
   type Policy,
   type ShellName,
 } from "./constants.ts";
+import { isExclusiveText } from "./exclusive.ts";
 import { parseJobRef, type JobRef } from "./job-id.ts";
 import { run, usageError, type RunOptions } from "./client.ts";
 import {
@@ -30,6 +31,7 @@ import {
   changePriority,
   pause,
   place,
+  releaseExclusive,
   resolveJobRef,
   resume,
   startNow,
@@ -51,7 +53,7 @@ const Usage = [
   "Usage:",
   "  node scripts/human/job-queue.js run [--weight <n>] [--gpu | --gpu-exclusive] [--local | --remote]",
   "                                       [--after <id> [--keep-if-failed]] [--shell <name>] [--timeout-minutes <n>]",
-  '                                       -- "<command>"',
+  '                                       [--exclusive --reason "<why>"] -- "<command>"',
   "  node scripts/human/job-queue.js status [<id>] [--here] [--json | --watch | --accuracy]",
   "  node scripts/human/job-queue.js wait <id> [--json]",
   "  node scripts/human/job-queue.js cancel <id>",
@@ -61,8 +63,9 @@ const Usage = [
   "  node scripts/human/job-queue.js start <id>",
   "  node scripts/human/job-queue.js pause [--until-idle]",
   "  node scripts/human/job-queue.js resume",
+  "  node scripts/human/job-queue.js release-exclusive <id> --force",
   "  node scripts/human/job-queue.js mode [auto | fixed [<n>]]",
-  '  node scripts/human/job-queue.js priority ["<chat>" <n> | --session <id> <n> | --clear]',
+  '  node scripts/human/job-queue.js priority ["<chat>" <n> | --session <id> <n> | --session <id> --from <id> | --clear]',
   "  node scripts/human/job-queue.js stop",
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
   "  node scripts/human/job-queue.js serve [--slots <n>] [--memory-mb <n>] [--policy hrrn|backfill|fifo]",
@@ -83,6 +86,11 @@ const Usage = [
   "            --gpu-exclusive        --gpu, and the run uses the GPU alone. A command that --gpu would share or judge",
   "                                   is refused unless --exclusive-reason names why the GPU is needed alone.",
   "            --exclusive-reason <w> With --gpu-exclusive: the word (a-z, 0-9, _, -; for example timing) for the log.",
+  "            --exclusive            Run with no other job on this machine, on every slot (a timing of the CPU; with",
+  "                                   --gpu, of the GPU on a quiet machine). Nothing new starts from the moment it is",
+  "                                   queued; it runs once the running jobs have ended, and the queue goes on by",
+  "                                   itself after it, whatever its outcome. Several run one after the other.",
+  "            --reason <text>        With --exclusive: why, on one short line; everybody who waits sees it.",
   "            --local                Run on this machine; disable transparent remote CPU offload.",
   "            --remote               Require execution on a configured remote CPU worker (fails if ineligible).",
   "            --after <id>           Start only after job <id> has ended. When it failed, was cancelled or its",
@@ -116,6 +124,10 @@ const Usage = [
   "            job queued meanwhile waits in its place. start <id> still works, a GPU turn too. The pause survives a",
   "            scheduler restart. --until-idle then waits until no job runs and exits 0 (pause --until-idle && stop).",
   "resume      Lifts the pause; the waiting jobs are granted as usual.",
+  "release-exclusive",
+  "            Lets other jobs run beside a running --exclusive job, which goes on; its caller is warned. While such a",
+  "            job runs or is about to, pause, resume, start and stop are refused. cancel <id> ends it, or takes a",
+  "            waiting one out.",
   "mode        How many jobs that take memory (builds, test runs) run at once, within the slots. fixed <n>: at most n",
   "            beside those of start <id> and of the GPU turns; without a number the last one (at first " +
     `${DefaultFixedJobs}).`,
@@ -128,6 +140,8 @@ const Usage = [
   "            names none), slots and GPU turns apart; none starves, a job moved by hand still goes first, and running",
   "            jobs are left alone. The last priority takes a chat's own away, --clear every chat's. Kept across",
   "            restarts; priority alone lists them with who set them. --session takes a session id for the name.",
+  "            --from hands the priority of that session over to the one of --session, which keeps one of its own;",
+  "            chat-registry.js set --replace does this when a chat takes over from another.",
   "stop        Stops the scheduler; running jobs keep running and register with the next one.",
   "remote-reset",
   "            Terminates stuck build/test processes on a remote worker (or all enabled remotes) over SSH and clears",
@@ -164,6 +178,7 @@ const Modes = [
   "start",
   "pause",
   "resume",
+  "release-exclusive",
   "mode",
   "priority",
   "stop",
@@ -183,6 +198,11 @@ interface Options extends RunOptions {
   here: boolean;
   accuracy: boolean;
   untilIdle: boolean;
+  /** run --exclusive; the reason is in `reason`. */
+  alone: boolean;
+  reason: string | null;
+  /** release-exclusive --force. */
+  force: boolean;
   /** mode: what to switch to; "" to show it. */
   grantMode: GrantModeName | "";
   /** mode fixed <n>; 0 for the number kept by the scheduler. */
@@ -191,6 +211,8 @@ interface Options extends RunOptions {
   priorityArgs: string[];
   /** priority --session: the chat by its session id; empty when it is named. */
   prioritySession: string;
+  /** priority --from: the session whose priority the chat of --session takes over; empty for none. */
+  priorityFrom: string;
   /** priority --clear: takes every chat's priority away. */
   clearPriorities: boolean;
   /** serve --gpu-slots: the shared slots of the GPU resource; 0 for the configuration's. */
@@ -284,10 +306,14 @@ export function parseArgs(argv: string[]): Options {
     here: false,
     accuracy: false,
     untilIdle: false,
+    alone: false,
+    reason: null,
+    force: false,
     grantMode: "",
     fixedJobs: 0,
     priorityArgs: [],
     prioritySession: "",
+    priorityFrom: "",
     clearPriorities: false,
     jobRef: null,
     jobId: 0,
@@ -320,7 +346,7 @@ export function parseArgs(argv: string[]): Options {
         usageError(`Unexpected ${arg}.`);
       }
       options.mode = arg;
-      if (arg === "wait" || arg === "cancel" || arg === "move" || arg === "set-weight" || arg === "start") {
+      if (["wait", "cancel", "move", "set-weight", "start", "release-exclusive"].includes(arg)) {
         options.jobRef = parseRef(arg, own[++i]);
         options.jobId = options.jobRef.kind === "exact" ? options.jobRef.id : 0;
       }
@@ -370,6 +396,12 @@ export function parseArgs(argv: string[]): Options {
           usageError("--session needs a session id.");
         }
         break;
+      case "--from":
+        options.priorityFrom = own[++i] ?? "";
+        if (options.priorityFrom === "") {
+          usageError("--from needs a session id.");
+        }
+        break;
       case "--clear":
         options.clearPriorities = true;
         break;
@@ -395,6 +427,15 @@ export function parseArgs(argv: string[]): Options {
         options.exclusiveReason = word;
         break;
       }
+      case "--exclusive":
+        options.alone = true;
+        break;
+      case "--reason":
+        options.reason = own[++i] ?? "";
+        break;
+      case "--force":
+        options.force = true;
+        break;
       case "--local":
         options.local = true;
         break;
@@ -510,14 +551,17 @@ export function parseArgs(argv: string[]): Options {
   if (options.untilIdle && options.mode !== "pause") {
     usageError("--until-idle goes with pause alone.");
   }
-  if (options.mode !== "priority" && (options.prioritySession !== "" || options.clearPriorities)) {
-    usageError("--session and --clear go with priority alone.");
+  const { priorityArgs, prioritySession, priorityFrom, clearPriorities } = options;
+  if (options.mode !== "priority" && (prioritySession !== "" || priorityFrom !== "" || clearPriorities)) {
+    usageError("--session, --from and --clear go with priority alone.");
   }
   if (options.mode === "priority") {
-    const { priorityArgs, prioritySession, clearPriorities } = options;
-    const wanted = clearPriorities ? [0] : prioritySession !== "" ? [1] : [0, 2];
+    if (priorityFrom !== "" && (prioritySession === "" || prioritySession === priorityFrom)) {
+      usageError("--from needs --session with another session id, that of the chat that takes over.");
+    }
+    const wanted = clearPriorities || priorityFrom !== "" ? [0] : prioritySession !== "" ? [1] : [0, 2];
     if (!wanted.includes(priorityArgs.length) || (clearPriorities && prioritySession !== "")) {
-      usageError('priority takes "<chat>" <n>, --session <id> <n>, --clear, or nothing.');
+      usageError('priority takes "<chat>" <n>, --session <id> <n>, --session <id> --from <id>, --clear, or nothing.');
     }
     if (priorityArgs.length > 0) {
       parsePositive("priority", priorityArgs[priorityArgs.length - 1]);
@@ -534,6 +578,35 @@ export function parseArgs(argv: string[]): Options {
   }
   if (options.exclusiveReason !== undefined && !options.gpuExclusive) {
     usageError("--exclusive-reason goes with --gpu-exclusive alone.");
+  }
+  if (options.force && options.mode !== "release-exclusive") {
+    usageError("--force goes with release-exclusive alone.");
+  }
+  if ((options.alone || options.reason !== null) && options.mode !== "run") {
+    usageError("--exclusive and --reason go with run alone.");
+  }
+  if (options.reason !== null && !options.alone) {
+    usageError("--reason goes with --exclusive alone (--gpu-exclusive takes --exclusive-reason).");
+  }
+  if (options.alone) {
+    if (!isExclusiveText(options.reason)) {
+      usageError(
+        '--exclusive needs --reason "<why>": one line of at most 120 characters, shown to everybody who waits.',
+      );
+    }
+    if (options.weight > 0) {
+      usageError("--weight cannot be used with --exclusive, which takes every slot.");
+    }
+    if (options.remote) {
+      usageError("--remote cannot be used with --exclusive, which is about this machine.");
+    }
+    options.exclusive = { reason: options.reason.trim() };
+    options.local = true;
+    if (options.gpu) {
+      // No other job runs beside it, so there is nothing to share the GPU with
+      options.gpuExclusive = true;
+      options.exclusiveReason ??= "whole-machine";
+    }
   }
   if (options.remote && options.gpu) {
     usageError("--remote cannot be used with --gpu or --gpu-exclusive.");
@@ -575,6 +648,7 @@ export async function main(argv: string[]): Promise<void> {
     if (
       options.mode === "run" ||
       options.mode === "priority" ||
+      options.mode === "release-exclusive" ||
       (options.mode === "status" && options.watch) ||
       options.mode === "screenshots" ||
       options.mode === "remote-reset"
@@ -657,6 +731,9 @@ export async function main(argv: string[]): Promise<void> {
       case "resume":
         await resume(options.port);
         break;
+      case "release-exclusive":
+        await releaseExclusive(options.port, plugins, options.jobId, options.force);
+        break;
       case "mode":
         await changeMode(options.port, options.grantMode, options.fixedJobs);
         break;
@@ -667,6 +744,7 @@ export async function main(argv: string[]): Promise<void> {
           ...(name !== undefined ? { name } : {}),
           ...(options.prioritySession !== "" ? { session: options.prioritySession } : {}),
           ...(level !== undefined ? { level: Number(level) } : {}),
+          ...(options.priorityFrom !== "" ? { from: options.priorityFrom } : {}),
           ...(options.clearPriorities ? { clear: true as const } : {}),
         });
         break;

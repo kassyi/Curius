@@ -51,9 +51,9 @@ internal static class DeconstructionTargets
                 DeconstructionTargetKind.InPlace,
             IdentifierNameSyntax name => ClassifyName(name, model),
             MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or InvocationExpressionSyntax
-                or ConditionalExpressionSyntax => ClassifyLocation(target, model),
+                or ConditionalExpressionSyntax => ClassifyLocation(target, leaf, model),
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } =>
-                ClassifyLocation(target, model),
+                ClassifyLocation(target, leaf, model),
             _ => DeconstructionTargetKind.Unknown
         };
     }
@@ -141,7 +141,9 @@ internal static class DeconstructionTargets
             _ => DeconstructionTargetKind.Unknown
         };
 
-    private static DeconstructionTargetKind ClassifyLocation(ExpressionSyntax target, SemanticModel model)
+    // target is leaf without its wrappers (parentheses, x!)
+    private static DeconstructionTargetKind ClassifyLocation(ExpressionSyntax target, ExpressionSyntax leaf,
+        SemanticModel model)
     {
         if (model.GetSafeOperation(target) is not { } operation)
         {
@@ -150,7 +152,7 @@ internal static class DeconstructionTargets
 
         if (!operation.IsVariable())
         {
-            return ClassifyAccessor(target, model);
+            return ClassifyAccessor(target, leaf, model);
         }
 
         // [WHY] A call, a property, a ref conditional or a span indexer selects the variable, so what the statement
@@ -160,12 +162,13 @@ internal static class DeconstructionTargets
             return DeconstructionTargetKind.Reference;
         }
 
-        return HasLocationParts(target) ? DeconstructionTargetKind.ValueParts : DeconstructionTargetKind.InPlace;
+        return ByLocationParts(leaf);
     }
 
     // A property or an indexer without ref return: C# evaluates its receiver and indices first and calls the setter
     // when it stores. A receiver that a call or a ref property selects has no form to bind here
-    private static DeconstructionTargetKind ClassifyAccessor(ExpressionSyntax target, SemanticModel model)
+    private static DeconstructionTargetKind ClassifyAccessor(ExpressionSyntax target, ExpressionSyntax leaf,
+        SemanticModel model)
     {
         var receiver = target switch
         {
@@ -179,18 +182,16 @@ internal static class DeconstructionTargets
             return DeconstructionTargetKind.Unknown;
         }
 
-        return HasLocationParts(target) ? DeconstructionTargetKind.ValueParts : DeconstructionTargetKind.InPlace;
+        return ByLocationParts(leaf);
     }
 
-    // Whether LocationPartSpiller has something to evaluate in the location: an index, an array or a pointer
-    private static bool HasLocationParts(ExpressionSyntax location) => location switch
-    {
-        ParenthesizedExpressionSyntax parenthesized => HasLocationParts(parenthesized.Expression),
-        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member =>
-            HasLocationParts(member.Expression),
-        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } => true,
-        PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => true,
-        ElementAccessExpressionSyntax => true,
-        _ => false
-    };
+    // [WHY] ValueParts is bound by LocationPartSpiller, so the leaf as written (wrappers such as x! included) is
+    // classified by the forms the spiller walks: a form it does not list has no binding and is Unknown
+    private static DeconstructionTargetKind ByLocationParts(ExpressionSyntax leaf) =>
+        LocationPartSpiller.HasParts(leaf) switch
+        {
+            true => DeconstructionTargetKind.ValueParts,
+            false => DeconstructionTargetKind.InPlace,
+            null => DeconstructionTargetKind.Unknown
+        };
 }

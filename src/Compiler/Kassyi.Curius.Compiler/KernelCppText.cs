@@ -8,4 +8,5 @@ internal readonly record struct KernelCppText(
     EquatableArray<string> Includes,
     EquatableArray<ErrorSiteEntry> ErrorSites,
     StateMachineFallback NativeFallback = default,
-    bool RunsOnStack = false);
+    bool RunsOnStack = false,
+    InternalErrorSite? InternalError = null);

@@ -167,6 +167,11 @@ The number of 32-bit words to copy.
 `stream` _IntPtr_<br>
 The optional CUDA stream handle for asynchronous copy operations.
 
+#### Exceptions
+
+`NotSupportedException`<br>
+Thrown when `stream` is capturing a CUDA graph, which would keep the address of `hostData` and not its words.
+
 ## CopyDeviceToHost(UInt32[], IntPtr, Int32, IntPtr)
 
 Copies limb data from device global memory to host memory and waits until the data has arrived.

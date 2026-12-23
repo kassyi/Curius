@@ -16,7 +16,7 @@ Attributes for marking kernels, device functions, and optimizing parameters.
 - [GpuDeviceFunctionAttribute](GpuDeviceFunctionAttribute.md): Marks a C# method to be transpiled into a GPU-callable device function.
 - [CudaImportAttribute](CudaImportAttribute.md): Imports an external CUDA kernel or device function defined in a separate CUDA module.
 - [GpuConstexprAttribute](ConstantAttribute.md): Marks a kernel parameter as an Ahead-Of-Time (AOT) compile-time constant.
-- [GpuReadOnlyAttribute](GpuReadOnlyAttribute.md): Marks a kernel parameter, field, or property with the `const` qualifier.
+- [GpuReadOnlyAttribute](GpuReadOnlyAttribute.md): Marks a kernel parameter, field, or property whose array the kernel promises not to write during the launch.
 - [AdvancedMappingAttributes](AdvancedMappingAttributes.md): Advanced intrinsic and operator mapping attributes.
 - [ParameterInteropAttributes](ParameterInteropAttributes.md): Attributes for controlling memory transfer and ownership.
 - [GpuResourceAttribute](GpuResourceAttribute.md): Marks a class or struct as a GPU resource managed via `IGpuResourceScope`.

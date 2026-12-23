@@ -13,7 +13,7 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// <param name="CudaSource">The CUDA source of the kernel.</param>
 /// <param name="CppSource">The C++ source of the kernel.</param>
 /// <param name="ManagedCSharpSource">The managed fallback of the kernel.</param>
-/// <param name="InternalError">The exception that stopped the transpilation (CURI0048), or empty.</param>
+/// <param name="InternalError">The exception that stopped the transpilation and where it was at (CURI0048), or null.</param>
 /// <param name="ErrorSites">
 /// The source locations of the run-time error sites of the kernel, which the class reports by site ID.
 /// </param>
@@ -28,7 +28,7 @@ internal readonly record struct KernelEmission(
     string CudaSource,
     string CppSource,
     string ManagedCSharpSource,
-    string InternalError,
+    InternalErrorSite? InternalError,
     EquatableArray<ErrorSiteEntry> ErrorSites = default,
     string ManagedStackSource = "")
 {

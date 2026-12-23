@@ -215,4 +215,361 @@ public static partial class SplitOperandOrderTargetDifferentialKernels
         (x, y) = (Warp.ShuffleSync(Full, t, t), 2);
         result[t] = x * 10 + y;
     }
+    // [WHY] The state machine leaves a reference target in place; a later target with a split must not be
+    // evaluated before it. Every shuffle reads the calling lane, so result[t] ends as t + 1 in each kernel
+
+    // A reference target writes the index of a later target that holds a split: a[t] gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallBeforeLaterSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Element(a, i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforeLaterSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Element(a, i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // The same with a target without a split between them: a[t] gets the 3, b[t + 1] the 1, a[t + 32] the 7
+    [GpuKernel]
+    public static void RefCallBeforePlainAndSplitTargetsKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Element(a, i++), b[i * 1], a[t + 32 + Warp.ShuffleSync(Full, 0, t)]) = (3, 1, 7);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforePlainAndSplitTargetsWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Element(a, i++), b[i * 1], a[t + 32 + Warp.ShuffleSync(Full, 0, t)]) = (3, 1, 7);
+        result[t] = i;
+    }
+
+    // A field of a reference target: cells[t].F gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallFieldBeforeLaterSplitKernel(RefTargetCell[] cells, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (CellAt(cells, i++).F, b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallFieldBeforeLaterSplitWithMaskKernel(RefTargetCell[] cells, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (CellAt(cells, i++).F, b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // A ref conditional target whose condition writes the index of a later target: a[t] gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefConditionalBeforeLaterSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        ((i++ >= 0 ? ref a[t] : ref b[t]), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalBeforeLaterSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        ((i++ >= 0 ? ref a[t] : ref b[t]), b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // The later split is a call that reaches a barrier: a[t] gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallBeforeLaterBarrierKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Element(a, i++), b[i + BarrierThenReturn(0)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallBeforeLaterBarrierWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Element(a, i++), b[i + BarrierThenReturn(0)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // An element target before the reference: a[t] gets the 2, a[t + 32] the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void RefCallAfterElementBeforeLaterSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (a[i], Element(a, 32 + i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (2, 3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void RefCallAfterElementBeforeLaterSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (a[i], Element(a, 32 + i++), b[i + Warp.ShuffleSync(Full, 0, t)]) = (2, 3, 1);
+        result[t] = i;
+    }
+
+    // A null-forgiving target is the variable it encloses: its index is evaluated before the value and the later
+    // target, so a[t] gets the 3 and b[t + 1] the 1
+    [GpuKernel]
+    public static void NullForgivingElementBeforeLaterTargetKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (a[i++]!, b[i]) = (Warp.ShuffleSync(Full, 3, t), 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingElementBeforeLaterTargetWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (a[i++]!, b[i]) = (Warp.ShuffleSync(Full, 3, t), 1);
+        result[t] = i;
+    }
+
+    // The same with parentheses inside the null-forgiving operator
+    [GpuKernel]
+    public static void ParenthesizedNullForgivingElementBeforeLaterTargetKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        ((a[i++])!, b[i]) = (Warp.ShuffleSync(Full, 3, t), 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void ParenthesizedNullForgivingElementBeforeLaterTargetWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        ((a[i++])!, b[i]) = (Warp.ShuffleSync(Full, 3, t), 1);
+        result[t] = i;
+    }
+
+    // The value writes the index of a null-forgiving target after C# has read it: a[t] gets the 3
+    [GpuKernel]
+    public static void NullForgivingElementBeforeValueWriteKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (a[i]!, b[t + 1]) = ((i += 1) * 0 + Warp.ShuffleSync(Full, 3, t), 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingElementBeforeValueWriteWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (a[i]!, b[t + 1]) = ((i += 1) * 0 + Warp.ShuffleSync(Full, 3, t), 1);
+        result[t] = i;
+    }
+
+    // A null-forgiving target before a later target with a split: a[t] gets the 3, b[t + 1] the 1
+    [GpuKernel]
+    public static void NullForgivingElementBeforeLaterSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (a[i++]!, b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingElementBeforeLaterSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (a[i++]!, b[i + Warp.ShuffleSync(Full, 0, t)]) = (3, 1);
+        result[t] = i;
+    }
+
+    // A null-forgiving ref argument is the variable it encloses: its index is evaluated before the split of the later
+    // argument, so a[t] gets the 3
+    [GpuKernel]
+    public static void NullForgivingRefArgumentBeforeSplitKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        Store(ref a[i++]!, Warp.ShuffleSync(Full, 3, t) + i - t - 1);
+        b[i] = 1;
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingRefArgumentBeforeSplitWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        Store(ref a[i++]!, Warp.ShuffleSync(Full, 3, t) + i - t - 1);
+        b[i] = 1;
+        result[t] = i;
+    }
+
+    // The same for a call that suspends: a resume must not evaluate the index again
+    [GpuKernel]
+    public static void NullForgivingRefArgumentOfSuspendingCallKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        StoreAfterBarrier(ref a[i++]!, 3);
+        b[i] = 1;
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingRefArgumentOfSuspendingCallWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        StoreAfterBarrier(ref a[i++]!, 3);
+        b[i] = 1;
+        result[t] = i;
+    }
+
+    // An in parameter is given the variable without the keyword too: the callee reads the 3 that it stores in a[t]
+    [GpuKernel]
+    public static void NullForgivingInArgumentOfSuspendingCallKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        b[t + 1] = StoreAndRead(a[i++]!, a, t) - 2;
+        result[t] = i;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingInArgumentOfSuspendingCallWithMaskKernel(int[] a, int[] b, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        b[t + 1] = StoreAndRead(a[i++]!, a, t) - 2;
+        result[t] = i;
+    }
+
+    [GpuDeviceFunction]
+    private static void Store(ref int target, int value) => target = value;
+
+    [GpuDeviceFunction]
+    private static void StoreAfterBarrier(ref int target, int value)
+    {
+        Gpu.SyncThreads();
+        target = value;
+    }
+
+    [GpuDeviceFunction]
+    private static int StoreAndRead(in int source, int[] array, int index)
+    {
+        Gpu.SyncThreads();
+        array[index] = 3;
+        return source;
+    }
+
+    [GpuDeviceFunction]
+    private static ref int Element(int[] array, int index) => ref array[index];
+
+    [GpuDeviceFunction]
+    private static ref RefTargetCell CellAt(RefTargetCell[] cells, int index) => ref cells[index];
+
+    [GpuDeviceFunction]
+    private static int BarrierThenReturn(int value)
+    {
+        Gpu.SyncThreads();
+        return value;
+    }
+}
+
+/// <summary>A cell whose field a reference target selects.</summary>
+public struct RefTargetCell
+{
+    public int F;
 }

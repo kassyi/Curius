@@ -1488,7 +1488,7 @@ finally
 public const string StaticLocalFunctionConstKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalConstAcrossBarrierKernels__StaticLocalFunctionConstKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = (int)threadIdx.x;
-auto __curius_id_3_F = [&]() {
+auto __curius_id_3_F = [&]() -> int {
 return 6;
 }
 ;
@@ -2363,12 +2363,12 @@ finally
 public const string MovedLocalFunctionConstKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalConstAcrossBarrierKernels__MovedLocalFunctionConstKernel(CuriusArray<unsigned int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_tid = (int)threadIdx.x;
-auto __curius_id_3_F = [&]() {
+auto __curius_id_3_F = [&]() -> unsigned int {
 unsigned int __curius_id_4_x = 2U;
 return __curius_id_4_x;
 }
 ;
-auto __curius_id_5_G = [&](int __curius_id_6_v) {
+auto __curius_id_5_G = [&](int __curius_id_6_v) -> int {
 return __curius_id_6_v;
 }
 ;
@@ -2937,11 +2937,11 @@ finally
 public const string ConstInsideLocalFunctionKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__LocalConstAcrossBarrierKernels__ConstInsideLocalFunctionKernel(CuriusArray<int> __curius_id_0_result, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_1_tid = (int)threadIdx.x;
-auto __curius_id_2_F = [&](int __curius_id_3_v) {
+auto __curius_id_2_F = [&](int __curius_id_3_v) -> int {
 return __curius_add_i32(__curius_id_3_v,7);
 }
 ;
-auto __curius_id_5_g = [&](int __curius_id_6_v) {
+auto __curius_id_5_g = [&](int __curius_id_6_v) -> int {
 return __curius_add_i32(__curius_id_6_v,1);
 }
 ;

@@ -21,15 +21,15 @@ namespace Kassyi.Curius.Generated
 internal static class CuriusSharedCpuDeviceCode
 {
 public const string Source = @"struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier;
-template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<const int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output, __curius_frame_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier* __curius_ctx, TRoot* __curius_root);
+template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output, __curius_frame_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier* __curius_ctx, TRoot* __curius_root);
 
 struct __curius_frame_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier {
 int __curius_state = 0;
-CuriusArray<const int> __curius_id_0_source;
+CuriusArray<int> __curius_id_0_source;
 CuriusArray<int> __curius_id_1_output;
 int __curius_id_2_tid;
 };
-template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<const int> __curius_in___curius_id_0_source, CuriusArray<int> __curius_in___curius_id_1_output, __curius_frame_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier* __curius_ctx, TRoot* __curius_root){
+template <typename TRoot> inline bool __curius_fn_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier(CuriusArray<int> __curius_in___curius_id_0_source, CuriusArray<int> __curius_in___curius_id_1_output, __curius_frame_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__CopyAfterBarrier* __curius_ctx, TRoot* __curius_root){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_root->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_root->__curius_yielded_for_block_barrier
@@ -274,7 +274,7 @@ public const string FieldArgumentKernel_Source = @"#ifndef __CURIUS_STRUCT___cur
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 CuriusArray<int> __curius_mb_Output;
 }
 ;
@@ -625,12 +625,12 @@ int __curius_state = 0;
 __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel* __curius_all_contexts = nullptr;
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
-CuriusArray<const int> __curius_id_0_source;
+CuriusArray<int> __curius_id_0_source;
 CuriusArray<int> __curius_id_1_output;
 CuriusArray<int> __curius_id_2_view;
 int __curius_id_3_tid;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel(const CuriusArray<const int>& __curius_in___curius_id_0_source, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel(const CuriusArray<int>& __curius_in___curius_id_0_source, const CuriusArray<int>& __curius_in___curius_id_1_output, __curius_context_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -662,7 +662,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<const int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__ReadOnlyArraySuspensionKernels__HoistedLocalKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_source, CuriusArray<int> __curius_id_1_output)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;
@@ -957,7 +957,7 @@ public const string ChainedLocalKernel_Source = @"#ifndef __CURIUS_STRUCT___curi
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Core__ReadOnlySuspensionContext
 {
-CuriusArray<const int> __curius_mb_Source;
+CuriusArray<int> __curius_mb_Source;
 CuriusArray<int> __curius_mb_Output;
 }
 ;

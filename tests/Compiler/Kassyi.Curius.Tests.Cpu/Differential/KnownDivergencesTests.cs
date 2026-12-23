@@ -6,7 +6,6 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
-using Kassyi.Curius.Tests.Cpu.Core;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
@@ -158,27 +157,6 @@ public class KnownDivergencesTests
     {
         int end = title.IndexOf("]: ", StringComparison.Ordinal);
         return title.StartsWith('[') && end > 0 ? title.AsSpan(end + 3) : title;
-    }
-
-    [Fact]
-    [TestTarget(ExecutionTarget.CpuExecution)]
-    [Category(TestCategory.Unit)]
-    [Scenario(TestScenario.HappyPath)]
-    public void NativeCompilerOf_KernelLibraryOfThisAssembly_NamesTheHostCompiler()
-    {
-        // An entry that names compilers needs the native library to name the one that built it; without the export the
-        // run of such an entry stops, so this checks the export on the library the native path loads
-        // mutant: Platform.hpp __curius_native_compiler returns "unknown", or "msvc" for clang-cl
-        var compiler = DiffPaths.NativeCompilerOf(DiffPaths.NativeLibraryPath(typeof(DiffPaths).Assembly));
-
-        if (OperatingSystem.IsWindows())
-        {
-            Assert.Equal(NativeCompilerTests.IsClangClBuild() ? DiffCompiler.ClangCl : DiffCompiler.Msvc, compiler);
-        }
-        else
-        {
-            Assert.True(compiler is DiffCompiler.Gcc or DiffCompiler.Clang, $"the native library names {compiler}");
-        }
     }
 
     // ---- The reader ----

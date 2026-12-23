@@ -34,7 +34,8 @@ internal static class ObjectCreationHelper
                 return;
             }
 
-            if (SharedMemoryCreationLift.TryAppend(node, ref context))
+            if (SharedMemorySiteKey.TryFailOutsideBody(node, ref context) ||
+                SharedMemoryCreationLift.TryAppend(node, ref context))
             {
                 return;
             }
@@ -51,6 +52,18 @@ internal static class ObjectCreationHelper
         var constructor = RebindConstructor(typeSymbol,
             context.Query.SemanticModel.GetSymbol(node) as IMethodSymbol ??
             FindSubstitutedParameterlessConstructor(node, typeSymbol, ref context));
+
+        // A params constructor called with its arguments written one by one has no array to pass; the declaration of the
+        // parameter is CURI0034, which the analyzer reports only for the code that the kernel reaches
+        if (argumentList is not null && constructor is not null &&
+            ArgumentMatchingHelper.FindExpandedParamsArgument(argumentList.Arguments, constructor, node,
+                context.Query.SemanticModel) is { } expanded)
+        {
+            context.Reporter.Fail(CuriusDiagnostics.ParamsModifierNotSupported, expanded,
+                constructor.Parameters[constructor.Parameters.Length - 1].Name, typeSymbol.Name);
+            context.Visitor.AppendUnsupportedPlaceholder(node);
+            return;
+        }
 
         // IsSupportedObjectCreation leaves only a struct here
         if (initializer != null)

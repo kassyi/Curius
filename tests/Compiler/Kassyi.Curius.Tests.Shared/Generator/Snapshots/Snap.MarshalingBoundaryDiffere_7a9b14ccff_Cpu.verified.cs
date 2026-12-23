@@ -6742,7 +6742,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundary
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel(const int* __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<const int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe, __curius_context_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel(const int* __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe, __curius_context_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -6788,7 +6788,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, const int* __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<const int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Differential__MarshalingBoundaryDifferentialKernels__MultiRefScalarAndRawPointerKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, const int* __curius_id_0_inScalar, int* __curius_id_1_refA, int* __curius_id_2_refB, float* __curius_id_3_refF, int* __curius_id_4_outSum, int* __curius_id_5_pValid, int* __curius_id_6_pNull, int __curius_id_7_constFactor, CuriusArray<int> __curius_id_8_roTable, CuriusArray<int> __curius_id_9_probe)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;

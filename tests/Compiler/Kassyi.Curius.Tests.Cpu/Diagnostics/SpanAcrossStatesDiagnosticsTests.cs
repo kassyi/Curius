@@ -29,12 +29,14 @@ public class SpanAcrossStatesDiagnosticsTests
         // mutant: OutParameterSplit.IsWrittenBeforeASplit always false -> the out of a suspending call is
         // always a write, and the three suspending out forms are not reported
         // mutant: SpanAcrossStates.EventWalker.VisitBlock without the early return -> UsedInOtherBranch is reported
+        // mutant: SpanAcrossStates.StateEvents.AddJump recording every jump before the first access -> the span of
+        // WrittenBeforeTheJumpIntoALoop, written before its goto case, is reported
         // Declared before a loop that has a barrier (the analyzer reports it, so the generator does not repeat it),
         // written through out by a suspending call whose callee writes it and then splits (before its barrier, before a
         // nested suspending call, or before a barrier on one branch), and live only across a reconvergence point; the
         // other spans are written by a callee after its last barrier, declared in a loop body, created again after a
-        // barrier, written through out by a call that does not suspend, or used only on the branch without the barrier,
-        // and are not reported
+        // barrier, written through out by a call that does not suspend, used only on the branch without the barrier, or
+        // written before the goto case that leads to the state that reads them, and are not reported
         Assert.Equal(
             [
                 (DiagnosticOrigin.Analyzer, 18, 19, 18, 22),

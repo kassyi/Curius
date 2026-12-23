@@ -6,8 +6,8 @@ using Kassyi.Curius.Runtime;
 namespace Kassyi.Curius.Tests.Shared.Core;
 
 /// <summary>
-/// A <c>[GpuReadOnly]</c> array has const elements on the device, while C# converts it to every array and span type of
-/// its element: each conversion builds and reads the array's elements on every path (#1709, #1071).
+/// C# converts a <c>[GpuReadOnly]</c> array to every array and span type of its element: each conversion builds and
+/// reads the array's elements on every path (#1709, #1071).
 /// </summary>
 [Category(TestCategory.Syntax)]
 [TestTarget(ExecutionTarget.GpuExecution)]

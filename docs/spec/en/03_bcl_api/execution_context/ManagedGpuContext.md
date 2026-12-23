@@ -52,9 +52,9 @@ public static class ManagedGpuContext
 
 | Name | Description |
 | --- | --- |
-| [InitializeGrid(int)](#initializegridint) | Initializes or resets the shared memory arrays for the entire grid execution. |
-| `InitializeGrid(int, uint)` | Initializes grid execution with static shared memory byte size. |
-| `InitializeGrid(int, uint, bool)` | Initializes grid execution with static shared memory size and phase execution policy. |
+| [InitializeGrid(long)](#initializegridlong) | Initializes or resets the shared memory arrays for the entire grid execution. |
+| `InitializeGrid(long, uint)` | Initializes grid execution with static shared memory byte size. |
+| `InitializeGrid(long, uint, bool)` | Initializes grid execution with static shared memory size and phase execution policy. |
 | `EndGrid()` | Ends the grid: releases the dynamic shared memory of the blocks and gives the host thread back the GPU thread context it had when `InitializeGrid` ran. |
 | [AllocateSharedMemory\<T\>(ulong, int)](#allocatesharedmemorytulong-int) | Returns the shared memory of a `SharedMemory<T>` declaration in the current block. |
 | `AllocateDynamicSharedMemory<T>(ulong, int, string)` | Allocates dynamic shared memory at a specific declaration site. |
@@ -64,18 +64,22 @@ public static class ManagedGpuContext
 | `WarpCanRun(int, int)` | Checks whether a warp thread lane can execute in the given round. |
 | `WarpStall(int)` | Returns an exception indicating an unresolved warp deadlock or stall. |
 
-## InitializeGrid(int)
+## InitializeGrid(long)
 
 Initializes or resets the shared memory arrays for the entire grid execution.
 
 ```csharp
-public static void InitializeGrid(int totalBlocks);
+public static void InitializeGrid(long totalBlocks);
 ```
 
 #### Parameters
 
-`totalBlocks` _int_<br>
-The total number of blocks in the grid.
+`totalBlocks` _long_<br>
+The total number of blocks in the grid. A negative value throws `ArgumentOutOfRangeException`.
+
+#### Remarks
+
+Blocks that run to completion one at a time (every kernel except a cooperative one) reuse one set of static shared memory regions and one dynamic shared memory array: the first access of a block to a declaration starts that block over, and the contents of the previous block are not cleared. The blocks of a cooperative kernel are all running at once, so each keeps its own regions.
 
 ## AllocateSharedMemory\<T\>(ulong, int)
 

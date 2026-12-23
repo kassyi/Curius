@@ -13,7 +13,9 @@ import {
   shareField,
   shareReasonField,
   type Incoming,
+  type ServerMessage,
 } from "./protocol.ts";
+import { exclusiveField } from "./exclusive.ts";
 import type { Connection, MessageHandler } from "./server-connection.ts";
 import type { ServerJob } from "./server-job.ts";
 import {
@@ -81,6 +83,11 @@ function register(connection: Connection, message: Incoming, type: "request" | "
   }
 }
 
+function adoptedMessage(job: ServerJob): ServerMessage {
+  const alone = job.exclusive !== undefined ? { exclusive: true as const } : {};
+  return { type: "adopted", id: job.id, protocol: ProtocolVersion, ...alone };
+}
+
 /** The client's own record gets the new connection; its weight, place and dependency stay the server's. */
 function rebind(
   connection: Connection,
@@ -130,13 +137,21 @@ function rebind(
     server.log(`re-bind ${formatJobId(job.id)}: remote ${previousRemote ?? "local"} -> ${incomingRemote ?? "local"}`);
   }
   server.log(`re-bind ${formatJobId(job.id)} (${job.phase}) pid ${job.pid}: ${job.command}`);
+  if (job.phase === "running" && job.exclusive === undefined && exclusiveField(message).kind !== "none") {
+    // It still asks to run alone: it was released (release-exclusive) while its client was away, which was not told.
+    // Before the answer, whose missing `exclusive` would mean an older scheduler
+    send(socket, { type: "released", id: job.id });
+  }
+  if (job.company !== undefined) {
+    send(socket, { type: "not-alone", id: job.id, other: job.company });
+  }
   if (job.phase === "waiting") {
     job.lastPosition = -1;
     send(socket, server.queuedMessage(job));
   } else if (plan.resendGrant) {
     send(socket, server.grantMessage(job));
   } else {
-    send(socket, { type: "adopted", id: job.id, protocol: ProtocolVersion });
+    send(socket, adoptedMessage(job));
   }
   if (plan.resendCancel) {
     send(socket, { type: "cancelled", id: job.id, reason: "cancel requested" });
@@ -149,6 +164,15 @@ function request(connection: Connection, message: Incoming): void {
   const { server, socket } = connection;
   const scheduler = server.scheduler;
   if (connection.job !== null) {
+    return;
+  }
+  const exclusive = exclusiveField(message);
+  if (exclusive.kind === "bad" || (exclusive.kind === "run" && message.gpu === true)) {
+    connection.reply({
+      type: "error",
+      code: "bad-exclusive",
+      message: "an exclusive run needs a reason on one short line, and cannot start inside the GPU lock",
+    });
     return;
   }
   const id = register(connection, message, "request");
@@ -189,6 +213,7 @@ function request(connection: Connection, message: Incoming): void {
   const environment = environmentField(message);
   server.log(
     `queue ${formatJobId(job.id)} weight ${job.weight}${job.gpu ? " gpu" : ""}` +
+      `${job.exclusive !== undefined ? ` exclusive (${job.exclusive.by ?? "no chat"}: ${job.exclusive.reason})` : ""}` +
       `${after !== null ? ` after ${formatJobId(after)}` : ""} pid ${job.pid} cwd ${job.cwd} worktree ${job.worktree}` +
       `${environment !== undefined ? ` env ${environment.hash}` : ""}: ${job.command}`,
   );
@@ -221,7 +246,7 @@ function adopt(connection: Connection, message: Incoming): void {
   server.log(
     `adopt ${formatJobId(job.id)} weight ${job.weight} pid ${job.pid} command ${job.commandPid}: ${job.command}`,
   );
-  send(socket, { type: "adopted", id: job.id, protocol: ProtocolVersion });
+  send(socket, adoptedMessage(job));
   server.idleSince = Date.now();
 }
 

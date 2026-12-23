@@ -49,6 +49,11 @@ internal static class SpilledArguments
         {
             case ParenthesizedExpressionSyntax parenthesized:
                 return IsInSpilledLocationPart(parenthesized.Expression, use, laterParts, arguments, index, model);
+            case PostfixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+            } suppressed:
+                return IsInSpilledLocationPart(suppressed.Operand, use, laterParts, arguments, index, model);
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member:
                 return IsInSpilledLocationPart(member.Expression, use, laterParts, arguments, index, model);
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } pointerMember:
@@ -221,6 +226,12 @@ internal static class SpilledArguments
                 case ParenthesizedExpressionSyntax parenthesized:
                     location = parenthesized.Expression;
                     continue;
+                case PostfixUnaryExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                } suppressed:
+                    location = suppressed.Operand;
+                    continue;
                 case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member
                     when model.GetSymbol(member) is not IPropertySymbol:
                     location = member.Expression;
@@ -237,9 +248,9 @@ internal static class SpilledArguments
 
     // An argument of an in / ref readonly parameter that names a variable. The operation of the expression is the
     // argument's value only when no conversion sits between them; a field of a value is a value, which is copied.
-    // Parentheses have no operation of their own, so the variable inside them is looked up.
+    // Parentheses and x! have no operation of their own, so the variable inside them is looked up.
     private static bool IsVariableOfReadOnlyReference(ArgumentSyntax argument, SemanticModel? model) =>
-        model?.GetSafeOperation(argument.Expression.UnwrapParentheses()) is
+        model?.GetSafeOperation(argument.Expression.UnwrapParenthesesAndNullForgiving()) is
         {
             Parent: IArgumentOperation { Parameter.RefKind: RefKind.In or RefKind.RefReadOnlyParameter }
         } operation &&
@@ -258,6 +269,9 @@ internal static class SpilledArguments
     private static LocationRoot RootOf(ExpressionSyntax location, SemanticModel model) => location switch
     {
         ParenthesizedExpressionSyntax parenthesized => RootOf(parenthesized.Expression, model),
+        // x! is the variable x
+        PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed =>
+            RootOf(suppressed.Operand, model),
         MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } => LocationRoot.Kept,
         MemberAccessExpressionSyntax member => model.GetSymbol(member) is IPropertySymbol
             ? LocationRoot.Selected

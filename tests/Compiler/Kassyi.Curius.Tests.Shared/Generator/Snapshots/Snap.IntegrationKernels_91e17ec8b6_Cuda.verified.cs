@@ -523,8 +523,8 @@ static_assert(offsetof(__curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1C
 #define __CURIUS_STRUCT___curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationInputs__
 struct __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1IntegrationInputs
 {
-CuriusArray<const int> __curius_mb_Integers;
-CuriusArray<const float> __curius_mb_Singles;
+CuriusArray<int> __curius_mb_Integers;
+CuriusArray<float> __curius_mb_Singles;
 __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__Tier1CustomStruct __curius_mb_Config;
 }
 ;
@@ -605,7 +605,7 @@ for(unsigned int __curius_gsl_0 = __curius_grid_stride_start(); __curius_gsl_0 <
 {
 int __curius_id_9_tid = (int)__curius_gsl_0;
 {
-auto __curius_id_10_LocalInlineFunc = [&](int __curius_id_11_x) {
+auto __curius_id_10_LocalInlineFunc = [&](int __curius_id_11_x) -> int {
 return __curius_sub_i32(__curius_add_i32(__curius_id_11_x,5),5);
 }
 ;
@@ -695,7 +695,7 @@ for(auto __curius_id_28_val : __curius_id_26_stackBuf)
 __curius_id_27_stackSum+=__curius_id_28_val;
 }
 __curius_id_19_sum+=__curius_id_27_stackSum+4;
-auto __curius_id_29_multiplier = [&](float __curius_id_30_x, float __curius_id_31_m) {
+auto __curius_id_29_multiplier = [&](float __curius_id_30_x, float __curius_id_31_m) -> float {
 return __curius_id_30_x*__curius_id_31_m;
 }
 ;

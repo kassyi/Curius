@@ -151,7 +151,7 @@ return __curius_id_4_r;
 }
 
 inline __device__ long long __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFunc(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
-auto __curius_id_2_f = [&](int __curius_id_3_x) {
+auto __curius_id_2_f = [&](int __curius_id_3_x) -> long long {
 return (long long)__curius_id_3_x*3;
 }
 ;
@@ -164,7 +164,7 @@ return __curius_id_6_r;
 }
 
 inline __device__ long long __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrier(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
-auto __curius_id_2_f = [&](int __curius_id_3_x) {
+auto __curius_id_2_f = [&](int __curius_id_3_x) -> long long {
 return (long long)__curius_id_3_x*3;
 }
 ;
@@ -178,7 +178,7 @@ return __curius_id_6_r;
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasic(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
-auto __curius_id_2_f = [&](int __curius_id_3_x) {
+auto __curius_id_2_f = [&](int __curius_id_3_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_3_x,2),1);
 }
 ;
@@ -187,7 +187,7 @@ return __curius_id_4_r;
 }
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrier(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
-auto __curius_id_2_f = [&](int __curius_id_3_x) {
+auto __curius_id_2_f = [&](int __curius_id_3_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_3_x,2),1);
 }
 ;
@@ -198,7 +198,7 @@ return __curius_id_4_r;
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCapture(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
 int __curius_id_2_k = 1;
-auto __curius_id_3_f = [&]() {
+auto __curius_id_3_f = [&]() -> int {
 return __curius_add_i32(__curius_id_2_k,__curius_id_0_t);
 }
 ;
@@ -211,7 +211,7 @@ return __curius_id_4_r;
 
 inline __device__ int __curius_fn_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrier(int __curius_id_0_t, CuriusArray<int> __curius_id_1_a){
 int __curius_id_2_k = 1;
-auto __curius_id_3_f = [&]() {
+auto __curius_id_3_f = [&]() -> int {
 return __curius_add_i32(__curius_id_2_k,__curius_id_0_t);
 }
 ;
@@ -368,7 +368,7 @@ public static partial class AotContexts
 public const string AnonymousMethodBasicKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel(CuriusArray<int> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
-auto __curius_id_3_f = [&](int __curius_id_4_x) {
+auto __curius_id_3_f = [&](int __curius_id_4_x) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_x,2),1);
 }
 ;
@@ -814,7 +814,7 @@ public const string AnonymousMethodCaptureKernel_Source = @"extern ""C"" __globa
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
 int __curius_id_3_k = 1;
-auto __curius_id_4_f = [&]() {
+auto __curius_id_4_f = [&]() -> int {
 return __curius_add_i32(__curius_id_3_k,__curius_id_2_t);
 }
 ;
@@ -2901,7 +2901,7 @@ public static partial class AotContexts
 public const string GenericDelegateFuncKernel_Source = @"extern ""C"" __global__ void __curius_k_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel(CuriusArray<long long> __curius_id_0_o, CuriusArray<int> __curius_id_1_a, unsigned int __curius_epoch){
 __curius_launch_epoch = __curius_epoch;
 int __curius_id_2_t = (int)threadIdx.x;
-auto __curius_id_3_f = [&](int __curius_id_4_x) {
+auto __curius_id_3_f = [&](int __curius_id_4_x) -> long long {
 return (long long)__curius_id_4_x*3;
 }
 ;

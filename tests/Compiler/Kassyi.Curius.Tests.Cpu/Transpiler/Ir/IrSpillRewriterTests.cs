@@ -17,6 +17,8 @@ public class IrSpillRewriterTests
 {
     private const string Cases = "Ir/IrSpillPlannerCases.cs";
     private const string CasesType = "IrSpillPlannerCases.Cases";
+    private const string BranchCases = "Ir/IrSpillBranchCases.cs";
+    private const string BranchCasesType = "IrSpillBranchCases.Cases";
 
     [Theory]
     [Scenario(TestScenario.HappyPath)]
@@ -120,6 +122,31 @@ public class IrSpillRewriterTests
     public void Apply_ConditionalThatHoldsASplit_IsWrittenAsAnIf(string kernel, string expected)
     {
         Assert.Equal(Lf(expected), PrintLast(kernel));
+    }
+
+    // The temporaries of an arm are the locals of its block, in the order the arm declares them
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Apply_ArmWithSeveralSplits_ListsTheLocalsOfItsBlockInDeclarationOrder()
+    {
+        var compilation = IrTestCases.Compile(BranchCases);
+        var method = IrTestCases.Build(BranchCases, BranchCasesType, "SplitsInOneArm");
+        var last = IrSpillPlanner.Plan(IrClassifier.Classify(method, compilation), compilation).Statements[^1];
+        Assert.Equal(IrSpillFallback.None, last.Fallback);
+        Assert.True(IrSpillRewriter.Apply(last).TryGetLowered(out var lowered));
+
+        var blocks = lowered.Statements
+            .SelectMany(static statement => IrNodeChildren.DescendantsAndSelf(statement))
+            .OfType<IrBlock>()
+            .Where(static block => block.Locals.Length >= 2)
+            .ToArray();
+
+        Assert.NotEmpty(blocks);
+        foreach (var block in blocks)
+        {
+            var declared = block.Statements.OfType<IrLocalDeclaration>().Select(static d => d.Variable).ToArray();
+            Assert.Equal(declared, block.Locals.ToArray());
+        }
     }
 
     [Fact]

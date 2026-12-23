@@ -1266,7 +1266,7 @@ __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels
 bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 };
-extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel(CuriusArray<const int> __curius_id_0_r, CuriusArray<int> __curius_id_1_w, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel* __curius_ctx){
+extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel(CuriusArray<int> __curius_id_0_r, CuriusArray<int> __curius_id_1_w, __curius_context_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
 #define __curius_yielded_for_grid_sync __curius_ctx->__curius_yielded_for_grid_sync
 #define __curius_yielded_for_block_barrier __curius_ctx->__curius_yielded_for_block_barrier
@@ -1289,7 +1289,7 @@ return;
 #undef __curius_yielded_for_grid_sync
 #undef __curius_yielded_for_block_barrier
 }
-extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<const int> __curius_id_0_r, CuriusArray<int> __curius_id_1_w)
+extern ""C"" __declspec(dllexport) void __curius_launch_Kassyi__Curius__Tests__Shared__Core__SharedArrayArgumentKernels__ReadOnlyAndWritableKernel(uint32_t __curius_grid_dim_x, uint32_t __curius_grid_dim_y, uint32_t __curius_grid_dim_z, uint32_t __curius_block_dim_x, uint32_t __curius_block_dim_y, uint32_t __curius_block_dim_z, uint32_t __curius_shared_mem_bytes, int64_t __curius_total_blocks, CuriusArray<int> __curius_id_0_r, CuriusArray<int> __curius_id_1_w)
 {
 __curius_host_last_error.Reset();
 CuriusErrorSlot __curius_launch_error;

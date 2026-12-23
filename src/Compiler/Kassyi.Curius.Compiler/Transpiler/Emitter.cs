@@ -1,5 +1,6 @@
 using Kassyi.Curius.Compiler.Backends.Cpp;
 using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler.Frames;
 
 namespace Kassyi.Curius.Compiler.Transpiler;
 
@@ -235,6 +236,20 @@ public struct Emitter(
     public SyntaxNode? CurrentNode;
 
     /// <summary>
+    /// Where the node of an exception is kept for the kernel or device function being transpiled, or
+    /// <see langword="null"/> when nobody reports an exception of this transpilation (a struct, an analyzer run).
+    /// </summary>
+    internal FailureNode? FailureNode;
+
+    /// <summary>
+    /// Keeps <paramref name="node"/> as the place of <paramref name="exception"/> when it is the first (innermost) node to
+    /// see it. Always <see langword="false"/>: it is the condition of an exception filter, which must never select a
+    /// handler (<see cref="FailureNode.Record"/>).
+    /// </summary>
+    internal readonly bool RecordFailure(SyntaxNode node, Exception exception) =>
+        FailureNode?.Record(node, exception) ?? false;
+
+    /// <summary>
     /// The expression syntax node whose outer implicit user-defined conversion is currently being emitted, so that
     /// visiting the operand does not apply the conversion a second time (<c>UserDefinedConversionHelper</c>).
     /// </summary>
@@ -337,6 +352,13 @@ public struct Emitter(
 
     /// <summary>The storage number of each node that the statement prelude declared a storage for, read where the node is written.</summary>
     public Dictionary<SyntaxNode, int> StackAllocStorages { get; } = new();
+
+    /// <summary>
+    /// The member of the frame that holds the elements of each array value of a native state machine
+    /// (<see cref="FrameSlotKind.StackStorage"/>), by the place of the value in the user's source; null outside a state
+    /// machine, where the statement prelude declares every storage.
+    /// </summary>
+    internal Dictionary<StackStorageKey, string>? FrameStackStorages { get; set; }
 
     /// <summary>
     /// The storage number (<c>__curius_discard_&lt;n&gt;</c>) of each discard <c>out</c> argument that the statement

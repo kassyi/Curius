@@ -5338,7 +5338,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_i = __curius_id_1_x;
-std::function<int(int, int)> __curius_id_3_digits = [&](int __curius_id_4_a, int __curius_id_5_b) {
+std::function<int(int, int)> __curius_id_3_digits = [&](int __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32(__curius_id_4_a,10),__curius_id_5_b);
 }
 ;
@@ -13218,7 +13218,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_i = __curius_id_1_x;
-std::function<int(int)> __curius_id_3_next = [&](int __curius_id_4_v) {
+std::function<int(int)> __curius_id_3_next = [&](int __curius_id_4_v) -> int {
 return __curius_add_i32(__curius_id_4_v,1);
 }
 ;
@@ -13526,7 +13526,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_i = __curius_id_1_x;
-std::function<int(const int*, int)> __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) {
+std::function<int(const int*, int)> __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32((*__curius_id_4_a),10),__curius_id_5_b);
 }
 ;
@@ -13839,7 +13839,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_i = __curius_id_1_x;
-std::function<int(const int*, int)> __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) {
+std::function<int(const int*, int)> __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32((*__curius_id_4_a),10),__curius_id_5_b);
 }
 ;
@@ -14152,7 +14152,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_2_i = __curius_id_1_x;
-std::function<int(const int*, int)> __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) {
+std::function<int(const int*, int)> __curius_id_3_digits = [&](const int* __curius_id_4_a, int __curius_id_5_b) -> int {
 return __curius_add_i32(__curius_mul_i32((*__curius_id_4_a),10),__curius_id_5_b);
 }
 ;
