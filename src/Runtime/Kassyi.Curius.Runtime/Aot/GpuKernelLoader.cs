@@ -51,7 +51,8 @@ public static unsafe class GpuKernelLoader
             }
 
             EnsureInitialized();
-            throw new InvalidOperationException("The global CUDA context is not available.");
+            return s_globalLifetime ??
+                   throw new InvalidOperationException("The global CUDA context is not available.");
         }
     }
 
@@ -84,10 +85,10 @@ public static unsafe class GpuKernelLoader
     /// <remarks>
     /// <para>
     /// A scope keeps what it needs to restore the previous context as lifetimes of the contexts, not as handles: the
-    /// driver gives the address of a destroyed context to a later one, and it ends the process when a destroyed handle is
-    /// passed to it. A scope passes a handle to the driver only after it has found the context open, under the lock that
-    /// <see cref="DestroyContext"/> takes to close it, so a context that another thread destroys never meets a scope that
-    /// is about to make it current.
+    /// driver gives the address of a destroyed context to a later one, and it ends the process when a destroyed handle
+    /// is passed to it. A scope passes a handle to the driver only after it has found the context open, under the lock
+    /// that <see cref="DestroyContext"/> takes to close it, so a context that another thread destroys never meets a
+    /// scope that is about to make it current.
     /// </para>
     /// <para>
     /// Opening a scope on a context that <see cref="DestroyContext"/> destroyed throws <see cref="CudaException"/>, as
@@ -103,9 +104,15 @@ public static unsafe class GpuKernelLoader
     /// (one after the other) check every time.
     /// </para>
     /// <para>
+    /// <b>[NOTE]:</b> close a scope on the thread that opened it, in the reverse order of opening. A scope that is
+    /// closed on another thread (an activation kept across an <c>await</c>) or before a scope opened inside it leaves
+    /// its context as the default of the thread, although no scope is open: later scopes without a context use it, and
+    /// later scopes on it do not check for a reset.
+    /// </para>
+    /// <para>
     /// A context that is destroyed while a thread has it open (a thread other than the one that calls
-    /// <see cref="DestroyContext"/>) stays current on that thread, and the driver fails the calls that use it. The thread
-    /// must not use it again: see <see cref="DestroyContext"/>.
+    /// <see cref="DestroyContext"/>) stays current on that thread, and the driver fails the calls that use it. The
+    /// thread must not use it again: see <see cref="DestroyContext"/>.
     /// </para>
     /// </remarks>
     public readonly struct CudaContextScope : IDisposable
@@ -116,7 +123,9 @@ public static unsafe class GpuKernelLoader
         /// <summary>The context that a scope opened without a custom context activates on this thread.</summary>
         internal static CudaContextLifetime DefaultLifetime => Default(t_activeContext, GlobalLifetime);
 
-        /// <summary>The active context of the thread, or the shared one when none is active or it was destroyed.</summary>
+        /// <summary>
+        /// The active context of the thread, or the shared one when none is active or it was destroyed.
+        /// </summary>
         private static CudaContextLifetime Default(CudaContextLifetime? active, CudaContextLifetime global) =>
             active is { IsClosed: false } ? active : global;
 
@@ -147,7 +156,8 @@ public static unsafe class GpuKernelLoader
         /// The driver has no context at <paramref name="customContext"/>, as after <see cref="DestroyContext"/>.
         /// </exception>
         /// <exception cref="ObjectDisposedException">
-        /// <see cref="DestroyContext"/> closed the context at <paramref name="customContext"/> and is still destroying it.
+        /// <see cref="DestroyContext"/> closed the context at <paramref name="customContext"/> and is still destroying
+        /// it.
         /// </exception>
         public CudaContextScope(IntPtr customContext) : this(customContext, null)
         {
@@ -212,9 +222,9 @@ public static unsafe class GpuKernelLoader
 
         /// <summary>Gets the context that this scope made current, for an object that keeps it.</summary>
         /// <remarks>
-        /// Not available for a scope opened in CPU fallback mode, which has no context. A scope on a handle does not ask
-        /// the driver whether the context it knows is still the one at the handle; an object that keeps the instance
-        /// does (one driver call, as against the allocation that follows).
+        /// Not available for a scope opened in CPU fallback mode, which has no context. A scope on a handle does not
+        /// ask the driver whether the context it knows is still the one at the handle; an object that keeps the
+        /// instance does (one driver call, as against the allocation that follows).
         /// </remarks>
         internal CudaContextLifetime Lifetime =>
             (_target ?? throw new InvalidOperationException("A scope in CPU fallback mode has no CUDA context."))
@@ -673,8 +683,8 @@ public static unsafe class GpuKernelLoader
     /// </summary>
     /// <param name="context">A context created with <c>cuCtxCreate</c>. It must not be used after this call.</param>
     /// <exception cref="CudaException">
-    /// <c>cuCtxDestroy</c> failed, or another thread is destroying the same context through this method (error 709,
-    /// <c>CUDA_ERROR_CONTEXT_IS_DESTROYED</c>).
+    /// <c>cuCtxDestroy</c> failed. Destroying the same context twice, also on two threads at once, is not defined: the
+    /// second call may throw this exception (error 709, <c>CUDA_ERROR_CONTEXT_IS_DESTROYED</c>) or end the process.
     /// </exception>
     /// <exception cref="TimeoutException">A watchdog tick did not leave the driver in time; the context was not destroyed.</exception>
     /// <remarks>
@@ -686,14 +696,15 @@ public static unsafe class GpuKernelLoader
     /// </para>
     /// <para>
     /// Destroying a context with <c>cuCtxDestroy</c> directly bypasses this protection while a wait is pending. It also
-    /// bypasses the next one: Curius does not know that the context is gone. The release of a <see cref="GpuBuffer{T}"/>
-    /// asks the driver and does nothing when the driver answers that the context is gone, and a scope that opens on it
-    /// throws <see cref="CudaException"/> then. The driver does not define a call with a destroyed handle: it may end
-    /// the process instead of answering, more likely some time after the destroy than right after it.
+    /// bypasses the next one: Curius does not know that the context is gone. The release of a
+    /// <see cref="GpuBuffer{T}"/> asks the driver and does nothing when the driver answers that the context is gone. A
+    /// scope on the handle does not ask when Curius knows the context, and passes the handle to the driver. The driver
+    /// does not define a call with a destroyed handle: it may end the process instead of answering, more likely some
+    /// time after the destroy than right after it.
     /// </para>
     /// <para>
-    /// The method marks the context as destroyed, under a lock that a <see cref="CudaContextScope"/> and the release of a
-    /// <see cref="GpuBuffer{T}"/> take for their one driver call, and then calls <c>cuCtxDestroy</c>. Afterwards the
+    /// The method marks the context as destroyed, under a lock that a <see cref="CudaContextScope"/> and the release of
+    /// a <see cref="GpuBuffer{T}"/> take for their one driver call, and then calls <c>cuCtxDestroy</c>. Afterwards the
     /// objects of the context behave as follows. A <see cref="GpuBuffer{T}"/> of the context throws
     /// <see cref="ObjectDisposedException"/> when it is read or written, and does nothing when it is disposed or
     /// finalized (the driver released its memory with the context). A <see cref="CudaContextScope"/> opened on the
@@ -701,10 +712,10 @@ public static unsafe class GpuKernelLoader
     /// thread keeps working: when it closes, the shared context is made current in the place of the destroyed one.
     /// </para>
     /// <para>
-    /// <b>[NOTE]:</b> the caller must make sure that no other thread is inside an operation on the context (a launch, a copy,
-    /// a synchronization, a read or write of a buffer, a dispose of one of its objects) while it calls this method, as
-    /// <c>cuCtxDestroy</c> requires; a call that is in progress finds its stream and memory gone and can end the process.
-    /// The method does not wait for such an operation and does not protect against it.
+    /// <b>[NOTE]:</b> the caller must make sure that no other thread is inside an operation on the context (a launch, a
+    /// copy, a synchronization, a read or write of a buffer, a dispose of one of its objects) while it calls this
+    /// method, as <c>cuCtxDestroy</c> requires; a call that is in progress finds its stream and memory gone and can end
+    /// the process. The method does not wait for such an operation and does not protect against it.
     /// </para>
     /// <para>
     /// If <paramref name="context"/> is the active context of the calling thread (an open <c>CudaContextScope</c> of
@@ -721,11 +732,10 @@ public static unsafe class GpuKernelLoader
     {
         CudaStreamCompletionSource.AbandonContext(context);
 
-        // Only a context that a scope or an object of Curius uses has a lifetime. For any other handle (the zero handle
-        // and a destroyed one included) and for the global context, the driver decides what cuCtxDestroy does, as it
-        // did before, without a query that a handle of a destroyed context could end the process with. A known handle
-        // is checked against the driver, as the instance may be of an older context at the same address
-        var lifetime = context == s_globalContext || CudaContextLifetime.Find(context) is null
+        // A context that Curius has not seen yet gets its lifetime here, so that the first scope that another thread
+        // opens on it meanwhile finds the closed mark. The zero handle names no context (the driver takes it for the
+        // current one), and the global context is never closed: cuCtxDestroy decides what happens with these two
+        var lifetime = context == IntPtr.Zero || context == s_globalContext
             ? null
             : CudaContextLifetime.Of(context);
         lifetime?.Close();

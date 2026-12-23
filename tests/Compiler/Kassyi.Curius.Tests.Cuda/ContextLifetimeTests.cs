@@ -122,9 +122,9 @@ public class ContextLifetimeTests
     [Scenario(TestScenario.SadPath)]
     public void Release_WhenContextWasDestroyedDirectlyAndItsAddressReused_LeavesTheNewContextAlone()
     {
-        // A context that the user destroyed with cuCtxDestroy, not through DestroyContext, is not closed. When the driver
-        // gives its address to a new context, the release of a buffer of the old one asks the driver for the ID of the
-        // context at the address and finds another one. Skips when 50 contexts show no reuse.
+        // A context that the user destroyed with cuCtxDestroy, not through DestroyContext, is not closed. When the
+        // driver gives its address to a new context, the release of a buffer of the old one asks the driver for the ID
+        // of the context at the address and finds another one. Skips when 50 contexts show no reuse.
         // mutant: CudaContextLifetime.cs:TryEnter `IsTheContextOfTheDriver()` removed
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(Release_WhenContextWasDestroyedDirectlyAndItsAddressReused_LeavesTheNewContextAlone);
@@ -181,10 +181,10 @@ public class ContextLifetimeTests
     [Scenario(TestScenario.SadPath)]
     public void Buffer_CreatedInScopeOnReusedAddress_IsReleasedInTheNewContext()
     {
-        // The old context was destroyed with cuCtxDestroy and stays in the table, not closed. A scope on the new context
-        // at its address may find that entry without asking the driver, but a buffer must not keep it: the release of a
-        // buffer that holds the entry of the old context finds another ID and does nothing, and the memory stays
-        // allocated. Skips when 50 contexts show no reuse.
+        // The old context was destroyed with cuCtxDestroy and stays in the table, not closed. A scope on the new
+        // context at its address may find that entry without asking the driver, but a buffer must not keep it: the
+        // release of a buffer that holds the entry of the old context finds another ID and does nothing, and the memory
+        // stays allocated. Skips when 50 contexts show no reuse.
         // mutant: GpuKernelLoader.cs:CudaContextScope.Lifetime the identity check of the target -> `_target`
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(Buffer_CreatedInScopeOnReusedAddress_IsReleasedInTheNewContext);
@@ -243,8 +243,8 @@ public class ContextLifetimeTests
     {
         // The inner scope saved the destroyed context as the one to restore. Closing it makes the shared context
         // current in its place, and the outer scope then restores the context it saved, which is none.
-        // mutant: GpuKernelLoader.cs:CudaContextScope.RestorePrevious the `CudaDriverApi.cuCtxSetCurrent(s_globalContext)`
-        // of the `!saved.TryEnterToUse()` block removed
+        // mutant: GpuKernelLoader.cs:CudaContextScope.RestorePrevious the
+        // `CudaDriverApi.cuCtxSetCurrent(s_globalContext)` of the `!saved.TryEnterToUse()` block removed
         CudaCapability.EnsureGpuAvailable();
         const string Name = nameof(ScopesClosedOutOfOrder_AfterDestroy_LeaveTheStackAsBefore);
         if (!IsolatedTestProcess.IsChild(Name))
@@ -273,6 +273,111 @@ public class ContextLifetimeTests
 
         Assert.Equal(shared, afterInner);
         Assert.Equal(IntPtr.Zero, afterOuter);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void DestroyContext_RacingWithTheFirstScopeOnTheContext_StopsTheOtherThread()
+    {
+        // No scope was opened on the context before, so the destruction is the first that Curius hears of it. A scope
+        // that another thread opens at the same time must still find it closed; otherwise the thread goes on using the
+        // destroyed context, and the next cuCtxSetCurrent ends the process.
+        // mutant: GpuKernelLoader.cs:DestroyContext `context == IntPtr.Zero ||` ->
+        // `CudaContextLifetime.Find(context) is null ||`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(DestroyContext_RacingWithTheFirstScopeOnTheContext_StopsTheOtherThread);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        for (var round = 0; round < RaceRounds; round++)
+        {
+            var context = IsolatedContext.Create();
+            var handle = context.Handle;
+            using var go = new Barrier(2);
+            var worker = StartThread(() =>
+            {
+                go.SignalAndWait();
+                // The cast picks the overload: a lambda that never returns also fits Func<Task>
+                var failure = Record.Exception((Action)(() =>
+                {
+                    // Ends with the exception that the destruction brings, at the latest
+                    while (true)
+                    {
+                        using (new GpuKernelLoader.CudaContextScope(handle))
+                        {
+                        }
+                    }
+                }));
+                Assert.True(failure is ObjectDisposedException or CudaException, failure?.ToString());
+            });
+            go.SignalAndWait();
+            context.Dispose();
+            Join(worker);
+        }
+
+        AssertSharedContextWorks();
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void CopyToHost_WhenItsContextIsCurrentButDestroyedOnOtherThread_ThrowsObjectDisposed()
+    {
+        // The destroyed context is still the current one of the thread, so the copy opens its scope without passing the
+        // handle to the driver. The closed mark must refuse the copy there too.
+        // mutant: GpuKernelLoader.cs:CudaContextScope the `else if (target.IsClosed)` branch removed
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(CopyToHost_WhenItsContextIsCurrentButDestroyedOnOtherThread_ThrowsObjectDisposed);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        RunOnOwnThread(() =>
+        {
+            var context = IsolatedContext.Create();
+            using (new GpuKernelLoader.CudaContextScope(context.Handle))
+            {
+                using var buffer = new GpuBuffer<int>(4);
+                RunOnOwnThread(context.Dispose);
+
+                Assert.Throws<ObjectDisposedException>(() => buffer.CopyToHost(new int[4]));
+            }
+        });
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void DestroyContext_WhenOtherContextIsCurrentInsideItsScope_KeepsThatContextCurrent()
+    {
+        // A native call made another context current inside the scope. The context to destroy is not on the stack of
+        // the thread any more, so its destruction must not replace the current one.
+        // mutant: GpuKernelLoader.cs:LeaveBeforeDestroy `current != context.Handle` -> `false`
+        CudaCapability.EnsureGpuAvailable();
+        const string Name = nameof(DestroyContext_WhenOtherContextIsCurrentInsideItsScope_KeepsThatContextCurrent);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ContextLifetimeTests), Name);
+            return;
+        }
+
+        RunOnOwnThread(() =>
+        {
+            var destroyed = IsolatedContext.Create();
+            var other = IsolatedContext.Create();
+            using (new GpuKernelLoader.CudaContextScope(destroyed.Handle))
+            {
+                CudaException.ThrowIfError(CudaDriverApi.cuCtxSetCurrent(other.Handle));
+                destroyed.Dispose();
+
+                Assert.Equal(other.Handle, Current());
+            }
+
+            other.Dispose();
+        });
     }
 
     private static IntPtr Current()

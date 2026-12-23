@@ -3,7 +3,9 @@ using Kassyi.Curius.Runtime.Interop;
 
 namespace Kassyi.Curius.Tests.Cuda;
 
-/// <summary>The lock and the closed mark of <see cref="CudaContextLifetime"/>, which the scopes and the releases rely on.</summary>
+/// <summary>
+/// The lock and the closed mark of <see cref="CudaContextLifetime"/>, which the scopes and the releases rely on.
+/// </summary>
 [Collection(TestCollections.DeviceExclusive)]
 [Category(TestCategory.Runtime)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -98,7 +100,8 @@ public class CudaContextLifetimeTests
     {
         // The zero handle means the current context of the calling thread to the driver, not one context. A lifetime
         // for it would be closed for good, and would stand for whichever context was current when it was made.
-        // mutant: none; no code of DestroyContext decides this, the table never holds the zero handle
+        // mutant: none; without the check for the zero handle, DestroyContext makes a lifetime for it and removes it
+        // again after the driver refused the handle
         CudaCapability.EnsureGpuAvailable();
         var other = CreateContext();
         try
