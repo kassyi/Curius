@@ -47,6 +47,18 @@ internal sealed class CaptureSessionSlot(IntPtr workspaceStream)
             : throw new InvalidOperationException("A CUDA graph capture is already running on this workspace.");
 
     /// <summary>
+    /// Starts deferring the frees of one operation that is recorded on <paramref name="recordStream"/> for a capture of the
+    /// user (<see cref="CaptureDeferral.ForUser"/>).
+    /// </summary>
+    /// <param name="recordStream">The stream that receives the calling thread's work during the record.</param>
+    /// <returns>The deferral to pass to <see cref="End"/>.</returns>
+    /// <exception cref="InvalidOperationException">Another capture is already running on this workspace.</exception>
+    internal CaptureDeferral BeginForUserCapture(IntPtr recordStream) =>
+        TryBegin(new CaptureDeferral(Environment.CurrentManagedThreadId, recordStream, forUser: true), out var deferral)
+            ? deferral
+            : throw new InvalidOperationException("A CUDA graph capture is already running on this workspace.");
+
+    /// <summary>
     /// Tries to start deferring the frees of a capture that records on <paramref name="captureStream"/>.
     /// Returns <see langword="false"/> without throwing if another capture is already running on this workspace.
     /// </summary>
@@ -58,14 +70,16 @@ internal sealed class CaptureSessionSlot(IntPtr workspaceStream)
     /// <see langword="true"/> if the deferral started; <see langword="false"/> if another capture is already active.
     /// </returns>
     /// <exception cref="ObjectDisposedException">The memory manager (its workspace) has been disposed.</exception>
-    internal bool TryBegin(IntPtr captureStream, [NotNullWhen(true)] out CaptureDeferral? deferral)
+    internal bool TryBegin(IntPtr captureStream, [NotNullWhen(true)] out CaptureDeferral? deferral) =>
+        TryBegin(new CaptureDeferral(Environment.CurrentManagedThreadId, captureStream), out deferral);
+
+    private bool TryBegin(CaptureDeferral candidate, [NotNullWhen(true)] out CaptureDeferral? deferral)
     {
         if (Volatile.Read(ref _closed) == 1)
         {
             throw new ObjectDisposedException(nameof(DefaultGpuMemoryManager));
         }
 
-        var candidate = new CaptureDeferral(Environment.CurrentManagedThreadId, captureStream);
         if (Interlocked.CompareExchange(ref _active, candidate, null) is not null)
         {
             deferral = null;

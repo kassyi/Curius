@@ -51,6 +51,52 @@ internal static class FrameUnholdableSplitContexts
             : null;
     }
 
+    /// <summary>
+    /// Whether a split of <paramref name="assignment"/> runs only on one branch of an operator (<c>?:</c>, <c>&amp;&amp;</c>,
+    /// <c>||</c>, <c>??</c>, <c>?.</c>, a switch expression), in a target or in the value.
+    /// </summary>
+    public static bool HoldsConditionalSplit(AssignmentExpressionSyntax assignment, SemanticModel model,
+        bool buildsCpuPaths)
+    {
+        foreach (var node in assignment.DescendantNodes())
+        {
+            if (node is InvocationExpressionSyntax invocation &&
+                IsConditionallyEvaluated(invocation, assignment) &&
+                model.GetSymbolInfo(invocation).Symbol is IMethodSymbol callee &&
+                Splits(callee, model.Compilation, buildsCpuPaths))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Whether an operator between node and root may skip node. The first operand always runs
+    private static bool IsConditionallyEvaluated(SyntaxNode node, SyntaxNode root)
+    {
+        for (var child = node; child != root && child.Parent is { } parent; child = parent)
+        {
+            var first = parent switch
+            {
+                ConditionalExpressionSyntax conditional => conditional.Condition,
+                BinaryExpressionSyntax binary when binary.IsKind(SyntaxKind.LogicalAndExpression,
+                    SyntaxKind.LogicalOrExpression, SyntaxKind.CoalesceExpression) => binary.Left,
+                ConditionalAccessExpressionSyntax access => access.Expression,
+                SwitchExpressionSyntax switchExpression => switchExpression.GoverningExpression,
+                AssignmentExpressionSyntax coalesce when coalesce != root &&
+                    coalesce.IsKind(SyntaxKind.CoalesceAssignmentExpression) => coalesce.Left,
+                _ => child
+            };
+            if (first != child)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     // The first split of the value of an assignment whose target is selected by reference
     private static SplitCall? FindTargetSplit(IAssignmentOperation assignment, SemanticModel model,
         bool buildsCpuPaths) =>

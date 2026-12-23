@@ -277,15 +277,7 @@ public static class GpuBigFloatVectorLinqExtensions
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(workspace);
-            if (!source.TryGetLength(out var length))
-            {
-                return DeviceCounted.Evaluate(source, workspace).Elements(workspace);
-            }
-
-            // A length known on the host may evaluate no node, so nothing else checks their workspaces
-            VectorWorkspaceChecks.ThrowIfOther(source, workspace);
-            DeviceCounted.EvaluateIfMayThrow(source, workspace);
-            return length;
+            return CaptureGate.Run(workspace, workspace, source, CountCore);
         }
 
         /// <summary>
@@ -438,7 +430,8 @@ public static class GpuBigFloatVectorLinqExtensions
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(workspace);
 
-            return FloatVectorReductionOrchestrator.Reduce(workspace, source, FloatReductionKind.Sum);
+            return CaptureGate.Run(workspace, workspace, source, static (workspace, source) =>
+                FloatVectorReductionOrchestrator.Reduce(workspace, source, FloatReductionKind.Sum));
         }
 
         /// <summary>
@@ -452,7 +445,8 @@ public static class GpuBigFloatVectorLinqExtensions
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(workspace);
 
-            return FloatVectorReductionOrchestrator.Reduce(workspace, source, FloatReductionKind.Max);
+            return CaptureGate.Run(workspace, workspace, source, static (workspace, source) =>
+                FloatVectorReductionOrchestrator.Reduce(workspace, source, FloatReductionKind.Max));
         }
 
         /// <summary>
@@ -466,7 +460,8 @@ public static class GpuBigFloatVectorLinqExtensions
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(workspace);
 
-            return FloatVectorReductionOrchestrator.Reduce(workspace, source, FloatReductionKind.Min);
+            return CaptureGate.Run(workspace, workspace, source, static (workspace, source) =>
+                FloatVectorReductionOrchestrator.Reduce(workspace, source, FloatReductionKind.Min));
         }
 
         /// <summary>
@@ -479,22 +474,7 @@ public static class GpuBigFloatVectorLinqExtensions
         {
             ArgumentNullException.ThrowIfNull(source);
             ArgumentNullException.ThrowIfNull(workspace);
-
-            // One evaluation gives the sum and the number of elements (after a Where, known only on the device). The
-            // sum of nothing is 0; stop before dividing it by a count of 0.
-            using var sum = FloatVectorReductionOrchestrator.ReduceWithCount(workspace, source, FloatReductionKind.Sum,
-                out var count);
-            if (count == 0)
-            {
-                throw new InvalidOperationException("Sequence contains no elements");
-            }
-
-            var countWords = new uint[source.WordsPerElement];
-            countWords[0] = (uint)count;
-            using var countSig = new GpuBigUInt(workspace, countWords);
-            var countFloat = new GpuBigFloat(countSig, 0, false);
-
-            return sum / countFloat;
+            return CaptureGate.Run(workspace, workspace, source, AverageCore);
         }
 
         /// <summary>
@@ -529,6 +509,38 @@ public static class GpuBigFloatVectorLinqExtensions
 
             source.Evaluate(workspace, 0, length, destination);
         }
+    }
+
+    private static int CountCore(GpuWorkspace workspace, IGpuBigFloatVectorExpression source)
+    {
+        if (!source.TryGetLength(out var length))
+        {
+            return DeviceCounted.Evaluate(source, workspace).Elements(workspace);
+        }
+
+        // A length known on the host may evaluate no node, so nothing else checks their workspaces
+        VectorWorkspaceChecks.ThrowIfOther(source, workspace);
+        DeviceCounted.EvaluateIfMayThrow(source, workspace);
+        return length;
+    }
+
+    private static GpuBigFloat AverageCore(GpuWorkspace workspace, IGpuBigFloatVectorExpression source)
+    {
+        // One evaluation gives the sum and the number of elements (after a Where, known only on the device). The
+        // sum of nothing is 0; stop before dividing it by a count of 0.
+        using var sum = FloatVectorReductionOrchestrator.ReduceWithCount(workspace, source, FloatReductionKind.Sum,
+            out var count);
+        if (count == 0)
+        {
+            throw new InvalidOperationException("Sequence contains no elements");
+        }
+
+        var countWords = new uint[source.WordsPerElement];
+        countWords[0] = (uint)count;
+        using var countSig = new GpuBigUInt(workspace, countWords);
+        var countFloat = new GpuBigFloat(countSig, 0, false);
+
+        return sum / countFloat;
     }
 
     // The workspace of the first GpuBigFloatArray below the expression, found without recursion (an expression built

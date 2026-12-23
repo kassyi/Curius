@@ -16,6 +16,6 @@ internal sealed class VectorMulScalarExpression(
             Op = CreateScalarOp(operands)
         };
         GpuBigIntVectorKernels.LaunchVectorMulScalarKernelPtr(
-            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.OperationStream);
     }
 }

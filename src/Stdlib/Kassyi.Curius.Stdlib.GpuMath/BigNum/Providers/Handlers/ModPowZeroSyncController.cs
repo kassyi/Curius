@@ -25,7 +25,7 @@ internal static class ModPowZeroSyncController
         var hostExp = ArrayPool<uint>.Shared.Rent(expWords);
         try
         {
-            exp.Workspace.Provider.CopyDeviceToHost(hostExp, exp.DevicePointer, expWords, exp.Workspace.Stream);
+            exp.Workspace.Provider.CopyDeviceToHost(hostExp, exp.DevicePointer, expWords, exp.Workspace.OperationStream);
             ExecuteLadder(buffers, hostExp, expWords);
         }
         finally
@@ -63,7 +63,7 @@ internal static class ModPowZeroSyncController
     {
         var counter = CountLadder(hostExp, expWords);
         if (counter.Steps < MinimumGraphSteps ||
-            CaptureChecks.IsCapturing(buffers.Workspace))
+            !CaptureGate.RunsDirectly(buffers.Workspace))
         {
             var plain = new PlainStep(buffers, skipFirstStep: false);
             WalkLadder(hostExp, expWords, ref plain);

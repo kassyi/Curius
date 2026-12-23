@@ -27,7 +27,7 @@ internal sealed class VectorDivByUInt32Expression(
         try
         {
             workspace.Provider.CopyDeviceToHost(
-                srcSigns, source.Signs.DevicePointer, evalCount, workspace.Stream);
+                srcSigns, source.Signs.DevicePointer, evalCount, workspace.OperationStream);
 
             for (var i = 0; i < evalCount; i++)
             {
@@ -39,7 +39,7 @@ internal sealed class VectorDivByUInt32Expression(
             }
 
             workspace.Provider.CopyHostToDevice(
-                destination.Signs.DevicePointer, dstSigns, evalCount, workspace.Stream);
+                destination.Signs.DevicePointer, dstSigns, evalCount, workspace.OperationStream);
         }
         finally
         {

@@ -19,12 +19,8 @@ public static partial class GpuBigIntDivRem
         scoped GpuBigUIntView mod,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        ModPowCore(
-            baseVal.AsBorrowedBigUInt(),
-            exp.AsBorrowedBigUInt(),
-            mod.AsBorrowedBigUInt(),
-            resultBuffer.AsBorrowedBigUInt()
-        );
+        CaptureGate.Run(baseVal.Workspace, baseVal.AsBorrowedBigUInt(), exp.AsBorrowedBigUInt(),
+            mod.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt(), ModPowCore);
 
     // ModPow on the owned type; the public method above takes views and borrows them
     private static void ModPowCore(GpuBigUInt baseVal, GpuBigUInt exp, GpuBigUInt mod, GpuBigUInt resultBuffer)
@@ -43,8 +39,6 @@ public static partial class GpuBigIntDivRem
             CSharpCpuBigIntProvider.Instance.ModPow(baseVal, exp, mod, resultBuffer);
             return;
         }
-
-        CaptureChecks.ThrowIfCapturing(baseVal.Workspace, "The bit length of the modulus and the exponent");
 
         var bitLength = baseVal.NumWords * 32;
 

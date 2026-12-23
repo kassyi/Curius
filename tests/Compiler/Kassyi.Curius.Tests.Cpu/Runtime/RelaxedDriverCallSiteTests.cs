@@ -36,7 +36,8 @@ public class RelaxedDriverCallSiteTests
         "cuMemHostGetDevicePointer",
         "cuModuleGetFunction", "cuModuleGetGlobal_v2", "cuLaunchKernel",
         "cuOccupancyMaxActiveBlocksPerMultiprocessor", "cuCtxCreate_v2", "cuCtxDestroy_v2",
-        "cuDevicePrimaryCtxRetain", "cuGraphLaunch", "cuGraphDestroy"
+        "cuDevicePrimaryCtxRetain", "cuGraphLaunch", "cuGraphDestroy", "cuGraphGetNodes",
+        "cuStreamGetCaptureInfo", "cuStreamUpdateCaptureDependencies", "cuGraphAddChildGraphNode"
     ];
 
     // Not measured during a capture: set-up and query functions that Curius calls outside a capture, and the functions
@@ -50,7 +51,7 @@ public class RelaxedDriverCallSiteTests
         "cuCtxSetCurrent", "cuCtxGetCurrent", "cuCtxEnablePeerAccess", "cuCtxDisablePeerAccess",
         "cuDevicePrimaryCtxRelease_v2", "cuDevicePrimaryCtxReset_v2",
         "cuMemcpyHtoD_v2", "cuMemcpyDtoH_v2", "cuMemsetD8_v2",
-        "cuLaunchCooperativeKernel", "cuStreamWaitValue32_v2", "cuStreamWriteValue32_v2", "cuGraphGetNodes",
+        "cuLaunchCooperativeKernel", "cuStreamWaitValue32_v2", "cuStreamWriteValue32_v2",
         "cuFuncGetAttribute", "cuFuncGetModule", "cuFuncSetAttribute", "cuOccupancyMaxPotentialBlockSize",
         "cuMemHostUnregister", "cuMemRangeGetAttribute", "cuArrayCreate", "cuArrayDestroy", "cuTexObjectCreate",
         "cuTexObjectDestroy", "cuSurfObjectCreate", "cuSurfObjectDestroy"
