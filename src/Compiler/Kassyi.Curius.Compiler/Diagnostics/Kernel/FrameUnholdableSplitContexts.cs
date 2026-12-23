@@ -40,20 +40,21 @@ internal static class FrameUnholdableSplitContexts
 
     // The expression that selects a variable by reference and the values that C# evaluates after it, up to the end of
     // the one that holds the split. ReadsBefore: the target of a compound assignment, which C# reads before the value.
-    // RunsOnlyWhenNull: the value of ??=
+    // RunsOnlyWhenNull: the value of ??=. IsArgument: a ref, out or in argument, not the target of an assignment
     private readonly record struct Selection(ExpressionSyntax? Place, ImmutableArray<IOperation> LaterValues,
-        bool ReadsBefore, bool RunsOnlyWhenNull)
+        bool ReadsBefore, bool RunsOnlyWhenNull, bool IsArgument)
     {
         public static Selection OfTarget(IAssignmentOperation assignment)
         {
             var syntax = assignment.Syntax as AssignmentExpressionSyntax;
             return new Selection(syntax?.Left, [assignment.Value],
                 syntax is not null && !syntax.IsKind(SyntaxKind.SimpleAssignmentExpression),
-                syntax is not null && syntax.IsKind(SyntaxKind.CoalesceAssignmentExpression));
+                syntax is not null && syntax.IsKind(SyntaxKind.CoalesceAssignmentExpression),
+                IsArgument: false);
         }
 
         public static Selection OfArgument(IArgumentOperation argument, ImmutableArray<IOperation> laterValues) =>
-            new(argument.Value.Syntax as ExpressionSyntax, laterValues, false, false);
+            new(argument.Value.Syntax as ExpressionSyntax, laterValues, false, false, IsArgument: true);
     }
 
     /// <summary>
@@ -409,9 +410,11 @@ internal static class FrameUnholdableSplitContexts
                 .AsStackEnumerable()
                 .Any((Selection: selection, Model: model), static (element, s) =>
                     SelectsVariableByReference(element, s.Selection, s.Model)),
-            IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None,
+            IInvocationOperation call => call.TargetMethod.RefKind != RefKind.None &&
+                                         !IsStableArgument(call, selection, model),
             IPropertyReferenceOperation { Property.RefKind: not RefKind.None } property =>
-                property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable(),
+                (property.Instance is not { Type.IsRefLikeType: true } || !property.Instance.IsVariable()) &&
+                !IsStableArgument(property, selection, model),
             // A setter that a variable selected by reference receives: C# selects the variable before the value. A ref
             // struct value is made before the value as well and the frame cannot keep it
             IPropertyReferenceOperation { Instance: { } instance } =>
@@ -423,6 +426,27 @@ internal static class FrameUnholdableSplitContexts
             IConditionalOperation { IsRef: true } conditional => !StaysInPlace(conditional, selection, model),
             _ => false
         };
+
+    // An argument that names the same variable after the split: nothing that C# evaluates later writes what selects it.
+    // [WHY] Not for the target of an assignment: a compound assignment reads the target before the value
+    private static bool IsStableArgument(IOperation place, Selection selection, SemanticModel model)
+    {
+        if (!selection.IsArgument || !StableSelection.TryGetEffects(place, model, out var effects))
+        {
+            return false;
+        }
+
+        foreach (var later in selection.LaterValues)
+        {
+            if (later.Syntax is not ExpressionSyntax value ||
+                effects.Reads.Overlaps(ExpressionEffects.Of(value, model).Writes))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     // The whole selection is evaluated after the split, so it stays in place only when that gives what C# gets before
     // the later values. It is made of the operations of IsPlainSelection alone, and reads no memory (another thread may

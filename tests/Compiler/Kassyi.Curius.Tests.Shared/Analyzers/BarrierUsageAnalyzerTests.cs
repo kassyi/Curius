@@ -771,6 +771,26 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // mutant: DependsOnInitializer returning true reports WithOfALocalKernel, returning false drops the reports of with
     [Fact]
     [Scenario(TestScenario.SadPath)]
+    public async Task HeldOperandSplit_SelectionThatMayChange_IsReportedAndAStableOneIsNot()
+    {
+        // mutant: StableSelection.TryGetEffects answers true for a body that reads memory -> lines 86 and 92 are missing
+        var reported = await RunReportedAsync("Analyzers/BarrierUsage/StableSelectionKernels.cu.cs", "Cpu");
+
+        Assert.Equal(
+            [
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 86, 17, 86, 35),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 87, 17, 87, 33),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 88, 17, 88, 30),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 89, 17, 89, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 90, 17, 90, 27),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 91, 21, 91, 35),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 92, 23, 92, 44)
+            ],
+            reported);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
     public async Task HeldOperandSplit_ReferenceArgumentOrConstructorFirst_ReportsCURI0062AtTheOperand()
     {
         var cuda = await RunReportedAsync("Analyzers/BarrierUsage/HeldOperandSplitKernels.cu.cs");
@@ -787,7 +807,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 169, 25, 169, 35),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 177, 17, 177, 27),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 185, 20, 185, 30),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 193, 17, 193, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 193, 17, 193, 34),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 201, 18, 201, 49),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 209, 28, 209, 38),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 225, 20, 225, 26),
@@ -798,8 +818,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 356, 17, 356, 21),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 365, 17, 365, 18),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 390, 21, 390, 25),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 407, 23, 407, 36),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 408, 23, 408, 39)
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 407, 23, 407, 39),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 408, 23, 408, 42)
             ],
             cuda);
         Assert.Equal(
@@ -813,7 +833,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 169, 25, 169, 35),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 177, 17, 177, 27),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 185, 20, 185, 30),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 193, 17, 193, 31),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 193, 17, 193, 34),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 201, 18, 201, 49),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 209, 28, 209, 38),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 217, 17, 217, 27),
@@ -826,8 +846,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 356, 17, 356, 21),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 365, 17, 365, 18),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 390, 21, 390, 25),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 407, 23, 407, 36),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 408, 23, 408, 39)
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 407, 23, 407, 39),
+                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 408, 23, 408, 42)
             ],
             cpu);
     }

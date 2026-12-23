@@ -148,7 +148,8 @@ internal static class SpilledArguments
     /// How the CPU lowering passes an argument of a call that may suspend: by value; as a location that it selects once
     /// before the call (a ref, out or in argument, or a variable given to an in / ref readonly parameter without the
     /// keyword, which C# passes by reference too); or as a location that a call, a property or a ref conditional
-    /// selects, which every resume would select again (CURI0062).
+    /// selects, which every resume would select again (CURI0062), unless it selects the same variable each time
+    /// (<see cref="StableSelection"/>).
     /// </summary>
     // [WHY] One answer for the lowering, the liveness of the cross-barrier rules and CURI0062, so that what the analyzer
     // accepts is what the lowering keeps. The keyword decides nothing: without it C# passes the variable itself too,
@@ -165,9 +166,31 @@ internal static class SpilledArguments
             return ByReferencePassing.Location;
         }
 
-        return IsReselectedLocation(argument.Expression, model)
+        return IsReselectedLocation(argument.Expression, model) && !IsStableArgument(argument, model)
             ? ByReferencePassing.ReselectedLocation
             : ByReferencePassing.Location;
+    }
+
+    // Whether every resume selects the variable of the argument again: no other argument writes what selects it, also
+    // not through a reference that the callee writes. An instance call may change its receiver, so it is refused
+    private static bool IsStableArgument(ArgumentSyntax argument, SemanticModel model)
+    {
+        if (argument.Parent is not ArgumentListSyntax { Parent: InvocationExpressionSyntax invocation } list ||
+            model.GetSymbol(invocation) is not IMethodSymbol { IsStatic: true } ||
+            !StableSelection.TryGetEffects(model.GetSafeOperation(argument.Expression), model, out var effects))
+        {
+            return false;
+        }
+
+        foreach (var other in list.Arguments)
+        {
+            if (other != argument && effects.Reads.Overlaps(GetArgumentEffects(other, model).Writes))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>

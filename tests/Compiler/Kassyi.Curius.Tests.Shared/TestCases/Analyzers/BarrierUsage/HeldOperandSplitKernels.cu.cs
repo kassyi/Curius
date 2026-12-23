@@ -90,10 +90,10 @@ public static partial class HeldOperandSplitKernels
     }
 
     [GpuDeviceFunction]
-    public static ref int Slot(int[] cells, int i) => ref cells[i];
+    public static ref int Slot(int[] cells, int i) => ref cells[cells[i]];
 
     [GpuDeviceFunction]
-    public static ref Pair PairSlot(Pair[] cells, int i) => ref cells[i];
+    public static ref Pair PairSlot(Pair[] cells, int i) => ref cells[cells[i].A];
 
     [GpuDeviceFunction]
     public static void Add(ref int target, int value) => target += value;
@@ -190,7 +190,7 @@ public static partial class HeldOperandSplitKernels
     public static void SpanElementOfACallKernel(int[] r, int[] z, Pair[] p)
     {
         int i = ThreadIndex.X;
-        Add(ref r.AsSpan(i)[0], Reduce(r));
+        Add(ref r.AsSpan(r[i])[0], Reduce(r));
     }
 
     [GpuKernel]
@@ -398,14 +398,14 @@ public static partial class HeldOperandSplitKernels
         result[ThreadIndex.X] = value;
     }
 
-    // The span that a call makes selects the element, with or without the keyword; a parameter keeps its span
+    // The index is read from memory at each resume, with or without the keyword; a parameter keeps its span
     [GpuKernel]
     [SkipSnapshotConsistency("Sad Path")]
     public static void SpanElementArgumentKernel(int[] r, int[] z, Span<int> s)
     {
         int i = ThreadIndex.X;
-        WriteThenRead(r.AsSpan()[i], r, z);
-        WriteThenRead(in r.AsSpan()[i], r, z);
+        WriteThenRead(r.AsSpan()[r[i]], r, z);
+        WriteThenRead(in r.AsSpan()[r[i]], r, z);
         WriteThenRead(s[i], s, z);
     }
 }
