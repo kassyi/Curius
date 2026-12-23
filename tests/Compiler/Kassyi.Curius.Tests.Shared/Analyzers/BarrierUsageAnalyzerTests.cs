@@ -12,7 +12,9 @@ using Kassyi.Curius.Compiler.Diagnostics.Kernel;
 using Kassyi.Curius.Runtime;
 using Kassyi.Curius.Tests.Shared.Helpers;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Analyzers;
@@ -1744,9 +1746,16 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("x = 2 + (TruthOf(truths, t) = Left() && Right(a)).Value;", 0)]
     [Scenario(TestScenario.Boundary)]
     public async Task FrameUnholdableSplit_NestedTargetInAStackKernelWithTheMask_IsReportedAfterAnOperandItChanges(
-        string statement, int expectedCount) =>
-        Assert.Equal(expectedCount,
-            (await GetCuri0062OnBothStacksAsync(SplitTargetSource(statement, readsMask: true))).Length);
+        string statement, int expectedCount)
+    {
+        var source = SplitTargetSource(statement, readsMask: true);
+
+        var diagnostics = await GetCuri0062OnBothStacksAsync(source);
+
+        Assert.Equal(expectedCount, diagnostics.Length);
+        Assert.All(diagnostics,
+            d => Assert.Equal(SpanOfAssignmentTarget(source, statement), d.Location.GetLineSpan().Span));
+    }
 
     // The frame of the state machine keeps no reference, so a target that is selected by one before a split is
     // reported: a split in the value, in an index that is evaluated after the selection, or in a later target that
@@ -1803,8 +1812,16 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("((c ? ref a[0] : ref b[0]), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task FrameUnholdableSplit_SplitAfterASelectedTargetOnTheStateMachine_IsReported(string statement,
-        int expectedCount) =>
-        Assert.Equal(expectedCount, (await GetCuri0062Async(SplitTargetSource(statement, readsMask: false), [])).Length);
+        int expectedCount)
+    {
+        var source = SplitTargetSource(statement, readsMask: false);
+
+        var diagnostics = await GetCuri0062Async(source, []);
+
+        Assert.Equal(expectedCount, diagnostics.Length);
+        Assert.All(diagnostics,
+            d => Assert.Equal(SpanOfAssignmentTarget(source, statement), d.Location.GetLineSpan().Span));
+    }
 
     // The lowering writes 't ??= v' with a split in v out as an if statement, which gives no value: reported on every
     // model where the value of the ??= is used
@@ -1912,6 +1929,19 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             """;
 
         Assert.Empty(await GetCuri0062Async(source, []));
+    }
+
+    // The lines and columns, start and end, of the left side of the first assignment of the statement whose target is
+    // more than a local (the others only take the result): where the split after a selected target is reported
+    private static LinePositionSpan SpanOfAssignmentTarget(string source, string statement)
+    {
+        var target = SyntaxFactory.ParseStatement(statement)
+            .DescendantNodes()
+            .OfType<AssignmentExpressionSyntax>()
+            .First(static assignment => assignment.Left is not IdentifierNameSyntax)
+            .Left.Span;
+        var start = source.IndexOf(statement, StringComparison.Ordinal);
+        return SourceText.From(source).Lines.GetLinePositionSpan(new TextSpan(start + target.Start, target.Length));
     }
 
     // A kernel with one statement whose target or value holds a split
