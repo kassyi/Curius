@@ -1,11 +1,11 @@
 using Kassyi.Curius.Core;
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 using System;
 #endif
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 /// <summary>A ref struct with a span field, the receiver of the element a statement stores to.</summary>
 public ref struct ElementBindingHolder
 {
@@ -48,10 +48,10 @@ public ref partial struct ElementBindingLoggedWrap
 /// stacks. Every kernel reads <c>Warp.ActiveMask()</c> first, which puts it on the structured passes of the stack
 /// models, and every thread works on its own element.
 /// </summary>
-[SkipSnapshotConsistency("Built only with both CPU paths on stacks, where the state machine would reject it")]
+[SkipSnapshotConsistency("Built only where the kernels run on CPU stacks; the state machine would reject it")]
 public static partial class SplitElementBindingStackDifferentialKernels
 {
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
     public const uint Full = 0xFFFFFFFFu;
 
     [GpuDeviceFunction]

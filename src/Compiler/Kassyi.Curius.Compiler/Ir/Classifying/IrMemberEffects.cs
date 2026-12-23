@@ -249,6 +249,8 @@ internal static class IrMemberEffects
         IrPropertyReference property => property.Property.RefKind != RefKind.None,
         IrCall call => call.Method.RefKind != RefKind.None,
         IrConditional conditional => conditional.IsRef,
+        // A ref assignment is the variable it binds
+        IrAssignment assignment => assignment.IsRef,
         _ => false
     };
 

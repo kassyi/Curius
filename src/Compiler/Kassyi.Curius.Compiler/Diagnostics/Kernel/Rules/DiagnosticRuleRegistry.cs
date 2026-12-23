@@ -19,6 +19,7 @@ internal static class DiagnosticRuleRegistry
         HeapObjectTypeRule.Instance,
         ImplicitVarNeedsSuffixRule.Instance,
         ImportedDeviceCodeRule.Instance,
+        InterceptedCallRule.Instance,
         IteratorConsumptionRule.Instance,
         KernelSignatureRule.Instance,
         LinqNotSupportedRule.Instance,

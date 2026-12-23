@@ -164,8 +164,9 @@ internal static class RefLocals
     }
 
     /// <summary>
-    /// Writes <c>&lt;name&gt; = &lt;pointer&gt;</c> for <c>a = ref y;</c>, or <see langword="false"/> when
-    /// <paramref name="node"/> is not the rebinding of a ref local.
+    /// Writes <c>&lt;name&gt; = &lt;pointer&gt;</c> for the statement <c>a = ref y;</c> and
+    /// <c>(*(&lt;name&gt; = &lt;pointer&gt;))</c> where the assignment is part of an expression, or returns
+    /// <see langword="false"/> when <paramref name="node"/> is not the rebinding of a ref local.
     /// </summary>
     public static bool TryWriteRebinding(AssignmentExpressionSyntax node, ref TranspileContext context)
     {
@@ -177,9 +178,14 @@ internal static class RefLocals
             return false;
         }
 
+        // [WHY] In C# the assignment is the variable that r now binds, wherever it stands (a receiver, an argument, an
+        // initializer, a target); the C++ assignment yields the pointer, so the expression dereferences it
+        var isUsed = !RefBindings.IsStatement(node);
+        context.Emitter.Writer.Append(isUsed ? "(*(" : "");
         CppNameResolver.AppendSymbolName(local, ref context);
         context.Emitter.Writer.Append('=');
         context.Visitor.Visit(node.Right);
+        context.Emitter.Writer.Append(isUsed ? "))" : "");
         return true;
     }
 

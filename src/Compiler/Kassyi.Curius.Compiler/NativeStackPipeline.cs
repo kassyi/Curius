@@ -3,20 +3,20 @@ using Kassyi.Curius.Compiler.Models;
 namespace Kassyi.Curius.Compiler;
 
 /// <summary>
-/// The incremental steps that give the kernel and device function translations the native stack switch
-/// (<see cref="GeneratorConfig.RunsOnNativeStacks"/>).
+/// The incremental steps that give the kernel and device function translations what the project asks of the CPU paths
+/// (<see cref="GeneratorConfig.Models"/>).
 /// </summary>
 /// <remarks>
-/// The stack form is translated only when the build asks for it (<c>CuriusNativeBarrierModel=Stack</c> on a C++
-/// dialect), so the translation takes the switch: the attribute's context passes through to a step that sees the
-/// configuration. The transform reruns on every compilation anyway, so this loses no caching; the tracked steps are the
-/// translations, whose results compare by value as before.
+/// Whether a method is translated into its native stack form depends on the project switches
+/// (<see cref="Analysis.CpuModelChoice"/>), so the translation takes them: the attribute's context passes through to a
+/// step that sees the configuration. The transform reruns on every compilation anyway, so this loses no caching; the
+/// tracked steps are the translations, whose results compare by value as before.
 /// </remarks>
 internal static class NativeStackPipeline
 {
     /// <summary>
-    /// The tracking name of the step that decides whether the kernels and device functions are also translated into
-    /// their native stack form (<see cref="GeneratorConfig.RunsOnNativeStacks"/>).
+    /// The tracking name of the step that reads what the project asks of the CPU paths, which decides the forms that
+    /// the kernels and device functions are translated into.
     /// </summary>
     public const string SwitchTrackingName = "GpuNativeStackSwitch";
 
@@ -37,20 +37,20 @@ internal static class NativeStackPipeline
         new(context);
 
     /// <summary>
-    /// Whether the build asks for the native stack form, a step of its own so that tests can track it.
+    /// What the project asks of the CPU paths, a step of its own so that tests can track it.
     /// </summary>
-    public static IncrementalValueProvider<bool> Switch(IncrementalValueProvider<GeneratorConfig> config) =>
+    public static IncrementalValueProvider<CpuBarrierModels> Switch(IncrementalValueProvider<GeneratorConfig> config) =>
         config
-            .Select(static (value, _) => value.RunsOnNativeStacks)
+            .Select(static (value, _) => value.Models)
             .WithTrackingName(SwitchTrackingName);
 
     /// <summary>Runs <paramref name="translate"/> on each captured context together with the switch.</summary>
     public static IncrementalValuesProvider<TResult> Translate<TResult>(
         IncrementalValuesProvider<AttributeTarget> targets,
-        IncrementalValueProvider<bool> runsOnNativeStacks,
+        IncrementalValueProvider<CpuBarrierModels> models,
         Func<NativeStackContext, CancellationToken, TResult> translate) =>
         targets
-            .Combine(runsOnNativeStacks)
+            .Combine(models)
             .Select((input, cancellationToken) =>
                 translate(new NativeStackContext(input.Left.Context, input.Right), cancellationToken));
 
@@ -60,11 +60,11 @@ internal static class NativeStackPipeline
     /// </summary>
     public static IncrementalValuesProvider<TResult> Translate<TResult>(
         IncrementalValuesProvider<AttributeTarget> targets,
-        IncrementalValueProvider<bool> runsOnNativeStacks,
+        IncrementalValueProvider<CpuBarrierModels> models,
         IncrementalValueProvider<bool> exportsDeviceCode,
         Func<NativeStackContext, CancellationToken, TResult> translate) =>
         targets
-            .Combine(runsOnNativeStacks)
+            .Combine(models)
             .Combine(exportsDeviceCode)
             .Select((input, cancellationToken) =>
                 translate(new NativeStackContext(input.Left.Left.Context, input.Left.Right, input.Right),

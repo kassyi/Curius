@@ -53,6 +53,9 @@ internal static class ReadOnlyReceivers
                 parameter.Parameter.RefKind is RefKind.In or RefKind.RefReadOnlyParameter ||
                 IsCapturedPrimaryConstructorParameterInReadOnlyMember(parameter),
             ILocalReferenceOperation local => local.Local.RefKind == RefKind.RefReadOnly,
+            // `r = ref p` is the variable as r names it: readonly when r is a ref readonly local
+            ISimpleAssignmentOperation { IsRef: true } assignment =>
+                IsReadOnlyVariable(assignment.Target, foldConstantRefCondition),
             IFieldReferenceOperation { Field.IsReadOnly: true } field =>
                 !IsWrittenInConstructor(field),
             IFieldReferenceOperation { Instance: { } instance, Field.ContainingType.IsValueType: true } =>

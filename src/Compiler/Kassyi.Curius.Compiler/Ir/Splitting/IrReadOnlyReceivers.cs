@@ -68,6 +68,8 @@ internal static class IrReadOnlyReceivers
             _ => IsReadOnlyVariable(conditional.WhenTrue, enclosing) ||
                  IsReadOnlyVariable(conditional.WhenFalse, enclosing)
         },
+        // The variable as the ref local that the assignment binds names it
+        IrAssignment { IsRef: true } assignment => IsReadOnlyVariable(assignment.Target, enclosing),
         IrOpaqueExpression { Operation: IInlineArrayAccessOperation inlineArray } =>
             ReadOnlyReceivers.IsReadOnlyVariable(inlineArray),
         _ => false
