@@ -15,6 +15,12 @@ public class MemoryBudgetFixtureTests
     /// </summary>
     public const string AllocationVariable = "CURIUS_MEMORY_FIXTURE_MB";
 
+    /// <summary>
+    /// The environment variable that makes <see cref="Snapshot_WhileThePoolIsBlocked_IsTaken"/> do its work: the file
+    /// that gets the text of the breach once the test has checked it.
+    /// </summary>
+    public const string BlockPoolVariable = "CURIUS_MEMORY_FIXTURE_BLOCK_POOL";
+
     private const int DefaultMegabytes = 16;
     private const int PageSize = 4096;
 
@@ -56,8 +62,8 @@ public class MemoryBudgetFixtureTests
     }
 
     /// <summary>
-    /// Takes a real snapshot while blocked work holds the thread pool. Only the child process does it: it would stall
-    /// the tests that run beside it.
+    /// Takes a real snapshot while blocked work holds the thread pool. Only the child process that sets
+    /// <see cref="BlockPoolVariable"/> does it: it would stall the tests that run beside it.
     /// </summary>
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
@@ -65,7 +71,7 @@ public class MemoryBudgetFixtureTests
     [Scenario(TestScenario.SadPath)]
     public void Snapshot_WhileThePoolIsBlocked_IsTaken()
     {
-        if (Environment.GetEnvironmentVariable(AllocationVariable) is not { Length: > 0 })
+        if (Environment.GetEnvironmentVariable(BlockPoolVariable) is not { Length: > 0 } resultFile)
         {
             return;
         }
@@ -113,5 +119,6 @@ public class MemoryBudgetFixtureTests
         // The snapshot names its files, or says why the tool failed (no network for dotnet dnx, for example)
         Assert.Contains("Heap snapshot", failure, StringComparison.Ordinal);
         Assert.DoesNotContain("did not", failure, StringComparison.Ordinal);
+        File.WriteAllText(resultFile, failure);
     }
 }

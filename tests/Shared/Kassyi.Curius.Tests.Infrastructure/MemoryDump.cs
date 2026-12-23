@@ -137,11 +137,21 @@ public static class MemoryDump
             return $"{tool} did not finish in {timeout.TotalSeconds:0} s.";
         }
 
-        bool outputEnded = Task.WaitAll(readers, timeout);
+        bool outputEnded;
+        try
+        {
+            outputEnded = Task.WaitAll(readers, timeout);
+        }
+        catch (AggregateException ex)
+        {
+            output = Snapshot(text);
+            return $"reading the output of {tool} failed: {ex.InnerException?.Message ?? ex.Message}";
+        }
+
         output = Snapshot(text);
         if (!outputEnded)
         {
-            return $"{tool} exited, but its output did not end in {timeout.TotalSeconds:0} s.";
+            return $"{tool} exited with {process.ExitCode}, but its output did not end in {timeout.TotalSeconds:0} s.";
         }
 
         return process.ExitCode == 0 ? null : $"{tool} exited with {process.ExitCode}: {LastLines(output)}";
