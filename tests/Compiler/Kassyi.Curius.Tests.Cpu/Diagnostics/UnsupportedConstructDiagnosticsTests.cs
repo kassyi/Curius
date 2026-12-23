@@ -431,7 +431,7 @@ public class UnsupportedConstructDiagnosticsTests
         Assert.Equal(
             [(Analyzer, 59, 23, 59, 28)],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id, "Operator macro '+' is expanded only as the right side of an assignment statement"));
-        Assert.Equal(7, diagnostics.Length);
+        Assert.Equal(12, diagnostics.Length);
     }
 
     // A GPU function is transpiled from its body: an extern method and a partial kernel without an implementing
@@ -463,13 +463,13 @@ public class UnsupportedConstructDiagnosticsTests
         Assert.Equal(2, diagnostics.Length);
     }
 
-    // #759 item 6: the expansion passes the operator's own result on, so a user-defined conversion around it would be dropped;
-    // an identity cast is transparent (OperatorMacroNestingTests)
+    // #759 item 6, #3092: the expansion passes the operator's own result on, so a user-defined, numeric or enum
+    // conversion around it would be dropped; an identity cast is transparent (OperatorMacroNestingTests)
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
     [Scenario(TestScenario.SadPath)]
-    public async Task OperatorMacroUnderUserDefinedConversion_UserConversion_ReportsCuri0003(string dialect)
+    public async Task OperatorMacroUnderConversion_ValueChangingCast_ReportsCuri0003(string dialect)
     {
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync("Diagnostics/OperatorMacroPositions.cu.cs", dialect);
 
@@ -477,7 +477,15 @@ public class UnsupportedConstructDiagnosticsTests
             [(Analyzer, 146, 40, 146, 45), (Analyzer, 147, 36, 147, 41)],
             diagnostics.Ranges(
                 CuriusDiagnostics.UnsupportedSyntax.Id,
-                "Operator macro '-' is under a user-defined conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable"));
+                "Operator macro '-' is under a conversion, which its expansion would drop; assign it to a variable first, as in 't = a + b;', and convert the variable"));
+        Assert.Equal(
+            [
+                (Analyzer, 193, 20, 193, 25), (Analyzer, 194, 25, 194, 30), (Analyzer, 195, 25, 195, 30),
+                (Analyzer, 196, 30, 196, 35), (Analyzer, 197, 24, 197, 29)
+            ],
+            diagnostics.Ranges(
+                CuriusDiagnostics.UnsupportedSyntax.Id,
+                "Operator macro '*' is under a conversion, which its expansion would drop;"));
     }
 
     // StructSizeDiagnostics: DoubleSharedKernel, SharedMemory<double>(5000), is 40000 bytes; HugeSharedKernel and

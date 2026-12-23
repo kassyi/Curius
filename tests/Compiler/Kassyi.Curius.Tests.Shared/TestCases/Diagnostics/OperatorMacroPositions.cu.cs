@@ -148,3 +148,55 @@ public static partial class OperatorMacroPositionKernels
         output[0] = c.Value;
     }
 }
+
+// An operator macro that returns a number: a numeric or enum cast around it converts the value
+public struct ProductValue
+{
+    public int Value;
+
+    [GpuOperatorMacro(typeof(ProductOps), nameof(ProductOps.Dot))]
+    public static int operator *(ProductValue left, ProductValue right) => throw new InvalidOperationException();
+
+    [GpuOperatorMacro(typeof(ProductOps), nameof(ProductOps.Scale))]
+    public static int operator *(ProductValue left, int right) => throw new InvalidOperationException();
+}
+
+public enum ProductKind : byte
+{
+    None
+}
+
+public static partial class ProductOps
+{
+    [GpuDeviceFunction]
+    public static void Dot(ref int result, ProductValue left, ProductValue right)
+    {
+    }
+
+    [GpuDeviceFunction]
+    public static void Scale(ref int result, ProductValue left, int right)
+    {
+    }
+}
+
+public static partial class OperatorMacroPositionKernels
+{
+    // CURI0003: u * v is under a conversion that changes the value, at the top level and nested; (int) is an identity
+    [GpuKernel]
+    [SkipSnapshotConsistency("Diagnostics case")]
+    public static void NumericCastKernel(int[] output)
+    {
+        ProductValue u = default;
+        ProductValue v = default;
+        int d = 0;
+        ProductKind kind = default;
+        d = (byte)(u * v);
+        d = (int)(byte)(u * v);
+        d = (int)(long)(u * v);
+        kind = (ProductKind)(u * v);
+        d = u * (byte)(u * v);
+        d = (int)(u * v);
+        d = u * (int)(u * v);
+        output[0] = d + (int)kind;
+    }
+}
