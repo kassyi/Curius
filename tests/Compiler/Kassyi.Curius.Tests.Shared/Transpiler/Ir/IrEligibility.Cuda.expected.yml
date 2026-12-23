@@ -101,6 +101,13 @@
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "Nested.Step", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "Nested.Step", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.Step", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFramePointerOwner.StepByValue", unsupported: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeBase.Scale", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeBase.Scale", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Core/PrivateFrameTypeKernels.cu.cs", method: "PrivateFrameTypeBase.Scale", unsupported: "Cuda:IrCall/DialectIntrinsic", count: 1}

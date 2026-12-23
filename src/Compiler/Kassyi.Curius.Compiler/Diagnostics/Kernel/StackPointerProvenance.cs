@@ -11,12 +11,6 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel;
 internal static class StackPointerProvenance
 {
     /// <summary>
-    /// Collects all pointer locals that may point to stack memory into <see cref="KernelBarrierScan.TrackedLocals"/>.
-    /// </summary>
-    public static void CollectStackPointerLocals(KernelBarrierScan scan) =>
-        CollectStackPointerLocals(scan.Method, scan.SemanticModel, scan.PointerLocals, scan.TrackedLocals);
-
-    /// <summary>
     /// Collects all pointer locals that may point to stack memory into <paramref name="trackedLocals"/>.
     /// </summary>
     public static void CollectStackPointerLocals(

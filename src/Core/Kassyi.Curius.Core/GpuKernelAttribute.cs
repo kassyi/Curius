@@ -10,6 +10,18 @@ namespace Kassyi.Curius.Core;
 [AttributeUsage(AttributeTargets.Method)]
 public class GpuKernelAttribute : Attribute
 {
+    /// <summary>A kernel whose CPU execution model the project decides (<see cref="CpuExecutionModel.Auto"/>).</summary>
+    public GpuKernelAttribute()
+    {
+    }
+
+    /// <summary>A kernel that asks for the given CPU execution model, whatever the project properties say.</summary>
+    /// <param name="cpuModel">The model of the CPU paths. The CUDA code ignores it.</param>
+    public GpuKernelAttribute(CpuExecutionModel cpuModel) => CpuModel = cpuModel;
+
+    /// <summary>Gets the CPU execution model that the kernel asks for.</summary>
+    public CpuExecutionModel CpuModel { get; }
+
     /// <summary>
     /// Gets or sets a value indicating whether this kernel is launched as a cooperative kernel (<c>cuLaunchCooperativeKernel</c> / CUDA Cooperative Groups).
     /// </summary>
@@ -32,5 +44,4 @@ public class GpuKernelAttribute : Attribute
     {
         get; set;
     }
-
 }

@@ -113,7 +113,7 @@ internal static class NativeUnitBuildPlanner
         }
 
         var compileArgs = toolchain.BuildCompileObjectArguments(
-            unit.SourcePath, objPath, arch, settings.Sanitizers, vcPdbPath, runsOnNativeStacks);
+            unit.SourcePath, objPath, arch, runsOnNativeStacks, settings.Sanitizers, vcPdbPath);
         var record = CppObjectCommandRecord.Build(
             arch, target.CompilerIdentity, compileArgs, unitHash, headerHash);
 

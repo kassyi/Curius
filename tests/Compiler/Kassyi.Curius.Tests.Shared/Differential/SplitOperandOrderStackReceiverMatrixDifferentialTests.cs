@@ -1,4 +1,4 @@
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 #nullable enable
 using System;
 using System.Collections.Generic;

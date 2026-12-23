@@ -11,7 +11,7 @@ internal static class SwitchStatementTranspilers
     /// </summary>
     public const string NullableSwitchAcrossBarrier =
         "a switch on a Nullable value with a barrier in a section on the CPU state machine " +
-        "(switch on its Value after testing HasValue, or build with CuriusNativeBarrierModel=Stack)";
+        "(switch on its Value after testing HasValue, or run the kernel on stacks with CpuExecutionModel.Stack)";
 
     /// <summary>
     /// Transpiles a switch statement and its case sections into C++ switch-case syntax.
