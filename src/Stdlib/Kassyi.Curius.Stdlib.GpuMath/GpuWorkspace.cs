@@ -131,7 +131,7 @@ public class GpuWorkspace : IGpuResourceScope
         }
     }
 
-    // The memory manager in any execution mode, for a release, which runs inside EnterOwnExecutionMode
+    // The memory manager in any execution mode, for a release and for the counters
     internal DefaultGpuMemoryManager OwnMemoryManager =>
         _manager ?? throw new InvalidOperationException("The workspace has not been initialized.");
 
@@ -165,13 +165,7 @@ public class GpuWorkspace : IGpuResourceScope
     /// <summary>
     /// Returns the buffer of <paramref name="handle"/> to the pool of this workspace, in any execution mode.
     /// </summary>
-    internal void Free(GpuBigIntMemoryHandle handle)
-    {
-        using (EnterOwnExecutionMode())
-        {
-            OwnMemoryManager.Free(handle);
-        }
-    }
+    internal void Free(GpuBigIntMemoryHandle handle) => OwnMemoryManager.Free(handle);
 
     /// <summary>The execution mode of a workspace on the calling thread, and the previous one after it.</summary>
     internal readonly ref struct ExecutionModeScope
@@ -370,7 +364,7 @@ public class GpuWorkspace : IGpuResourceScope
         if (_isCpuFallback)
         {
             DeviceSmCount = 1;
-            _manager = new DefaultGpuMemoryManager(Provider, _stream);
+            _manager = new DefaultGpuMemoryManager(this, Provider, _stream);
             return;
         }
 
@@ -398,7 +392,7 @@ public class GpuWorkspace : IGpuResourceScope
                     CudaDriverApi.CuDeviceAttribute.MultiprocessorCount, device);
                 DeviceSmCount = smCount > 0 ? smCount : 16; // fallback if query fails
 
-                _manager = new DefaultGpuMemoryManager(Provider, _stream);
+                _manager = new DefaultGpuMemoryManager(this, Provider, _stream);
                 CorrectionStatus = new GpuCorrectionStatus(Provider, _stream, IsolatedContext.Handle);
             }
         }
@@ -715,13 +709,7 @@ public class GpuWorkspace : IGpuResourceScope
 
     /// <summary>Frees the buffers the pool keeps for reuse; see <see cref="PooledWords"/>.</summary>
     /// <exception cref="ObjectDisposedException">The workspace has been disposed.</exception>
-    internal void TrimMemoryPool()
-    {
-        using (EnterOwnExecutionMode())
-        {
-            OwnMemoryManager.TrimPool();
-        }
-    }
+    internal void TrimMemoryPool() => OwnMemoryManager.TrimPool();
 
     /// <summary>
     /// Rents a temporary buffer from the pool; the caller owns it and returns it with <c>Dispose</c>.

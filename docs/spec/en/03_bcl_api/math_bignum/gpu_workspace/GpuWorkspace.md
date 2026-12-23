@@ -257,7 +257,8 @@ public void ThrowIfDeviceErrors();
 A result did not fit in the buffer the caller chose, or an unsigned result was below zero (a domain error).
 
 `InvalidOperationException`<br>
-An on-device correction did not converge, or the workspace stream is capturing a CUDA graph, which cannot wait.
+An on-device correction did not converge, the workspace stream is capturing a CUDA graph, which cannot wait, or the
+workspace was created in the [other execution mode](#one-execution-mode-per-workspace).
 
 `AggregateException`<br>
 Both a domain error and a correction failure were reported.
@@ -289,6 +290,24 @@ using var y = new GpuBigUInt(b, 64);
 using var sum = new GpuBigUInt(a, 65);
 GpuBigIntMath.Add(x, y, sum); // ArgumentException: y is on another workspace
 ```
+
+### One Execution Mode per Workspace
+
+A workspace belongs to the mode it was created in: its numbers are in device memory on the GPU and in host memory in CPU
+fallback mode (`GpuKernelLoader.ForceCpuFallback`). In the other mode, `Provider`, `Stream`, `MemoryManager`,
+`ThrowIfDeviceErrors()`, the `ToProxy()` methods of the numbers and every operation on them throw
+`InvalidOperationException`.
+
+```csharp
+using var workspace = new GpuWorkspace(4096);   // on the GPU
+using var x = new GpuBigUInt(workspace, 64);
+GpuKernelLoader.ForceCpuFallback = true;
+x.ToBigInteger();                               // InvalidOperationException
+```
+
+- **Release**: `Dispose` of the workspace, its numbers and its graphs works in either mode.
+- **Not checked**: the provider methods that take only a pointer, and the providers of one processor
+  (`CSharpCpuBigIntProvider`, `KernelBasicMathHandler`, `KernelAdvancedMathHandler`) when they are called directly.
 
 **Thread Safety:** Instance members are thread-safe for allocation pooling and resource tracking.
 

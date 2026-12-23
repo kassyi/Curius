@@ -29,6 +29,13 @@ public sealed class WorkspaceExecutionModeTests
         Assert.Throws<InvalidOperationException>(() => a.ToBigInteger());
         Assert.Throws<InvalidOperationException>(() => GpuBigIntMath.Add(a, b, result));
         Assert.Throws<InvalidOperationException>(() => GpuBigIntMath.Mul(a, b, result));
+
+        // The provider is a singleton, which a caller can hold across the change of the mode
+        var provider = CuriusKernelProvider.Instance;
+        Assert.Throws<InvalidOperationException>(() => provider.Add(workspace, a, b, result));
+        Assert.Throws<InvalidOperationException>(() => provider.IsZero(workspace, a));
+        Assert.Throws<InvalidOperationException>(() => provider.Mul(workspace, a, b, result));
+        Assert.Throws<InvalidOperationException>(() => provider.Gcd(workspace, a, b, result));
     }
 
     [Theory]
@@ -80,6 +87,69 @@ public sealed class WorkspaceExecutionModeTests
                 GpuBigIntMath.Add(a, b, result);
                 Assert.Equal(new BigInteger(1234), result.ToBigInteger());
             }
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Scenario(TestScenario.Boundary)]
+    public void MemoryManager_HeldAcrossAChangeOfTheMode_RefusesToAllocateAndFreesInItsOwnMode(bool createdOnCpu)
+    {
+        // mutant: DefaultGpuMemoryManager.Allocate without ThrowIfExecutionModeChanged
+        CudaCapability.EnsureGpuAvailable();
+        var previous = GpuKernelLoader.ForceCpuFallback;
+        try
+        {
+            GpuKernelLoader.ForceCpuFallback = createdOnCpu;
+            using var workspace = new GpuWorkspace(4096);
+            var manager = workspace.MemoryManager;
+            var array = new GpuBigUIntArray(workspace, 3, Words);
+            using (var temp = manager.AllocateTemp(Words))
+            {
+                GpuKernelLoader.ForceCpuFallback = !createdOnCpu;
+                Assert.Throws<InvalidOperationException>(() => manager.Allocate(Words));
+                Assert.Throws<InvalidOperationException>(() => array.ToProxy());
+                Assert.Equal(2, workspace.GetMemoryStatistics().LiveBuffers);
+            }
+
+            // The scope above freed its buffer in the other mode
+            Assert.Equal(1, workspace.GetMemoryStatistics().LiveBuffers);
+            array.Dispose();
+            workspace.TrimMemoryPool();
+
+            Assert.Equal(!createdOnCpu, GpuKernelLoader.ForceCpuFallback);
+            var statistics = workspace.GetMemoryStatistics();
+            Assert.Equal((0, 0), (statistics.LiveBuffers, statistics.PooledBuffers));
+            Assert.Equal(statistics.DriverAllocations, statistics.DriverFrees);
+        }
+        finally
+        {
+            GpuKernelLoader.ForceCpuFallback = previous;
+        }
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Dispose_CompiledGraphInCpuFallbackMode_ReturnsItsBuffers()
+    {
+        CudaCapability.EnsureGpuAvailable();
+        using var workspace = new GpuWorkspace(4096);
+        using (workspace.ActivateContext())
+        {
+            using var a = GpuBigUInt.FromBigInteger(workspace, 1000, Words);
+            using var b = GpuBigUInt.FromBigInteger(workspace, 234, Words);
+            var graph = ((GpuBigIntExpr)a * b).CompileToGraph(workspace);
+
+            using (CpuFallbackScope.Enter())
+            {
+                graph.Dispose();
+                Assert.True(GpuKernelLoader.ForceCpuFallback);
+            }
+
+            // Only a and b are left
+            Assert.Equal(2, workspace.GetMemoryStatistics().LiveBuffers);
+            Assert.Equal(0, workspace.GetMemoryStatistics().DeferredBuffers);
         }
     }
 
