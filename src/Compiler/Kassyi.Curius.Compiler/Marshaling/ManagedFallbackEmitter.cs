@@ -451,7 +451,8 @@ internal static class ManagedFallbackEmitter
             }
 
             writer.AppendLine(kernel.IsCooperative
-                ? $"for (int {LinearThreadIndex} = {BlockLoopIndex} * {ThreadsPerBlock}; {LinearThreadIndex} < ({BlockLoopIndex} + 1) * {ThreadsPerBlock}; {LinearThreadIndex}++)"
+                ? $"for (int {LinearThreadIndex} = {BlockLoopIndex} * {ThreadsPerBlock}; " +
+                  $"{LinearThreadIndex} < ({BlockLoopIndex} + 1) * {ThreadsPerBlock}; {LinearThreadIndex}++)"
                 : $"for (int {ThreadLoopIndex} = 0; {ThreadLoopIndex} < {ThreadsPerBlock}; {ThreadLoopIndex}++)");
             using (writer.Scope())
             {
@@ -595,19 +596,23 @@ internal static class ManagedFallbackEmitter
 
     // <context>.__curius_state != -1 && !__curius_thread_at_block_barrier[<thread>]
     private const string RunnableCondition =
-        $"{BlockContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{ThreadLoopIndex}]";
+        $"{BlockContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{ThreadLoopIndex}]";
 
     // The same through the pinned pointer (unsafe contexts)
     private const string PinnedRunnableCondition =
-        $"{PinnedBlockContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{ThreadLoopIndex}]";
+        $"{PinnedBlockContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{ThreadLoopIndex}]";
 
     // <context>.__curius_state != -1 && !__curius_thread_at_block_barrier[<thread>] &&
     // !__curius_thread_at_grid_sync[<thread>]
     private const string CooperativeRunnableCondition =
-        $"{GridContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}] && !{ThreadAtGridSync}[{LinearThreadIndex}]";
+        $"{GridContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{LinearThreadIndex}] && !{ThreadAtGridSync}[{LinearThreadIndex}]";
 
     private const string PinnedCooperativeRunnableCondition =
-        $"{PinnedGridContext}.{CuriusInternalNames.StateMachine.State} != -1 && !{ThreadAtBlockBarrier}[{LinearThreadIndex}] && !{ThreadAtGridSync}[{LinearThreadIndex}]";
+        $"{PinnedGridContext}.{CuriusInternalNames.StateMachine.State} != -1 && " +
+        $"!{ThreadAtBlockBarrier}[{LinearThreadIndex}] && !{ThreadAtGridSync}[{LinearThreadIndex}]";
 
     // Whether the thread being stepped can run: it has not finished and does not wait
     private static string GetRunnableCondition(in KernelHostModel kernel) =>
