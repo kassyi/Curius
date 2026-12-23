@@ -12,7 +12,13 @@ internal class GpuBigIntVectorLeafExpression(GpuBigIntArray array) : IGpuBigIntV
     private readonly VectorResultCache _cache = new();
 
     public GpuBigIntArrayView Evaluate(GpuWorkspace workspace, int elementOffset = 0, int? elementCount = null,
-        GpuBigUIntArrayView targetResult = default)
+        GpuBigUIntArrayView targetResult = default) =>
+        CaptureGate.Run(workspace, this, workspace, elementOffset, elementCount, targetResult,
+            static (self, workspace, elementOffset, elementCount, targetResult) =>
+                self.EvaluateCore(workspace, elementOffset, elementCount, targetResult));
+
+    private GpuBigIntArrayView EvaluateCore(GpuWorkspace workspace, int elementOffset, int? elementCount,
+        GpuBigUIntArrayView targetResult)
     {
         WorkspaceChecks.ThrowIfDifferent(workspace, nameof(workspace), array.Values.Workspace, "array",
             targetResult.Workspace, nameof(targetResult));

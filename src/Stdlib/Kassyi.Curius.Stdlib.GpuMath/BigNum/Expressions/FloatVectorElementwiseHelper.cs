@@ -116,7 +116,7 @@ internal static class FloatVectorElementwiseHelper
         public static HostWords Read(GpuWorkspace workspace, GpuBigFloatArrayView view, int count)
         {
             var words = new HostWords(count);
-            var stream = workspace.Stream;
+            var stream = workspace.OperationStream;
             workspace.Provider.CopyDeviceToHost(words._exponents, view.Exponents.DevicePointer, count, stream);
             workspace.Provider.CopyDeviceToHost(words._signs, view.Signs.DevicePointer, count, stream);
             return words;
@@ -133,8 +133,8 @@ internal static class FloatVectorElementwiseHelper
 
         public void Write(GpuWorkspace workspace, GpuBigFloatArrayView view, int count)
         {
-            workspace.Provider.CopyHostToDevice(view.Exponents.DevicePointer, _exponents, count, workspace.Stream);
-            workspace.Provider.CopyHostToDevice(view.Signs.DevicePointer, _signs, count, workspace.Stream);
+            workspace.Provider.CopyHostToDevice(view.Exponents.DevicePointer, _exponents, count, workspace.OperationStream);
+            workspace.Provider.CopyHostToDevice(view.Signs.DevicePointer, _signs, count, workspace.OperationStream);
         }
 
         public void Dispose()

@@ -23,7 +23,7 @@ internal static class SignedDeviceOps
             a.Magnitude.ToProxy(), a.Magnitude.NumWords, aWord, aHost,
             b.Magnitude.ToProxy(), b.Magnitude.NumWords, bWord, bHost, subtract ? 1 : 0,
             result.ToProxy(), result.NumWords, word.ToProxy(),
-            gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(result.NumWords), hStream: workspace.Stream);
+            gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(result.NumWords), hStream: workspace.OperationStream);
         return SignSource.Device(word);
     }
 
@@ -50,7 +50,7 @@ internal static class SignedDeviceOps
                 a.Magnitude.ToProxy(), a.Magnitude.NumWords, aWord, aHost,
                 b.Magnitude.ToProxy(), b.Magnitude.NumWords, bWord, bHost, max ? 1 : 0,
                 result.ToProxy(), result.NumWords, word.ToProxy(),
-                gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(result.NumWords), hStream: workspace.Stream);
+                gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(result.NumWords), hStream: workspace.OperationStream);
         }
         catch
         {
@@ -83,7 +83,7 @@ internal static class SignedDeviceOps
         GpuBigIntSignedKernels.LaunchSignedNotKernelPtr(
             x.Magnitude.ToProxy(), x.Magnitude.NumWords, xWord, xHost, result.ToProxy(), result.NumWords,
             word.ToProxy(),
-            gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(result.NumWords), hStream: workspace.Stream);
+            gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(result.NumWords), hStream: workspace.OperationStream);
         return SignSource.Device(word);
     }
 
@@ -100,7 +100,7 @@ internal static class SignedDeviceOps
         var (dWord, dHost) = Arguments(dividend, word);
         GpuBigIntSignedKernels.LaunchRemainderSignKernelPtr(
             remainder.ToProxy(), remainder.NumWords, dWord, dHost, word.ToProxy(),
-            gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(remainder.NumWords), hStream: workspace.Stream);
+            gridDimX: 1, blockDimX: BigIntWideOps.SingleBlockSize(remainder.NumWords), hStream: workspace.OperationStream);
         return SignSource.Device(word);
     }
 
@@ -116,7 +116,7 @@ internal static class SignedDeviceOps
         var (aWord, aHost) = Arguments(a, word);
         var (bWord, bHost) = Arguments(b, word);
         GpuBigIntSignedKernels.LaunchSignXorKernelPtr(aWord, aHost, bWord, bHost, word.ToProxy(),
-            gridDimX: 1, blockDimX: 32, hStream: workspace.Stream);
+            gridDimX: 1, blockDimX: 32, hStream: workspace.OperationStream);
         return SignSource.Device(word);
     }
 
@@ -131,7 +131,7 @@ internal static class SignedDeviceOps
         var host = ArrayPool<uint>.Shared.Rent(1);
         try
         {
-            workspace.Provider.CopyDeviceToHost(host, sign.Word.DevicePointer, 1, workspace.Stream);
+            workspace.Provider.CopyDeviceToHost(host, sign.Word.DevicePointer, 1, workspace.OperationStream);
             return host[0] != 0u;
         }
         finally
@@ -157,6 +157,6 @@ internal static class SignedDeviceOps
     {
         var words = new uint[result.NumWords];
         value.WriteLimbs(words);
-        result.Workspace.Provider.CopyHostToDevice(result.DevicePointer, words, words.Length, result.Workspace.Stream);
+        result.Workspace.Provider.CopyHostToDevice(result.DevicePointer, words, words.Length, result.Workspace.OperationStream);
     }
 }

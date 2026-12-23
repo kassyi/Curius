@@ -1,3 +1,5 @@
+using Kassyi.Curius.Compiler.Transpiler.Helpers.Calls;
+
 namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.ReadOnlyArrays;
 
 /// <summary>
@@ -72,9 +74,10 @@ internal sealed class ReadOnlyArrayRoots(
         IMethodSymbol method) =>
         invocation.Expression is MemberAccessExpressionSyntax access && (!method.IsStatic || method.ReducedFrom != null)
             ? access.Expression
-            : invocation.ArgumentList.Arguments.Count > 0
-                ? invocation.ArgumentList.Arguments[0].Expression
-                : null;
+            : method.Parameters.IsEmpty
+                ? null
+                : ArgumentMatchingHelper.FindArgument(invocation.ArgumentList.Arguments, method.Parameters[0])
+                    ?.Expression;
 
     private ISymbol? RootOf(ExpressionSyntax expression, int depth)
     {

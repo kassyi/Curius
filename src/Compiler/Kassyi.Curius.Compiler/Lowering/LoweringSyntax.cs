@@ -49,6 +49,35 @@ internal static class LoweringSyntax
         return DeclareLocal(declarator).NormalizeWhitespace();
     }
 
+    // ref var <name> = ref <location>;  (ref readonly var for a read-only reference). The declarator carries the
+    // spilled type span of origin, as the declarator of a value does, and the annotation that marks a reference
+    public static LocalDeclarationStatementSyntax DeclareReference(
+        string name,
+        ExpressionSyntax location,
+        SyntaxNode origin,
+        Compilation? compilation,
+        bool isReadOnly = false)
+    {
+        var declarator = SyntaxFactory.VariableDeclarator(SyntaxFactory.Identifier(name))
+            .WithInitializer(SyntaxFactory.EqualsValueClause(SyntaxFactory.RefExpression(location)))
+            .WithSpilledTypeSpanFrom(origin, compilation)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind));
+        var type = SyntaxFactory.RefType(
+            SyntaxFactory.Token(SyntaxKind.RefKeyword),
+            isReadOnly ? SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword) : default,
+            SyntaxFactory.IdentifierName("var")
+        );
+        return SyntaxFactory.LocalDeclarationStatement(
+            SyntaxFactory.VariableDeclaration(type, SyntaxFactory.SingletonSeparatedList(declarator))
+        ).NormalizeWhitespace();
+    }
+
+    // <name>, the use of a reference that DeclareReference declared, with the same span and annotation
+    public static IdentifierNameSyntax ReferenceTo(string name, SyntaxNode origin, Compilation? compilation) =>
+        SyntaxFactory.IdentifierName(name)
+            .WithSpilledTypeSpanFrom(origin, compilation)
+            .WithAdditionalAnnotations(new SyntaxAnnotation(LoweringAnnotations.RefTempAnnotationKind));
+
     // <type> x; for the argument 'out <type> x' of a call that splits, and the reference x that replaces the argument
     // expression; both keep the original span of the designation, which names the local
     public static (LocalDeclarationStatementSyntax Declaration, IdentifierNameSyntax Reference) DeclareOutVariable(

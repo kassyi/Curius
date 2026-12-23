@@ -13,7 +13,11 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
     // evaluated first only when it can, since System.Linq runs every projection it counts. A device count (after
     // Where) evaluates the vector and lets a kernel write the count, so that no host synchronization is needed and a
     // CUDA graph counts again on every launch
-    public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null)
+    public GpuBigInt Evaluate(GpuWorkspace workspace, GpuBigUInt? targetResult = null) =>
+        CaptureGate.Run(workspace, this, workspace, targetResult,
+            static (self, workspace, targetResult) => self.EvaluateCore(workspace, targetResult));
+
+    private GpuBigInt EvaluateCore(GpuWorkspace workspace, GpuBigUInt? targetResult)
     {
         // A count known on the host evaluates no node below it, so nothing else checks their workspaces
         VectorWorkspaceChecks.ThrowIfOther(vector, workspace, targetResult?.Workspace);
@@ -33,7 +37,7 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
                 DestinationWords = destination.NumWords,
                 Count = count.ToContext()
             };
-            GpuBigIntVectorKernels.LaunchWriteElementCountKernelPtr(ctx, 1, 1, 1, 32, 1, 1, 0, workspace.Stream);
+            GpuBigIntVectorKernels.LaunchWriteElementCountKernelPtr(ctx, 1, 1, 1, 32, 1, 1, 0, workspace.OperationStream);
             return new GpuBigInt(destination, false);
         }
         catch when (!targetResult.HasValue)
@@ -49,7 +53,7 @@ internal class VectorCountExpression([TakesOwnership] IGpuBigIntVectorExpression
         try
         {
             destination.Clear();
-            workspace.Provider.WriteWord(destination.DevicePointer, 0, (uint)length, workspace.Stream);
+            workspace.Provider.WriteWord(destination.DevicePointer, 0, (uint)length, workspace.OperationStream);
             return new GpuBigInt(destination, false);
         }
         catch when (!targetResult.HasValue)

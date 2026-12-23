@@ -42,6 +42,11 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
     public GpuFloatResult Normalize(
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand value,
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, value, resultSig,
+            static (self, context, value, resultSig) => self.NormalizeCore(ref context, in value, resultSig));
+
+    private GpuFloatResult NormalizeCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
         if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
@@ -75,7 +80,12 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand left,
         in GpuFloatOperand right,
-        GpuBigIntMemoryHandle resultSig)
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, resultSig,
+            static (self, context, left, right, resultSig) => self.AddCore(ref context, in left, in right, resultSig));
+
+    private GpuFloatResult AddCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand left,
+        in GpuFloatOperand right, GpuBigIntMemoryHandle resultSig)
     {
         if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
         {
@@ -120,7 +130,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
     {
         if (ChooseSign(workspace, in high, in low) is not { } sign)
         {
-            workspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, workspace.Stream);
+            workspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, workspace.OperationStream);
             return new GpuFloatResult(0, false);
         }
 
@@ -155,7 +165,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         };
 
         GpuBigFloatKernels.LaunchFloatAddAlignedKernelPtr(
-            kernelCtx, gridDimX: 1, blockDimX: blockThreads, hStream: workspace.Stream);
+            kernelCtx, gridDimX: 1, blockDimX: blockThreads, hStream: workspace.OperationStream);
 
         return NormalizeScaled(workspace, tempResult.Handle, low.Exponent, sign.IsNegative, resultSig);
     }
@@ -186,7 +196,13 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand left,
         in GpuFloatOperand right,
-        GpuBigIntMemoryHandle resultSig)
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, resultSig,
+            static (self, context, left, right, resultSig) =>
+                self.MultiplyCore(ref context, in left, in right, resultSig));
+
+    private GpuFloatResult MultiplyCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand left,
+        in GpuFloatOperand right, GpuBigIntMemoryHandle resultSig)
     {
         var leftSig = left.Significand;
         var rightSig = right.Significand;
@@ -212,7 +228,13 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand left,
         in GpuFloatOperand right,
-        GpuBigIntMemoryHandle resultSig)
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, resultSig,
+            static (self, context, left, right, resultSig) =>
+                self.DivideCore(ref context, in left, in right, resultSig));
+
+    private GpuFloatResult DivideCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand left,
+        in GpuFloatOperand right, GpuBigIntMemoryHandle resultSig)
     {
         var leftSig = left.Significand;
         var rightSig = right.Significand;
@@ -239,7 +261,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         var leftOperand = leftSig.AsView(context.GpuWorkspace);
         if (leftOperand.IsZero())
         {
-            context.GpuWorkspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, context.Stream);
+            context.GpuWorkspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, context.OperationStream);
             return new GpuFloatResult(0, false);
         }
 
@@ -265,6 +287,11 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
     public GpuFloatResult Reciprocal(
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand value,
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, value, resultSig,
+            static (self, context, value, resultSig) => self.ReciprocalCore(ref context, in value, resultSig));
+
+    private GpuFloatResult ReciprocalCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
         if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
@@ -272,7 +299,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
             return fallbackStrategy.Reciprocal(ref context, in value, resultSig);
         }
 
-        var stream = context.Stream;
+        var stream = context.OperationStream;
         var valueSig = value.Significand;
         var valueOperand = valueSig.AsView(context.GpuWorkspace);
         if (valueOperand.IsZero())
@@ -299,6 +326,11 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
     public GpuFloatResult Sqrt(
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand value,
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, value, resultSig,
+            static (self, context, value, resultSig) => self.SqrtCore(ref context, in value, resultSig));
+
+    private GpuFloatResult SqrtCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
         if (value.IsNegative)
@@ -317,7 +349,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         var actualBits = valueOperand.GetBitLength();
         if (actualBits == 0)
         {
-            workspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, context.Stream);
+            workspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, context.OperationStream);
             return new GpuFloatResult(0, false);
         }
 
@@ -343,6 +375,11 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
     public GpuFloatResult Rsqrt(
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand value,
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, value, resultSig,
+            static (self, context, value, resultSig) => self.RsqrtCore(ref context, in value, resultSig));
+
+    private GpuFloatResult RsqrtCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
         if (value.IsNegative)
@@ -416,7 +453,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         var leftBits = leftOperand.GetBitLength();
         if (leftBits == 0)
         {
-            workspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, workspace.Stream);
+            workspace.Provider.ClearMemoryAsync(resultSig.DevicePointer, resultSig.NumWords, workspace.OperationStream);
             return new GpuFloatResult(0, false);
         }
 
@@ -441,7 +478,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         using var remainder = workspace.RentTemp(truncatedWords);
         GpuBigIntDivRem.DivRem(truncatedDividend, truncatedDivisor, quotient, remainder);
 
-        if (truncation > 0 && (workspace.Provider.ReadWord(quotient.DevicePointer, 0, workspace.Stream) & 3) == 0)
+        if (truncation > 0 && (workspace.Provider.ReadWord(quotient.DevicePointer, 0, workspace.OperationStream) & 3) == 0)
         {
             using var product = workspace.RentTemp(quotient.NumWords + rightOperand.NumWords);
             GpuBigIntMath.Mul(quotient, rightOperand, product);
@@ -467,7 +504,7 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         GpuBigIntDivRem.InverseSqrt(topWords, inverse, marginWords);
 
         var exponentBits = 32L * (truncatedWords + marginWords) + 16L * (words - truncatedWords);
-        if (workspace.Provider.ReadWord(inverse.DevicePointer, 0, workspace.Stream) == 0)
+        if (workspace.Provider.ReadWord(inverse.DevicePointer, 0, workspace.OperationStream) == 0)
         {
             using var square = workspace.RentTemp(2 * inverse.NumWords);
             GpuBigIntMath.Mul(inverse, inverse, square);
@@ -492,13 +529,18 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         var blockThreads = (uint)Math.Clamp((words + 31) / 32 * 32, 32, 1024);
         GpuBigIntDivRemKernels.LaunchTruncatedBoundCorrectionKernelPtr(product.ToProxy(), product.NumWords,
             bound.ToProxy(), bound.NumWords, estimate.ToProxy(), estimate.NumWords, gridDimX: 1,
-            blockDimX: blockThreads, hStream: workspace.Stream);
+            blockDimX: blockThreads, hStream: workspace.OperationStream);
     }
 
     /// <inheritdoc/>
     public GpuFloatResult Exp(
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand value,
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, value, resultSig,
+            static (self, context, value, resultSig) => self.ExpCore(ref context, in value, resultSig));
+
+    private GpuFloatResult ExpCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
         if (context.GpuWorkspace.Provider is not CuriusKernelProvider || GpuKernelLoader.IsCpuFallbackMode)
@@ -513,6 +555,11 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
     public GpuFloatResult Log(
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand value,
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, value, resultSig,
+            static (self, context, value, resultSig) => self.LogCore(ref context, in value, resultSig));
+
+    private GpuFloatResult LogCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand value,
         GpuBigIntMemoryHandle resultSig)
     {
         if (value.IsNegative)
@@ -533,7 +580,13 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand baseValue,
         in GpuFloatOperand exponent,
-        GpuBigIntMemoryHandle resultSig)
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, baseValue, exponent, resultSig,
+            static (self, context, baseValue, exponent, resultSig) =>
+                self.PowCore(ref context, in baseValue, in exponent, resultSig));
+
+    private GpuFloatResult PowCore(ref GpuBigIntExecutionContext context, in GpuFloatOperand baseValue,
+        in GpuFloatOperand exponent, GpuBigIntMemoryHandle resultSig)
     {
         if (baseValue.IsNegative)
         {
@@ -553,7 +606,13 @@ public sealed class CuriusKernelFloatProvider(IGpuBigFloatArithmetic fallbackStr
         ref GpuBigIntExecutionContext context,
         in GpuFloatOperand value,
         uint divisor,
-        GpuBigIntMemoryHandle resultSig)
+        GpuBigIntMemoryHandle resultSig) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, value, divisor, resultSig,
+            static (self, context, value, divisor, resultSig) =>
+                self.DivideByUInt32Core(ref context, in value, divisor, resultSig));
+
+    private GpuFloatScalarDivResult DivideByUInt32Core(ref GpuBigIntExecutionContext context, in GpuFloatOperand value,
+        uint divisor, GpuBigIntMemoryHandle resultSig)
     {
         var valueSig = value.Significand;
         if (context.GpuWorkspace.Provider is CuriusKernelProvider kernelProvider && !GpuKernelLoader.IsCpuFallbackMode)

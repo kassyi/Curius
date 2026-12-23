@@ -51,5 +51,5 @@ internal static class RecordedTail
     }
 
     private static void ClearWords(GpuWorkspace workspace, GpuBigUIntArrayView words) =>
-        workspace.Provider.ClearMemoryAsync(words.DevicePointer, words.TotalWords, workspace.Stream);
+        workspace.Provider.ClearMemoryAsync(words.DevicePointer, words.TotalWords, workspace.OperationStream);
 }
