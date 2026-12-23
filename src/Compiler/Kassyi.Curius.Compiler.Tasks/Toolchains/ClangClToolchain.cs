@@ -234,9 +234,9 @@ public sealed class ClangClToolchain : INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false)
+        string? pdbPath = null)
     {
         // No stack-probe flag and no PDB: as with MSVC, the Windows __chkstk already probes large frames
         _ = pdbPath;
@@ -256,15 +256,15 @@ public sealed class ClangClToolchain : INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false)
+        string? pdbPath = null)
     {
         NativeToolchainHelper.EnsureParentDirectory(objPath);
         var args = BuildCompileObjectArguments(
-            sourcePath, objPath, architecture, sanitizers, pdbPath, runsOnNativeStacks);
+            sourcePath, objPath, architecture, runsOnNativeStacks, sanitizers, pdbPath);
         log.LogMessage(MessageImportance.Normal, $"Compiling C++ source for {architecture}: {sourcePath}");
         return TryRunClangCl("compile", args, architecture, sourcePath, objPath, log, cancellationToken);
     }
@@ -274,10 +274,10 @@ public sealed class ClangClToolchain : INativeToolchain
         IReadOnlyList<string> objPaths,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false)
+        NativeSanitizers sanitizers = NativeSanitizers.None)
     {
         _ = runsOnNativeStacks;
         if (objPaths.Count == 0)
@@ -359,12 +359,12 @@ public sealed class ClangClToolchain : INativeToolchain
         string sourcePath,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false) =>
+        NativeSanitizers sanitizers = NativeSanitizers.None) =>
         NativeToolchainHelper.TryCompileSingleSourceToSharedLibrary(
-            this, sourcePath, outputPath, architecture, log, cancellationToken, sanitizers, runsOnNativeStacks);
+            this, sourcePath, outputPath, architecture, runsOnNativeStacks, log, cancellationToken, sanitizers);
 
     /// <summary>
     /// Runs <c>clang-cl.exe</c> with <paramref name="arguments"/> in the Visual Studio environment and logs its

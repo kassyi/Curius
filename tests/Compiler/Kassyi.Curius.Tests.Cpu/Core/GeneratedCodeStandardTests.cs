@@ -86,7 +86,7 @@ public sealed class GeneratedCodeStandardTests
         var sourcePath = Path.Combine(directory, "standard_check.cpp");
         File.WriteAllText(sourcePath, CuriusPreludeResources.Cpp);
         var objPath = Path.Combine(directory, OperatingSystem.IsWindows() ? "standard_check.obj" : "standard_check.o");
-        var arguments = adjust(host.Toolchain.BuildCompileObjectArguments(sourcePath, objPath, "x64"));
+        var arguments = adjust(host.Toolchain.BuildCompileObjectArguments(sourcePath, objPath, "x64", runsOnNativeStacks: false));
         return ProcessRunner.Default.Run(CreateStartInfo(host, arguments));
     }
 

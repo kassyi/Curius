@@ -163,7 +163,7 @@ A segment may carry markers after the name:
 | :--- | :--- |
 | `_a{n}` | Generic arity (`G<T>` and `G<T, U>` differ) |
 | `_f{n}` | A `file` type: its position among same-named `file` types, ordered by file path |
-| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type |
+| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type. On a type segment: a type of the source whose full name an extern-aliased reference also declares; it is numbered after those types (`_o1` for one), so that the two never share a C++ name |
 
 Each overload therefore has its own C++ name, and the overload that C# selected is the one that runs. C++ overload resolution, which differs from C# (an `int` argument is ambiguous between `long` and `double`), never applies.
 
@@ -257,7 +257,7 @@ Before any work, every launcher (CUDA, native CPU, managed, and `[CudaImport]` /
 | `blockDimY` | 1 | 1024 |  |
 | `blockDimZ` | 1 | 64 | Total threads per block (`X * Y * Z`) must be at most 1024 |
 
-The managed state machine form, and the managed stack form of a cooperative kernel, store the contexts of all threads of the grid in one array, so a launch with more threads than `Array.MaxLength` throws `NotSupportedException` there (#1443). The stack form of any other kernel stores the contexts of one block at a time and has no such limit.
+The managed path (state machine and stack form) runs the blocks of a kernel one after the other and stores the contexts of one block, so the memory of the contexts does not depend on the grid. A cooperative kernel is the exception: its blocks all wait for each other at `Gpu.SyncGrid`, so the managed path stores the contexts of all threads of the grid in one array, which holds at most `Array.MaxLength` of them. The check of the cooperative capacity below rejects a grid of that size first when a target GPU is known; without one, the managed path throws `NotSupportedException`.
 
 #### Dynamic Shared Memory Opt-In
 

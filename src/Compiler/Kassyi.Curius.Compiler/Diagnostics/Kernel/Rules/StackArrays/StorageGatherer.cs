@@ -308,26 +308,6 @@ internal sealed class StorageGatherer(
         }
     }
 
-    /// <summary>
-    /// The local function or lambda that an invocation runs, when the method declares it: a local function, or a delegate
-    /// local initialized with a lambda.
-    /// </summary>
-    public IMethodSymbol? CalleeOfLocalCode(InvocationExpressionSyntax invocation)
-    {
-        switch (model.GetSymbol(invocation))
-        {
-            case IMethodSymbol { MethodKind: MethodKind.LocalFunction } localFunction:
-                return localFunction;
-            case IMethodSymbol { MethodKind: MethodKind.DelegateInvoke }
-                when model.GetSymbol(invocation.Expression) is ILocalSymbol delegateLocal &&
-                     delegateLocal.TryGetDeclaringSyntax<VariableDeclaratorSyntax>(out var declarator) &&
-                     declarator.Initializer?.Value is AnonymousFunctionExpressionSyntax lambda:
-                return model.GetSymbol(lambda) as IMethodSymbol;
-            default:
-                return null;
-        }
-    }
-
     public ITypeSymbol? TypeOf(ExpressionSyntax expression)
     {
         var info = model.GetTypeInfo(expression);

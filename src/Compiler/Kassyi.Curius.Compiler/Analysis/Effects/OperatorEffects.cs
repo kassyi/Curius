@@ -78,6 +78,14 @@ internal static class OperatorEffects
 
         walker.AddValue(assignment.Right);
         walker.AddWrite(root);
+        if (assignment.Right is RefExpressionSyntax &&
+            walker.Model.GetSymbol(assignment.Left.UnwrapParentheses()) is { } variable &&
+            RefBindings.IsReboundInExpression(variable, walker.Model.Compilation))
+        {
+            // r = ref p binds r, which every later use of r as a location reads
+            walker.Writes.Add(variable);
+        }
+
         AddAccessorCalls(ref walker, assignment.Left,
             callsGetter: !assignment.IsKind(SyntaxKind.SimpleAssignmentExpression));
     }
