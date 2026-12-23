@@ -129,8 +129,8 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // and is translated in place as on CUDA; it never falls back to the state machine, whose frame cannot carry them
     // (#2105). A device function that a kernel under a project switch of Stack reaches stays reported: one that is
     // eligible itself still runs as a state machine when that kernel falls back, which only the generator sees
-    // (HeldRefLocalReports). No other kernel falls back, so the kernels that reach the function decide. Asked only once a report is
-    // found, as the eligibility walks the body
+    // (HeldRefLocalReports). No other kernel falls back, so the kernels that reach the function decide. Asked only once
+    // a report is found, as the eligibility walks the body
     private static bool IsStackOnly(SyntaxNodeAnalysisContext context, CpuBarrierModels models)
     {
         if (context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is not { } declaration ||
@@ -149,7 +149,8 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
         return CpuModelChoice.RunsOnStacksOnEveryPath(
                    method, declaration, context.SemanticModel, models, CpuAnalysisStage.Source) &&
-               KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, !isKernel);
+               KeepsOrderOnStacks(context.Node, method, declaration, context.SemanticModel, models.BuildsCpuPaths,
+                   !isKernel);
     }
 
     // [WHY] A kernel that reaches Warp.ActiveMask() is not written as it is on stacks: its body runs the structured
@@ -157,9 +158,14 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // span in a local there, but a statement it leaves to the syntax passes (a ref conditional target, a statement in an
     // opaque node) gets its split hoisted, and what C# evaluates before the split runs after it, as on the state machine.
     // The pass records an expression body by the span of its arrow clause, the source of the statement it becomes
+    // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
+    // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
+    // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
     private static bool KeepsOrderOnStacks(SyntaxNode node, IMethodSymbol method, MethodDeclarationSyntax declaration,
-        SemanticModel model, bool isDeviceFunction) =>
+        SemanticModel model, bool buildsCpuPaths, bool isDeviceFunction) =>
         !SuspensionAnalysis.ReachesActiveMaskOnStack(method, model.Compilation) ||
+        (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
+         !FrameUnholdableSplitContexts.HoldsConditionalSplit(assignment, model, buildsCpuPaths)) ||
         (node.FirstAncestorOrSelf<SyntaxNode>(static n => n is StatementSyntax or ArrowExpressionClauseSyntax) is
              { } statement &&
          StackBodies.Get(declaration, model, method.OriginalDefinition, isDeviceFunction).Body is { } body &&

@@ -172,6 +172,42 @@ public class SplitOperandOrderStackDifferentialTests
                 {
                     [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
                 }),
+
+        // C# selects the element of the span, the nested tuple's too, before the value reassigns the span: the log
+        // keeps 0, and the result gets the 5
+        ["SpanDeconstructionTarget"] = LogAndResult(nameof(K.SpanDeconstructionTargetKernel),
+            static (l, r, c) => K.LaunchSpanDeconstructionTargetKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["SpanDeconstructionTargetWithMask"] = LogAndResult(nameof(K.SpanDeconstructionTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchSpanDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["NestedSpanDeconstructionTarget"] = LogAndResult(nameof(K.NestedSpanDeconstructionTargetKernel),
+            static (l, r, c) => K.LaunchNestedSpanDeconstructionTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+        ["NestedSpanDeconstructionTargetWithMask"] = LogAndResult(
+            nameof(K.NestedSpanDeconstructionTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchNestedSpanDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 0, static _ => 5),
+
+        // GetSlot (1), ReduceLog (2): the slot is 7
+        ["RefCallDeconstructionTarget"] = LogAndResult(nameof(K.RefCallDeconstructionTargetKernel),
+            static (l, r, c) => K.LaunchRefCallDeconstructionTargetKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+        ["RefCallDeconstructionTargetWithMask"] = LogAndResult(nameof(K.RefCallDeconstructionTargetWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallDeconstructionTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+#if !CURIUS_BOTH_STACKS
+        ["RefCallDeconstructionTargetInFunctionWithMask"] = LogAndResult(
+            nameof(K.RefCallDeconstructionTargetInFunctionWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallDeconstructionTargetInFunctionWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+#endif
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);
