@@ -80,12 +80,13 @@ internal static class ManagedRewriteClassifier
     /// A device function is copied for a division too (<see cref="IsSemanticRewrite"/>); a struct member that C# runs
     /// itself (<see cref="ManagedMemberCopies"/>) is copied only for the other kinds. A new kind counts as one of these.
     /// </remarks>
+    // [WHY] Few nodes are a rewrite: asked first, the kinds that are left out are looked up for those only
     public static bool NeedsMemberCopy(SyntaxNode node, SemanticModel semanticModel) =>
+        IsSemanticRewrite(node, semanticModel) &&
         ManagedDivision.Plan(node, semanticModel) is null &&
         ManagedDivision.PlanDivRemMethodGroup(node, semanticModel) is null &&
         !(node is InvocationExpressionSyntax sum && IsSequentialSum(sum, semanticModel)) &&
-        (node is not ExpressionSyntax use || ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) is null) &&
-        IsSemanticRewrite(node, semanticModel);
+        (node is not ExpressionSyntax use || ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) is null);
 
     /// <summary>
     /// The operator macro that the managed path expands at <paramref name="assignment"/>: a simple assignment statement

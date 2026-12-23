@@ -10,7 +10,10 @@ internal enum ManagedMemberUseKind
     /// </summary>
     Other,
 
-    /// <summary>A call or a method group of a device function, which names it (<see cref="ManagedRouting"/>).</summary>
+    /// <summary>
+    /// A call or a method group of a device function, which names it (<see cref="ManagedRouting"/>), or the target of an
+    /// operator macro, which the managed body calls by its name (<see cref="ManagedOperatorMacroExpander"/>).
+    /// </summary>
     Call,
 
     /// <summary>The <c>Dispose</c> that a <c>using</c> calls.</summary>

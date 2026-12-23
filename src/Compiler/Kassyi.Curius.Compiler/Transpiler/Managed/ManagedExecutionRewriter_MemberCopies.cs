@@ -36,8 +36,15 @@ internal sealed partial class ManagedExecutionRewriter
     // <leading> is the trivia before the resource in the user's code, and the value keeps its own: a #pragma there
     // covers the statement that holds the value
     private void OpenResource(ImmutableArray<StatementSyntax>.Builder statements, INamedTypeSymbol type, string disposer,
-        string variable, ExpressionSyntax value, SyntaxTriviaList leading)
+        string variable, ExpressionSyntax value, SyntaxTriviaList leading, bool yields)
     {
+        // [WHY] A ref struct does not live across a yield: CloseResource makes the disposer after it
+        if (yields)
+        {
+            statements.Add(DeclareResource(type, variable, value, leading));
+            return;
+        }
+
         var name = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;
         var disposerType = SyntaxFactory.ParseTypeName(disposer);
         var argument = type.IsRefLikeType
@@ -52,9 +59,7 @@ internal sealed partial class ManagedExecutionRewriter
             .WithUsingKeyword(SyntaxFactory.Token(SyntaxKind.UsingKeyword));
         if (!type.IsRefLikeType)
         {
-            statements.Add(SyntaxFactory.LocalDeclarationStatement(
-                    DeclareVariable(type.ToCsharpTypeSyntax(), variable, value))
-                .WithLeadingTrivia(leading));
+            statements.Add(DeclareResource(type, variable, value, leading));
             statements.Add(open);
             return;
         }
@@ -68,17 +73,62 @@ internal sealed partial class ManagedExecutionRewriter
             SyntaxFactory.RefType(type.ToCsharpTypeSyntax()), variable, SyntaxFactory.RefExpression(resource))));
     }
 
+    // <S> <g> = <value>;
+    private static LocalDeclarationStatementSyntax DeclareResource(INamedTypeSymbol type, string variable,
+        ExpressionSyntax value, SyntaxTriviaList leading) =>
+        SyntaxFactory.LocalDeclarationStatement(DeclareVariable(type.ToCsharpTypeSyntax(), variable, value))
+            .WithLeadingTrivia(leading);
+
+    // try { <scope> } finally { new <disposer>(ref <g>).Dispose(); }
+    private static TryStatementSyntax CloseResource(string disposer, string variable,
+        IEnumerable<StatementSyntax> scope)
+    {
+        var dispose = SyntaxFactory.InvocationExpression(SyntaxFactory.MemberAccessExpression(
+            SyntaxKind.SimpleMemberAccessExpression,
+            SyntaxFactory.ObjectCreationExpression(SyntaxFactory.ParseTypeName(disposer))
+                .WithArgumentList(SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
+                    SyntaxFactory.Argument(SyntaxFactory.IdentifierName(variable))
+                        .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword))))),
+            SyntaxFactory.IdentifierName(nameof(IDisposable.Dispose))));
+        return SyntaxFactory.TryStatement(
+            SyntaxFactory.Block(scope),
+            default,
+            SyntaxFactory.FinallyClause(SyntaxFactory.Block(SyntaxFactory.ExpressionStatement(dispose))));
+    }
+
+    // <statements> with the statements from <opened> on moved into the try of each resource, the last one innermost
+    // Each entry of <opened> is the number of statements up to and with the declaration of the resource
+    private static ImmutableArray<StatementSyntax> CloseResources(ImmutableArray<StatementSyntax> statements,
+        IReadOnlyList<(int Start, string Disposer, string Variable)> opened)
+    {
+        for (var i = opened.Count - 1; i >= 0; i--)
+        {
+            var (start, disposer, variable) = opened[i];
+            var closed = CloseResource(disposer, variable, statements.RemoveRange(0, start));
+            statements = statements.RemoveRange(start, statements.Length - start).Add(closed);
+        }
+
+        return statements;
+    }
+
     private void OpenResources(ImmutableArray<StatementSyntax>.Builder statements,
-        VariableDeclarationSyntax declaration, INamedTypeSymbol type, string disposer, SyntaxNode statement)
+        VariableDeclarationSyntax declaration, INamedTypeSymbol type, string disposer, SyntaxNode statement,
+        List<(int Start, string Disposer, string Variable)> opened)
     {
         var start = statement.FullSpan.Start;
+        var yields = ManagedMemberCopies.YieldsInUsing(statement);
         foreach (var variable in declaration.Variables)
         {
             var value = Visit(variable.Initializer?.Value) as ExpressionSyntax ??
                         throw new InvalidOperationException(
                             $"The using variable '{variable.Identifier.ValueText}' has no value.");
             OpenResource(statements, type, disposer, variable.Identifier.Text, value,
-                GetDirectives(statement, start, value: variable.Initializer?.Value));
+                GetDirectives(statement, start, value: variable.Initializer?.Value), yields);
+            if (yields)
+            {
+                opened.Add((statements.Count, disposer, variable.Identifier.Text));
+            }
+
             start = variable.FullSpan.End;
         }
     }
@@ -117,9 +167,10 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
+        var opened = new List<(int Start, string Disposer, string Variable)>();
         foreach (var statement in node.Statements)
         {
-            if (!IsCopiedUsing(statement, out var variables, out var type, out var disposer))
+            if (!IsCopiedUsing(statement, out var declaration, out var type, out var disposer))
             {
                 if (Visit(statement) is StatementSyntax visited)
                 {
@@ -134,26 +185,21 @@ internal sealed partial class ManagedExecutionRewriter
                 statements.Add(LoweringSyntax.EmptyLabel(labeled.Identifier.Text));
             }
 
-            OpenResources(statements, variables, type, disposer, statement);
+            OpenResources(statements, declaration.Declaration, type, disposer, declaration, opened);
         }
 
-        return node.WithStatements(SyntaxFactory.List(statements.ToImmutable()));
+        return node.WithStatements(SyntaxFactory.List(CloseResources(statements.ToImmutable(), opened)));
     }
 
-    private bool IsCopiedUsing(StatementSyntax statement, [NotNullWhen(true)] out VariableDeclarationSyntax? variables,
+    private bool IsCopiedUsing(StatementSyntax statement,
+        [NotNullWhen(true)] out LocalDeclarationStatementSyntax? declaration,
         [NotNullWhen(true)] out INamedTypeSymbol? type, [NotNullWhen(true)] out string? disposer)
     {
-        variables = null;
         type = null;
         disposer = null;
-        if (!UsingCpuEmitter.TryGetUsingDeclaration(statement, out var declaration) ||
-            !TryGetDisposer(semanticModel.GetTypeSymbol(declaration.Declaration.Type), out type, out disposer))
-        {
-            return false;
-        }
-
-        variables = declaration.Declaration;
-        return true;
+        return UsingCpuEmitter.TryGetUsingDeclaration(statement, out declaration) &&
+               ManagedMemberCopies.CanOpenUsing(declaration) &&
+               TryGetDisposer(semanticModel.GetTypeSymbol(declaration.Declaration.Type), out type, out disposer);
     }
 
     // using (<S> <g> = <value>) <body> becomes { <the statements of OpenResource> <body> }; using (<value>) <body> the
@@ -169,21 +215,28 @@ internal sealed partial class ManagedExecutionRewriter
         }
 
         var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
+        var opened = new List<(int Start, string Disposer, string Variable)>();
         if (node.Declaration is not null)
         {
-            OpenResources(statements, node.Declaration, type, disposer, node);
+            OpenResources(statements, node.Declaration, type, disposer, node, opened);
         }
         else
         {
             var value = Visit(node.Expression) as ExpressionSyntax ??
                         throw new InvalidOperationException("A using statement has no resource.");
-            OpenResource(statements, type, disposer, CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++,
-                value, GetDirectives(node, node.FullSpan.Start, node.Expression));
+            var variable = CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++;
+            var yields = ManagedMemberCopies.YieldsInUsing(node);
+            OpenResource(statements, type, disposer, variable, value,
+                GetDirectives(node, node.FullSpan.Start, node.Expression), yields);
+            if (yields)
+            {
+                opened.Add((statements.Count, disposer, variable));
+            }
         }
 
         statements.Add(Visit(node.Statement) as StatementSyntax ??
                        throw new InvalidOperationException("A using statement has no body."));
-        return SyntaxFactory.Block(SyntaxFactory.List(statements.ToImmutable()));
+        return SyntaxFactory.Block(SyntaxFactory.List(CloseResources(statements.ToImmutable(), opened)));
     }
 
     // <disposer>.AsReadOnly(in <g>) for a using variable that the copy declares as an ordinary local, where the name

@@ -2379,6 +2379,12 @@
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "Managed:IrIncrement/-", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrFieldReference/-", count: 4}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopTarget.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "Managed:IrAssignment/-", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "Managed:IrBinary/-", count: 1}
@@ -3513,6 +3519,11 @@
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrConversion/Transparent", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrDefaultValue/Default", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrBinary/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrFieldReference/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs", method: "Money.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Analyzers/MultidimensionalArrayParameters.cu.cs", method: "MultidimensionalArrayParameters.ReadBuffer", reason: "OpaqueNode", detail: "UnsupportedShape/ElementAccessExpression", count: 1}
 - {file: "TestCases/Analyzers/MultidimensionalArrayParameters.cu.cs", method: "MultidimensionalArrayParameters.ReadVolume", reason: "OpaqueNode", detail: "UnsupportedShape/ElementAccessExpression", count: 1}
 - {file: "TestCases/Analyzers/RemovedCallDiagnostics.cs", method: "RemovedCallKernels.KeepShared", reason: "SharedMemoryLocal", count: 1}

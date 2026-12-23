@@ -78,6 +78,29 @@ public class ManagedMemberCopyManagedTests : TranspilerTestBase
         Assert.Equal(ManagedMemberCopyCases.Property, result);
     }
 
+    // mutant: ManagedMemberCopies.cs:YieldsInUsing `=> false` does not compile (CS4007)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedAroundYield_RunsItsDisposeAfterTheYield()
+    {
+        var result = new int[ManagedMemberCopyCases.IteratorUsing.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchIteratorUsingKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.IteratorUsing, result);
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedAroundYieldOfStoppedLoop_RunsItsDispose()
+    {
+        var result = new int[ManagedMemberCopyCases.IteratorUsingBreak.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchIteratorUsingBreakKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.IteratorUsingBreak, result);
+    }
+
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Getter_ManagedWithMacro_ComputesTheTarget()

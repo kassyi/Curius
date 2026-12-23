@@ -78,6 +78,71 @@ public partial struct MemberStopHolder
     public int Boxed => MemberStopBox.Box(X);
 }
 
+/// <summary>A value whose operator macro has a target that runs the constructor.</summary>
+public partial struct MemberStopTarget
+{
+    public int V;
+
+    [GpuOperatorMacro(typeof(MemberStopTarget), nameof(Add))]
+    public static MemberStopTarget operator +(MemberStopTarget left, MemberStopTarget right) =>
+        throw new GpuOnlyException();
+
+    [GpuDeviceFunction]
+    public static void Add(ref MemberStopTarget result, MemberStopTarget left, MemberStopTarget right) =>
+        result.V = new MemberStopBox(left.V).V + right.V;
+}
+
+/// <summary>A copied <c>Dispose</c> whose operator macro has a target that runs the constructor.</summary>
+public partial struct MemberStopTargetScope : IDisposable
+{
+    public int[] Log;
+
+    public void Dispose()
+    {
+        MemberStopTarget c = default;
+        c = new MemberStopTarget { V = 3 } + default(MemberStopTarget);
+        Log[0] = c.V;
+    }
+}
+
+/// <summary>
+/// A generic struct whose members dispose a value of the type argument: only the code that constructs it knows whose
+/// <c>Dispose</c> runs.
+/// </summary>
+public partial struct MemberStopGeneric<T> : IDisposable
+    where T : struct, IDisposable
+{
+    public T Inner;
+    public int V;
+
+    public MemberStopGeneric(T inner)
+    {
+        Inner = inner;
+        using (inner)
+        {
+            V = 1;
+        }
+    }
+
+    public int Value
+    {
+        get
+        {
+            using (Inner)
+            {
+                return 1;
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        using (Inner)
+        {
+        }
+    }
+}
+
 /// <summary>A key whose comparison counts itself in the key: <c>Sort</c> must run it on the elements.</summary>
 public partial struct MemberCountingKey : IComparable<MemberCountingKey>
 {
@@ -153,6 +218,73 @@ public static partial class ManagedMemberStopKernels
 
     [GpuKernel]
     public static void LibraryFunctionKernel(int[] result) => result[ThreadIndex.X] = LibMacroBox.Box(3);
+
+    [GpuKernel]
+    public static void MacroTargetKernel(int[] result)
+    {
+        MemberStopTarget c = default;
+        c = new MemberStopTarget { V = 3 } + default(MemberStopTarget);
+        result[0] = c.V;
+    }
+
+    [GpuKernel]
+    public static void MacroTargetInCopyKernel(int[] result)
+    {
+        using var scope = new MemberStopTargetScope { Log = result };
+    }
+
+    // Each of these four disposes a resource of the value 3 through the type argument; the empty using makes its
+    // Dispose part of the native code
+    [GpuKernel]
+    public static void GenericConstructorKernel(int[] result)
+    {
+        using (new MemberStopResource { Log = result })
+        {
+        }
+
+        var made = new MemberStopGeneric<MemberStopResource>(new MemberStopResource { Log = result, X = 3 });
+    }
+
+    [GpuKernel]
+    public static void GenericPropertyKernel(int[] result)
+    {
+        using (new MemberStopResource { Log = result })
+        {
+        }
+
+        MemberStopGeneric<MemberStopResource> value = default;
+        value.Inner = new MemberStopResource { Log = result, X = 3 };
+        int one = value.Value;
+    }
+
+    [GpuKernel]
+    public static void GenericDisposeKernel(int[] result)
+    {
+        using (new MemberStopResource { Log = result })
+        {
+        }
+
+        MemberStopGeneric<MemberStopResource> value = default;
+        value.Inner = new MemberStopResource { Log = result, X = 3 };
+        using (value)
+        {
+        }
+    }
+
+    // The type argument is itself a generic struct, whose Dispose reaches the macro
+    [GpuKernel]
+    public static void GenericNestedKernel(int[] result)
+    {
+        using (new MemberStopResource { Log = result })
+        {
+        }
+
+        MemberStopGeneric<MemberStopGeneric<MemberStopResource>> value = default;
+        value.Inner.Inner = new MemberStopResource { Log = result, X = 3 };
+        using (value)
+        {
+        }
+    }
 
     // <c>values</c> holds the keys; the counts of the sorted keys go to <c>counts</c>
     [GpuKernel]

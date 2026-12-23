@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Kassyi.Curius.Core;
 using Kassyi.ZeroAlloc.Linq;
@@ -136,8 +137,22 @@ public static class Shop<T> where T : struct, IPrice
     public static int Tag(T item) => 1;
 }
 
+public partial struct Box<T> where T : struct, IPrice
+{
+    public T Inner;
+    public Box(int seed) => Inner = default;
+    public int Total => 1;
+    public int this[int index] => index;
+    public static implicit operator int(Box<T> box) => 1;
+    public struct Nested
+    {
+        public int Total => 1;
+    }
+}
+
 public static class Shop
 {
+    public static int Through<T, TBase>(T item) where T : struct, TBase where TBase : IPrice => 1;
     public static int Price<T>(T item) where T : struct, IPrice => 1;
     public static int Tag<T>(T item) where T : struct, ITagged => 1;
     public static int Any<T>(T item) where T : struct => 1;
@@ -184,6 +199,15 @@ public static partial class Kernels
         var same = (truth, 1) == (truth, 1); // form: truth of a tuple comparison
         log[0] = demanded.Price; // form: required property
         using var later = new Later(); // form: async local function
+        Box<Item> box = default;
+        log[0] = new Box<Item>(1).Inner.V; // form: constraint of a constructor
+        log[0] = box.Total; // form: constraint of a property
+        log[0] = box[0]; // form: constraint of an indexer
+        log[0] = box; // form: constraint of a conversion
+        log[0] = default(Box<Item>.Nested).Total; // form: constraint of an outer type
+        log[0] = Shop.Through<Item, IPrice>(item); // form: constraint that is a type parameter
+        log[0] = Local(item); // form: constraint of a local function
+        static int Local<T>(T value) where T : struct, IPrice => 1;
     }
 
     [GpuKernel, SkipSnapshotConsistency("Sad Path")]
@@ -194,5 +218,17 @@ public static partial class Kernels
         IPrice price = new Convertible();
         Span<float> values = stackalloc float[4];
         log[1] = (int)new Total { Values = values }.Sum;
+        log[2] = new Box<Convertible>(1).Total;
+        foreach (var wide in Yielded())
+        {
+            log[3] = wide.V;
+        }
+    }
+
+    // A yield converts nothing
+    [GpuDeviceFunction]
+    public static IEnumerable<Wide> Yielded()
+    {
+        yield return new Wide { V = 1 };
     }
 }

@@ -391,6 +391,64 @@ public static partial class ManagedMemberCopyKernels
         using var guard = new LibMacroGuard { Log = result, X = 10 };
     }
 
+    // The scope of each using but the last holds a yield; the consumer of the values may stop before the end
+    [GpuDeviceFunction]
+    private static IEnumerable<int> YieldInUsing(int[] log, int count)
+    {
+        using var outer = new MemberCopyScope(log, 0, 3);
+        for (int i = 0; i < count; i++)
+        {
+            using MemberCopyScope first = new(log, 1, i), second = new(log, 2, i + 1);
+            if (i == 1)
+            {
+                continue;
+            }
+
+            yield return outer.X * 10 + second.X;
+        }
+
+        using (new MemberCopyScope(log, 3, 5))
+            yield return 7;
+
+        using (var statement = new MemberCopyScope(log, 3, 6))
+        {
+            yield return statement.X;
+        }
+
+        using (var refs = new MemberCopyRefScope { Log = log, X = 4 })
+        {
+            log[4] += refs.X;
+        }
+
+        using var library = new LibMacroGuard { Log = log, X = 10 };
+        if (count > 2)
+        {
+            yield break;
+        }
+
+        yield return 9;
+    }
+
+    [GpuKernel]
+    public static void IteratorUsingKernel(int[] result)
+    {
+        foreach (int value in YieldInUsing(result, 3))
+        {
+            result[5] = result[5] * 10 + value;
+            result[6] += result[1];
+        }
+    }
+
+    [GpuKernel]
+    public static void IteratorUsingBreakKernel(int[] result)
+    {
+        foreach (int value in YieldInUsing(result, 3))
+        {
+            result[5] = value;
+            break;
+        }
+    }
+
     [GpuKernel]
     public static void SetterKernel(int[] result)
     {

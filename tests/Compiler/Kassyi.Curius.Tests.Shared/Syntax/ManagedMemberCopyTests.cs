@@ -90,6 +90,28 @@ public class ManagedMemberCopyTests : TranspilerTestBase
     }
 
     [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_AroundYield_RunsItsDisposeAfterTheYield()
+    {
+        var result = new int[ManagedMemberCopyCases.IteratorUsing.Length];
+
+        ManagedMemberCopyKernels.LaunchIteratorUsingKernel(result, blockDimX: 1);
+
+        Assert.Equal(ManagedMemberCopyCases.IteratorUsing, result);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_AroundYieldOfStoppedLoop_RunsItsDispose()
+    {
+        var result = new int[ManagedMemberCopyCases.IteratorUsingBreak.Length];
+
+        ManagedMemberCopyKernels.LaunchIteratorUsingBreakKernel(result, blockDimX: 1);
+
+        Assert.Equal(ManagedMemberCopyCases.IteratorUsingBreak, result);
+    }
+
+    [SkippableFact]
     [Scenario(TestScenario.HappyPath)]
     public void Setter_WithMacro_ComputesTheTarget()
     {
@@ -124,6 +146,12 @@ internal static class ManagedMemberCopyCases
 
     // 10 + 5
     public static readonly int[] LibraryUsing = [15];
+
+    // Slot 0 gets the 15 of the library first and then the 1202 of the outer resource. Slot 1 gets twice 4 from the ref
+    // struct last. The values are 31, 33, 7 and 6, and slot 6 sums what slot 1 holds at each of them
+    public static readonly int[] IteratorUsing = [1217, 8, 2442, 4440, 4, 34376, 2960];
+
+    public static readonly int[] IteratorUsingBreak = [1202, 20, 420, 0, 0, 31, 0];
 
     // t + 7, and 100 times the 17 of an object initializer
     public static readonly int[] Setter = [1707, 1708, 1709, 1710];

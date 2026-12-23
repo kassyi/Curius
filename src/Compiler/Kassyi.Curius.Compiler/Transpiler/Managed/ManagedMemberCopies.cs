@@ -52,6 +52,10 @@ internal static class ManagedMemberCopies
 
     private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_runsWrong = new();
 
+    // The functions known to reach no launch block and no wrong member (FindReached)
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_withoutLaunchBlock = new();
+    private static readonly PerCompilationSymbolCache<IMethodSymbol, bool> s_withoutWrongMember = new();
+
     /// <summary>Whether <paramref name="member"/> is the generated copy of a property, which the device does not have.</summary>
     public static bool IsPropertyCopy(ISymbol member) =>
         member is IPropertySymbol && member.Name.StartsWith(PropertyPrefix, StringComparison.Ordinal);
@@ -69,12 +73,26 @@ internal static class ManagedMemberCopies
     {
         var definition = GetBodyPart(ManagedVersionAnalysis.GetDefinition(member));
         var cache = s_runsWrong.For(compilation);
-        return cache.TryGetValue(definition, out var known)
-            ? known
+        if (cache.TryGetValue(definition, out var known))
+        {
+            return known;
+        }
+
+        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
+        if (FindsRewrite(definition, compilation, visited))
+        {
             // [WHY] Only the answer of the member asked about is kept: inside a cycle, a member that stops at one
             // already visited would keep a wrong 'false'
-            : cache.GetOrAdd(definition,
-                FindsRewrite(definition, compilation, new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default)));
+            return cache.GetOrAdd(definition, true);
+        }
+
+        // The walk went through everything that each visited member reaches, and found nothing
+        foreach (var reached in visited)
+        {
+            cache.GetOrAdd(reached, false);
+        }
+
+        return false;
     }
 
     private static bool FindsRewrite(IMethodSymbol definition, Compilation compilation, HashSet<IMethodSymbol> visited)
@@ -528,11 +546,13 @@ internal static class ManagedMemberCopies
         var uses = ImmutableArray.CreateBuilder<ManagedMemberUse>();
         foreach (var call in calls)
         {
-            // The body of a local function or lambda is part of the body that declares it; a macro's target is called
-            // by the code that replaces the operator (ManagedOperatorMacroExpander)
+            // The body of a local function or lambda is part of the body that declares it. The operator of a macro runs
+            // nowhere: the managed body calls the target, which has a call of its own here, and plain C# refuses it
+            // (CSharpExecutionAnalysis)
             if (call.Callee.MethodKind is MethodKind.LocalFunction or MethodKind.LambdaMethod
                     or MethodKind.DelegateInvoke or MethodKind.BuiltinOperator ||
-                IsMacroOperator(call, compilation) ||
+                (call.Callee.MethodKind == MethodKind.UserDefinedOperator &&
+                 OperatorMacroSyntax.GetMacroAttribute(call.Callee) is not null) ||
                 (call.Callee.IsImplicitlyDeclared && call.Callee.AssociatedSymbol is null))
             {
                 continue;
@@ -542,7 +562,6 @@ internal static class ManagedMemberCopies
             uses.Add(new ManagedMemberUse(callee, Classify(callee, call.Site, compilation), call.Site));
         }
 
-        var sortMembers = new HashSet<(SyntaxNode, IMethodSymbol)>();
         foreach (var body in bodies)
         {
             var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
@@ -551,31 +570,68 @@ internal static class ManagedMemberCopies
                 if (node is InvocationExpressionSyntax sort && FindSortMember(sort, model) is { } member)
                 {
                     uses.Add(new ManagedMemberUse(member, ManagedMemberUseKind.Sort, sort));
-                    sortMembers.Add((sort, member));
                 }
             }
         }
 
-        // A Sort with a comparer also has the comparer's interface as a constraint, and runs nothing else of it
         foreach (var hidden in HiddenMemberCalls.Of(bodies, compilation))
         {
-            if (!sortMembers.Contains((hidden.Site, hidden.Member)))
-            {
-                uses.Add(new ManagedMemberUse(hidden.Member, ManagedMemberUseKind.Other, hidden.Site));
-            }
+            uses.Add(new ManagedMemberUse(hidden.Member, ManagedMemberUseKind.Other, hidden.Site));
         }
 
+        AddMembersOfTypeArguments(uses, calls, compilation);
         return uses.ToImmutable();
     }
 
-    // The operator of a macro, which the managed path never calls where it expands the macro, and its target
-    private static bool IsMacroOperator(CalleeSite call, Compilation compilation) =>
-        CalleeSite.IsOperatorMacro(call, compilation) ||
-        (call.Callee.MethodKind == MethodKind.UserDefinedOperator &&
-         OperatorMacroSyntax.GetMacroAttribute(call.Callee) is not null);
+    // What a generic callee can run on its type arguments: its body names the members of its type parameters only, so
+    // the members of the arguments are found here, where the body constructs it
+    private static void AddMembersOfTypeArguments(ImmutableArray<ManagedMemberUse>.Builder uses,
+        ImmutableArray<CalleeSite>.Builder calls, Compilation compilation)
+    {
+        // [WHY] A Sort has the interface of its key or comparer as a constraint, and its comparison is a use already
+        var known = new HashSet<(SyntaxNode, IMethodSymbol)>();
+        foreach (var use in uses)
+        {
+            known.Add((use.Site, use.Member));
+        }
+
+        // A local function is no use of its own, but it can be generic
+        foreach (var call in calls)
+        {
+            if (call.Callee.MethodKind == MethodKind.LocalFunction)
+            {
+                AddOf(call.Callee, call.Site);
+            }
+        }
+
+        // The list grows while it is read: a member of a type argument can belong to a generic struct of its own. This
+        // ends, because the type arguments of that struct are parts of the type argument
+        for (var i = 0; i < uses.Count; i++)
+        {
+            AddOf(uses[i].Member, uses[i].Site);
+        }
+
+        return;
+
+        void AddOf(IMethodSymbol callee, SyntaxNode site)
+        {
+            foreach (var member in HiddenMemberCalls.OfTypeArguments(callee, site, compilation))
+            {
+                if (known.Add((member.Site, member.Member)))
+                {
+                    uses.Add(new ManagedMemberUse(member.Member, ManagedMemberUseKind.Other, member.Site));
+                }
+            }
+        }
+    }
 
     private static ManagedMemberUseKind Classify(IMethodSymbol callee, SyntaxNode site, Compilation compilation)
     {
+        if (CalleeSite.IsOperatorMacro(new CalleeSite(callee, site), compilation))
+        {
+            return ManagedMemberUseKind.Call;
+        }
+
         if (IsUsing(site))
         {
             return ManagedMemberUseKind.Using;
@@ -602,6 +658,65 @@ internal static class ManagedMemberCopies
               ManagedVersionAnalysis.GetDefinition(called).IsEqualTo(definition)
             : DirectCallees.IsMethodGroupSite(site, callee, model);
         return isNamed ? ManagedMemberUseKind.Call : ManagedMemberUseKind.Other;
+    }
+
+    /// <summary>
+    /// Whether the managed body can run a copied <c>Dispose</c> at the <c>using</c> <paramref name="site"/>. One whose
+    /// scope holds a <c>yield</c> becomes a <c>try</c> around the rest of the block, which hides a local function
+    /// declared there from the code before it.
+    /// </summary>
+    public static bool CanOpenUsing(SyntaxNode site) =>
+        !YieldsInUsing(site) || !GetUsingScope(site)
+            .AsStackEnumerable()
+            .Any(static statement => Unlabeled(statement) is LocalFunctionStatementSyntax);
+
+    /// <summary>
+    /// Whether the scope of the <c>using</c> <paramref name="site"/> holds a <c>yield</c> of the function that holds
+    /// the <c>using</c>: a <c>ref struct</c> cannot live across it.
+    /// </summary>
+    public static bool YieldsInUsing(SyntaxNode site) =>
+        GetUsingScope(site)
+            .AsStackEnumerable()
+            .Any(static statement => Unlabeled(statement) is YieldStatementSyntax ||
+                                     IteratorTypeResolver.ContainsDirectYield(statement));
+
+    // The statements that run before the Dispose: the body of a using statement, or those after a using declaration
+    private static ImmutableArray<StatementSyntax> GetUsingScope(SyntaxNode site)
+    {
+        if (site is UsingStatementSyntax { Statement: var body })
+        {
+            return ImmutableArray.Create(body);
+        }
+
+        // <label>: using ... is in the block with its label
+        var declaration = site;
+        while (declaration.Parent is LabeledStatementSyntax labeled)
+        {
+            declaration = labeled;
+        }
+
+        var siblings = declaration.Parent switch
+        {
+            BlockSyntax block => block.Statements,
+            SwitchSectionSyntax section => section.Statements,
+            _ => default
+        };
+        var scope = ImmutableArray.CreateBuilder<StatementSyntax>();
+        siblings
+            .AsStackEnumerable()
+            .Where(declaration, static (statement, start) => statement.SpanStart > start.SpanStart)
+            .AddTo(scope);
+        return scope.ToImmutable();
+    }
+
+    private static StatementSyntax Unlabeled(StatementSyntax statement)
+    {
+        while (statement is LabeledStatementSyntax labeled)
+        {
+            statement = labeled.Statement;
+        }
+
+        return statement;
     }
 
     // The site of DirectCallees for a using statement or declaration
@@ -733,40 +848,19 @@ internal static class ManagedMemberCopies
     /// through the members and device functions that it runs, or <see langword="null"/>: the managed path cannot run
     /// it.
     /// </summary>
-    public static ManagedMemberBlock? FindLaunchBlock(IMethodSymbol method, Compilation compilation)
-    {
-        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-        return Find(ManagedVersionAnalysis.GetDefinition(method));
-
-        ManagedMemberBlock? Find(IMethodSymbol function)
-        {
-            if (!visited.Add(function))
-            {
-                return null;
-            }
-
-            var blocks = FindBlocks(function, compilation);
-            return blocks.IsEmpty ? FindInUses(function, Find, compilation) : blocks[0];
-        }
-    }
+    public static ManagedMemberBlock? FindLaunchBlock(IMethodSymbol method, Compilation compilation) =>
+        FindReached<ManagedMemberBlock?>(method, s_withoutLaunchBlock, compilation, function =>
+            FindBlocks(function, compilation) is { IsEmpty: false } blocks ? blocks[0] : null
+        );
 
     /// <summary>
     /// The member that keeps <paramref name="method"/> from running as the C# that the user wrote
     /// (<c>KernelExecution.CSharp</c>), or <see langword="null"/>: that mode runs no copy at all, so every member that
     /// needs one does.
     /// </summary>
-    public static IMethodSymbol? FindWrongMember(IMethodSymbol method, Compilation compilation)
-    {
-        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
-        return Find(ManagedVersionAnalysis.GetDefinition(method));
-
-        IMethodSymbol? Find(IMethodSymbol function)
+    public static IMethodSymbol? FindWrongMember(IMethodSymbol method, Compilation compilation) =>
+        FindReached(method, s_withoutWrongMember, compilation, function =>
         {
-            if (!visited.Add(function))
-            {
-                return null;
-            }
-
             foreach (var use in GetUses(function, compilation))
             {
                 if (use.Kind != ManagedMemberUseKind.Call && RunsWrong(use, compilation))
@@ -775,23 +869,52 @@ internal static class ManagedMemberCopies
                 }
             }
 
-            return FindInUses(function, Find, compilation);
-        }
-    }
+            return null;
+        });
 
-    // The first answer for what the function runs: a copied member can call a device function, whose own members count
-    // too
-    private static T? FindInUses<T>(IMethodSymbol function, Func<IMethodSymbol, T?> find, Compilation compilation)
+    // The first answer of <find> for <method> and for what it runs, directly or through the members and device functions
+    // that it runs: a copied member can call a device function, whose own members count too
+    // [WHY] Every kernel and every exported device function asks, and their calls overlap. A walk without an answer went
+    // through everything that each visited function reaches, so none of them is walked again (<known>). An answer is not
+    // kept: which one is the first depends on where the walk started
+    private static T? FindReached<T>(IMethodSymbol method, PerCompilationSymbolCache<IMethodSymbol, bool> known,
+        Compilation compilation, Func<IMethodSymbol, T?> find)
     {
-        foreach (var use in GetUses(function, compilation))
+        var withoutAnswer = known.For(compilation);
+        var visited = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
+        var answer = Find(ManagedVersionAnalysis.GetDefinition(method));
+        if (answer is null)
         {
-            if (find(use.Definition) is { } found)
+            foreach (var function in visited)
             {
-                return found;
+                withoutAnswer.GetOrAdd(function, true);
             }
         }
 
-        return default;
+        return answer;
+
+        T? Find(IMethodSymbol function)
+        {
+            if (withoutAnswer.TryGetValue(function, out _) || !visited.Add(function))
+            {
+                return default;
+            }
+
+            if (find(function) is { } own)
+            {
+                return own;
+            }
+
+            foreach (var use in GetUses(function, compilation))
+            {
+                if (Find(use.Definition) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return default;
+        }
     }
 
     /// <summary>
@@ -811,7 +934,8 @@ internal static class ManagedMemberCopies
         use.Kind switch
         {
             ManagedMemberUseKind.Call => ManagedVersionAnalysis.HasManagedVersion(definition, compilation),
-            ManagedMemberUseKind.Using or ManagedMemberUseKind.Sort or ManagedMemberUseKind.Property =>
+            ManagedMemberUseKind.Using => CanOpenUsing(use.Site) && HasCopy(definition, compilation),
+            ManagedMemberUseKind.Sort or ManagedMemberUseKind.Property =>
                 HasCopy(definition, compilation),
             _ => false
         };
@@ -824,6 +948,13 @@ internal static class ManagedMemberCopies
             return DescribeForm(definition, compilation) ??
                    new ManagedMemberObstacle("C# itself runs it here, where no generated copy can take its place",
                        DeviceFunctionAdvice);
+        }
+
+        if (use.Kind == ManagedMemberUseKind.Using && !CanOpenUsing(use.Site))
+        {
+            return new ManagedMemberObstacle(
+                "a 'yield' and a local function follow the 'using' in the same block",
+                "Declare the local function before the 'using'.");
         }
 
         return ownObstacle is { } own && RunsCopy(use, definition, compilation)

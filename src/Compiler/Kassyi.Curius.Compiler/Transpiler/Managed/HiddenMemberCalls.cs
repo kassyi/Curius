@@ -43,6 +43,25 @@ internal static class HiddenMemberCalls
         return walker.ToImmutable();
     }
 
+    /// <summary>
+    /// The members that <paramref name="callee"/> can run on its type arguments and on those of the types that contain
+    /// it: the interface members that its constraints name.
+    /// </summary>
+    // [WHY] They count although the callee may not run them: whether it does depends on its body, which another
+    // assembly may hold, and on every generic member that it calls in turn
+    public static ImmutableArray<HiddenMemberCall> OfTypeArguments(IMethodSymbol callee, SyntaxNode site,
+        Compilation compilation)
+    {
+        var walker = new Walker(compilation);
+        walker.AddConstraintMembers(callee.TypeParameters, callee.TypeArguments, site);
+        for (var type = callee.ContainingType; type is not null; type = type.ContainingType)
+        {
+            walker.AddConstraintMembers(type.TypeParameters, type.TypeArguments, site);
+        }
+
+        return walker.ToImmutable();
+    }
+
     // The operations whose calls DirectCallees lists, or that call nothing: each part that can hold a conversion is an
     // operation of its own. An invalid operation is code that C# rejects
     private static bool HidesNoCall(IOperation operation) => operation.Kind switch
@@ -53,6 +72,7 @@ internal static class HiddenMemberCalls
             or OperationKind.PropertyInitializer or OperationKind.ParameterInitializer
             or OperationKind.Switch or OperationKind.SwitchCase or OperationKind.CaseClause or OperationKind.Loop
             or OperationKind.Labeled or OperationKind.Branch or OperationKind.Empty or OperationKind.Return
+            or OperationKind.YieldReturn or OperationKind.YieldBreak
             or OperationKind.Try or OperationKind.CatchClause or OperationKind.Throw or OperationKind.Using
             or OperationKind.UsingDeclaration or OperationKind.ExpressionStatement or OperationKind.LocalFunction
             or OperationKind.AnonymousFunction or OperationKind.DelegateCreation => true,
@@ -156,13 +176,6 @@ internal static class HiddenMemberCalls
                 case IImplicitIndexerReferenceOperation indexer:
                     AddSymbol(indexer.LengthSymbol, site);
                     AddSymbol(indexer.IndexerSymbol, site);
-                    break;
-                case IInvocationOperation { TargetMethod: var method }:
-                    AddConstraintMembers(method.TypeParameters, method.TypeArguments, site);
-                    AddConstraintMembers(
-                        method.ContainingType.TypeParameters,
-                        method.ContainingType.TypeArguments,
-                        site);
                     break;
                 default:
                     if (!HidesNoCall(operation))
@@ -315,8 +328,8 @@ internal static class HiddenMemberCalls
             }
         }
 
-        // A method outside the compilation can call the interface members that its constraints name on a type argument
-        private void AddConstraintMembers(ImmutableArray<ITypeParameterSymbol> parameters,
+        // The interface members that the constraints of a type parameter name, on its argument
+        public void AddConstraintMembers(ImmutableArray<ITypeParameterSymbol> parameters,
             ImmutableArray<ITypeSymbol> arguments, SyntaxNode site)
         {
             for (var i = 0; i < parameters.Length; i++)
@@ -326,24 +339,36 @@ internal static class HiddenMemberCalls
                     continue;
                 }
 
-                foreach (var constraint in parameters[i].ConstraintTypes)
-                {
-                    if (constraint is not INamedTypeSymbol { TypeKind: TypeKind.Interface } required)
-                    {
-                        continue;
-                    }
+                AddConstraintMembers(parameters[i], argument, site);
+            }
+        }
 
-                    // [WHY] By definition: the constraint is written with type parameters that the argument replaced
-                    foreach (var implemented in argument.AllInterfaces)
+        private void AddConstraintMembers(ITypeParameterSymbol parameter, INamedTypeSymbol argument, SyntaxNode site)
+        {
+            foreach (var constraint in parameter.ConstraintTypes)
+            {
+                // where T : U, where U : I. C# refuses a circle of such constraints
+                if (constraint is ITypeParameterSymbol other)
+                {
+                    AddConstraintMembers(other, argument, site);
+                    continue;
+                }
+
+                if (constraint is not INamedTypeSymbol { TypeKind: TypeKind.Interface } required)
+                {
+                    continue;
+                }
+
+                // [WHY] By definition: the constraint is written with type parameters that the argument replaced
+                foreach (var implemented in argument.AllInterfaces)
+                {
+                    if (implemented.OriginalDefinition.IsEqualTo(required.OriginalDefinition) ||
+                        required.AllInterfaces
+                            .AsStackEnumerable()
+                            .Any(implemented, static (inherited, type) =>
+                                inherited.OriginalDefinition.IsEqualTo(type.OriginalDefinition)))
                     {
-                        if (implemented.OriginalDefinition.IsEqualTo(required.OriginalDefinition) ||
-                            required.AllInterfaces
-                                .AsStackEnumerable()
-                                .Any(implemented, static (inherited, type) =>
-                                    inherited.OriginalDefinition.IsEqualTo(type.OriginalDefinition)))
-                        {
-                            AddImplementations(argument, implemented, site);
-                        }
+                        AddImplementations(argument, implemented, site);
                     }
                 }
             }

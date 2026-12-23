@@ -17,6 +17,8 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
     // mutant: ManagedMemberCopies.cs:FindInUses `return default;` before the loop (ThroughCopy)
     // mutant: ManagedMemberCopies.cs:ListMembersWithoutCopy `return default;` (LibraryMember)
     // mutant: ManagedMemberCopies.cs:HoldsBlockOutside `=> false` (LibraryFunction)
+    // mutant: ManagedMemberCopies.cs:FindUses skips the target of a macro (MacroTarget, MacroTargetInCopy)
+    // mutant: ManagedMemberCopies.cs:AddMembersOfTypeArguments `return;` first (Generic...)
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData(nameof(ManagedMemberStopKernels.ConstructorKernel), "MemberStopBox constructor",
@@ -31,6 +33,18 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
         "LibMacroBox constructor")]
     [InlineData(nameof(ManagedMemberStopKernels.LibraryFunctionKernel), "LibMacroBox.Box",
         "LibMacroBox.Box")]
+    [InlineData(nameof(ManagedMemberStopKernels.MacroTargetKernel), "MemberStopBox constructor",
+        "operator macro")]
+    [InlineData(nameof(ManagedMemberStopKernels.MacroTargetInCopyKernel), "MemberStopBox constructor",
+        "MemberStopTargetScope.Dispose")]
+    [InlineData(nameof(ManagedMemberStopKernels.GenericConstructorKernel), "MemberStopResource.Dispose",
+        "MemberStopResource.Dispose")]
+    [InlineData(nameof(ManagedMemberStopKernels.GenericPropertyKernel), "MemberStopResource.Dispose",
+        "MemberStopResource.Dispose")]
+    [InlineData(nameof(ManagedMemberStopKernels.GenericDisposeKernel), "MemberStopResource.Dispose",
+        "MemberStopResource.Dispose")]
+    [InlineData(nameof(ManagedMemberStopKernels.GenericNestedKernel), "MemberStopResource.Dispose",
+        "MemberStopResource.Dispose")]
     public void Launch_MemberWithoutCopy_ThrowsAndNamesTheMember(string kernel, string member,
         string plainReason)
     {
@@ -72,6 +86,24 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
                 break;
             case nameof(ManagedMemberStopKernels.LibraryFunctionKernel):
                 ManagedMemberStopKernels.LaunchLibraryFunctionKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.MacroTargetKernel):
+                ManagedMemberStopKernels.LaunchMacroTargetKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.MacroTargetInCopyKernel):
+                ManagedMemberStopKernels.LaunchMacroTargetInCopyKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.GenericConstructorKernel):
+                ManagedMemberStopKernels.LaunchGenericConstructorKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.GenericPropertyKernel):
+                ManagedMemberStopKernels.LaunchGenericPropertyKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.GenericDisposeKernel):
+                ManagedMemberStopKernels.LaunchGenericDisposeKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.GenericNestedKernel):
+                ManagedMemberStopKernels.LaunchGenericNestedKernel(result, blockDimX: 1);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kernel), kernel, "No such kernel.");

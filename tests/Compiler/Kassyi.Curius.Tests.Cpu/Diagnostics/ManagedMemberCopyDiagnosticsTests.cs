@@ -108,6 +108,13 @@ public class ManagedMemberCopyDiagnosticsTests
     [InlineData("constraint of a method", "Item.Price")]
     [InlineData("constraint that inherits", "Item.Price")]
     [InlineData("constraint of a type", "Item.Price")]
+    [InlineData("constraint of a constructor", "Item.Price")]
+    [InlineData("constraint of a property", "Item.Price")]
+    [InlineData("constraint of an indexer", "Item.Price")]
+    [InlineData("constraint of a conversion", "Item.Price")]
+    [InlineData("constraint of an outer type", "Item.Price")]
+    [InlineData("constraint that is a type parameter", "Item.Price")]
+    [InlineData("constraint of a local function", "Item.Price")]
     [InlineData("tuple element of foreach", "Wide.op_Implicit(int)")]
     [InlineData("deconstruction in foreach", "Wide.Deconstruct(out int, out int)")]
     [InlineData("conversion in a deconstruction", "Wide.op_Implicit(int)")]
@@ -128,6 +135,22 @@ public class ManagedMemberCopyDiagnosticsTests
         Assert.Contains($"'MemberCopyForms.{member}'", diagnostic.Message, StringComparison.Ordinal);
         Assert.All(diagnostics.Where(static d => d.Id == s_id),
             d => Assert.Contains("// form: ", lines[d.StartLine - 1], StringComparison.Ordinal));
+    }
+
+    // Around a yield, the copy opens a try, which would hide the local function from the code before it
+    // mutant: ManagedMemberCopies.cs:CanOpenUsing `=> true`
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task Using_AroundYieldAndLocalFunction_WarnsAndCompiles()
+    {
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_YieldLocalFunction.cu.cs");
+        var diagnostics = await KernelDiagnostics.RunAsync(source, "Cpu");
+        var (_, output, _) = GeneratorTestRunner.RunGenerator(source, "Cpu");
+
+        var diagnostic = Assert.Single(diagnostics, static d => d.Id == s_id);
+        Assert.Contains("Declare the local function before the 'using'.", diagnostic.Message,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain(output.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
     }
 
     // The CUDA dialect copies no C#
