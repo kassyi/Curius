@@ -257,7 +257,7 @@ Before any work, every launcher (CUDA, native CPU, managed, and `[CudaImport]` /
 | `blockDimY` | 1 | 1024 |  |
 | `blockDimZ` | 1 | 64 | Total threads per block (`X * Y * Z`) must be at most 1024 |
 
-The managed path (state machine and stack form) runs the blocks of a kernel one after the other and stores the contexts of one block, so its memory does not depend on the grid. A cooperative kernel is the exception: its blocks all wait for each other at `Gpu.SyncGrid`, so the managed path stores the contexts of all threads of the grid in one array, and a launch with more threads than `Array.MaxLength` throws `NotSupportedException`. The GPU rejects a cooperative grid of that size as well, because it must be resident at once.
+The managed path (state machine and stack form) runs the blocks of a kernel one after the other and stores the contexts of one block, so the memory of the contexts does not depend on the grid. A cooperative kernel is the exception: its blocks all wait for each other at `Gpu.SyncGrid`, so the managed path stores the contexts of all threads of the grid in one array, and a launch with more threads than `Array.MaxLength` throws `NotSupportedException`. The GPU rejects a cooperative grid of that size as well, because it must be resident at once.
 
 #### Dynamic Shared Memory Opt-In
 

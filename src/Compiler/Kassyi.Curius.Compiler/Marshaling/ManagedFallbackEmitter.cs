@@ -8,13 +8,14 @@ using static CuriusInternalNames.Launcher;
 /// </summary>
 /// <remarks>
 /// The managed launcher has the shape of the native one (HostLauncherTranspiler), one method per generated loop:
-/// WriteManagedGridLoop (grid phases) &gt; WriteManagedGridPhase (blocks) &gt; WriteManagedBlock &gt;
-/// WriteManagedBarrierRounds (rounds between barriers) &gt; WriteManagedThreadStep (one thread).
+/// WriteManagedGridLoop (the launch; a cooperative kernel repeats WriteManagedGridPhase) &gt; WriteManagedBlockLoop
+/// (blocks) &gt; WriteManagedBlock &gt; WriteManagedBarrierRounds (rounds between barriers) &gt;
+/// WriteManagedThreadStep (one thread).
 /// <para>
 /// A block runs to its end before the next one starts, so the launch keeps the contexts of one block, which every block
-/// takes as if they were new (WriteManagedContextReset), and its memory does not depend on the grid (#1443). The blocks
-/// of a cooperative kernel all wait for each other at a grid sync, so that launch keeps the contexts of the whole grid
-/// and runs it in phases.
+/// takes as if they were new (WriteManagedContextReset), and the memory of the contexts does not depend on the grid
+/// (#1443). The blocks of a cooperative kernel all wait for each other at a grid sync, so that launch keeps the
+/// contexts of the whole grid and runs it in phases.
 /// </para>
 /// <para>
 /// An exception ends the step of its thread only: the thread has finished, the other threads of the launch run on, as
