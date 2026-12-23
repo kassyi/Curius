@@ -112,11 +112,13 @@ public class LaunchLimitsTests
         var exception = Assert.Throws<NotSupportedException>(() =>
             LaunchLimits.GetManagedContextCount(blocks, blockX, blockY, blockZ, Kernel));
 
-        Assert.Contains("managed CPU path", exception.Message);
-        Assert.Contains("cooperative", exception.Message);
-        Assert.Contains("state machine", exception.Message);
-        Assert.Contains("issues/1443", exception.Message);
-        Assert.Contains(Kernel, exception.Message);
+        Assert.StartsWith(
+            $"Curius: the launch has {blocks} blocks of {threadsPerBlock} threads, more than the {Array.MaxLength} " +
+            $"threads that the managed CPU path can hold contexts for at once ({Kernel}).",
+            exception.Message);
+        // The limit is the one of cooperative kernels alone
+        Assert.Contains("every thread of the grid of a cooperative kernel", exception.Message);
+        Assert.EndsWith("a kernel that is not cooperative has no such limit.", exception.Message);
     }
 
     // The block counts of #805, and the largest grid: every one is past the array, none wraps into it

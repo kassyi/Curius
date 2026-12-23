@@ -40,7 +40,7 @@ public class ManagedRaceRangeGeneratorTests
         Assert.Contains("\"total\"", body, StringComparison.Ordinal);
         Assert.Contains("\"h.Data\"", body, StringComparison.Ordinal);
         Assert.Contains("\"h.Weights\"", body, StringComparison.Ordinal);
-        Assert.Contains("InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);", body,
+        Assert.Contains("InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);", body,
             StringComparison.Ordinal);
         // The pins stay in scope from the start of the grid to its end
         var pin = body.IndexOf("fixed (global::System.Int32* __curius_race_pin_0", StringComparison.Ordinal);
