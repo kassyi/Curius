@@ -5,6 +5,7 @@ GpuKernelMethod: New x3
 SourceOutput(GpuAotArtifactInput): New x1
 SourceOutput(GpuDeviceExportsInput): New x1
 SourceOutput(GpuHeldRefLocalsInput): New x1
+SourceOutput(GpuKernelModelReportsInput): New x1
 SourceOutput(GpuKernelWrapperInput): New x1
 SourceOutput(GpuManagedStackFailuresInput): New x1
 SourceOutput(GpuModuleContextInput): New x1
@@ -19,6 +20,7 @@ GpuKernelMethod: Unchanged x3
 SourceOutput(GpuAotArtifactInput): Cached x1
 SourceOutput(GpuDeviceExportsInput): Cached x1
 SourceOutput(GpuHeldRefLocalsInput): Unchanged x1
+SourceOutput(GpuKernelModelReportsInput): Unchanged x1
 SourceOutput(GpuKernelWrapperInput): Cached x1
 SourceOutput(GpuManagedStackFailuresInput): Cached x1
 SourceOutput(GpuModuleContextInput): Cached x1
@@ -33,6 +35,7 @@ GpuKernelMethod: Modified x1, Unchanged x2
 SourceOutput(GpuAotArtifactInput): Unchanged x1
 SourceOutput(GpuDeviceExportsInput): Cached x1
 SourceOutput(GpuHeldRefLocalsInput): Unchanged x1
+SourceOutput(GpuKernelModelReportsInput): Unchanged x1
 SourceOutput(GpuKernelWrapperInput): Modified x1
 SourceOutput(GpuManagedStackFailuresInput): Cached x1
 SourceOutput(GpuModuleContextInput): Cached x1

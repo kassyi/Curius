@@ -8,11 +8,16 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <param name="Name">The short PascalCase reason name (the enum name on native).</param>
 /// <param name="Sentence">One English clause explaining why the method stays on the state machine.</param>
 /// <param name="Detail">Optional detail appended after <paramref name="Name"/> in the fallback list.</param>
+/// <param name="Lead">
+/// What a diagnostic says before <paramref name="Sentence"/> in place of "the kernel 'M' runs on the CPU state
+/// machine", for a kernel that no model can run; <see langword="null"/> otherwise.
+/// </param>
 internal readonly record struct StateMachineReason(
     CpuPath Path,
     string Name,
     string Sentence,
-    string? Detail = null)
+    string? Detail = null,
+    string? Lead = null)
 {
     /// <summary>The lowercase path column written to the fallback list.</summary>
     public string PathName => Path switch

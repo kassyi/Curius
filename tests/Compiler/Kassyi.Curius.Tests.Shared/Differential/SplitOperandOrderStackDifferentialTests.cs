@@ -1,4 +1,4 @@
-#if CURIUS_BOTH_STACKS
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
 #nullable enable
 using System;
 using System.Collections.Generic;
@@ -50,6 +50,8 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefCallFieldTargetWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 12, static _ => 7),
 
+        // Only with both CPU paths on stacks, as their kernels are (CURI0062 on every model)
+#if CURIUS_BOTH_STACKS
         // GetHolder (1), LogValue (2): the field is 1000 + 0
         ["RefCallFieldArgument"] = LogAndResult(nameof(K.RefCallFieldArgumentKernel),
             static (l, r, c) => K.LaunchRefCallFieldArgumentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
@@ -58,6 +60,7 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefCallFieldArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 1000),
+#endif
 
         // GetSlot (1), ReduceLog (2): the slot is 0 + 7
         ["RefCallCompoundTarget"] = LogAndResult(nameof(K.RefCallCompoundTargetKernel),
@@ -68,6 +71,8 @@ public class SplitOperandOrderStackDifferentialTests
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 7),
 
+        // Only with both CPU paths on stacks, as their kernels are (CURI0062 on every model)
+#if CURIUS_BOTH_STACKS
         // GetReadOnlySlot (1), LogValue (2): the callee reads the slot, 5, and the second argument, 0
         ["RefReadOnlyCallArgument"] = LogAndResult(nameof(K.RefReadOnlyCallArgumentKernel),
             static (l, r, c) => K.LaunchRefReadOnlyCallArgumentKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
@@ -76,6 +81,7 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefReadOnlyCallArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 50000),
+#endif
 
         // The element of thread t gets 1000 + t, and the variable that selected it ends as t + 1
         ["InlineArrayElementArgument"] = ResultOnly(nameof(K.InlineArrayElementArgumentKernel),
@@ -107,6 +113,8 @@ public class SplitOperandOrderStackDifferentialTests
                 blockDimX: c.BlockX),
             static _ => 1),
 
+        // Only with both CPU paths on stacks, as their kernels are (CURI0062 on every model)
+#if CURIUS_BOTH_STACKS
         // GetCounter (1), ReduceLog (2): the counter is 7
         ["RefCallReceiver"] = LogAndResult(nameof(K.RefCallReceiverKernel),
             static (l, r, c) => K.LaunchRefCallReceiverKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
@@ -122,6 +130,7 @@ public class SplitOperandOrderStackDifferentialTests
         ["RefCallInArgumentWithMask"] = LogAndResult(nameof(K.RefCallInArgumentWithMaskKernel),
             static (l, r, c) => K.LaunchRefCallInArgumentWithMaskKernel(l, r, gridDimX: c.GridX, blockDimX: c.BlockX),
             static _ => 12, static _ => 50000),
+#endif
 
         // C# calls the indexer on the span variable after the index has assigned it: the element is of the span of the
         // log, which gets the shuffled 5, and the result keeps 0
@@ -244,26 +253,29 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchNullForgivingRefCallSetterTargetKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 12, static _ => 7),
-        ["NullForgivingRefCallSetterTargetWithMask"] = LogAndResult(nameof(K.NullForgivingRefCallSetterTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchNullForgivingRefCallSetterTargetWithMaskKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 12, static _ => 7),
+        ["NullForgivingRefCallSetterTargetWithMask"] =
+            LogAndResult(nameof(K.NullForgivingRefCallSetterTargetWithMaskKernel),
+                static (l, r, c) => K.LaunchNullForgivingRefCallSetterTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                    blockDimX: c.BlockX),
+                static _ => 12, static _ => 7),
         ["IndexWritesArrayAfterRefCallTarget"] = LogAndResult(nameof(K.IndexWritesArrayAfterRefCallTargetKernel),
             static (l, r, c) => K.LaunchIndexWritesArrayAfterRefCallTargetKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 1, static _ => 35),
-        ["IndexWritesArrayAfterRefCallTargetWithMask"] = LogAndResult(nameof(K.IndexWritesArrayAfterRefCallTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchIndexWritesArrayAfterRefCallTargetWithMaskKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 1, static _ => 35),
+        ["IndexWritesArrayAfterRefCallTargetWithMask"] =
+            LogAndResult(nameof(K.IndexWritesArrayAfterRefCallTargetWithMaskKernel),
+                static (l, r, c) => K.LaunchIndexWritesArrayAfterRefCallTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                    blockDimX: c.BlockX),
+                static _ => 1, static _ => 35),
         ["IndexWritesIndexAfterRefCallTarget"] = LogAndResult(nameof(K.IndexWritesIndexAfterRefCallTargetKernel),
             static (l, r, c) => K.LaunchIndexWritesIndexAfterRefCallTargetKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 1, static _ => 35),
-        ["IndexWritesIndexAfterRefCallTargetWithMask"] = LogAndResult(nameof(K.IndexWritesIndexAfterRefCallTargetWithMaskKernel),
-            static (l, r, c) => K.LaunchIndexWritesIndexAfterRefCallTargetWithMaskKernel(l, r, gridDimX: c.GridX,
-                blockDimX: c.BlockX),
-            static _ => 1, static _ => 35),
+        ["IndexWritesIndexAfterRefCallTargetWithMask"] =
+            LogAndResult(nameof(K.IndexWritesIndexAfterRefCallTargetWithMaskKernel),
+                static (l, r, c) => K.LaunchIndexWritesIndexAfterRefCallTargetWithMaskKernel(l, r, gridDimX: c.GridX,
+                    blockDimX: c.BlockX),
+                static _ => 1, static _ => 35),
 
         // The element that the old index selects gets the 5, the one of the new index keeps its 0
         ["SpanSetterTarget"] = LogAndResult(nameof(K.SpanSetterTargetKernel),
@@ -304,6 +316,14 @@ public class SplitOperandOrderStackDifferentialTests
             static (l, r, c) => K.LaunchRefConditionalBranchShuffleTargetKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
             static _ => 1, static _ => 14),
+
+#if !CURIUS_BOTH_STACKS
+        ["RefCallDeconstructionTargetInFunctionWithMask"] = LogAndResult(
+            nameof(K.RefCallDeconstructionTargetInFunctionWithMaskKernel),
+            static (l, r, c) => K.LaunchRefCallDeconstructionTargetInFunctionWithMaskKernel(l, r, gridDimX: c.GridX,
+                blockDimX: c.BlockX),
+            static _ => 12, static _ => 7),
+#endif
     };
 
     public static TheoryData<string> CaseNames => new(s_cases.Keys);

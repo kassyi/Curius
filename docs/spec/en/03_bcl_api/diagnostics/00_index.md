@@ -134,6 +134,8 @@ Some forms are stopped only until Curius supports them. They are reported as `CT
 | [CURI0132](CURI0132.md) | Warning | Every thread of a block writes the same elements of a shared span |
 | [CURI0133](CURI0133.md) | Error | A call in GPU code is replaced by an interceptor |
 | [CURI0135](CURI0135.md) | Warning | A cooperative launch has more blocks than a target GPU holds at once |
+| [CURI0136](CURI0136.md) | Error | A kernel asks for the CPU state machine and has a form that it cannot keep |
+| [CURI0137](CURI0137.md) | Error | A kernel cannot run on CPU stacks |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |
 

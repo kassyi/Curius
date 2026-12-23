@@ -1509,11 +1509,13 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     }
 
     // A kernel that both CPU paths run on stacks keeps the reference and the span on the thread's stack, so only the
-    // device function, which a kernel that falls back may run as a state machine, is reported then
+    // device function, which a kernel that falls back may run as a state machine, is reported then. An unset switch of
+    // one path lets that path move the kernel to stacks too; the compilation has no native stacks unless asked for
     // mutant: reporting without the eligibility of the kernel keeps 4 reports with both models set to Stack
     [Theory]
     [InlineData("", "", 4)]
-    [InlineData("Stack", "", 4)]
+    [InlineData("Stack", "", 2)]
+    [InlineData("Stack", "StateMachine", 4)]
     [InlineData("", "Stack", 4)]
     [InlineData("Stack", "Stack", 2)]
     [Scenario(TestScenario.Boundary)]
@@ -1756,9 +1758,9 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Equal(expectedCount, curi0062.Length);
     }
 
-    // The state machine reports a target that is selected by a reference when a split stands in the value. A split in an
-    // index after the selection or in a later target is not reported, and neither is an element of a span variable: what
-    // each of them gives on every path is tested in SplitAssignmentOrderDifferentialTests
+    // The state machine reports a target that is selected by a reference when a split stands in the value. A split in
+    // an index after the selection or in a later target is not reported, and neither is an element of a span variable:
+    // what each of them gives on every path is tested in SplitAssignmentOrderDifferentialTests
     // mutant: looking for the split in the targets too reports the rows with a split in a later target
     [Theory]
     [InlineData("(Slot(b, t), x) = (Suspender(a), 1);", 1)]
@@ -2098,6 +2100,30 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         }
         """;
 
+    // A device function that only kernels on stacks reach follows the same rule, as no kernel falls back to a state
+    // machine while no project switch is set
+    // mutant: asking for the attribute of a kernel reports the value without a condition too
+    [Theory]
+    [InlineData("Suspender(a)", 0)]
+    [InlineData("a[0] > 0 ? Suspender(a) : 0", 1)]
+    [Scenario(TestScenario.SadPath)]
+    public async Task FrameUnholdableSplit_DeconstructionInAStackDeviceFunctionWithTheMask_FollowsTheKernelRule(
+        string value, int expectedCount)
+    {
+        const string Kernel = "    [GpuKernel]";
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs");
+        Assert.Contains(Kernel, source, StringComparison.Ordinal);
+        source = source
+            .Replace("= (Suspender(a), 1);", "= (" + value + ", 1);", StringComparison.Ordinal)
+            .Replace(Kernel, "    [GpuKernel] public static void Run(int[] a, int[] b) => Pick(a, b);\n" +
+                             "    [GpuDeviceFunction]", StringComparison.Ordinal);
+
+        var curi0062 = await GetCuri0062Async(source,
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
+
+        Assert.Equal(expectedCount, curi0062.Length);
+    }
+
     // A target selected by reference and a span that the value makes before the same split are reported once, at the
     // target, which C# selects first
     // mutant: reporting the held span without asking for the assignment reports the split twice
@@ -2165,7 +2191,6 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     {
         var compilation = RoslynTestUtility.CreateCompilation(source);
         Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
-
         var diagnostics = await compilation
             .WithAnalyzers([s_analyzer], new AnalyzerOptions([], new TestAnalyzerConfigOptionsProvider("Cpu", options)))
             .GetAnalyzerDiagnosticsAsync();
