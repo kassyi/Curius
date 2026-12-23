@@ -4,9 +4,9 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 
 #pragma warning disable SA1402 // The stack forms of a compilation, their entries and their collector live together
 /// <summary>
-/// The stack forms of the kernels and suspending device functions of one compilation: kernels are made only when
-/// <c>CuriusManagedBarrierModel=Stack</c>, and suspending device functions are made whenever
-/// <c>CuriusManagedBarrierModel=Stack</c> or <c>CuriusExportDeviceCode</c> is enabled.
+/// The stack forms of the kernels and suspending device functions of one compilation: those of the kernels that the
+/// managed path runs on stacks (<see cref="CpuModelChoice"/>), and those of the suspending device functions that such a
+/// kernel reaches or that <c>CuriusExportDeviceCode</c> exports.
 /// </summary>
 /// <param name="Kernels">The stack form of each kernel that has one, by its entry point name.</param>
 /// <param name="Devices">The stack forms of the suspending device functions, in declaration order.</param>

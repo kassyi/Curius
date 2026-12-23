@@ -157,6 +157,71 @@ public class CpuModelFallbackDiagnosticsTests
         Assert.DoesNotContain("__curius_frame_ModelCases__Functions__CallsHeld", deviceCode, StringComparison.Ordinal);
     }
 
+    // The managed state machine of an unsafe function takes its frame by pointer, which a caller that is not unsafe
+    // cannot pass (CS1503). Neither function is run as a state machine, so neither has one
+    // mutant: writing the managed state machine whatever the model fails with CS1503
+    [Theory]
+    [InlineData("Cpu", "", "")]
+    [InlineData("Cpu", "Stack", "")]
+    [InlineData("Cpu", "", "Stack")]
+    [InlineData("Cpu", "Stack", "Stack")]
+    [InlineData("Cuda", "", "")]
+    [Scenario(TestScenario.Boundary)]
+    public void Generate_SafeCallerOfAnUnsafeFunctionOnStacks_CompilesWithoutAManagedStateMachine(
+        string dialect,
+        string native,
+        string managed)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation("""
+            using Kassyi.Curius.Core;
+
+            namespace ModelCases;
+
+            public static partial class Functions
+            {
+                [GpuDeviceFunction]
+                public static unsafe int Held(int t)
+                {
+                    int x = t;
+                    int* own = &x;
+                    Gpu.SyncThreads();
+                    *own += 1;
+                    return x;
+                }
+
+                [GpuDeviceFunction]
+                public static int CallsHeld(int t)
+                {
+                    int held = Held(t);
+                    Gpu.SyncThreads();
+                    return held;
+                }
+
+                [GpuDeviceFunction]
+                public static int Kept(int t)
+                {
+                    Gpu.SyncThreads();
+                    return t;
+                }
+
+                [GpuKernel]
+                public static void Kernel(int[] data) => data[ThreadIndex.X] = CallsHeld(1) + Kept(2);
+            }
+            """);
+
+        var (driver, output, _) = GeneratorTestRunner.RunGenerator(compilation, dialect, Options(native, managed));
+
+        Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var managedCode = string.Concat(driver.GetRunResult().GeneratedTrees
+            .Where(static t => t.FilePath.EndsWith("DeviceStateMachines.g.cs", StringComparison.Ordinal))
+            .Select(static t => t.GetText().ToString()));
+        Assert.Contains("__curius_statemachine_ModelCases__Functions__Kept", managedCode, StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_statemachine_ModelCases__Functions__Held", managedCode,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("__curius_statemachine_ModelCases__Functions__CallsHeld", managedCode,
+            StringComparison.Ordinal);
+    }
+
     // The library function has a stack form only, so a state machine of its caller would name a frame that no text defines
     [Theory]
     [InlineData("", "")]
@@ -190,7 +255,7 @@ public class CpuModelFallbackDiagnosticsTests
     }
 
     // CURI0062 at a device function: the attribute keeps its kernel on stacks whatever the switches are, while a kernel
-    // under a Stack switch may still fall back
+    // under a Stack switch may still fall back; without a kernel (null), one of another assembly may
     [Theory]
     [InlineData("(CpuExecutionModel.Stack)", "", "", 0)]
     [InlineData("(CpuExecutionModel.Stack)", "Stack", "", 0)]
@@ -201,13 +266,18 @@ public class CpuModelFallbackDiagnosticsTests
     [InlineData("", "Stack", "Stack", 1)]
     [InlineData("", "Stack", "", 1)]
     [InlineData("", "StateMachine", "", 1)]
+    [InlineData(null, "", "", 0)]
+    [InlineData(null, "Stack", "Stack", 1)]
     [Scenario(TestScenario.Boundary)]
     public async Task SplitAfterARefReturn_CalleeOfAKernel_IsReportedUnlessTheKernelStaysOnStacks(
-        string attribute,
+        string? attribute,
         string native,
         string managed,
         int expected)
     {
+        var kernel = attribute is null
+            ? ""
+            : $"[GpuKernel{attribute}] public static void Kernel(int[] data) => Step(data);";
         var compilation = RoslynTestUtility.CreateCompilation($$"""
             using Kassyi.Curius.Core;
 
@@ -231,8 +301,7 @@ public class CpuModelFallbackDiagnosticsTests
                     Slot(data, ThreadIndex.X) = Wait(3);
                 }
 
-                [GpuKernel{{attribute}}]
-                public static void Kernel(int[] data) => Step(data);
+                {{kernel}}
             }
             """);
 

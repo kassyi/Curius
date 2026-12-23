@@ -593,10 +593,13 @@ public class GpuKernelGenerator : IIncrementalGenerator
         var texts = DeviceFunctionTexts.Transpile(in plan);
         StateMachineKeeping.RecordLowered(in plan);
         var stackForm = NativeStackTranslator.TranslateDeviceStackForm(context, in plan, methodDeclaration);
-        var forms = DeviceFunctionForms.Create(in plan, bodyDeclaration, methodSymbol, compilation);
+        var suspends = plan.Kind == MethodEmissionKind.SuspendingDeviceFunction;
+        var forms = DeviceFunctionForms.Create(in plan, bodyDeclaration, methodSymbol, compilation,
+            suspends && CpuModelChoice.OmitsStateMachineForm(
+                methodSymbol, bodyDeclaration, bodyModel, context.Models, CpuPath.Managed));
         var (export, structExports) = DeviceFunctionRecords.Create(
             in plan, methodSymbol, compilation, texts, forms, in stackForm,
-            plan.Kind == MethodEmissionKind.SuspendingDeviceFunction &&
+            suspends &&
             CpuModelChoice.OmitsExportedStateMachines(methodSymbol, bodyDeclaration, bodyModel, context.Models));
 
         var cpp = NativeStackTranslator.ForDeviceFunction(context, in plan,

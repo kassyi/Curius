@@ -101,12 +101,15 @@ public class RefLocalAcrossSplitDiagnosticsTests
     }
 
     [Theory]
-    [InlineData(TestCase)]
-    [InlineData(HeldTestCase)]
+    [InlineData(TestCase, "StateMachine")]
+    [InlineData(HeldTestCase, "StateMachine")]
+    [InlineData(TestCase, "")]
+    [InlineData(HeldTestCase, "")]
     [Scenario(TestScenario.SadPath)]
-    public async Task RefLocal_ThrowingStateMachine_ComesWithAnErrorAtEachHeldLocal(string testCase)
+    public async Task RefLocal_ThrowingStateMachine_ComesWithAnErrorAtEachHeldLocal(string testCase, string managed)
     {
-        var run = await RunAsync(testCase, "Cpu");
+        var run = await RunAsync(testCase, "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusManagedBarrierModel"] = managed });
 
         // No build may succeed with a state machine that only throws: each one belongs to a method whose held ref
         // locals are CURI0039 (analyzer) or CURI0003 (generator)
@@ -123,7 +126,9 @@ public class RefLocalAcrossSplitDiagnosticsTests
             .Where(static message => message.Contains(HeldRefLocalMessage, StringComparison.Ordinal))
             .Select(static message => message[..message.IndexOf(HeldRefLocalMessage, StringComparison.Ordinal)])
             .ToList();
-        Assert.NotEmpty(throwingMethods);
+        // With no switch the managed path runs these methods on stacks and writes no state machine that throws
+        // mutant: writing the managed state machine whatever the model leaves throwing ones without a switch
+        Assert.Equal(managed == "StateMachine", throwingMethods.Count > 0);
         var errorLines = run.Analyzer.Concat(run.Generator)
             .Where(static d => d.Severity == DiagnosticSeverity.Error &&
                                (d.Id == CuriusDiagnostics.CrossBarrierRefStructProhibited.Id ||

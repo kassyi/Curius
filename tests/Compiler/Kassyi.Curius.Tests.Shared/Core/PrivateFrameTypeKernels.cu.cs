@@ -183,7 +183,7 @@ public static partial class PrivateFrameTypeCallers
     public static void SpillOtherClassKernel(int[] data, int[] result) =>
         result[ThreadIndex.X] = PrivateFrameTypeKernels.SpillFunction(data);
 
-    // An unsafe function's private frame, a struct, held by the context of a kernel that is not unsafe
+    // An unsafe function's private frame, a struct, held by a kernel that is not unsafe (only in a state machine build)
     [GpuKernel]
     public static void PointerFrameKernel(int[] data, int[] result) =>
         result[ThreadIndex.X] = PrivateFramePointerOwner.Step(data);
@@ -234,4 +234,23 @@ public partial class PrivateFrameTypeDerived : PrivateFrameTypeBase
 {
     [GpuKernel]
     public static void DerivedClassKernel(int[] data, int[] result) => result[ThreadIndex.X] = Scale(data);
+}
+
+public static unsafe partial class PrivateFramePointerOwner
+{
+    // 5v + 3, an unsafe function's struct frame without a pointer to keep, which every build runs as a state machine
+    [GpuDeviceFunction]
+    internal static int StepByValue(int[] data)
+    {
+        var pair = new Pair { A = data[ThreadIndex.X] * 5, B = 3 };
+        Gpu.SyncThreads();
+        return pair.A + pair.B;
+    }
+}
+
+public static partial class PrivateFrameTypeCallers
+{
+    [GpuKernel]
+    public static void UnsafeStructFrameKernel(int[] data, int[] result) =>
+        result[ThreadIndex.X] = PrivateFramePointerOwner.StepByValue(data);
 }

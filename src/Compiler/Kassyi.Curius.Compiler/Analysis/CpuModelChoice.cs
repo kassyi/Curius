@@ -140,7 +140,8 @@ internal static class CpuModelChoice
     /// Whether the module leaves out the state machine form of the device function on <paramref name="path"/>: it, or a
     /// device function it reaches, holds a form that a state machine cannot keep, and no kernel runs that one as a state
     /// machine. A caller is left out with its callee, whose state machine it would name. This holds under the project
-    /// switch <c>Stack</c> too: a kernel that falls back to a state machine there is reported at the form.
+    /// switch <c>Stack</c> too: a kernel that falls back to a state machine there is reported at the form. A project
+    /// that builds no CPU path only exports the forms, so its records decide (<see cref="OmitsExportedStateMachines"/>).
     /// </summary>
     public static bool OmitsStateMachineForm(
         IMethodSymbol function,
@@ -148,12 +149,14 @@ internal static class CpuModelChoice
         SemanticModel model,
         CpuBarrierModels models,
         CpuPath path) =>
-        StateMachineKeeping.FindNotKept(
-                new GpuMember(function, declaration, model), !models.BuildsCpuPaths, CpuAnalysisStage.Lowered)
-            .AsStackEnumerable()
-            .Any((models, path), static (member, state) =>
-                Decide(member.Method, member.Declaration, member.Model, state.models, state.path,
-                    CpuAnalysisStage.Lowered).Model == CpuModel.Stack);
+        models.BuildsCpuPaths
+            ? StateMachineKeeping.FindNotKept(
+                    new GpuMember(function, declaration, model), isCuda: false, CpuAnalysisStage.Lowered)
+                .AsStackEnumerable()
+                .Any((models, path), static (member, state) =>
+                    Decide(member.Method, member.Declaration, member.Model, state.models, state.path,
+                        CpuAnalysisStage.Lowered).Model == CpuModel.Stack)
+            : OmitsExportedStateMachines(function, declaration, model, models);
 
     /// <summary>
     /// Whether the export records of the device function leave out its state machines: another assembly must not run a
