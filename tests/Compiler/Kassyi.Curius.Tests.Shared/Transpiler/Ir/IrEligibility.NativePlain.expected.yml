@@ -4084,6 +4084,8 @@
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.Store", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.StoreAfterBarrier", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "Differential/SplitOperandOrderTargetDifferentialKernels.cu.cs", method: "SplitOperandOrderTargetDifferentialKernels.StoreAndRead", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/StackArrayArgumentKernels.cu.cs", method: "StackArrayArgumentKernels.ArgumentHandedBackKernel", kind: "Kernel", count: 1}
+- {file: "Differential/StackArrayArgumentKernels.cu.cs", method: "StackArrayArgumentKernels.DelegateThatDoesNotStoreKernel", kind: "Kernel", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", kind: "DeviceFunction", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.AddressOfField", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
 - {file: "Differential/StackArrayFieldDifferentialKernels.cu.cs", method: "StackArrayFieldDifferentialKernels.Advance", kind: "DeviceFunction", count: 1}
@@ -11602,6 +11604,70 @@
 - {file: "TestCases/Analyzers/StackArrays/RefLocalChain.cu.cs", method: "RefLocalChainKernels.PointerTo", reason: "OpaqueNode", detail: "UnsupportedOperation/FixedStatement", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/RefLocalChain.cu.cs", method: "RefLocalChainKernels.RefLocalChainKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/SpreadAcrossJump.cu.cs", method: "SpreadAcrossJumpKernels.SpreadArrayUnderJumpKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.AddressTaken", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.AddressTaken", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ArgumentHandedBack", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ArgumentHandedBack", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CalledByAnotherMethod", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CalledByAnotherMethod", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CalledByName", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CalledByName", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CastLambda", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CastLambda", reason: "OpaqueNode", detail: "UnsupportedOperation/CastExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopiedTwice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopiedTwice", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopyThatReads", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopyThatReads", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopyThatStoresInTheSameScope", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CopyThatStoresInTheSameScope", reason: "OpaqueNode", detail: "UnsupportedOperation/CollectionExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CrossedNamesThatRead", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CrossedNamesThatRead", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CrossedNamesThatStore", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.CrossedNamesThatStore", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.GenericLocalFunction", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.GenericLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.InvokeMember", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.InvokeMember", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.InvokeMethodGroup", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.InvokeMethodGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.LeftOutForTheStackArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.LeftOutForTheStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.MethodGroup", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.MethodGroup", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NamedByTheDelegateType", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NamedByTheDelegateType", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NewDelegate", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NewDelegate", reason: "OpaqueNode", detail: "UnsupportedOperation/ObjectCreationExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NullForTheStackArray", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.NullForTheStackArray", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.OtherPairOfFunctions", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.OtherPairOfFunctions", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedByIn", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedByIn", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedByRefReadOnly", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedByRefReadOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedToLocalFunction", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.PassedToLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReadThroughRefLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReadThroughRefLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReadThroughRefReadOnlyLocal", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReadThroughRefReadOnlyLocal", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReplacedFromTupleVariable", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReplacedFromTupleVariable", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedArgumentStoredByTheCaller", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedArgumentStoredByTheCaller", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByDelegateArgument", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByDelegateArgument", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByLocalFunction", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByLocalFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/LocalFunctionStatement", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByReference", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.ReturnedByReference", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.RunWith", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.RunWith", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.StackArrayForTheReaderOnly", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.StackArrayForTheReaderOnly", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.StoreOfAnotherArrayInside", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs", method: "StackArrayDelegateStoreKernels.StoreOfAnotherArrayInside", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.AddressOfValueFromCallWithStackArrayKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs", method: "StackArrayEscapeKernels.Advance", reason: "UnsupportedForm", detail: "NativePlain:IrVariableReference/Type:Pointer", count: 1}
