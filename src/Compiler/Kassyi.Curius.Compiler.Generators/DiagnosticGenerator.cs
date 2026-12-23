@@ -1,13 +1,16 @@
 namespace Kassyi.Curius.Compiler.Generators;
 
-/// <summary>Generates strongly-typed DiagnosticDescriptor C# definitions from diagnostics.yml.</summary>
+/// <summary>
+/// Generates strongly-typed DiagnosticDescriptor C# definitions from diagnostics.yml and provisional.yml.
+/// </summary>
 public static partial class DiagnosticGenerator
 {
-    /// <summary>Reads diagnostic definitions from the input YAML file and emits generated source files.</summary>
+    /// <summary>Reads diagnostic definitions from the two YAML files and emits generated source files.</summary>
     /// <exception cref="GeneratorInputException">
-    /// The file does not exist or is not a YAML list of diagnostics.
+    /// A file does not exist or is not a YAML list of diagnostics, or <paramref name="inputFile"/> defines an ID that
+    /// only <paramref name="provisionalFile"/> may define.
     /// </exception>
-    public static void Run(string inputFile, string outputDir)
+    public static void Run(string inputFile, string provisionalFile, string outputDir)
     {
         if (!File.Exists(inputFile))
         {
@@ -15,6 +18,16 @@ public static partial class DiagnosticGenerator
         }
 
         var diagnostics = DiagnosticCatalogReader.Read(inputFile);
+        foreach (var diagnostic in diagnostics)
+        {
+            if (diagnostic.Id.StartsWith(ProvisionalDiagnosticReader.IdPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new GeneratorInputException(
+                    inputFile, 0, $"{diagnostic.Id} is a provisional diagnostic. Define it in provisional.yml.");
+            }
+        }
+
+        diagnostics.AddRange(ProvisionalDiagnosticReader.Read(provisionalFile));
         Directory.CreateDirectory(outputDir);
         var source = GenerateSource(diagnostics);
         File.WriteAllText(Path.Combine(outputDir, "CuriusDiagnostics.g.cs"), source, Encoding.UTF8);
@@ -61,7 +74,7 @@ public static partial class DiagnosticGenerator
     // public static readonly ImmutableArray<DiagnosticDescriptor> Reported = ImmutableArray.Create<...>(<names>);
     private static void EmitReported(SourceWriter writer, List<string> descriptorNames)
     {
-        writer.Line("/// <summary>Gets the descriptors of diagnostics.yml that the compiler reports: every one");
+        writer.Line("/// <summary>Gets the descriptors that the compiler reports: every one");
         writer.Line("/// that is not obsolete.</summary>");
         writer.Line(
             "public static readonly ImmutableArray<DiagnosticDescriptor> Reported = " +
@@ -101,15 +114,26 @@ public static partial class DiagnosticGenerator
             writer.Line($"messageFormat: {CSharpStringLiteral.Quote(diag.MessageFormat)},");
             writer.Line($"category: {CSharpStringLiteral.Quote(diag.Category)},");
             writer.Line($"defaultSeverity: DiagnosticSeverity.{diag.DefaultSeverity},");
-            if (string.IsNullOrEmpty(diag.Description))
+            var last = $"isEnabledByDefault: {(diag.IsEnabledByDefault ? "true" : "false")}";
+            if (!string.IsNullOrEmpty(diag.Description))
             {
-                writer.Line($"isEnabledByDefault: {(diag.IsEnabledByDefault ? "true" : "false")}");
+                writer.Line($"{last},");
+                last = $"description: {CSharpStringLiteral.Quote(diag.Description)}";
             }
-            else
+
+            if (!string.IsNullOrEmpty(diag.HelpLinkUri))
             {
-                writer.Line($"isEnabledByDefault: {(diag.IsEnabledByDefault ? "true" : "false")},");
-                writer.Line($"description: {CSharpStringLiteral.Quote(diag.Description)}");
+                writer.Line($"{last},");
+                last = $"helpLinkUri: {CSharpStringLiteral.Quote(diag.HelpLinkUri)}";
             }
+
+            if (diag.IsNotConfigurable)
+            {
+                writer.Line($"{last},");
+                last = "customTags: new[] { WellKnownDiagnosticTags.NotConfigurable }";
+            }
+
+            writer.Line(last);
         }
 
         writer.Line();
@@ -166,7 +190,8 @@ public static partial class DiagnosticGenerator
         }
     }
 
-    // A 3- or 4-letter uppercase prefix and 4 digits: CURI0001 and CDEV0012, and SLQ0001 from before the rename.
+    // A 3- or 4-letter uppercase prefix and 4 digits: CURI0001, CTMP0969 and CDEV0012, and SLQ0001 from before the
+    // rename.
     // The catalog parity test and manage-diagnostics.js read IDs with the same rule ([A-Z]{3,4}\d{4}).
     private static bool IsValidId(string id)
     {
