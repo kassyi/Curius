@@ -257,7 +257,7 @@ Before any work, every launcher (CUDA, native CPU, managed, and `[CudaImport]` /
 | `blockDimY` | 1 | 1024 |  |
 | `blockDimZ` | 1 | 64 | Total threads per block (`X * Y * Z`) must be at most 1024 |
 
-The managed path stores per-thread contexts in one array, so a launch with more threads than `Array.MaxLength` throws `NotSupportedException` there (#1443).
+The managed state machine form, and the managed stack form of a cooperative kernel, store the contexts of all threads of the grid in one array, so a launch with more threads than `Array.MaxLength` throws `NotSupportedException` there (#1443). The stack form of any other kernel stores the contexts of one block at a time and has no such limit.
 
 #### Dynamic Shared Memory Opt-In
 

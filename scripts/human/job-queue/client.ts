@@ -12,6 +12,8 @@ import {
   UsageExitCode,
   type ShellName,
 } from "./constants.ts";
+import { isExclusiveText, type ExclusiveRun } from "./exclusive.ts";
+import { MachineResource, type ResourceRequest } from "./plugin-api.ts";
 import { runBuildStep } from "./client-build-step.ts";
 import { type Endpoint } from "./client-connect.ts";
 import { QueuedRun } from "./client-queued-run.ts";
@@ -33,6 +35,8 @@ export interface RunOptions extends Endpoint {
   gpuExclusive?: boolean;
   /** --exclusive-reason: why --gpu-exclusive is on for a command a plain --gpu run would judge; goes to the log. */
   exclusiveReason?: string;
+  /** --exclusive --reason: the command runs with no other job beside it, on every slot. */
+  exclusive?: ExclusiveRun;
   shell: ShellName | "";
   timeoutMinutes: number;
   /** --after: the job that must end first; 0 for none. */
@@ -67,6 +71,14 @@ export function clientContext(shell: ShellName | "", configRoot: string, worktre
   };
 }
 
+/** The name of the chat that calls, as the plugins know it; undefined for a person and for a chat without a name. */
+export function ownChatName(plugins: PluginHost, context: BaseClientContext): string | undefined {
+  const session = plugins.session(context);
+  const name =
+    session === undefined ? undefined : plugins.chats(context).find((chat) => chat.session === session)?.name;
+  return isExclusiveText(name) ? name : undefined;
+}
+
 export async function run(options: RunOptions, plugins: PluginHost): Promise<void> {
   if (options.commandWords !== null) {
     const shell = CommandShell.resolve(options.shell);
@@ -92,6 +104,10 @@ export async function run(options: RunOptions, plugins: PluginHost): Promise<voi
   }
   if (options.remote === true && (process.env[JobVariable] || inGpuLock)) {
     usageError("--remote cannot be used inside a queued job or the GPU lock; queue the remote job from outside.");
+  }
+  if (options.exclusive !== undefined && (process.env[JobVariable] || inGpuLock)) {
+    // It waits until no other job runs, the one it is started from included
+    usageError("--exclusive cannot be used inside a queued job or the GPU lock; queue the exclusive run from outside.");
   }
   if (process.env[JobVariable] && (inGpuLock || !options.gpu)) {
     // Inside a queued job: its slot covers this command, with the same node limit.
@@ -138,6 +154,18 @@ export async function run(options: RunOptions, plugins: PluginHost): Promise<voi
       usageError(checked.refuse);
     }
   }
+  if (options.exclusive !== undefined && context !== undefined) {
+    const by = ownChatName(plugins, context);
+    options.exclusive = { ...options.exclusive, ...(by !== undefined ? { by } : {}) };
+  }
+  if (options.exclusive !== undefined && !options.gpu) {
+    const host = new ProcessRunHost(options);
+    const machine = { name: MachineResource, forcedExclusive: true };
+    await buildFirst(options, placement, host, plugins, context, machine);
+    warnOfCompile(options, plugins);
+    await new QueuedRun(options, placement, false, false, host, plugins).run();
+    return;
+  }
   if (options.gpu && !inGpuLock) {
     await runGpuTurn(options, placement, new ProcessRunHost(options), plugins, context);
     return;
@@ -158,22 +186,49 @@ export async function runGpuTurn(
   context: BaseClientContext | undefined,
 ): Promise<void> {
   const gpu = { name: "gpu", forcedExclusive: options.gpuExclusive === true };
-  const step = context !== undefined ? plugins.splitBeforeTurn(options.command, gpu, context) : undefined;
-  if (step !== undefined) {
-    // Build first, on CPU slots: the GPU turn would otherwise be held, with the GPU idle, for the whole build
-    prefix(`building outside the GPU turn first, as a job of its own: ${step.before}`);
-    const code = await runBuildStep(options, placement, step.before, host, step.beforeRole, plugins);
-    if (code !== 0) {
-      prefix(`the build ended with ${code}; the tests do not ask for the GPU turn`);
-      process.exit(code);
-    }
-    prefix(`the build succeeded; the tests wait for the GPU turn: ${step.after}`);
-    options.command = step.after;
-    options.role = step.afterRole;
-    options.after = 0; // the build job waited for it
+  await buildFirst(options, placement, host, plugins, context, gpu);
+  if (options.exclusive !== undefined) {
+    warnOfCompile(options, plugins);
   }
   // Wait for the turn at the GPU in the scheduler (in order, visible and cancellable), then take the lock: the GPU
   // lock alone gives it to whichever waiter polls first. An --after predecessor blocks the turn there too. The turn
   // classifies its share from options.command, which is the command after the split.
   await new QueuedRun(options, placement, false, true, host, plugins).run();
+}
+
+/**
+ * Runs the builds that a plugin splits off the command as a queued job of their own, before the run asks for the GPU
+ * turn or, for an exclusive run, for the machine: either would otherwise be held for the whole build. Leaves the rest in
+ * `options.command`; a failed build ends the process with its exit code.
+ */
+async function buildFirst(
+  options: RunOptions,
+  placement: Placement,
+  host: RunHost,
+  plugins: PluginHost,
+  context: BaseClientContext | undefined,
+  resource: ResourceRequest,
+): Promise<void> {
+  const step = context !== undefined ? plugins.splitBeforeTurn(options.command, resource, context) : undefined;
+  if (step === undefined) {
+    return;
+  }
+  const turn = resource.name === MachineResource ? "exclusive run" : "GPU turn";
+  prefix(`building outside the ${turn} first, as a job of its own: ${step.before}`);
+  const code = await runBuildStep(options, placement, step.before, host, step.beforeRole, plugins);
+  if (code !== 0) {
+    prefix(`the build ended with ${code}; the tests do not ask for the ${turn}`);
+    process.exit(code);
+  }
+  prefix(`the build succeeded; the tests wait for the ${turn}: ${step.after}`);
+  options.command = step.after;
+  options.role = step.afterRole;
+  options.after = 0; // the build job waited for it
+}
+
+/** An exclusive run that still compiles keeps every other job waiting for a build that could have run before. */
+function warnOfCompile(options: RunOptions, plugins: PluginHost): void {
+  if (plugins.compiles(options.command, CommandShell.resolve(options.shell).name) === true) {
+    prefix("this exclusive run compiles while every other job waits; build first, then run it with --no-build");
+  }
 }

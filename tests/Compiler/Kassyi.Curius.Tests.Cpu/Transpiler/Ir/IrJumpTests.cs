@@ -14,31 +14,25 @@ namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
 [Category(TestCategory.Compiler)]
 public class IrJumpTests
 {
-    private const string JumpsType = "IrJumpCases.Jumps";
-
     private static Compilation Compilation => IrTestCases.Compile(IrTestCases.JumpCases);
 
-    private static IrMethod Build(string name) => IrTestCases.Build(IrTestCases.JumpCases, JumpsType, name);
-
-    private static IrNode[] Descendants(IrNode root) =>
-        [root, .. IrNodeChildren.Of(root).SelectMany(Descendants)];
-
-    private static T[] All<T>(IrMethod method) where T : IrNode => Descendants(method.Body).OfType<T>().ToArray();
+    private static T[] All<T>(IrMethod method) where T : IrNode =>
+        [.. IrNodeChildren.DescendantsAndSelf(method.Body).OfType<T>()];
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
     public void Build_Jump_TargetsLoopLabels()
     {
-        var breakMethod = Build("BreakInFor");
+        var breakMethod = IrTestCases.BuildJump("BreakInFor");
         var @for = Assert.Single(All<IrFor>(breakMethod));
         var @break = Assert.Single(All<IrJump>(breakMethod));
         Assert.Same(@for.ExitLabel, @break.Target);
         Assert.Equal(IrJumpKind.Break, @break.Kind);
 
-        var nestedMethod = Build("ContinueInNestedLoops");
+        var nestedMethod = IrTestCases.BuildJump("ContinueInNestedLoops");
         var outer = Assert.Single(All<IrFor>(nestedMethod));
         var inner = Assert.Single(All<IrWhile>(nestedMethod));
-        var innerJump = Assert.Single(Descendants(inner.Body).OfType<IrJump>());
+        var innerJump = Assert.Single(IrNodeChildren.DescendantsAndSelf(inner.Body).OfType<IrJump>());
         Assert.Same(inner.ContinueLabel, innerJump.Target);
         Assert.Equal(IrJumpKind.Continue, innerJump.Kind);
         var outerJump = Assert.Single(All<IrJump>(nestedMethod), jump => jump != innerJump);
@@ -51,7 +45,7 @@ public class IrJumpTests
     [Scenario(TestScenario.SadPath)]
     public void Build_BreakToAnOuterLoop_StaysOpaque()
     {
-        var method = Build("BreakOuter");
+        var method = IrTestCases.BuildJump("BreakOuter");
 
         Assert.Empty(All<IrJump>(method));
         var opaque = Assert.Single(All<IrOpaqueStatement>(method));
@@ -65,7 +59,7 @@ public class IrJumpTests
     [InlineData("GotoCase")]
     public void Build_Jump_UnownedTarget_StaysOpaque(string name)
     {
-        var method = Build(name);
+        var method = IrTestCases.BuildJump(name);
 
         Assert.Empty(All<IrJump>(method));
         var opaque = Assert.Single(All<IrOpaqueStatement>(method));
@@ -76,7 +70,7 @@ public class IrJumpTests
     [Scenario(TestScenario.HappyPath)]
     public void Build_ForwardGoto_FindsThePreRegisteredLabel()
     {
-        var method = Build("ForwardGoto");
+        var method = IrTestCases.BuildJump("ForwardGoto");
         var jump = Assert.Single(All<IrJump>(method));
         var labeled = Assert.Single(All<IrLabeledStatement>(method));
 
@@ -95,7 +89,7 @@ public class IrJumpTests
     [InlineData("GotoOutOfUsingBlock")]
     public void Build_JumpOutOfDisposeScope_StaysOpaque(string name)
     {
-        var method = Build(name);
+        var method = IrTestCases.BuildJump(name);
 
         Assert.Empty(All<IrJump>(method));
         var opaque = Assert.Single(All<IrOpaqueStatement>(method),
@@ -109,7 +103,7 @@ public class IrJumpTests
     [InlineData("BreakInUnsafe")]
     public void Build_JumpInsideItsScope_IsAJump(string name)
     {
-        var method = Build(name);
+        var method = IrTestCases.BuildJump(name);
         var loop = Assert.Single(All<IrLoop>(method));
 
         var jump = Assert.Single(All<IrJump>(method));
@@ -120,7 +114,7 @@ public class IrJumpTests
     [Scenario(TestScenario.SadPath)]
     public void Build_BreakInChecked_StaysInTheOpaqueBlock()
     {
-        var method = Build("BreakInChecked");
+        var method = IrTestCases.BuildJump("BreakInChecked");
 
         Assert.Empty(All<IrJump>(method));
         var opaque = Assert.Single(All<IrOpaqueStatement>(method));
@@ -140,7 +134,7 @@ public class IrJumpTests
     public void Build_JumpOutOfDisposeScope_Pins(string name, bool leaves)
     {
         var compilation = Compilation;
-        var symbol = IrTestCases.FindMethod(compilation, JumpsType, name);
+        var symbol = IrTestCases.FindMethod(compilation, IrTestCases.JumpsType, name);
         var declaration = (MethodDeclarationSyntax)symbol.DeclaringSyntaxReferences[0].GetSyntax();
         var model = compilation.GetSemanticModel(declaration.SyntaxTree);
         var breakSyntax = declaration.DescendantNodes().OfType<BreakStatementSyntax>().Single();
@@ -157,7 +151,7 @@ public class IrJumpTests
     public void LeavesDisposeScope_GotoFromABlockWithAUsingDeclaration_Leaves()
     {
         var compilation = Compilation;
-        var symbol = IrTestCases.FindMethod(compilation, JumpsType, "GotoOutOfUsingBlock");
+        var symbol = IrTestCases.FindMethod(compilation, IrTestCases.JumpsType, "GotoOutOfUsingBlock");
         var declaration = (MethodDeclarationSyntax)symbol.DeclaringSyntaxReferences[0].GetSyntax();
         var model = compilation.GetSemanticModel(declaration.SyntaxTree);
         var gotoSyntax = declaration.DescendantNodes().OfType<GotoStatementSyntax>().Single();
@@ -173,14 +167,14 @@ public class IrJumpTests
     [Scenario(TestScenario.HappyPath)]
     public void Build_Labeled_EmptyAndStatement()
     {
-        var emptyMethod = Build("LabeledEmpty");
+        var emptyMethod = IrTestCases.BuildJump("LabeledEmpty");
         var empty = Assert.Single(All<IrLabeledStatement>(emptyMethod));
         Assert.Null(empty.Statement);
         Assert.Same(empty.Label, Assert.Single(All<IrJump>(emptyMethod)).Target);
         Assert.Empty(All<IrOpaqueStatement>(emptyMethod));
         Assert.Contains("End: ;", IrTestCases.PrintLf(emptyMethod), StringComparison.Ordinal);
 
-        var statementMethod = Build("LabeledStatement");
+        var statementMethod = IrTestCases.BuildJump("LabeledStatement");
         var labeled = Assert.Single(All<IrLabeledStatement>(statementMethod));
         Assert.IsType<IrExpressionStatement>(labeled.Statement);
         Assert.Same(labeled.Label, Assert.Single(All<IrJump>(statementMethod)).Target);
@@ -191,7 +185,7 @@ public class IrJumpTests
     [Scenario(TestScenario.HappyPath)]
     public void Build_Labels_Chain()
     {
-        var method = Build("LabelChain");
+        var method = IrTestCases.BuildJump("LabelChain");
         var a = Assert.IsType<IrLabeledStatement>(method.Body.Statements[0]);
         var b = Assert.IsType<IrLabeledStatement>(a.Statement);
         Assert.Equal("A", a.Label.Name);
@@ -208,7 +202,7 @@ public class IrJumpTests
     [Scenario(TestScenario.SadPath)]
     public void Verify_GotoIntoASiblingBlock_ReportsI32()
     {
-        var method = Build("LabeledStatement");
+        var method = IrTestCases.BuildJump("LabeledStatement");
         var labeled = Assert.IsType<IrLabeledStatement>(method.Body.Statements[0]);
         var hidden = new IrBlock([labeled], [], labeled.Source);
 
@@ -223,7 +217,7 @@ public class IrJumpTests
     [Scenario(TestScenario.SadPath)]
     public void Verify_BreakOutsideItsLoop_ReportsI32()
     {
-        var method = Build("BreakInWhile");
+        var method = IrTestCases.BuildJump("BreakInWhile");
         var @while = Assert.Single(All<IrWhile>(method));
         var jump = Assert.Single(All<IrJump>(method));
 
