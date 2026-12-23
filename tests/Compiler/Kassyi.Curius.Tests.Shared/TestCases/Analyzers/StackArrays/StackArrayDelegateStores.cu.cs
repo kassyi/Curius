@@ -3,6 +3,9 @@ using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.TestCases.Analyzers.StackArrays;
 
+/// <summary>A delegate type whose parameter names a lambda can use the other way round.</summary>
+public delegate void CrossedNames(int[] x, int[] y);
+
 // CURI0091 for a stack array that a delegate stores outside its scope: one function per way to reach the lambda or local
 // function that stores its argument. The store is marked "// store" where it is reported
 [SkipSnapshotConsistency("Analyzer test case: StackArrayDiagnosticsTests")]
@@ -105,6 +108,75 @@ public static partial class StackArrayDelegateStoreKernels
         return kept[0];
     }
 
+    // The argument name is that of the delegate type (obj of Action<T>), not that of the lambda
+    [GpuDeviceFunction]
+    public static int NamedByTheDelegateType(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        if (other[0] > 0) { int[] a = [1, 2]; keep.Invoke(obj: a); }
+        return kept[0];
+    }
+
+    // The y of the delegate type is the x of the lambda, which is stored
+    [GpuDeviceFunction]
+    public static int CrossedNamesThatStore(int[] other)
+    {
+        int[] kept = other;
+        int sum = 0;
+        CrossedNames keep = (y, x) => { kept = x; sum += y[0]; }; // store
+        if (other[0] > 0) { int[] a = [1, 2]; keep(y: a, x: other); }
+        return kept[0] + sum;
+    }
+
+    // A read-only reference does not replace the delegate
+    [GpuDeviceFunction]
+    public static int PassedByIn(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        void Look(in Action<int[]> f) { }
+        Look(in keep);
+        if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0];
+    }
+
+    [GpuDeviceFunction]
+    public static int PassedByRefReadOnly(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        void Look(ref readonly Action<int[]> f) { }
+        Look(ref keep);
+        if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0];
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadThroughRefReadOnlyLocal(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        ref readonly var alias = ref keep;
+        if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0];
+    }
+
+    // The function hands its argument back, and the caller stores it
+    [GpuDeviceFunction]
+    public static int ReturnedArgumentStoredByTheCaller(int[] other)
+    {
+        int[] kept = other;
+        Func<int[], int[]> pick = x => x;
+        if (other[0] > 0)
+        {
+            int[] a = [1, 2];
+            kept = pick.Invoke(a); // store
+        }
+
+        return kept[0];
+    }
+
     // Not reported: the function only reads its argument
     [GpuDeviceFunction]
     public static int CopyThatReads(int[] other)
@@ -167,6 +239,80 @@ public static partial class StackArrayDelegateStoreKernels
         var pair = (read, 1);
         (keep, sum) = pair;
         if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0] + sum;
+    }
+
+    // Not reported: the array that a function gets as an argument outlives the call that returns it
+    [GpuDeviceFunction]
+    public static int ArgumentHandedBack(int[] other)
+    {
+        int sum = 0;
+        Func<int[], int[]> pick = x => x;
+        var copy = pick;
+        int[] Second(int[] x, int[] y) { int[] z = y; return z; }
+        int Use(Func<int[], int[]> f, int[] x) => f(x)[0];
+        if (other[0] > 0)
+        {
+            int[] a = [1, 2];
+            sum += pick(a)[0] + pick.Invoke(a)[0] + copy(a)[0] + Second(other, a)[0] + Use(x => x, a);
+        }
+
+        return sum;
+    }
+
+    // Not reported: Apply runs nothing in the call that passes the stack array
+    [GpuDeviceFunction]
+    public static int NullForTheStackArray(int[] other)
+    {
+        int[] kept = other;
+        int sum = 0;
+        Action<int[]> keep = x => { kept = x; };
+        void Apply(Action<int[]> f, int[] x) { if (f != null) { f(x); } sum += x[0]; }
+        Apply(keep, other);
+        if (other[0] > 0) { int[] a = [1, 2]; Apply(null, a); }
+        return kept[0] + sum;
+    }
+
+    [GpuDeviceFunction]
+    public static int LeftOutForTheStackArray(int[] other)
+    {
+        int[] kept = other;
+        int sum = 0;
+        Action<int[]> keep = x => { kept = x; };
+        void Apply(int[] x, Action<int[]> f = null) { if (f != null) { f(x); } sum += x[0]; }
+        Apply(other, keep);
+        if (other[0] > 0) { int[] a = [1, 2]; Apply(a); }
+        return kept[0] + sum;
+    }
+
+    // Not reported: the x of the delegate type is the y of the lambda, which is only read
+    [GpuDeviceFunction]
+    public static int CrossedNamesThatRead(int[] other)
+    {
+        int[] kept = other;
+        int sum = 0;
+        CrossedNames keep = (y, x) => { kept = x; sum += y[0]; };
+        if (other[0] > 0) { int[] a = [1, 2]; keep(x: a, y: other); keep.Invoke(x: a, y: other); }
+        return kept[0] + sum;
+    }
+
+    [GpuDeviceFunction]
+    private static void RunWith(Action<Action<int[]>> run, Action<int[]> f) => run(f);
+
+    // Not reported: only the device function knows what it passes as f
+    [GpuDeviceFunction]
+    public static int CalledByAnotherMethod(int[] other)
+    {
+        int[] kept = other;
+        int sum = 0;
+        Action<int[]> keep = x => { kept = x; };
+        void Run(Action<int[]> f)
+        {
+            var chosen = f ?? keep;
+            if (other[0] > 0) { int[] a = [1, 2]; chosen(a); }
+        }
+
+        RunWith(Run, x => { sum += x[0]; });
         return kept[0] + sum;
     }
 }

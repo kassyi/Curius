@@ -7,7 +7,13 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// <para>
 /// Each delegate local, value parameter and returned delegate holds nothing yet, one function, or a delegate that is
 /// not known (<see cref="Target"/>). Joining two different functions gives an unknown one, so the walk ends after at
-/// most two changes per symbol. An expression without a row in <see cref="TargetOf"/> is unknown as well.
+/// most two changes per symbol. An expression without a row in <see cref="TargetOf"/> is unknown as well. That includes
+/// null: a call that passes null to a parameter does not run the function that another call passes to it.
+/// </para>
+/// <para>
+/// A holder that still holds nothing when nothing changes anymore gets its value where the analysis does not see it (a
+/// parameter of a function that only unknown code calls, a value of type <c>object</c>). <see cref="Settle"/> makes
+/// it unknown, and the walk runs once more.
 /// </para>
 /// <para>
 /// The call of an unknown delegate is not followed: that it stores its argument is a suspicion, which is no compile
@@ -16,8 +22,11 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// </para>
 /// </remarks>
 /// <param name="model">The semantic model of the analyzed body.</param>
-/// <param name="referenceTaken">The locals whose reference or address is taken, which a callee may write.</param>
-internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> referenceTaken)
+/// <param name="writtenByReference">
+/// The locals and parameters that something may write through a reference or an address. A read-only reference
+/// (<c>in</c>, <c>ref readonly</c>) is not one.
+/// </param>
+internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> writtenByReference)
 {
     /// <summary>What a delegate runs: nothing yet (the default value), one function, or an unknown one.</summary>
     /// <param name="Function">The function, when there is exactly one.</param>
@@ -44,6 +53,7 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> refe
 
     // What each delegate local and value parameter holds, and what each local function and lambda returns
     private readonly Dictionary<ISymbol, Target> _targets = new(SymbolEqualityComparer.Default);
+    private bool _isSettled;
 
     /// <summary>
     /// The local function, lambda or other method that an invocation runs: a local function that is called by its name,
@@ -58,11 +68,37 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> refe
         _ => null
     };
 
+    /// <summary>
+    /// The parameter of <paramref name="callee"/> that receives the argument at <paramref name="index"/>. An argument
+    /// name at the call of a delegate names a parameter of the delegate type, and the function that the delegate runs
+    /// may give another parameter that name: only the position is common to both.
+    /// </summary>
+    /// <param name="invocation">The call.</param>
+    /// <param name="callee">The function that the call runs (<see cref="CalleeOf"/>).</param>
+    /// <param name="index">The index of the argument, in the order of the source.</param>
+    public IParameterSymbol? ParameterOf(InvocationExpressionSyntax invocation, IMethodSymbol callee, int index)
+    {
+        var arguments = invocation.ArgumentList.Arguments;
+        if (model.GetSymbol(invocation) is not IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } invoke)
+        {
+            return callee.FindParameter(arguments, index);
+        }
+
+        return invoke.FindParameter(arguments, index) is { } parameter && parameter.Ordinal < callee.Parameters.Length
+            ? callee.Parameters[parameter.Ordinal]
+            : null;
+    }
+
+    /// <summary>Makes every holder that holds nothing unknown, from now on.</summary>
+    public void Settle() => _isSettled = true;
+
     /// <summary>Records that <paramref name="holder"/> may hold <paramref name="value"/>.</summary>
     /// <param name="holder">A local, a parameter, or the function that returns the value.</param>
-    /// <param name="value">The value that is stored, passed or returned.</param>
+    /// <param name="value">
+    /// The value that is stored, passed or returned, or null for a parameter that a call leaves out.
+    /// </param>
     /// <returns>Whether what the holder is known to hold has changed.</returns>
-    public bool Add(ISymbol holder, ExpressionSyntax value)
+    public bool Add(ISymbol holder, ExpressionSyntax? value)
     {
         var held = holder switch
         {
@@ -77,7 +113,7 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> refe
         }
 
         // The value is no delegate when it is a tuple variable that is deconstructed: (f, x) = pair
-        var isDelegate = model.GetConvertedTypeSymbol(value) is { TypeKind: TypeKind.Delegate };
+        var isDelegate = value != null && model.GetConvertedTypeSymbol(value) is { TypeKind: TypeKind.Delegate };
         _targets.TryGetValue(holder, out var known);
         var joined = known.Join(isDelegate ? TargetOf(value) : Target.Unknown);
         if (joined == known)
@@ -108,9 +144,6 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> refe
             // new Action<int[]>(f)
             case BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [var argument] }:
                 return TargetOf(argument.Expression);
-            // A null delegate runs nothing
-            case LiteralExpressionSyntax or DefaultExpressionSyntax:
-                return default;
             case AnonymousFunctionExpressionSyntax lambda:
                 return Of(model.GetSymbol(lambda) as IMethodSymbol);
             case ConditionalExpressionSyntax conditional:
@@ -131,7 +164,7 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> refe
     {
         ILocalSymbol local => IsFollowed(local) ? HeldBy(local) : Target.Unknown,
         IParameterSymbol { RefKind: RefKind.None, ContainingSymbol: IMethodSymbol function } parameter
-            when IsLocalCode(function) && !referenceTaken.Contains(parameter) => HeldBy(parameter),
+            when IsLocalCode(function) && !writtenByReference.Contains(parameter) => HeldBy(parameter),
         // f.Invoke as a method group is the delegate f
         IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } when name is MemberAccessExpressionSyntax access =>
             TargetOf(access.Expression),
@@ -143,7 +176,7 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> refe
     // a pattern variable, an out variable and a ref local get theirs elsewhere
     private bool IsFollowed(ILocalSymbol local) =>
         !local.IsRef &&
-        !referenceTaken.Contains(local) &&
+        !writtenByReference.Contains(local) &&
         local.TryGetDeclaringSyntax<SyntaxNode>(out var declaration) &&
         (declaration is VariableDeclaratorSyntax ||
          (declaration is SingleVariableDesignationSyntax && IsAssignmentTarget(declaration)));
@@ -167,7 +200,8 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> refe
     private static Target Of(IMethodSymbol? function) =>
         function == null ? Target.Unknown : new Target(function, IsUnknown: false);
 
-    private Target HeldBy(ISymbol holder) => _targets.TryGetValue(holder, out var target) ? target : default;
+    private Target HeldBy(ISymbol holder) =>
+        _targets.TryGetValue(holder, out var target) ? target : _isSettled ? Target.Unknown : default;
 
     // f of f(x), f.Invoke(x) and f?.Invoke(x)
     private ExpressionSyntax? DelegateOf(InvocationExpressionSyntax invocation, IMethodSymbol invoke)

@@ -35,6 +35,9 @@ internal sealed class StackArrayEscapeAnalysis
     private readonly Dictionary<ISymbol, ImmutableArray<SyntaxNode>.Builder> _capturedBy =
         new(SymbolEqualityComparer.Default);
     private readonly HashSet<ISymbol> _referenceTaken = new(SymbolEqualityComparer.Default);
+
+    // Those of _referenceTaken that the reference can write
+    private readonly HashSet<ISymbol> _writtenByReference = new(SymbolEqualityComparer.Default);
     private readonly ImmutableArray<VariableDeclaratorSyntax>.Builder _declarations = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>();
     private readonly ImmutableArray<AssignmentExpressionSyntax>.Builder _assignments = ImmutableArray.CreateBuilder<AssignmentExpressionSyntax>();
     private readonly ImmutableArray<ArgumentListSyntax>.Builder _callsWithReferences = ImmutableArray.CreateBuilder<ArgumentListSyntax>();
@@ -45,7 +48,7 @@ internal sealed class StackArrayEscapeAnalysis
     {
         _model = model;
         _gatherer = new StorageGatherer(model, _held, _places);
-        _delegateTargets = new DelegateTargets(model, _referenceTaken);
+        _delegateTargets = new DelegateTargets(model, _writtenByReference);
     }
 
     /// <summary>What each lambda or local function of the analyzed body captures.</summary>
@@ -96,7 +99,8 @@ internal sealed class StackArrayEscapeAnalysis
             var storages = _gatherer.StorageOf(value);
             foreach (var stackArray in storages)
             {
-                if (!stackArray.IsCaptured && (!stackArray.ViaClosure || ReturnLeavesStackArray(value, stackArray)))
+                if (!stackArray.IsCaptured && !IsOwnArgument(value, stackArray) &&
+                    (!stackArray.ViaClosure || ReturnLeavesStackArray(value, stackArray)))
                 {
                     findings.Add(new Finding(value, stackArray.Name, StackArrayEscapeRule.Returned));
                     break;
@@ -175,28 +179,68 @@ internal sealed class StackArrayEscapeAnalysis
 
                 break;
             case ArgumentSyntax { RefKindKeyword.RawKind: not 0 } argument:
-                AddReferenceTaken(argument.Expression);
+                AddReferenceTaken(argument.Expression, IsReadOnlyArgument(argument));
                 break;
             case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } addressOf:
-                AddReferenceTaken(addressOf.Operand);
+                AddReferenceTaken(addressOf.Operand, isReadOnly: false);
                 break;
             case RefExpressionSyntax refExpression:
-                AddReferenceTaken(refExpression.Expression);
+                AddReferenceTaken(refExpression.Expression, IsReadOnlyReference(refExpression));
                 break;
         }
     }
 
-    private void AddReferenceTaken(ExpressionSyntax expression)
+    private void AddReferenceTaken(ExpressionSyntax expression, bool isReadOnly)
     {
         if (RootLocal(expression) is { } variable)
         {
             _referenceTaken.Add(variable);
+            if (!isReadOnly)
+            {
+                _writtenByReference.Add(variable);
+            }
         }
     }
 
-    // Finds the function that each delegate runs, until nothing changes. It ends before the storages are spread: a call
-    // that is followed at first and turns out to be unknown would leave its arguments in the parameters
+    // in x, and ref x for a ref readonly parameter
+    private bool IsReadOnlyArgument(ArgumentSyntax argument) =>
+        argument.RefKindKeyword.IsKind(SyntaxKind.InKeyword) ||
+        (argument.Parent is ArgumentListSyntax { Parent: { } call } list &&
+         _model.GetSymbol(call) is IMethodSymbol method &&
+         method.FindParameter(list.Arguments, list.Arguments.IndexOf(argument)) is
+             { RefKind: RefKind.RefReadOnlyParameter });
+
+    // The ref expression of a ref readonly local: ref readonly var r = ref x, r = ref x, also as a branch of a
+    // conditional
+    private bool IsReadOnlyReference(RefExpressionSyntax reference)
+    {
+        SyntaxNode node = reference;
+        while (node.Parent is ParenthesizedExpressionSyntax or ConditionalExpressionSyntax or RefExpressionSyntax)
+        {
+            node = node.Parent;
+        }
+
+        var target = node.Parent switch
+        {
+            EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator } =>
+                _model.GetDeclaredSymbol(declarator),
+            AssignmentExpressionSyntax assignment => _model.GetSymbol(assignment.Left),
+            _ => null
+        };
+        return target is ILocalSymbol { RefKind: RefKind.RefReadOnly };
+    }
+
+    // Finds the function that each delegate runs. It ends before the storages are spread: a call that is followed at
+    // first and turns out to be unknown would leave its arguments in the parameters
     private void FollowDelegates()
+    {
+        SpreadDelegates();
+        _delegateTargets.Settle();
+        SpreadDelegates();
+    }
+
+    // Spreads the delegates through the locals, parameters and returned values until nothing changes
+    private void SpreadDelegates()
     {
         bool changed;
         do
@@ -224,18 +268,9 @@ internal sealed class StackArrayEscapeAnalysis
 
             foreach (var invocation in _calls)
             {
-                if (_delegateTargets.CalleeOf(invocation) is not { } callee)
+                if (_delegateTargets.CalleeOf(invocation) is { } callee)
                 {
-                    continue;
-                }
-
-                var arguments = invocation.ArgumentList.Arguments;
-                for (var i = 0; i < arguments.Count; i++)
-                {
-                    if (callee.FindParameter(arguments, i) is { RefKind: RefKind.None } parameter)
-                    {
-                        changed |= _delegateTargets.Add(parameter, arguments[i].Expression);
-                    }
+                    changed |= SpreadDelegateArguments(invocation, callee);
                 }
             }
 
@@ -248,6 +283,34 @@ internal sealed class StackArrayEscapeAnalysis
             }
         }
         while (changed);
+    }
+
+    private bool SpreadDelegateArguments(InvocationExpressionSyntax invocation, IMethodSymbol callee)
+    {
+        var changed = false;
+        var arguments = invocation.ArgumentList.Arguments;
+        foreach (var parameter in callee.Parameters)
+        {
+            if (parameter is not { RefKind: RefKind.None, Type.TypeKind: TypeKind.Delegate })
+            {
+                continue;
+            }
+
+            // An argument that is left out has no expression
+            ExpressionSyntax? passed = null;
+            for (var i = 0; i < arguments.Count && passed == null; i++)
+            {
+                if (SymbolEqualityComparer.Default.Equals(
+                        _delegateTargets.ParameterOf(invocation, callee, i), parameter))
+                {
+                    passed = arguments[i].Expression;
+                }
+            }
+
+            changed |= _delegateTargets.Add(parameter, passed);
+        }
+
+        return changed;
     }
 
     // The symbol of a lambda or local function
@@ -295,7 +358,8 @@ internal sealed class StackArrayEscapeAnalysis
                 var arguments = invocation.ArgumentList.Arguments;
                 for (var i = 0; i < arguments.Count; i++)
                 {
-                    if (callee.FindParameter(arguments, i) is { RefKind: RefKind.None } parameter)
+                    if (_delegateTargets.ParameterOf(invocation, callee, i) is
+                        { RefKind: RefKind.None } parameter)
                     {
                         changed |= AddHeld(parameter, _gatherer.StorageOf(arguments[i].Expression), argumentOf: callee);
                     }
@@ -583,6 +647,13 @@ internal sealed class StackArrayEscapeAnalysis
 
         return true;
     }
+
+    // Whether the function around a returned value got the storage as its own argument: its caller holds the array, and
+    // the call adds the argument to what it returns (StorageGatherer.AddArguments)
+    private bool IsOwnArgument(ExpressionSyntax value, Storage storage) =>
+        storage.ArgumentOf != null &&
+        FunctionAround(value) is { } function &&
+        SymbolEqualityComparer.Default.Equals(storage.ArgumentOf, SymbolOf(function));
 
     // Whether a value returned from the function around it hands out the captured variable of storage: a variable of
     // the method itself, or one the returning lambda or local function declares. A variable declared outside a

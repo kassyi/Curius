@@ -217,7 +217,7 @@ public class StackArrayDiagnosticsTests
             .Where(static line => line.Item.TrimEnd().EndsWith("// store", StringComparison.Ordinal))
             .Select(static line => line.Index + 1)
             .ToArray();
-        Assert.Equal(10, expected.Length);
+        Assert.Equal(16, expected.Length);
 
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(DelegateStores, dialect);
 
