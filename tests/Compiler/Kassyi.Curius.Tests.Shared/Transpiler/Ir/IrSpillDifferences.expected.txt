@@ -187,6 +187,14 @@
     ir:     check(s[i]) split(SyncThenCount(counts))
     syntax: split(SyncThenCount(counts))
 #991 a location C# checks before the split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ReceiverInForKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) spill(5 + k) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k))
+    syntax: spill(d) spill((d = other).Length - other.Length + t) spill(5 + k) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k))
+#991 a location C# checks before the split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ReceiverInForWithMaskKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k);
+    ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) spill(5 + k) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k))
+    syntax: spill(d) spill((d = other).Length - other.Length + t) spill(5 + k) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5 + k))
+#991 a location C# checks before the split
   SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.IndexAssignsArrayKernel: SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5);
     ir:     spill(d) spill((d = other).Length - other.Length + t) check(d[(d = other).Length - other.Length + t]) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
     syntax: spill(d) spill((d = other).Length - other.Length + t) split(SetAfterBarrier(ref d[(d = other).Length - other.Length + t], 5))
@@ -502,6 +510,118 @@
   SplitOperandOrderDifferentialKernels.cu.cs SplitOperandOrderDifferentialKernels.OperandOrderKernel: output[o + 3] = Triple(Add3(d, l), Double(d, l), Warp.ShuffleSync(Full, d[l], l));
     ir:     spill(Add3(d, l)) spill(Double(d, l)) spill(d[l]) split(Warp.ShuffleSync(Full, d[l], l))
     syntax: spill(d[l]) split(Warp.ShuffleSync(Full, d[l], l))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.DoKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.DoWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForEachKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForEachWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForWithoutBracesKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForWithoutBracesOutKernel: data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    ir:     spill(data[t]) split(WriteAndWaitOut(data, t, out var written))
+    syntax: split(WriteAndWaitOut(data, t, out var written))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForWithoutBracesOutWithMaskKernel: data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    ir:     spill(data[t]) split(WriteAndWaitOut(data, t, out var written))
+    syntax: split(WriteAndWaitOut(data, t, out var written))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ForWithoutBracesWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.IfInForKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.IfInForKernel: if (Combine(data[t], WriteAndWait(data, t)) >= 12) data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.IfInForWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.IfInForWithMaskKernel: if (Combine(data[t], WriteAndWait(data, t)) >= 12) data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.IfWithForUnrollBranchKernel: if (Combine(data[t], WriteAndWait(data, t)) < 2000) { Gpu.ForUnroll(0, 2, k => { data[t] = Combine(data[t], WriteAndWait(data, t)); }); }
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.IfWithForUnrollBranchWithMaskKernel: if (Combine(data[t], WriteAndWait(data, t)) < 2000) { Gpu.ForUnroll(0, 2, k => { data[t] = Combine(data[t], WriteAndWait(data, t)); }); }
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.LabeledInForKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.LabeledInForWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.LabeledKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.LabeledWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ShuffleInForKernel: data[t] = Combine(data[t], Warp.ShuffleXorSync(Full, WriteAndReturn(data, t), 0));
+    ir:     spill(data[t]) spill(WriteAndReturn(data, t)) split(Warp.ShuffleXorSync(Full, WriteAndReturn(data, t), 0))
+    syntax: spill(WriteAndReturn(data, t)) split(Warp.ShuffleXorSync(Full, WriteAndReturn(data, t), 0))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.ShuffleInForWithMaskKernel: data[t] = Combine(data[t], Warp.ShuffleXorSync(Full, WriteAndReturn(data, t), 0));
+    ir:     spill(data[t]) spill(WriteAndReturn(data, t)) split(Warp.ShuffleXorSync(Full, WriteAndReturn(data, t), 0))
+    syntax: spill(WriteAndReturn(data, t)) split(Warp.ShuffleXorSync(Full, WriteAndReturn(data, t), 0))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.UnsafeKernel: data[t] = Combine(data[t], WriteAndWaitUnsafe(data, t));
+    ir:     spill(data[t]) split(WriteAndWaitUnsafe(data, t))
+    syntax: split(WriteAndWaitUnsafe(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.UnsafeWithMaskKernel: data[t] = Combine(data[t], WriteAndWaitUnsafe(data, t));
+    ir:     spill(data[t]) split(WriteAndWaitUnsafe(data, t))
+    syntax: split(WriteAndWaitUnsafe(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.WhileKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.WhileWithMaskKernel: data[t] = Combine(data[t], WriteAndWait(data, t));
+    ir:     spill(data[t]) split(WriteAndWait(data, t))
+    syntax: split(WriteAndWait(data, t))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.WhileWithoutBracesOutKernel: data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    ir:     spill(data[t]) split(WriteAndWaitOut(data, t, out var written))
+    syntax: split(WriteAndWaitOut(data, t, out var written))
+#991 an earlier operand of an operation that does not split
+  SplitOperandOrderNestedDifferentialKernels.cu.cs SplitOperandOrderNestedDifferentialKernels.WhileWithoutBracesOutWithMaskKernel: data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    ir:     spill(data[t]) split(WriteAndWaitOut(data, t, out var written))
+    syntax: split(WriteAndWaitOut(data, t, out var written))
 #991 an earlier operand of an operation that does not split
   SplitOperandOrderReceiverDifferentialKernels.cu.cs SplitOperandOrderReceiverDifferentialKernels.OutDeclarationInABranchBesideALocalOfTheNameKernel: result[t] = Pair(result[t], WriteTargetAndWaitWithOut(out int y, result) + y);
     ir:     spill(result[t]) split(WriteTargetAndWaitWithOut(out int y, result))

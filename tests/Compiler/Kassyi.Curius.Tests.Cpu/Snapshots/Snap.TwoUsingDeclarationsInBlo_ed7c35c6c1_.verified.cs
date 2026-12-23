@@ -37,8 +37,10 @@
                     goto __curius_ReconvergeContinue_2;
                 }
 
-                var __curius_warp_temp_2 = Warp.ActiveMask();
-                result[g] += __curius_warp_temp_2 & 0xFu;
+                var __curius_arg_temp_0 = result[g];
+                var __curius_warp_temp_1 = Warp.ActiveMask();
+                __curius_arg_temp_0 += __curius_warp_temp_1 & 0xFu;
+                result[g] = __curius_arg_temp_0;
             }
         }
 
@@ -51,9 +53,9 @@
     __curius_ReconvergeJoin_0:
         ;
     __curius_stack_warp_reconverge(__curius_warp_frame, 0, "StackScopeKernels.cu.cs(185,9)");
-    var __curius_arg_temp_0 = result[g];
-    var __curius_warp_temp_1 = Warp.ActiveMask();
-    __curius_arg_temp_0 += (__curius_warp_temp_1 & 0xFFu) << 8;
-    result[g] = __curius_arg_temp_0;
+    var __curius_arg_temp_2 = result[g];
+    var __curius_warp_temp_3 = Warp.ActiveMask();
+    __curius_arg_temp_2 += (__curius_warp_temp_3 & 0xFFu) << 8;
+    result[g] = __curius_arg_temp_2;
 }
 }
