@@ -78,6 +78,9 @@ Gets or sets a value indicating whether to forcibly emulate the GPU runtime on C
 public static bool ForceCpuFallback { get; set; }
 ```
 
+A `GpuWorkspace` belongs to the mode it was created in. Using the workspace or its numbers in the other mode throws
+`InvalidOperationException`; disposing them works in either mode.
+
 ## IsCpuFallbackMode
 
 Gets a value indicating whether the runtime is operating in CPU host fallback mode (`ForceCpuFallback` is `true` or no usable CUDA driver/device was found).

@@ -331,6 +331,164 @@ namespace Kassyi.Curius.Tests.Shared.Differential
                 dst[t] = result;
             }
         }
+
+        // Each operator counts its calls in dst, so a dispatch that converts the subject once per case shows
+        [GpuKernel]
+        public static void ConversionCallsAcrossABarrierKernel(int[] a, int[] dst, int n)
+        {
+            int t = BlockIndex.X * BlockDimension.X + ThreadIndex.X;
+            int col = t < n ? t * 6 : -1;
+            int seed = t < n ? a[t] & 0xFF : 0;
+            if (t < n)
+            {
+                dst[col + 1] = 0;
+                dst[col + 3] = 0;
+                dst[col + 5] = 0;
+            }
+
+            int toInt = seed;
+            for (int k = 0; k < 5; k++)
+            {
+                CountsToInt subject = new CountsToInt { Calls = dst, Slot = t < n ? col + 1 : -1, Value = k };
+                switch (subject)
+                {
+                    case 1:
+                        Gpu.SyncThreads();
+                        toInt = toInt * 5 + 1;
+                        break;
+                    case 2:
+                        toInt = toInt * 5 + 2;
+                        Gpu.SyncThreads();
+                        break;
+                    case 3:
+                        toInt = toInt * 5 + 3;
+                        break;
+                    default:
+                        Gpu.SyncThreads();
+                        toInt = toInt * 5 + 4;
+                        break;
+                }
+            }
+
+            int nullable = seed;
+            for (int k = 0; k < 5; k++)
+            {
+                CountsNullableToInt? subject = k == 0
+                    ? null
+                    : new CountsNullableToInt { Calls = dst, Slot = t < n ? col + 3 : -1, Value = k };
+                switch (subject)
+                {
+                    case 1:
+                        Gpu.SyncThreads();
+                        nullable = nullable * 5 + 1;
+                        break;
+                    case 2:
+                        nullable = nullable * 5 + 2;
+                        Gpu.SyncThreads();
+                        break;
+                    case 3:
+                        nullable = nullable * 5 + 3;
+                        break;
+                    default:
+                        Gpu.SyncThreads();
+                        nullable = nullable * 5 + 4;
+                        break;
+                }
+            }
+
+            int toLong = seed;
+            for (int k = 0; k < 5; k++)
+            {
+                CountsToLong subject = new CountsToLong { Calls = dst, Slot = t < n ? col + 5 : -1, Value = k };
+                switch (subject)
+                {
+                    case 5_000_000_001L:
+                        Gpu.SyncThreads();
+                        toLong = toLong * 5 + 1;
+                        break;
+                    case 5_000_000_002L:
+                        toLong = toLong * 5 + 2;
+                        Gpu.SyncThreads();
+                        break;
+                    case 5_000_000_003L:
+                        toLong = toLong * 5 + 3;
+                        break;
+                    default:
+                        Gpu.SyncThreads();
+                        toLong = toLong * 5 + 4;
+                        break;
+                }
+            }
+
+            if (t < n)
+            {
+                dst[col + 0] = toInt;
+                dst[col + 2] = nullable;
+                dst[col + 4] = toLong;
+            }
+        }
+    }
+
+    /// <summary>A struct whose conversion to a switch on int counts its calls in <c>Calls[Slot]</c>.</summary>
+    public struct CountsToInt
+    {
+        public int[] Calls;
+        public int Slot;
+        public int Value;
+
+        public static implicit operator int(CountsToInt source)
+        {
+            if (source.Slot >= 0)
+            {
+                source.Calls[source.Slot] += 1;
+            }
+
+            return source.Value;
+        }
+    }
+
+    /// <summary>
+    /// A struct whose <c>Nullable&lt;T&gt;</c> converts to a switch on int; a call with a value is counted.
+    /// </summary>
+    public struct CountsNullableToInt
+    {
+        public int[] Calls;
+        public int Slot;
+        public int Value;
+
+        public static implicit operator int(CountsNullableToInt? source)
+        {
+            if (!source.HasValue)
+            {
+                return -1;
+            }
+
+            CountsNullableToInt value = source.Value;
+            if (value.Slot >= 0)
+            {
+                value.Calls[value.Slot] += 1;
+            }
+
+            return value.Value;
+        }
+    }
+
+    /// <summary>A struct whose conversion to a switch on long counts its calls in <c>Calls[Slot]</c>.</summary>
+    public struct CountsToLong
+    {
+        public int[] Calls;
+        public int Slot;
+        public int Value;
+
+        public static implicit operator long(CountsToLong source)
+        {
+            if (source.Slot >= 0)
+            {
+                source.Calls[source.Slot] += 1;
+            }
+
+            return 5_000_000_000L + source.Value;
+        }
     }
 
     /// <summary>A struct that a switch converts to its int governing type with a user-defined operator.</summary>

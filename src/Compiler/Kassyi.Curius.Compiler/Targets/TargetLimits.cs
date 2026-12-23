@@ -103,6 +103,44 @@ internal readonly record struct TargetLimits(
             static row => row.MaxOversizedSharedMemoryPerBlock > row.MaxSharedMemoryPerBlockOptIn);
 
     /// <summary>
+    /// The compute capabilities whose largest GPU limits the grid of a cooperative kernel, oldest first: each of
+    /// <see cref="Architectures"/> with a confirmed number of multiprocessors that no other one covers
+    /// (<see cref="CooperativeCapacity.Covers"/>). The launch passes only when it fits on every one of them.
+    /// </summary>
+    public ImmutableArray<GpuArchitecture> PlanCooperativeChecks()
+    {
+        var checks = ImmutableArray.CreateBuilder<GpuArchitecture>();
+        if (!IsKnown)
+        {
+            return checks.ToImmutable();
+        }
+
+        foreach (var row in Architectures)
+        {
+            if (row.Cooperative.MaxMultiprocessors == 0)
+            {
+                continue;
+            }
+
+            var covered = false;
+            foreach (var other in Architectures)
+            {
+                // Of two equal rows, the older one is the check
+                covered |= other != row && other.Cooperative.MaxMultiprocessors > 0 &&
+                           other.Cooperative.Covers(row.Cooperative) &&
+                           (!row.Cooperative.Covers(other.Cooperative) || !other.IsAtLeast(row.Major, row.Minor));
+            }
+
+            if (!covered)
+            {
+                checks.Add(row);
+            }
+        }
+
+        return checks.ToImmutable();
+    }
+
+    /// <summary>
     /// Plans the target GPU shared memory check for a kernel, returning the maximum bytes, the architecture name, and
     /// any oversized shared memory hint for unmarked kernels.
     /// </summary>
