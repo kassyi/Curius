@@ -770,6 +770,85 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         result[t] = cell.X + x - 1;
     }
 
+    // The same with x! around the setter and around the call
+    [GpuKernel]
+    public static void NullForgivingRefCallSetterTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        StackOrderCell cell = default;
+        int x;
+        (GetCell(ref cell, log, t)!.Prop!, x) = (ReduceLog(log, t), 1);
+        result[t] = cell.X + x - 1;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingRefCallSetterTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        StackOrderCell cell = default;
+        int x;
+        (GetCell(ref cell, log, t)!.Prop!, x) = (ReduceLog(log, t), 1);
+        result[t] = cell.X + x - 1;
+    }
+
+    // The split of a later target writes the array of its own element, after C# has read it: result[t] gets the 5
+    [GpuKernel]
+    public static void IndexWritesArrayAfterRefCallTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int slot = 0;
+        int[] b = result;
+        (GetSlot(ref slot, log, t), b[t + Warp.ShuffleSync(Full, (b = log)[t] * 0, t)]) = (3, 5);
+        result[t] += slot * 10;
+    }
+
+    [GpuKernel]
+    public static void IndexWritesArrayAfterRefCallTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int slot = 0;
+        int[] b = result;
+        (GetSlot(ref slot, log, t), b[t + Warp.ShuffleSync(Full, (b = log)[t] * 0, t)]) = (3, 5);
+        result[t] += slot * 10;
+    }
+
+    // The split writes the variable that stands before it in the index and that the selection of the first target
+    // increments: C# reads it between the two, so result[t] gets the 5
+    [GpuKernel]
+    public static void IndexWritesIndexAfterRefCallTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t - 1;
+        int slot = 0;
+        (GetSlot(ref slot, log, ++i), result[i + Warp.ShuffleSync(Full, (i += 32) * 0, t)]) = (3, 5);
+        result[t] += slot * 10 + (i - t - 32);
+    }
+
+    [GpuKernel]
+    public static void IndexWritesIndexAfterRefCallTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t - 1;
+        int slot = 0;
+        (GetSlot(ref slot, log, ++i), result[i + Warp.ShuffleSync(Full, (i += 32) * 0, t)]) = (3, 5);
+        result[t] += slot * 10 + (i - t - 32);
+    }
+
     // The setter of an element of a span whose index the value writes: the element of the old index gets the 5
     [GpuKernel]
     public static void SpanSetterTargetKernel(StackOrderCell[] cells, int[] log, int[] result)

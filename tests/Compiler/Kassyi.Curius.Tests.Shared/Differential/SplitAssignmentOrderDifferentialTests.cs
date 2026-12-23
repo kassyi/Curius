@@ -65,8 +65,32 @@ public class SplitAssignmentOrderDifferentialTests
             nameof(K.RefCallBeforeALaterBarrierTargetWithMaskKernel), 85,
             static (v, r, s) => K.LaunchRefCallBeforeALaterBarrierTargetWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
+        ["NullForgivingRefCallBeforeALaterSplitTarget"] = ValueResult(
+            nameof(K.NullForgivingRefCallBeforeALaterSplitTargetKernel), 75,
+            static (v, r, s) => K.LaunchNullForgivingRefCallBeforeALaterSplitTargetKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NullForgivingRefCallBeforeALaterSplitTargetWithMask"] = ValueResult(
+            nameof(K.NullForgivingRefCallBeforeALaterSplitTargetWithMaskKernel), 75,
+            static (v, r, s) => K.LaunchNullForgivingRefCallBeforeALaterSplitTargetWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["IndexWritesIndexAfterRefCallTarget"] = ValueResult(
+            nameof(K.IndexWritesIndexAfterRefCallTargetKernel), 75,
+            static (v, r, s) => K.LaunchIndexWritesIndexAfterRefCallTargetKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["IndexWritesIndexAfterRefCallTargetWithMask"] = ValueResult(
+            nameof(K.IndexWritesIndexAfterRefCallTargetWithMaskKernel), 75,
+            static (v, r, s) => K.LaunchIndexWritesIndexAfterRefCallTargetWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
 
         // The elements of the value, before a split in a later one
+        ["NullForgivingTuple"] = ValueResult(
+            nameof(K.NullForgivingTupleKernel), 13,
+            static (v, r, s) => K.LaunchNullForgivingTupleKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["NullForgivingTupleWithMask"] = ValueResult(
+            nameof(K.NullForgivingTupleWithMaskKernel), 13,
+            static (v, r, s) => K.LaunchNullForgivingTupleWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
         ["EarlierElement"] = ValueResult(
             nameof(K.EarlierElementKernel), 133,
             static (v, r, s) => K.LaunchEarlierElementKernel(v, r, gridDimX: s.GridX,

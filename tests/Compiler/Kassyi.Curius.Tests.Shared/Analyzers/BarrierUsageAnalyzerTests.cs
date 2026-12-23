@@ -1726,7 +1726,9 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("(Slot(b, t), x) = ((a[0] > 0 && Suspender(a) > 0) ? 1 : 2, 1);")]
     [InlineData("(Slot(b, t), x) = ((a[0] > 0 || Suspender(a) > 0) ? 1 : 2, 1);")]
     [InlineData("(Slot(b, t), a[Suspender(a)]) = (1, 2);")]
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, (b = a)[t], 0)]) = (3, 5);")]
     [InlineData("(CellOf(cells, t).Prop, x) = (Suspender(a), 1);")]
+    [InlineData("(CellOf(cells, t)!.Prop!, x) = (Suspender(a), 1);")]
     [InlineData("CellOf(cells, t).N ??= Suspender(a);")]
     [InlineData("CellOf(cells, t).N ??= a[0] > 0 ? Suspender(a) : 0;")]
     [InlineData("TruthOf(truths, t) = Left() && Right(a);")]
@@ -1762,6 +1764,21 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("(Slot(a, t), b[x++], b[Warp.ShuffleSync(0xFu, x, 0)]) = (1, 2, 3);", 1)]
     [InlineData("(Slot(a, b[0]), b[Suspender(b)]) = (1, 2);", 1)]
     [InlineData("(Slot(a, t), b[c ? Warp.ShuffleSync(0xFu, 0, 0) : 0]) = (1, 2);", 1)]
+    // The array and the earlier index of the later target are read after its split, which writes them, and the operand
+    // of t is read before the selection, as the operand after the split writes t
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, (b = a)[t], 0)]) = (3, 5);", 1)]
+    [InlineData("(Slot(a, t++), b[Warp.ShuffleSync(0xFu, (b = a)[t], 0) + t]) = (3, 5);", 1)]
+    [InlineData("(Slot(a, t), b[Warp.ShuffleSync(0xFu, (b = a)[0], 0)]) = (3, 5);", 1)]
+    [InlineData("(Slot(a, t), b![Warp.ShuffleSync(0xFu, (b = a)[0], 0)]!) = (3, 5);", 1)]
+    [InlineData("(Slot(a, t), grid[x, Warp.ShuffleSync(0xFu, x++, 0)]) = (3, 1);", 1)]
+    [InlineData("(Slot(a, t++), b[t + (Warp.ShuffleSync(0xFu, 0, 0) + (t = 0))]) = (3, 1);", 1)]
+    // The shuffle writes the variable that stands before it in the index, and the selection writes it too; with a
+    // selection that leaves it alone, the operand and the shuffle both run before the selection, which changes nothing
+    [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, (t += 32) * 0, 0)]) = (3, 5);", 1)]
+    [InlineData("(Slot(a, x), b[t + Warp.ShuffleSync(0xFu, (t += 32) * 0, 0)]) = (3, 5);", 0)]
+    // x! is x: the shuffle reads what the selection writes
+    [InlineData("(Slot(a, t++)!, b[Warp.ShuffleSync(0xFu, t, 0)]!) = (3, 1);", 1)]
+    [InlineData("((c ? ref a[0] : ref b[0])!, b[Warp.ShuffleSync(0xFu, (c = false) ? 1 : 0, 0)]!) = (1, 2);", 1)]
     [InlineData("(CellOf(cells, t).Buffer[Suspender(a)], x) = (1, 2);", 1)]
     [InlineData("CellOf(cells, t).Buffer[Suspender(a)] = 1;", 1)]
     [InlineData("CellOf(cells, t).N ??= Suspender(a);", 1)]
@@ -1775,6 +1792,10 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("((Slot(b, t), x), a[Suspender(a)]) = ((1, 2), 3);", 0)]
     [InlineData("(Slot(a, t++), b[t + Warp.ShuffleSync(0xFu, 0, 0)]) = (3, 1);", 0)]
     [InlineData("(CellOf(cells, t++).X, b[t + Suspender(b)]) = (3, 1);", 0)]
+    [InlineData("(Slot(a, t), grid[x, Warp.ShuffleSync(0xFu, 0, 0)]) = (3, 1);", 0)]
+    [InlineData("((Slot(a, t++))!, b![(t + Warp.ShuffleSync(0xFu, 0, 0))!]!) = (3, 1);", 0)]
+    [InlineData("((c ? ref (a[0]) : ref b![0]!)!, b[Warp.ShuffleSync(0xFu, t, 0)!]) = (1, 2);", 0)]
+    [InlineData("((c ? ref a[0] : ref b[0]), x) = (Warp.ShuffleSync(0xFu, t, 0)!, 1)!;", 0)]
     [InlineData("(Slot(b, Suspender(a)), x) = (1, 2);", 0)]
     [InlineData("(Slot(b, t), x) = (1, 2);", 0)]
     // A later target whose shuffle writes nothing the selection reads (SplitAssignmentOrderDifferentialTests,
@@ -1792,6 +1813,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     [InlineData("x = (n ??= Suspender(a)) + 1;", 1)]
     [InlineData("if ((n ??= Suspender(a)) > 0) { x = 1; }", 1)]
     [InlineData("for (; flag ??= Suspender(a) > 0;) { x = 1; }", 1)]
+    [InlineData("x = (n ??= Warp.ShuffleSync(0xFu, 5, 0)) + 1;", 1)]
     [InlineData("n ??= Suspender(a);", 0)]
     [InlineData("for (n ??= Suspender(a); x < 2; x++) { }", 0)]
     [InlineData("for (x = 0; x < 2; n ??= Suspender(a)) { x++; }", 0)]
@@ -1960,7 +1982,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             private static ref Truth TruthOf(Truth[] truths, int i) => ref truths[i];
 
             [GpuKernel]
-            public static void Pick(int[] a, int[] b, Cell[] cells, Truth[] truths)
+            public static void Pick(int[] a, int[] b, int[,] grid, Cell[] cells, Truth[] truths)
             {
                 {{(readsMask ? "if (Warp.ActiveMask() == 0u) { return; }" : "")}}
                 int t = ThreadIndex.X;

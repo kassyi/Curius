@@ -556,6 +556,84 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         result[t] = (p, Warp.ShuffleSync(Full, p = 3, t)) == (1, 3) ? 1 : 0;
     }
 
+    // The same with x! around both targets and the array of the later one, whose shuffle runs after the i++ of the
+    // selection: values[t] gets the 7, result[t] the 5
+    [GpuKernel]
+    public static void NullForgivingRefCallBeforeALaterSplitTargetKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Slot(values, i++)!, result![i + Warp.ShuffleSync(Full, -1, t)]!) = (7, 5);
+        result[t] += values[t] * 10;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingRefCallBeforeALaterSplitTargetWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Slot(values, i++)!, result![i + Warp.ShuffleSync(Full, -1, t)]!) = (7, 5);
+        result[t] += values[t] * 10;
+    }
+
+    // The shuffle writes the variable that stands before it in the index, which the selection leaves alone: the index
+    // is the t before, so result[t] gets the 5
+    [GpuKernel]
+    public static void IndexWritesIndexAfterRefCallTargetKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        (Slot(values, t), result[i + Warp.ShuffleSync(Full, (i += 32) * 0, t)]) = (7, 5);
+        result[t] += values[t] * 10 + (i - t - 32);
+    }
+
+    [GpuKernel]
+    public static void IndexWritesIndexAfterRefCallTargetWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        (Slot(values, t), result[i + Warp.ShuffleSync(Full, (i += 32) * 0, t)]) = (7, 5);
+        result[t] += values[t] * 10 + (i - t - 32);
+    }
+
+    // A tuple literal inside x!: its first element is the 1 before
+    [GpuKernel]
+    public static void NullForgivingTupleKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int p = 1;
+        int x;
+        int y;
+        (x, y) = (p, Warp.ShuffleSync(Full, p = 3, t))!;
+        result[t] = x * 10 + y;
+    }
+
+    [GpuKernel]
+    public static void NullForgivingTupleWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int p = 1;
+        int x;
+        int y;
+        (x, y) = (p, Warp.ShuffleSync(Full, p = 3, t))!;
+        result[t] = x * 10 + y;
+    }
+
     // A left operand reads the variable that the later element writes: it is the 1 before
     [GpuKernel]
     public static void ElementsAfterAnOperandKernel(int[] values, int[] result)
