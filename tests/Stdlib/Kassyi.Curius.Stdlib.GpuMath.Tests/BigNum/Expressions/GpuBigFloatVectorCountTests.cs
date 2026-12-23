@@ -115,6 +115,33 @@ public class GpuBigFloatVectorCountTests : GpuBigFloatWorkspaceTestBase
         Assert.Equal(s_floatCountValues.Length, outside.Count(Context));
     }
 
+    // A zip or a comparison of two vectors with one filtered input has the filtered count, whichever side it is on:
+    // its length is not known on the host, and Count gives the 2 positive elements, not the 3 of the other input.
+    // mutant: VectorShape.Of(left) in FloatVectorBinaryVectorExpressionBase (filteredLeft false: Count gives 3)
+    // mutant: VectorShape.Of(left) in FloatVectorCompareVectorExpression (filteredLeft false: TryGetLength gives 3)
+    [Theory]
+    [Category(TestCategory.Unit)]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Paired_OneSideFiltered_HasTheFilteredCount(bool filteredLeft)
+    {
+        using var values = FloatCountArray();
+        using var zero = CreateFloat(0);
+        IGpuBigFloatVectorExpression Filtered() =>
+            values.AsVectorizedEnumerable().Where(values.AsVectorizedEnumerable().IsGreaterThan(zero));
+        IGpuBigFloatVectorExpression Plain() => values.AsVectorizedEnumerable();
+
+        using var zip = filteredLeft ? Filtered().ZipAdd(Plain()) : Plain().ZipAdd(Filtered());
+        using var compare = filteredLeft ? Filtered().IsGreaterThan(Plain()) : Plain().IsGreaterThan(Filtered());
+
+        Assert.False(zip.TryGetLength(out _));
+        Assert.Throws<InvalidOperationException>(() => zip.Length);
+        Assert.False(compare.TryGetLength(out _));
+        Assert.Equal(2, zip.Count(Context));
+        Assert.Equal(2, zip.Count());
+    }
+
     private GpuBigFloatArray FloatCountArray()
     {
         var array = new GpuBigFloatArray(Context, s_floatCountValues.Length, 4);
