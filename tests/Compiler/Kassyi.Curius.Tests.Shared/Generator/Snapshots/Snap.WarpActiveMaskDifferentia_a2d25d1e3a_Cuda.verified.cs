@@ -384,11 +384,11 @@ return __ballot_sync(__curius_same_iteration(__activemask(),__curius_iteration_m
 }
 
 inline __device__ unsigned int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__WarpActiveMaskDifferentialKernels__MaskThroughLambda(unsigned int __curius_iteration_mask){
-auto __curius_id_0_read = [&]() -> unsigned int {
+auto __curius_id_0_read = [&](unsigned int __curius_iteration_mask) -> unsigned int {
 return __curius_same_iteration(__activemask(),__curius_iteration_mask);
 }
 ;
-return __curius_id_0_read();
+return __curius_id_0_read(__curius_iteration_mask);
 }
 
 inline __device__ unsigned int __curius_fn_Kassyi__Curius__Tests__Shared__Differential__ActiveMaskProbe__MaskOfLanes(unsigned int __curius_iteration_mask){

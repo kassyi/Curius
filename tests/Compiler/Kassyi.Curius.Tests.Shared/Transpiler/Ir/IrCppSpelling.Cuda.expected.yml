@@ -51961,6 +51961,72 @@
   "CultureKernels.Shift":
     "IrBinary/Plain": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs":
+  "ActiveMaskDirectLambdaKernels.ConvertedCallerOfCallerKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.ConvertedCallerOfLambdaKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.CopiedLambdaKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.DirectLambdaKernel":
+    "IrBinary/Helper": {matched: 6}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {unobservable: 3}
+    "IrVariableReference/Local": {matched: 8}
+    "IrVariableReference/Parameter": {matched: 3}
+  "ActiveMaskDirectLambdaKernels.DirectLambdaParametersKernel":
+    "IrBinary/Plain": {unobservable: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.DirectLambdaThroughCallersKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.DirectLambdaWithoutReadKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaCalledInMacroBodyKernel":
+    "IrConstant/Literal": {matched: 2}
+  "ActiveMaskDirectLambdaKernels.PassedLambdaKernel":
+    "IrBinary/Helper": {matched: 2}
+    "IrBinary/Plain": {matched: 2, unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.ReturnedCallerOfCallerKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.ReturnedCallerOfLambdaKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Transpiler/Emission/ActiveMaskIteratorKernels.cu.cs":
   "ActiveMaskIteratorKernels.CountTo":
     "IrBinary/Plain": {matched: 1}
