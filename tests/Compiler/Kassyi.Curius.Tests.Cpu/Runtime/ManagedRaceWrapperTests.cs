@@ -91,6 +91,22 @@ public class ManagedRaceWrapperTests
         Assert.Equal(capture.Reports[0].Address, capture.Reports[1].Address);
     }
 
+    // The method runs on the element, not on a copy, and only the read is reported
+    // mutant: __curius_race_read_writable also calls ReportWrite
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ReadWritable_MethodThatChangesTheElement_ChangesItAndReportsARead()
+    {
+        List<int>.Enumerator[] enumerators = [new List<int> { 4, 5 }.GetEnumerator()];
+        using var capture = ManagedRaceCapture.Begin();
+
+        var moved = ManagedGpuContext.__curius_race_read_writable(ref enumerators[0], 8).MoveNext();
+
+        Assert.True(moved);
+        Assert.Equal(4, enumerators[0].Current);
+        Assert.Equal((ManagedRaceAccessKind.Read, 8), capture.Reports.Select(static r => (r.Kind, r.Site)).Single());
+    }
+
     // An out parameter that is not assigned yet cannot be passed by ref; the report keeps the value it has
     [Fact]
     [Scenario(TestScenario.Boundary)]
