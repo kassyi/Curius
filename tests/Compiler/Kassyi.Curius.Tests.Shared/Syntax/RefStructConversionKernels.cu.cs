@@ -106,4 +106,42 @@ public static partial class RefStructConversionKernels
     {
         result.V = (int)x;
     }
+
+    // Four values per thread: the fields that nothing assigns, which C# defines as zero. The call before them leaves
+    // other values on the stack
+    [GpuKernel]
+    public static void UnassignedRefStructFieldsKernel(int[] input, int[] o)
+    {
+        int i = ThreadIndex.X;
+        int seed = FillStack(input[i]);
+        PartlySetRef none = default;
+        PartlySetRef created = new PartlySetRef();
+        PartlySetRef initialized = new PartlySetRef { V = seed };
+        PartlySetRef converted = seed;
+        o[i * 4] = none.V + none.Rest;
+        o[i * 4 + 1] = created.V + created.Rest;
+        o[i * 4 + 2] = initialized.Rest;
+        o[i * 4 + 3] = converted.Rest;
+    }
+
+    [GpuDeviceFunction]
+    private static int FillStack(int seed)
+    {
+        System.Span<int> values = stackalloc int[64];
+        for (int k = 0; k < values.Length; k++)
+        {
+            values[k] = seed + k;
+        }
+
+        return values[(seed * 7) & 63];
+    }
+}
+
+// The conversion to it gives the C++ struct a constructor of its own, and no conversion or initializer sets Rest
+public ref struct PartlySetRef
+{
+    public int V;
+    public int Rest;
+
+    public static implicit operator PartlySetRef(int x) => new PartlySetRef { V = x };
 }

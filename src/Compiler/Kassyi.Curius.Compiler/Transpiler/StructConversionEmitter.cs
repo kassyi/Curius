@@ -204,8 +204,9 @@ internal static class StructConversionEmitter
         }
     }
 
-    // __device__ inline S() {}
-    // A constructor of its own takes away the implicit default constructor that S{} needs
+    // __device__ inline S() = default;
+    // A constructor of its own takes away the implicit default constructor that S{} needs. A defaulted one keeps S{} a
+    // zeroing initialization, as C# defines default and the fields an object initializer leaves out; {} would not
     private static void WriteDefaultConstructorOnce(INamedTypeSymbol structSym, ref TranspileContext context,
         ref bool hasDefaultConstructor)
     {
@@ -214,7 +215,8 @@ internal static class StructConversionEmitter
             return;
         }
 
-        context.Emitter.Writer.Append("__device__ inline ").AppendFullyQualifiedCppName(structSym).AppendLine("() {}");
+        context.Emitter.Writer.Append("__device__ inline ").AppendFullyQualifiedCppName(structSym)
+            .AppendLine("() = default;");
         hasDefaultConstructor = true;
     }
 
