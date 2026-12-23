@@ -5,7 +5,7 @@ internal abstract class VectorBinaryVectorExpressionBase(
     [TakesOwnership] IGpuBigIntVectorExpression right,
     long bitsPerElement) : IGpuBigIntVectorExpression, IIntVectorOperator
 {
-    private readonly VectorShape _shape = VectorShape.Of(left);
+    private readonly VectorShape _shape = VectorShape.Paired(VectorShape.Of(left), VectorShape.Of(right));
 
     // The capacity of the right input, for the length check of a Zip before anything is evaluated
     private readonly int _rightCapacity = right.Capacity;
