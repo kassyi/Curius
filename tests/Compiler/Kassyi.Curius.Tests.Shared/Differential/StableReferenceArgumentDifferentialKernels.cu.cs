@@ -23,7 +23,7 @@ public static partial class StableReferenceArgumentDifferentialKernels
     {
         scratch[i] = i + 1;
         Gpu.SyncThreads();
-        return scratch[(i + 1) % BlockDim.X];
+        return scratch[(i + 1) % BlockDimension.X];
     }
 
     [GpuDeviceFunction]
@@ -69,7 +69,7 @@ public static partial class StableReferenceArgumentDifferentialKernels
     {
         int i = ThreadIndex.X;
         AddTo(ref Slot(result, i), Exchange(scratch, i));
-        Gpu.AtomicAdd(ref Slot(result, (i + 1) % BlockDim.X), Exchange(scratch, i) * 100);
+        Gpu.AtomicAdd(ref Slot(result, (i + 1) % BlockDimension.X), Exchange(scratch, i) * 100);
     }
 
     [GpuKernel]

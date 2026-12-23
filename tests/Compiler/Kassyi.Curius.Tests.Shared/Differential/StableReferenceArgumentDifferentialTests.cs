@@ -77,9 +77,9 @@ public class StableReferenceArgumentDifferentialTests
                 }
 
                 return new DiffBuffers()
-                    .Scratch("scratch", new int[shape.Rows])
-                    .Scratch("cells", new int[shape.Rows])
-                    .Scratch("pairs", pairs)
+                    .In("scratch", new int[shape.Rows], OutputPolicy.Ignore)
+                    .In("cells", new int[shape.Rows], OutputPolicy.Ignore)
+                    .In("pairs", pairs, OutputPolicy.Ignore)
                     .Out<int>("result", shape.Rows, OutputPolicy.Exact);
             },
             Launch = launch,
