@@ -93,7 +93,7 @@ public static partial class GpuBigIntDivRem
         try
         {
             workspace.Provider.CopyDeviceToHost(
-                top, operand.Handle.Slice(n - topCount, topCount).DevicePointer, topCount, workspace.Stream);
+                top, operand.Handle.Slice(n - topCount, topCount).DevicePointer, topCount, workspace.OperationStream);
             var topWords = top.AsSpan(0, topCount);
             if (!TryLeadingBitsOfNormalized(topWords, n, out var actualBits, out var leadingBits))
             {
@@ -305,7 +305,8 @@ public static partial class GpuBigIntDivRem
     /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Sqrt(scoped GpuBigUIntView leftOperand, scoped GpuBigUIntView resultBuffer) =>
-        SqrtCore(leftOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt(),
+            SqrtCore);
 
     // Sqrt on the owned type; the public method above takes views and borrows them
     private static void SqrtCore(GpuBigUInt leftOperand, GpuBigUInt resultBuffer)
@@ -341,13 +342,13 @@ public static partial class GpuBigIntDivRem
         }
 
         // Only word 0 can be non-zero here, so a single-word read suffices instead of transferring every limb.
-        var val = leftOperand.Workspace.Provider.ReadWord(leftOperand.DevicePointer, 0, leftOperand.Workspace.Stream);
+        var val = leftOperand.Workspace.Provider.ReadWord(leftOperand.DevicePointer, 0, leftOperand.Workspace.OperationStream);
         var sqrtVal = (uint)Math.Sqrt(val);
         resultBuffer.Clear();
         if (sqrtVal > 0)
         {
             resultBuffer.Workspace.Provider.WriteWord(resultBuffer.DevicePointer, 0, sqrtVal,
-                resultBuffer.Workspace.Stream);
+                resultBuffer.Workspace.OperationStream);
         }
 
         return true;

@@ -1,7 +1,8 @@
 namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 /// <summary>
-/// The state of one capture that <see cref="CapturedStreamGraph.Capture(GpuWorkspace, Action)"/> runs on a workspace:
+/// The state of one capture that GpuMath runs on a workspace (<see cref="CapturedStreamGraph"/>, <see
+/// cref="UserCaptureRecord"/>):
 /// the dedicated stream the capture records on, the buffers freed during the capture (which later allocations of the
 /// same capture may take again), and the handles the capture read.
 /// </summary>
@@ -11,8 +12,15 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum;
 /// </remarks>
 /// <param name="threadId">The managed thread that runs the capture.</param>
 /// <param name="stream">The stream that the capture records on while this session is active.</param>
-internal sealed class CaptureDeferral(int threadId, IntPtr stream)
+/// <param name="forUser">Whether the graph becomes a part of a graph of the user (<see cref="ForUser"/>).</param>
+internal sealed class CaptureDeferral(int threadId, IntPtr stream, bool forUser = false)
 {
+    /// <summary>
+    /// Gets whether this capture is one operation of a capture that the user runs. Other graphs and other operations of
+    /// the user may then still write a buffer that was leased before it, so only its own buffers are used again.
+    /// </summary>
+    public bool ForUser { get; } = forUser;
+
     public int ThreadId { get; } = threadId;
 
     // The stream this capture records on: the work of ThreadId goes there while the capture runs.
@@ -53,6 +61,23 @@ internal sealed class CaptureDeferral(int threadId, IntPtr stream)
         lock (_lock)
         {
             _leased.Add(buffer);
+        }
+    }
+
+    public bool Owns(GpuBigIntDeviceBuffer buffer)
+    {
+        lock (_lock)
+        {
+            return _leased.Contains(buffer);
+        }
+    }
+
+    // Every buffer leased during the capture, freed meanwhile or not
+    public GpuBigIntDeviceBuffer[] Leased()
+    {
+        lock (_lock)
+        {
+            return [.. _leased];
         }
     }
 

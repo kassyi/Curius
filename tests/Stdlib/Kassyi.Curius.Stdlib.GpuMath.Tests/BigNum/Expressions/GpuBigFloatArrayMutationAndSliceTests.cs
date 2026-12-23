@@ -133,7 +133,7 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
         using var array = new GpuBigFloatArray(Context, 2, 4);
 
         // 1. A 4-word all-ones value, then a 1-word 5: the element reads back as exactly 5.
-        // mutant: GpuBigFloatArray.cs:SetElement `valueWords < WordsPerElement` -> `>` / negated,
+        // mutant: GpuBigFloatArray.cs:SetElementCore `valueWords < WordsPerElement` -> `>` / negated,
         // :SetElement ClearMemoryAsync removed
         using var allOnes = new GpuBigFloat(
             new GpuBigUInt(Context, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]), 0, false);
@@ -149,7 +149,7 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
 
         // 2. A 6-word value into element 0 must not touch element 1 (what element 0 holds is checked by
         // GpuBigFloatArray_SetElement_RoundsWideValuesTowardZero).
-        // mutant: GpuBigFloatArray.cs:SetElement `valueWords <= WordsPerElement` ->
+        // mutant: GpuBigFloatArray.cs:SetElementCore `valueWords <= WordsPerElement` ->
         // `valueWords <= WordsPerElement + 2` (copies 6 words over element 1)
         using var seven = new GpuBigFloat(new GpuBigUInt(Context, [7u, 0u, 0u, 0u]), -2, false);
         array.SetElement(1, seven);
@@ -166,9 +166,9 @@ public class GpuBigFloatArrayMutationAndSliceTests : GpuBigFloatWorkspaceTestBas
 
     // The element holds RZ_128(v): v itself when its significand has at most 128 bits, otherwise v rounded toward zero
     // to 128 bits (#629). The neighbouring elements do not change.
-    // mutant: GpuBigFloatArray.cs:SetElement `valueWords <= WordsPerElement` -> `true` (SixWordsTopBitOnly,
+    // mutant: GpuBigFloatArray.cs:SetElementCore `valueWords <= WordsPerElement` -> `true` (SixWordsTopBitOnly,
     // SixWordsTruncated, SixWordsThatFit, SixWordsZero: the wide value is copied as it is, over its neighbour)
-    // mutant: GpuBigFloatArray.cs:SetElement `exponent = rounded.Exponent` -> `exponent = value.Exponent`
+    // mutant: GpuBigFloatArray.cs:SetElementCore `exponent = rounded.Exponent` -> `exponent = value.Exponent`
     // (SixWordsTopBitOnly, SixWordsTruncated)
     [Theory]
     [Category(TestCategory.Stdlib)]

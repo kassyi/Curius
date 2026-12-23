@@ -33,7 +33,7 @@ public class QuadraticDeviceModulusCaptureTests
         };
 
         // One eager warm-up squaring, then the capture of the other 9 fails at its fourth squaring.
-        // mutant: QuadraticDeviceModulus.cs GetOrCaptureGraph catch `provider.DestroyGraph(provider.EndCapture(stream), IntPtr.Zero)` -> `provider.EndCapture(stream)`
+        // mutant: CapturedStreamGraph.cs ReleaseCaptured `if (graph != IntPtr.Zero)` -> `if (graph == IntPtr.Zero)`
         Assert.Throws<InjectedCaptureException>(() => modulus.SquareState(10));
         Assert.Equal(1, provider.BeginCaptures);
         Assert.Equal(1, provider.EndCaptures);
@@ -42,7 +42,7 @@ public class QuadraticDeviceModulusCaptureTests
 
         // The recorded squarings never ran (the state is u_1), and the stream is no longer capturing: it reads, and a
         // new capture works.
-        // mutant: QuadraticDeviceModulus.cs GetOrCaptureGraph catch: the clean-up call removed (the stream stays capturing)
+        // mutant: CapturedStreamGraph.cs AbortCapture `manager.Sessions.End(deferral)` removed (the workspace stays capturing)
         modulus.CaptureFault = null;
         Assert.Equal(Squarings(E, Base, 1), FromWords(modulus.ReadCanonical(SquaringRegister.State)));
         modulus.SquareState(5);
@@ -86,7 +86,7 @@ public class QuadraticDeviceModulusCaptureTests
 
         // The failure is reported after the buffers and the workspace are released; the graph left the cache first, so
         // a second Dispose neither destroys it again nor throws (review m1).
-        // mutant: QuadraticDeviceModulus.cs Dispose `_graphs.Remove(length, out var entry)` -> `_graphs.TryGetValue(length, out var entry)`
+        // mutant: QuadraticDeviceModulus.cs Dispose `_graphs.Remove(length, out var graph)` -> `_graphs.TryGetValue(length, out var graph)`
         var exception = Assert.Throws<AggregateException>(modulus.Dispose);
         Assert.IsType<InvalidOperationException>(Assert.Single(exception.InnerExceptions));
         Assert.Equal(1, provider.DestroyAttempts);

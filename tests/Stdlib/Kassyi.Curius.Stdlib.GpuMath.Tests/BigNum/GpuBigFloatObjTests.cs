@@ -120,21 +120,21 @@ public class GpuBigFloatObjTests
         // 2^40 vs 257 * 2^32 = 2^40 + 2^32. mutant: GpuBigNumberAlgorithms.cs:GetWord `- _wordShift` -> `+ _wordShift`
         { [0u, 256u], 0, false, [257u], 32, false, -1 },
         // Both negative, different scales: the larger magnitude is the smaller value.
-        // mutant: GpuBigNumberAlgorithms.cs:Compare `sign = left.IsNegative ? -1 : 1` -> `1 : -1` / `true`
+        // mutant: GpuBigNumberAlgorithms.cs:CompareCore `sign = left.IsNegative ? -1 : 1` -> `1 : -1` / `true`
         { [1u], 10, true, [1u], 5, true, -1 },
         // +0 and -0 with the same exponent are equal (fast path).
-        // mutant: GpuBigNumberAlgorithms.cs:Compare `left.IsZero() && right.IsZero()) { return 0;` removed
+        // mutant: GpuBigNumberAlgorithms.cs:CompareCore `left.IsZero() && right.IsZero()) { return 0;` removed
         { [0u], 3, false, [0u], 3, true, 0 },
         // Zero on the left with a different exponent: the sign of the right operand decides.
-        // mutant: GpuBigNumberAlgorithms.cs:Compare `right.IsNegative ? 1 : -1` mutated (`true` / `false` / `+1`)
+        // mutant: GpuBigNumberAlgorithms.cs:CompareCore `right.IsNegative ? 1 : -1` mutated (`true` / `false` / `+1`)
         { [0u], 0, false, [1u], 5, true, 1 },
         { [0u], 0, false, [1u], 5, false, -1 },
         // Zero on the right: the sign of the left operand decides.
-        // mutant: GpuBigNumberAlgorithms.cs:Compare `rightZero) { return left.IsNegative ? -1 : 1;` mutated
+        // mutant: GpuBigNumberAlgorithms.cs:CompareCore `rightZero) { return left.IsNegative ? -1 : 1;` mutated
         { [1u], 5, false, [0u], 0, false, 1 },
         { [1u], 5, true, [0u], 0, false, -1 },
         // Different signs, different exponents: the negative one is smaller, whatever the magnitudes.
-        // mutant: GpuBigNumberAlgorithms.cs:Compare `left.IsNegative != right.IsNegative) { return left.IsNegative ? -1 : 1;` mutated
+        // mutant: GpuBigNumberAlgorithms.cs:CompareCore `left.IsNegative != right.IsNegative) { return left.IsNegative ? -1 : 1;` mutated
         { [1u], 0, false, [1u], 5, true, 1 },
         { [1u], 5, true, [1u], 0, false, -1 },
     };
