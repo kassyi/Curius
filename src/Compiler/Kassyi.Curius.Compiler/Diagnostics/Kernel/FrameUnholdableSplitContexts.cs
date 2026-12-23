@@ -164,7 +164,7 @@ internal static class FrameUnholdableSplitContexts
     private static void AddValue(ImmutableArray<ExpressionSyntax>.Builder following, ExpressionSyntax value,
         SemanticModel model)
     {
-        if (value.UnwrapParentheses() is TupleExpressionSyntax tuple &&
+        if (value.UnwrapParenthesesAndNullForgiving() is TupleExpressionSyntax tuple &&
             model.GetOperation(tuple) is ITupleOperation &&
             !model.GetConversion(tuple).IsUserDefined)
         {
@@ -229,7 +229,9 @@ internal static class FrameUnholdableSplitContexts
     // [WHY] The state machine leaves a held target in place and hoists each split of a later target in front of the
     // statement, with the operands that C# evaluates before the split and that cannot be read after it
     // (SpilledArguments): those run before the selection. The order is kept when they write nothing the selection reads
-    // and read and write nothing it writes. A split under any operation outside the list below is reported
+    // and read and write nothing it writes. The array and the earlier indices of an element stay in the statement, so
+    // they are read after the split: nothing after them may change them. A split under any operation outside the list
+    // below is reported
     private static bool KeepsOrderAfterHeldTargets(IOperation leaf, in ExpressionEffects selections,
         SemanticModel model, bool buildsCpuPaths)
     {
@@ -246,8 +248,9 @@ internal static class FrameUnholdableSplitContexts
         return !selections.DataInterferesWith(moved);
     }
 
-    // Adds the split and the operands that C# evaluates before it on its way up to the target: the left operand of a
-    // binary operator, the array and the earlier indices of an element
+    // Adds the split and the left operands of the binary operators on its way up to the target, which C# evaluates before
+    // it. False for a place outside the list, and for an array or an earlier index of an element that the split, or what
+    // stands with it in its index, changes
     private static bool TryAddMoved(SyntaxNode split, SyntaxNode target, SemanticModel model,
         ref ExpressionEffects moved)
     {
@@ -267,6 +270,7 @@ internal static class FrameUnholdableSplitContexts
             switch (parent)
             {
                 case ParenthesizedExpressionSyntax:
+                case PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression }:
                 case ArgumentSyntax { Parent: BracketedArgumentListSyntax }:
                     break;
                 case BinaryExpressionSyntax binary when
@@ -275,13 +279,18 @@ internal static class FrameUnholdableSplitContexts
                     model.GetOperation(binary) is IBinaryOperation { OperatorMethod: null }:
                     if (child == binary.Right)
                     {
-                        AddEarlier(binary.Left, model, ref moved);
+                        AddLeftOperand(binary, model, ref moved);
                     }
 
                     break;
                 case BracketedArgumentListSyntax { Parent: ElementAccessExpressionSyntax element } indices when
+                    child is ArgumentSyntax splitIndex &&
                     model.GetOperation(element) is IArrayElementReferenceOperation:
-                    AddEarlier(element.Expression, model, ref moved);
+                    if (!IsUnchangedBy(element.Expression, splitIndex.Expression, model))
+                    {
+                        return false;
+                    }
+
                     foreach (var index in indices.Arguments)
                     {
                         if (index == child)
@@ -289,7 +298,10 @@ internal static class FrameUnholdableSplitContexts
                             break;
                         }
 
-                        AddEarlier(index.Expression, model, ref moved);
+                        if (!IsUnchangedBy(index.Expression, splitIndex.Expression, model))
+                        {
+                            return false;
+                        }
                     }
 
                     break;
@@ -306,18 +318,31 @@ internal static class FrameUnholdableSplitContexts
         return true;
     }
 
-    // An operand that the lowering reads after the split stays out: a literal, a constant, or a local or parameter
-    // that no other name reaches (SpilledArguments.CanStayInPlace), which C# reads after the selection too
-    private static void AddEarlier(ExpressionSyntax operand, SemanticModel model, ref ExpressionEffects moved)
+    // A left operand that the lowering reads after the split stays out (SpilledArguments.IsSpilledLeftOperand): a
+    // literal, a constant, or a local or parameter that no other name reaches and that the right operand does not
+    // write, which C# reads after the selection too
+    private static void AddLeftOperand(BinaryExpressionSyntax binary, SemanticModel model, ref ExpressionEffects moved)
     {
-        var effects = ExpressionEffects.Of(operand, model);
-        var staysInPlace = operand is LiteralExpressionSyntax ||
-                           model.GetSafeConstantValue(operand).HasValue ||
-                           (operand is IdentifierNameSyntax && !effects.Reads.Memory && !effects.Reads.AllLocals);
+        var left = binary.Left;
+        var staysInPlace = left is LiteralExpressionSyntax ||
+                           model.GetSafeConstantValue(left).HasValue ||
+                           (left is IdentifierNameSyntax && IsUnchangedBy(left, binary.Right, model));
         if (!staysInPlace)
         {
-            moved = moved.Union(effects);
+            moved = moved.Union(ExpressionEffects.Of(left, model));
         }
+    }
+
+    // Whether operand gives after later what it gives before it: it changes nothing, raises nothing and reads only
+    // locals that no other name reaches and that later does not write
+    private static bool IsUnchangedBy(ExpressionSyntax operand, ExpressionSyntax later, SemanticModel model)
+    {
+        var effects = ExpressionEffects.Of(operand, model);
+        return effects.Writes.IsEmpty &&
+               !effects.MayThrow &&
+               !effects.Reads.Memory &&
+               !effects.Reads.AllLocals &&
+               !effects.Reads.Overlaps(ExpressionEffects.Of(later, model).Writes);
     }
 
     // [WHY] The index of an element of the selected variable, and the arguments of an indexer of it, run after the
@@ -693,6 +718,11 @@ internal static class FrameUnholdableSplitContexts
             {
                 case ParenthesizedExpressionSyntax parenthesized:
                     return ValueWritesMemory(parenthesized.Expression, model);
+                case PostfixUnaryExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                } suppressed:
+                    return ValueWritesMemory(suppressed.Operand, model);
                 case CastExpressionSyntax cast when model.GetSymbolInfo(cast).Symbol is null:
                     return ValueWritesMemory(cast.Expression, model);
                 case BinaryExpressionSyntax binary when
@@ -724,7 +754,8 @@ internal static class FrameUnholdableSplitContexts
     // null and bounds check is made when the place is chosen (ldelema), so the place keeps it
     private static ExpressionEffects PlaceEffects(ExpressionSyntax branch, SemanticModel model)
     {
-        var place = branch is RefExpressionSyntax reference ? reference.Expression : branch;
+        var place = (branch is RefExpressionSyntax reference ? reference.Expression : branch)
+            .UnwrapParenthesesAndNullForgiving();
         if (place is not ElementAccessExpressionSyntax element)
         {
             return ExpressionEffects.OfLocation(place, model);
@@ -735,7 +766,7 @@ internal static class FrameUnholdableSplitContexts
         var receiver = ExpressionEffects.Of(element.Expression, model);
         var reads = receiver.Reads;
         reads.AllLocals = false;
-        if (model.GetSymbol(element.Expression.UnwrapParentheses()) is
+        if (model.GetSymbol(element.Expression.UnwrapParenthesesAndNullForgiving()) is
             ILocalSymbol { IsRef: false } or IParameterSymbol { RefKind: RefKind.None })
         {
             reads.Memory = false;

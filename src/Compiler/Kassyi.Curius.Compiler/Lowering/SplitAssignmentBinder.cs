@@ -302,6 +302,9 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         {
             ParenthesizedExpressionSyntax parenthesized =>
                 parenthesized.WithExpression(BindSelected(parenthesized.Expression, prefix)),
+            // x! is the variable x: the setter of Slot(ref s).Prop! is no variable that a reference can name
+            PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed =>
+                suppressed.WithOperand(BindSelected(suppressed.Operand, prefix)),
             MemberAccessExpressionSyntax member when !ReturnsReference(member) =>
                 member.WithExpression(BindSelected(member.Expression, prefix)),
             ElementAccessExpressionSyntax element when !ReturnsReference(element) =>
@@ -346,11 +349,13 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         return value.ReplaceNodes(bound.Keys, (element, _) => bound[element]);
     }
 
-    // A tuple literal inside parentheses and casts, whose conversions run after its elements
+    // A tuple literal inside parentheses, x! and casts, whose conversions run after its elements
     private static TupleExpressionSyntax? GetTupleLiteral(ExpressionSyntax value) => value switch
     {
         TupleExpressionSyntax tuple => tuple,
         ParenthesizedExpressionSyntax parenthesized => GetTupleLiteral(parenthesized.Expression),
+        PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed =>
+            GetTupleLiteral(suppressed.Operand),
         CastExpressionSyntax cast => GetTupleLiteral(cast.Expression),
         _ => null
     };
