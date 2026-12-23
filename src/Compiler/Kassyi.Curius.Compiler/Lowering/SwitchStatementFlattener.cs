@@ -17,6 +17,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// ...
 /// __curius_SwitchEnd_N: ;
 /// </code>
+/// The temporary has the governing type of the switch instead of <c>var</c> when a user-defined conversion gives the
+/// operand that type.
 /// The dispatch is a chain of <c>if</c> statements, not a nested switch: a goto to a label that starts a state becomes
 /// <c>goto case &lt;state&gt;</c>, which inside a nested switch would bind to that switch. Curius supports only constant
 /// case labels and <c>default</c>, so <c>==</c> against the constant is the C# match; a switch with a pattern label is
@@ -69,9 +71,18 @@ internal static class SwitchStatementFlattener
         var caseTargets = ImmutableArray.CreateBuilder<SwitchCaseTarget>();
         string? defaultLabel = null;
 
-        // var <temp> = <expression>;
+        // var <temp> = <expression>; or <governing type> <temp> = <expression>;
+        // [WHY] C# converts the operand once, before the dispatch. A var would hold the operand before a user-defined
+        // conversion, and in managed C# every comparison with a case would then call the operator again (#2867)
+        var declaration = LoweringSyntax.DeclareLocal(temp.Identifier.ValueText, expression.WithoutTrivia());
+        if (semanticModel != null && SwitchGoverningType.GetConverted(node, semanticModel) is { } convertedType)
+        {
+            declaration = declaration.WithDeclaration(
+                declaration.Declaration.WithType(convertedType.ToCsharpTypeSyntax()));
+        }
+
         var dispatch = ImmutableArray.CreateBuilder<StatementSyntax>();
-        dispatch.Add(LoweringSyntax.DeclareLocal(temp.Identifier.ValueText, expression.WithoutTrivia()));
+        dispatch.Add(declaration);
         for (var i = 0; i < node.Sections.Count; i++)
         {
             sectionLabels[i] = $"{CuriusInternalNames.Lowering.LabelPrefix}SwitchSection_{id}_{i}";

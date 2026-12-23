@@ -33,6 +33,12 @@ internal static class MacroTranspiler
             return false;
         }
 
+        // C# runs the interceptor and not the macro: the statement is translated as a plain call, which fails (CURI0133)
+        if (InterceptedCalls.TryGetInterceptor(context.Query.SemanticModel, invocation, out _))
+        {
+            return false;
+        }
+
         foreach (var rule in context.RuleRegistry.MacroRules)
         {
             if (rule.TryTranspile(invocation, statement, call, ref context))

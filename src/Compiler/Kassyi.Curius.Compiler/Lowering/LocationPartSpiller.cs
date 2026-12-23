@@ -14,7 +14,8 @@ internal static class LocationPartSpiller
         SemanticModel? Model,
         Func<ExpressionSyntax, ExpressionSyntax> Spill,
         bool LaterOnly,
-        CallParts Calls = CallParts.InPlace);
+        CallParts Calls = CallParts.InPlace,
+        Func<ExpressionSyntax, ExpressionSyntax>? BindRebound = null);
 
     // What is spilled of a location that a call or an indexer of the user selects
     private enum CallParts
@@ -34,15 +35,38 @@ internal static class LocationPartSpiller
     /// <paramref name="arguments"/>, or the target of an assignment) into temporaries via <paramref name="spill"/> when
     /// <see cref="SpilledArguments"/> requires it, returning the location with those parts replaced.
     /// </summary>
+    /// <remarks>
+    /// <paramref name="bindRebound"/> binds the ref variable that the location goes through to a reference when a later
+    /// operand binds it to another variable (<see cref="SpilledArguments.IsReboundLater"/>), and the variable that a ref
+    /// assignment in the location yields.
+    /// </remarks>
     public static ExpressionSyntax SpillLocation(
         ExpressionSyntax location,
         SeparatedSyntaxList<ArgumentSyntax> arguments,
         int index,
         SemanticModel? model,
         Func<ExpressionSyntax, ExpressionSyntax> spill,
-        bool laterOnly = false) =>
+        bool laterOnly = false,
+        Func<ExpressionSyntax, ExpressionSyntax>? bindRebound = null) =>
         SpillLocation(location, ImmutableArray<ExpressionSyntax>.Empty,
-            new Rule(arguments, index, model, spill, laterOnly));
+            new Rule(arguments, index, model, spill, laterOnly, BindRebound: bindRebound));
+
+    /// <summary>
+    /// Evaluates the receiver and the indices of <paramref name="access"/>, whose receiver an index binds to another
+    /// variable (<see cref="RefBindings.IsReceiverRebound"/>), in the C# order into temporaries and references.
+    /// </summary>
+    /// <remarks>The functions are those of the method above.</remarks>
+    public static ExpressionSyntax SpillElement(
+        ElementAccessExpressionSyntax access,
+        SemanticModel model,
+        Func<ExpressionSyntax, ExpressionSyntax> spill,
+        Func<ExpressionSyntax, ExpressionSyntax> bindRebound)
+    {
+        var argument = SyntaxFactory.Argument(access.WithoutTrivia())
+            .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.RefKeyword));
+        return SpillLocation(access, SyntaxFactory.SingletonSeparatedList(argument), 0, model, spill, laterOnly: true,
+            bindRebound);
+    }
 
     /// <summary>
     /// Evaluates what a target of an assignment that a call selects takes into temporaries, before the later targets
@@ -143,6 +167,15 @@ internal static class LocationPartSpiller
                         SyntaxFactory.SeparatedList(spilledIndices, indices.GetSeparators())));
             case InvocationExpressionSyntax call when rule is { Calls: not CallParts.InPlace, Model: { } callModel }:
                 return SpillCall(call, laterParts, rule, callModel);
+            // [WHY] C# fixes the variable that r names here, before the operand that binds r again, as the split pass of
+            // the IR does for the target of a simple assignment (IrLocationSpills)
+            case IdentifierNameSyntax name when rule is { BindRebound: { } bindRebound, Model: { } model } &&
+                                                SpilledArguments.IsReboundLater(name, laterParts, rule.Arguments,
+                                                    rule.Index, model):
+                return bindRebound(name);
+            // (r = ref p).P: the ref assignment runs before the operands that follow, which may use r
+            case AssignmentExpressionSyntax { Right: RefExpressionSyntax } when rule.BindRebound is { } bindYielded:
+                return bindYielded(location);
             default:
                 // A name, this or base, or a variable that a call or a ref conditional selects: its operands are
                 // evaluated where it stays. A deconstruction never binds a target of a form HasParts does not list

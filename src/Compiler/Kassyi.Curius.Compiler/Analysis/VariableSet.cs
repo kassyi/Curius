@@ -82,6 +82,15 @@ internal struct VariableSet
                    .Any(other, static (variable, set) => set.Contains(variable));
     }
 
+    /// <summary>
+    /// Whether both sets name the binding of one ref variable (<see cref="RefBindings"/>), whatever else they hold.
+    /// </summary>
+    public readonly bool OverlapsBinding(in VariableSet other) =>
+        _variables != null &&
+        _variables
+            .AsStackEnumerable()
+            .Any(other, static (variable, set) => RefBindings.IsRefVariable(variable) && set.Contains(variable));
+
     /// <summary>Whether every variable of this set is a variable of <paramref name="other"/>.</summary>
     public readonly bool IsSubsetOf(in VariableSet other)
     {

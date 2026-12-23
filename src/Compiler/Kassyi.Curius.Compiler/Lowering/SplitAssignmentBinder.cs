@@ -6,7 +6,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// Evaluates into temporaries what C# evaluates before a split point (a warp shuffle, a call that suspends) of an
 /// assignment or a tuple literal, before any pass moves the split in front of its statement. It handles the statements
 /// that the split pass of the IR leaves to the syntax passes: a deconstruction, an assignment of a user-defined
-/// <c>&amp;&amp;</c> or <c>||</c>, and a tuple literal.
+/// <c>&amp;&amp;</c> or <c>||</c>, and a tuple literal; on the stack models also a setter target of an assignment that
+/// holds a ref assignment, and an element whose index binds the ref variable of its receiver (<see cref="RefBindings"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -21,6 +22,7 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// (a[i], x) = (p, S(p = 3));     →   var i0 = i; var p0 = p; (a[i0], x) = (p0, S(p = 3));
 /// (Slot(a, i), b[S(i = 3)]) = v; →   var i0 = i; (Slot(a, i0), b[S(i = 3)]) = v;
 /// Slot(ref s) = l &amp;&amp; S();       →   ref var r = ref Slot(ref s); r = l &amp;&amp; S();
+/// r.P = (r = ref b).X + S();     →   ref var r0 = ref r; r0.P = (r = ref b).X + S();
 /// </code>
 /// <para>
 /// A reference is bound only where the form keeps one across a split (the stack models). On the state machine a call
@@ -57,12 +59,15 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
                 continue;
             }
 
-            if (!IsEvaluatedFirst(expression, model))
+            var isFirst = IsEvaluatedFirst(expression, model);
+            if (!isFirst && !Rebinds(expression))
             {
                 continue;
             }
 
-            var replacement = Bind(expression, bound);
+            // [WHY] Only the variables of the targets have to be found before the ref assignment of a branch, which moves
+            // in front of the statement; what else the expression evaluates waits for the operands before it
+            var replacement = isFirst ? Bind(expression, bound) : BindTargetsOnly(expression, bound);
             if (bound.Count > 0)
             {
                 return Replace(statement, expression, replacement, bound, out statements);
@@ -93,6 +98,8 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
             AssignmentExpressionSyntax assignment when assignment.IsKind(SyntaxKind.SimpleAssignmentExpression) =>
                 assignment.WithLeft(BindTargets(assignment, prefix))
                     .WithRight(BindElements(assignment.Right, prefix, CountBoundElements(assignment))),
+            AssignmentExpressionSyntax compound => compound.WithLeft(BindTargets(compound, prefix)),
+            ElementAccessExpressionSyntax element => BindElement(element, prefix),
             TupleExpressionSyntax tuple => BindElements(tuple, prefix, int.MaxValue),
             _ => expression
         };
@@ -100,18 +107,23 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     }
 
     /// <summary>
-    /// <paramref name="expression"/>, in the value of a <c>??=</c>, with only the targets of a deconstruction in
-    /// temporaries, up to the first one that the state machine cannot keep; no element of a tuple literal and no argument
-    /// of a call that selects a target is evaluated in front of the statement.
+    /// <paramref name="expression"/>, in the value of a <c>??=</c> or after an operand that has not run yet, with only the
+    /// targets of an assignment in temporaries, up to the first one that the state machine cannot keep; no element of a
+    /// tuple literal and no argument of a call that selects a target is evaluated in front of the statement.
     /// </summary>
     /// <param name="expression">An expression whose splits are still in it.</param>
     /// <param name="prefix">Receives the declarations of the temporaries, which may hold splits.</param>
-    public ExpressionSyntax BindDeconstructionTargets(ExpressionSyntax expression,
+    public ExpressionSyntax BindTargetsOnly(ExpressionSyntax expression,
         ImmutableArray<StatementSyntax>.Builder prefix)
     {
+        if (expression is ElementAccessExpressionSyntax element && Rebinds(element))
+        {
+            return BindElement(element, prefix);
+        }
+
         if (expression is not AssignmentExpressionSyntax assignment ||
             !BarrierHelper.ContainsWarpPrimitive(assignment) ||
-            !DeconstructionTargets.IsAcceptedOnMaskedStacks(assignment, model))
+            !(DeconstructionTargets.IsAcceptedOnMaskedStacks(assignment, model) || Rebinds(assignment)))
         {
             return expression;
         }
@@ -132,16 +144,49 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         return assignment.WithLeft(assignment.Left.ReplaceNodes(bound.Keys, (leaf, _) => bound[leaf]));
     }
 
-    // Whether the lowering binds expression, which holds a split: an assignment of BindsBeforeValue or a tuple literal
+    // Whether the lowering binds expression, which holds a split: an assignment of BindsBeforeValue or a tuple literal,
+    // or a form that binds a ref variable again
     private bool IsBound(ExpressionSyntax expression) =>
         expression switch
         {
             AssignmentExpressionSyntax assignment => BarrierHelper.ContainsWarpPrimitive(assignment) &&
-                                                     DeconstructionTargets.BindsBeforeValue(assignment, model),
+                                                     (DeconstructionTargets.BindsBeforeValue(assignment, model) ||
+                                                      Rebinds(assignment)),
             TupleExpressionSyntax tuple => BarrierHelper.ContainsWarpPrimitive(tuple) &&
                                            !DeconstructionTargets.IsTarget(tuple),
+            _ => Rebinds(expression)
+        };
+
+    // [WHY] C# finds the variable of a target before the value (r.P = (r = ref p).X + S()), and the receiver of an
+    // element before its indices (r[(r = ref p).X + S()]), so a ref assignment beside a split makes the order visible.
+    // The state machine keeps no ref variable across a split
+    private bool Rebinds(ExpressionSyntax expression) =>
+        form == IrSpillForm.Stack && expression switch
+        {
+            AssignmentExpressionSyntax { Left: TupleExpressionSyntax } deconstruction =>
+                BarrierHelper.ContainsWarpPrimitive(deconstruction) &&
+                RefBindings.HoldsRefAssignment(deconstruction) && HasKnownTargets(deconstruction),
+            // The splits of the target alone are those of its elements
+            AssignmentExpressionSyntax assignment =>
+                BarrierHelper.ContainsWarpPrimitive(assignment.Right) &&
+                RefBindings.HoldsRefAssignment(assignment) && HasKnownTargets(assignment),
+            ElementAccessExpressionSyntax element =>
+                BarrierHelper.ContainsWarpPrimitive(element.ArgumentList) &&
+                RefBindings.IsReceiverRebound(element, model),
             _ => false
         };
+
+    private bool HasKnownTargets(AssignmentExpressionSyntax assignment) =>
+        DeconstructionTargets.Leaves(assignment)
+            .AsStackEnumerable()
+            .All(model, static (leaf, m) =>
+                DeconstructionTargets.ClassifyRebinding(leaf, m) is not (DeconstructionTargetKind.Unknown
+                    or DeconstructionTargetKind.Nested));
+
+    private ExpressionSyntax BindElement(ElementAccessExpressionSyntax element,
+        ImmutableArray<StatementSyntax>.Builder prefix) =>
+        LocationPartSpiller.SpillElement(element, model, part => Spill(part, prefix),
+            variable => BindReference(variable, variable, prefix));
 
     /// <summary>
     /// Whether nothing that C# evaluates before <paramref name="expression"/>, which holds a split, in its statement
@@ -312,11 +357,11 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
     private ExpressionSyntax BindTarget(ExpressionSyntax leaf, SeparatedSyntaxList<ArgumentSyntax> arguments, int index,
         ImmutableArray<StatementSyntax>.Builder prefix)
     {
-        var kind = DeconstructionTargets.Classify(leaf, model);
+        var kind = DeconstructionTargets.ClassifyRebinding(leaf, model);
         switch (kind)
         {
+            // Nothing to evaluate, but the ref variable it goes through may be bound to another one after it
             case DeconstructionTargetKind.InPlace:
-                return leaf;
             case DeconstructionTargetKind.ValueParts:
                 return SpillParts(leaf);
             // Selected again after the split, by what is bound here: an element of a span that nothing after it writes,
@@ -341,7 +386,8 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         }
 
         ExpressionSyntax SpillParts(ExpressionSyntax location) => LocationPartSpiller.SpillLocation(
-            location, arguments, index, model, part => Spill(part, prefix), laterOnly: true);
+            location, arguments, index, model, part => Spill(part, prefix), laterOnly: true,
+            form == IrSpillForm.Stack ? variable => BindReference(variable, variable, prefix) : null);
     }
 
     // The location with the variable in it that a call, a ref property, a ref conditional or a span indexer selects
@@ -381,7 +427,8 @@ internal sealed class SplitAssignmentBinder(LoweringTempNames names, SemanticMod
         ImmutableArray<StatementSyntax>.Builder prefix)
     {
         var name = names.NextReference();
-        prefix.Add(LoweringSyntax.DeclareReference(name, location.WithoutTrivia(), origin, model.Compilation));
+        prefix.Add(LoweringSyntax.DeclareReference(name, location.WithoutTrivia(), origin, model.Compilation,
+            RefBindings.IsReadOnlyReference(origin, model)));
         return LoweringSyntax.ReferenceTo(name, origin, model.Compilation);
     }
 

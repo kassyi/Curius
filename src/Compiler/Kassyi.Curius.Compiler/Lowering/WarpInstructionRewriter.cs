@@ -214,18 +214,23 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
                 return Bind(node) is AssignmentExpressionSyntax bound ? base.VisitAssignmentExpression(bound) : node;
             }
 
-            var target = Visit(node.Left) as ExpressionSyntax
+            var coalesce = Bind(node) as AssignmentExpressionSyntax ?? node;
+            var target = Visit(coalesce.Left) as ExpressionSyntax
                          ?? throw new InvalidOperationException("Warp instruction hoisting removed a target.");
             var outer = _inCoalescedValue;
             _inCoalescedValue = true;
-            var value = Visit(node.Right) as ExpressionSyntax
+            var value = Visit(coalesce.Right) as ExpressionSyntax
                         ?? throw new InvalidOperationException("Warp instruction hoisting removed a value.");
             _inCoalescedValue = outer;
-            return node.WithLeft(target).WithRight(value);
+            return coalesce.WithLeft(target).WithRight(value);
         }
 
         public override SyntaxNode? VisitTupleExpression(TupleExpressionSyntax node) =>
             Bind(node) is TupleExpressionSyntax bound ? base.VisitTupleExpression(bound) : node;
+
+        // r[(r = ref p).X + S()]: C# finds the receiver before the index that binds r again
+        public override SyntaxNode? VisitElementAccessExpression(ElementAccessExpressionSyntax node) =>
+            Bind(node) is ElementAccessExpressionSyntax bound ? base.VisitElementAccessExpression(bound) : node;
 
         // The expression with what C# evaluates before its splits in temporaries, whose own splits are hoisted as well
         private ExpressionSyntax Bind(ExpressionSyntax expression)
@@ -239,7 +244,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             // evaluates stays in it: in front of the statement it would run there too
             var prefix = ImmutableArray.CreateBuilder<StatementSyntax>();
             var bound = _inCoalescedValue
-                ? binder.BindDeconstructionTargets(expression, prefix)
+                ? binder.BindTargetsOnly(expression, prefix)
                 : binder.Bind(expression, prefix);
             hoistedAssignments.AddRange(parent.RewriteStatements(SyntaxFactory.List(prefix)));
             return bound;

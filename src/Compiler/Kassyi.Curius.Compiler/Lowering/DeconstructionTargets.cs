@@ -5,7 +5,8 @@ internal enum DeconstructionTargetKind
 {
     /// <summary>
     /// Nothing is evaluated before the value: a local, a parameter, a field of one, a discard, a declaration or a
-    /// property without a receiver part.
+    /// property without a receiver part. A ref variable that a later target or the value binds to another variable is
+    /// still bound to a reference first (<see cref="SpilledArguments.IsReboundLater"/>).
     /// </summary>
     InPlace,
 
@@ -57,10 +58,25 @@ internal static class DeconstructionTargets
             IdentifierNameSyntax name => ClassifyName(name, model),
             MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or InvocationExpressionSyntax
                 or ConditionalExpressionSyntax => ClassifyLocation(target, leaf, model),
+            // (r = ref p) is the variable that r names after it
+            AssignmentExpressionSyntax { Right: RefExpressionSyntax } => ClassifyLocation(target, leaf, model),
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } =>
                 ClassifyLocation(target, leaf, model),
             _ => DeconstructionTargetKind.Unknown
         };
+    }
+
+    /// <summary>
+    /// The kind of <paramref name="target"/>, a target of an assignment that <see cref="SplitAssignmentBinder"/> binds on
+    /// the stack models: <see cref="Classify"/>, and a setter on the variable that a ref assignment yields
+    /// (<c>(r = ref p).P</c>), which has parts.
+    /// </summary>
+    public static DeconstructionTargetKind ClassifyRebinding(ExpressionSyntax target, SemanticModel model)
+    {
+        var kind = Classify(target, model);
+        return kind == DeconstructionTargetKind.Unknown && IsThroughRefAssignment(target)
+            ? DeconstructionTargetKind.ValueParts
+            : kind;
     }
 
     /// <summary>
@@ -167,6 +183,30 @@ internal static class DeconstructionTargets
             .Any(model, static (node, m) => node is TupleExpressionSyntax ||
                                             (node is BinaryExpressionSyntax binary &&
                                              OperatorMacroSyntax.IsUserDefinedShortCircuit(binary, m)));
+
+    // (r = ref p).A.B[i], where only fields, properties and elements stand after the ref assignment
+    private static bool IsThroughRefAssignment(ExpressionSyntax target)
+    {
+        while (true)
+        {
+            switch (target.UnwrapParenthesesAndNullForgiving())
+            {
+                case MemberAccessExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+                } member:
+                    target = member.Expression;
+                    continue;
+                case ElementAccessExpressionSyntax element:
+                    target = element.Expression;
+                    continue;
+                case AssignmentExpressionSyntax { Right: RefExpressionSyntax }:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+    }
 
     private static void CollectLeaves(TupleExpressionSyntax tuple, ImmutableArray<ExpressionSyntax>.Builder leaves)
     {
