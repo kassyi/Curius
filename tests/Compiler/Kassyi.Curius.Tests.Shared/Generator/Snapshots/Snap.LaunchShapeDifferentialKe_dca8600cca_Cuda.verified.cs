@@ -1838,7 +1838,11 @@ __curius_id_13_staticBuf[__curius_id_8_blockTid]=__curius_id_15_val;
 __curius_id_14_dynamicBuf[__curius_id_8_blockTid]=__curius_mul_i32(__curius_id_15_val,2);
 __syncthreads();
 int __curius_id_16_partnerTid = __curius_sub_i32(__curius_sub_i32(__curius_id_9_blockThreads,1),__curius_id_8_blockTid);
-int __curius_id_17_permuted = __curius_add_i32(__curius_id_13_staticBuf[__curius_id_16_partnerTid],__curius_id_14_dynamicBuf[__curius_rem_i32(__curius_add_i32(__curius_id_8_blockTid,1),__curius_id_9_blockThreads,1833591333u)]);
+int __curius_id_17_permuted = ([&]() {
+auto __curius_seq_0 = __curius_id_13_staticBuf[__curius_id_16_partnerTid];
+auto __curius_seq_1 = __curius_id_14_dynamicBuf[__curius_rem_i32(__curius_add_i32(__curius_id_8_blockTid,1),__curius_id_9_blockThreads,1833591333u)];
+return __curius_add_i32(__curius_seq_0,__curius_seq_1);
+}());
 __syncthreads();
 __curius_id_13_staticBuf[__curius_id_8_blockTid]=__curius_id_17_permuted;
 __syncthreads();

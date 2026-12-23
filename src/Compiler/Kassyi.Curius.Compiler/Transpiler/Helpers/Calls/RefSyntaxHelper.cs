@@ -46,7 +46,7 @@ internal static class RefSyntaxHelper
         // C# it is a value: the callee receives a copy, not the location
         if (NamesLocation(expression, semanticModel) && !NeedsTemporaryValueCopy(expression, semanticModel))
         {
-            // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a
+            // A SharedMemory<T> field is the handle itself (StructMemberEmitter), so its address is what a
             // reference to it is (#2406)
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
@@ -190,7 +190,7 @@ internal static class RefSyntaxHelper
             }
             else
             {
-                // A SharedMemory<T> temporary is the T* that a local holds (#2406)
+                // A SharedMemory<T> temporary has the type of a local, the handle (#2406)
                 context.Emitter.Dialect.AppendType(ref context, targetType);
             }
         }

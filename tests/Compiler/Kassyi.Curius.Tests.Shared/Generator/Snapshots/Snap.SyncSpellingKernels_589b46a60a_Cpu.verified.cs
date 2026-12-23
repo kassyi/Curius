@@ -84,7 +84,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-int* __curius_id_2_buffer;
+__curius_shared_memory<int> __curius_id_2_buffer;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__AliasBarrierRotateKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__AliasBarrierRotateKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -100,7 +100,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0xbc24f41c5eb5c7d9ull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_buffer={ __curius_new_smem_static<int>(0xbc24f41c5eb5c7d9ull, 4) };
 __curius_ctx->__curius_id_2_buffer[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -411,7 +411,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-int* __curius_id_2_buffer;
+__curius_shared_memory<int> __curius_id_2_buffer;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__UsingStaticBarrierRotateKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__UsingStaticBarrierRotateKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -427,7 +427,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0x5e63f39159895487ull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_buffer={ __curius_new_smem_static<int>(0x5e63f39159895487ull, 4) };
 __curius_ctx->__curius_id_2_buffer[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;
@@ -1468,7 +1468,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 CuriusArray<int> __curius_id_0_output;
 int __curius_id_1_tid;
-int* __curius_id_2_buffer;
+__curius_shared_memory<int> __curius_id_2_buffer;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__QualifiedBarrierRotateKernel(const CuriusArray<int>& __curius_in___curius_id_0_output, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__SyncSpellingKernels__QualifiedBarrierRotateKernel* __curius_ctx){
 #define __curius_state __curius_ctx->__curius_state
@@ -1484,7 +1484,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_1_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_2_buffer={ (int*)__curius_allocate_smem_static(0xd15b29f55aca598bull, (4) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_buffer={ __curius_new_smem_static<int>(0xd15b29f55aca598bull, 4) };
 __curius_ctx->__curius_id_2_buffer[__curius_ctx->__curius_id_1_tid]=__curius_add_i32(__curius_ctx->__curius_id_1_tid,1);
 __curius_yielded_for_block_barrier=true;
 __curius_state=1;

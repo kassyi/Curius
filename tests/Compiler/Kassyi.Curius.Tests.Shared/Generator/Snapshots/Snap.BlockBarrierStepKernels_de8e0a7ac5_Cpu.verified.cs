@@ -75,7 +75,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 uint32_t __curius_warp_visits[1] = {};
 CuriusArray<int> __curius_id_0_output;
-int* __curius_id_1_s;
+__curius_shared_memory<int> __curius_id_1_s;
 int __curius_id_2_tid;
 int __curius_id_3_v;
 int __curius_warp_temp_0;
@@ -93,7 +93,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_1_s={ (int*)__curius_allocate_smem_static(0xca937e554cc283a8ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_1_s={ __curius_new_smem_static<int>(0xca937e554cc283a8ull, 64) };
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_v=__curius_ctx->__curius_id_2_tid;
 if(!(__curius_ctx->__curius_id_2_tid>=32))
@@ -481,7 +481,7 @@ bool __curius_yielded_for_grid_sync = false;
 bool __curius_yielded_for_block_barrier = false;
 uint32_t __curius_warp_visits[2] = {};
 CuriusArray<int> __curius_id_0_output;
-int* __curius_id_1_s;
+__curius_shared_memory<int> __curius_id_1_s;
 int __curius_id_2_tid;
 int __curius_id_3_warp;
 int __curius_id_4_v;
@@ -504,7 +504,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_1_s={ (int*)__curius_allocate_smem_static(0x34855392a791e666ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_1_s={ __curius_new_smem_static<int>(0x34855392a791e666ull, 64) };
 __curius_ctx->__curius_id_2_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_3_warp=__curius_ctx->__curius_id_2_tid/32;
 __curius_ctx->__curius_id_4_v=__curius_ctx->__curius_id_2_tid;
@@ -1020,7 +1020,7 @@ bool __curius_yielded_for_block_barrier = false;
 uint32_t __curius_warp_visits[2] = {};
 CuriusArray<int> __curius_id_0_data;
 CuriusArray<int> __curius_id_1_output;
-int* __curius_id_2_s;
+__curius_shared_memory<int> __curius_id_2_s;
 int __curius_id_3_tid;
 int __curius_id_4_gid;
 int __curius_id_5_total;
@@ -1043,7 +1043,7 @@ switch(__curius_state)
 case 0:
 __curius_switch_1_state_0:
 {
-__curius_ctx->__curius_id_2_s={ (int*)__curius_allocate_smem_static(0xa4ef0458d6a1a2a1ull, (64) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_2_s={ __curius_new_smem_static<int>(0xa4ef0458d6a1a2a1ull, 64) };
 __curius_ctx->__curius_id_3_tid=(int)threadIdx.x;
 __curius_ctx->__curius_id_4_gid=__curius_add_i32(__curius_mul_i32((int)blockIdx.x,64),__curius_ctx->__curius_id_3_tid);
 __curius_ctx->__curius_id_5_total=__curius_mul_i32((int)gridDim.x,64);

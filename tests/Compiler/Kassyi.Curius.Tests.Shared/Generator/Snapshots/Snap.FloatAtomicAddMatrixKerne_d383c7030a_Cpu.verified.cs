@@ -90,10 +90,10 @@ __curius_switch_1_state_0:
 {
 int __curius_id_3_tid = (int)threadIdx.x;
 int __curius_id_4_row = __curius_add_i32(__curius_mul_i32((int)blockIdx.x,(int)blockDim.x),__curius_id_3_tid);
-float* __curius_id_5_staticStored = (float*)__curius_allocate_smem_static(0x4c3a19a43bd03c0eull, (64) * sizeof(float), alignof(float));
-float* __curius_id_6_staticReduction = (float*)__curius_allocate_smem_static(0x4c3a1aa43bd03dc1ull, (64) * sizeof(float), alignof(float));
-float* __curius_id_7_dynamicStored = (float*)__curius_allocate_smem_dynamic(0x4c3a17a43bd038a8ull, (long long)((int)blockDim.x), sizeof(float), alignof(float), ""FloatAtomicAddMatrixKernels.cs(34,29)"");
-float* __curius_id_8_dynamicReduction = (float*)__curius_allocate_smem_dynamic(0x4c3a18a43bd03a5bull, (long long)((int)blockDim.x), sizeof(float), alignof(float), ""FloatAtomicAddMatrixKernels.cs(35,32)"");
+__curius_shared_memory<float> __curius_id_5_staticStored = __curius_new_smem_static<float>(0x4c3a19a43bd03c0eull, 64);
+__curius_shared_memory<float> __curius_id_6_staticReduction = __curius_new_smem_static<float>(0x4c3a1aa43bd03dc1ull, 64);
+__curius_shared_memory<float> __curius_id_7_dynamicStored = __curius_new_smem_dynamic<float>(0x4c3a17a43bd038a8ull, (int)blockDim.x, ""FloatAtomicAddMatrixKernels.cs(34,29)"");
+__curius_shared_memory<float> __curius_id_8_dynamicReduction = __curius_new_smem_dynamic<float>(0x4c3a18a43bd03a5bull, (int)blockDim.x, ""FloatAtomicAddMatrixKernels.cs(35,32)"");
 if(__curius_id_4_row>=__curius_array_ref(__curius_id_0_left, 461478231u).length)
 {
 __curius_state = -1;return;

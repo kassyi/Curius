@@ -601,8 +601,10 @@ Prelude:
     ReportPhaseBlocks: { Value: __curius_report_phase_blocks, Prelude: ThreadAndMemory.hpp }
     # A CPU SharedMemory<T> declaration: a constant count is static (a buffer of its own), any other count is dynamic (a
     # region of the launch's sharedMemBytes); the native launcher resets the arena of each block
-    AllocateStaticSharedMemory: { Value: __curius_allocate_smem_static, Prelude: ThreadAndMemory.hpp }
-    AllocateDynamicSharedMemory: { Value: __curius_allocate_smem_dynamic, Prelude: ThreadAndMemory.hpp }
+    AllocateStaticSharedMemory: { Value: __curius_new_smem_static, Prelude: ThreadAndMemory.hpp }
+    AllocateDynamicSharedMemory: { Value: __curius_new_smem_dynamic, Prelude: ThreadAndMemory.hpp }
+    # The CPU type of a SharedMemory<T>: the pointer and the count, which its indexer checks (T* on CUDA)
+    SharedMemory: { Value: __curius_shared_memory, Prelude: ThreadAndMemory.hpp }
     # A warp collective publishes the value of the lane before its state boundary; the launcher runs the lane again when
     # the lanes of the mask have met, and reports lanes that never meet (#1468)
     WarpPublish: { Value: __curius_warp_publish, Prelude: WarpAndHints.hpp, Managed: ManagedGpuContext.WarpRendezvous.cs }

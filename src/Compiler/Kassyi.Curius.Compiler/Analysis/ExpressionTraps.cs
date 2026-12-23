@@ -284,13 +284,11 @@ internal static class ExpressionTraps
     };
 
     // The errors C# defines that no writer checks yet: the members of a Nullable<T> (Value, HasValue), the conversion
-    // that unwraps one, the access through a pointer (*p, p[i]) and the index of a SharedMemory<T>. Remove a line when
-    // its writer starts to check the error.
+    // that unwraps one and the access through a pointer (*p, p[i]). Remove a line when its writer starts to check the
+    // error.
     private static bool IsUnchecked(IOperation operation) => operation switch
     {
         IPropertyReferenceOperation { Property.ContainingType.OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } => true,
-        IPropertyReferenceOperation { Property: { IsIndexer: true, ContainingType: var container } } =>
-            container.IsSharedMemoryType(),
         IConversionOperation conversion =>
             conversion.OperatorMethod is null &&
             (!IntegerOperationFacts.IsChecked(conversion) ||

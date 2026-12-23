@@ -1362,6 +1362,21 @@
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
 - {file: "Differential/SequencedArgumentDifferentialKernels.cu.cs", method: "SequencedArgumentInner.AddNullableAfterAssign", unsupported: "Managed:IrVariableReference/This", count: 2}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", reason: "UnsupportedForm", detail: "Managed:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrBinary/-", count: 3}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrConstant/Named", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrFor/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Fill", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Note", unsupported: "Managed:IrElementReference/None", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.Read", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "Differential/SharedMemoryIndexDifferentialKernels.cu.cs", method: "SharedMemoryIndexDifferentialKernels.ReadThroughRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Differential/SpillOrderMutatingGetterKernels.cu.cs", method: "SpillOrderMutatingGetterKernels.Bump", unsupported: "Managed:IrVariableReference/ByReference", count: 2}

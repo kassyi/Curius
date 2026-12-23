@@ -346,7 +346,13 @@ __curius_id_3_doubles[__curius_id_1_tid]=__curius_id_1_tid*0.5;
 __curius_id_4_bytes[__curius_id_1_tid]=(unsigned char)(__curius_add_i32(__curius_id_1_tid,2));
 __syncthreads();
 int __curius_id_5_next = (__curius_add_i32(__curius_id_1_tid,1))%64;
-__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 818240249u)=__curius_add_i32(__curius_add_i32(__curius_id_2_ints[__curius_id_5_next],__curius_to_i32(__curius_id_3_doubles[__curius_id_5_next]*2.0)),__curius_id_4_bytes[__curius_id_5_next]);
+__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 818240249u)=([&]() {
+auto __curius_seq_0 = __curius_id_2_ints[__curius_id_5_next];
+auto __curius_seq_1 = __curius_to_i32(__curius_id_3_doubles[__curius_id_5_next]*2.0);
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_id_4_bytes[__curius_id_5_next];
+return __curius_add_i32(__curius_seq_2,__curius_seq_3);
+}());
 }
 ";
 /// <summary>Preloads the CUDA module and resolves the function pointer for this kernel in the current CUDA context.</summary>

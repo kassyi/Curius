@@ -135,10 +135,10 @@ internal static class SharedMemorySiteKey
     /// <summary>
     /// Appends the CPU allocation of a <c>SharedMemory&lt;T&gt;</c> creation (#544). A constant count (or none) is a
     /// static declaration, as on CUDA (<c>__shared__</c>, not counted in <c>sharedMemBytes</c>):
-    /// <c>(&lt;T&gt;*)__curius_allocate_smem_static(&lt;siteKey&gt;, (&lt;n&gt;) * sizeof(&lt;T&gt;), alignof(&lt;T&gt;))</c>.
-    /// Any other count is a dynamic declaration, placed in the launch's <c>sharedMemBytes</c>; its count is passed
-    /// alone, so that a negative one is reported with its value:
-    /// <c>(&lt;T&gt;*)__curius_allocate_smem_dynamic(&lt;siteKey&gt;, (long long)(&lt;n&gt;), sizeof(&lt;T&gt;), alignof(&lt;T&gt;), "&lt;place&gt;")</c>.
+    /// <c>__curius_new_smem_static&lt;&lt;T&gt;&gt;(&lt;siteKey&gt;, &lt;n&gt;)</c>.
+    /// Any other count is a dynamic declaration, placed in the launch's <c>sharedMemBytes</c>; a negative count
+    /// is reported with its value:
+    /// <c>__curius_new_smem_dynamic&lt;&lt;T&gt;&gt;(&lt;siteKey&gt;, &lt;n&gt;, "&lt;place&gt;")</c>.
     /// The decision is <see cref="DynamicSharedMemoryAnalysis.TryGetCount(BaseObjectCreationExpressionSyntax, SemanticModel, out ExpressionSyntax?, out int?)"/>,
     /// the one that chooses between <c>__shared__</c> and the dynamic placement on CUDA.
     /// </summary>
@@ -162,41 +162,21 @@ internal static class SharedMemorySiteKey
             : context.Emitter.CurrentStructType ?? context.Emitter.StructSelf.Type;
         var siteKey = ToCppLiteral(Compute(model, creation, memberStruct));
 
-        using (context.Emitter.Writer.Parentheses())
-        {
-            context.Emitter.Dialect.AppendType(ref context, elementType);
-            context.Emitter.Writer.Append('*');
-        }
-
         context.Emitter.Writer.Append(isDynamic
             ? CuriusInternalNames.Prelude.AllocateDynamicSharedMemory
-            : CuriusInternalNames.Prelude.AllocateStaticSharedMemory);
+            : CuriusInternalNames.Prelude.AllocateStaticSharedMemory).Append('<');
+        context.Emitter.Dialect.AppendType(ref context, elementType);
+        context.Emitter.Writer.Append('>');
         using (context.Emitter.Writer.Parentheses())
         {
             context.Emitter.Writer.Append($"{siteKey}, ");
-            context.Emitter.Writer.AppendIf(isDynamic, "(long long)");
-            using (context.Emitter.Writer.Parentheses())
+            if (count != null)
             {
-                if (count != null)
-                {
-                    context.Visitor.Visit(count);
-                }
-                else
-                {
-                    context.Emitter.Writer.Append("1");
-                }
+                context.Visitor.Visit(count);
             }
-
-            context.Emitter.Writer.Append(isDynamic ? ", sizeof" : " * sizeof");
-            using (context.Emitter.Writer.Parentheses())
+            else
             {
-                context.Emitter.Dialect.AppendType(ref context, elementType);
-            }
-
-            context.Emitter.Writer.Append(", alignof");
-            using (context.Emitter.Writer.Parentheses())
-            {
-                context.Emitter.Dialect.AppendType(ref context, elementType);
+                context.Emitter.Writer.Append('1');
             }
 
             // The place of the declaration names it in the error of a launch whose sharedMemBytes is too small

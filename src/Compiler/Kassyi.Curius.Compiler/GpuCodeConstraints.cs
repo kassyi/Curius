@@ -28,7 +28,7 @@ internal static class GpuCodeConstraints
          (StructLayoutValidator.HasDeviceRepresentation(method.ReturnType, dialect) ||
           IsReportedAsRuntimeOnly(method.ReturnType)));
 
-    // [WHY] A SharedMemory<T> is the pointer to its block's memory on the device, so a device function can hand it on
+    // [WHY] A SharedMemory<T> is a handle to its block's memory on the device, so a device function can hand it on
     // (#1085); a kernel cannot return one to the host
     private static bool IsSharedMemoryHandleReturn(IMethodSymbol method) =>
         method.ReturnType.IsSharedMemoryType() && !method.HasAttribute(KnownAttributes.GpuKernel);

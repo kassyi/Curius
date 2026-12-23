@@ -3486,7 +3486,13 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Core__ThreadStopSharedSlot_g1_bSystem
 __shared__ int __curius_id_5_shared[32];
 if(__curius_id_0_read)
 {
-__curius_self.__curius_mb_Value=__curius_add_i32(__curius_add_i32(__curius_id_5_shared[0],__curius_id_5_shared[2]),__curius_id_5_shared[3]);
+__curius_self.__curius_mb_Value=([&]() {
+auto __curius_seq_0 = __curius_id_5_shared[0];
+auto __curius_seq_1 = __curius_id_5_shared[2];
+auto __curius_seq_2 = __curius_add_i32(__curius_seq_0,__curius_seq_1);
+auto __curius_seq_3 = __curius_id_5_shared[3];
+return __curius_add_i32(__curius_seq_2,__curius_seq_3);
+}());
 }
 else
 {

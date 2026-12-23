@@ -122,7 +122,7 @@ internal static class RefLocals
         var isReadOnly = local.RefKind == RefKind.RefReadOnly;
         var pointedAt = local.Type;
         var depth = 0;
-        while (TryGetPointedAtType(pointedAt, out var next))
+        while (TryGetPointedAtType(pointedAt, context.Emitter.Dialect, out var next))
         {
             pointedAt = next;
             depth++;
@@ -149,13 +149,15 @@ internal static class RefLocals
         return true;
     }
 
-    // A SharedMemory<T> is written as T*, so its star and its const belong to the declarator as well
-    private static bool TryGetPointedAtType(ITypeSymbol type, [NotNullWhen(true)] out ITypeSymbol? pointedAt)
+    // A SharedMemory<T> is written as T* on CUDA, so its star and its const belong to the declarator as well; the CPU
+    // type is a struct
+    private static bool TryGetPointedAtType(ITypeSymbol type, ITranspilerDialect dialect,
+        [NotNullWhen(true)] out ITypeSymbol? pointedAt)
     {
         pointedAt = type switch
         {
             IPointerTypeSymbol pointer => pointer.PointedAtType,
-            INamedTypeSymbol { TypeArguments: [var element] } when type.IsSharedMemoryType() => element,
+            INamedTypeSymbol { TypeArguments: [var element] } when dialect.IsCuda && type.IsSharedMemoryType() => element,
             _ => null
         };
         return pointedAt is not null;
@@ -222,13 +224,12 @@ internal static class RefLocals
     {
         var isReadOnly = method is { RefKind: RefKind.RefReadOnly };
 
-        // A reference to a SharedMemory<T> is a reference to the pointer to its memory, as a device method returns
-        // it: T*& , or T* const& when readonly, which is readonly on the handle and not on the elements (#2406)
+        // A reference to a SharedMemory<T> is a reference to the handle, as a device method returns it. On CUDA it is
+        // T*&, or T* const& when readonly, which is readonly on the handle and not on the elements (#2406)
         if (method is { RefKind: RefKind.Ref or RefKind.RefReadOnly, ReturnType: INamedTypeSymbol { TypeArguments.Length: 1 } sharedMemory } &&
             sharedMemory.IsSharedMemoryType())
         {
-            context.Emitter.Dialect.AppendType(ref context, sharedMemory.TypeArguments[0]);
-            context.Emitter.Writer.Append('*');
+            context.Emitter.Dialect.AppendType(ref context, sharedMemory);
             context.Emitter.Writer.AppendIf(isReadOnly, " const");
             context.Emitter.Writer.Append('&');
             return;
@@ -274,8 +275,8 @@ internal static class RefLocals
     // [const ]<type>* , the type of the pointer that the ref local holds
     internal static void WriteType(ILocalSymbol local, ref TranspileContext context)
     {
-        // A SharedMemory<T> is the pointer to its memory: the ref local holds a T**, and a readonly one a T* const*
-        // (the handle is readonly, the elements are not; #2406)
+        // The ref local of a SharedMemory<T> holds the address of the handle: on CUDA a T**, and a readonly one a
+        // T* const* (the handle is readonly, the elements are not; #2406)
         var isReadOnly = local.RefKind == RefKind.RefReadOnly;
         var isSharedMemory = local.Type.IsSharedMemoryType();
         CppTypeWriter.AppendReadOnlyBefore(context.Emitter.Writer, isReadOnly && !isSharedMemory, local.Type);

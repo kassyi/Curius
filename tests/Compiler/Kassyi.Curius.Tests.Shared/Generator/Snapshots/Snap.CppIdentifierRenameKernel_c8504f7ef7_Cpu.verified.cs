@@ -1886,7 +1886,7 @@ int __curius_id_2_tx;
 int __curius_id_3_ctx;
 int __curius_id_4_anyActive;
 int __curius_id_5_tid;
-int* __curius_id_6_template;
+__curius_shared_memory<int> __curius_id_6_template;
 int __curius_id_7_register;
 };
 extern ""C"" __declspec(dllexport) void __curius_k_Kassyi__Curius__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel(const CuriusArray<int>& __curius_in___curius_id_0_data, int __curius_in___curius_id_1_bx, int __curius_in___curius_id_2_tx, int __curius_in___curius_id_3_ctx, int __curius_in___curius_id_4_anyActive, __curius_context_Kassyi__Curius__Tests__Shared__Syntax__CppIdentifierRenameKernels__BarrierHoistedNamesKernel* __curius_ctx){
@@ -1907,7 +1907,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 __curius_ctx->__curius_id_5_tid=(int)threadIdx.x;
-__curius_ctx->__curius_id_6_template={ (int*)__curius_allocate_smem_static(0xd1b7d703186f2d19ull, (32) * sizeof(int), alignof(int)) };
+__curius_ctx->__curius_id_6_template={ __curius_new_smem_static<int>(0xd1b7d703186f2d19ull, 32) };
 __curius_ctx->__curius_id_7_register=__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_add_i32(__curius_array_at(__curius_ctx->__curius_id_0_data, __curius_ctx->__curius_id_5_tid, 2085774974u),__curius_ctx->__curius_id_1_bx),__curius_ctx->__curius_id_2_tx),__curius_ctx->__curius_id_3_ctx),__curius_ctx->__curius_id_4_anyActive);
 __curius_ctx->__curius_id_6_template[__curius_ctx->__curius_id_5_tid]=__curius_ctx->__curius_id_7_register;
 __curius_yielded_for_block_barrier=true;

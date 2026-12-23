@@ -80,6 +80,9 @@ A reference to the element at the specified index.
 
 #### Exceptions
 
+`IndexOutOfRangeException`<br>
+Thrown on the CPU paths when `index` is negative, or not less than the size that the shared memory was created with. CUDA does not check the index.
+
 [GpuOnlyException](../01_diagnostics_and_exceptions.md#gpuonlyexception)<br>
 Thrown when evaluated natively on the host CPU outside of the runtime execution scope. Does not throw when executed via the Curius CPU Emulation Context for testing.
 

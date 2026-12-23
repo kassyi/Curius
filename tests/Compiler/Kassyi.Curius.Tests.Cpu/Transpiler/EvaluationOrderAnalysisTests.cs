@@ -241,34 +241,50 @@ public class EvaluationOrderAnalysisTests
         Assert.False(effects.EmitsCheck);
     }
 
-    // The access through a pointer and the index of a SharedMemory<T> may fail in C#, and no writer checks them yet
+    // The access through a pointer may fail in C#, and no writer checks it
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("PointerRead")]
     [InlineData("PointerElementRead")]
-    [InlineData("SharedMemoryElementRead")]
-    public void EffectsOf_PointerOrSharedMemoryAccess_EmitsNoCheck(string method)
+    public void EffectsOf_PointerAccess_EmitsNoCheck(string method)
     {
         var effects = GetEffects(method);
 
-        // mutant: removing the pointer line or the SharedMemory line of ExpressionTraps.IsUnchecked makes EmitsCheck
-        // true here
+        // mutant: removing the pointer line of ExpressionTraps.IsUnchecked makes EmitsCheck true here
         Assert.True(effects.MayThrow);
         Assert.False(effects.EmitsCheck);
     }
 
-    [Theory]
+    [Fact]
     [Scenario(TestScenario.Boundary)]
-    [InlineData("PointerReadPlusElement")]
-    [InlineData("SharedMemoryElementPlusElement")]
-    public void LastSequencedOperand_UncheckedAccessThenElement_IsNone(string method)
+    public void EffectsOf_SharedMemoryElement_EmitsItsRangeCheck()
     {
-        var operands = GetOperandEffects(method);
+        // mutant: a line for the index of a SharedMemory<T> in ExpressionTraps.IsUnchecked
+        Assert.True(GetEffects("SharedMemoryElementRead").EmitsCheck);
+    }
 
-        // mutant: removing the pointer line or the SharedMemory line of ExpressionTraps.IsUnchecked turns this to 1
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LastSequencedOperand_UncheckedAccessThenElement_IsNone()
+    {
+        var operands = GetOperandEffects("PointerReadPlusElement");
+
+        // mutant: removing the pointer line of ExpressionTraps.IsUnchecked turns this to 1
         Assert.False(operands[0].EmitsCheck);
         Assert.True(operands[1].EmitsCheck);
         Assert.Equal(-1, EvaluationOrder.LastSequencedOperand(operands));
+    }
+
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void LastSequencedOperand_SharedMemoryElementThenElement_IsTheSecond()
+    {
+        var operands = GetOperandEffects("SharedMemoryElementPlusElement");
+
+        // mutant: a line for the index of a SharedMemory<T> in ExpressionTraps.IsUnchecked turns this to -1
+        Assert.True(operands[0].EmitsCheck);
+        Assert.True(operands[1].EmitsCheck);
+        Assert.Equal(1, EvaluationOrder.LastSequencedOperand(operands));
     }
 
     [Fact]
