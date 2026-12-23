@@ -55,7 +55,7 @@ internal static class GpuBigFloatTranscendentals
                 workspace, value, 32 * result.NumWords, bitLength, leadingBits, extraGuardWords);
             if (approximation.IsZero)
             {
-                workspace.Provider.ClearMemoryAsync(result.DevicePointer, result.NumWords, workspace.Stream);
+                workspace.Provider.ClearMemoryAsync(result.DevicePointer, result.NumWords, workspace.OperationStream);
                 return new GpuFloatResult(0, false);
             }
 
@@ -403,7 +403,7 @@ internal static class GpuBigFloatTranscendentals
         GpuWorkspace workspace, GpuBigUInt source, int exponent, bool negative, in ExpPlan plan, GpuBigUInt r)
     {
         var provider = workspace.Provider;
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         var ln2 = workspace.Constants.GetLn2(plan.Ln2FractionBits);
         var ln2Bits = 32 * ln2.NumWords;
 
@@ -440,7 +440,7 @@ internal static class GpuBigFloatTranscendentals
         GpuWorkspace workspace, GpuBigUInt r, int terms, int blockSize, GpuBigUInt sum)
     {
         var provider = workspace.Provider;
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         var workingWords = r.NumWords;
         var words = workingWords + 1;
         // R_m is needed only by a lower block, which exists only for N >= m.
@@ -474,8 +474,8 @@ internal static class GpuBigFloatTranscendentals
     private static GpuFloatResult WriteOne(GpuWorkspace workspace, GpuBigUInt result)
     {
         var provider = workspace.Provider;
-        provider.ClearMemoryAsync(result.DevicePointer, result.NumWords, workspace.Stream);
-        provider.WriteWord(result.DevicePointer, result.NumWords - 1, 0x80000000u, workspace.Stream);
+        provider.ClearMemoryAsync(result.DevicePointer, result.NumWords, workspace.OperationStream);
+        provider.WriteWord(result.DevicePointer, result.NumWords - 1, 0x80000000u, workspace.OperationStream);
         return new GpuFloatResult(1 - 32 * result.NumWords, false);
     }
 
@@ -486,7 +486,7 @@ internal static class GpuBigFloatTranscendentals
         try
         {
             significand.WriteLimbs(words.AsSpan(0, result.NumWords));
-            workspace.Provider.CopyHostToDevice(result.DevicePointer, words, result.NumWords, workspace.Stream);
+            workspace.Provider.CopyHostToDevice(result.DevicePointer, words, result.NumWords, workspace.OperationStream);
         }
         finally
         {
@@ -501,7 +501,7 @@ internal static class GpuBigFloatTranscendentals
         try
         {
             Array.Fill(ones, uint.MaxValue, 0, result.NumWords);
-            workspace.Provider.CopyHostToDevice(result.DevicePointer, ones, result.NumWords, workspace.Stream);
+            workspace.Provider.CopyHostToDevice(result.DevicePointer, ones, result.NumWords, workspace.OperationStream);
         }
         finally
         {
@@ -516,7 +516,7 @@ internal static class GpuBigFloatTranscendentals
         GpuWorkspace workspace, GpuBigUInt source, int powerBit, bool upper, GpuBigUInt reduced, GpuBigUInt denominator)
     {
         var provider = workspace.Provider;
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         var words = reduced.NumWords;
         using var padded = workspace.RentTemp(words);
         using var power = workspace.RentTemp(words);
@@ -622,7 +622,7 @@ internal static class GpuBigFloatTranscendentals
     private static void AtanhSeriesHorner(GpuWorkspace workspace, GpuBigUInt z, int terms, GpuBigUInt h)
     {
         var provider = workspace.Provider;
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         var workingWords = z.NumWords;
         var words = workingWords + 1;
         using var one = workspace.RentTemp(words);
@@ -680,7 +680,7 @@ internal static class GpuBigFloatTranscendentals
     private static void MultiplyLn2(GpuWorkspace workspace, long e, int ln2FractionBits, int fractionBits, GpuBigUInt target)
     {
         var provider = workspace.Provider;
-        var stream = workspace.Stream;
+        var stream = workspace.OperationStream;
         var ln2 = workspace.Constants.GetLn2(ln2FractionBits);
         var ln2Bits = 32 * ln2.NumWords;
 
@@ -713,7 +713,7 @@ internal static class GpuBigFloatTranscendentals
         try
         {
             provider.CopyDeviceToHost(
-                guardHost, IntPtr.Add(approximation.Value.DevicePointer, 4 * lowWords), guardWords, workspace.Stream);
+                guardHost, IntPtr.Add(approximation.Value.DevicePointer, 4 * lowWords), guardWords, workspace.OperationStream);
             guard = BigIntExtensions.ToBigInteger(guardHost.AsSpan(0, guardWords));
         }
         finally
@@ -730,7 +730,7 @@ internal static class GpuBigFloatTranscendentals
 
         provider.CopyDeviceToDevice(
             result.DevicePointer, IntPtr.Add(approximation.Value.DevicePointer, 4 * (lowWords + guardWords)),
-            result.NumWords, workspace.Stream);
+            result.NumWords, workspace.OperationStream);
         exponent = approximation.Exponent + 32L * (lowWords + guardWords);
         return true;
     }
@@ -740,7 +740,7 @@ internal static class GpuBigFloatTranscendentals
         GpuWorkspace workspace, GpuBigUInt dividend, uint divisor, GpuBigUInt quotient, GpuBigUInt discardedRemainder) =>
         GpuBigIntScalarKernels.LaunchScalarDivByUInt32KernelPtr(
             dividend.ToProxy(), divisor, quotient.ToProxy(), discardedRemainder.ToProxy(),
-            dividend.NumWords, gridDimX: 1, blockDimX: 32, hStream: workspace.Stream);
+            dividend.NumWords, gridDimX: 1, blockDimX: 32, hStream: workspace.OperationStream);
 
     // |y| = Reduced / Denominator with the bit lengths b of the argument and bu of Reduced.
     private readonly struct ReducedRatio(GpuBigUInt reduced, GpuBigUInt denominator, int bitLength, int reducedBits)
@@ -783,7 +783,7 @@ internal static class GpuBigFloatTranscendentals
         public PowerTable(GpuWorkspace workspace, GpuBigUInt x, int count)
         {
             var provider = workspace.Provider;
-            var stream = workspace.Stream;
+            var stream = workspace.OperationStream;
             var workingWords = x.NumWords;
             var words = workingWords + 1;
             _owned = new GpuBigUInt[count + 1];

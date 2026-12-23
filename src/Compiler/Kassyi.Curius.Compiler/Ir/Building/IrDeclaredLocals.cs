@@ -19,25 +19,16 @@ internal static class IrDeclaredLocals
     public static bool AllIn(SyntaxNode syntax, ImmutableArray<ILocalSymbol> locals, Compilation compilation)
     {
         var model = compilation.GetCachedSemanticModel(syntax.SyntaxTree);
-        foreach (var node in syntax.DescendantNodesAndSelf())
-        {
-            if (!IsDeclaringOrOpaque(node))
-            {
-                continue;
-            }
-
-            if (node is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax ||
-                model.GetDeclaredSymbol(node) is not ILocalSymbol local ||
-                !locals
-                    .AsStackEnumerable()
-                    .Any(local, static (known, declared) => SymbolEqualityComparer.Default.Equals(known, declared)))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return syntax.DescendantNodesAndSelf()
+            .AsStackEnumerable()
+            .Where(IsDeclaringOrOpaque)
+            .All((model, locals), static (node, state) => DeclaresOneOf(node, state.locals, state.model));
     }
+
+    private static bool DeclaresOneOf(SyntaxNode node, ImmutableArray<ILocalSymbol> locals, SemanticModel model) =>
+        node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax) &&
+        model.GetDeclaredSymbol(node) is ILocalSymbol local &&
+        locals.Contains(local, SymbolEqualityComparer.Default);
 
     private static bool IsDeclaringOrOpaque(SyntaxNode node) =>
         node is SingleVariableDesignationSyntax or VariableDeclaratorSyntax or AnonymousFunctionExpressionSyntax

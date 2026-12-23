@@ -171,6 +171,55 @@ public class ModuleContextTests
         Assert.Equal(global, ModuleContext.GetOrLoadModule());
     }
 
+    [SkippableFact]
+    [Category(TestCategory.Runtime)]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Scenario(TestScenario.Boundary)]
+    public void FirstLoad_WhileABlockingStreamCaptures_KeepsTheCaptureAndTheErrorReport()
+    {
+        // The load writes the globals of the error channel. A synchronous copy uses the legacy stream, which waits for
+        // the blocking stream that captures: the copy failed, the capture was invalidated, and a failing check of the
+        // module reported nothing.
+        // mutant: DeviceErrorSlot.cs:WriteGlobal `cuMemcpyHtoDAsync_v2(..., stream)` -> `cuMemcpyHtoD_v2(...)`
+        // mutant: DeviceErrorSlot.cs:ConfigureModule body removed (the check traps with a CudaException)
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(FirstLoad_WhileABlockingStreamCaptures_KeepsTheCaptureAndTheErrorReport);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(ModuleContextTests), Name);
+            return;
+        }
+
+        using var scope = new GpuKernelLoader.CudaContextScope();
+        CudaException.ThrowIfError(CudaDriverApi.cuStreamCreate(out var stream, 0)); // CU_STREAM_DEFAULT: blocking
+        try
+        {
+            CudaException.ThrowIfError(CudaDriverApi.cuStreamBeginCapture(stream, CUstreamCaptureMode.Global));
+            var module = IntPtr.Zero;
+            var failure = Record.Exception(() => module = ModuleContext.GetOrLoadModule());
+            var queried = CudaDriverApi.cuStreamIsCapturing(stream, out var status);
+            var ended = CudaDriverApi.cuStreamEndCapture(stream, out var graph);
+
+            Assert.Null(failure);
+            Assert.NotEqual(IntPtr.Zero, module);
+            Assert.Equal(CUresult.CudaSuccess, queried);
+            Assert.Equal(CUstreamCaptureStatus.Active, status);
+            Assert.Equal(CUresult.CudaSuccess, ended);
+            CudaException.ThrowIfError(CudaDriverApi.cuGraphDestroy(graph));
+        }
+        finally
+        {
+            CudaDriverApi.cuStreamDestroy(stream);
+        }
+
+        int[] data = [1, 2, 3, 4];
+        var result = new int[256];
+        var reported = Assert.Throws<InvalidOperationException>(() =>
+            Kassyi.Curius.Tests.Shared.Runtime.DeviceErrorChannelKernels.LaunchConcurrentTrapAllThreadsKernel(
+                data, result, gridDimX: 4, blockDimX: 64));
+        Assert.Equal(nameof(CuriusErrorCode.InvalidOperation), reported.Data["Curius.ErrorCode"]);
+    }
+
     // Launches AddKernel in the context current on this thread and checks every element; the inputs depend on seed, so
     // an output left from an earlier launch does not pass
     private static void AssertAddKernelAdds(int seed)

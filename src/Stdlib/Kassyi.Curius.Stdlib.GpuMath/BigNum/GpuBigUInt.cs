@@ -155,14 +155,21 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
             throw new ArgumentException("Data cannot be empty.", nameof(hostData));
         }
 
-        Handle = Workspace.MemoryManager.Allocate(hostData.Length);
+        Handle = CaptureGate.Run(workspace, workspace, hostData, hostData.Length, Upload, "new GpuBigUInt(uint[])").Handle;
+    }
+
+    // A new buffer with the first numWords words of hostData; a CUDA graph capture refuses the copy
+    private static GpuBigUInt Upload(GpuWorkspace workspace, uint[] hostData, int numWords)
+    {
+        var result = new GpuBigUInt(workspace, numWords);
         try
         {
-            Workspace.Provider.CopyHostToDevice(DevicePointer, hostData, NumWords, Workspace.Stream);
+            workspace.Provider.CopyHostToDevice(result.DevicePointer, hostData, numWords, workspace.OperationStream);
+            return result;
         }
         catch
         {
-            Dispose();
+            result.Dispose();
             throw;
         }
     }
@@ -223,10 +230,14 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// Copies all limb words from GPU device memory to a newly allocated host array.
     /// </summary>
     /// <returns>An array of 32-bit unsigned integers representing the limbs in little-endian order.</returns>
-    public uint[] ToHostArray()
+    public uint[] ToHostArray() =>
+        CaptureGate.Run(Workspace, this,
+            static self => self.ToHostArrayCore());
+
+    private uint[] ToHostArrayCore()
     {
         var hostData = new uint[NumWords];
-        Workspace.Provider.CopyDeviceToHost(hostData, DevicePointer, NumWords, Workspace.Stream);
+        Workspace.Provider.CopyDeviceToHost(hostData, DevicePointer, NumWords, Workspace.OperationStream);
         return hostData;
     }
 
@@ -241,7 +252,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     {
         var hostData = new uint[NumWords];
         await Workspace.Provider
-            .CopyDeviceToHostAsync(hostData, DevicePointer, NumWords, Workspace.Stream, cancellationToken)
+            .CopyDeviceToHostAsync(hostData, DevicePointer, NumWords, Workspace.OperationStream, cancellationToken)
             .ConfigureAwait(false);
         return hostData;
     }
@@ -257,6 +268,20 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// </exception>
     public void Clear(int offsetWords = 0, int? numWords = null)
     {
+        if (Handle.IsDefault)
+        {
+            // The default value has no words and no workspace: only the range is checked
+            ClearCore(offsetWords, numWords);
+        }
+        else
+        {
+            CaptureGate.Run(Workspace, this, offsetWords, numWords,
+                static (self, offsetWords, numWords) => self.ClearCore(offsetWords, numWords));
+        }
+    }
+
+    private void ClearCore(int offsetWords, int? numWords)
+    {
         ThrowIfOffsetOutOfRange(offsetWords, NumWords, nameof(offsetWords));
         var wordsToClear = numWords ?? (NumWords - offsetWords);
         ThrowIfCountOutOfRange(wordsToClear, NumWords - offsetWords, nameof(numWords));
@@ -266,7 +291,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
         }
 
         // A memset, not a copy: a CUDA graph capture records it with no host pointer, so the launched graph clears
-        Workspace.Provider.ClearMemoryAsync(IntPtr.Add(DevicePointer, offsetWords * 4), wordsToClear, Workspace.Stream);
+        Workspace.Provider.ClearMemoryAsync(IntPtr.Add(DevicePointer, offsetWords * 4), wordsToClear, Workspace.OperationStream);
     }
 
     /// <summary>
@@ -282,7 +307,12 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// </exception>
     /// <exception cref="ArgumentException"><paramref name="source"/> and this instance do not belong to one <see cref="GpuWorkspace"/>.</exception>
     public void CopyFrom(scoped GpuBigUIntView source, int destOffsetWords = 0, int srcOffsetWords = 0,
-        int? numWords = null)
+        int? numWords = null) =>
+        CaptureGate.Run(Workspace, this, source, destOffsetWords, srcOffsetWords, numWords,
+            static (self, source, destOffsetWords, srcOffsetWords, numWords) =>
+                self.CopyFromCore(source, destOffsetWords, srcOffsetWords, numWords));
+
+    private void CopyFromCore(scoped GpuBigUIntView source, int destOffsetWords, int srcOffsetWords, int? numWords)
     {
         WorkspaceChecks.ThrowIfDifferent(Workspace, "this", source.Workspace, nameof(source));
         ThrowIfOffsetOutOfRange(destOffsetWords, NumWords, nameof(destOffsetWords));
@@ -297,7 +327,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
 
         var destPtr = IntPtr.Add(DevicePointer, destOffsetWords * 4);
         var srcPtr = IntPtr.Add(source.DevicePointer, srcOffsetWords * 4);
-        Workspace.Provider.CopyDeviceToDevice(destPtr, srcPtr, wordsToCopy, Workspace.Stream);
+        Workspace.Provider.CopyDeviceToDevice(destPtr, srcPtr, wordsToCopy, Workspace.OperationStream);
     }
 
     /// <summary>
@@ -305,7 +335,11 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// </summary>
     /// <param name="wordCount">The number of top words to copy.</param>
     /// <returns>A host array containing the most significant limb words.</returns>
-    public uint[] GetTopWords(int wordCount)
+    public uint[] GetTopWords(int wordCount) =>
+        CaptureGate.Run(Workspace, this, wordCount,
+            static (self, wordCount) => self.GetTopWordsCore(wordCount));
+
+    private uint[] GetTopWordsCore(int wordCount)
     {
         if (wordCount > NumWords)
         {
@@ -314,7 +348,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
 
         var hostData = new uint[wordCount];
         var srcPtr = IntPtr.Add(DevicePointer, (NumWords - wordCount) * 4);
-        Workspace.Provider.CopyDeviceToHost(hostData, srcPtr, wordCount, Workspace.Stream);
+        Workspace.Provider.CopyDeviceToHost(hostData, srcPtr, wordCount, Workspace.OperationStream);
         return hostData;
     }
 
@@ -336,7 +370,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
         var hostData = new uint[wordCount];
         var srcPtr = IntPtr.Add(DevicePointer, (NumWords - wordCount) * 4);
         await Workspace.Provider
-            .CopyDeviceToHostAsync(hostData, srcPtr, wordCount, Workspace.Stream, cancellationToken)
+            .CopyDeviceToHostAsync(hostData, srcPtr, wordCount, Workspace.OperationStream, cancellationToken)
             .ConfigureAwait(false);
         return hostData;
     }
@@ -412,11 +446,15 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="wordIndex"/> is negative or not less than <see cref="NumWords"/>.
     /// </exception>
-    public void ClearWord(int wordIndex)
+    public void ClearWord(int wordIndex) =>
+        CaptureGate.Run(Workspace, this, wordIndex,
+            static (self, wordIndex) => self.ClearWordCore(wordIndex));
+
+    private void ClearWordCore(int wordIndex)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(wordIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(wordIndex, NumWords);
-        Workspace.Provider.WriteWord(DevicePointer, wordIndex, 0u, Workspace.Stream);
+        Workspace.Provider.WriteWord(DevicePointer, wordIndex, 0u, Workspace.OperationStream);
     }
 
     // An offset may point at the end of the buffer (an empty range) but not past it
@@ -444,7 +482,10 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <paramref name="bitIndex"/> is negative, or at least <c>32 * <paramref name="numWords"/></c>, where
     /// $2^{\text{bitIndex}}$ does not fit the words.
     /// </exception>
-    public static GpuBigUInt CreatePowerOfTwo(GpuWorkspace workspace, int numWords, int bitIndex)
+    public static GpuBigUInt CreatePowerOfTwo(GpuWorkspace workspace, int numWords, int bitIndex) =>
+        CaptureGate.Run(workspace, workspace, numWords, bitIndex, CreatePowerOfTwoCore);
+
+    private static GpuBigUInt CreatePowerOfTwoCore(GpuWorkspace workspace, int numWords, int bitIndex)
     {
         // Checked before the allocation, so a rejected call leaks no buffer
         ArgumentOutOfRangeException.ThrowIfNegative(bitIndex);
@@ -453,7 +494,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
         var wordIndex = bitIndex / 32;
         var bitOffset = bitIndex % 32;
         // The value travels in the command (a memset), so a CUDA graph capture records no host buffer
-        workspace.Provider.WriteWord(result.DevicePointer, wordIndex, 1u << bitOffset, workspace.Stream);
+        workspace.Provider.WriteWord(result.DevicePointer, wordIndex, 1u << bitOffset, workspace.OperationStream);
 
         return result;
     }
@@ -522,9 +563,13 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// Determines whether the value is an even integer.
     /// </summary>
     /// <returns><see langword="true"/> if the least significant bit is 0; otherwise, <see langword="false"/>.</returns>
-    public bool GetIsEven()
+    public bool GetIsEven() =>
+        CaptureGate.Run(Workspace, this,
+            static self => self.GetIsEvenCore());
+
+    private bool GetIsEvenCore()
     {
-        var word = Workspace.Provider.ReadWord(DevicePointer, stream: Workspace.Stream);
+        var word = Workspace.Provider.ReadWord(DevicePointer, stream: Workspace.OperationStream);
         return (word & 1) == 0;
     }
 
@@ -532,9 +577,13 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// Determines whether the most significant bit in the highest word is set (used for two's complement sign tracking).
     /// </summary>
     /// <returns><see langword="true"/> if the MSB of the highest word is set; otherwise, <see langword="false"/>.</returns>
-    public bool GetIsNegative()
+    public bool GetIsNegative() =>
+        CaptureGate.Run(Workspace, this,
+            static self => self.GetIsNegativeCore());
+
+    private bool GetIsNegativeCore()
     {
-        var word = Workspace.Provider.ReadWord(DevicePointer, NumWords - 1, Workspace.Stream);
+        var word = Workspace.Provider.ReadWord(DevicePointer, NumWords - 1, Workspace.OperationStream);
         return (word & 0x80000000) != 0;
     }
 
@@ -542,9 +591,13 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// Sets or clears the most significant bit in the highest word (used for two's complement sign tracking).
     /// </summary>
     /// <param name="value"><see langword="true"/> to set the sign bit; <see langword="false"/> to clear it.</param>
-    public void SetIsNegative(bool value)
+    public void SetIsNegative(bool value) =>
+        CaptureGate.Run(Workspace, this, value,
+            static (self, value) => self.SetIsNegativeCore(value));
+
+    private void SetIsNegativeCore(bool value)
     {
-        var word = Workspace.Provider.ReadWord(DevicePointer, NumWords - 1, Workspace.Stream);
+        var word = Workspace.Provider.ReadWord(DevicePointer, NumWords - 1, Workspace.OperationStream);
         if (value)
         {
             word |= 0x80000000;
@@ -554,7 +607,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
             word &= 0x7FFFFFFF;
         }
 
-        Workspace.Provider.WriteWord(DevicePointer, NumWords - 1, word, Workspace.Stream);
+        Workspace.Provider.WriteWord(DevicePointer, NumWords - 1, word, Workspace.OperationStream);
     }
 
     /// <summary>
@@ -563,7 +616,11 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <param name="logicalWords">The logical number of limb words in the input operand.</param>
     /// <returns><see langword="true"/> if the square operation succeeded; otherwise, <see langword="false"/>.</returns>
     /// <exception cref="InvalidOperationException">Thrown when <see cref="NumWords"/> is less than <c>logicalWords * 2</c>.</exception>
-    public bool Square(int logicalWords)
+    public bool Square(int logicalWords) =>
+        CaptureGate.Run(Workspace, this, logicalWords,
+            static (self, logicalWords) => self.SquareCore(logicalWords));
+
+    private bool SquareCore(int logicalWords)
     {
         if (NumWords < logicalWords * 2)
         {
@@ -583,7 +640,11 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <paramref name="targetWords"/> is below <see cref="NumWords"/>: <c>PadTo</c> only widens. Narrow a value with
     /// <see cref="GpuBigUIntExpr.Fit"/> (checked) or <see cref="GpuBigUIntExpr.Truncate"/> (unchecked).
     /// </exception>
-    public GpuBigUInt PadTo(int targetWords)
+    public GpuBigUInt PadTo(int targetWords) =>
+        CaptureGate.Run(Workspace, this, targetWords,
+            static (self, targetWords) => self.PadToCore(targetWords));
+
+    private GpuBigUInt PadToCore(int targetWords)
     {
         if (targetWords < NumWords)
         {
@@ -594,7 +655,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
 
         var result = new GpuBigUInt(Workspace, targetWords);
         var copyWords = Math.Min(NumWords, targetWords);
-        Workspace.Provider.CopyDeviceToDevice(result.DevicePointer, DevicePointer, copyWords, Workspace.Stream);
+        Workspace.Provider.CopyDeviceToDevice(result.DevicePointer, DevicePointer, copyWords, Workspace.OperationStream);
         return result;
     }
 
@@ -607,7 +668,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     {
         var result = new GpuBigUInt(Workspace, words);
         Workspace.Provider.CopyDeviceToDevice(result.DevicePointer, DevicePointer, Math.Min(NumWords, words),
-            Workspace.Stream);
+            Workspace.OperationStream);
         return result;
     }
 
@@ -622,7 +683,10 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// The workspace stream is capturing a CUDA graph and <paramref name="val"/> is not zero: create the value before the
     /// capture.
     /// </exception>
-    public static GpuBigUInt FromBigInteger(GpuWorkspace workspace, BigInteger val, int minWords = 0)
+    public static GpuBigUInt FromBigInteger(GpuWorkspace workspace, BigInteger val, int minWords = 0) =>
+        CaptureGate.Run(workspace, workspace, val, minWords, FromBigIntegerCore);
+
+    private static GpuBigUInt FromBigIntegerCore(GpuWorkspace workspace, BigInteger val, int minWords)
     {
         val = BigInteger.Abs(val);
         if (val.IsZero)
@@ -637,18 +701,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
         try
         {
             val.WriteLimbs(hostData.AsSpan(0, allocWords));
-            var result = new GpuBigUInt(workspace, allocWords);
-            try
-            {
-                workspace.Provider.CopyHostToDevice(result.DevicePointer, hostData, allocWords, workspace.Stream);
-            }
-            catch
-            {
-                result.Dispose();
-                throw;
-            }
-
-            return result;
+            return Upload(workspace, hostData, allocWords);
         }
         finally
         {
@@ -661,12 +714,16 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// </summary>
     /// <param name="isNegative"><see langword="true"/> to return a negative <see cref="BigInteger"/>; otherwise, <see langword="false"/>.</param>
     /// <returns>A .NET <see cref="BigInteger"/> representing the value stored in GPU memory.</returns>
-    public BigInteger ToBigInteger(bool isNegative = false)
+    public BigInteger ToBigInteger(bool isNegative = false) =>
+        CaptureGate.Run(Workspace, this, isNegative,
+            static (self, isNegative) => self.ToBigIntegerCore(isNegative));
+
+    private BigInteger ToBigIntegerCore(bool isNegative)
     {
         var hostData = ArrayPool<uint>.Shared.Rent(NumWords);
         try
         {
-            Workspace.Provider.CopyDeviceToHost(hostData, DevicePointer, NumWords, Workspace.Stream);
+            Workspace.Provider.CopyDeviceToHost(hostData, DevicePointer, NumWords, Workspace.OperationStream);
             return BigIntExtensions.ToBigInteger(hostData.AsSpan(0, NumWords), isNegative);
         }
         finally
@@ -690,7 +747,7 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
         try
         {
             await Workspace.Provider
-                .CopyDeviceToHostAsync(hostData, DevicePointer, NumWords, Workspace.Stream, cancellationToken)
+                .CopyDeviceToHostAsync(hostData, DevicePointer, NumWords, Workspace.OperationStream, cancellationToken)
                 .ConfigureAwait(false);
             return BigIntExtensions.ToBigInteger(hostData.AsSpan(0, NumWords), isNegative);
         }
@@ -707,13 +764,25 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <param name="modulus">The modulus operand; a <see cref="GpuBigUInt"/> converts implicitly.</param>
     /// <returns>A new <see cref="GpuBigUInt"/> containing the modular inverse ($x \equiv \text{this}^{-1} \pmod{\text{modulus}}$).</returns>
     /// <exception cref="ArgumentException"><paramref name="modulus"/> and this instance do not belong to one <see cref="GpuWorkspace"/>.</exception>
-    public GpuBigUInt ModInverse(scoped GpuBigUIntView modulus)
+    public GpuBigUInt ModInverse(scoped GpuBigUIntView modulus) =>
+        CaptureGate.Run(Workspace, this, modulus,
+            static (self, modulus) => self.ModInverseCore(modulus));
+
+    private GpuBigUInt ModInverseCore(scoped GpuBigUIntView modulus)
     {
         // Before the result is allocated: the call below would throw and leave the allocation to the pool
         WorkspaceChecks.ThrowIfDifferent(Workspace, "this", modulus.Workspace, nameof(modulus));
         var result = new GpuBigUInt(Workspace, NumWords);
-        GpuBigIntMath.ModInverse(this, modulus, result);
-        return result;
+        try
+        {
+            GpuBigIntMath.ModInverse(this, modulus, result);
+            return result;
+        }
+        catch
+        {
+            result.Dispose();
+            throw;
+        }
     }
 
     /// <summary>
@@ -722,7 +791,11 @@ public readonly partial struct GpuBigUInt : IGpuBigUIntExpression, IGpuMathExpre
     /// <param name="divisor">The 32-bit unsigned scalar divisor.</param>
     /// <returns>A tuple containing the newly allocated quotient <see cref="GpuBigUInt"/> and the 32-bit remainder.</returns>
     /// <exception cref="DivideByZeroException">Thrown when <paramref name="divisor"/> is zero.</exception>
-    public (GpuBigUInt Quotient, uint Remainder) DivideByUInt32(uint divisor)
+    public (GpuBigUInt Quotient, uint Remainder) DivideByUInt32(uint divisor) =>
+        CaptureGate.Run(Workspace, this, divisor,
+            static (self, divisor) => self.DivideByUInt32Core(divisor));
+
+    private (GpuBigUInt Quotient, uint Remainder) DivideByUInt32Core(uint divisor)
     {
         var quotient = new GpuBigUInt(Workspace, NumWords);
         try

@@ -48,12 +48,14 @@ public readonly struct GpuBigIntExecutableGraph : IDisposable
     /// Launches the executable graph on the GPU and waits for completion.
     /// </summary>
     /// <exception cref="ObjectDisposedException">The graph, an operand or the target has been disposed.</exception>
+    /// <exception cref="NotSupportedException">You are capturing the workspace stream into a CUDA graph.</exception>
     public void Execute()
     {
         var handles = GetLiveHandles();
         handles.ThrowIfOperandFreed();
+        handles.ThrowIfCapturing();
         handles.CapturedGraph.Launch();
-        handles.Workspace.Provider.SynchronizeStream(handles.Workspace.Stream);
+        handles.Workspace.Provider.SynchronizeStream(handles.Workspace.OperationStream);
         handles.ReadSign();
     }
 
@@ -66,6 +68,7 @@ public readonly struct GpuBigIntExecutableGraph : IDisposable
     /// </param>
     /// <returns>A <see cref="ValueTask"/> that completes when the graph has finished.</returns>
     /// <exception cref="ObjectDisposedException">The graph, an operand or the target has been disposed.</exception>
+    /// <exception cref="NotSupportedException">You are capturing the workspace stream into a CUDA graph.</exception>
     /// <remarks>
     /// Does not allocate in steady state, unless the result's sign is decided on the device: it is read in a
     /// continuation after the wait. Disposing the graph while the task is pending is safe; the task completes and
@@ -80,16 +83,17 @@ public readonly struct GpuBigIntExecutableGraph : IDisposable
             return ValueTask.FromCanceled(cancellationToken);
         }
 
+        handles.ThrowIfCapturing();
         handles.CapturedGraph.Launch();
         return handles.HasDeviceSign
             ? CompleteAsync(handles, cancellationToken)
-            : handles.Workspace.Provider.SynchronizeStreamAsync(handles.Workspace.Stream, cancellationToken);
+            : handles.Workspace.Provider.SynchronizeStreamAsync(handles.Workspace.OperationStream, cancellationToken);
     }
 
     // The wait for the launch, then the read of a device sign (one word, after the stream is idle)
     private static async ValueTask CompleteAsync(GraphHandles handles, CancellationToken cancellationToken)
     {
-        await handles.Workspace.Provider.SynchronizeStreamAsync(handles.Workspace.Stream, cancellationToken)
+        await handles.Workspace.Provider.SynchronizeStreamAsync(handles.Workspace.OperationStream, cancellationToken)
             .ConfigureAwait(false);
 
         // Continuations run on pool threads, where the workspace context is not current
@@ -191,6 +195,9 @@ public readonly struct GpuBigIntExecutableGraph : IDisposable
                 }
             }
         }
+
+        public void ThrowIfCapturing() =>
+            CaptureGate.ThrowIfNotDirect(Workspace, "Executing a compiled graph launches it and waits for it");
 
         public void Destroy()
         {

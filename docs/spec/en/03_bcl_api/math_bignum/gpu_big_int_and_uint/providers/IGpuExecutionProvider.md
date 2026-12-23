@@ -989,6 +989,11 @@ The instantiated `cudaGraphExec_t` handle.
 `stream` _IntPtr_<br>
 The stream on which the graph should be queued.
 
+#### Exceptions
+
+`NotSupportedException`<br>
+`stream` is capturing a CUDA graph. A launch cannot be part of a capture. Launch the graph outside it.
+
 ## DestroyGraph(IntPtr, IntPtr)
 
 Releases and destroys the unmanaged CUDA Graph and executable graph instances.
