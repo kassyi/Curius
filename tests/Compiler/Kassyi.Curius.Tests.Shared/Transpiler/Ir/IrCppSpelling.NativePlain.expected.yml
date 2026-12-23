@@ -54956,12 +54956,34 @@
     "IrVariableReference/Parameter": {matched: 1}
   "ActiveMaskDirectLambdaKernels.LambdaCalledInMacroBodyKernel":
     "IrConstant/Literal": {matched: 2}
+  "ActiveMaskDirectLambdaKernels.LambdaHoldsCalledLambdaKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
   "ActiveMaskDirectLambdaKernels.LambdaHoldsClosureWithoutReadKernel":
     "IrBinary/Helper": {matched: 3}
     "IrBinary/Plain": {matched: 2}
     "IrConstant/Literal": {matched: 4}
     "IrElementReference/NullChecked": {unobservable: 1}
     "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaHoldsMacroBodyKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 5}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureInParenthesesKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureInUncheckedKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureKernel":
     "IrElementReference/NullChecked": {unobservable: 1}
@@ -54973,6 +54995,17 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureOfReaderKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ActiveMaskDirectLambdaKernels.LambdaWithWrappedBodyKernel":
+    "IrBinary/Helper": {matched: 6}
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 7}
+    "IrVariableReference/Parameter": {matched: 2}
   "ActiveMaskDirectLambdaKernels.PassedLambdaKernel":
     "IrBinary/Helper": {matched: 2}
     "IrBinary/Plain": {matched: 2, unobservable: 1}

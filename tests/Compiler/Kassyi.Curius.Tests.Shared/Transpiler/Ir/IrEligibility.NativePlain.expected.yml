@@ -16055,9 +16055,15 @@
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.DirectLambdaThroughCallersKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.DirectLambdaWithoutReadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaCalledInMacroBodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaHoldsCalledLambdaKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaHoldsClosureWithoutReadKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaHoldsMacroBodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureInParenthesesKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureInUncheckedKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureOfCallsKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaReturnsClosureOfReaderKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.LambdaWithWrappedBodyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.PassedLambdaKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.ReturnedCallerOfCallerKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Transpiler/Emission/ActiveMaskDirectLambdaKernels.cu.cs", method: "ActiveMaskDirectLambdaKernels.ReturnedCallerOfLambdaKernel", kind: "Kernel", count: 1}
