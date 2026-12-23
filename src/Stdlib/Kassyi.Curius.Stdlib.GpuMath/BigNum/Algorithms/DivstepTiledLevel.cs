@@ -76,8 +76,11 @@ internal sealed class DivstepTiledLevel
     /// <summary>The words of signed column sums a level of <paramref name="words"/> words needs (4 entries).</summary>
     public static int ColumnWords(int words) => 4 * ((2 * words) + 1) * 3;
 
-    /// <summary>The words each thread of the carry kernel takes, for <paramref name="columns"/> columns per output.</summary>
-    public static int CarryChunkWords(int columns) => Math.Max(32, (columns + 1023) / 1024);
+    /// <summary>
+    /// The words each thread of the carry kernel takes, for <paramref name="columns"/> columns per output: as few as fit
+    /// 1024 threads, since each thread composes its words one after another.
+    /// </summary>
+    public static int CarryChunkWords(int columns) => (columns + 1023) / 1024;
 
     private DivstepTreeKernels.AotContexts.DivstepTiled Context(
         int kind, GpuBigUInt matrices, GpuBigUInt windows, GpuBigUInt resolved, GpuBigUInt output) => new()
