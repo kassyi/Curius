@@ -34,7 +34,7 @@ internal class VectorNotExpression([TakesOwnership] IGpuBoolVectorExpression sou
         if (Capacity > 0)
         {
             GpuBigIntCmpKernels.LaunchVectorNotKernelPtr(result.Flags.ToProxy(), flags.ToProxy(), Capacity,
-                (uint)((Capacity + 255) / 256), 1, 1, 256, 1, 1, 0, workspace.Stream);
+                (uint)((Capacity + 255) / 256), 1, 1, 256, 1, 1, 0, workspace.OperationStream);
         }
 
         return new BoolVectorEvaluation(flags, result.Count);

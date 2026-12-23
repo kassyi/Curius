@@ -52,7 +52,7 @@ The GPU execution backend engine to utilize (`CuriusAot`).
 `useIsolatedContext` _Boolean_<br>
 Whether to create and use an isolated CUDA context (`cuCtxCreate_v2`) instead of the shared global context. The calls that Curius makes for itself (an allocation, such as a `GpuBigUInt` larger than every pooled buffer, a free, a wait for its own stream) are made in relaxed capture mode, so they work while any stream captures in global or thread-local mode.
 
-Three cases are not covered. A wait for the stream of this workspace while that stream captures cannot be recorded: an operation that reads a value back throws `NotSupportedException` or, where it has no check of its own, fails with the error of the driver and invalidates the capture. The first load of a module invalidates a capture. The launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds.
+Two cases are not covered. A wait for the stream of this workspace while that stream captures cannot be recorded: an operation that reads a value back throws `NotSupportedException`, and the capture goes on. The launch methods that Curius generates for kernels can call `cuStreamSynchronize`, `cuCtxSynchronize`, `cuMemAllocAsync` and `cuMemFreeAsync` directly, in Debug and Release builds.
 
 Which of them a launch method calls depends on its form, its arguments and its returned value, so call no generated launch method while another stream captures in global mode. A direct driver call of the user is affected too: a potentially unsafe call (an allocation, a free, or an event query) while a stream captures fails, and in a created context the driver currently ends the process with an access violation instead of returning `CUDA_ERROR_STREAM_CAPTURE_UNSUPPORTED` (NVIDIA bug 7081224).
 
@@ -153,7 +153,14 @@ public IntPtr Stream { get; }
 
 While GpuMath captures an internal graph (`GpuBigIntExpr.CompileToGraph` or wide `ModPow`), this property returns the capture's dedicated non-blocking stream to the capturing thread and always returns this workspace's own stream to other threads. The resulting graph replays on this workspace's stream.
 
-Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool. A capture started directly on this stream cannot be tracked: buffers freed during it stay parked until disposal. A size that the pool lacks is allocated from the driver, in relaxed capture mode. A copy from host memory (`GpuBigUInt.FromBigInteger` of a value other than zero, a constructor that takes an array) throws `NotSupportedException` during any capture, because the graph would keep the address of the host memory and not its words: create such values before the capture.
+Buffers freed during an internal capture belong to the graph and return to the pool when it is disposed; other threads using the workspace meanwhile go through the shared pool.
+
+While you capture this stream yourself, each GpuMath operation becomes one child graph node of your graph:
+
+- Every launch computes the operation from the values that its operands hold at that time.
+- An operation that needs a value of the device to go on (a comparison, a division, a square root, `Sum` or `Max` of a vector) throws `NotSupportedException`. So does one that copies host memory (`GpuBigUInt.FromBigInteger` of a value other than zero, a constructor that takes an array), because the graph would keep the address of the host memory and not its words: create such values before the capture. Your graph and the capture stay as they were, and the next operation can be recorded.
+- `CompileToGraph`, `EvaluateWithCudaGraph` and the launch of a compiled graph throw `NotSupportedException`: they wait for the device.
+- Buffers freed during your capture stay parked until the workspace is disposed, because your graph may still write them. A size that the pool lacks is allocated from the driver, in relaxed capture mode.
 
 ## Transcendental
 
@@ -257,7 +264,8 @@ public void ThrowIfDeviceErrors();
 A result did not fit in the buffer the caller chose, or an unsigned result was below zero (a domain error).
 
 `InvalidOperationException`<br>
-An on-device correction did not converge, or the workspace stream is capturing a CUDA graph, which cannot wait.
+An on-device correction did not converge, the workspace stream is capturing a CUDA graph, which cannot wait, or the
+workspace was created in the [other execution mode](#one-execution-mode-per-workspace).
 
 `AggregateException`<br>
 Both a domain error and a correction failure were reported.
@@ -289,6 +297,24 @@ using var y = new GpuBigUInt(b, 64);
 using var sum = new GpuBigUInt(a, 65);
 GpuBigIntMath.Add(x, y, sum); // ArgumentException: y is on another workspace
 ```
+
+### One Execution Mode per Workspace
+
+A workspace belongs to the mode it was created in: its numbers are in device memory on the GPU and in host memory in CPU
+fallback mode (`GpuKernelLoader.ForceCpuFallback`). In the other mode, `Provider`, `Stream`, `MemoryManager`,
+`ThrowIfDeviceErrors()`, the `ToProxy()` methods of the numbers and every operation on them throw
+`InvalidOperationException`.
+
+```csharp
+using var workspace = new GpuWorkspace(4096);   // on the GPU
+using var x = new GpuBigUInt(workspace, 64);
+GpuKernelLoader.ForceCpuFallback = true;
+x.ToBigInteger();                               // InvalidOperationException
+```
+
+- **Release**: `Dispose` of the workspace, its numbers and its graphs works in either mode.
+- **Not checked**: the provider methods that take only a pointer, and the providers of one processor
+  (`CSharpCpuBigIntProvider`, `KernelBasicMathHandler`, `KernelAdvancedMathHandler`) when they are called directly.
 
 **Thread Safety:** Instance members are thread-safe for allocation pooling and resource tracking.
 

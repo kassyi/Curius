@@ -10,5 +10,8 @@ internal interface IDeviceCountedBoolVector : IGpuBoolVectorExpression
 
     /// <inheritdoc />
     GpuBigUIntArrayView IGpuBoolVectorExpression.Evaluate(GpuWorkspace workspace) =>
-        DeviceCounted.Materialize(workspace, DeviceCounted.Evaluate(this, workspace));
+        CaptureGate.Run(workspace, this, workspace,
+            static (self, workspace) =>
+                DeviceCounted.Materialize(workspace, DeviceCounted.Evaluate(self, workspace)),
+            nameof(Evaluate));
 }

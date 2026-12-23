@@ -198,7 +198,6 @@ public partial class GpuBigIntVectorLinqExtensionsTests
         // mutant: VectorTakeExpression.MayThrow => false (SelectDivide(0).Take(2) returns 2)
         // mutant: VectorBinaryScalarExpressionBase without the vector in _inputsMayThrow (SelectDivide(0).SelectAdd(3))
         // mutant: VectorBinaryVectorExpressionBase without the right input in _inputsMayThrow (ZipAdd(SelectDivide(0)))
-        // mutant: the Zip MayThrow without `Capacity != _rightCapacity` (shorter.ZipAdd(values) counts 2)
         Assert.Equal(expectedError?.GetType(), countError?.GetType());
         Assert.Equal(expectedError?.GetType(), evaluateError?.GetType());
         if (expectedError is null)
@@ -250,20 +249,20 @@ public partial class GpuBigIntVectorLinqExtensionsTests
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
     [MemberData(nameof(ThrowingChainsInAGraph))]
-    public void CountInAGraph_ChainThatCanThrow_IsRefusedBeforeAnyWork(string chain)
+    public void CountInAGraph_ChainThatCanThrow_IsRefusedAndLeavesTheWorkspaceUsable(string chain)
     {
         using var values = CreateArray(s_countValues);
         using var three = CreateScalar(3);
         var vector = values.AsVectorizedEnumerable();
         var count = (chain == "SelectDivide(3)" ? vector.SelectDivide(three) : vector.SelectSqrt()).Count();
 
-        // The checks of the chain read the device, which a capture cannot record: one NotSupportedException before any
-        // work (the square root would otherwise invalidate the capture with a raw CUDA error), and the workspace still
+        // The checks of the chain read the device, which a capture cannot record: one NotSupportedException before the
+        // read reaches the driver (which would invalidate the capture and add a raw CUDA error), and the workspace still
         // counts the same chain without a graph.
-        // mutant: DeviceCounted.EvaluateIfMayThrow without ThrowIfCapturingChecks (SelectSqrt(): AggregateException
-        // with CudaErrorStreamCaptureUnsupported; SelectDivide(3): the NotSupportedException of the scalar zero test)
+        // mutant: CaptureGate.ThrowIfCannotRead without its throw (AggregateException with
+        // CudaErrorStreamCaptureUnsupported)
         var error = Assert.Throws<NotSupportedException>(() => count.CompileToGraph(Context));
-        Assert.StartsWith("The check of a division, a square root or the lengths of a counted vector", error.Message);
+        Assert.Contains("waits for a value that is read from the device", error.Message);
 
         using var again = values.AsVectorizedEnumerable().SelectSqrt().Count();
         using var result = again.Evaluate(Context);

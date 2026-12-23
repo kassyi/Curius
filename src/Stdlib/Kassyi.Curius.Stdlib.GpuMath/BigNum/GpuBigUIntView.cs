@@ -97,10 +97,15 @@ public readonly ref struct GpuBigUIntView
             return default;
         }
 
+        return CaptureGate.Run(Workspace, this, static self => self.ToOwnedCore());
+    }
+
+    private GpuBigUInt ToOwnedCore()
+    {
         var owned = new GpuBigUInt(Workspace, NumWords);
         try
         {
-            Workspace.Provider.CopyDeviceToDevice(owned.DevicePointer, DevicePointer, NumWords, Workspace.Stream);
+            Workspace.Provider.CopyDeviceToDevice(owned.DevicePointer, DevicePointer, NumWords, Workspace.OperationStream);
         }
         catch
         {
@@ -117,7 +122,11 @@ public readonly ref struct GpuBigUIntView
     /// <param name="destination">A view at least as wide as this view.</param>
     /// <exception cref="ArgumentException"><paramref name="destination"/> is narrower than this view.</exception>
     /// <exception cref="ArgumentException"><paramref name="destination"/> and this view do not belong to one <see cref="GpuWorkspace"/>.</exception>
-    public void CopyTo(scoped GpuBigUIntView destination)
+    public void CopyTo(scoped GpuBigUIntView destination) =>
+        CaptureGate.Run(Workspace, this, destination,
+            static (self, destination) => self.CopyToCore(destination));
+
+    private void CopyToCore(scoped GpuBigUIntView destination)
     {
         WorkspaceChecks.ThrowIfDifferent(Workspace, "this", destination.Workspace, nameof(destination));
         if (destination.NumWords < NumWords)
@@ -128,7 +137,7 @@ public readonly ref struct GpuBigUIntView
         }
 
         var provider = Workspace.Provider;
-        var stream = Workspace.Stream;
+        var stream = Workspace.OperationStream;
         provider.CopyDeviceToDevice(destination.DevicePointer, DevicePointer, NumWords, stream);
         if (destination.NumWords > NumWords)
         {
@@ -145,7 +154,15 @@ public readonly ref struct GpuBigUIntView
     /// proxy, and the raw pointer would leave the call without the generation check.
     /// </remarks>
     /// <returns>A native array proxy struct.</returns>
-    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = NumWords };
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public CuriusArrayProxy ToProxy()
+    {
+        Workspace?.ThrowIfExecutionModeChanged();
+        return new CuriusArrayProxy { Data = DevicePointer, Length = NumWords };
+    }
 
     /// <inheritdoc cref="GpuBigUInt.ToHostArray"/>
     public uint[] ToHostArray() => AsBorrowedBigUInt().ToHostArray();

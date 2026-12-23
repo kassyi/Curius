@@ -24,7 +24,7 @@ internal static partial class Ntt35ConvolutionLauncher
                 BuildRowResidues(buffers, buffers, m, m, maxBlocks: 1, isInverse, applyTwiddleAfter: false),
                 gridDimX: 1, gridDimY: PrimeRows, blockDimX: blockDim,
                 sharedMemBytes: (uint)((padLen + m) * 4),
-                hStream: workspace.Stream);
+                hStream: workspace.OperationStream);
             return;
         }
 
@@ -60,7 +60,7 @@ internal static partial class Ntt35ConvolutionLauncher
             BuildRowResidues(input, output, transformLength, currentL, maxBlocks, isInverse, applyTwiddleAfter),
             gridDimX: gridDim, gridDimY: PrimeRows, blockDimX: blockDim,
             sharedMemBytes: (uint)((padLen + currentL) * 4),
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
     }
 
     private static void LaunchFusedSquareNttHost(
@@ -147,7 +147,7 @@ internal static partial class Ntt35ConvolutionLauncher
                 BuildFusedMiddleSquareResidues(
                     input, output, transformLength, currentL, maxBlocks, applyTwiddleAfter),
                 gridDimX: gridDimX, gridDimY: PrimeRows, blockDimX: blockDim,
-                sharedMemBytes: sharedMemBytes, hStream: workspace.Stream);
+                sharedMemBytes: sharedMemBytes, hStream: workspace.OperationStream);
             return;
         }
 
@@ -155,7 +155,7 @@ internal static partial class Ntt35ConvolutionLauncher
             BuildFusedMiddleMultiplyResidues(
                 input, output, rightTransformed, transformLength, currentL, maxBlocks, applyTwiddleAfter),
             gridDimX: gridDimX, gridDimY: PrimeRows, blockDimX: blockDim,
-            sharedMemBytes: sharedMemBytes, hStream: workspace.Stream);
+            sharedMemBytes: sharedMemBytes, hStream: workspace.OperationStream);
     }
 
     // The blocks of one grid row. The launch has three rows, so the whole grid is PrimeRows times this count: a

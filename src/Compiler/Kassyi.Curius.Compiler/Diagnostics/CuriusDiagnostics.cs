@@ -10,7 +10,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics;
 /// **[AI AGENT INSTRUCTION]**
 /// Do NOT manually add new DiagnosticDescriptor properties to this file.
 /// This file is a partial class. All diagnostic rules are automatically generated at compile-time.
-/// To add or modify a diagnostic, edit the <c>diagnostics.yml</c> file in this directory.
+/// To add or modify a diagnostic, edit the <c>diagnostics.yml</c> file in this directory, or
+/// <c>provisional.yml</c> for a form that is stopped only until its issue is done.
 /// </remarks>
 public static partial class CuriusDiagnostics
 {

@@ -37,7 +37,7 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
     private readonly GpuBigUInt _secondFold;
     private readonly GpuBigUInt _foldBlockCarries;
     private readonly Ntt35ConvolutionLauncher.NttMultiplyScratch? _multiplyScratch;
-    private readonly Dictionary<int, (IntPtr Graph, IntPtr GraphExec)> _graphs = [];
+    private readonly Dictionary<int, CapturedStreamGraph> _graphs = [];
     private readonly IGpuGraphProvider _graphProvider;
     private bool _warmedUp;
 
@@ -114,13 +114,13 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
 
     public void Write(SquaringRegister register, ReadOnlySpan<uint> words) =>
         _workspace.Provider.CopyHostToDevice(_registers[(int)register].DevicePointer, words.ToArray(),
-            _modulus.Words, _workspace.Stream);
+            _modulus.Words, _workspace.OperationStream);
 
     public uint[] ReadCanonical(SquaringRegister register)
     {
         var words = new uint[_modulus.Words];
         _workspace.Provider.CopyDeviceToHost(words, _registers[(int)register].DevicePointer, _modulus.Words,
-            _workspace.Stream);
+            _workspace.OperationStream);
         _modulus.Canonicalize(words);
         return words;
     }
@@ -129,7 +129,7 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
     {
         var words = new uint[_modulus.Words];
         await _workspace.Provider
-            .CopyDeviceToHostAsync(words, _registers[(int)register].DevicePointer, _modulus.Words, _workspace.Stream,
+            .CopyDeviceToHostAsync(words, _registers[(int)register].DevicePointer, _modulus.Words, _workspace.OperationStream,
                 cancellationToken)
             .ConfigureAwait(false);
         _modulus.Canonicalize(words);
@@ -138,7 +138,7 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
 
     public void Copy(SquaringRegister destination, SquaringRegister source) =>
         _workspace.Provider.CopyDeviceToDevice(_registers[(int)destination].DevicePointer,
-            _registers[(int)source].DevicePointer, _modulus.Words, _workspace.Stream);
+            _registers[(int)source].DevicePointer, _modulus.Words, _workspace.OperationStream);
 
     public void SquareState(int count)
     {
@@ -166,10 +166,10 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
         {
             var length = Math.Min(count, MaxGraphLength);
             var repeats = count / length;
-            var graphExec = GetOrCaptureGraph(length);
+            var graph = GetOrCaptureGraph(length);
             for (var r = 0; r < repeats; r++)
             {
-                _graphProvider.LaunchGraph(graphExec, _workspace.Stream);
+                graph.Launch();
             }
 
             count -= length * repeats;
@@ -206,22 +206,23 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
         Fold(_registers[(int)target]);
     }
 
-    public void Synchronize() => _workspace.Provider.SynchronizeStream(_workspace.Stream);
+    public void Synchronize() => _workspace.Provider.SynchronizeStream(_workspace.OperationStream);
 
     public ValueTask SynchronizeAsync(CancellationToken cancellationToken) =>
-        _workspace.Provider.SynchronizeStreamAsync(_workspace.Stream, cancellationToken);
+        _workspace.Provider.SynchronizeStreamAsync(_workspace.OperationStream, cancellationToken);
 
     public void Dispose()
     {
         // Each graph leaves the cache before it is destroyed, so a second Dispose never destroys it again; a failure is
         // reported after everything else is released.
+        using var ownMode = _workspace.EnterOwnExecutionMode();
         List<Exception>? errors = null;
         foreach (var length in new List<int>(_graphs.Keys))
         {
-            _graphs.Remove(length, out var entry);
+            _graphs.Remove(length, out var graph);
             try
             {
-                _graphProvider.DestroyGraph(entry.Graph, entry.GraphExec);
+                graph?.Dispose();
             }
             catch (Exception ex)
             {
@@ -359,7 +360,7 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
             new FoldBuffers(_product, _firstFold, _secondFold, residue, _foldBlockCarries),
             _modulus,
             FoldBlockSize,
-            _workspace.Stream);
+            _workspace.OperationStream);
     }
 
     // CPU fallback memory is host memory (Marshal.AllocHGlobal), so the reference fold reads and writes it directly.
@@ -372,60 +373,30 @@ internal sealed class QuadraticDeviceModulus : ISquaringModulus
 
     /// <summary>Returns the graph that squares the state <paramref name="length"/> times, capturing it on first use.</summary>
     /// <exception cref="InvalidOperationException">The capture produced no graph.</exception>
-    private IntPtr GetOrCaptureGraph(int length)
+    private CapturedStreamGraph GetOrCaptureGraph(int length)
     {
         if (_graphs.TryGetValue(length, out var cached))
         {
-            return cached.GraphExec;
+            return cached;
         }
 
-        var provider = _graphProvider;
-        var stream = _workspace.Stream;
-        provider.BeginCapture(stream);
-        try
+        var graph = CapturedStreamGraph.Capture(_workspace, () =>
         {
             for (var i = 0; i < length; i++)
             {
                 CaptureFault?.Invoke(i);
                 SquareOnce(SquaringRegister.State);
             }
-        }
-        catch (Exception captureError)
-        {
-            // End the capture so that the stream works again, and release the partial graph, then report the
-            // original error (with the cleanup error, if the cleanup fails too).
-            try
-            {
-                provider.DestroyGraph(provider.EndCapture(stream), IntPtr.Zero);
-            }
-            catch (Exception cleanupError)
-            {
-                throw new AggregateException(captureError, cleanupError);
-            }
-
-            throw;
-        }
-
-        var graph = provider.EndCapture(stream);
-        if (graph == IntPtr.Zero)
+        }, _graphProvider);
+        if (graph.IsEmpty)
         {
             // Returning here would silently run fewer squarings than requested (#647).
+            graph.Dispose();
             throw new InvalidOperationException(
                 $"Capturing {length} squarings on the GPU workspace stream produced no CUDA Graph.");
         }
 
-        var graphExec = IntPtr.Zero;
-        try
-        {
-            graphExec = provider.InstantiateGraph(graph);
-        }
-        catch
-        {
-            provider.DestroyGraph(graph, graphExec);
-            throw;
-        }
-
-        _graphs.Add(length, (graph, graphExec));
-        return graphExec;
+        _graphs.Add(length, graph);
+        return graph;
     }
 }

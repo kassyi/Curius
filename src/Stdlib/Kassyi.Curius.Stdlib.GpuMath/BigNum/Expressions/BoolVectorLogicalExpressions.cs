@@ -5,7 +5,7 @@ internal class VectorLogicalExpression(
     [TakesOwnership] IGpuBoolVectorExpression right,
     bool isAnd) : IGpuBoolVectorExpression, IBoolVectorOperator
 {
-    private readonly VectorShape _shape = VectorShape.Of(left);
+    private readonly VectorShape _shape = VectorShape.Paired(VectorShape.Of(left), VectorShape.Of(right));
 
     // The capacity of the right input, for the length check before anything is evaluated
     private readonly int _rightCapacity = right.Capacity;
@@ -60,12 +60,12 @@ internal class VectorLogicalExpression(
         if (isAnd)
         {
             GpuBigIntCmpKernels.LaunchVectorAndKernelPtr(leftFlags.ToProxy(), rightFlags.ToProxy(), flags.ToProxy(),
-                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.Stream);
+                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.OperationStream);
         }
         else
         {
             GpuBigIntCmpKernels.LaunchVectorOrKernelPtr(leftFlags.ToProxy(), rightFlags.ToProxy(), flags.ToProxy(),
-                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.Stream);
+                Capacity, gridDimX, 1, 1, 256, 1, 1, 0, workspace.OperationStream);
         }
     }
 
