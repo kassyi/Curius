@@ -65,8 +65,9 @@ internal static class MacroExpansionSyntax
         body switch
         {
             BlockSyntax block => block,
+            // The statement has the span of the expression, not of the macro call: it is the statement the IR plans
             ExpressionSyntax expr => SyntaxFactory.Block(
-                SyntaxFactory.ExpressionStatement(expr).WithAdditionalAnnotations(annotations)
+                SyntaxFactory.ExpressionStatement(expr).WithOriginalSpanFrom(expr)
             ).WithAdditionalAnnotations(annotations),
             StatementSyntax stmt => SyntaxFactory.Block(stmt).WithAdditionalAnnotations(annotations),
             _ => throw new InvalidOperationException($"Cannot expand a ForUnroll body of kind '{body.Kind()}'.")

@@ -5,7 +5,8 @@ internal enum DeconstructionTargetKind
 {
     /// <summary>
     /// Nothing is evaluated before the value: a local, a parameter, a field of one, a discard, a declaration or a
-    /// property without a receiver part.
+    /// property without a receiver part. A ref variable that a later target or the value binds to another variable is
+    /// still bound to a reference first (<see cref="SpilledArguments.IsReboundLater"/>).
     /// </summary>
     InPlace,
 
@@ -20,6 +21,13 @@ internal enum DeconstructionTargetKind
     /// a reference before the value, where the form keeps references.
     /// </summary>
     Reference,
+
+    /// <summary>
+    /// A setter on a variable that a span indexer or a call selects (<c>span[i].P</c>): the variable is bound to a
+    /// reference before the value, and the indices of an indexer are evaluated after it. Only
+    /// <see cref="DeconstructionTargets.ClassifyRebinding"/> gives it.
+    /// </summary>
+    SetterOnReference,
 
     /// <summary>A tuple of targets: its leaves are classified one by one.</summary>
     Nested,
@@ -52,11 +60,56 @@ internal static class DeconstructionTargets
             IdentifierNameSyntax name => ClassifyName(name, model),
             MemberAccessExpressionSyntax or ElementAccessExpressionSyntax or InvocationExpressionSyntax
                 or ConditionalExpressionSyntax => ClassifyLocation(target, leaf, model),
+            // (r = ref p) is the variable that r names after it
+            AssignmentExpressionSyntax { Right: RefExpressionSyntax } => ClassifyLocation(target, leaf, model),
             PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } =>
                 ClassifyLocation(target, leaf, model),
             _ => DeconstructionTargetKind.Unknown
         };
     }
+
+    /// <summary>
+    /// The kind of <paramref name="target"/>, a target of an assignment that holds a ref assignment, on the stack models:
+    /// <see cref="Classify"/>, and the setters that it does not know. One on the variable that a ref assignment yields
+    /// (<c>(r = ref p).P</c>) has parts, and one on a variable selected by reference (<c>span[i].P</c>) is a
+    /// <see cref="DeconstructionTargetKind.SetterOnReference"/>.
+    /// </summary>
+    public static DeconstructionTargetKind ClassifyRebinding(ExpressionSyntax target, SemanticModel model)
+    {
+        var kind = Classify(target, model);
+        if (kind != DeconstructionTargetKind.Unknown)
+        {
+            return kind;
+        }
+
+        if (IsThroughRefAssignment(target))
+        {
+            return DeconstructionTargetKind.ValueParts;
+        }
+
+        return AccessorReceiver(target.UnwrapParenthesesAndNullForgiving(), model) is { } receiver &&
+               SpilledArguments.SelectsByReference(receiver, model)
+            ? DeconstructionTargetKind.SetterOnReference
+            : DeconstructionTargetKind.Unknown;
+    }
+
+    /// <summary>
+    /// The receiver of <paramref name="target"/>, a property or an indexer without its wrappers, or
+    /// <see langword="null"/> when it is not one or has no receiver.
+    /// </summary>
+    public static ExpressionSyntax? AccessorReceiver(ExpressionSyntax target, SemanticModel model) => target switch
+    {
+        MemberAccessExpressionSyntax member when model.GetSymbol(member) is IPropertySymbol => member.Expression,
+        ElementAccessExpressionSyntax element when model.GetSymbol(element) is IPropertySymbol => element.Expression,
+        _ => null
+    };
+
+    /// <summary>
+    /// Whether <paramref name="location"/> already goes through the references and temporaries of
+    /// <see cref="ConditionalEvaluationRewriter"/>.
+    /// </summary>
+    public static bool IsBound(ExpressionSyntax location) =>
+        location.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind);
 
     /// <summary>
     /// The targets of <paramref name="targets"/> that are not tuples, in the order C# evaluates them: nested tuples are
@@ -92,7 +145,8 @@ internal static class DeconstructionTargets
     /// value: a deconstruction whose leaves all have a kind that the rewriter handles. A stack body that reaches
     /// <c>Warp.ActiveMask()</c> keeps the C# order for such an assignment, so the analyzer accepts a reference target
     /// there (CURI0062), unless a split runs only on one branch of the value: <see cref="ConditionalEvaluationRewriter"/>
-    /// moves it in front of the statement before the targets are bound.
+    /// moves it in front of the statement, and binds the targets before it only when the assignment holds a ref
+    /// assignment.
     /// </summary>
     public static bool BindsBeforeValue(AssignmentExpressionSyntax assignment, SemanticModel model)
     {
@@ -112,6 +166,30 @@ internal static class DeconstructionTargets
         }
 
         return true;
+    }
+
+    // (r = ref p).A.B[i], where only fields, properties and elements stand after the ref assignment
+    private static bool IsThroughRefAssignment(ExpressionSyntax target)
+    {
+        while (true)
+        {
+            switch (target.UnwrapParenthesesAndNullForgiving())
+            {
+                case MemberAccessExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SimpleMemberAccessExpression
+                } member:
+                    target = member.Expression;
+                    continue;
+                case ElementAccessExpressionSyntax element:
+                    target = element.Expression;
+                    continue;
+                case AssignmentExpressionSyntax { Right: RefExpressionSyntax }:
+                    return true;
+                default:
+                    return false;
+            }
+        }
     }
 
     private static void CollectLeaves(TupleExpressionSyntax tuple, ImmutableArray<ExpressionSyntax>.Builder leaves)
@@ -170,14 +248,7 @@ internal static class DeconstructionTargets
     private static DeconstructionTargetKind ClassifyAccessor(ExpressionSyntax target, ExpressionSyntax leaf,
         SemanticModel model)
     {
-        var receiver = target switch
-        {
-            MemberAccessExpressionSyntax member when model.GetSymbol(member) is IPropertySymbol => member.Expression,
-            ElementAccessExpressionSyntax element when model.GetSymbol(element) is IPropertySymbol =>
-                element.Expression,
-            _ => null
-        };
-        if (receiver is null || SpilledArguments.SelectsByReference(receiver, model))
+        if (AccessorReceiver(target, model) is not { } receiver || SpilledArguments.SelectsByReference(receiver, model))
         {
             return DeconstructionTargetKind.Unknown;
         }
