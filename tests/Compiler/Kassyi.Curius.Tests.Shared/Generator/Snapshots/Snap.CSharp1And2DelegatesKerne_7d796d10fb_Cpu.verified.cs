@@ -650,14 +650,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "AnonymousMethodBasicKernels.AnonymousMethodBasicKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -667,19 +661,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -706,32 +699,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("AnonymousMethodBasicKernels.AnonymousMethodBasicKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -739,11 +730,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -757,7 +748,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -990,14 +980,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AnonymousMethodBasicKernels.AnonymousMethodBasicAfterBarrierKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "AnonymousMethodBasicKernels.AnonymousMethodBasicAfterBarrierKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -1007,19 +991,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -1046,32 +1029,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodBasicKernels__AnonymousMethodBasicAfterBarrierKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("AnonymousMethodBasicKernels.AnonymousMethodBasicAfterBarrierKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -1079,11 +1060,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -1097,7 +1078,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -1437,14 +1417,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "AnonymousMethodCaptureKernels.AnonymousMethodCaptureKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -1454,19 +1428,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -1493,32 +1466,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("AnonymousMethodCaptureKernels.AnonymousMethodCaptureKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -1526,11 +1497,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -1544,7 +1515,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -1777,14 +1747,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AnonymousMethodCaptureKernels.AnonymousMethodCaptureAfterBarrierKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "AnonymousMethodCaptureKernels.AnonymousMethodCaptureAfterBarrierKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -1794,19 +1758,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -1833,32 +1796,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodCaptureKernels__AnonymousMethodCaptureAfterBarrierKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("AnonymousMethodCaptureKernels.AnonymousMethodCaptureAfterBarrierKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -1866,11 +1827,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -1884,7 +1845,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -2245,14 +2205,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "AnonymousMethodOutRefKernels.AnonymousMethodOutRefKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -2262,19 +2216,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -2301,32 +2254,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("AnonymousMethodOutRefKernels.AnonymousMethodOutRefKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -2334,11 +2285,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -2352,7 +2303,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -2585,14 +2535,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("AnonymousMethodOutRefKernels.AnonymousMethodOutRefAfterBarrierKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "AnonymousMethodOutRefKernels.AnonymousMethodOutRefAfterBarrierKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -2602,19 +2546,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -2641,32 +2584,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__AnonymousMethodOutRefKernels__AnonymousMethodOutRefAfterBarrierKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("AnonymousMethodOutRefKernels.AnonymousMethodOutRefAfterBarrierKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -2674,11 +2615,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -2692,7 +2633,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -3003,14 +2943,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "DelegateFuncKernels.DelegateFuncKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -3020,19 +2954,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -3059,32 +2992,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("DelegateFuncKernels.DelegateFuncKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -3092,11 +3023,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -3110,7 +3041,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -3343,14 +3273,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("DelegateFuncKernels.DelegateFuncAfterBarrierKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "DelegateFuncKernels.DelegateFuncAfterBarrierKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -3360,19 +3284,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -3399,32 +3322,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateFuncKernels__DelegateFuncAfterBarrierKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("DelegateFuncKernels.DelegateFuncAfterBarrierKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -3432,11 +3353,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -3450,7 +3371,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -3699,14 +3619,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "DelegateGroupConversionCallKernels.DelegateGroupConversionCallKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -3716,19 +3630,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -3755,32 +3668,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("DelegateGroupConversionCallKernels.DelegateGroupConversionCallKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -3788,11 +3699,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -3806,7 +3717,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -4005,14 +3915,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "DelegateGroupConversionCallKernels.DelegateGroupConversionCallCallKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -4022,19 +3926,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -4061,32 +3964,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateGroupConversionCallKernels__DelegateGroupConversionCallCallKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("DelegateGroupConversionCallKernels.DelegateGroupConversionCallCallKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -4094,11 +3995,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -4112,7 +4013,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -4359,14 +4259,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "DelegateNullCompareKernels.DelegateNullCompareKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -4376,19 +4270,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -4415,32 +4308,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("DelegateNullCompareKernels.DelegateNullCompareKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -4448,11 +4339,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -4466,7 +4357,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -4665,14 +4555,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "DelegateNullCompareKernels.DelegateNullCompareCallKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int32* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -4682,19 +4566,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -4721,32 +4604,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__DelegateNullCompareKernels__DelegateNullCompareCallKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("DelegateNullCompareKernels.DelegateNullCompareCallKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -4754,11 +4635,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -4772,7 +4653,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -5112,14 +4992,8 @@ return;
 }
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "GenericDelegateFuncKernels.GenericDelegateFuncKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int64* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -5129,19 +5003,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int64), sizeof(global::System.Int64), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -5168,32 +5041,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("GenericDelegateFuncKernels.GenericDelegateFuncKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -5201,11 +5072,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -5219,7 +5090,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }
@@ -5452,14 +5322,8 @@ long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.Ch
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("GenericDelegateFuncKernels.GenericDelegateFuncAfterBarrierKernel", "it reaches Gpu.SyncThreads(), and the C# execution runs one GPU thread at a time");
 if (global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ShouldUseManagedExecution(__curius_module.NativeLibraryPath))
 {
-int __curius_context_count = global::Kassyi.Curius.Runtime.LaunchLimits.GetManagedContextCount(__curius_launch_block_count, blockDimX, blockDimY, blockDimZ, "GenericDelegateFuncKernels.GenericDelegateFuncAfterBarrierKernel");
-int __curius_total_blocks = (int)__curius_launch_block_count;
 int __curius_threads_per_block = (int)(blockDimX * blockDimY * blockDimZ);
-__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel[__curius_context_count];
-for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
-{
-__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel();
-}
+__curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel[] __curius_contexts = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel[__curius_threads_per_block];
 bool[] __curius_thread_at_block_barrier = new bool[__curius_contexts.Length];
 fixed (global::System.Int64* __curius_race_pin_0 = o)
 fixed (global::System.Int32* __curius_race_pin_1 = a)
@@ -5469,19 +5333,18 @@ global::System.ReadOnlySpan<global::Kassyi.Curius.Core.ManagedRaceRange> __curiu
 new((global::System.IntPtr)__curius_race_pin_0, (global::System.IntPtr)(o?.Length ?? 0) * sizeof(global::System.Int64), sizeof(global::System.Int64), "o"),
 new((global::System.IntPtr)__curius_race_pin_1, (global::System.IntPtr)(a?.Length ?? 0) * sizeof(global::System.Int32), sizeof(global::System.Int32), "a")
 ];
-global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_total_blocks, sharedMemBytes, false, __curius_race_ranges);
+global::Kassyi.Curius.Core.ManagedGpuContext.InitializeGrid(__curius_launch_block_count, sharedMemBytes, false, __curius_race_ranges);
 global::System.Runtime.ExceptionServices.ExceptionDispatchInfo? __curius_first_failure = null;
-bool __curius_any_grid_active = true;
 try
 {
-while (__curius_any_grid_active)
+for (long __curius_block_index = 0; __curius_block_index < __curius_launch_block_count; __curius_block_index++)
 {
-__curius_any_grid_active = false;
-for (int __curius_block_index = 0; __curius_block_index < __curius_total_blocks; __curius_block_index++)
+(int __curius_bx, int __curius_by, int __curius_bz) = global::Kassyi.Curius.Runtime.LaunchLimits.GetBlockIndex(__curius_block_index, gridDimX, gridDimY);
+for (int __curius_context_index = 0; __curius_context_index < __curius_contexts.Length; __curius_context_index++)
 {
-int __curius_bx = __curius_block_index % (int)gridDimX;
-int __curius_by = (__curius_block_index / (int)gridDimX) % (int)gridDimY;
-int __curius_bz = __curius_block_index / (int)(gridDimX * gridDimY);
+__curius_contexts[__curius_context_index] = new __curius_context_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel();
+}
+global::System.Array.Clear(__curius_thread_at_block_barrier);
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = true;
 try
 {
@@ -5508,32 +5371,30 @@ int __curius_tz = __curius_thread_index / (int)(blockDimX * blockDimY);
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxX = __curius_tx;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxY = __curius_ty;
 global::Kassyi.Curius.Core.ManagedGpuContext.ThreadIdxZ = __curius_tz;
-int __curius_linear_tid = __curius_block_index * __curius_threads_per_block + __curius_thread_index;
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_any_grid_active = true;
 try
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested = false;
 global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested = false;
-__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel(o, a, __curius_contexts[__curius_linear_tid]);
+__curius_statemachine_Kassyi__Curius__Tests__Shared__LanguageFeatures__CSharp1And2__GenericDelegateFuncKernels__GenericDelegateFuncAfterBarrierKernel(o, a, __curius_contexts[__curius_thread_index]);
 if (global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncRequested)
 {
 throw global::Kassyi.Curius.Core.ManagedGpuContext.GridSyncInKernelThatIsNotCooperative("GenericDelegateFuncKernels.GenericDelegateFuncAfterBarrierKernel");
 }
 if (global::Kassyi.Curius.Core.ManagedGpuContext.BlockBarrierRequested)
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = true;
+__curius_thread_at_block_barrier[__curius_thread_index] = true;
 }
 }
 catch (global::System.Exception __curius_failure)
 {
 __curius_first_failure ??= global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(__curius_failure);
 global::Kassyi.Curius.Core.ManagedGpuContext.ResetTypeKeyScope();
-__curius_contexts[__curius_linear_tid].__curius_state = -1;
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_contexts[__curius_thread_index].__curius_state = -1;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 }
-if (__curius_contexts[__curius_linear_tid].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_contexts[__curius_thread_index].__curius_state != -1 && !__curius_thread_at_block_barrier[__curius_thread_index])
 {
 __curius_any_block_active = true;
 }
@@ -5541,11 +5402,11 @@ __curius_any_block_active = true;
 }
 if (!__curius_any_block_active)
 {
-for (int __curius_linear_tid = __curius_block_index * __curius_threads_per_block; __curius_linear_tid < (__curius_block_index + 1) * __curius_threads_per_block; __curius_linear_tid++)
+for (int __curius_thread_index = 0; __curius_thread_index < __curius_threads_per_block; __curius_thread_index++)
 {
-if (__curius_thread_at_block_barrier[__curius_linear_tid])
+if (__curius_thread_at_block_barrier[__curius_thread_index])
 {
-__curius_thread_at_block_barrier[__curius_linear_tid] = false;
+__curius_thread_at_block_barrier[__curius_thread_index] = false;
 __curius_any_block_active = true;
 }
 }
@@ -5559,7 +5420,6 @@ global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_barrier();
 finally
 {
 global::Kassyi.Curius.Core.ManagedGpuContext.IsActive = false;
-}
 }
 }
 }

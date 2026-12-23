@@ -156,7 +156,7 @@ public class Ntt35FusedConvolutionPropertyTests
             // mutant below turns one prime's blocks, buffer or modulus wrong; the tests that went red are in brackets
             // (words = operand words of FusedSquareAndMultiply_AcrossThresholdsAnd96BitSlices; Carry35, Unpack35 and
             // MillionPoint are the other tests of this class).
-            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessSharedRow `gridDimY: PrimeRows` -> `gridDimY: 1` [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
+            // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessSharedRowRange `gridDimY: PrimeRows` -> `gridDimY: 1` [words 281, 561, 1121, 16384; Carry35, Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs:LaunchTablelessNttHost `gridDimY: PrimeRows` -> `gridDimY: 1` [words 1, 26, 64, 280]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the square launch set to 1 [Square: words 1 to 16384; Unpack35, MillionPoint]
             // mutant: Ntt35ConvolutionLauncher.Transform.cs LaunchFusedMiddle gridDimY of the product launch set to 1 [Multiply(x,x): words 1 to 16384; Carry35]
