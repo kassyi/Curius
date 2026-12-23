@@ -24585,6 +24585,9 @@
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
 "Layout/UnalignedInArgumentKernels.cu.cs":
+  "UnalignedInArgumentKernels.AddTo":
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "UnalignedInArgumentKernels.InArgumentAcrossABarrierKernel":
     "IrBinary/Helper": {matched: 2, unobservable: 1}
     "IrConstant/Literal": {matched: 2}
@@ -24600,6 +24603,11 @@
     "IrPropertyReference/CheckedArrayLength": {matched: 1}
     "IrVariableReference/Local": {matched: 9}
     "IrVariableReference/Parameter": {matched: 8}
+  "UnalignedInArgumentKernels.NaturalOffsetKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
   "UnalignedInArgumentKernels.Sum":
     "IrBinary/Helper": {matched: 4}
     "IrConstant/Literal": {matched: 2}
@@ -41443,6 +41451,14 @@
   "CURI_30_SyncGridCooperativeSadPath.NonCooperativeKernelWithSyncGrid":
     "IrConstant/Literal": {matched: 1}
 "TestCases/Analyzers/UnalignedReference.cu.cs":
+  "UnalignedReference.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "UnalignedReference.AddOperands":
+    "IrBinary/Helper": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/RefParameter": {matched: 3}
   "UnalignedReference.AddPacked":
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
@@ -41467,17 +41483,43 @@
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "UnalignedReference.Bump":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "UnalignedReference.CopyIsVisibleKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 4}
+  "UnalignedReference.InlineStorageKernel":
+    "IrConstant/Literal": {matched: 1}
+  "UnalignedReference.NaturalOffsetKernel":
+    "IrConstant/Literal": {matched: 11}
+    "IrElementReference/NullChecked": {matched: 6}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 6}
+  "UnalignedReference.OperatorOperandKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrFieldReference/Field": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
   "UnalignedReference.PackedByFourKernel":
     "IrConstant/Literal": {matched: 3}
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
   "UnalignedReference.PointerKernel":
     "IrConstant/Literal": {matched: 1}
+  "UnalignedReference.Poll":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
   "UnalignedReference.RefLocalKernel":
     "IrBinary/Plain": {matched: 1}
     "IrConstant/Literal": {matched: 9}
     "IrElementReference/NullChecked": {matched: 5}
     "IrVariableReference/Parameter": {matched: 5}
+  "UnalignedReference.Same":
+    "IrVariableReference/RefParameter": {matched: 1}
   "UnalignedReference.Select":
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
@@ -41493,6 +41535,12 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
     "IrVariableReference/RefParameter": {matched: 1}
+  "UnalignedReference.WrittenByAnotherOperandKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 10}
+    "IrElementReference/NullChecked": {matched: 10}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 13}
 "TestCases/Analyzers/UnmappedMathMembers.cs":
   "UnmappedMathMembers.UnmappedMathKernel":
     "IrBinary/Plain": {unobservable: 1}

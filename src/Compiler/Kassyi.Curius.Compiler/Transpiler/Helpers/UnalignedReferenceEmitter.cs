@@ -109,15 +109,10 @@ internal static class UnalignedReferenceEmitter
                     _ => false,
                 };
 
-            case BinaryExpressionSyntax binary:
-                return Interferes(binary.Left == operand ? binary.Right : binary.Left);
-
-            case AssignmentExpressionSyntax assignment:
-                return Interferes(assignment.Left == operand ? assignment.Right : assignment.Left);
-
             default:
-                // The operand of a unary operator or a conversion is the only one
-                return false;
+                // The other operands are not known. An operator macro does not come here: its function writes the
+                // result through a reference, so IsReadOnlyByCallee refuses the copy
+                return true;
         }
 
         bool Interferes(ExpressionSyntax other)

@@ -130,8 +130,8 @@ public static partial class UnalignedReference
     {
         public int Value;
 
-        public static Operand operator +(in Operand left, in Operand right) =>
-            new Operand { Value = left.Value + right.Value };
+        [GpuOperatorMacro(typeof(UnalignedReference), nameof(AddOperands))]
+        public static Operand operator +(in Operand left, in Operand right) => throw new GpuOnlyException();
     }
 
     [StructLayout(LayoutKind.Sequential, Pack = 1)]
@@ -148,25 +148,28 @@ public static partial class UnalignedReference
     public static int Bump(Packed[] data) => data[0].Value += 1;
 
     [GpuDeviceFunction]
-    public static Operand BumpOperand(PackedOperand[] data)
-    {
-        data[0].Operand.Value += 1;
-        return new Operand { Value = 1 };
-    }
+    public static void AddOperands(ref Operand result, in Operand left, in Operand right) =>
+        result.Value = left.Value + right.Value;
 
     // Another operand of the call writes the member, which C# reads in the callee, after it
     [GpuKernel]
-    public static void WrittenByAnotherOperandKernel(Packed[] data, PackedOperand[] operands, int[] log)
+    public static void WrittenByAnotherOperandKernel(Packed[] data, int[] log)
     {
         log[0] = Add(in data[0].Value, Bump(data));
         log[1] = Add(data[0].Value, Bump(data));
         log[2] = Add(right: Bump(data), left: in data[0].Value);
-        log[3] = (operands[0].Operand + BumpOperand(operands)).Value;
-        log[4] = (BumpOperand(operands) + operands[0].Operand).Value;
-        operands[0].Operand += BumpOperand(operands);
         // Nothing is written: a copy is passed
-        log[5] = Add(in data[0].Value, data[0].Value + log[4]);
-        log[6] = (operands[0].Operand + operands[0].Operand).Value;
+        log[3] = Add(in data[0].Value, data[0].Value + log[4]);
+    }
+
+    // The function of an operator macro writes the result through a reference, so an operand is never a copy
+    [GpuKernel]
+    public static void OperatorOperandKernel(PackedOperand[] operands, int[] log)
+    {
+        Operand one = default;
+        one.Value = 1;
+        one = operands[0].Operand + one;
+        log[0] = one.Value;
     }
 
     public struct Flag

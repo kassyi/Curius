@@ -39,18 +39,16 @@ public class UnalignedReferenceDiagnosticsTests
                 (Analyzer, 98, 29, 98, 42), // data[0].Value
                 (Analyzer, 105, 21, 105, 33), // data[0].Wide
                 (Analyzer, 111, 19, 111, 30), // data->Value
-                (Analyzer, 161, 25, 161, 38), // data[0].Value
-                (Analyzer, 162, 22, 162, 35), // data[0].Value
-                (Analyzer, 163, 50, 163, 63), // data[0].Value
-                (Analyzer, 164, 19, 164, 38), // operands[0].Operand
-                (Analyzer, 165, 43, 165, 62), // operands[0].Operand
-                (Analyzer, 166, 9, 166, 28), // operands[0].Operand
-                (Analyzer, 194, 26, 194, 39), // flags[0].Flag
-                (Analyzer, 195, 26, 195, 39), // data[0].Value
-                (Analyzer, 220, 19, 220, 31), // odd[1].First
-                (Analyzer, 222, 19, 222, 26), // local.Y
-                (Analyzer, 237, 19, 237, 39), // buffers[0].Values[1]
-                (Analyzer, 238, 37, 238, 50), // data[0].Cells
+                (Analyzer, 158, 25, 158, 38), // data[0].Value
+                (Analyzer, 159, 22, 159, 35), // data[0].Value
+                (Analyzer, 160, 50, 160, 63), // data[0].Value
+                (Analyzer, 171, 15, 171, 34), // operands[0].Operand
+                (Analyzer, 197, 26, 197, 39), // flags[0].Flag
+                (Analyzer, 198, 26, 198, 39), // data[0].Value
+                (Analyzer, 223, 19, 223, 31), // odd[1].First
+                (Analyzer, 225, 19, 225, 26), // local.Y
+                (Analyzer, 240, 19, 240, 39), // buffers[0].Values[1]
+                (Analyzer, 241, 37, 241, 50), // data[0].Cells
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }
