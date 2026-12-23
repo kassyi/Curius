@@ -127,28 +127,47 @@ internal static class DynamicSharedMemoryEmitter
 
     /// <summary>
     /// Writes the CUDA declaration of a dynamic <c>SharedMemory&lt;T&gt;</c>:
-    /// <c>&lt;T&gt;* &lt;name&gt; = (&lt;T&gt;*)__curius_dsmem_place&lt;&lt;scope&gt;Slot&lt;&lt;site key&gt;&gt;&gt;(__curius_dsmem, (unsigned long long)(long long)(&lt;n&gt;) * sizeof(&lt;T&gt;), __CURIUS_DSMEM_ALIGN(&lt;T&gt;));</c>
+    /// <c>&lt;T&gt;* &lt;name&gt; = &lt;placement&gt;;</c> (<see cref="AppendPlacement"/>).
     /// </summary>
-    /// <remarks>
-    /// [WHY] The count is widened through <c>long long</c>, so a negative count becomes a size of at least 2^63 bytes,
-    /// beyond any <c>sharedMemBytes</c>. <c>__curius_dsmem_place</c> compares that size with <c>sharedMemBytes</c>
-    /// before it adds the offset, which could otherwise wrap past 2^64 to a small end, and traps.
-    /// </remarks>
     internal static void WritePlacement(SharedMemoryName name, BaseObjectCreationExpressionSyntax creation,
         ExpressionSyntax count, ITypeSymbol elementType, ref TranspileContext context)
     {
-        if (context.Emitter.DynamicSharedMemorySlotScope is not { } slotScope)
+        if (context.Emitter.DynamicSharedMemorySlotScope == null)
         {
             context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, (SyntaxNode?)name.Declarator ?? creation,
                 DynamicSharedMemoryAnalysis.ReachedWithoutTable);
             return;
         }
 
-        var siteKey = SharedMemorySiteKey.ToCppLiteral(SharedMemorySiteKey.Compute(context.Query.SemanticModel, creation));
         context.Emitter.Dialect.AppendType(ref context, elementType);
         context.Emitter.Writer.Append("* ");
         name.Append(ref context);
         context.Emitter.Writer.Append(" = ");
+        AppendPlacement(creation, count, elementType, ref context);
+        context.Emitter.Writer.Append(';');
+    }
+
+    /// <summary>
+    /// Writes the placement of a dynamic <c>SharedMemory&lt;T&gt;</c> as an expression:
+    /// <c>(&lt;T&gt;*)__curius_dsmem_place&lt;&lt;scope&gt;Slot&lt;&lt;site key&gt;&gt;&gt;(__curius_dsmem, (unsigned long long)(long long)(&lt;n&gt;) * sizeof(&lt;T&gt;), __CURIUS_DSMEM_ALIGN(&lt;T&gt;))</c>
+    /// </summary>
+    /// <remarks>
+    /// [WHY] The count is widened through <c>long long</c>, so a negative count becomes a size of at least 2^63 bytes,
+    /// beyond any <c>sharedMemBytes</c>. <c>__curius_dsmem_place</c> compares that size with <c>sharedMemBytes</c>
+    /// before it adds the offset, which could otherwise wrap past 2^64 to a small end, and traps. An expression, so the
+    /// count is evaluated where the creation stands in C#: between the operands on its left and on its right.
+    /// </remarks>
+    internal static void AppendPlacement(BaseObjectCreationExpressionSyntax creation, ExpressionSyntax count,
+        ITypeSymbol elementType, ref TranspileContext context)
+    {
+        if (context.Emitter.DynamicSharedMemorySlotScope is not { } slotScope)
+        {
+            context.Reporter.Fail(CuriusDiagnostics.UnsupportedSyntax, creation,
+                DynamicSharedMemoryAnalysis.ReachedWithoutTable);
+            return;
+        }
+
+        var siteKey = SharedMemorySiteKey.ToCppLiteral(SharedMemorySiteKey.Compute(context.Query.SemanticModel, creation));
         using (context.Emitter.Writer.Parentheses())
         {
             context.Emitter.Dialect.AppendType(ref context, elementType);
@@ -178,8 +197,6 @@ internal static class DynamicSharedMemoryEmitter
                 context.Emitter.Dialect.AppendType(ref context, elementType);
             }
         }
-
-        context.Emitter.Writer.Append(';');
     }
 
     private static string GetTableTypeName(IMethodSymbol kernel) =>

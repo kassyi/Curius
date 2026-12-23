@@ -98,6 +98,7 @@ internal static class IrNodeChecks
                                         (isWriteTarget && property.Category == IrCategory.Location),
         IrCall call => call.Method.RefKind != RefKind.None,
         IrConditional conditional => conditional.IsRef,
+        IrAssignment assignment => assignment.IsRef,
         IrSequence sequence => IsLocationOfSequence(sequence, isWriteTarget),
         _ => false
     };
