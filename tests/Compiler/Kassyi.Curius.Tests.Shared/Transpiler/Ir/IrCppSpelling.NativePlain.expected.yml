@@ -40247,6 +40247,99 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Analyzers/StackArrays/StackArrayDelegateStores.cu.cs":
+  "StackArrayDelegateStoreKernels.CalledByName":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.CastLambda":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.CopiedTwice":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.CopyThatReads":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackArrayDelegateStoreKernels.CopyThatStoresInTheSameScope":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "StackArrayDelegateStoreKernels.GenericLocalFunction":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.InvokeMember":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.InvokeMethodGroup":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.MethodGroup":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.NewDelegate":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.PassedToLocalFunction":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.ReplacedFromTupleVariable":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.ReturnedByLocalFunction":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.StackArrayForTheReaderOnly":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "StackArrayDelegateStoreKernels.StoreOfAnotherArrayInside":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Analyzers/StackArrays/StackArrayEscapes.cu.cs":
   "StackArrayEscapeKernels.AddressOfValueFromCallWithStackArrayKernel":
     "IrConstant/Literal": {matched: 1}
