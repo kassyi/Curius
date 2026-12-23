@@ -117,12 +117,16 @@ internal static class ManagedMemberCopies
             return false;
         }
 
+        // [WHY] A rewrite that needs a copy is one of those of HasDirectRewrite, whose answer is kept for the managed
+        // version of a device function: a method without any is not searched for one again
+        var hasRewrite = !definition.TryGetDeclaringSyntax<MethodDeclarationSyntax>(out var declaration) ||
+                         ManagedVersionAnalysis.HasDirectRewrite(definition, declaration, compilation);
         foreach (var body in GetBodies(definition, compilation))
         {
             var model = compilation.GetCachedSemanticModel(body.SyntaxTree);
             foreach (var node in body.DescendantNodesAndSelf())
             {
-                if (ManagedRewriteClassifier.NeedsMemberCopy(node, model) ||
+                if ((hasRewrite && ManagedRewriteClassifier.NeedsMemberCopy(node, model)) ||
                     GetMacroFailure(node, definition.ContainingType, model) is not null)
                 {
                     return true;
@@ -615,11 +619,20 @@ internal static class ManagedMemberCopies
 
         void AddOf(IMethodSymbol callee, SyntaxNode site)
         {
-            foreach (var member in HiddenMemberCalls.OfTypeArguments(callee, site, compilation))
+            AddOfGeneric(callee, site);
+            for (var type = callee.ContainingType; type is not null; type = type.ContainingType)
             {
-                if (known.Add((member.Site, member.Member)))
+                AddOfGeneric(type, site);
+            }
+        }
+
+        void AddOfGeneric(ISymbol generic, SyntaxNode site)
+        {
+            foreach (var member in HiddenMemberCalls.OfTypeArguments(generic, site, compilation))
+            {
+                if (known.Add((site, member)))
                 {
-                    uses.Add(new ManagedMemberUse(member.Member, ManagedMemberUseKind.Other, member.Site));
+                    uses.Add(new ManagedMemberUse(member, ManagedMemberUseKind.Other, site));
                 }
             }
         }

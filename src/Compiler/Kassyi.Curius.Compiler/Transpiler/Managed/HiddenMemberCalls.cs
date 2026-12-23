@@ -27,6 +27,8 @@ internal readonly record struct HiddenMemberCall(IMethodSymbol Member, SyntaxNod
 /// </remarks>
 internal static class HiddenMemberCalls
 {
+    private static readonly PerCompilationSymbolCache<ISymbol, ImmutableArray<IMethodSymbol>> s_ofTypeArguments = new();
+
     /// <summary>The hidden calls of <paramref name="bodies"/>, in no particular order and with repeats.</summary>
     public static ImmutableArray<HiddenMemberCall> Of(ImmutableArray<SyntaxNode> bodies, Compilation compilation)
     {
@@ -44,22 +46,44 @@ internal static class HiddenMemberCalls
     }
 
     /// <summary>
-    /// The members that <paramref name="callee"/> can run on its type arguments and on those of the types that contain
-    /// it: the interface members that its constraints name.
+    /// The members that the method or type <paramref name="generic"/> can run on its own type arguments: the interface
+    /// members that its constraints name.
     /// </summary>
+    /// <param name="generic">A constructed method or type. The types that contain it are asked about separately.</param>
+    /// <param name="site">Any syntax of the compilation; the answer does not depend on it.</param>
+    /// <param name="compilation">The compilation that uses <paramref name="generic"/>.</param>
     // [WHY] They count although the callee may not run them: whether it does depends on its body, which another
     // assembly may hold, and on every generic member that it calls in turn
-    public static ImmutableArray<HiddenMemberCall> OfTypeArguments(IMethodSymbol callee, SyntaxNode site,
+    public static ImmutableArray<IMethodSymbol> OfTypeArguments(ISymbol generic, SyntaxNode site,
         Compilation compilation)
     {
-        var walker = new Walker(compilation);
-        walker.AddConstraintMembers(callee.TypeParameters, callee.TypeArguments, site);
-        for (var type = callee.ContainingType; type is not null; type = type.ContainingType)
+        var (parameters, arguments) = generic switch
         {
-            walker.AddConstraintMembers(type.TypeParameters, type.TypeArguments, site);
+            IMethodSymbol method => (method.TypeParameters, method.TypeArguments),
+            INamedTypeSymbol type => (type.TypeParameters, type.TypeArguments),
+            _ => (ImmutableArray<ITypeParameterSymbol>.Empty, ImmutableArray<ITypeSymbol>.Empty)
+        };
+        if (parameters.IsEmpty)
+        {
+            return ImmutableArray<IMethodSymbol>.Empty;
         }
 
-        return walker.ToImmutable();
+        // [WHY] The same few constructed types are used all over the code, and a numeric interface has many members
+        var cache = s_ofTypeArguments.For(compilation);
+        if (cache.TryGetValue(generic, out var known))
+        {
+            return known;
+        }
+
+        var walker = new Walker(compilation);
+        walker.AddConstraintMembers(parameters, arguments, site);
+        var members = ImmutableArray.CreateBuilder<IMethodSymbol>();
+        foreach (var call in walker.ToImmutable())
+        {
+            members.Add(call.Member);
+        }
+
+        return cache.GetOrAdd(generic, members.ToImmutable());
     }
 
     // The operations whose calls DirectCallees lists, or that call nothing: each part that can hold a conversion is an
@@ -334,7 +358,12 @@ internal static class HiddenMemberCalls
         {
             for (var i = 0; i < parameters.Length; i++)
             {
-                if (WithoutNullable(arguments[i]) is not INamedTypeSymbol { TypeKind: TypeKind.Struct } argument)
+                // [WHY] A special type (int, float) is one of .NET itself: none of its members holds code to rewrite
+                if (WithoutNullable(arguments[i]) is not INamedTypeSymbol
+                    {
+                        TypeKind: TypeKind.Struct,
+                        SpecialType: SpecialType.None
+                    } argument)
                 {
                     continue;
                 }
