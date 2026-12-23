@@ -25,7 +25,8 @@ public sealed class HostAliasHeldArrays
 {
     // The first conversion number of a held array: the launcher numbers the converted element types of its own
     // arguments from 1, so a held array never shares a number with an argument, and a group that holds both is
-    // reported as one of converted members of different element types
+    // reported as one of converted members of different element types. Elements that hold references do not join such a
+    // group (HostAliasGroups.HeldReferences)
     internal const int HeldConversionKey = 1000;
 
     private readonly List<HeldEntry> _entries = [];
@@ -72,6 +73,12 @@ public sealed class HostAliasHeldArrays
         public bool CopiesBack;
         public bool ReadOnly;
 
+        // Whether the entry is compared with the others (HasDeviceForm)
+        public bool IsCompared;
+
+        // Whether the elements hold references (HostAliasGroups.HeldReferences)
+        public bool HoldsReferences;
+
         // A read-only view that a copied-back argument holds: its elements stay as they are, and the arrays that they
         // hold go back to the caller
         public bool ElementArraysCopyBack;
@@ -114,7 +121,7 @@ public sealed class HostAliasHeldArrays
     /// <summary>
     /// Adds an array that a struct argument holds. A null or empty array and an array that was added already (two
     /// fields that hold one array) are left out. Elements that hold references always count as converted: the device
-    /// never reads their bytes.
+    /// never reads their bytes. Those that the launcher cannot convert (arrays or views as elements) overlap nothing.
     /// </summary>
     /// <param name="array">The array held in a field.</param>
     /// <param name="deviceAlignment">The device alignment of the element.</param>
@@ -159,6 +166,8 @@ public sealed class HostAliasHeldArrays
             CudaAlignment = cudaAlignment == 0 ? deviceAlignment : cudaAlignment,
             Conversion = conversionKey,
             CopiesBack = CopiesBack,
+            IsCompared = HasDeviceForm<T>(converted),
+            HoldsReferences = RuntimeHelpers.IsReferenceOrContainsReferences<T>(),
             Sharer = ShareCopy<T>,
             CopyArrays = copyArrays
         });
@@ -210,11 +219,22 @@ public sealed class HostAliasHeldArrays
             CopiesBack = CopiesBack && writable,
             ElementArraysCopyBack = CopiesBack && !writable,
             ReadOnly = !writable && !ViewsMayBeWritten,
+            IsCompared = HasDeviceForm<T>(converted),
+            HoldsReferences = RuntimeHelpers.IsReferenceOrContainsReferences<T>(),
             RequiresTypedArray = requiresTypedArray,
             Sharer = ShareCopyView<T>,
             CopyArrays = copyArrays
         });
     }
+
+    // Whether the device reads the elements as they are or the launcher converts them
+    // [WHY] The launcher has no conversion for an element that is an array or a view itself (Memory<int[]>), so a group
+    // of them could only be reported, also on the managed path, where the holders view the caller's memory. The native
+    // and CUDA launchers still fail on overlapping views of such elements
+    private bool HasDeviceForm<T>(bool converted) =>
+        converted ||
+        !RuntimeHelpers.IsReferenceOrContainsReferences<T>() ||
+        _mappedConversions?.ContainsKey(typeof(T)) == true;
 
     // The address of the array's first element, pinned until Free
     private unsafe nint PinArray(Array array)
@@ -421,7 +441,7 @@ public sealed class HostAliasHeldArrays
 
             var at = i * HostAliasGroups.RangeFields;
             _heldRanges[at] = address;
-            _heldRanges[at + 1] = entry.Length;
+            _heldRanges[at + 1] = entry.IsCompared ? entry.Length : 0;
             _heldRanges[at + 2] = entry.HostSize;
             _heldRanges[at + 3] = entry.DeviceSize;
             _heldRanges[at + 4] = entry.Alignment;
@@ -429,7 +449,8 @@ public sealed class HostAliasHeldArrays
             var back = entry.CopiesBack ? HostAliasGroups.CopiesBack : 0;
             // [WHY] Not CopiesBack: an [In] Memory<T> view is not copied back and the kernel still writes it
             var readOnly = entry.ReadOnly ? HostAliasGroups.ReadOnly : 0;
-            _heldTraits[i] = (byte)(HostAliasGroups.CopiesIn | back | whole | readOnly);
+            var references = entry.HoldsReferences ? HostAliasGroups.HeldReferences : 0;
+            _heldTraits[i] = (byte)(HostAliasGroups.CopiesIn | back | whole | readOnly | references);
             _heldCudaAlignments[i] = entry.CudaAlignment;
         }
 

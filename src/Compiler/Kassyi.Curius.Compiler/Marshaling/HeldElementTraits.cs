@@ -7,7 +7,10 @@ internal enum HeldElementTraits
     /// <summary>One <c>T[]</c> field.</summary>
     None = 0,
 
-    /// <summary>Several fields may hold them, or one field of several structs: two of these may be one memory.</summary>
+    /// <summary>
+    /// Several fields may hold them, one field of several structs, or several elements of one field: two of these may
+    /// be one memory.
+    /// </summary>
     Repeated = 1,
 
     /// <summary>A view that is not a <c>T[]</c> holds them, so that a holder is found by its address only.</summary>

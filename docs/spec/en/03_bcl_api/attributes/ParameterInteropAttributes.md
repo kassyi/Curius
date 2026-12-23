@@ -139,6 +139,8 @@ Three overlapping forms that include a writable argument cannot share one device
 | Converted members that do not start at each other's element boundaries | Element-wise conversion cannot align both views. | Use an element type whose device layout matches its host layout, or copy one argument. |
 | Members overlapping at offsets no device address can align for all element types (by device alignment, not size) | C# leaves misaligned views (`MemoryMarshal.Cast`) platform-defined; throws on CUDA and CPU paths alike. | Pass views whose offsets differ by a multiple of the element alignment, or copy one view. |
 
+One case of the first form does not throw: a struct argument holds an array whose elements hold references, and a `ref` or `in` argument is a field of one of these elements that is itself converted (`ref outers[0].Inner` beside a struct that holds `outers`). The two can then have separate copies. A write through one is not visible through the other, and the copy that is written back last decides what the caller gets. Do not pass the two to one launch.
+
 On CPU paths, an all-`[In]` overlapping group receives one shared copy: `Span<T>` / `ReadOnlySpan<T>` reinterprets bytes, `Memory<T>` / `ReadOnlyMemory<T>` views them through `MemoryManager<T>`, and same-size arrays (`int[]` as `uint[]`) share the copy. The copy is typed by array-backed members (`T[]`, `ArraySegment<T>`, `ImmutableArray<T>`), which must agree on element size and never reinterpret reference-holding elements; otherwise CPU paths throw `NotSupportedException`.
 
 To compare a view that a struct argument holds, the launcher pins it, also when nothing overlaps. If the view comes from a `MemoryManager<T>` whose `Pin` throws, the launch throws that exception.

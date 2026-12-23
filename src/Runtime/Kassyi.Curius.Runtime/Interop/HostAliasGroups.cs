@@ -21,7 +21,8 @@ namespace Kassyi.Curius.Runtime.Interop;
 /// (<see cref="HostAliasCopies"/>, CPU). A group whose elements the launcher converts between the host and the
 /// device layout holds them converted (<see cref="HostAliasStaging"/>). Members whose layouts differ in different ways
 /// cannot share one region, and members whose offsets no region can align for all of them would be read misaligned on
-/// the device; both throw <see cref="NotSupportedException"/> instead of running with wrong values. Arguments that the
+/// the device; both throw <see cref="NotSupportedException"/> instead of running with wrong values. One overlap is left
+/// apart: held elements that hold references (<see cref="HeldReferences"/>). Arguments that the
 /// kernel only reads (<see cref="ReadOnly"/>) are never grouped with each other: each keeps a copy of its own, in any
 /// layout and at any offset, and joins a group only through an argument that the kernel can write.
 /// </para>
@@ -53,6 +54,12 @@ public sealed class HostAliasGroups
     /// overlap.
     /// </summary>
     public const byte ReadOnly = 4;
+
+    /// <summary>
+    /// Trait: an array or view that a struct argument holds, whose elements hold references. It is not grouped with
+    /// converted elements of another type.
+    /// </summary>
+    internal const byte HeldReferences = 32;
 
     /// <summary>
     /// The number of values per argument in a range list: the pinned address, the length in bytes, the host element
@@ -286,6 +293,17 @@ public sealed class HostAliasGroups
         var b = ranges[j * RangeFields];
         var bLength = ranges[(j * RangeFields) + 1];
         if (aLength <= 0 || bLength <= 0 || a - b >= bLength || b - a >= aLength)
+        {
+            return false;
+        }
+
+        // [WHY] A struct by reference inside an element of a held array (ref outers[0].Inner beside a struct that holds
+        // outers): no region converts both, and each keeps its own copy, as the kernel may use them apart. A write
+        // through one is not seen through the other. Between two arguments the same overlap is reported
+        // (HostAliasGrouping)
+        var key = ranges[(i * RangeFields) + 5];
+        var otherKey = ranges[(j * RangeFields) + 5];
+        if (((traits[i] | traits[j]) & HeldReferences) != 0 && key != 0 && otherKey != 0 && key != otherKey)
         {
             return false;
         }

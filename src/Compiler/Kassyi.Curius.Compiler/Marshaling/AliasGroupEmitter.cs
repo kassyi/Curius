@@ -134,7 +134,8 @@ internal static class AliasGroupEmitter
 
         writer.AppendLine($"{Held} = new();");
         // [WHY] A held array of an element type without a conversion here (LaunchAliasPlan.Conversions) keeps a number of its
-        // own (HeldConversionKey), and a group that holds it throws. So does every held array of converted
+        // own (HeldConversionKey), and a group that holds it throws, unless its elements hold references
+        // (HostAliasGroups.HeldReferences). So does every held array of converted
         // elements in a CPU launch without the table in which its Marshal_ would find the group's buffer
         if (isCuda || SharesStagedHeldArrays(sharing))
         {

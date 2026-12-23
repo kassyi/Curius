@@ -30,13 +30,28 @@ internal sealed class HeldElementWalk
         var walk = new HeldElementWalk();
         var type = parameterType.UnwrapNullableArrayLike() ?? parameterType;
         var isArray = type.TryGetArrayLikeElementType(out var element);
-        walk.Visit(isArray ? element : type, isRepeated: isArray, 0);
+        walk.VisitValue(isArray ? element : type, isRepeated: isArray, 0);
         return walk;
+    }
+
+    // A struct, or an array or a view and then its elements, which may be arrays or views themselves
+    // (Memory<Bag>?[] holds Memory<Bag>? and Bag)
+    private void VisitValue(ITypeSymbol? type, bool isRepeated, int depth)
+    {
+        var value = type?.UnwrapNullableArrayLike() ?? type;
+        if (value is null || !value.TryGetArrayLikeElementType(out var element))
+        {
+            VisitStruct(value, isRepeated, depth);
+            return;
+        }
+
+        AddElement(value, element, isRepeated);
+        VisitValue(element, isRepeated: true, depth);
     }
 
     // [WHY] A struct is walked at most twice: as held once, and, when it is met again, as held several times, which
     // marks every element below it. That also ends the walk of a struct that holds itself
-    private void Visit(ITypeSymbol? type, bool isRepeated, int depth)
+    private void VisitStruct(ITypeSymbol? type, bool isRepeated, int depth)
     {
         if (type?.UnwrapNullable() is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named ||
             !TypeLayoutCalculator.IsUserStruct(named))
@@ -63,16 +78,7 @@ internal sealed class HeldElementWalk
         _structs[named] = isRepeated;
         foreach (var member in StructAbiMembers.Get(named))
         {
-            var isMemberRepeated = isRepeated || member.Kind == StructAbiMemberKind.InlineArrayElement;
-            var memberType = member.Type.UnwrapNullableArrayLike() ?? member.Type;
-            if (!memberType.TryGetArrayLikeElementType(out var element))
-            {
-                Visit(memberType, isMemberRepeated, depth + 1);
-                continue;
-            }
-
-            AddElement(memberType, element, isMemberRepeated);
-            Visit(element, isRepeated: true, depth + 1);
+            VisitValue(member.Type, isRepeated || member.Kind == StructAbiMemberKind.InlineArrayElement, depth + 1);
         }
     }
 
