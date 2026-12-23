@@ -10,8 +10,8 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Host;
 /// limit of every GPU, a block of more than 1024 threads (CURI0130), and shared memory per block that the target GPUs do
 /// not have (CURI0130 when no target GPU has it, CURI0131 when only some do, when the targets include PTX or an unknown
 /// GPU, or when only the static shared memory of the kernel, with the bytes that Curius uses, brings it above the limit).
-/// The grid of a cooperative kernel is CURI0135 when the smallest GPU of a target architecture (the largest one when the
-/// smallest is not known) does not hold it at once, and CURI0130 on the CPU dialect when not even the largest does,
+/// The grid of a cooperative kernel is CURI0135 when the smallest GPU of a target architecture (the largest one when
+/// the smallest is not known) does not hold it at once, and CURI0130 on the CPU dialect when not even the largest does,
 /// which the CPU launch check rejects. Neither is judged for a <c>[CudaImport]</c> method.
 /// </summary>
 /// <remarks>
