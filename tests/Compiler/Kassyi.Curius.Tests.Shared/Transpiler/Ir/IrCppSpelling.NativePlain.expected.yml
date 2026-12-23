@@ -48540,10 +48540,30 @@
     "IrConstant/Literal": {matched: 1}
     "IrVariableReference/Local": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "IrCppStackKernels.StackInArrayElement":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1, unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrCppStackKernels.StackInStructByAddressField":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrPropertyReference/CheckedArrayLength": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "IrCppStackKernels.StackInStructByValueField":
+    "IrFieldReference/Field": {unobservable: 1}
   "IrCppStackKernels.StackNoBarrier":
     "IrVariableReference/Parameter": {matched: 1}
   "IrCppStackKernels.StackRefArrayByValue":
     "IrVariableReference/RefParameter": {matched: 1}
+  "IrCppStackKernels.StackRefArrayReads":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrPropertyReference/CheckedArrayLength": {matched: 1}
+    "IrSequence/Plain": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 2}
   "IrCppStackKernels.StackRefReadonlyByAddress":
     "IrBinary/Helper": {unobservable: 1}
     "IrConstant/Literal": {matched: 1}
