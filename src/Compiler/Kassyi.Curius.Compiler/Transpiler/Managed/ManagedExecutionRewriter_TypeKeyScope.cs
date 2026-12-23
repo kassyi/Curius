@@ -125,6 +125,90 @@ internal sealed partial class ManagedExecutionRewriter
                 [SyntaxFactory.Argument(begin), value])));
     }
 
+    // using (<resource>) <body> of a struct whose Dispose needs the type-key scope of its closed struct
+    // (ManagedTypeKeyedMembers.FindDisposeStruct) becomes
+    //   using (<context>.EndTypeKeyScopeAfterDispose())
+    //   using (<resource>)
+    //   using (<context>.BeginTypeKeyScopeBeforeDispose<<struct>>()) <body>
+    // C# disposes the inner resource first, so Dispose runs in the scope and the body in the one around the using
+    private StatementSyntax ScopeDispose(UsingStatementSyntax node, UsingStatementSyntax rewritten)
+    {
+        if (ManagedTypeKeyedMembers.FindDisposeStruct(node, semanticModel, out _) is not { } closedStruct)
+        {
+            return rewritten;
+        }
+
+        var begin = SyntaxFactory.UsingStatement(null, BeginTypeKeyScopeBeforeDispose(closedStruct),
+            rewritten.Statement);
+        return SyntaxFactory.UsingStatement(null, EndTypeKeyScopeAfterDispose(),
+                rewritten.WithoutLeadingTrivia().WithStatement(begin))
+            .WithLeadingTrivia(rewritten.GetLeadingTrivia());
+    }
+
+    // The same for a using declaration, whose body is the rest of the block: three declarations in place of it
+    //   using <disposal> <e> = <context>.EndTypeKeyScopeAfterDispose();
+    //   using <struct> <variables>;
+    //   using <disposal> <b> = <context>.BeginTypeKeyScopeBeforeDispose<<struct>>();
+    // after the labels of the declaration
+    public override SyntaxNode? VisitBlock(BlockSyntax node)
+    {
+        var hasScope = node.Statements
+            .AsStackEnumerable()
+            .Any(semanticModel, static (statement, model) => FindDisposeStruct(statement, model) is not null);
+        if (!hasScope)
+        {
+            return base.VisitBlock(node);
+        }
+
+        var statements = ImmutableArray.CreateBuilder<StatementSyntax>();
+        foreach (var statement in node.Statements)
+        {
+            if (FindDisposeStruct(statement, semanticModel) is not { } closedStruct)
+            {
+                if (Visit(statement) is StatementSyntax visited)
+                {
+                    statements.Add(visited);
+                }
+
+                continue;
+            }
+
+            var declaration = statement;
+            for (; declaration is LabeledStatementSyntax labeled; declaration = labeled.Statement)
+            {
+                statements.Add(LoweringSyntax.EmptyLabel(labeled.Identifier.Text));
+            }
+
+            statements.Add(DeclareDisposal(EndTypeKeyScopeAfterDispose()));
+            statements.Add(Visit(declaration) as StatementSyntax ??
+                           throw new InvalidOperationException("The rewrite of a using declaration is no statement."));
+            statements.Add(DeclareDisposal(BeginTypeKeyScopeBeforeDispose(closedStruct)));
+        }
+
+        return node.WithStatements(SyntaxFactory.List(statements.ToImmutable()));
+    }
+
+    private static INamedTypeSymbol? FindDisposeStruct(StatementSyntax statement, SemanticModel model) =>
+        UsingCpuEmitter.TryGetUsingDeclaration(statement, out var declaration)
+            ? ManagedTypeKeyedMembers.FindDisposeStruct(declaration, model, out _)
+            : null;
+
+    // using <context>.TypeKeyDisposal __curius_using_resource_<n> = <value>;
+    private LocalDeclarationStatementSyntax DeclareDisposal(ExpressionSyntax value) =>
+        SyntaxFactory.LocalDeclarationStatement(DeclareVariable(
+                SyntaxFactory.ParseTypeName(ManagedNames.Context + ".TypeKeyDisposal"),
+                CuriusInternalNames.Using.ResourcePrefix + _nextUsingResourceId++,
+                value))
+            .WithUsingKeyword(SyntaxFactory.Token(SyntaxKind.UsingKeyword));
+
+    private static InvocationExpressionSyntax EndTypeKeyScopeAfterDispose() =>
+        SyntaxFactory.InvocationExpression(ManagedNames.CreateMemberAccess("EndTypeKeyScopeAfterDispose"));
+
+    private static InvocationExpressionSyntax BeginTypeKeyScopeBeforeDispose(INamedTypeSymbol closedStruct) =>
+        SyntaxFactory.InvocationExpression(ManagedNames.CreateMemberAccess(
+            SyntaxFactory.GenericName(SyntaxFactory.Identifier("BeginTypeKeyScopeBeforeDispose"),
+                CreateTypeArgument(closedStruct))));
+
     private static TypeArgumentListSyntax CreateTypeArgument(INamedTypeSymbol type) =>
         SyntaxFactory.TypeArgumentList(SyntaxFactory.SingletonSeparatedList(type.ToCsharpTypeSyntax()));
 }

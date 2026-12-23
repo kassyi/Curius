@@ -5,6 +5,11 @@ namespace Kassyi.Curius.Compiler.Semantics;
 /// </summary>
 internal static class UsingDisposeLookup
 {
+    /// <summary>Whether a <c>using</c> of the struct that declares <paramref name="method"/> calls it.</summary>
+    public static bool IsDispose(IMethodSymbol method, Compilation compilation) =>
+        method.ContainingType is { TypeKind: TypeKind.Struct } type && method.Parameters.Length == 0 &&
+        SymbolEqualityComparer.Default.Equals(Find(type, compilation), method);
+
     /// <summary>
     /// The method that a <c>using</c> of <paramref name="type"/> calls: the implementation of
     /// <see cref="IDisposable.Dispose"/>, or for a <c>ref struct</c> a public parameterless <c>void Dispose()</c>.

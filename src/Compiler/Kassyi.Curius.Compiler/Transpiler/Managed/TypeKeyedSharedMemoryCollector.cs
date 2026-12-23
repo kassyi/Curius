@@ -40,8 +40,9 @@ internal static class TypeKeyedSharedMemoryCollector
     }
 
     /// <summary>
-    /// Collects site keys of the shared memory creations inside the constructors and accessors of a generic struct, and
-    /// the local functions and lambdas in them. A method is emitted once for the struct definition in every dialect, so
+    /// Collects site keys of the shared memory creations inside the constructors, the accessors, the conversions, the
+    /// truth operators and the <c>Dispose</c> of a <c>using</c> of a generic struct, and the local functions and lambdas
+    /// in them. Any other method is emitted once for the struct definition in every dialect, so
     /// its declarations are one buffer for all closed types and take no key.
     /// </summary>
     public static EquatableArray<ulong> Collect(GeneratorSyntaxContext context)
@@ -89,7 +90,7 @@ internal static class TypeKeyedSharedMemoryCollector
 
     // What [CallerMemberName] gives a creation: ".ctor" for a constructor, the property for an accessor (an indexer is
     // Item), the conversion or the truth operator for an operator; a local function or a lambda belongs to the member
-    // around it. A method or any other operator has no name here: it takes no key
+    // around it. Any other method or operator has no name here: it takes no key
     private static string? GetCallerMemberName(SyntaxNode creation, SemanticModel model)
     {
         for (var current = creation.Parent; current != null; current = current.Parent)
@@ -109,6 +110,12 @@ internal static class TypeKeyedSharedMemoryCollector
                 case OperatorDeclarationSyntax { OperatorToken.RawKind: (int)SyntaxKind.TrueKeyword or
                     (int)SyntaxKind.FalseKeyword } truthOperator:
                     return model.GetDeclaredSymbol(truthOperator)?.MetadataName;
+                // The Dispose that a using calls is written for each closed struct, and runs in its scope. C# gives an
+                // explicit implementation the name without the interface
+                case MethodDeclarationSyntax method
+                    when model.GetDeclaredSymbol(method) is { } symbol &&
+                         UsingDisposeLookup.IsDispose(symbol, model.Compilation):
+                    return nameof(IDisposable.Dispose);
                 case BaseMethodDeclarationSyntax:
                     return null;
                 case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax property }:

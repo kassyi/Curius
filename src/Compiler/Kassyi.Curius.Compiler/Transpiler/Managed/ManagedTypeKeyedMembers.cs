@@ -18,7 +18,8 @@ internal readonly record struct TypeKeyedOperator(INamedTypeSymbol Struct, IType
 /// </summary>
 /// <remarks>
 /// A static or instance method of a generic struct is emitted once for the struct definition, in every dialect, so it
-/// takes no scope. A creation or a <c>with</c> is wrapped for its constructor and its initializer
+/// takes no scope. The <c>Dispose</c> that a <c>using</c> calls is emitted for each closed struct, so the <c>using</c>
+/// runs it in one (<see cref="FindDisposeStruct"/>). A creation or a <c>with</c> is wrapped for its constructor and its initializer
 /// (<see cref="TypeKeyedCreations"/>).
 /// </remarks>
 internal static class ManagedTypeKeyedMembers
@@ -153,6 +154,28 @@ internal static class ManagedTypeKeyedMembers
         return scopes.Count > 0;
     }
 
+    /// <summary>
+    /// The closed struct whose type-key scope the <c>Dispose</c> of a <c>using</c> statement or declaration needs
+    /// (<paramref name="node"/>), or <see langword="null"/> when the node is none or its <c>Dispose</c> needs no scope.
+    /// </summary>
+    /// <param name="resource">The type of the declaration, or the expression that gives the resource.</param>
+    public static INamedTypeSymbol? FindDisposeStruct(SyntaxNode node, SemanticModel model,
+        out ExpressionSyntax? resource)
+    {
+        resource = node switch
+        {
+            UsingStatementSyntax { Declaration: { } declaration } => declaration.Type,
+            UsingStatementSyntax statement => statement.Expression,
+            LocalDeclarationStatementSyntax { UsingKeyword.RawKind: (int)SyntaxKind.UsingKeyword } local =>
+                local.Declaration.Type,
+            _ => null
+        };
+        return resource is not null && model.GetTypeSymbol(resource) is INamedTypeSymbol type &&
+               UsingDisposeLookup.Find(type, model.Compilation) is { } dispose
+            ? GetScopeStruct(dispose, model.Compilation)
+            : null;
+    }
+
     // The closed structs whose members the targets of a deconstruction write, nested tuples and parentheses included:
     // the first one, and the first other one, which no one scope serves together with it
     private static void FindDeconstructionStructs(TupleExpressionSyntax targets, SemanticModel model,
@@ -218,7 +241,7 @@ internal static class ManagedTypeKeyedMembers
 
     /// <summary>
     /// The closed struct whose type-key scope a use of <paramref name="member"/> (a property, a constructor, a
-    /// conversion or a truth operator) needs: its containing type when that is a generic struct that declares
+    /// conversion, a truth operator or the <c>Dispose</c> of a <c>using</c>) needs: its containing type when that is a generic struct that declares
     /// <c>SharedMemory&lt;T&gt;</c> and the code of the member may reach a declaration
     /// (<see cref="SharedMemoryReach"/>); otherwise <see langword="null"/>.
     /// </summary>
