@@ -84,7 +84,8 @@ internal sealed partial class ManagedExecutionRewriter(
                 visited = WrapRaceReport(node, visited, access);
             }
 
-            return ManagedSegmentSource.Rewrite(node, WrapTypeKeyedMemberUse(node, visited, byReference: false));
+            return ManagedSegmentSource.Rewrite(node,
+                WrapTypeKeyedOperator(node, WrapTypeKeyedMemberUse(node, visited, byReference: false)));
         }
         catch (Exception exception) when (node is not null && FailureNode?.Record(node, exception) == true)
         {
@@ -544,6 +545,98 @@ internal sealed partial class ManagedExecutionRewriter(
 
     private const string SwitchExpressionExceptionMetadataName =
         "System.Runtime.CompilerServices.SwitchExpressionException";
+
+    // [WHY] C# names a tuple element after the variable or the member it is written as (t._x of (_x, _y)). A rewritten
+    // element (a race report around _x, a frame field) has no such name or another one, so the copy writes the name out:
+    // (<name>: <rewritten element>, ...)
+    public override SyntaxNode? VisitTupleExpression(TupleExpressionSyntax node)
+    {
+        var visited = base.VisitTupleExpression(node);
+        if (visited is not TupleExpressionSyntax rewritten ||
+            !IsTupleValue(node) ||
+            semanticModel.GetTypeSymbol(node) is not INamedTypeSymbol { IsTupleType: true } type ||
+            type.TupleElements.Length != rewritten.Arguments.Count)
+        {
+            return visited;
+        }
+
+        // A target type with another name (int a, int b) keeps that name, and C# warns about the one written (CS8123)
+        var target = semanticModel.GetConvertedTypeSymbol(node)?.UnwrapNullable() as INamedTypeSymbol;
+        var arguments = rewritten.Arguments;
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            var argument = arguments[i];
+            var element = type.TupleElements[i];
+            if (argument.NameColon is not null ||
+                element.CorrespondingTupleField is not { } field ||
+                field.Name == element.Name ||
+                argument.Expression.TryGetInferredMemberName() == element.Name ||
+                target is null || !target.IsTupleType || target.TupleElements[i].Name != element.Name)
+            {
+                continue;
+            }
+
+            // <name>: <element>
+            arguments = arguments.Replace(argument, argument.WithNameColon(
+                SyntaxFactory.NameColon(SyntaxFactory.IdentifierName(element.Name.ToCSharpIdentifier()))));
+        }
+
+        return rewritten.WithArguments(arguments);
+    }
+
+    // Whether the elements of a tuple expression can be named: not one that a deconstruction assigns to or takes apart,
+    // and not an operand of == or !=, where C# reads no name and warns about one (CS8383)
+    private static bool IsTupleValue(TupleExpressionSyntax node)
+    {
+        SyntaxNode outer = node;
+        while (outer.Parent is ParenthesizedExpressionSyntax ||
+               outer.Parent is ArgumentSyntax { Parent: TupleExpressionSyntax })
+        {
+            outer = outer.Parent is ArgumentSyntax { Parent: { } tuple } ? tuple : outer.Parent;
+        }
+
+        return outer.Parent switch
+        {
+            AssignmentExpressionSyntax assignment => assignment.Left != outer &&
+                                                     GetDeconstructionTarget(node) is not (TupleExpressionSyntax
+                                                         or ParenthesizedVariableDesignationSyntax),
+            ForEachVariableStatementSyntax loop => loop.Variable != outer,
+            BinaryExpressionSyntax binary => !binary.IsKind(SyntaxKind.EqualsExpression) &&
+                                             !binary.IsKind(SyntaxKind.NotEqualsExpression),
+            _ => true
+        };
+    }
+
+    // What an assignment puts a value of its right side into, by position: t for (v, 2) in var (a, t) = (1, (v, 2)),
+    // which keeps the tuple and its names, and (b, c) for (v, 2) in var (a, (b, c)) = (1, (v, 2)), which takes it apart
+    private static SyntaxNode? GetDeconstructionTarget(ExpressionSyntax value)
+    {
+        SyntaxNode outer = value;
+        while (outer.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            outer = parenthesized;
+        }
+
+        SyntaxNode? target = null;
+        if (outer.Parent is AssignmentExpressionSyntax assignment && assignment.Right == outer)
+        {
+            target = assignment.Left;
+        }
+        else if (outer.Parent is ArgumentSyntax { Parent: TupleExpressionSyntax tuple } argument)
+        {
+            var index = tuple.Arguments.IndexOf(argument);
+            target = GetDeconstructionTarget(tuple) switch
+            {
+                TupleExpressionSyntax targets when index < targets.Arguments.Count =>
+                    targets.Arguments[index].Expression,
+                ParenthesizedVariableDesignationSyntax targets when index < targets.Variables.Count =>
+                    targets.Variables[index],
+                _ => null
+            };
+        }
+
+        return target is DeclarationExpressionSyntax declaration ? declaration.Designation : target;
+    }
 
     // The copy leaves out the conditional compilation directives and keeps the others (ManagedCopiedTrivia)
     public override SyntaxTrivia VisitTrivia(SyntaxTrivia trivia) =>
