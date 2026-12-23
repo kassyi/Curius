@@ -347,10 +347,6 @@ internal static class IntegerSemanticsEmitter
         target = target.UnwrapParenthesesAndNullForgiving();
         switch (target)
         {
-            // The getter of a ref-returning indexer finds the location: once, as that of a property below
-            case ElementAccessExpressionSyntax indexer when MemberEffects.IsRefGetterCall(indexer, model):
-                candidates.Add((target, true));
-                return;
             case ElementAccessExpressionSyntax element:
                 CollectCandidates(element.Expression, model, candidates);
                 foreach (var argument in element.ArgumentList.Arguments)

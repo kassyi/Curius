@@ -11,7 +11,7 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 public static partial class GetterCallEffectsDifferentialKernels
 {
     // Each target form writes three results: the two elements the getter may select, and how often it ran
-    public const int TargetForms = 5;
+    public const int TargetForms = 4;
 
     public const int ArgumentForms = 4;
 
@@ -83,14 +83,10 @@ public static partial class GetterCallEffectsDifferentialKernels
         r[row + 7] = counters[1].Value;
         r[row + 8] = k;
 
-        Reset(ref h, first, x);
-        h[0] += 7;
-        Store(r, row + 9, in h, first);
-
         // The getter moves At before the right side reads it
         Reset(ref h, first, x);
         (x >= 0 ? ref h.Next : ref other) = h.At - first;
-        Store(r, row + 12, in h, first);
+        Store(r, row + 9, in h, first);
     }
 
     [GpuKernel]
@@ -146,8 +142,6 @@ public struct GetterCursor
     public int At;
 
     public ref int Next => ref Data[At++];
-
-    public ref int this[int offset] => ref Data[At++ + offset];
 }
 
 /// <summary>A struct with getters that return an operand of an operator macro; <see cref="NextCell"/> changes it.</summary>

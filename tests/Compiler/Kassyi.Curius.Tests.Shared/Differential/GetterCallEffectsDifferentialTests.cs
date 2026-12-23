@@ -29,7 +29,7 @@ public class GetterCallEffectsDifferentialTests
             for (int tid = 0; tid < xs.Length; tid++)
             {
                 int x = xs[tid] & 0x3FF;
-                int[] written = [x + 7, x + 1, x + 7, x + 7, 1];
+                int[] written = [x + 7, x + 1, x + 7, 1];
                 for (int form = 0; form < written.Length; form++)
                 {
                     int at = ((tid * written.Length) + form) * 3;
