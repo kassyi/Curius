@@ -39,6 +39,14 @@ internal readonly struct VectorShape
     public static VectorShape Of(IGpuBoolVectorExpression vector) =>
         new(vector.Capacity, vector.TryGetLength(out var length), length);
 
+    /// <summary>
+    /// The shape of an element-wise node over two inputs: the capacity of the left one (the node checks that the
+    /// capacities match); the number of elements is known on the host only when both inputs know it and it is the
+    /// same, since either input may be filtered on the device.
+    /// </summary>
+    public static VectorShape Paired(VectorShape left, VectorShape right) =>
+        new(left.Capacity, left._lengthKnown && right._lengthKnown && left._length == right._length, left._length);
+
     /// <summary>The message of a Zip whose inputs have different lengths.</summary>
     public const string ZipLengthsMessage = "Vector lengths must match for Zip operations.";
 
