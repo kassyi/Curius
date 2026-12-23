@@ -101,4 +101,64 @@ public static partial class DelegateCallUniformityKernels
 
         buffer[ThreadIndex.X] = k;
     }
+
+    // The branch in the body is on a value that is thread-variant only at the call
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void BranchInBodyKernel(int[] buffer, int n)
+    {
+        int j = n;
+        int k = 0;
+        Action set = () =>
+        {
+            if (j > 3)
+            {
+                k = 5;
+            }
+        };
+        k = n;
+        j = ThreadIndex.X;
+        set();
+        if (k > 0) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    // The body writes what the call passes
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void WritesArgumentKernel(int[] buffer, int n)
+    {
+        int k = 0;
+        Action<int> set = value => k = value;
+        k = n;
+        set(ThreadIndex.X);
+        if (k > 0) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
+
+    [GpuDeviceFunction]
+    private static int GetOwnIndex() => ThreadIndex.X;
+
+    // A method group returns what the method returns
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer case")]
+    public static void MethodGroupResultKernel(int[] buffer)
+    {
+        Func<int> read = GetOwnIndex;
+        int k = read();
+        if (k > 0) // reported
+        {
+            Gpu.SyncThreads();
+        }
+
+        buffer[ThreadIndex.X] = k;
+    }
 }
