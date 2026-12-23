@@ -57,9 +57,9 @@ public interface INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false);
+        string? pdbPath = null);
 
     /// <summary>
     /// Compiles a single C++ translation unit into an object file (<c>.obj</c> or <c>.o</c>) at
@@ -69,11 +69,11 @@ public interface INativeToolchain
         string sourcePath,
         string objPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
         NativeSanitizers sanitizers = NativeSanitizers.None,
-        string? pdbPath = null,
-        bool runsOnNativeStacks = false);
+        string? pdbPath = null);
 
     /// <summary>
     /// Links one or more compiled object files into a native shared library at <paramref name="outputPath"/>.
@@ -82,10 +82,10 @@ public interface INativeToolchain
         IReadOnlyList<string> objPaths,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false);
+        NativeSanitizers sanitizers = NativeSanitizers.None);
 
     /// <summary>
     /// Compiles a C++ source file into a native shared library at the specified output path.
@@ -93,13 +93,13 @@ public interface INativeToolchain
     /// <param name="sourcePath">The full path to the input C++ source file.</param>
     /// <param name="outputPath">The full path to the output shared library file.</param>
     /// <param name="architecture">The target CPU architecture (e.g., <c>x64</c>, <c>arm64</c>).</param>
+    /// <param name="runsOnNativeStacks">
+    /// Whether the compiled code runs on per-GPU-thread native stacks (enables stack-clash probing on GCC/Clang).
+    /// </param>
     /// <param name="log">The MSBuild task logging helper.</param>
     /// <param name="cancellationToken">A token to observe for cancellation requests.</param>
     /// <param name="sanitizers">
     /// The native sanitizers (<see cref="NativeSanitizers"/>) to enable for compilation.
-    /// </param>
-    /// <param name="runsOnNativeStacks">
-    /// Whether the compiled code runs on per-GPU-thread native stacks (enables stack-clash probing on GCC/Clang).
     /// </param>
     /// <returns>
     /// <see langword="true"/> if compilation succeeded and produced the output file; otherwise,
@@ -109,8 +109,8 @@ public interface INativeToolchain
         string sourcePath,
         string outputPath,
         string architecture,
+        bool runsOnNativeStacks,
         TaskLoggingHelper log,
         CancellationToken cancellationToken = default,
-        NativeSanitizers sanitizers = NativeSanitizers.None,
-        bool runsOnNativeStacks = false);
+        NativeSanitizers sanitizers = NativeSanitizers.None);
 }

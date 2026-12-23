@@ -104,30 +104,50 @@ internal static class StateMachineOnlyFormFinder
     ];
 
     /// <summary>
-    /// The forms of <see cref="SourceForms"/> in <paramref name="declaration"/>, a kernel or a device function: the
-    /// held ref structs and stack pointers first, then the captured copies, the stack-only imports, and the two
-    /// suspending call forms, each group in source order.
+    /// The forms of <see cref="SourceForms"/> in <paramref name="member"/>, a kernel, a device function or another
+    /// member that is GPU code: the held ref structs and stack pointers first, then the captured copies, the stack-only
+    /// imports, and the two suspending call forms, each group in source order.
     /// </summary>
+    /// <param name="member">
+    /// A method, an operator, an accessor, an expression-bodied property or indexer, or a finalizer. Only a method has
+    /// a state machine, so only a method has held locals and captured copies.
+    /// </param>
+    /// <param name="model">The semantic model of <paramref name="member"/>.</param>
+    /// <param name="context">What the project builds, which decides whether some forms exist.</param>
+    /// <exception cref="InvalidOperationException">A member of another kind.</exception>
     public static ImmutableArray<StateMachineOnlyFinding> FindInSource(
-        MethodDeclarationSyntax declaration,
+        SyntaxNode member,
         SemanticModel model,
         in StateMachineOnlySourceContext context)
     {
         var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
-        found.AddRange(FindHeldLocals(declaration, model));
-        if (declaration.GetBodyNode() is { } body)
+        switch (member)
         {
-            var plans = LambdaCaptureEscapes.Analyze(body, model.Compilation);
-            found.AddRange(FindCapturedCopies(declaration, plans, model));
+            case MethodDeclarationSyntax method:
+                found.AddRange(FindHeldLocals(method, model));
+                if (method.GetBodyNode() is { } body)
+                {
+                    var plans = LambdaCaptureEscapes.Analyze(body, model.Compilation);
+                    found.AddRange(FindCapturedCopies(method, plans, model));
+                }
+
+                break;
+            case OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax or AccessorDeclarationSyntax
+                or PropertyDeclarationSyntax { ExpressionBody: not null }
+                or IndexerDeclarationSyntax { ExpressionBody: not null }
+                or DestructorDeclarationSyntax:
+                break;
+            default:
+                throw new InvalidOperationException($"Not a member that holds GPU code: {member.Kind()}");
         }
 
         foreach (var use in ImportedDeviceCodeRule.FindStackOnlyUses(
-                     declaration, model, context.IsCuda, context.NeedsManagedStateMachines))
+                     member, model, context.IsCuda, context.NeedsManagedStateMachines))
         {
             found.Add(StackOnlyImportOf(use));
         }
 
-        foreach (var node in declaration.DescendantNodes())
+        foreach (var node in member.DescendantNodes())
         {
             switch (node)
             {

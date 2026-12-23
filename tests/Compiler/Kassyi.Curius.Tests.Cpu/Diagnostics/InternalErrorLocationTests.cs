@@ -315,7 +315,7 @@ public class InternalErrorLocationTests
         public void Initialize(IncrementalGeneratorInitializationContext context) =>
             context.RegisterSourceOutput(context.CompilationProvider, (spc, _) =>
                 GpuKernelGenerator.EmitSharedSources(spc, [default], default,
-                    new GeneratorConfig("Cpu", true, null), hasKernels: true, kernelMarks: ""));
+                    new GeneratorConfig("Cpu", true, null), hasKernels: true, kernels: ("", false)));
     }
 
     // Writes the wrapper of a kernel class from a model that holds nothing, which the writer cannot do

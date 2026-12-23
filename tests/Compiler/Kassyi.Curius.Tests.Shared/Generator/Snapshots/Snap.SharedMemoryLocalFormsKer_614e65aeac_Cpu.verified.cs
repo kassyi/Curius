@@ -36,13 +36,11 @@ return __curius_id_0_memory;
 }
 
 inline int* __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__CreateInReturn(){
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x22c81a89c9762056ull, (8) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0x22c81a89c9762056ull, (8) * sizeof(int), alignof(int));
 }
 
 inline int* __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__CreateInExpressionBody(){
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x6b735b8b9f23c13aull, (8) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0x6b735b8b9f23c13aull, (8) * sizeof(int), alignof(int));
 }
 
 inline int __curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad(int* __curius_id_0_memory, int __curius_id_1_index, int __curius_id_2_value){
@@ -850,8 +848,7 @@ __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
 auto __curius_id_3_Create = [&]() -> int* {
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0x5219ef1394933c2bull, (8) * sizeof(int), alignof(int));
-return __curius_smem_0;
+return (int*)__curius_allocate_smem_static(0x5219ef1394933c2bull, (8) * sizeof(int), alignof(int));
 }
 ;
 int* __curius_id_2_s = __curius_id_3_Create();
@@ -1157,8 +1154,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xfecaca07eb7cd259ull, (8) * sizeof(int), alignof(int));
-__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1178245107u)=__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad(__curius_smem_0,__curius_id_1_tid,__curius_add_i32(50,__curius_id_1_tid));
+__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1178245107u)=__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryLocalFormsKernels__StoreAndLoad((int*)__curius_allocate_smem_static(0xfecaca07eb7cd259ull, (8) * sizeof(int), alignof(int)),__curius_id_1_tid,__curius_add_i32(50,__curius_id_1_tid));
 __curius_state=-1;
 return;
 }
@@ -1454,9 +1450,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xa99ee20b04f877caull, (8) * sizeof(int), alignof(int));
-int* __curius_smem_1 = (int*)__curius_allocate_smem_static(0xa99ee30b04f8797dull, (16) * sizeof(int), alignof(int));
-int* __curius_id_2_s = (__curius_id_1_tid>=0?__curius_smem_0:__curius_smem_1);
+int* __curius_id_2_s = (__curius_id_1_tid>=0?(int*)__curius_allocate_smem_static(0xa99ee20b04f877caull, (8) * sizeof(int), alignof(int)):(int*)__curius_allocate_smem_static(0xa99ee30b04f8797dull, (16) * sizeof(int), alignof(int)));
 __curius_id_2_s[__curius_id_1_tid]=__curius_add_i32(60,__curius_id_1_tid);
 __curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1235109811u)=__curius_id_2_s[__curius_id_1_tid];
 __curius_state=-1;

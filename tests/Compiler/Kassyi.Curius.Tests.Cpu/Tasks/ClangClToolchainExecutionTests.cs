@@ -107,7 +107,7 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
         }
 
         Assert.True(
-            toolchain.TryCompileCppToSharedLibrary(source, library, "x64", _build.Log),
+            toolchain.TryCompileCppToSharedLibrary(source, library, "x64", runsOnNativeStacks: false, _build.Log),
             string.Join(Environment.NewLine, _build.Engine.LoggedErrors));
         return library;
     }
@@ -261,7 +261,7 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
         }
 
         Assert.True(
-            toolchain.TryCompileToObject(source, objectFile, "x64", _build.Log),
+            toolchain.TryCompileToObject(source, objectFile, "x64", runsOnNativeStacks: false, _build.Log),
             string.Join(Environment.NewLine, _build.Engine.LoggedErrors));
         var linkInfo = new ProcessStartInfo(
             toolchain.GetCompilerIdentity("x64").Path,
@@ -288,7 +288,8 @@ public sealed class ClangClToolchainExecutionTests : IDisposable
         var source = Path.Combine(_directory, "goto.cpp");
         File.WriteAllText(source, RoslynTestUtility.ReadTestCase("Tasks/ClangClGotoOverInitialization.cpp"));
 
-        var compiled = toolchain.TryCompileToObject(source, Path.Combine(_directory, "goto.obj"), "x64", _build.Log);
+        var compiled = toolchain.TryCompileToObject(
+            source, Path.Combine(_directory, "goto.obj"), "x64", runsOnNativeStacks: false, _build.Log);
 
         Assert.False(compiled);
         Assert.Contains(_build.Engine.LoggedErrors, static e => e.Contains("microsoft-goto", StringComparison.Ordinal));

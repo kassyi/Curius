@@ -28,9 +28,29 @@
     <!-- The generator takes the launch limits of the target GPUs from the architectures nvcc compiles for -->
     <CompilerVisibleProperty Include="CuriusTargetArchitectures" />
     <CompilerVisibleProperty Include="CuriusManagedBarrierModel" />
+    <CompilerVisibleProperty Include="CuriusNativeStacksAvailable" />
     <!-- Opt-in marker for YAML native API definitions: <AdditionalFiles Include="*.yml" CuriusApi="true" /> -->
     <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="CuriusApi" />
   </ItemGroup>
+
+  <!--
+    Whether every native target of this build has CPU stacks (CuriusNativeStacksAvailable), which the generator reads to
+    decide whether a kernel may move to them. The targets are the architecture of the process that runs the build, or x64
+    and arm64 with CuriusMultiTarget (CompileCppToNativeTask). Stacks exist on Windows and on x86-64 Linux, and with
+    AddressSanitizer on Windows only for x64: the same cases in which StackThreads.hpp stops with #error. The underscored
+    properties describe the host; a test sets them to check each case.
+  -->
+  <PropertyGroup>
+    <_CuriusHostIsWindows Condition="'$(_CuriusHostIsWindows)' == ''">$([MSBuild]::IsOSPlatform('Windows'))</_CuriusHostIsWindows>
+    <_CuriusHostIsLinux Condition="'$(_CuriusHostIsLinux)' == ''">$([MSBuild]::IsOSPlatform('Linux'))</_CuriusHostIsLinux>
+    <_CuriusHostArchitecture Condition="'$(_CuriusHostArchitecture)' == ''">$([System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)</_CuriusHostArchitecture>
+    <_CuriusTargetsBeyondX64>false</_CuriusTargetsBeyondX64>
+    <_CuriusTargetsBeyondX64 Condition="'$(CuriusMultiTarget)' == 'true' or '$(_CuriusHostArchitecture)' == 'Arm64'">true</_CuriusTargetsBeyondX64>
+    <_CuriusSanitizesAddresses>$([System.String]::Copy('$(CuriusNativeSanitizers)').ToLowerInvariant().Contains('address'))</_CuriusSanitizesAddresses>
+    <CuriusNativeStacksAvailable>false</CuriusNativeStacksAvailable>
+    <CuriusNativeStacksAvailable Condition="'$(_CuriusHostIsWindows)' == 'true' and ('$(_CuriusTargetsBeyondX64)' != 'true' or '$(_CuriusSanitizesAddresses)' != 'true')">true</CuriusNativeStacksAvailable>
+    <CuriusNativeStacksAvailable Condition="'$(_CuriusHostIsLinux)' == 'true' and '$(_CuriusTargetsBeyondX64)' != 'true'">true</CuriusNativeStacksAvailable>
+  </PropertyGroup>
 
   <PropertyGroup>
     <GetCopyToOutputDirectoryItemsDependsOn>
@@ -219,6 +239,14 @@
                      and '$(CuriusNativeBarrierModel)' != 'StateMachine'
                      and '$(CuriusNativeBarrierModel)' != 'Stack'">
     <Error Text="CuriusNativeBarrierModel value '$(CuriusNativeBarrierModel)' is invalid. Supported values are 'StateMachine' and 'Stack'." />
+  </Target>
+
+  <!-- Without it, a misspelled value would silently mean "choose per kernel" -->
+  <Target Name="CuriusValidateManagedBarrierModel" BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(CuriusManagedBarrierModel)' != ''
+                     and '$(CuriusManagedBarrierModel)' != 'StateMachine'
+                     and '$(CuriusManagedBarrierModel)' != 'Stack'">
+    <Error Text="CuriusManagedBarrierModel value '$(CuriusManagedBarrierModel)' is invalid. Supported values are 'StateMachine' and 'Stack'." />
   </Target>
 
   <Target Name="CuriusValidateNativeCompiler" BeforeTargets="CoreCompile"
