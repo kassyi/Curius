@@ -471,6 +471,29 @@ internal static class SymbolExtensions
             .Any(static namedArg => namedArg is { Key: "AllowOversizedSharedMemory", Value.Value: true });
 
     /// <summary>
+    /// The CPU model that the <c>[GpuKernel]</c> attribute of <paramref name="method"/> asks for, from its constructor
+    /// argument. A value the compiler does not know counts as <see cref="CpuModelRequest.StateMachine"/>, which never
+    /// moves a kernel to another model.
+    /// </summary>
+    public static CpuModelRequest GetRequestedCpuModel(this IMethodSymbol method)
+    {
+        var attribute = method.GetAttribute(KnownAttributes.GpuKernel) ??
+                        method.PartialDefinitionPart?.GetAttribute(KnownAttributes.GpuKernel) ??
+                        method.PartialImplementationPart?.GetAttribute(KnownAttributes.GpuKernel);
+        if (attribute is null || attribute.ConstructorArguments.Length != 1)
+        {
+            return CpuModelRequest.Auto;
+        }
+
+        return attribute.ConstructorArguments[0].Value switch
+        {
+            (int)CpuModelRequest.Auto => CpuModelRequest.Auto,
+            (int)CpuModelRequest.Stack => CpuModelRequest.Stack,
+            _ => CpuModelRequest.StateMachine
+        };
+    }
+
+    /// <summary>
     /// Gets the first attribute matching the specified short name, or null if none found.
     /// </summary>
     public static AttributeData? GetAttribute(this ISymbol symbol, string shortName) =>

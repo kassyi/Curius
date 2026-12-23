@@ -90,8 +90,9 @@ internal static class PropertyAccessorCall
     /// <see langword="null"/> when it calls on the receiver itself. A copy is made when the getter may change its
     /// receiver (not <see cref="IsConstGetter"/>) and C# reads the receiver as a readonly variable: an <c>in</c> or
     /// <c>ref readonly</c> parameter, a <c>readonly</c> field outside a constructor of its type, a <c>ref readonly</c>
-    /// local or result, <c>this</c> in a <c>readonly</c> member, or a field of one of those. C# then calls the getter
-    /// on a copy, which the caller writes as <c>&lt;type&gt;(&lt;receiver&gt;)</c>.
+    /// local or result, <c>this</c> in a <c>readonly</c> member, or a field of one of those, or as a value (the result
+    /// of a conditional expression, an assignment or a call: <see cref="ValueReceivers.IsValue"/>). C# then calls
+    /// the getter on a copy, which the caller writes as <c>&lt;type&gt;(&lt;receiver&gt;)</c>.
     /// </summary>
     /// <param name="node">The member access or the name (implicit <c>this</c>) that reads the property.</param>
     /// <param name="symbol">The member that <paramref name="node"/> names.</param>
@@ -113,7 +114,7 @@ internal static class PropertyAccessorCall
             (IsAssignmentTarget(node) && !property.ReturnsByRef) ||
             !NeedsCopy(property, dialect, model.Compilation) ||
             model.GetSafeOperation(node) is not IPropertyReferenceOperation { Instance: { } receiver } ||
-            !ReadOnlyReceivers.IsReadOnlyVariable(receiver))
+            !(ReadOnlyReceivers.IsReadOnlyVariable(receiver) || ValueReceivers.IsValue(receiver)))
         {
             return null;
         }

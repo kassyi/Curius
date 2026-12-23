@@ -2,7 +2,7 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules;
 
 /// <summary>
 /// Warns where a kernel or device function runs a member that the managed path needs a copy of and has none
-/// (CURI0135, <see cref="ManagedMemberCopies"/>): the managed launch of a kernel that reaches it throws.
+/// (CURI0138, <see cref="ManagedMemberCopies"/>): the managed launch of a kernel that reaches it throws.
 /// </summary>
 /// <remarks>
 /// Only the managed path of the CPU dialect copies C#, so the CUDA dialect reports nothing. The report is at the use in the

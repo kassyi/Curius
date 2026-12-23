@@ -299,7 +299,7 @@ internal readonly record struct KernelHostModel
 
     // The copy of a kernel that names a file-local type, or whose copy needs a body that does, cannot be written: the
     // user's method runs when no copy is needed, and the managed launch throws otherwise (CURI0119)
-    private static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
+    internal static (ManagedKernelMode Mode, string? Reason) PlanManagedMode(IMethodSymbol kernel,
         SemanticModel? model)
     {
         if (model is null)
@@ -327,7 +327,7 @@ internal readonly record struct KernelHostModel
 
         if (ManagedMemberCopies.FindLaunchBlock(kernel, model.Compilation) is { } member)
         {
-            // <kernel> cannot run on the managed path of the CPU dialect: '<member>' needs a rewrite ... (CURI0135).
+            // <kernel> cannot run on the managed path of the CPU dialect: '<member>' needs a rewrite ... (CURI0138).
             return (ManagedKernelMode.Unavailable,
                 $"{kernel.Name} cannot run on the managed path of the CPU dialect: " +
                 $"'{ManagedMemberCopies.FormatMember(member.Member)}' needs a rewrite (of an operator macro, for " +

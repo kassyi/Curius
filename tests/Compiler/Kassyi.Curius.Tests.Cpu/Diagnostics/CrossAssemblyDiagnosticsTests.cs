@@ -345,21 +345,20 @@ public class CrossAssemblyDiagnosticsTests
                                                  d.Message.Contains("'LibMath.Helper' of 'LibA' and the same path in 'LibB'", StringComparison.Ordinal));
     }
 
-    // M2: the consumer declares the path of Quad's internal Helper itself, whose own device code takes the same name
+    // M2: the consumer declares the path of Quad's internal Helper itself: its class is numbered after the library's
+    // (_o1), so its device code takes another C++ name and the two Helpers no longer collide
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
-    [Scenario(TestScenario.SadPath)]
-    public async Task DependencyWithPathOfTheConsumer_ConsumerPathCollision_ReportsCuri0090AtUse(string dialect)
+    [Scenario(TestScenario.Boundary)]
+    public async Task DependencyWithPathOfTheConsumer_ConsumerPathCollision_NumbersTheConsumerClass(string dialect)
     {
         var chain = DeviceLibraryBuilder.Build("LibA", null, RoslynTestUtility.ReadTestCase(Folder + "ChainLibrary.cs"))
             .WithAliases(["LibA"]);
 
         var diagnostics = await RunAsync(dialect, RoslynTestUtility.ReadTestCase(Folder + "SamePathConsumer.cs"), chain);
 
-        Assert.Equal([(Analyzer, 11, 57, 11, 61)], diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
-        Assert.Contains(diagnostics, static d => d.Id == CuriusDiagnostics.DeviceExportNameCollision.Id &&
-                                                 d.Message.Contains("'LibMath.Helper' of 'LibA' and the same path in 'DeviceImportConsumer'", StringComparison.Ordinal));
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportNameCollision.Id));
     }
 
     // M4: the library records Box<int> only; Box<float>'s constructor has no record (CURI0088), Box<int>'s has.
@@ -460,8 +459,10 @@ public class CrossAssemblyDiagnosticsTests
     [InlineData("Cuda", 5, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cpu", 6, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
     [InlineData("Cuda", 6, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
-    [InlineData("Cpu", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
-    [InlineData("Cuda", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cpu", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cpu", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
+    [InlineData("Cuda", 7, ", ManagedStateMachine = true, PrivateManagedFrame = true", 1)]
+    [InlineData("Cuda", 8, ", ManagedStateMachine = true, PrivateManagedFrame = true", 0)]
     [Scenario(TestScenario.SadPath)]
     public async Task ImportedSuspendingFunction_RecordOfThePreviousFormat_ReportsCuri0089(
         string dialect,
@@ -484,16 +485,19 @@ public class CrossAssemblyDiagnosticsTests
     }
 
     // A stack-only library function reports CURI0089 at a call that runs a state machine (the C++ dialect) unless both
-    // CPU barrier models are Stack; a CUDA kernel calls its CUDA text
+    // CPU paths run on stacks: a path with no model set moves there for the call, the native one only where the build
+    // has native stacks (it has none here). A CUDA kernel calls its CUDA text
     [Theory]
     [InlineData("Cpu", null, null, 1)]
     [InlineData("Cuda", null, null, 0)]
-    [InlineData("Cpu", "Stack", null, 1)]
+    [InlineData("Cpu", "Stack", null, 0)]
+    [InlineData("Cpu", "Stack", "StateMachine", 1)]
     [InlineData("Cpu", null, "Stack", 1)]
+    [InlineData("Cpu", "StateMachine", "Stack", 1)]
     [InlineData("Cpu", "Stack", "Stack", 0)]
     [InlineData("Cuda", "Stack", "Stack", 0)]
     [Scenario(TestScenario.SadPath)]
-    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsCuri0089UnlessBothAreStack(
+    public async Task StackOnlyImportedFunction_ConsumerBarrierModels_ReportsCuri0089UnlessBothPathsRunOnStacks(
         string dialect,
         string? nativeModel,
         string? managedModel,
@@ -516,11 +520,101 @@ public class CrossAssemblyDiagnosticsTests
             options.Count > 0 ? options : null, library);
 
         var ranges = diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
-            "'LibMath.Twice' of 'XasmLib' runs only on the stack models; build the consumer with " +
-            "CuriusNativeBarrierModel=Stack and CuriusManagedBarrierModel=Stack");
+            "'LibMath.Twice' of 'XasmLib' runs only on the stack models, and a CPU path runs this use on the state " +
+            "machine; set neither CuriusNativeBarrierModel nor CuriusManagedBarrierModel to StateMachine");
         Assert.Equal(expected, ranges.Count);
         Assert.All(ranges, static range => Assert.Equal((Analyzer, 11, 43, 11, 48), range));
         Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "managed state machine"));
+    }
+
+    // With no switch set, the call moves the kernel to stacks, so it is reported only where the build has no native ones
+    [Theory]
+    [InlineData("true", 0)]
+    [InlineData("false", 1)]
+    [Scenario(TestScenario.Boundary)]
+    public async Task StackOnlyImportedFunction_NoSwitch_ReportsCuri0089OnlyWithoutNativeStacks(
+        string nativeStacks,
+        int expected)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = nativeStacks }, library);
+
+        Assert.Equal(expected,
+            diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "runs only on the stack models").Count);
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.CpuStacksCannotRunKernel.Id));
+    }
+
+    // A cooperative kernel has no native stack form, so no switch makes the native path run the function
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("Stack", null)]
+    [InlineData(null, "Stack")]
+    [InlineData("Stack", "Stack")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackOnlyImportedFunction_CooperativeKernel_ReportsCuri0089ForEverySwitch(
+        string? nativeModel,
+        string? managedModel)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs"));
+        var options = new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" };
+        if (nativeModel is not null)
+        {
+            options["build_property.CuriusNativeBarrierModel"] = nativeModel;
+        }
+
+        if (managedModel is not null)
+        {
+            options["build_property.CuriusManagedBarrierModel"] = managedModel;
+        }
+
+        var diagnostics = await RunAsync("Cpu",
+            ConsumerOfTwiceOnly().Replace("[GpuKernel]", "[GpuKernel(Cooperative = true)]", StringComparison.Ordinal),
+            options, library);
+
+        Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id, "runs only on the stack models"));
+    }
+
+    // The stack form is the only C++ text of a stack-only record, so what it calls is checked like the calls of a state
+    // machine
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackOnlyImportedFunction_StackFormCallsAFunctionWithoutARecord_ReportsCuri0088()
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs")
+                .Replace("Effect = \"None\"",
+                    "CppStackReferences = new[] { \"__curius_fn_XasmLib__LibMath__Missing\" }, Effect = \"None\"",
+                    StringComparison.Ordinal));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" }, library);
+
+        Assert.Equal((Analyzer, 11, 43, 11, 48),
+            Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DeviceFunctionNotExported.Id)));
+    }
+
+    // A suspending library function with neither a state machine nor a managed stack form (its class is not partial)
+    // has nothing for the managed path to run, whether or not the build has native stacks
+    [Theory]
+    [InlineData("true")]
+    [InlineData("false")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task SuspendingImportedFunction_NoManagedForm_ReportsCuri0089(string nativeStacks)
+    {
+        var library = DeviceLibraryBuilder.Build("XasmLib", s_noExport, s_library,
+            HandWrittenExportRecords.Read(Folder + "HandWrittenStackOnlyRecord.cs")
+                .Replace("ManagedStackForm = true, StackOnly = true,", "", StringComparison.Ordinal));
+
+        var diagnostics = await RunAsync("Cpu", ConsumerOfTwiceOnly(),
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = nativeStacks }, library);
+
+        var range = Assert.Single(diagnostics.Ranges(CuriusDiagnostics.DeviceExportUnusable.Id,
+            "did not emit its managed state machine"));
+        Assert.Equal((Analyzer, 11, 43, 11, 48), range);
     }
 
     // The finder of the forms that only the state machine cannot keep finds the use of a stack-only library function
@@ -1389,8 +1483,10 @@ public class CrossAssemblyDiagnosticsTests
     // #694: a record of the current format that says the function reaches a grid barrier is reported at the call; a
     // record of another format is not read for the answer (CURI0089 says so), so the call is not guessed to reach one
     [Theory]
-    [InlineData("Cpu", 7, 1)]
-    [InlineData("Cuda", 7, 1)]
+    [InlineData("Cpu", 8, 1)]
+    [InlineData("Cuda", 8, 1)]
+    [InlineData("Cpu", 7, 0)]
+    [InlineData("Cuda", 7, 0)]
     [InlineData("Cpu", 3, 0)]
     [InlineData("Cuda", 3, 0)]
     [Scenario(TestScenario.SadPath)]

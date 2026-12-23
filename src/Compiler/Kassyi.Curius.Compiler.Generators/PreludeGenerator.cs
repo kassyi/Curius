@@ -290,7 +290,7 @@ public static class PreludeGenerator
     // [WHY] A device code export records this hash with its record layout (GpuDeviceExportAttribute.PreludeHash),
     // and a consumer compares it with its own: an imported text calls the prelude's helpers and spells the generated
     // names as InternalNames.yml does. The stack threads header is part of the C++ prelude of a
-    // CuriusNativeBarrierModel=Stack build, so it counts as well. Carriage returns are skipped, so a Windows checkout
+    // module that runs on native stacks, so it counts as well. Carriage returns are skipped, so a Windows checkout
     // (CRLF) and a WSL one (LF) give the same hash.
     private static string ComputeHash(string cudaPrelude, string cppPrelude, string cppStackThreads, string onDemand,
         string internalNames)

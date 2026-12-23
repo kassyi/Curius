@@ -43,7 +43,7 @@ internal readonly record struct ManagedMemberUse(IMethodSymbol Member, ManagedMe
     public IMethodSymbol Definition => ManagedVersionAnalysis.GetDefinition(Member);
 }
 
-/// <summary>Why the managed path runs a member as the user wrote it although it needs a copy, for CURI0135.</summary>
+/// <summary>Why the managed path runs a member as the user wrote it although it needs a copy, for CURI0138.</summary>
 /// <param name="Reason">Why there is no copy, as the end of a sentence.</param>
 /// <param name="Advice">What the user can do about it, as a sentence.</param>
 internal readonly record struct ManagedMemberObstacle(string Reason, string Advice);

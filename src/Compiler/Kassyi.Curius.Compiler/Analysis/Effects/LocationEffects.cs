@@ -92,14 +92,25 @@ internal static class LocationEffects
         return new EffectRoot(null);
     }
 
-    // A non-ref local or by-value parameter as itself (RootOfVariable), anything else as memory
-    public static EffectRoot RootOfSymbol(ref EffectWalker walker, ISymbol symbol) =>
-        symbol switch
+    // A non-ref local or by-value parameter as itself (RootOfVariable), anything else as memory. Finding the location
+    // of a ref variable reads which variable it is bound to (RefBindings)
+    public static EffectRoot RootOfSymbol(ref EffectWalker walker, ISymbol symbol)
+    {
+        switch (symbol)
         {
-            ILocalSymbol { IsRef: false } local => RootOfVariable(ref walker, local),
-            IParameterSymbol { RefKind: RefKind.None } parameter => RootOfVariable(ref walker, parameter),
-            _ => new EffectRoot(null)
-        };
+            case ILocalSymbol { IsRef: false } local:
+                return RootOfVariable(ref walker, local);
+            case IParameterSymbol { RefKind: RefKind.None } parameter:
+                return RootOfVariable(ref walker, parameter);
+            default:
+                if (RefBindings.IsReboundInExpression(symbol, walker.Model.Compilation))
+                {
+                    walker.Reads.Add(symbol);
+                }
+
+                return new EffectRoot(null);
+        }
+    }
 
     // A local or by-value parameter, or memory when it has another name (AliasedVariables)
     private static EffectRoot RootOfVariable(ref EffectWalker walker, ISymbol variable) =>

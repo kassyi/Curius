@@ -11,6 +11,13 @@ namespace Kassyi.Curius.Compiler.Targets;
 /// thread block with opt-in). On 10.7, 327 KB is an oversized mode that requires a function attribute, so an unmarked
 /// kernel's limit is 227 KB (Table 35, footnote [5]). The 12.x column of the guide covers 12.0 and 12.1, the members
 /// of the compute_120f family.
+/// <para>
+/// The cooperative capacity takes the resident blocks, warps and threads and the shared memory per multiprocessor from
+/// the same table of the guide, and the multiprocessors of the full chip from the architecture whitepapers of NVIDIA
+/// (TU102, GA100, GA102, AD102, GH100, GB202, Blackwell Ultra, GB10): no product has more. The smallest GPUs are
+/// the T400 and the RTX A400 (6 multiprocessors each) and the RTX Spark N1X with 5120 cores (40 multiprocessors). A
+/// compute capability without a confirmed number for the full chip is not checked.
+/// </para>
 /// </remarks>
 internal static class GpuArchitectureLimits
 {
@@ -18,21 +25,21 @@ internal static class GpuArchitectureLimits
 
     /// <summary>The compute capabilities whose limits Curius knows, oldest first.</summary>
     public static ImmutableArray<GpuArchitecture> Table { get; } = ImmutableArray.Create<GpuArchitecture>(
-        new(7, 5, 64 * KiB),
-        new(8, 0, 163 * KiB),
-        new(8, 6, 99 * KiB),
+        new(7, 5, 64 * KiB, Cooperative: new(72, 6, 16, 32, 1024, 64 * KiB)),
+        new(8, 0, 163 * KiB, Cooperative: new(128, 0, 32, 64, 2048, 164 * KiB)),
+        new(8, 6, 99 * KiB, Cooperative: new(84, 6, 16, 48, 1536, 100 * KiB)),
         new(8, 7, 163 * KiB, IsTegra: true),
-        new(8, 9, 99 * KiB),
-        new(9, 0, 227 * KiB),
+        new(8, 9, 99 * KiB, Cooperative: new(144, 0, 24, 48, 1536, 100 * KiB)),
+        new(9, 0, 227 * KiB, Cooperative: new(144, 0, 32, 64, 2048, 228 * KiB)),
         new(10, 0, 227 * KiB),
-        new(10, 3, 227 * KiB),
+        new(10, 3, 227 * KiB, Cooperative: new(160, 0, 32, 64, 2048, 228 * KiB)),
         // 327 KB on 10.7 needs the oversized shared memory mode of the function; an unmarked kernel's limit is 227 KB
         // (Programming Guide Table 35, footnote [5]). The oversized column is used only for kernels with
         // [GpuKernel(AllowOversizedSharedMemory = true)].
         new(10, 7, 227 * KiB, MaxOversizedSharedMemoryPerBlock: 327 * KiB),
         new(11, 0, 227 * KiB),
-        new(12, 0, 99 * KiB),
-        new(12, 1, 99 * KiB)
+        new(12, 0, 99 * KiB, Cooperative: new(192, 0, 24, 48, 1536, 100 * KiB)),
+        new(12, 1, 99 * KiB, Cooperative: new(48, 40, 24, 48, 1536, 100 * KiB))
     );
 
     /// <summary>

@@ -198,7 +198,6 @@ public partial class GpuBigIntVectorLinqExtensionsTests
         // mutant: VectorTakeExpression.MayThrow => false (SelectDivide(0).Take(2) returns 2)
         // mutant: VectorBinaryScalarExpressionBase without the vector in _inputsMayThrow (SelectDivide(0).SelectAdd(3))
         // mutant: VectorBinaryVectorExpressionBase without the right input in _inputsMayThrow (ZipAdd(SelectDivide(0)))
-        // mutant: the Zip MayThrow without `Capacity != _rightCapacity` (shorter.ZipAdd(values) counts 2)
         Assert.Equal(expectedError?.GetType(), countError?.GetType());
         Assert.Equal(expectedError?.GetType(), evaluateError?.GetType());
         if (expectedError is null)

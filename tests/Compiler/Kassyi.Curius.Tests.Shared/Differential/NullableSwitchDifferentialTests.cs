@@ -61,6 +61,27 @@ public class NullableSwitchDifferentialTests
             }
         });
 
+    // C# converts the subject once per switch: five times in the loop, and once less for the null subject of k = 0,
+    // which the operator does not count
+    internal static readonly DifferentialCase s_conversionCallsAcrossABarrier = Case(
+        NullableSwitchDifferentialKernels.LaunchConversionCallsAcrossABarrierKernel,
+        ["to_int", "to_int_calls", "nullable", "nullable_calls", "to_long", "to_long_calls"],
+        reference: static (b, _) =>
+        {
+            var a = b.Get<int>("a");
+            var dst = b.Get<int>("dst");
+            for (var i = 0; i < a.Length; i++)
+            {
+                var result = ((((a[i] & 0xFF) * 5 + 4) * 5 + 1) * 5 + 2) * 25 + 3 * 5 + 4;
+                dst[i * 6 + 0] = result;
+                dst[i * 6 + 1] = 5;
+                dst[i * 6 + 2] = result;
+                dst[i * 6 + 3] = 4;
+                dst[i * 6 + 4] = result;
+                dst[i * 6 + 5] = 5;
+            }
+        });
+
     [SkippableFact]
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Differential)]
@@ -118,4 +139,12 @@ public class NullableSwitchDifferentialTests
     [Scenario(TestScenario.Boundary)]
     public void NullableSwitch_SubjectConvertedToIntWithABarrierInASection_MatchesTheOracleOnEveryPath() =>
         DifferentialRunner.Run(s_convertedSubjectAcrossABarrier);
+
+    // mutant: SwitchStatementFlattener declares its temporary with var -> one call per case on the managed path
+    [SkippableFact]
+    [TestTarget(ExecutionTarget.GpuExecution)]
+    [Category(TestCategory.Differential)]
+    [Scenario(TestScenario.Boundary)]
+    public void NullableSwitch_SubjectConvertedWithABarrierInASection_CallsTheOperatorOncePerSwitch() =>
+        DifferentialRunner.Run(s_conversionCallsAcrossABarrier);
 }

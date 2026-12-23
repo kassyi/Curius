@@ -7,7 +7,9 @@ namespace Kassyi.Curius.Tests.Shared.Analysis;
 
 // The model of a method on each CPU path, compared with the rule that the decision sites applied before one predicate
 // answered for them (kept here as the oracle): any path that is not configured for stacks keeps the whole method on the
-// state machine; with both on stacks, the first reason of the native path, then of the managed one
+// state machine; with both on stacks, the first reason of the native path, then of the managed one. One rule is new: a
+// device function that its own path could run on stacks still runs on the state machine when a kernel that reaches it
+// falls back to it, and the reason names that kernel
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
 public class CpuModelChoiceTests
@@ -15,7 +17,8 @@ public class CpuModelChoiceTests
     private static readonly Lazy<Compilation> s_compilation = new(static () =>
         RoslynTestUtility.CreateCompilation(
             ReadCase("NativeStackEligibilityCases.cs"),
-            ReadCase("ManagedStackCooperativeEligibilityCases.cs")));
+            ReadCase("ManagedStackCooperativeEligibilityCases.cs"),
+            ReadCase("CpuModelFallbackCases.cs")));
 
     private static readonly Lazy<Method[]> s_methods = new(static () => FindMethods(s_compilation.Value));
 
@@ -54,7 +57,8 @@ public class CpuModelChoiceTests
         {
             Assert.Equal(
                 FormerFindStateMachineReason(method, models),
-                CpuModelChoice.FindStateMachineReason(method.Symbol, method.Declaration, method.Model, models));
+                CpuModelChoice.FindStateMachineReason(method.Symbol, method.Declaration, method.Model, models,
+                    CpuAnalysisStage.Source));
         }
     }
 
@@ -70,7 +74,8 @@ public class CpuModelChoiceTests
         var bothOnStacks = nativeOnStack && managedOnStack;
 
         Assert.Equal(bothOnStacks, CpuModelConfiguration.EveryPathConfiguredForStacks(models));
-        Assert.Equal(bothOnStacks && buildsCpuPaths, CpuModelConfiguration.MayRunOnStacksOnEveryPath(models));
+        Assert.Equal((nativeOnStack || managedOnStack) && buildsCpuPaths,
+            CpuModelConfiguration.MayFallBackToStateMachine(models));
         foreach (var method in s_methods.Value)
         {
             // The former decision sites read: BothOnStacks && BuildsCpuPaths && no reason
@@ -78,7 +83,8 @@ public class CpuModelChoiceTests
 
             Assert.Equal(
                 expected,
-                CpuModelChoice.RunsOnStacksOnEveryPath(method.Symbol, method.Declaration, method.Model, models));
+                CpuModelChoice.RunsOnStacksOnEveryPath(method.Symbol, method.Declaration, method.Model, models,
+                    CpuAnalysisStage.Source));
         }
     }
 
@@ -95,14 +101,14 @@ public class CpuModelChoiceTests
         foreach (var method in s_methods.Value)
         {
             var nativeDecision = CpuModelChoice.Decide(
-                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native);
+                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native, CpuAnalysisStage.Source);
             var managedDecision = CpuModelChoice.Decide(
-                method.Symbol, method.Declaration, method.Model, models, CpuPath.Managed);
+                method.Symbol, method.Declaration, method.Model, models, CpuPath.Managed, CpuAnalysisStage.Source);
 
-            AssertDecision(nativeDecision, nativeOnStack, buildsCpuPaths,
-                method.NativeReason);
-            AssertDecision(managedDecision, managedOnStack, buildsCpuPaths,
-                method.ManagedReason);
+            AssertDecision(method, nativeDecision, nativeOnStack, buildsCpuPaths,
+                method.NativeReason, method.NativeKernelReason);
+            AssertDecision(method, managedDecision, managedOnStack, buildsCpuPaths,
+                method.ManagedReason, method.ManagedKernelReason);
         }
     }
 
@@ -119,6 +125,8 @@ public class CpuModelChoiceTests
         Assert.Contains(methods, static m => m.IsKernel && m.NativeReason is not null && m.ManagedReason is not null);
         Assert.Contains(methods, static m => !m.IsKernel && m.NativeReason is null && m.ManagedReason is null);
         Assert.Contains(methods, static m => !m.IsKernel && (m.NativeReason is not null || m.ManagedReason is not null));
+        Assert.Contains(methods, static m => m.NativeReason is null && m.NativeKernelReason is not null);
+        Assert.Contains(methods, static m => m.ManagedReason is null && m.ManagedKernelReason is not null);
     }
 
     // A path that is not configured for stacks gives the one reason of the configured state machine, which the
@@ -132,7 +140,7 @@ public class CpuModelChoiceTests
         foreach (var method in s_methods.Value)
         {
             var decision = CpuModelChoice.Decide(
-                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native);
+                method.Symbol, method.Declaration, method.Model, models, CpuPath.Native, CpuAnalysisStage.Source);
 
             Assert.Equal(new CpuModelDecision(CpuModel.StateMachine, StackOnlyExecution.DefaultStateMachine), decision);
             Assert.NotEqual(StackOnlyExecution.DefaultStateMachine, method.NativeReason);
@@ -141,26 +149,36 @@ public class CpuModelChoiceTests
     }
 
     private static void AssertDecision(
+        Method method,
         CpuModelDecision decision,
         bool pathOnStacks,
         bool buildsCpuPaths,
-        StateMachineReason? eligibilityReason)
+        StateMachineReason? eligibilityReason,
+        StateMachineReason? kernelReason)
     {
         if (!pathOnStacks)
         {
             Assert.Equal(new CpuModelDecision(CpuModel.StateMachine, StackOnlyExecution.DefaultStateMachine), decision);
         }
-        else if (!buildsCpuPaths || eligibilityReason is null)
+        else if (!buildsCpuPaths || (eligibilityReason ?? kernelReason) is null)
         {
             Assert.Equal(new CpuModelDecision(CpuModel.Stack, null), decision);
         }
-        else
+        else if (eligibilityReason is not null)
         {
             Assert.Equal(new CpuModelDecision(CpuModel.StateMachine, eligibilityReason), decision);
         }
+        else
+        {
+            var kept = StateMachineKeeping.Keeps(
+                new GpuMember(method.Symbol, method.Declaration, method.Model), false, CpuAnalysisStage.Source);
+            Assert.Equal(
+                new CpuModelDecision(kept ? CpuModel.StateMachine : CpuModel.Error, kernelReason), decision);
+        }
     }
 
-    // The rule of StackOnlyExecution.FindStateMachineReason before CpuModelChoice
+    // The rule of StackOnlyExecution.FindStateMachineReason before CpuModelChoice, with the reason of a kernel that
+    // reaches the function where the function has none of its own
     private static StateMachineReason? FormerFindStateMachineReason(Method method, CpuBarrierModels models)
     {
         var bothOnStacks = models.Native == NativeBarrierModel.Stack && models.Managed == ManagedBarrierModel.Stack;
@@ -174,7 +192,7 @@ public class CpuModelChoiceTests
             return null;
         }
 
-        return method.NativeReason ?? method.ManagedReason;
+        return method.NativeReason ?? method.NativeKernelReason ?? method.ManagedReason ?? method.ManagedKernelReason;
     }
 
     private static Method[] FindMethods(Compilation compilation)
@@ -199,17 +217,46 @@ public class CpuModelChoiceTests
                 }
 
                 var isKernel = StackOnlyExecution.IsKernel(symbol);
-                var nativeReason = StateMachineReason.ForNative(isKernel
-                    ? NativeStackEligibility.Classify(symbol, declaration, model)
-                    : NativeStackEligibility.ClassifyDeviceFunction(declaration, model));
+                var nativeReason = isKernel
+                    ? FindKernelReason(new GpuMember(symbol, declaration, model), CpuPath.Native)
+                    : StateMachineReason.ForNative(NativeStackEligibility.ClassifyDeviceFunction(declaration, model));
                 var managedReason = isKernel
-                    ? ManagedStackEligibility.FindKernelReason(symbol, compilation)
+                    ? FindKernelReason(new GpuMember(symbol, declaration, model), CpuPath.Managed)
                     : ManagedStackEligibility.FindFunctionReason(symbol, compilation);
-                methods.Add(new Method(symbol, declaration, model, isKernel, nativeReason, managedReason));
+                methods.Add(new Method(symbol, declaration, model, isKernel, nativeReason, managedReason,
+                    isKernel ? null : FindReachingKernelReason(symbol, compilation, CpuPath.Native),
+                    isKernel ? null : FindReachingKernelReason(symbol, compilation, CpuPath.Managed)));
             }
         }
 
         return methods.ToArray();
+    }
+
+    private static StateMachineReason? FindKernelReason(GpuMember kernel, CpuPath path) => path == CpuPath.Native
+        ? StateMachineReason.ForNative(
+            NativeStackEligibility.Classify(kernel.Method, kernel.Declaration, kernel.Model))
+        : ManagedStackEligibility.FindKernelReason(kernel.Method, kernel.Model.Compilation);
+
+    // The first kernel that reaches the function and that the path cannot run on stacks
+    private static StateMachineReason? FindReachingKernelReason(
+        IMethodSymbol function,
+        Compilation compilation,
+        CpuPath path)
+    {
+        foreach (var kernel in KernelCallClosure.KernelsReaching(function, compilation))
+        {
+            if (FindKernelReason(kernel, path) is { } reason)
+            {
+                return reason with
+                {
+                    Lead = $"kernel '{kernel.Method.ContainingType.Name}.{kernel.Method.Name}' runs on the CPU state " +
+                           "machine",
+                    Sentence = $"{(path == CpuPath.Native ? "native" : "managed")} path, {reason.Sentence}"
+                };
+            }
+        }
+
+        return null;
     }
 
     private static string ReadCase(string fileName) =>
@@ -222,5 +269,7 @@ public class CpuModelChoiceTests
         SemanticModel Model,
         bool IsKernel,
         StateMachineReason? NativeReason,
-        StateMachineReason? ManagedReason);
+        StateMachineReason? ManagedReason,
+        StateMachineReason? NativeKernelReason,
+        StateMachineReason? ManagedKernelReason);
 }

@@ -164,7 +164,7 @@ A segment may carry markers after the name:
 | :--- | :--- |
 | `_a{n}` | Generic arity (`G<T>` and `G<T, U>` differ) |
 | `_f{n}` | A `file` type: its position among same-named `file` types, ordered by file path |
-| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type |
+| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type. On a type segment: a type of the source whose full name an extern-aliased reference also declares; it is numbered after those types (`_o1` for one), so that the two never share a C++ name |
 
 Each overload therefore has its own C++ name, and the overload that C# selected is the one that runs. C++ overload resolution, which differs from C# (an `int` argument is ambiguous between `long` and `double`), never applies.
 
@@ -267,6 +267,19 @@ The CUDA path (`DynamicSharedMemoryOptIn`) checks `sharedMemBytes` against the r
 The CPU paths check against the target GPUs instead (`LaunchLimits.CheckTargetSharedMemory` / `CheckCpuLaunch`). Native, managed, and C# execution launchers check `sharedMemBytes` plus static shared memory (currently 0) against the smallest opt-in limit over the target GPUs in `CuriusTargetArchitectures` (§1.5.1). They throw `ArgumentOutOfRangeException` (`ParamName: sharedMemBytes`) before any thread runs.
 
 With `AllowOversizedSharedMemory`, the CPU check uses each target GPU's oversized limit when available (334848 bytes on compute capability 10.7). It raises the CPU constant only when every target GPU supports it. Kernels without the property keep the standard limit, and name the property in the error message whenever the two limits differ.
+
+#### Cooperative Capacity
+
+Every block of a cooperative grid is resident until the launch ends, so a GPU accepts only as many blocks as it holds at once. On the CUDA path the driver decides, and `CooperativeLaunchLimit` names the number that fits.
+
+The CPU paths call `LaunchLimits.CheckCooperativeLaunch` with the largest GPU of each target architecture (§1.5.1). The blocks that fit are the multiprocessors of that GPU times the smallest of four numbers:
+
+- the resident blocks per multiprocessor;
+- the resident warps per multiprocessor, divided by the warps of a block;
+- the resident threads per multiprocessor, divided by the threads of a block;
+- the shared memory per multiprocessor, divided by `sharedMemBytes`.
+
+A larger grid throws `ArgumentOutOfRangeException` (`ParamName: gridDimX`) before any thread runs. Registers and static shared memory are not counted, because only the CUDA compiler knows them. The number is therefore never below that of the driver, and the GPU may still reject a grid that the CPU paths run.
 
 ### 1.4.2 Ahead-Of-Time (AOT) Fatbin Loading
 
@@ -442,6 +455,21 @@ From `CuriusTargetArchitectures`, the generator finds every compute capability i
 | 9.0, 10.0, 10.3, 10.7, 11.0 | 227 KB (232448 bytes; on 10.7, the 327 KB oversized mode requires a kernel marker) |
 | 12.0, 12.1 | 99 KB (101376 bytes) |
 
+The same table holds the cooperative capacity (§1.4.1). The multiprocessors are those of the full chip, which no product exceeds, and of the smallest product:
+
+| Compute capability | Multiprocessors, largest | Multiprocessors, smallest | Blocks / warps / threads per multiprocessor | Shared memory per multiprocessor |
+| :--- | :--- | :--- | :--- | :--- |
+| 7.5 | 72 (TU102) | 6 (T400) | 16 / 32 / 1024 | 64 KB |
+| 8.0 | 128 (GA100) | not confirmed | 32 / 64 / 2048 | 164 KB |
+| 8.6 | 84 (GA102) | 6 (RTX A400) | 16 / 48 / 1536 | 100 KB |
+| 8.9 | 144 (AD102) | not confirmed | 24 / 48 / 1536 | 100 KB |
+| 9.0 | 144 (GH100) | not confirmed | 32 / 64 / 2048 | 228 KB |
+| 10.3 | 160 (Blackwell Ultra) | not confirmed | 32 / 64 / 2048 | 228 KB |
+| 12.0 | 192 (GB202) | not confirmed | 24 / 48 / 1536 | 100 KB |
+| 12.1 | 48 (GB10) | 40 (RTX Spark N1X, 5120 cores) | 24 / 48 / 1536 | 100 KB |
+
+An architecture without a confirmed number (8.7, 10.0, 10.7 and 11.0 have none) is not checked. With the default setting, a grid of one-thread blocks may have 1152 blocks (`sm_121`).
+
 When `CuriusTargetArchitectures` names a compute capability that is not in the table, the generator reports warning [CURI0114](../03_bcl_api/diagnostics/CURI0114.md) once per project with kernels. If no known compute capability is reached, only the fixed dimension limits (`LaunchLimits.CheckLaunch`) are emitted.
 
 ### 1.5.2 Native Sources and the Artifact Manifest
@@ -616,7 +644,7 @@ A kernel can call a `[GpuDeviceFunction]` of a referenced assembly and use its s
 
 For the managed fallback, the library emits a managed state machine for each suspending function. It goes in the declaring `partial` class, with the function's accessibility (`public` if all enclosing types are `public`, else `internal`). If the frame holds a `private` nested type, the frame stays `private`. The library then exports `__curius_number_frame_` and `__curius_enter_` entry points (`PrivateManagedFrame`), which let consumers hold the frame as `object?`.
 
-A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [CURI0089](../03_bcl_api/diagnostics/CURI0089.md). Non-suspending functions that expand an operator macro emit `__curius_managed_{path}` (`ManagedVersion`) for managed callers. An exported struct holds the copies of its `Dispose`, `CompareTo` and `Compare` even when no device code of the library runs them. The members that need a copy which a consumer cannot call are listed in the struct's record (`MembersWithoutManagedCopy`), and the record of a device function says when it runs one (`RunsMemberWithoutManagedCopy`). A consumer that runs either reports [CURI0135](../03_bcl_api/diagnostics/CURI0135.md), and its managed launch throws.
+A state machine is omitted if a containing type is non-`partial`, a file-local type appears in the body or frame, or a suspending callee lacks one. Consumers that need it then report [CURI0089](../03_bcl_api/diagnostics/CURI0089.md). Non-suspending functions that expand an operator macro emit `__curius_managed_{path}` (`ManagedVersion`) for managed callers. An exported struct holds the copies of its `Dispose`, `CompareTo` and `Compare` even when no device code of the library runs them. The members that need a copy which a consumer cannot call are listed in the struct's record (`MembersWithoutManagedCopy`), and the record of a device function says when it runs one (`RunsMemberWithoutManagedCopy`). A consumer that runs either reports [CURI0138](../03_bcl_api/diagnostics/CURI0138.md), and its managed launch throws.
 
 ## 1.8 Build Properties (`CuriusCheckedBuild`)
 

@@ -6,7 +6,7 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// Decides which struct members the managed path copies although no <c>[GpuDeviceFunction]</c> call runs them: the
 /// <c>Dispose</c> of a <c>using</c>, the <c>CompareTo</c> or <c>Compare</c> of a <c>Sort</c> and the accessors of a
 /// property (#1073). The generator writes the copies (<see cref="ManagedMemberCopyWriter"/>) and routes to them, and the
-/// analyzer reports the members that need a copy and have none (CURI0135), both by this class.
+/// analyzer reports the members that need a copy and have none (CURI0138), both by this class.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -24,7 +24,7 @@ namespace Kassyi.Curius.Compiler.Transpiler;
 /// </para>
 /// <para>
 /// A kernel that reaches a member without a confirmed copy does not run on the managed path: its launch throws
-/// (<see cref="FindLaunchBlock"/>), and CURI0135 warns at build time. The C# body of an operator that an operator macro
+/// (<see cref="FindLaunchBlock"/>), and CURI0138 warns at build time. The C# body of an operator that an operator macro
 /// replaces may compute the same value, but nothing can tell, and a wrong value would go unnoticed.
 /// </para>
 /// </remarks>
@@ -288,7 +288,7 @@ internal static class ManagedMemberCopies
     private static bool ExpandsMacros(IMethodSymbol definition, Compilation compilation) =>
         FindMacroFailure(definition, compilation) is null;
 
-    // Why a member that needs a copy has none, for CURI0135. [WHY] This only words a decision that CanCopy has made: a
+    // Why a member that needs a copy has none, for CURI0138. [WHY] This only words a decision that CanCopy has made: a
     // form with no words of its own gets the last ones
     private static ManagedMemberObstacle Explain(IMethodSymbol definition, Compilation compilation)
     {

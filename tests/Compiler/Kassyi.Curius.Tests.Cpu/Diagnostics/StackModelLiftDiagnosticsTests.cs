@@ -29,7 +29,8 @@ public class StackModelLiftDiagnosticsTests
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("Cpu", null, null)]
-    [InlineData("Cpu", "Stack", null)]
+    [InlineData("Cpu", "Stack", "StateMachine")]
+    [InlineData("Cpu", "StateMachine", "Stack")]
     [InlineData("Cpu", null, "Stack")]
     [InlineData("Cuda", null, null)]
     public async Task CrossBarrierLocals_NotBothOnStacks_ReportsAllFormsWithDefaultMessages(
@@ -123,6 +124,27 @@ public class StackModelLiftDiagnosticsTests
 
         Assert.Contains("recursive", messages[0], StringComparison.Ordinal);
         Assert.Contains("recursive", messages[1], StringComparison.Ordinal);
+    }
+
+    // With no switch the state machine keeps none of these forms, so every kernel runs on stacks and a device function
+    // is reported only where a stack form cannot run it
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task CrossBarrierLocals_CpuNoSwitchWithNativeStacks_ReportsOnlyWhatStacksCannotRun()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(RoslynTestUtility.ReadTestCase(LiftTestCase));
+
+        var run = await KernelDiagnostics.RunCompilationAsync(
+            compilation, "Cpu",
+            new Dictionary<string, string> { ["build_property.CuriusNativeStacksAvailable"] = "true" });
+
+        Assert.Equal(
+            [
+                (82, Curi0039),
+                (90, Curi0041)
+            ],
+            OrderByLine(run.Analyzer, Curi0039, Curi0041));
+        Assert.Empty(OrderByLine(run.Generator, Curi0039, Curi0041));
     }
 
     [Fact]

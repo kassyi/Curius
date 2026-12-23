@@ -54,7 +54,7 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
 
         var managed = Assert.Throws<NotSupportedException>(() => ManagedKernelRun.Run(() => Launch(kernel, result)));
         Assert.Contains(member, managed.Message, StringComparison.Ordinal);
-        Assert.Contains("CURI0135", managed.Message, StringComparison.Ordinal);
+        Assert.Contains("CURI0138", managed.Message, StringComparison.Ordinal);
 
         // Plain C# stops at the first obstacle: a barrier, or the member that reaches the constructor
         // mutant: KernelHostModel.cs:FindCSharpObstacle without the member

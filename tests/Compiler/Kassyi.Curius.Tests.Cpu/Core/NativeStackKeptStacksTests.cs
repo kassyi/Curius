@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Threading;
 using Kassyi.Curius.Tests.Shared.Tasks;
+using Microsoft.Win32.SafeHandles;
 
 namespace Kassyi.Curius.Tests.Cpu.Core;
 
@@ -107,6 +108,7 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
         Exception? failure = null;
         nint launchAddress = 0;
         nint totalAddress = 0;
+        OsThreadEnd? osThreadEnd = null;
         var thread = new Thread(() =>
         {
             early.Set();
@@ -119,6 +121,7 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
 
             try
             {
+                osThreadEnd = OsThreadEnd.OfCurrentThread();
                 ulong created = 0, kept = 0;
                 ((delegate* unmanaged[Cdecl]<uint, ulong*, ulong*, void>)launchAddress)(8, &created, &kept);
                 results[0] = kept;
@@ -143,8 +146,13 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
             totalAddress = total;
             proceed.Set();
             thread.Join();
-            ulong after = ((delegate* unmanaged[Cdecl]<ulong>)total)();
             Assert.Null(failure);
+            Assert.NotNull(osThreadEnd);
+
+            // [WHY] Join returns once .NET marks the thread dead, which can be before the OS thread ends. The
+            // destructors of its thread_local objects run at the end of the OS thread, so that end is waited for
+            osThreadEnd.WaitOne();
+            ulong after = ((delegate* unmanaged[Cdecl]<ulong>)total)();
 
             // mutant: the constructor of __curius_stack_kept_release is = default: the total does not return
             Assert.Equal([8UL, before + 8UL, before], [results[0], results[1], after]);
@@ -154,7 +162,48 @@ public sealed class NativeStackKeptStacksTests(ITestOutputHelper output)
             // a skipped or failed build must not leave the thread waiting: it would keep the test host alive
             proceed.Set();
             thread.Join();
+            osThreadEnd?.Dispose();
         }
+    }
+
+    // Signaled when the OS thread that created it has ended. The handle is duplicated while that thread runs: opening
+    // the thread by its ID later could find another thread that got the same ID
+    private sealed class OsThreadEnd : WaitHandle
+    {
+        private const uint Synchronize = 0x0010_0000;
+
+        private OsThreadEnd(SafeWaitHandle thread)
+        {
+            SafeWaitHandle = thread;
+        }
+
+        public static OsThreadEnd OfCurrentThread()
+        {
+            nint process = GetCurrentProcess();
+            if (!DuplicateHandle(process, GetCurrentThread(), process, out var thread, Synchronize, false, 0))
+            {
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
+            }
+
+            return new OsThreadEnd(thread);
+        }
+
+        [DllImport("kernel32.dll")]
+        private static extern nint GetCurrentProcess();
+
+        [DllImport("kernel32.dll")]
+        private static extern nint GetCurrentThread();
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool DuplicateHandle(
+            nint sourceProcess,
+            nint source,
+            nint targetProcess,
+            out SafeWaitHandle target,
+            uint access,
+            [MarshalAs(UnmanagedType.Bool)] bool inherit,
+            uint options);
     }
 
     [SkippableFact]
