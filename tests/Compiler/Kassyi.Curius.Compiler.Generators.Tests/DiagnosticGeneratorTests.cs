@@ -45,7 +45,7 @@ public class DiagnosticGeneratorTests
             "  defaultSeverity: Error\n" +
             "  isEnabledByDefault: true\n");
 
-        var result = GeneratorRun.Run("diagnostics", input, scratch.Combine("out"));
+        var result = GeneratorRun.Run("diagnostics", input, NoProvisional(scratch), scratch.Combine("out"));
 
         Assert.Equal(0, result.ExitCode);
         var root = GeneratorRun.ParseWithoutErrors(File.ReadAllText(scratch.Combine("out", "CuriusDiagnostics.g.cs")));
@@ -61,7 +61,7 @@ public class DiagnosticGeneratorTests
         using var scratch = new ScratchDirectory();
         var input = RepositoryPaths.Combine("src", "Compiler", "Kassyi.Curius.Compiler", "Diagnostics", "diagnostics.yml");
 
-        var result = GeneratorRun.Run("diagnostics", input, scratch.Combine("out"));
+        var result = GeneratorRun.Run("diagnostics", input, NoProvisional(scratch), scratch.Combine("out"));
 
         Assert.Equal(0, result.ExitCode);
         var source = File.ReadAllText(scratch.Combine("out", "CuriusDiagnostics.g.cs"));
@@ -82,7 +82,7 @@ public class DiagnosticGeneratorTests
         var input = scratch.Write("diagnostics.yml", yaml);
         var stale = scratch.Write("out/CuriusDiagnostics.g.cs", "// stale");
 
-        var result = GeneratorRun.Run("diagnostics", input, scratch.Combine("out"));
+        var result = GeneratorRun.Run("diagnostics", input, NoProvisional(scratch), scratch.Combine("out"));
 
         Assert.Equal(1, result.ExitCode);
         Assert.Contains($"{input}({line}): error : {message}", result.StandardError, StringComparison.Ordinal);
@@ -160,6 +160,9 @@ public class DiagnosticGeneratorTests
             source,
             StringComparison.Ordinal);
     }
+
+    // A provisional.yml without entries, as it is while no form is stopped
+    private static string NoProvisional(ScratchDirectory scratch) => scratch.Write("provisional.yml", "# no entry\n");
 
     // A YAML double-quoted scalar with the escapes the compiler's YAML parser reads
     private static string Quote(string text)

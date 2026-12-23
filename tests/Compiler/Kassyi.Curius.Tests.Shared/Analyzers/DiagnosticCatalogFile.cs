@@ -22,6 +22,39 @@ internal static class DiagnosticCatalogFile
         return Parse(File.ReadAllText(Path));
     }
 
+    /// <summary>The path of the list of the forms that are stopped until their issue is done.</summary>
+    public static string ProvisionalPath =>
+        System.IO.Path.Combine(RepositoryPaths.CompilerProject, "Diagnostics", "provisional.yml");
+
+    /// <summary>
+    /// The entries of <c>provisional.yml</c> with the ID, title and severity the build gives them; none for a file
+    /// that holds only comments.
+    /// </summary>
+    public static List<DiagnosticCatalogEntry> ReadProvisional()
+    {
+        Assert.True(File.Exists(ProvisionalPath), $"provisional.yml not found at {ProvisionalPath}");
+        var root = YamlSubsetParser.Parse(File.ReadAllText(ProvisionalPath));
+        if (root is YamlScalar { IsNull: true })
+        {
+            return [];
+        }
+
+        return
+        [
+            .. Assert.IsType<YamlSequence>(root).Items.Select(static item =>
+            {
+                var entry = Assert.IsType<YamlMapping>(item);
+                Assert.True(entry.TryGetInt32("issue", out var issue), "An entry of provisional.yml has no issue number.");
+                return new DiagnosticCatalogEntry(
+                    Scalar(entry, "name"),
+                    $"CTMP{issue:D4}",
+                    $"Not supported yet: {Scalar(entry, "form")}",
+                    "Error",
+                    IsObsolete: false);
+            })
+        ];
+    }
+
     /// <summary>The entries of a catalog text; a text that is not a list of mappings fails the test.</summary>
     public static List<DiagnosticCatalogEntry> Parse(string text)
     {

@@ -208,6 +208,7 @@ public readonly struct GpuBigIntExecutableGraph : IDisposable
 
             // Dispose may run on a pool thread after an await, where the workspace context is not current. The graph is
             // destroyed first; the driver keeps a running launch alive, and the frees below are ordered behind it.
+            using (Workspace.EnterOwnExecutionMode())
             using (Workspace.ActivateContext())
             {
                 try
@@ -216,7 +217,7 @@ public readonly struct GpuBigIntExecutableGraph : IDisposable
                 }
                 finally
                 {
-                    var manager = (DefaultGpuMemoryManager)Workspace.MemoryManager;
+                    var manager = Workspace.OwnMemoryManager;
                     if (Interlocked.Exchange(ref _ownsResult, 0) != 0)
                     {
                         manager.Free(_result.Value.Handle);

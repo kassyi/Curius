@@ -10,6 +10,8 @@ description: "Comprehensive catalog of compiler errors, warnings, and analyzer r
 
 The Curius compiler and Roslyn analyzers enforce GPU safety and memory management rules at compile-time. When a constraint is violated, the build system reports one of the following diagnostic codes.
 
+Some forms are stopped only until Curius supports them. They are reported as `CTMPxxxx` and listed in [Provisional Diagnostics](provisional.md).
+
 ## Diagnostic Codes
 
 | ID | Severity | Title |
@@ -130,6 +132,7 @@ The Curius compiler and Roslyn analyzers enforce GPU safety and memory managemen
 | [CURI0130](CURI0130.md) | Error | A constant launch argument makes the launch fail |
 | [CURI0131](CURI0131.md) | Warning | A launch asks for more shared memory than a target GPU has |
 | [CURI0132](CURI0132.md) | Warning | Every thread of a block writes the same elements of a shared span |
+| [CURI0135](CURI0135.md) | Warning | A cooperative launch has more blocks than a target GPU holds at once |
 | [SLQ0001](SLQ0001.md) | Error | StackLinq method chain is too deep |
 | [RS0030](RS0030.md) | Error | Banned API used (Curius repository builds only) |
 
