@@ -73,7 +73,7 @@ public sealed unsafe class CudaStreamGate : IDisposable
         }
 
         CudaException.ThrowIfError(
-            CudaDriverApi.cuMemHostAlloc(out _hostPointer, sizeof(uint), HostAllocPortableMappedFlags));
+            RelaxedDriverCalls.MemHostAlloc(out _hostPointer, sizeof(uint), HostAllocPortableMappedFlags));
         try
         {
             CudaException.ThrowIfError(
@@ -81,7 +81,7 @@ public sealed unsafe class CudaStreamGate : IDisposable
         }
         catch
         {
-            CudaDriverApi.cuMemFreeHost(_hostPointer);
+            RelaxedDriverCalls.MemFreeHost(_hostPointer);
             _hostPointer = IntPtr.Zero;
             throw;
         }
@@ -213,6 +213,6 @@ public sealed unsafe class CudaStreamGate : IDisposable
         }
 
         using var scope = new GpuKernelLoader.CudaContextScope(GpuKernelLoader.GlobalContext);
-        CudaException.ThrowIfError(CudaDriverApi.cuMemFreeHost(hostPointer));
+        CudaException.ThrowIfError(RelaxedDriverCalls.MemFreeHost(hostPointer));
     }
 }
