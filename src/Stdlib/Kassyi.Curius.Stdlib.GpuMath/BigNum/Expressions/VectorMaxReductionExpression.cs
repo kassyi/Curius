@@ -14,6 +14,6 @@ internal sealed class VectorMaxReductionExpression([TakesOwnership] IGpuBigIntVe
         uint blockDimX)
     {
         GpuBigIntVectorKernels.LaunchVectorMaxReductionChunkKernelPtr(
-            chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.Stream);
+            chunkCtx, gridDimX, 1, 1, blockDimX, 1, 1, 0, workspace.OperationStream);
     }
 }

@@ -38,14 +38,19 @@ public readonly struct GpuBigIntArray : IDisposable, IEquatable<GpuBigIntArray>
     /// <param name="wordsPerElement">The number of 32-bit words per element.</param>
     public GpuBigIntArray(GpuWorkspace workspace, int length, int wordsPerElement)
     {
-        Values = new GpuBigUIntArray(workspace, length, wordsPerElement);
+        this = CaptureGate.Run(workspace, workspace, length, wordsPerElement, Allocate, "new GpuBigIntArray");
+    }
+
+    private static GpuBigIntArray Allocate(GpuWorkspace workspace, int length, int wordsPerElement)
+    {
+        var values = new GpuBigUIntArray(workspace, length, wordsPerElement);
         try
         {
-            Signs = new GpuBigUIntArray(workspace, length, 1);
+            return new GpuBigIntArray(values, new GpuBigUIntArray(workspace, length, 1));
         }
         catch
         {
-            Values.Dispose();
+            values.Dispose();
             throw;
         }
     }

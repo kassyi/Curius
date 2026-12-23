@@ -33,18 +33,18 @@ internal static class ModInverseHostLoopController
         using var modulus2X = workspace.RentTemp(numWords * 2);
 
         workspace.Provider.CopyDeviceToDevice(modulus2X.DevicePointer, modulus.DevicePointer, numWords,
-            workspace.Stream);
+            workspace.OperationStream);
 
         using var txMod2X = workspace.RentTemp(numWords * 2);
         using var txMod = workspace.RentTemp(numWords);
         using var nextD = workspace.RentTemp(numWords);
 
-        workspace.Provider.CopyDeviceToDevice(i.DevicePointer, modulus.DevicePointer, numWords, workspace.Stream);
-        workspace.Provider.CopyDeviceToDevice(a.DevicePointer, value.DevicePointer, numWords, workspace.Stream);
+        workspace.Provider.CopyDeviceToDevice(i.DevicePointer, modulus.DevicePointer, numWords, workspace.OperationStream);
+        workspace.Provider.CopyDeviceToDevice(a.DevicePointer, value.DevicePointer, numWords, workspace.OperationStream);
 
         using var one = workspace.RentTemp(numWords);
-        workspace.Provider.WriteWord(one.DevicePointer, 0, 1, workspace.Stream);
-        workspace.Provider.CopyDeviceToDevice(d.DevicePointer, one.DevicePointer, numWords, workspace.Stream);
+        workspace.Provider.WriteWord(one.DevicePointer, 0, 1, workspace.OperationStream);
+        workspace.Provider.CopyDeviceToDevice(d.DevicePointer, one.DevicePointer, numWords, workspace.OperationStream);
 
         while (true)
         {
@@ -54,8 +54,8 @@ internal static class ModInverseHostLoopController
             }
 
             GpuBigIntDivRem.DivRem(i, a, t, rem);
-            workspace.Provider.CopyDeviceToDevice(i.DevicePointer, a.DevicePointer, numWords, workspace.Stream);
-            workspace.Provider.CopyDeviceToDevice(a.DevicePointer, rem.DevicePointer, numWords, workspace.Stream);
+            workspace.Provider.CopyDeviceToDevice(i.DevicePointer, a.DevicePointer, numWords, workspace.OperationStream);
+            workspace.Provider.CopyDeviceToDevice(a.DevicePointer, rem.DevicePointer, numWords, workspace.OperationStream);
 
             tx.Clear();
             GpuBigIntMath.Mul(t, d, tx);
@@ -63,7 +63,7 @@ internal static class ModInverseHostLoopController
             txMod2X.Clear();
             GpuBigIntDivRem.Mod(tx, modulus2X, txMod2X);
             workspace.Provider.CopyDeviceToDevice(txMod.DevicePointer, txMod2X.DevicePointer, numWords,
-                workspace.Stream);
+                workspace.OperationStream);
 
             var cmp = v.CompareTo(txMod);
             if (cmp >= 0)
@@ -76,8 +76,8 @@ internal static class ModInverseHostLoopController
                 GpuBigIntMath.Sub(modulus, nextD, nextD);
             }
 
-            workspace.Provider.CopyDeviceToDevice(v.DevicePointer, d.DevicePointer, numWords, workspace.Stream);
-            workspace.Provider.CopyDeviceToDevice(d.DevicePointer, nextD.DevicePointer, numWords, workspace.Stream);
+            workspace.Provider.CopyDeviceToDevice(v.DevicePointer, d.DevicePointer, numWords, workspace.OperationStream);
+            workspace.Provider.CopyDeviceToDevice(d.DevicePointer, nextD.DevicePointer, numWords, workspace.OperationStream);
         }
 
         if (i.CompareTo(one) != 0)
@@ -85,6 +85,6 @@ internal static class ModInverseHostLoopController
             throw new ArithmeticException("ModInverse failed: The two numbers are not coprime (GCD is not 1).");
         }
 
-        workspace.Provider.CopyDeviceToDevice(resultBuffer.DevicePointer, v.DevicePointer, numWords, workspace.Stream);
+        workspace.Provider.CopyDeviceToDevice(resultBuffer.DevicePointer, v.DevicePointer, numWords, workspace.OperationStream);
     }
 }

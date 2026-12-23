@@ -42,6 +42,6 @@ internal static class VectorCompareLaunch
             ctx,
             (uint)length, 1, 1,
             (uint)blockDimX, 1, 1,
-            0, workspace.Stream);
+            0, workspace.OperationStream);
     }
 }

@@ -17,7 +17,11 @@ public static class StreamCompactionOrchestrator
     /// <param name="outputPtr">The GPU device pointer to receive the exclusive prefix sum result.</param>
     /// <param name="inputPtr">The GPU device pointer holding the input elements.</param>
     /// <param name="elementCount">The number of elements to scan.</param>
-    public static void ExecuteExclusiveScan(GpuWorkspace workspace, IntPtr outputPtr, IntPtr inputPtr, int elementCount)
+    public static void ExecuteExclusiveScan(GpuWorkspace workspace, IntPtr outputPtr, IntPtr inputPtr, int elementCount) =>
+        CaptureGate.Run(workspace, workspace, outputPtr, inputPtr, elementCount, ExecuteExclusiveScanCore);
+
+    private static void ExecuteExclusiveScanCore(GpuWorkspace workspace, IntPtr outputPtr, IntPtr inputPtr,
+        int elementCount)
     {
         using var scratch = new ScanScratch(workspace, elementCount);
         ExecuteExclusiveScan(workspace, outputPtr, inputPtr, elementCount, scratch,
@@ -93,7 +97,7 @@ public static class StreamCompactionOrchestrator
         {
             if (totalPtr != IntPtr.Zero)
             {
-                workspace.Provider.ClearMemoryAsync(totalPtr, 1, workspace.Stream);
+                workspace.Provider.ClearMemoryAsync(totalPtr, 1, workspace.OperationStream);
             }
 
             return;
@@ -116,7 +120,7 @@ public static class StreamCompactionOrchestrator
 
             GpuStreamCompactionKernels.LaunchBlockExclusiveScanPtr(
                 output, input, elementCount, default, count.ToScanContext(), TotalProxy(totalPtr), flags, gridDimX: 1,
-                blockDimX: blockDim, hStream: workspace.Stream);
+                blockDimX: blockDim, hStream: workspace.OperationStream);
             return;
         }
 
@@ -126,7 +130,7 @@ public static class StreamCompactionOrchestrator
         // 1. Scan each block individually and record block sums
         GpuStreamCompactionKernels.LaunchBlockExclusiveScanPtr(
             output, input, elementCount, blockSums.ToProxy(), count.ToScanContext(), default, flags,
-            gridDimX: (uint)numBlocks, blockDimX: fullBlockDim, hStream: workspace.Stream);
+            gridDimX: (uint)numBlocks, blockDimX: fullBlockDim, hStream: workspace.OperationStream);
 
         // 2. Recursively scan the block sums (all of them are inputs, and they are counts); its last level writes the
         //    total
@@ -136,7 +140,7 @@ public static class StreamCompactionOrchestrator
         // 3. Add the scanned block sums back to the output
         GpuStreamCompactionKernels.LaunchAddBlockSumsPtr(
             output, scannedBlockSums.ToProxy(), elementCount,
-            gridDimX: (uint)numBlocks, blockDimX: 1024, hStream: workspace.Stream); // AddBlockSums uses 1 thread per element, up to 1024 per block
+            gridDimX: (uint)numBlocks, blockDimX: 1024, hStream: workspace.OperationStream); // AddBlockSums uses 1 thread per element, up to 1024 per block
     }
 
     // The one total word of a scan, or a null array when the caller wants no total
@@ -166,7 +170,7 @@ public static class StreamCompactionOrchestrator
             var words = elementCount * wordsPerElement;
             GpuStreamCompactionKernels.LaunchMemsetZeroPtr(
                 new CuriusArrayProxy(pointer, words), words, gridDimX: (uint)((words + threadsPerBlock - 1) / threadsPerBlock),
-                blockDimX: threadsPerBlock, hStream: workspace.Stream);
+                blockDimX: threadsPerBlock, hStream: workspace.OperationStream);
         }
 
         TKind.LaunchScatter(workspace, output, input, predicatesPtr, scanPtr, count,
@@ -195,7 +199,10 @@ public static class StreamCompactionOrchestrator
     /// </summary>
     /// <param name="workspace">The GPU workspace memory context.</param>
     /// <param name="request">The stream compaction buffer and dimension parameters.</param>
-    public static void CompactArray(GpuWorkspace workspace, StreamCompactionRequest request)
+    public static void CompactArray(GpuWorkspace workspace, StreamCompactionRequest request) =>
+        CaptureGate.Run(workspace, workspace, request, CompactArrayCore);
+
+    private static void CompactArrayCore(GpuWorkspace workspace, StreamCompactionRequest request)
     {
         if (request.ElementCount <= 0 || request.WordsPerElement <= 0)
         {
@@ -209,13 +216,13 @@ public static class StreamCompactionOrchestrator
 
         GpuStreamCompactionKernels.LaunchMemsetZeroPtr(
             new CuriusArrayProxy(request.OutputPtr, totalWords), totalWords,
-            gridDimX: (uint)memsetGridDim, blockDimX: scatterThreadsPerBlock, hStream: workspace.Stream);
+            gridDimX: (uint)memsetGridDim, blockDimX: scatterThreadsPerBlock, hStream: workspace.OperationStream);
 
         GpuStreamCompactionKernels.LaunchCompactBigUIntArrayPtr(
             new CuriusArrayProxy(request.OutputPtr, totalWords), new CuriusArrayProxy(request.InputPtr, totalWords),
             new CuriusArrayProxy(request.PredicatesPtr, request.ElementCount),
             new CuriusArrayProxy(request.ScanIndicesPtr, request.ElementCount),
             request.ElementCount, request.WordsPerElement,
-            gridDimX: (uint)scatterGridDim, blockDimX: scatterThreadsPerBlock, hStream: workspace.Stream);
+            gridDimX: (uint)scatterGridDim, blockDimX: scatterThreadsPerBlock, hStream: workspace.OperationStream);
     }
 }

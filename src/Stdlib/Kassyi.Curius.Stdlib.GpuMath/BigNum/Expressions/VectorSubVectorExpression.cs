@@ -16,6 +16,6 @@ internal sealed class VectorSubVectorExpression(
             OpSign = 1u
         };
         GpuBigIntVectorKernels.LaunchVectorZipSubKernelPtr(
-            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.OperationStream);
     }
 }
