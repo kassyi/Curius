@@ -17,6 +17,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// ...
 /// __curius_SwitchEnd_N: ;
 /// </code>
+/// The temporary has the governing type of the switch instead of <c>var</c> when a user-defined conversion gives the
+/// operand that type.
 /// The dispatch is a chain of <c>if</c> statements, not a nested switch: a goto to a label that starts a state becomes
 /// <c>goto case &lt;state&gt;</c>, which inside a nested switch would bind to that switch. Curius supports only constant
 /// case labels and <c>default</c>, so <c>==</c> against the constant is the C# match; a switch with a pattern label is

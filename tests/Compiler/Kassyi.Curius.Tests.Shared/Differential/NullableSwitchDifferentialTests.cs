@@ -61,8 +61,8 @@ public class NullableSwitchDifferentialTests
             }
         });
 
-    // C# converts the subject once per switch: five times in the loop, and once less for the null subject of k = 0, which
-    // the operator does not count
+    // C# converts the subject once per switch: five times in the loop, and once less for the null subject of k = 0,
+    // which the operator does not count
     internal static readonly DifferentialCase s_conversionCallsAcrossABarrier = Case(
         NullableSwitchDifferentialKernels.LaunchConversionCallsAcrossABarrierKernel,
         ["to_int", "to_int_calls", "nullable", "nullable_calls", "to_long", "to_long_calls"],
