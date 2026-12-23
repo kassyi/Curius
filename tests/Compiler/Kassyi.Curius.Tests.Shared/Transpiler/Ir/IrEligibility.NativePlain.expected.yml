@@ -11423,6 +11423,18 @@
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrFieldReference/InitializerTarget", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrInitializedObject/-", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrStructCreation/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Kernels.Boxes", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrFieldReference/InitializerTarget", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrStructCreation/-", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Kernels.AsksForStacks", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Kernels.AsksForStateMachine", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Kernels.HeldInFunction", kind: "SuspendingDeviceFunction", count: 1}

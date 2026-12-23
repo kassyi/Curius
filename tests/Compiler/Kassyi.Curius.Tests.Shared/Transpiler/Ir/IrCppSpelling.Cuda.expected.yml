@@ -41175,6 +41175,18 @@
     "IrFieldReference/Field": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs":
+  "Kernels.Boxes":
+    "IrConstant/Literal": {matched: 3}
+  "Money.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "Money.Twice":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs":
   "Kernels.AsksForStacks":
     "IrConstant/Literal": {matched: 1}

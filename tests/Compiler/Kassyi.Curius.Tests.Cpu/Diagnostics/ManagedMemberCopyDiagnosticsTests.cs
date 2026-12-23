@@ -1,5 +1,7 @@
 using System.Globalization;
+using Kassyi.Curius.Compiler.Aot;
 using Kassyi.Curius.Compiler.Marshaling;
+using Kassyi.Curius.Compiler.Transpiler;
 
 namespace Kassyi.Curius.Tests.Shared.Diagnostics;
 
@@ -21,6 +23,9 @@ public class ManagedMemberCopyDiagnosticsTests
 
     private static readonly string s_formsSource =
         RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_HiddenForms.cu.cs");
+
+    private static readonly string s_hostSource =
+        RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_HostMembers.cu.cs");
 
     [Fact]
     [Scenario(TestScenario.SadPath)]
@@ -214,6 +219,68 @@ public class ManagedMemberCopyDiagnosticsTests
             tree.ToString().Contains("__curius_stackmodel_MemberCopyOnStacks__Kernels__HeldSpan", StringComparison.Ordinal) ||
             tree.ToString().Contains("__curius_stackmodel_MemberCopyOnStacks__Kernels__AsksForStacks",
                 StringComparison.Ordinal));
+    }
+
+    // A body that calls a method without [GpuDeviceFunction] by its name never runs on the GPU (CURI0107), so what
+    // that method runs stops no launch. A default interface member is not called like that
+    // mutant: ManagedMemberCopies.cs:IsHostCall `=> false` (HostNamed)
+    // mutant: ManagedMemberCopies.cs:FindsRewrite skips every use (DeviceNamed)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public async Task HiddenCall_OfMemberForTheHost_IsNotReported()
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(s_hostSource, "Cpu");
+
+        var messages = diagnostics.Where(static d => d.Id == s_id).Select(static d => d.Message).ToArray();
+        Assert.Equal(2, messages.Length);
+        Assert.Contains(messages, static m => m.Contains("'MemberCopyHost.DeviceNamed.Name", StringComparison.Ordinal));
+        Assert.Contains(messages, static m => m.Contains("IDefaultPrice.DefaultPrice()", StringComparison.Ordinal));
+    }
+
+    // The record of an exported struct lists what the device code of another assembly could run
+    // mutant: ManagedMemberCopies.cs:ListMembersWithoutCopy without the check of a private method (Hidden)
+    // mutant: ManagedMemberCopies.cs:IsHostCall `=> false` (Format)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ExportedList_OfStructWithHostMembers_HoldsTheMembersAConsumerRuns()
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(s_hostSource);
+        var type = compilation.GetTypeByMetadataName("MemberCopyHost.Exported");
+        Assert.NotNull(type);
+
+        var members = ManagedMemberCopies.ListMembersWithoutCopy(type, compilation);
+
+        Assert.Equal(
+            [
+                "M:MemberCopyHost.Exported.#ctor(System.Int32)",
+                "M:MemberCopyHost.Exported.Deconstruct(System.Int32@,System.Int32@)",
+                "M:MemberCopyHost.Exported.GetHashCode",
+                "M:MemberCopyHost.Exported.get_Price"
+            ],
+            members.AsImmutableArray().Order(StringComparer.Ordinal));
+    }
+
+    // A consumer cannot use a struct whose text failed in both dialects, so only its record says so
+    // mutant: DeviceExportEmitter.cs:CreateStructRecord `cuda.Failed || cpp.Failed`
+    // mutant: DeviceExportEmitter.cs:CreateStructRecord without the check of a failed text
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false, false, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(true, true, false)]
+    public void ExportedList_OfStructWithFailedText_NeedsOneUsableDialect(bool cudaFails, bool cppFails,
+        bool isListed)
+    {
+        var compilation = RoslynTestUtility.CreateCompilation(s_hostSource);
+        var type = compilation.GetTypeByMetadataName("MemberCopyHost.Exported");
+        Assert.NotNull(type);
+
+        var record = DeviceExportEmitter.CreateStructRecord(type, compilation,
+            new StructDialectText("", "", cudaFails, default, default, ""),
+            new StructDialectText("", "", cppFails, default, default, ""));
+
+        Assert.Equal(isListed, !record.Traits.MembersWithoutManagedCopy.IsDefaultOrEmpty);
     }
 
     // Around a yield, the copy opens a try, which would hide the local function from the code before it

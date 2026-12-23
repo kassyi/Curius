@@ -124,6 +124,8 @@ internal static class ManagedRewriteClassifier
     /// reassociation, matching the GPU and native CPU loop order.
     /// </summary>
     public static bool IsSequentialSum(InvocationExpressionSyntax invocation, SemanticModel semanticModel) =>
+        // The written name rules out most calls without the semantic model
+        invocation.Expression is not MemberAccessExpressionSyntax { Name.Identifier.ValueText: not "Sum" } &&
         semanticModel.GetSymbol(invocation) is IMethodSymbol method && IsSequentialSum(method);
 
     /// <summary>

@@ -344,7 +344,10 @@ internal static class DeviceExportEmitter
             BuildStructDialectText(cppName, names.DefinedNames, cpp),
             DeviceExportRecord.FunctionTraits.None with
             {
-                MembersWithoutManagedCopy = ManagedMemberCopies.ListMembersWithoutCopy(type, compilation)
+                // No consumer can use a struct without a text in either dialect (CURI0088), often one for the host only
+                MembersWithoutManagedCopy = cuda.Failed && cpp.Failed
+                    ? default
+                    : ManagedMemberCopies.ListMembersWithoutCopy(type, compilation)
             },
             internalError);
     }

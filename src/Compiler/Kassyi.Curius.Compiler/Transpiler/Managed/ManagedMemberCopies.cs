@@ -141,8 +141,12 @@ internal static class ManagedMemberCopies
 
         foreach (var use in GetUses(definition, compilation))
         {
-            if (use.Kind == ManagedMemberUseKind.Endless ||
-                FindsRewrite(GetBodyPart(use.Definition), compilation, visited))
+            if (use.Kind == ManagedMemberUseKind.Endless)
+            {
+                return true;
+            }
+
+            if (!IsHostCall(use, compilation) && FindsRewrite(GetBodyPart(use.Definition), compilation, visited))
             {
                 return true;
             }
@@ -150,6 +154,19 @@ internal static class ManagedMemberCopies
 
         return false;
     }
+
+    // Whether the body calls a method by its name that is not compiled for the GPU (CURI0107). Only host code can hold
+    // such a call, so what the method runs does not matter
+    // [WHY] The members of a struct are asked about without knowing whether device code runs them, and those written
+    // for the host (a Parse, a ToString) lead to much of the host code of a library
+    private static bool IsHostCall(ManagedMemberUse use, Compilation compilation) =>
+        use is { Kind: ManagedMemberUseKind.Other, Site: InvocationExpressionSyntax call } &&
+        use.Member.ContainingType is not { TypeKind: TypeKind.Interface } &&
+        use.Member.MethodKind is MethodKind.Ordinary or MethodKind.ReducedExtension &&
+        compilation.GetCachedSemanticModel(call.SyntaxTree) is var model &&
+        model.GetSymbol(call) is IMethodSymbol called &&
+        ManagedVersionAnalysis.GetDefinition(called).IsEqualTo(use.Definition) &&
+        CallTargetClassifier.Classify(called, call, model, HostDialects.Cpu).Kind == CallTargetKind.Unemitted;
 
     // A device function of another assembly says so in its record; a struct member by the helper that its assembly wrote
     // for the copy, or by the list of the members without one in the record of the struct
@@ -185,7 +202,9 @@ internal static class ManagedMemberCopies
         foreach (var member in type.OriginalDefinition.GetMembers())
         {
             // A property copy is internal (ManagedCSharpTranspiler.GenerateManagedProperty): no consumer can name it
-            if (member is IMethodSymbol { IsImplicitlyDeclared: false } method &&
+            // and none runs a private method: what C# itself runs is public or implements an interface explicitly
+            if (member is IMethodSymbol { IsImplicitlyDeclared: false } method and
+                    not { MethodKind: MethodKind.Ordinary, DeclaredAccessibility: Accessibility.Private } &&
                 !method.HasDeviceFunctionAttribute() &&
                 (method.AssociatedSymbol is not null || !HasCopy(method, compilation)) &&
                 RunsWrong(method, compilation) &&

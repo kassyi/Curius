@@ -392,6 +392,9 @@
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Kernels.NotReported", reason: "known, an initializer writes the new value", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Kernels.Boxes", reason: "known, an initializer writes the new value", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", reason: "known, an initializer writes the new value", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HostMembers.cu.cs", method: "Money.Twice", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Box..ctor", reason: "known, an initializer writes the new value", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_OnStacks.cu.cs", method: "Box..ctor", reason: "known, an operator macro is taken as reading and writing memory", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "ExtensionPropertyKernels.Reported", reason: "known, an initializer writes the new value", count: 1}
