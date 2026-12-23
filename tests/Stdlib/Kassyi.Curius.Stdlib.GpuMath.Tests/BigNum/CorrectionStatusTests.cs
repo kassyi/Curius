@@ -463,7 +463,7 @@ public class CorrectionStatusTests : IDisposable
         using var shortTrial = new GpuBigUInt(workspace, 8);
         using var shortSquare = new GpuBigUInt(workspace, 7);
 
-        // mutant: KernelAdvancedMathHandler.cs:SqrtFloorCorrection `trial.NumWords < slackWords` -> `trial.NumWords < slackWords - 1`
+        // mutant: KernelAdvancedMathHandler.cs:SqrtFloorCorrectionCore `trial.NumWords < slackWords` -> `trial.NumWords < slackWords - 1`
         Assert.Throws<ArgumentException>(() =>
             workspace.Provider.SqrtFloorCorrection(workspace, operand, square, root, slack, shortTrial));
         Assert.Throws<ArgumentException>(() =>
@@ -594,10 +594,10 @@ public class CorrectionStatusTests : IDisposable
         var graph = IntPtr.Zero;
         try
         {
-            // CudaStreamCompletion refuses to await a capturing stream.
-            var refused = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+            // A wait is refused before it reaches the driver, so the capture stays valid and EndCapture succeeds.
+            var refused = await Assert.ThrowsAsync<NotSupportedException>(async () =>
                 await workspace.Provider.SynchronizeStreamAsync(workspace.Stream));
-            Assert.Contains("captured", refused.Message);
+            Assert.Contains("read from the device", refused.Message);
         }
         finally
         {
@@ -605,8 +605,9 @@ public class CorrectionStatusTests : IDisposable
             workspace.Provider.DestroyGraph(graph, IntPtr.Zero);
         }
 
-        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:BeginRead `captureStatus != CUstreamCaptureStatus.None) { ... return null;` (stream being
-        //         captured) -> removed
+        // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/GpuCorrectionStatus.cs:BeginRead
+        //         `if (!CaptureGate.RunsDirectly(_stream)) { return null; }` -> removed, together with the
+        //         ThrowIfCannotRead of SynchronizeStreamAsync, which comes first
         // input: this test (the copy goes into the graph and the request is consumed)
         var exception = Assert.Throws<InvalidOperationException>(() => gpuX.ToBigInteger());
         Assert.Contains("Reciprocal", exception.Message);
@@ -725,7 +726,7 @@ public class CorrectionStatusTests : IDisposable
             workspace.Stream);
         status.MarkPending();
 
-        // mutant: KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernel
+        // mutant: KernelAdvancedMathHandler.cs:ExecuteModPowNttMegaKernelCore
         //         `ThrowIfModPowShapeInvalid(workspace, n, targetBits, blockDim);` moved after
         //         `var plan = ReadModPowExponentPlan(workspace, exponent);` (the bit length read reports the failure
         //         first)

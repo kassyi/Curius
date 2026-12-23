@@ -19,6 +19,6 @@ internal sealed class FloatVectorSubScalarExpression(
             OpSign = 1u
         };
         GpuBigIntVectorKernels.LaunchVectorFloatSubScalarKernelPtr(
-            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, BlockDimX, 1, 1, 0, workspace.OperationStream);
     }
 }

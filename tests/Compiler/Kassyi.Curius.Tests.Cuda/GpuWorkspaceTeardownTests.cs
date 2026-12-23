@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using Kassyi.Curius.Runtime.Aot;
 using Kassyi.Curius.Stdlib.GpuMath;
+using Kassyi.Curius.Stdlib.GpuMath.BigNum;
 
 namespace Kassyi.Curius.Tests.Cuda;
 
@@ -102,6 +103,40 @@ public class GpuWorkspaceTeardownTests
         var inner = Assert.IsType<InvalidOperationException>(Assert.Single(thrown.InnerExceptions));
         Assert.Contains("was reset", inner.Message, StringComparison.Ordinal);
         workspace.Dispose();
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.SadPath)]
+    public void Values_OfIsolatedWorkspaceDisposedAfterReset_ThrowObjectDisposed()
+    {
+        // mutant: GpuWorkspace.cs:DisposeCore `_manager?.Abandon();` removed (an operation ends the process)
+        // mutant: DefaultGpuMemoryManager.cs:Abandon `live.TryRetire(live.Generation);` removed (the value still gives
+        //         its pointer); removed together with the TryRemove, the free of a value ends the process
+        Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
+        const string Name = nameof(Values_OfIsolatedWorkspaceDisposedAfterReset_ThrowObjectDisposed);
+        if (!IsolatedTestProcess.IsChild(Name))
+        {
+            IsolatedTestProcess.Run(typeof(GpuWorkspaceTeardownTests), Name);
+            return;
+        }
+
+        var workspace = new GpuWorkspace(Words, useIsolatedContext: true);
+        GpuBigUInt value;
+        using (workspace.ActivateContext())
+        {
+            value = GpuBigUInt.FromBigInteger(workspace, 5, Words);
+        }
+
+        PrimaryContextReset.Run();
+        Assert.Throws<AggregateException>(workspace.Dispose);
+
+        Assert.Throws<ObjectDisposedException>(() => value.DevicePointer);
+        Assert.Throws<ObjectDisposedException>(() => value.IsZero());
+        Assert.Throws<ObjectDisposedException>(() => value.ToBigInteger());
+        Assert.Throws<ObjectDisposedException>(() => new GpuBigUInt(workspace, Words));
+        Assert.Throws<ObjectDisposedException>(() => GpuBigIntMath.Add(value, value, value));
+        // The buffer went with its context: there is nothing to free
+        value.Dispose();
     }
 
     [SkippableFact]

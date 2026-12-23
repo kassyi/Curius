@@ -40,7 +40,11 @@ public static class VectorExpressionRecursion
     /// </exception>
     public static GpuBigIntArrayView EvaluateOnCallStack(this IGpuBigIntVectorExpression expression,
         GpuWorkspace workspace, int elementOffset = 0, int? elementCount = null,
-        GpuBigUIntArrayView targetResult = default)
+        GpuBigUIntArrayView targetResult = default) =>
+        CaptureGate.Run(workspace, expression, workspace, elementOffset, elementCount, targetResult, EvaluateOnCallStackCore);
+
+    private static GpuBigIntArrayView EvaluateOnCallStackCore(IGpuBigIntVectorExpression expression,
+        GpuWorkspace workspace, int elementOffset, int? elementCount, GpuBigUIntArrayView targetResult)
     {
         DeviceCounted.ThrowIfCpuFallback(workspace);
         var request = new VectorRequest(elementOffset, elementCount, VectorStorage.Of(targetResult));
@@ -65,7 +69,11 @@ public static class VectorExpressionRecursion
     /// </exception>
     public static GpuBigFloatArrayView EvaluateOnCallStack(this IGpuBigFloatVectorExpression expression,
         GpuWorkspace workspace, int elementOffset = 0, int? elementCount = null,
-        GpuBigFloatArrayView targetResult = default)
+        GpuBigFloatArrayView targetResult = default) =>
+        CaptureGate.Run(workspace, expression, workspace, elementOffset, elementCount, targetResult, EvaluateOnCallStackCore);
+
+    private static GpuBigFloatArrayView EvaluateOnCallStackCore(IGpuBigFloatVectorExpression expression,
+        GpuWorkspace workspace, int elementOffset, int? elementCount, GpuBigFloatArrayView targetResult)
     {
         DeviceCounted.ThrowIfCpuFallback(workspace);
         var request = new VectorRequest(elementOffset, elementCount, VectorStorage.Of(targetResult));
@@ -84,6 +92,10 @@ public static class VectorExpressionRecursion
     /// The expression is deeper than <see cref="MaxCallStackDepth"/> levels, or the workspace uses the CPU fallback.
     /// </exception>
     public static GpuBigUIntArrayView EvaluateOnCallStack(this IGpuBoolVectorExpression expression,
+        GpuWorkspace workspace) =>
+        CaptureGate.Run(workspace, expression, workspace, EvaluateOnCallStackCore);
+
+    private static GpuBigUIntArrayView EvaluateOnCallStackCore(IGpuBoolVectorExpression expression,
         GpuWorkspace workspace)
     {
         DeviceCounted.ThrowIfCpuFallback(workspace);
