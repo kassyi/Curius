@@ -217,13 +217,28 @@ public class StackArrayDiagnosticsTests
             .Where(static line => line.Item.TrimEnd().EndsWith("// store", StringComparison.Ordinal))
             .Select(static line => line.Index + 1)
             .ToArray();
-        Assert.Equal(16, expected.Length);
+        Assert.Equal(20, expected.Length);
 
         var diagnostics = await KernelDiagnostics.RunTestCaseAsync(DelegateStores, dialect);
 
         Assert.Equal(
             expected,
             diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id).Select(static range => range.StartLine));
+    }
+
+    // The analyzers are off under tests/, so the build of the differential kernels does not show a wrong report
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.HappyPath)]
+    public async Task StackArrayArgument_ReadOrHandedBack_ReportsNoCuri0091(string dialect)
+    {
+        var kernels = File.ReadAllText(RepositoryPaths.Combine("tests", "Compiler", "Kassyi.Curius.Tests.Shared",
+            "Differential", "StackArrayArgumentKernels.cu.cs"));
+
+        var diagnostics = await KernelDiagnostics.RunAsync(kernels, dialect);
+
+        Assert.Empty(diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }
 
     // The launcher gives the caller the array a ref or out parameter holds after the kernel, whose C++ scope has ended

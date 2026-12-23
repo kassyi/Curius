@@ -16,17 +16,17 @@ namespace Kassyi.Curius.Compiler.Diagnostics.Kernel.Rules.StackArrays;
 /// it unknown, and the walk runs once more.
 /// </para>
 /// <para>
+/// A reference or an address that is taken of a holder does not make it unknown. Each lambda has a type of its own on
+/// the device, so no code that compiles writes another lambda through the reference (CURI0003 for <c>r = other</c>).
+/// </para>
+/// <para>
 /// The call of an unknown delegate is not followed: that it stores its argument is a suspicion, which is no compile
 /// error. <see cref="Semantics.DelegateSingleTarget"/> asks a narrower question (the lambda that initializes a local)
 /// for callers that treat every other delegate as able to do anything.
 /// </para>
 /// </remarks>
 /// <param name="model">The semantic model of the analyzed body.</param>
-/// <param name="writtenByReference">
-/// The locals and parameters that something may write through a reference or an address. A read-only reference
-/// (<c>in</c>, <c>ref readonly</c>) is not one.
-/// </param>
-internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> writtenByReference)
+internal sealed class DelegateTargets(SemanticModel model)
 {
     /// <summary>What a delegate runs: nothing yet (the default value), one function, or an unknown one.</summary>
     /// <param name="Function">The function, when there is exactly one.</param>
@@ -95,7 +95,7 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> writ
     /// <summary>Records that <paramref name="holder"/> may hold <paramref name="value"/>.</summary>
     /// <param name="holder">A local, a parameter, or the function that returns the value.</param>
     /// <param name="value">
-    /// The value that is stored, passed or returned, or null for a parameter that a call leaves out.
+    /// The value that is stored, passed or returned, or null when it is not known (a parameter that a call leaves out).
     /// </param>
     /// <returns>Whether what the holder is known to hold has changed.</returns>
     public bool Add(ISymbol holder, ExpressionSyntax? value)
@@ -152,6 +152,14 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> writ
                 return TargetOf(coalesce.Left).Join(TargetOf(coalesce.Right));
             // The delegate that a local function or lambda returns
             case InvocationExpressionSyntax invocation:
+                // The called delegate holds nothing yet: a later pass knows it, and an unknown target cannot be taken
+                // back
+                if (model.GetSymbol(invocation) is IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } invoke &&
+                    TargetOf(DelegateOf(invocation, invoke)) == default)
+                {
+                    return default;
+                }
+
                 return CalleeOf(invocation) is { } callee && IsLocalCode(callee) ? HeldBy(callee) : Target.Unknown;
             case SimpleNameSyntax or MemberAccessExpressionSyntax:
                 return TargetOfName(value);
@@ -164,7 +172,7 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> writ
     {
         ILocalSymbol local => IsFollowed(local) ? HeldBy(local) : Target.Unknown,
         IParameterSymbol { RefKind: RefKind.None, ContainingSymbol: IMethodSymbol function } parameter
-            when IsLocalCode(function) && !writtenByReference.Contains(parameter) => HeldBy(parameter),
+            when IsLocalCode(function) => HeldBy(parameter),
         // f.Invoke as a method group is the delegate f
         IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } when name is MemberAccessExpressionSyntax access =>
             TargetOf(access.Expression),
@@ -176,7 +184,6 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> writ
     // a pattern variable, an out variable and a ref local get theirs elsewhere
     private bool IsFollowed(ILocalSymbol local) =>
         !local.IsRef &&
-        !writtenByReference.Contains(local) &&
         local.TryGetDeclaringSyntax<SyntaxNode>(out var declaration) &&
         (declaration is VariableDeclaratorSyntax ||
          (declaration is SingleVariableDesignationSyntax && IsAssignmentTarget(declaration)));
@@ -214,7 +221,8 @@ internal sealed class DelegateTargets(SemanticModel model, HashSet<ISymbol> writ
         // The innermost ?. whose right side holds the call; the call may also stand in the receiver of another one
         foreach (var ancestor in invocation.Ancestors())
         {
-            if (ancestor is ConditionalAccessExpressionSyntax access && access.WhenNotNull.Span.Contains(invocation.Span))
+            if (ancestor is ConditionalAccessExpressionSyntax access &&
+                access.WhenNotNull.Span.Contains(invocation.Span))
             {
                 return access.Expression;
             }

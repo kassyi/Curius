@@ -13,8 +13,8 @@ public struct StackArrayArgumentHolder
 }
 
 /// <summary>
-/// Kernels that pass a stack array to a local function or a delegate that hands it back or only reads it. The array lives
-/// in the loop body, so each iteration has its own.
+/// Kernels that pass a stack array to a local function or a delegate that hands it back or only reads it. The array
+/// lives in the loop body, so each iteration has its own.
 /// </summary>
 [SkipSnapshotConsistency("Verified by StackArrayArgumentDifferentialTests on the managed, native and CUDA paths")]
 public static partial class StackArrayArgumentKernels
@@ -105,24 +105,14 @@ public static partial class StackArrayArgumentKernels
             sum += x[0];
         }
 
-        void ApplyOptional(int[] x, Action<int[]> f = null)
-        {
-            if (f != null)
-            {
-                f(x);
-            }
-
-            sum += x[1];
-        }
-
         StackArrayCrossedNames crossed = (y, x) =>
         {
             kept = x;
             return y[2];
         };
 
-        int col = t * 4;
-        for (int c = 0; c < 4; c++)
+        int col = t * 3;
+        for (int c = 0; c < 3; c++)
         {
             dst[col + c] = 0;
         }
@@ -138,15 +128,11 @@ public static partial class StackArrayArgumentKernels
             sum = 0;
             Apply(null, own);
             dst[col + 0] += sum * (i + 1);
-            sum = 0;
-            ApplyOptional(own);
-            dst[col + 1] += sum * (i + 1);
-            dst[col + 2] += crossed(x: own, y: a) * (i + 1);
+            dst[col + 1] += crossed(x: own, y: a) * (i + 1);
         }
 
         sum = 0;
         Apply(keep, a);
-        ApplyOptional(a, keep);
-        dst[col + 3] = kept[t] + sum;
+        dst[col + 2] = kept[t] + sum;
     }
 }

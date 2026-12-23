@@ -35,20 +35,20 @@ internal sealed class StackArrayEscapeAnalysis
     private readonly Dictionary<ISymbol, ImmutableArray<SyntaxNode>.Builder> _capturedBy =
         new(SymbolEqualityComparer.Default);
     private readonly HashSet<ISymbol> _referenceTaken = new(SymbolEqualityComparer.Default);
-
-    // Those of _referenceTaken that the reference can write
-    private readonly HashSet<ISymbol> _writtenByReference = new(SymbolEqualityComparer.Default);
     private readonly ImmutableArray<VariableDeclaratorSyntax>.Builder _declarations = ImmutableArray.CreateBuilder<VariableDeclaratorSyntax>();
     private readonly ImmutableArray<AssignmentExpressionSyntax>.Builder _assignments = ImmutableArray.CreateBuilder<AssignmentExpressionSyntax>();
     private readonly ImmutableArray<ArgumentListSyntax>.Builder _callsWithReferences = ImmutableArray.CreateBuilder<ArgumentListSyntax>();
     private readonly ImmutableArray<InvocationExpressionSyntax>.Builder _calls = ImmutableArray.CreateBuilder<InvocationExpressionSyntax>();
     private readonly ImmutableArray<ExpressionSyntax>.Builder _returns = ImmutableArray.CreateBuilder<ExpressionSyntax>();
 
+    // The function that SpreadDelegates followed each call of a delegate to
+    private readonly Dictionary<InvocationExpressionSyntax, IMethodSymbol> _followed = new();
+
     public StackArrayEscapeAnalysis(SemanticModel model)
     {
         _model = model;
         _gatherer = new StorageGatherer(model, _held, _places);
-        _delegateTargets = new DelegateTargets(model, _writtenByReference);
+        _delegateTargets = new DelegateTargets(model);
     }
 
     /// <summary>What each lambda or local function of the analyzed body captures.</summary>
@@ -179,55 +179,23 @@ internal sealed class StackArrayEscapeAnalysis
 
                 break;
             case ArgumentSyntax { RefKindKeyword.RawKind: not 0 } argument:
-                AddReferenceTaken(argument.Expression, IsReadOnlyArgument(argument));
+                AddReferenceTaken(argument.Expression);
                 break;
             case PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.AddressOfExpression } addressOf:
-                AddReferenceTaken(addressOf.Operand, isReadOnly: false);
+                AddReferenceTaken(addressOf.Operand);
                 break;
             case RefExpressionSyntax refExpression:
-                AddReferenceTaken(refExpression.Expression, IsReadOnlyReference(refExpression));
+                AddReferenceTaken(refExpression.Expression);
                 break;
         }
     }
 
-    private void AddReferenceTaken(ExpressionSyntax expression, bool isReadOnly)
+    private void AddReferenceTaken(ExpressionSyntax expression)
     {
         if (RootLocal(expression) is { } variable)
         {
             _referenceTaken.Add(variable);
-            if (!isReadOnly)
-            {
-                _writtenByReference.Add(variable);
-            }
         }
-    }
-
-    // in x, and ref x for a ref readonly parameter
-    private bool IsReadOnlyArgument(ArgumentSyntax argument) =>
-        argument.RefKindKeyword.IsKind(SyntaxKind.InKeyword) ||
-        (argument.Parent is ArgumentListSyntax { Parent: { } call } list &&
-         _model.GetSymbol(call) is IMethodSymbol method &&
-         method.FindParameter(list.Arguments, list.Arguments.IndexOf(argument)) is
-             { RefKind: RefKind.RefReadOnlyParameter });
-
-    // The ref expression of a ref readonly local: ref readonly var r = ref x, r = ref x, also as a branch of a
-    // conditional
-    private bool IsReadOnlyReference(RefExpressionSyntax reference)
-    {
-        SyntaxNode node = reference;
-        while (node.Parent is ParenthesizedExpressionSyntax or ConditionalExpressionSyntax or RefExpressionSyntax)
-        {
-            node = node.Parent;
-        }
-
-        var target = node.Parent switch
-        {
-            EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator } =>
-                _model.GetDeclaredSymbol(declarator),
-            AssignmentExpressionSyntax assignment => _model.GetSymbol(assignment.Left),
-            _ => null
-        };
-        return target is ILocalSymbol { RefKind: RefKind.RefReadOnly };
     }
 
     // Finds the function that each delegate runs. It ends before the storages are spread: a call that is followed at
@@ -270,7 +238,12 @@ internal sealed class StackArrayEscapeAnalysis
             {
                 if (_delegateTargets.CalleeOf(invocation) is { } callee)
                 {
+                    _followed[invocation] = callee;
                     changed |= SpreadDelegateArguments(invocation, callee);
+                }
+                else if (_followed.TryGetValue(invocation, out var former))
+                {
+                    changed |= ForgetDelegateArguments(former);
                 }
             }
 
@@ -308,6 +281,19 @@ internal sealed class StackArrayEscapeAnalysis
             }
 
             changed |= _delegateTargets.Add(parameter, passed);
+        }
+
+        return changed;
+    }
+
+    // The delegate of a call that was followed to callee turned out to be unknown: what the call passed may never reach
+    // the parameters, and a target cannot be taken back, so they become unknown as well
+    private bool ForgetDelegateArguments(IMethodSymbol callee)
+    {
+        var changed = false;
+        foreach (var parameter in callee.Parameters)
+        {
+            changed |= _delegateTargets.Add(parameter, value: null);
         }
 
         return changed;

@@ -129,7 +129,7 @@ public static partial class StackArrayDelegateStoreKernels
         return kept[0] + sum;
     }
 
-    // A read-only reference does not replace the delegate
+    // A reference to the variable does not replace the delegate
     [GpuDeviceFunction]
     public static int PassedByIn(int[] other)
     {
@@ -159,6 +159,47 @@ public static partial class StackArrayDelegateStoreKernels
         Action<int[]> keep = x => { kept = x; }; // store
         ref readonly var alias = ref keep;
         if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0];
+    }
+
+    [GpuDeviceFunction]
+    public static int ReadThroughRefLocal(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        ref var alias = ref keep;
+        if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0];
+    }
+
+    [GpuDeviceFunction]
+    public static int ReturnedByReference(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        ref Action<int[]> Get() => ref keep;
+        if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0];
+    }
+
+    [GpuDeviceFunction]
+    public static unsafe int AddressTaken(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        Action<int[]>* address = &keep;
+        if (other[0] > 0) { int[] a = [1, 2]; keep(a); }
+        return kept[0];
+    }
+
+    // The function that returns the delegate is itself a delegate, which the analysis learns after its call
+    [GpuDeviceFunction]
+    public static int ReturnedByDelegateArgument(int[] other)
+    {
+        int[] kept = other;
+        Action<int[]> keep = x => { kept = x; }; // store
+        void Use(Func<Action<int[]>> f, int[] x) { var g = f(); g(x); }
+        if (other[0] > 0) { int[] a = [1, 2]; Use(() => keep, a); }
         return kept[0];
     }
 
@@ -293,6 +334,25 @@ public static partial class StackArrayDelegateStoreKernels
         int sum = 0;
         CrossedNames keep = (y, x) => { kept = x; sum += y[0]; };
         if (other[0] > 0) { int[] a = [1, 2]; keep(x: a, y: other); keep.Invoke(x: a, y: other); }
+        return kept[0] + sum;
+    }
+
+    // Not reported: Pass gives the storing function to Skip only. Read and Skip return their function later than the
+    // other arguments are seen, so the analysis first takes run(keep) for the only call
+    [GpuDeviceFunction]
+    public static int OtherPairOfFunctions(int[] other)
+    {
+        int[] kept = other;
+        int sum = 0;
+        Action<int[]> keep = x => { kept = x; };
+        Action<int[]> read = x => { sum += x[0]; };
+        Action<Action<int[]>> run = q => { int[] a = [1, 2]; q(a); };
+        Action<Action<int[]>> skip = q => { q(other); };
+        Action<int[]> Read() => read;
+        Action<Action<int[]>> Skip() => skip;
+        void Pass(Action<Action<int[]>> f, Action<int[]> p) { f(p); }
+        Pass(run, Read());
+        Pass(Skip(), keep);
         return kept[0] + sum;
     }
 
