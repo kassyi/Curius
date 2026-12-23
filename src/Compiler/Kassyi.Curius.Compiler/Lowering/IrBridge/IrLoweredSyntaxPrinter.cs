@@ -538,7 +538,8 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     // the sections of a switch for a statement of a section. When a nested scope of that block declares the name again
     // (an input that C# rejects with CS0136), the declaration would widen the scope over it, and the statement is
     // left to the syntax passes, which keep the declaration where the source has it. A lambda or local function of the
-    // block may declare the name again, and C# lets it shadow the out variable, so the names inside them are not read. A statement with any other parent (a label) is declined, so that its scope is never changed.
+    // block may declare the name again, and C# lets it shadow the out variable, so the names inside them are not read.
+    // A statement with any other parent (a label) is declined, so that its scope is never changed.
     // Known limit: only the block that holds the statement is read, not the blocks around it
     private struct OutDeclarationHead(
         ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement)

@@ -13,12 +13,12 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// statement stays to them.
 /// </summary>
 /// <remarks>
-/// The unit is one statement of the source, reached through blocks (those of <see langword="unsafe"/>,
-/// <see langword="checked"/> and <see langword="unchecked"/> too), the branches of an <see langword="if"/>, the body
-/// of a loop, a label and the sections of a <see langword="switch"/>. The header of a loop stays to the syntax passes
-/// (<see cref="IrSpillApplySkip.LoopCondition"/>), and so do the operand of a <see langword="switch"/> and every
-/// statement inside another opaque node of the IR (a <c>try</c>, a <c>using</c>, a <c>fixed</c>, a lambda). The body of
-/// a macro is reached where <see cref="PreLoweringExpander"/> put its statements; a guarded declaration that
+/// The unit is one statement of the source, reached through blocks (those of <see langword="unsafe"/> too), the
+/// branches of an <see langword="if"/>, the body of a loop, a label and the sections of a <see langword="switch"/>. The
+/// header of a loop stays to the syntax passes (<see cref="IrSpillApplySkip.LoopCondition"/>), and so do the operand of
+/// a <see langword="switch"/> and every statement inside another opaque node of the IR (a <c>try</c>, a <c>using</c>, a
+/// <c>fixed</c>, a <see langword="checked"/> or <see langword="unchecked"/> block, a lambda). The body of a macro is
+/// reached where <see cref="PreLoweringExpander"/> put its statements; a guarded declaration that
 /// <see cref="SyncGridExpansion"/> split is reached as one assignment per declarator. A statement is written out when
 /// all of these hold: the plan of each of its IR statements has no fallback; the prepared statement is the statement of
 /// the source (no expansion, removal or mutant switch changed it); the plan can be applied
@@ -191,8 +191,6 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             ForStatementSyntax @for => @for.WithStatement(RewriteEmbedded(@for.Statement)),
             CommonForEachStatementSyntax forEach => forEach.WithStatement(RewriteEmbedded(forEach.Statement)),
             UnsafeStatementSyntax @unsafe => @unsafe.WithBlock(RewriteBlock(@unsafe.Block)),
-            // What is written keeps the overflow context: it stays in the block, and OverflowContext reads the source
-            CheckedStatementSyntax @checked => @checked.WithBlock(RewriteBlock(@checked.Block)),
             // The statement of a label that still has one holds no split itself (LabeledStatementSplitter)
             LabeledStatementSyntax labeled => labeled.WithStatement(Descend(labeled.Statement)),
             SwitchStatementSyntax @switch => RewriteSections(@switch),

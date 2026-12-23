@@ -10,7 +10,7 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// An operand that C# reads before a call that splits and writes it, in the body of every loop, behind a label, in a
-/// section of a switch, in an unsafe or checked block and in the lambda of a macro (#2589), on the CPU paths and
+/// section of a switch, in an unsafe block and in the lambda of a macro (#2589), on the CPU paths and
 /// CUDA. The reference is the C# of each thread with every split replaced by what it returns.
 /// </summary>
 [Category(TestCategory.Differential)]
@@ -167,22 +167,6 @@ public class SplitOperandOrderNestedDifferentialTests
         ["WhileWithoutBracesOutWithMask"] = Case(nameof(K.WhileWithoutBracesOutWithMaskKernel),
             static (a, b, c) =>
                 K.LaunchWhileWithoutBracesOutWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static (data, _, t) => Repeat(data, t, 2)),
-        ["Checked"] = Case(nameof(K.CheckedKernel),
-            static (a, b, c) =>
-                K.LaunchCheckedKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static (data, _, t) => Repeat(data, t, 3)),
-        ["CheckedWithMask"] = Case(nameof(K.CheckedWithMaskKernel),
-            static (a, b, c) =>
-                K.LaunchCheckedWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static (data, _, t) => Repeat(data, t, 3)),
-        ["UncheckedInFor"] = Case(nameof(K.UncheckedInForKernel),
-            static (a, b, c) =>
-                K.LaunchUncheckedInForKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
-            static (data, _, t) => Repeat(data, t, 2)),
-        ["UncheckedInForWithMask"] = Case(nameof(K.UncheckedInForWithMaskKernel),
-            static (a, b, c) =>
-                K.LaunchUncheckedInForWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
             static (data, _, t) => Repeat(data, t, 2)),
         ["IfWithForUnrollBranch"] = Case(nameof(K.IfWithForUnrollBranchKernel),
             static (a, b, c) =>

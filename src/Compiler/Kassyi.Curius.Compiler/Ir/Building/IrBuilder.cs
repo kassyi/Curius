@@ -55,8 +55,8 @@ internal static class IrBuilder
     /// <summary>
     /// Builds the statements inside <paramref name="statement"/>, which the IR keeps opaque, as a body of their own
     /// for the split pass: the sections of a <see langword="switch"/>, the body of a loop of a shape the IR has no
-    /// node for, the block of a <see langword="checked"/> or <see langword="unchecked"/> statement, and the lambda of a
-    /// macro such as <c>Gpu.ForUnroll</c>. <see langword="null"/> for any other statement.
+    /// node for, and the lambda of a macro such as <c>Gpu.ForUnroll</c>. <see langword="null"/> for any other
+    /// statement.
     /// </summary>
     /// <remarks>
     /// The body is read one statement at a time and never written as a whole: it does not say when a section or the

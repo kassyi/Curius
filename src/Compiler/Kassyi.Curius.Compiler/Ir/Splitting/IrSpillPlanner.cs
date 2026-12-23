@@ -33,7 +33,8 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// a split; nothing applies it (<see cref="IrSpillApplySkip.LoopCondition"/>), since code moved out of the header
 /// would run in the wrong place for a <see langword="continue"/>. Its body is planned statement by statement. A
 /// statement that is opaque in the IR (a switch, a checked block, the call of a macro) is such a fallback itself; the
-/// statements inside it are built and planned on their own (<see cref="IrBuilder.TryBuildNested"/>).
+/// statements inside it are built and planned on their own (<see cref="IrBuilder.TryBuildNested"/>), except those of a
+/// checked block.
 /// </para>
 /// </remarks>
 internal sealed class IrSpillPlanner
