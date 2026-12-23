@@ -32,6 +32,12 @@ public partial struct Wide
     public void Deconstruct(out int a, out int b) => a = b = Money.Twice(V);
 }
 
+public partial struct Pair
+{
+    public int V;
+    public void Deconstruct(out int a, out int b) => a = b = V;
+}
+
 public partial struct Narrow
 {
     public int V;
@@ -144,6 +150,7 @@ public static partial class Kernels
     {
         Wide wide = default;
         Wide? maybe = wide;
+        Pair pair = default;
         Item item = default;
         CountedList counted = default;
         IndexedList indexed = default;
@@ -170,6 +177,7 @@ public static partial class Kernels
         foreach ((Wide, int) each in pairs) { } // form: tuple element of foreach
         foreach (var (a, b) in wides) { } // form: deconstruction in foreach
         (target, other) = (3, 4); // form: conversion in a deconstruction
+        (target, other) = pair; // form: conversion after a Deconstruct
         var ((c, d), e) = (wide, 5); // form: nested deconstruction
         var narrowed = checked(((short, int))narrows); // form: checked conversion
         object boxed = new Named(); // form: boxed override

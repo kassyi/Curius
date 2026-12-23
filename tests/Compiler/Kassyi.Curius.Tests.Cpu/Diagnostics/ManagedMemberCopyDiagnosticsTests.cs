@@ -111,6 +111,7 @@ public class ManagedMemberCopyDiagnosticsTests
     [InlineData("tuple element of foreach", "Wide.op_Implicit(int)")]
     [InlineData("deconstruction in foreach", "Wide.Deconstruct(out int, out int)")]
     [InlineData("conversion in a deconstruction", "Wide.op_Implicit(int)")]
+    [InlineData("conversion after a Deconstruct", "Wide.op_Implicit(int)")]
     [InlineData("nested deconstruction", "Wide.Deconstruct(out int, out int)")]
     [InlineData("checked conversion", "Narrow.op_CheckedExplicit(Narrow)")]
     [InlineData("boxed override", "Named.GetHashCode()")]
