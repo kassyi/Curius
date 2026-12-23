@@ -172,7 +172,8 @@ public class GlobalContextTests
     {
         // Documented limit: a scope inside an open scope of the same isolated context relies on the check of the outer
         // scope, so a reset made inside the outer scope is not found by the nested one.
-        // mutant: none; documents the skip, which Scope_OnIsolatedContextAfterAResetBetweenTwoScopes_ThrowsInvalidOperation bounds
+        // mutant: none; documents the skip, which
+        // Scope_OnIsolatedContextAfterAResetBetweenTwoScopes_ThrowsInvalidOperation bounds
         Skip.IfNot(GpuKernelLoader.IsDriverAvailable, "CUDA driver is not available.");
         const string Name = nameof(Scope_NestedInScopeOfTheSameContextAfterAReset_IsNotChecked);
         if (!IsolatedTestProcess.IsChild(Name))

@@ -139,8 +139,8 @@ internal static class CudaModuleCache
     }
 
     /// <summary>
-    /// Drops the modules and functions of <paramref name="context"/>, which is about to be destroyed; its modules go with
-    /// it.
+    /// Drops the modules and functions of <paramref name="context"/>, which is about to be destroyed; its modules go
+    /// with it.
     /// </summary>
     public static void ForgetContext(IntPtr context)
     {

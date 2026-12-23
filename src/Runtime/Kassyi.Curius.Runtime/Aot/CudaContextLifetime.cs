@@ -8,8 +8,8 @@ namespace Kassyi.Curius.Runtime.Aot;
 /// <para>
 /// <b>[WHY]:</b> the driver gives the address of a destroyed context to a later one, and it ends the process when a
 /// destroyed handle is passed to it, so a stored handle cannot say that its context is gone. The object keeps this
-/// instance instead of the handle. <see cref="GpuKernelLoader.DestroyContext"/> closes the instance and then destroys the
-/// context; a closed instance never opens again.
+/// instance instead of the handle. <see cref="GpuKernelLoader.DestroyContext"/> closes the instance and then destroys
+/// the context; a closed instance never opens again.
 /// </para>
 /// <para>
 /// <b>[NOTE]:</b> the check of the closed mark and the one driver call that passes the handle (<c>cuCtxSetCurrent</c>,
@@ -121,7 +121,9 @@ internal sealed class CudaContextLifetime
     public static CudaContextLifetime OfGlobal(IntPtr handle, ulong driverId) =>
         s_live.GetOrAdd(handle, static (h, id) => new CudaContextLifetime(h, id, isGlobal: true), driverId);
 
-    /// <summary>Returns the instance of the context at <paramref name="handle"/> when one is known, else null.</summary>
+    /// <summary>
+    /// Returns the instance of the context at <paramref name="handle"/> when one is known, else null.
+    /// </summary>
     public static CudaContextLifetime? Find(IntPtr handle) => s_live.TryGetValue(handle, out var known) ? known : null;
 
     /// <summary>Gets whether the driver still has this context under its ID (one driver call).</summary>
@@ -133,8 +135,8 @@ internal sealed class CudaContextLifetime
     /// release something in it; otherwise returns <see langword="false"/>, with the lock not held. Never throws.
     /// </summary>
     /// <remarks>
-    /// Call <see cref="Exit"/> when it returns <see langword="true"/>. It asks the driver for the ID, so it also finds a
-    /// context that was destroyed by a direct <c>cuCtxDestroy</c> or by a reset of the primary context.
+    /// Call <see cref="Exit"/> when it returns <see langword="true"/>. It asks the driver for the ID, so it also finds
+    /// a context that was destroyed by a direct <c>cuCtxDestroy</c> or by a reset of the primary context.
     /// </remarks>
     public bool TryEnter()
     {
