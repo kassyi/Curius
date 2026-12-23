@@ -25,17 +25,32 @@ internal struct LegacyProviderArithmeticAdapter : IGpuBigIntArithmetic
     /// <inheritdoc/>
     public void Add(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.AddCore(ref context, left, right, result));
+
+    private void AddCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
+        GpuBigIntMemoryHandle result) =>
         BigIntWideOps.AddSubtract(Wrap(context.GpuWorkspace, left), Wrap(context.GpuWorkspace, right),
             Wrap(context.GpuWorkspace, result), subtract: false);
 
     /// <inheritdoc/>
     public void Sub(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.SubCore(ref context, left, right, result));
+
+    private void SubCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
+        GpuBigIntMemoryHandle result) =>
         BigIntWideOps.AddSubtract(Wrap(context.GpuWorkspace, left), Wrap(context.GpuWorkspace, right),
             Wrap(context.GpuWorkspace, result), subtract: true);
 
     /// <inheritdoc/>
     public void Mul(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
+        GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.MulCore(ref context, left, right, result));
+
+    private void MulCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result)
     {
         var workspace = context.GpuWorkspace;
@@ -58,6 +73,11 @@ internal struct LegacyProviderArithmeticAdapter : IGpuBigIntArithmetic
 
     /// <inheritdoc/>
     public void Div(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
+        GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.DivCore(ref context, left, right, result));
+
+    private void DivCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result)
     {
         var workspace = context.GpuWorkspace;
@@ -67,6 +87,11 @@ internal struct LegacyProviderArithmeticAdapter : IGpuBigIntArithmetic
 
     /// <inheritdoc/>
     public void Mod(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
+        GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.ModCore(ref context, left, right, result));
+
+    private void ModCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result)
     {
         // The remainder is below the divisor and at most the dividend, so the low words of the divisor-wide remainder
@@ -84,23 +109,43 @@ internal struct LegacyProviderArithmeticAdapter : IGpuBigIntArithmetic
     /// <inheritdoc/>
     public void BitwiseAnd(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.BitwiseAndCore(ref context, left, right, result));
+
+    private void BitwiseAndCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left,
+        GpuBigIntMemoryHandle right, GpuBigIntMemoryHandle result) =>
         BigIntWideOps.Bitwise(Wrap(context.GpuWorkspace, left), Wrap(context.GpuWorkspace, right),
             Wrap(context.GpuWorkspace, result), GpuBigIntWideKernels.BitwiseAnd);
 
     /// <inheritdoc/>
     public void BitwiseOr(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.BitwiseOrCore(ref context, left, right, result));
+
+    private void BitwiseOrCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left,
+        GpuBigIntMemoryHandle right, GpuBigIntMemoryHandle result) =>
         BigIntWideOps.Bitwise(Wrap(context.GpuWorkspace, left), Wrap(context.GpuWorkspace, right),
             Wrap(context.GpuWorkspace, result), GpuBigIntWideKernels.BitwiseOr);
 
     /// <inheritdoc/>
     public void BitwiseXor(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left, GpuBigIntMemoryHandle right,
         GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, left, right, result,
+            static (self, context, left, right, result) => self.BitwiseXorCore(ref context, left, right, result));
+
+    private void BitwiseXorCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle left,
+        GpuBigIntMemoryHandle right, GpuBigIntMemoryHandle result) =>
         BigIntWideOps.Bitwise(Wrap(context.GpuWorkspace, left), Wrap(context.GpuWorkspace, right),
             Wrap(context.GpuWorkspace, result), GpuBigIntWideKernels.BitwiseXor);
 
     /// <inheritdoc/>
     public void BitwiseNot(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand,
+        GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, operand, result,
+            static (self, context, operand, result) => self.BitwiseNotCore(ref context, operand, result));
+
+    private void BitwiseNotCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand,
         GpuBigIntMemoryHandle result)
     {
         var a = Wrap(context.GpuWorkspace, operand);
@@ -111,16 +156,33 @@ internal struct LegacyProviderArithmeticAdapter : IGpuBigIntArithmetic
     /// <remarks>A negative <paramref name="shiftBits"/> shifts right, as <see cref="BigInteger"/>.</remarks>
     public void ShiftLeft(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand, int shiftBits,
         GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, operand, shiftBits, result,
+            static (self, context, operand, shiftBits, result) =>
+                self.ShiftLeftCore(ref context, operand, shiftBits, result));
+
+    private void ShiftLeftCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand, int shiftBits,
+        GpuBigIntMemoryHandle result) =>
         Shift(context.GpuWorkspace, operand, shiftBits, result);
 
     /// <inheritdoc/>
     /// <remarks>A negative <paramref name="shiftBits"/> shifts left, as <see cref="BigInteger"/>.</remarks>
     public void ShiftRight(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand, int shiftBits,
         GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, operand, shiftBits, result,
+            static (self, context, operand, shiftBits, result) =>
+                self.ShiftRightCore(ref context, operand, shiftBits, result));
+
+    private void ShiftRightCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand, int shiftBits,
+        GpuBigIntMemoryHandle result) =>
         Shift(context.GpuWorkspace, operand, -(long)shiftBits, result);
 
     /// <inheritdoc/>
-    public void Sqrt(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand, GpuBigIntMemoryHandle result)
+    public void Sqrt(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand, GpuBigIntMemoryHandle result) =>
+        CaptureGate.Run(context.GpuWorkspace, this, context, operand, result,
+            static (self, context, operand, result) => self.SqrtCore(ref context, operand, result));
+
+    private void SqrtCore(ref GpuBigIntExecutionContext context, GpuBigIntMemoryHandle operand,
+        GpuBigIntMemoryHandle result)
     {
         // Sqrt writes any result at least half the operand's words wide (zeros above); a narrower result, whose root
         // the expression's width bounds, gets it through a temporary of that minimum
@@ -146,7 +208,7 @@ internal struct LegacyProviderArithmeticAdapter : IGpuBigIntArithmetic
         if (leftShift <= -(long)BigIntWidths.BitsPerWord * operand.NumWords)
         {
             // Every bit leaves the operand: zero
-            workspace.Provider.ClearMemoryAsync(resultBuffer.DevicePointer, resultBuffer.NumWords, workspace.Stream);
+            workspace.Provider.ClearMemoryAsync(resultBuffer.DevicePointer, resultBuffer.NumWords, workspace.OperationStream);
             return;
         }
 

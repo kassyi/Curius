@@ -251,7 +251,16 @@ internal static class CudaModuleCache
                     throw GpuKernelLoader.CreateModuleLoadException(loadResult, fatbin, major, minor);
                 }
 
-                DeviceErrorSlot.ConfigureModule(module, moduleId);
+                try
+                {
+                    DeviceErrorSlot.ConfigureModule(module, moduleId);
+                }
+                catch
+                {
+                    RelaxedDriverCalls.ModuleUnload(module);
+                    throw;
+                }
+
                 return module;
             }
             finally

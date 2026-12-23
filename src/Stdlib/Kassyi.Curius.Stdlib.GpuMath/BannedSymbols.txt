@@ -1,0 +1,9 @@
+# Banned APIs of GpuMath, on top of the root file. Format: see the root BannedSymbols.txt.
+# Every stream comes from CaptureGate, which knows whether the user is capturing the workspace stream. The few files that
+# implement the gate, the memory provider and the graphs suppress RS0030 with a reason.
+P:Kassyi.Curius.Stdlib.GpuMath.GpuWorkspace.Stream;Take the stream from GpuWorkspace.OperationStream, which goes through CaptureGate.
+P:Kassyi.Curius.Stdlib.GpuMath.GpuWorkspace.BaseStream;Take the stream from GpuWorkspace.OperationStream, which goes through CaptureGate.
+P:Kassyi.Curius.Stdlib.GpuMath.BigNum.GpuBigIntExecutionContext.Stream;Take the stream from GpuBigIntExecutionContext.OperationStream, which goes through CaptureGate.
+P:Kassyi.Curius.Stdlib.GpuMath.BigNum.DefaultGpuMemoryManager.WorkspaceStream;Take the stream from CaptureGate.Take(manager).
+T:Kassyi.Curius.Runtime.Interop.CudaDriverApi;Copy, clear and wait through the provider of the workspace (IGpuMemoryProvider), and run the work of a public member inside CaptureGate.Run.
+T:Kassyi.Curius.Runtime.Interop.RelaxedDriverCalls;Copy, clear and wait through the provider of the workspace (IGpuMemoryProvider), and run the work of a public member inside CaptureGate.Run.

@@ -174,9 +174,9 @@ public class GpuBigFloatRoundingTests : IDisposable
     // P1: the significand, exponent and sign equal RZ_p of the exact rational value (BigFloatReference.RoundTowardZero).
     // P2: the result satisfies the definition of RZ by itself, R·2^e <= |v| < (R + 1)·2^e with R of exactly p bits, so a
     // mistake that the reference shares with the provider still fails.
-    // mutant: CuriusKernelFloatProvider.cs:Divide / CSharpCpuBigFloatArithmetic.cs:Divide `(resultSig.NumWords + rightSig.NumWords) * 32`
+    // mutant: CuriusKernelFloatProvider.cs:DivideCore / CSharpCpuBigFloatArithmetic.cs:Divide `(resultSig.NumWords + rightSig.NumWords) * 32`
     // -> `resultSig.NumWords * 32 * 2` (DivideNarrowByWide1, DivideNarrowByWide4 on both engines)
-    // mutant: CuriusKernelFloatProvider.cs:Reciprocal `valueSig.NumWords + resultSig.NumWords + 1` -> `2 * valueSig.NumWords + MarginWords`
+    // mutant: CuriusKernelFloatProvider.cs:ReciprocalCore `valueSig.NumWords + resultSig.NumWords + 1` -> `2 * valueSig.NumWords + MarginWords`
     // (ReciprocalOfThree8, Gpu)
     // mutant: CSharpCpuBigFloatArithmetic.cs:Reciprocal `RentTemp(quotientWords)` -> `RentTemp(resultSig.NumWords * 2)`
     // (ReciprocalOfThreeInNineWords, Cpu)
@@ -327,11 +327,11 @@ public class GpuBigFloatRoundingTests : IDisposable
     // mutant: CuriusKernelFloatProvider.cs:NormalizeScaled / CSharpCpuBigFloatArithmetic.cs:WriteNormalized `checked((int)(exponent - shift))` ->
     // `unchecked(...)` (the *AboveMax and *BelowMin cases that reach NormalizeScaled; on the CPU also AddAboveMax and
     // AddBelowMin, whose result exponent goes through the same line since #775)
-    // mutant: CuriusKernelFloatProvider.cs:Multiply / CSharpCpuBigFloatArithmetic.cs:Multiply `(long)left.Exponent + right.Exponent` ->
+    // mutant: CuriusKernelFloatProvider.cs:MultiplyCore / CSharpCpuBigFloatArithmetic.cs:Multiply `(long)left.Exponent + right.Exponent` ->
     // int (Multiply*)
-    // mutant: CuriusKernelFloatProvider.cs:Divide / CSharpCpuBigFloatArithmetic.cs:Divide `(long)left.Exponent - right.Exponent` ->
+    // mutant: CuriusKernelFloatProvider.cs:DivideCore / CSharpCpuBigFloatArithmetic.cs:Divide `(long)left.Exponent - right.Exponent` ->
     // int (DivideIntermediateBelowMin, DivideBelowMin)
-    // mutant: CuriusKernelFloatProvider.cs:Reciprocal / CSharpCpuBigFloatArithmetic.cs:Reciprocal `-(long)value.Exponent` -> `-value.Exponent`
+    // mutant: CuriusKernelFloatProvider.cs:ReciprocalCore / CSharpCpuBigFloatArithmetic.cs:Reciprocal `-(long)value.Exponent` -> `-value.Exponent`
     // (ReciprocalBelowMin; ReciprocalIntermediateBelowMin on the GPU)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
@@ -642,9 +642,9 @@ public class GpuBigFloatRoundingTests : IDisposable
     // P1: Sqrt returns RZ_p(sqrt(a)), the reference RzSqrt (an integer square root of the test's own, checked against
     // r² <= A < (r + 1)²; not the product's). P2: the result satisfies the definition by itself,
     // R²·2^(2e) <= a < (R + 1)²·2^(2e) with R of exactly p bits, so an exact root (PerfectSquares) is returned exactly.
-    // mutant: CuriusKernelFloatProvider.cs:Sqrt `% 2 != 0` -> `% 2 == 0` (every case: the root of 2·a, or an odd shift)
-    // mutant: CuriusKernelFloatProvider.cs:Sqrt `checked((int)shift)` -> `checked((int)Math.Max(shift, 0))` (Width9, Width16, Width16ZeroLow)
-    // mutant: CuriusKernelFloatProvider.cs:Sqrt `2L * 32 * n` -> `2 * 32 * n` (ParityMin, ParityMinPlus1: E - t wraps)
+    // mutant: CuriusKernelFloatProvider.cs:SqrtCore `% 2 != 0` -> `% 2 == 0` (every case: the root of 2·a, or an odd shift)
+    // mutant: CuriusKernelFloatProvider.cs:SqrtCore `checked((int)shift)` -> `checked((int)Math.Max(shift, 0))` (Width9, Width16, Width16ZeroLow)
+    // mutant: CuriusKernelFloatProvider.cs:SqrtCore `2L * 32 * n` -> `2 * 32 * n` (ParityMin, ParityMinPlus1: E - t wraps)
     // mutant: GpuBigIntDivRem.Sqrt.cs:SqrtFloorEstimateShift `+ 48` -> `+ 47` (the estimate is twice the root)
     // mutant: GpuBigIntSqrtKernels.cu.cs:SqrtFloorCorrectionKernel `AddSmallSigned(trial, slackWords, -1)` removed (NearSquarePlus2R steps to
     //         r + 1,
@@ -830,14 +830,14 @@ public class GpuBigFloatRoundingTests : IDisposable
     // P1: Rsqrt returns RZ_p(1 / sqrt(a)), the reference RzRsqrt (the test's own integer square root of
     // floor(2^(2k) / s)). P2: the result satisfies the definition by itself, R²·2^(2e)·a <= 1 < (R + 1)²·2^(2e)·a with R of
     // exactly p bits, so an exact inverse root (a power of four) is returned exactly.
-    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtCore `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
     //         (Ladder3n4, Width1, Width4, Parity*: fewer than
     // p bits)
-    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `if (shift > 0)` -> `if (true)` (OddExponentFullWidth, OddExponentFullWidthWide:
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtCore `if (shift > 0)` -> `if (true)` (OddExponentFullWidth, OddExponentFullWidthWide:
     // the radicand loses its lowest bit and the result is 1 ulp too large)
-    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `% 2 != 0` -> `% 2 == 0` (every case with an odd shift)
-    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `- 32L * (words + marginWords)` -> `... + 1` (every case: twice the value)
-    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `long shift = 32L * ...` -> `int shift = 32 * ...` (ParityMin, ParityMinPlus1)
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtCore `% 2 != 0` -> `% 2 == 0` (every case with an odd shift)
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtCore `- 32L * (words + marginWords)` -> `... + 1` (every case: twice the value)
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtCore `long shift = 32L * ...` -> `int shift = 32 * ...` (ParityMin, ParityMinPlus1)
     [SkippableTheory]
     [Scenario(TestScenario.Boundary)]
     [MemberData(nameof(RsqrtCasesOnBothEngines))]
@@ -1128,7 +1128,7 @@ public class GpuBigFloatRoundingTests : IDisposable
 
             // The significand 1: floor(2^T / 1) = 2^T needs T + 1 bits, so a working width of exactly T bits failed on
             // the GPU (the device correction did not converge).
-            // mutant: CuriusKernelFloatProvider.cs:Reciprocal `reciprocalWords * 32 - 1` -> `reciprocalWords * 32 - 0` (the
+            // mutant: CuriusKernelFloatProvider.cs:ReciprocalCore `reciprocalWords * 32 - 1` -> `reciprocalWords * 32 - 0` (the
             // four ReciprocalOfOne* cases on the GPU, and ReciprocalOfOneNearMin in the limit cases)
             // 1 / 2^3 in one word.
             ["ReciprocalOfOne1"] = Rcp(Pow2(3)),

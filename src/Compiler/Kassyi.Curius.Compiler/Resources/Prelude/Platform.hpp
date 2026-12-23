@@ -95,3 +95,20 @@ __forceinline__ unsigned char _BitScanReverse64(unsigned long* idx, uint64_t m) 
 __forceinline__ unsigned char _BitScanForward(unsigned long* idx, uint32_t m) { if (!m) return 0; *idx = (unsigned long)__builtin_ctz(m); return 1; }
 __forceinline__ unsigned char _BitScanForward64(unsigned long* idx, uint64_t m) { if (!m) return 0; *idx = (unsigned long)__builtin_ctzll(m); return 1; }
 #endif
+
+// The C++ compiler that built this module. C++ leaves the order of the arguments of a call unspecified: MSVC and GCC
+// evaluate them right to left, Clang left to right except for an MSVC target. Tests whose expected divergence depends
+// on that order read this name. Clang is tested first: it defines __GNUC__ too, and _MSC_VER when it targets MSVC
+extern "C" __declspec(dllexport) CURIUS_EXPORT_INLINE const char* __curius_native_compiler() noexcept {
+#if defined(__clang__) && defined(_MSC_VER)
+    return "clang-cl";
+#elif defined(__clang__)
+    return "clang";
+#elif defined(_MSC_VER)
+    return "msvc";
+#elif defined(__GNUC__)
+    return "gcc";
+#else
+    return "unknown";
+#endif
+}

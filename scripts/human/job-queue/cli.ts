@@ -21,15 +21,18 @@ import {
   type Policy,
   type ShellName,
 } from "./constants.ts";
+import { isExclusiveText } from "./exclusive.ts";
 import { parseJobRef, type JobRef } from "./job-id.ts";
 import { run, usageError, type RunOptions } from "./client.ts";
 import {
   accuracy,
   cancel,
   changeMode,
+  tune,
   changePriority,
   pause,
   place,
+  releaseExclusive,
   resolveJobRef,
   resume,
   startNow,
@@ -38,6 +41,7 @@ import {
   wait,
 } from "./client-commands.ts";
 import { isGrantModeName, type GrantModeName } from "./grant-mode.ts";
+import { BudgetForm, parseBudget } from "./job-tuner.ts";
 import { gpuSlotsProblem, loadConfig } from "./config.ts";
 import { PluginHost } from "./plugin-host.ts";
 import { remoteReset } from "./remote/control.ts";
@@ -51,7 +55,7 @@ const Usage = [
   "Usage:",
   "  node scripts/human/job-queue.js run [--weight <n>] [--gpu | --gpu-exclusive] [--local | --remote]",
   "                                       [--after <id> [--keep-if-failed]] [--shell <name>] [--timeout-minutes <n>]",
-  '                                       -- "<command>"',
+  '                                       [--exclusive --reason "<why>"] -- "<command>"',
   "  node scripts/human/job-queue.js status [<id>] [--here] [--json | --watch | --accuracy]",
   "  node scripts/human/job-queue.js wait <id> [--json]",
   "  node scripts/human/job-queue.js cancel <id>",
@@ -61,7 +65,9 @@ const Usage = [
   "  node scripts/human/job-queue.js start <id>",
   "  node scripts/human/job-queue.js pause [--until-idle]",
   "  node scripts/human/job-queue.js resume",
-  "  node scripts/human/job-queue.js mode [auto | fixed [<n>]]",
+  "  node scripts/human/job-queue.js release-exclusive <id> --force",
+  "  node scripts/human/job-queue.js mode [auto | fixed [<n>] | tuned]",
+  "  node scripts/human/job-queue.js tune [--budget <time>]",
   '  node scripts/human/job-queue.js priority ["<chat>" <n> | --session <id> <n> | --session <id> --from <id> | --clear]',
   "  node scripts/human/job-queue.js stop",
   "  node scripts/human/job-queue.js remote-reset [<name>] [--clean]",
@@ -83,6 +89,11 @@ const Usage = [
   "            --gpu-exclusive        --gpu, and the run uses the GPU alone. A command that --gpu would share or judge",
   "                                   is refused unless --exclusive-reason names why the GPU is needed alone.",
   "            --exclusive-reason <w> With --gpu-exclusive: the word (a-z, 0-9, _, -; for example timing) for the log.",
+  "            --exclusive            Run with no other job on this machine, on every slot (a timing of the CPU; with",
+  "                                   --gpu, of the GPU on a quiet machine). Nothing new starts from the moment it is",
+  "                                   queued; it runs once the running jobs have ended, and the queue goes on by",
+  "                                   itself after it, whatever its outcome. Several run one after the other.",
+  "            --reason <text>        With --exclusive: why, on one short line; everybody who waits sees it.",
   "            --local                Run on this machine; disable transparent remote CPU offload.",
   "            --remote               Require execution on a configured remote CPU worker (fails if ineligible).",
   "            --after <id>           Start only after job <id> has ended. When it failed, was cancelled or its",
@@ -116,13 +127,25 @@ const Usage = [
   "            job queued meanwhile waits in its place. start <id> still works, a GPU turn too. The pause survives a",
   "            scheduler restart. --until-idle then waits until no job runs and exits 0 (pause --until-idle && stop).",
   "resume      Lifts the pause; the waiting jobs are granted as usual.",
+  "release-exclusive",
+  "            Lets other jobs run beside a running --exclusive job, which goes on; its caller is warned. While such a",
+  "            job runs or is about to, pause, resume, start and stop are refused. cancel <id> ends it, or takes a",
+  "            waiting one out.",
   "mode        How many jobs that take memory (builds, test runs) run at once, within the slots. fixed <n>: at most n",
   "            beside those of start <id> and of the GPU turns; without a number the last one (at first " +
     `${DefaultFixedJobs}).`,
   "            auto (the default): as many as the free memory allows by what this machine's jobs were measured to",
   "            take; until enough is measured, the fixed number.",
-  "            Neither starts such a job while less than the reserve is free, unless no local job runs. Kept across",
+  "            tuned: the number that tune works out for this machine, followed one job at a time.",
+  "            None starts such a job while less than the reserve is free, unless no local job runs. Kept across",
   "            restarts; mode alone shows it.",
+  "tune        How many jobs that take memory may run at once on this machine. The more run at once, the more memory",
+  "            Windows moves to the disk, until the keyboard stops responding and the agents cannot be told to stop. So",
+  "            it asks for a budget: the minutes a day that the free memory may be below the reserve (at first 7). From",
+  "            the measured memory of the jobs and of everything else it works out the most jobs that keep the budget,",
+  "            and no more than the CPU has a use for. Without --budget it shows a table and, on a terminal, asks.",
+  "            --budget <time>        Sets the budget without asking: 10m or 1h, from 1m to 4h.",
+  "            It only shows the number until mode tuned. Kept across restarts; status shows the last 24 hours.",
   "priority    Which chats go first: 1 is the first priority, and a chat that was given none has the last. While jobs of",
   "            several priorities wait, they share the run time (priorities.shares of the configuration, 6:3:1 when it",
   "            names none), slots and GPU turns apart; none starves, a job moved by hand still goes first, and running",
@@ -146,7 +169,7 @@ const Usage = [
   `            free memory (a client passes it on when ${MemoryHeadroomVariable}=0).`,
   "--screenshots",
   "            Draws the live view from a fixed sample status as SVG files into <dir> (wide.svg, small.svg,",
-  "            selected.svg, help.svg; no scheduler). Regenerates the images of the README after a change to the view.",
+  "            selected.svg, help.svg, tune.svg; no scheduler). Regenerates the images of the README after a change to the view.",
   "",
   `Environment: ${PortVariable} (default ${DefaultPort}), ${SlotsVariable} (--slots), ${MemoryVariable}`,
   `(--memory-mb), ${PolicyVariable} (default ${DefaultPolicy}; the scheduler keeps the policy it started with).`,
@@ -166,7 +189,9 @@ const Modes = [
   "start",
   "pause",
   "resume",
+  "release-exclusive",
   "mode",
+  "tune",
   "priority",
   "stop",
   "remote-reset",
@@ -185,8 +210,15 @@ interface Options extends RunOptions {
   here: boolean;
   accuracy: boolean;
   untilIdle: boolean;
+  /** run --exclusive; the reason is in `reason`. */
+  alone: boolean;
+  reason: string | null;
+  /** release-exclusive --force. */
+  force: boolean;
   /** mode: what to switch to; "" to show it. */
-  grantMode: GrantModeName | "";
+  grantMode: GrantModeName | "tuned" | "";
+  /** tune --budget: the minutes a day; null without it. */
+  budgetMinutes: number | null;
   /** mode fixed <n>; 0 for the number kept by the scheduler. */
   fixedJobs: number;
   /** priority: the chat and its priority; empty to list them. */
@@ -288,9 +320,13 @@ export function parseArgs(argv: string[]): Options {
     here: false,
     accuracy: false,
     untilIdle: false,
+    alone: false,
+    reason: null,
+    force: false,
     grantMode: "",
     fixedJobs: 0,
     priorityArgs: [],
+    budgetMinutes: null,
     prioritySession: "",
     priorityFrom: "",
     clearPriorities: false,
@@ -325,7 +361,7 @@ export function parseArgs(argv: string[]): Options {
         usageError(`Unexpected ${arg}.`);
       }
       options.mode = arg;
-      if (arg === "wait" || arg === "cancel" || arg === "move" || arg === "set-weight" || arg === "start") {
+      if (["wait", "cancel", "move", "set-weight", "start", "release-exclusive"].includes(arg)) {
         options.jobRef = parseRef(arg, own[++i]);
         options.jobId = options.jobRef.kind === "exact" ? options.jobRef.id : 0;
       }
@@ -339,7 +375,7 @@ export function parseArgs(argv: string[]): Options {
       options.jobId = options.jobRef.kind === "exact" ? options.jobRef.id : 0;
       continue;
     }
-    if (options.mode === "mode" && options.grantMode === "" && isGrantModeName(arg)) {
+    if (options.mode === "mode" && options.grantMode === "" && (isGrantModeName(arg) || arg === "tuned")) {
       options.grantMode = arg;
       if (arg === "fixed" && own[i + 1] !== undefined && !(own[i + 1] as string).startsWith("--")) {
         options.fixedJobs = parsePositive("mode fixed", own[++i]);
@@ -406,6 +442,15 @@ export function parseArgs(argv: string[]): Options {
         options.exclusiveReason = word;
         break;
       }
+      case "--exclusive":
+        options.alone = true;
+        break;
+      case "--reason":
+        options.reason = own[++i] ?? "";
+        break;
+      case "--force":
+        options.force = true;
+        break;
       case "--local":
         options.local = true;
         break;
@@ -428,6 +473,12 @@ export function parseArgs(argv: string[]): Options {
       case "--before":
         options.beforeRef = parseRef("--before", own[++i]);
         options.moveBefore = options.beforeRef.kind === "exact" ? options.beforeRef.id : 0;
+        break;
+      case "--budget":
+        options.budgetMinutes = parseBudget(own[++i] ?? "");
+        if (options.budgetMinutes === null) {
+          usageError(`--budget needs ${BudgetForm}.`);
+        }
         break;
       case "--reset":
         options.moveReset = true;
@@ -518,6 +569,9 @@ export function parseArgs(argv: string[]): Options {
   if (options.accuracy && (options.mode !== "status" || options.watch || options.jobRef !== null)) {
     usageError("--accuracy goes with status alone (no <id>, no --watch).");
   }
+  if (options.budgetMinutes !== null && options.mode !== "tune") {
+    usageError("--budget goes with tune alone.");
+  }
   if (options.untilIdle && options.mode !== "pause") {
     usageError("--until-idle goes with pause alone.");
   }
@@ -548,6 +602,35 @@ export function parseArgs(argv: string[]): Options {
   }
   if (options.exclusiveReason !== undefined && !options.gpuExclusive) {
     usageError("--exclusive-reason goes with --gpu-exclusive alone.");
+  }
+  if (options.force && options.mode !== "release-exclusive") {
+    usageError("--force goes with release-exclusive alone.");
+  }
+  if ((options.alone || options.reason !== null) && options.mode !== "run") {
+    usageError("--exclusive and --reason go with run alone.");
+  }
+  if (options.reason !== null && !options.alone) {
+    usageError("--reason goes with --exclusive alone (--gpu-exclusive takes --exclusive-reason).");
+  }
+  if (options.alone) {
+    if (!isExclusiveText(options.reason)) {
+      usageError(
+        '--exclusive needs --reason "<why>": one line of at most 120 characters, shown to everybody who waits.',
+      );
+    }
+    if (options.weight > 0) {
+      usageError("--weight cannot be used with --exclusive, which takes every slot.");
+    }
+    if (options.remote) {
+      usageError("--remote cannot be used with --exclusive, which is about this machine.");
+    }
+    options.exclusive = { reason: options.reason.trim() };
+    options.local = true;
+    if (options.gpu) {
+      // No other job runs beside it, so there is nothing to share the GPU with
+      options.gpuExclusive = true;
+      options.exclusiveReason ??= "whole-machine";
+    }
   }
   if (options.remote && options.gpu) {
     usageError("--remote cannot be used with --gpu or --gpu-exclusive.");
@@ -589,6 +672,7 @@ export async function main(argv: string[]): Promise<void> {
     if (
       options.mode === "run" ||
       options.mode === "priority" ||
+      options.mode === "release-exclusive" ||
       (options.mode === "status" && options.watch) ||
       options.mode === "screenshots" ||
       options.mode === "remote-reset"
@@ -671,8 +755,14 @@ export async function main(argv: string[]): Promise<void> {
       case "resume":
         await resume(options.port);
         break;
+      case "release-exclusive":
+        await releaseExclusive(options.port, plugins, options.jobId, options.force);
+        break;
       case "mode":
         await changeMode(options.port, options.grantMode, options.fixedJobs);
+        break;
+      case "tune":
+        await tune(options.port, options.budgetMinutes);
         break;
       case "priority": {
         const [name, level] =

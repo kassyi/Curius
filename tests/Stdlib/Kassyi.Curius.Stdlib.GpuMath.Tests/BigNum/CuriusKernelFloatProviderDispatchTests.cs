@@ -38,7 +38,7 @@ public class CuriusKernelFloatProviderDispatchTests
         var results = RunEveryOperation(workspace, provider);
 
         // With a GPU the provider runs its own kernels: the fallback is never consulted.
-        // mutant: CuriusKernelFloatProvider.cs:Normalize `is not CuriusKernelProvider || IsCpuFallbackMode` -> `... || !IsCpuFallbackMode`
+        // mutant: CuriusKernelFloatProvider.cs:NormalizeCore `is not CuriusKernelProvider || IsCpuFallbackMode` -> `... || !IsCpuFallbackMode`
         // (and the same negation at :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log, :Pow)
         Assert.Empty(spy.Calls);
 
@@ -63,9 +63,9 @@ public class CuriusKernelFloatProviderDispatchTests
             var results = RunEveryOperation(workspace, provider);
 
             // In CPU fallback mode each operation is forwarded to the fallback exactly once.
-            // mutant: CuriusKernelFloatProvider.cs:Normalize `||` -> `&&` (and :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log,
+            // mutant: CuriusKernelFloatProvider.cs:NormalizeCore `||` -> `&&` (and :Add, :Multiply, :Divide, :Reciprocal, :Sqrt, :Rsqrt, :Exp, :Log,
             // :Pow)
-            // mutant: CuriusKernelFloatProvider.cs:DivideByUInt32 `&&` -> `||`
+            // mutant: CuriusKernelFloatProvider.cs:DivideByUInt32Core `&&` -> `||`
             // mutant: CuriusKernelFloatProvider.cs Pow `return fallbackStrategy.Pow(...)` -> `return
             // GpuBigFloatTranscendentals.Pow(...)` (Pow not forwarded)
             foreach (var operation in s_dispatchedOperations)
