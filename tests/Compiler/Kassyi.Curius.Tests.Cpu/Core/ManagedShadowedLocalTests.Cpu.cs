@@ -58,6 +58,7 @@ public partial class ManagedShadowedLocalTests
     [InlineData("SyncGridLaterLocal")]
     [InlineData("SyncGridLocalFunction")]
     [InlineData("SyncGridNested")]
+    [InlineData("SyncGridExpressionBody")]
     [InlineData("SyncGridReturn")]
     [InlineData("SyncGridOtherName")]
     [InlineData("ForUnrollBarrier")]

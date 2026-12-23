@@ -95,14 +95,14 @@ internal static class ManagedShadowedLocals
         return lambda.WithBody(Rename(nested, GetNamesInScope(call, semanticModel), semanticModel));
     }
 
-    // The body of a Gpu.SyncGrid in the body is a block of the method too (SyncGridBody.Flatten), so its locals are
-    // renamed against the names in scope at that call
+    // The body of a Gpu.SyncGrid in the body, a statement or the expression body of a lambda, is a block of the method
+    // too (SyncGridBody.Flatten), so its locals are renamed against the names in scope at that call
     private sealed class NestedSyncGridRenamer(SemanticModel semanticModel) : CSharpSyntaxRewriter
     {
-        public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node) =>
+        public override SyntaxNode? VisitInvocationExpression(InvocationExpressionSyntax node) =>
             SyncGridBody.TryGetBody(node, semanticModel, out var inner)
-                ? node.ReplaceNode(inner, RenameMacroBody(node.Expression, inner, semanticModel))
-                : base.VisitExpressionStatement(node);
+                ? node.ReplaceNode(inner, RenameMacroBody(node, inner, semanticModel))
+                : base.VisitInvocationExpression(node);
     }
 
     private static bool IsLocalFunction(ISymbol symbol) =>

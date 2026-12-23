@@ -150,7 +150,9 @@ public class GeneratedWarningPragmaTests
             Assert.Empty(output.GetDiagnostics().Where(static d => d.Severity == DiagnosticSeverity.Error));
         }
 
-        var generatedPaths = result.GeneratedSources.Select(static s => s.SyntaxTree.FilePath).ToHashSet(StringComparer.Ordinal);
+        var generatedPaths = result.GeneratedSources
+            .Select(static s => s.SyntaxTree.FilePath)
+            .ToHashSet(StringComparer.Ordinal);
         var filesByCase = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         var texts = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var generated in result.GeneratedSources)

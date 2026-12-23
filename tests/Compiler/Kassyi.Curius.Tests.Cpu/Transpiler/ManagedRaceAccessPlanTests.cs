@@ -467,12 +467,17 @@ public class ManagedRaceAccessPlanTests
     }
 
     // A read through a reference is reported to the table of sites as a read, never as a write
-    [Fact]
+    [Theory]
     [Scenario(TestScenario.Boundary)]
-    public void SiteKind_ReadReference_IsARead() =>
+    [InlineData(nameof(RaceUse.ReadReference))]
+    [InlineData(nameof(RaceUse.ReadWritable))]
+    public void SiteKind_ReadThroughAReference_IsARead(string use) =>
         Assert.Equal(
             RaceSiteKind.Read,
-            new RaceLocationPlan(RaceUse.ReadReference, s_compilation.GetSpecialType(SpecialType.System_Int32), false)
+            new RaceLocationPlan(
+                Enum.Parse<RaceUse>(use),
+                s_compilation.GetSpecialType(SpecialType.System_Int32),
+                false)
                 .SiteKind);
 
     private static string Describe(string name) => DescribeMember("ManagedRaceAccessCases.Accesses", name);

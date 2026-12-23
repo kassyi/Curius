@@ -224,6 +224,24 @@ public static partial class ManagedShadowedLocalKernels
         result[0] = acc;
     }
 
+    // A Gpu.SyncGrid that is the expression body of the lambda around it
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridExpressionBodyKernel(int[] result, int k)
+    {
+        int acc = 5;
+        Gpu.SyncGrid(() => Gpu.SyncGrid(() =>
+        {
+            int acc = 7;
+            result[1] = acc;
+            if (k > 0)
+            {
+                int k = 9;
+                result[2] = k;
+            }
+        }));
+        result[0] = acc;
+    }
+
     // A body that returns from the lambda
     [GpuKernel(Cooperative = true)]
     public static void SyncGridReturnKernel(int[] result, int k)

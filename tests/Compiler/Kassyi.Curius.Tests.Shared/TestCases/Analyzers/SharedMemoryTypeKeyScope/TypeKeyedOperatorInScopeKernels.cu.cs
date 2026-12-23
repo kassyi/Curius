@@ -82,6 +82,31 @@ public static partial class TypeKeyedOperatorInScopeKernels
         output[ThreadIndex.X] = implicitValue + cast + argument + viaMember + chosen;
     }
 
+    // Parentheses around the use change nothing: the copy wraps the expression inside them
+    [GpuKernel]
+    [SkipSnapshotConsistency("Analyzer-only case")]
+    public static void ParenthesizedUsesKernel(long[] output)
+    {
+        int lane = ThreadIndex.X;
+        var cell = new OperatorInScopeCell<byte> { Lane = lane };
+        long implicitValue = (cell);
+        long cast = (int)((cell));
+        long argument = Widen((cell));
+        long chosen = (cell) ? 1L : 2L;
+        chosen += ((cell)) ? 1L : 2L;
+        if ((cell))
+        {
+            chosen += 1;
+        }
+
+        while (((cell)))
+        {
+            break;
+        }
+
+        output[ThreadIndex.X] = implicitValue + cast + argument + chosen;
+    }
+
     // A lifted conversion is one expression too: the copy wraps it
     [GpuKernel]
     [SkipSnapshotConsistency("Analyzer-only case")]

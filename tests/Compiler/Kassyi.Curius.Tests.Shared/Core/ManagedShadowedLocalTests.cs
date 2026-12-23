@@ -84,6 +84,8 @@ internal sealed record ShadowCase(Func<int[]> Launch, int[] Expected)
             static r => ManagedShadowedLocalKernels.LaunchSyncGridLocalFunctionKernel(r, 2, blockDimX: 1), 7, 3, 4, 0),
         ["SyncGridNested"] = Barrier(
             static r => ManagedShadowedLocalKernels.LaunchSyncGridNestedKernel(r, 2, blockDimX: 1), 5, 7, 2, 9),
+        ["SyncGridExpressionBody"] = Barrier(
+            static r => ManagedShadowedLocalKernels.LaunchSyncGridExpressionBodyKernel(r, 2, blockDimX: 1), 5, 7, 9, 0),
         ["SyncGridReturn"] = Barrier(
             static r => ManagedShadowedLocalKernels.LaunchSyncGridReturnKernel(r, 2, blockDimX: 1), 5, 9, 0, 0),
         ["SyncGridOtherName"] = Barrier(
@@ -182,6 +184,7 @@ public partial class ManagedShadowedLocalTests : TranspilerTestBase
     [InlineData("SyncGridLaterLocal")]
     [InlineData("SyncGridLocalFunction")]
     [InlineData("SyncGridNested")]
+    [InlineData("SyncGridExpressionBody")]
     [InlineData("SyncGridReturn")]
     [InlineData("SyncGridOtherName")]
     [InlineData("ForUnrollBarrier")]

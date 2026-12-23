@@ -838,6 +838,11 @@
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Local": {matched: 2}
     "IrVariableReference/Parameter": {matched: 1}
+  "ManagedShadowedLocalKernels.SyncGridExpressionBodyKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
   "ManagedShadowedLocalKernels.SyncGridForVariableKernel":
     "IrConstant/Literal": {matched: 2}
     "IrElementReference/NullChecked": {matched: 1}
@@ -40249,6 +40254,13 @@
     "IrUnary/Folded": {matched: 1}
     "IrVariableReference/Local": {matched: 2, unobservable: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "TypeKeyedOperatorInScopeKernels.ParenthesizedUsesKernel":
+    "IrBinary/Helper": {matched: 3}
+    "IrConditional/Plain": {unobservable: 2}
+    "IrConstant/Literal": {matched: 5}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 8, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 1}
   "TypeKeyedOperatorInScopeKernels.PlainConversionKernel":
     "IrBinary/Helper": {unobservable: 3}
     "IrConstant/Literal": {matched: 1}
@@ -54672,6 +54684,10 @@
     "IrVariableReference/Parameter": {matched: 1}
   "Functions.CompareExchangeLocationLast":
     "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "Functions.LibraryMethodOnElement":
+    "IrConstant/Literal": {matched: 1}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
   "Functions.ReadIn":

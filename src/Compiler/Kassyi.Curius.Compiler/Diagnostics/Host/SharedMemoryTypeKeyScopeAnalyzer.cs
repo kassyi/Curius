@@ -290,7 +290,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
     }
 
     // Whether the managed copy wraps the conversion or the truth test that C# runs on syntax in the scope of
-    // closedStruct
+    // closedStruct. The copy wraps the expression inside parentheses, which the operation of a test may include
     private static bool IsWrapped(SyntaxNode syntax, INamedTypeSymbol closedStruct, SemanticModel model)
     {
         if (syntax is not ExpressionSyntax expression)
@@ -299,7 +299,7 @@ public class SharedMemoryTypeKeyScopeAnalyzer : DiagnosticAnalyzer
         }
 
         var scopes = ImmutableArray.CreateBuilder<TypeKeyedOperator>();
-        ManagedTypeKeyedMembers.FindOperatorScopes(expression, model, scopes);
+        ManagedTypeKeyedMembers.FindOperatorScopes(expression.UnwrapParentheses(), model, scopes);
         return scopes
             .AsStackEnumerable()
             .Any(closedStruct, static (scope, expected) => SymbolEqualityComparer.Default.Equals(scope.Struct, expected));
