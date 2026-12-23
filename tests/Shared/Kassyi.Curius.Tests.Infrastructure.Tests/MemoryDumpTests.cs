@@ -11,26 +11,42 @@ public class MemoryDumpTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
-    public void OutputDirectory_EveryMemoryDiagnosticsUploadOfCi_NamesIt()
+    public void OutputDirectory_EveryCiJobThatRunsTests_UploadsIt()
     {
-        var uploads = 0;
-        var uploadsNamingIt = 0;
+        var testingJobs = new List<string>();
+        var uploadingJobs = new HashSet<string>(StringComparer.Ordinal);
+        var job = "";
         var inUpload = false;
         foreach (string line in File.ReadLines(RepositoryPaths.Combine(".github", "workflows", "gpu-tests.yml")))
         {
             ReadOnlySpan<char> text = line.AsSpan().Trim();
-            if (text.StartsWith("- name: ", StringComparison.Ordinal))
+            // A job is a key indented by two spaces
+            if (line.Length > 2 && line.StartsWith("  ", StringComparison.Ordinal) && char.IsAsciiLetter(line[2])
+                && text.EndsWith(":", StringComparison.Ordinal))
             {
-                inUpload = text.SequenceEqual("- name: Upload memory diagnostics");
-                uploads += inUpload ? 1 : 0;
+                job = text.ToString();
+                inUpload = false;
             }
-            else if (inUpload && text.SequenceEqual(MemoryDump.OutputDirectory + "/"))
+            else if (text.StartsWith("- ", StringComparison.Ordinal))
             {
-                uploadsNamingIt++;
+                inUpload = false;
+            }
+
+            if (text.StartsWith("dotnet test ", StringComparison.Ordinal) && !testingJobs.Contains(job))
+            {
+                testingJobs.Add(job);
+            }
+            else if (text.Contains("uses: actions/upload-artifact@", StringComparison.Ordinal))
+            {
+                inUpload = true;
+            }
+            else if (inUpload && text.TrimEnd('/').SequenceEqual(MemoryDump.OutputDirectory))
+            {
+                uploadingJobs.Add(job);
             }
         }
 
-        Assert.NotEqual(0, uploads);
-        Assert.Equal(uploads, uploadsNamingIt);
+        Assert.NotEmpty(testingJobs);
+        Assert.All(testingJobs, name => Assert.Contains(name, uploadingJobs));
     }
 }
