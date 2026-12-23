@@ -2,6 +2,7 @@
 using Kassyi.Curius.Compiler.Backends;
 using Kassyi.Curius.Compiler.Backends.Cpp;
 using Kassyi.Curius.Compiler.ErrorSites;
+using Kassyi.Curius.Compiler.Extensions;
 using Kassyi.Curius.Compiler.Ir.Bodies;
 
 namespace Kassyi.Curius.Tests.Shared.Transpiler.Ir;
@@ -105,8 +106,8 @@ internal static class IrCppRouteComparer
         }
 
         Assert.True(allowThrowAfterIr || thrown is null || writes.Count == 0,
-            $"{plan.Symbol?.ContainingType?.Name}.{plan.Symbol?.Name}: the generation threw after the IR route " +
-            $"wrote the body, so there is no text to compare: {thrown}");
+            $"{plan.Symbol?.ContainingType?.GetFullyQualifiedCsharpName()}.{plan.Symbol?.FormatSignature()}: " +
+            $"the generation threw after the IR route wrote the body, so there is no text to compare: {thrown}");
         return new IrRouteGeneration(
             source,
             writes.Count > 0,
