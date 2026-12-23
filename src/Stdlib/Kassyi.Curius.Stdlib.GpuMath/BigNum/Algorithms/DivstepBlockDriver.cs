@@ -1,0 +1,660 @@
+using System.Runtime.ExceptionServices;
+
+namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Algorithms;
+
+/// <summary>
+/// Runs one block of <c>T</c> divsteps: <c>T / S</c> turns, each a host subtree of <c>S</c> steps
+/// (<see cref="HostDivstepSubtree"/>) followed by the device segment that composes its matrix
+/// (<see cref="DivstepDeviceTree"/>), from <c>delta</c> and <c>X(0, T)</c> in <c>Window(Levels)</c> to the block matrix
+/// <c>M(0, T)</c> in <c>Matrix(Levels)</c> and the <c>delta</c> after the block.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Turn <c>t</c> (<c>u = t + 1</c>, <c>nu = v_2(u)</c>): the host runs the subtree on the low <c>S</c> bits of the window
+/// the previous turn downloaded, converts the four entries to two's complement in a pinned upload buffer, and enqueues
+/// the descriptor, the upload, the captured segment graph of shape <c>nu</c>, the download of the low <c>S</c> bits of
+/// <c>f</c> and <c>g</c> of <c>Window(nu)</c> and the fault word, and an event. It then calls the background, waits for
+/// the event and reads the fault word. The last turn (<c>nu = Levels</c>) applies nothing and downloads only the fault.
+/// </para>
+/// <para>
+/// A thread the driver owns runs the turns, pinned to the caller processor of the subtree's layout with the workspace
+/// context current, so the affinity and priority of the thread that calls <see cref="RunBlock"/> never change. Any
+/// failure inside a block poisons the driver: it accepts no further block. When the stream does not go idle within the
+/// abort bound after a failure, the driver is <see cref="StreamAbandoned"/> and leaks its pinned buffers.
+/// </para>
+/// </remarks>
+internal sealed unsafe class DivstepBlockDriver : IDisposable
+{
+    private const uint EventDisableTiming = 2; // CU_EVENT_DISABLE_TIMING
+
+    private readonly GpuWorkspace _workspace;
+    private readonly DivstepDeviceTree _tree;
+    private readonly HostDivstepSubtree _subtree;
+    private readonly int _levels;
+    private readonly int _turns;
+    private readonly int _windowWords;
+    private readonly int _entryWords;
+    private readonly int _uploadWords;
+    private readonly int _downloadWords;
+    private readonly long _maxDelta;
+    private readonly CapturedStreamGraph?[] _graphs;
+    private readonly ulong[] _f;
+    private readonly ulong[] _g;
+    private readonly ulong[] _entry;
+    private readonly Lock _gate = new();
+    private readonly SemaphoreSlim _request = new(0);
+    private readonly SemaphoreSlim _done = new(0);
+    private readonly Thread? _thread;
+    private IntPtr _upload;
+    private IntPtr _download;
+    private IntPtr _turnEvent;
+    private IntPtr _abortEvent;
+    private IntPtr _lastEvent;
+
+    // The request of RunBlock and its result; the semaphores order the writes and the reads
+    private long _requestDelta;
+    private IDivstepBackground? _requestBackground;
+    private long _blockIndex;
+    private int _pending;
+    private int _waiting;
+    private long _resultDelta;
+    private Exception? _resultError;
+
+    private int _disposed;
+    private int _abort;
+    private int _stop;
+    private Exception? _poison;
+    private int _abandoned;
+    private int _hostTouchingPinned;
+    private int _subtreeRunning;
+    private int _turnsEnqueued;
+    private bool _contextReported;
+
+    /// <summary>
+    /// Creates the driver: warms the tree up, captures one graph per segment shape, allocates the pinned buffers and
+    /// starts the driver thread. The constructor runs on the calling thread with the workspace context current.
+    /// </summary>
+    /// <exception cref="ArgumentException">The subtree's steps differ from the tree's subtree steps.</exception>
+    public DivstepBlockDriver(GpuWorkspace workspace, DivstepDeviceTree tree, HostDivstepSubtree subtree)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        ArgumentNullException.ThrowIfNull(tree);
+        ArgumentNullException.ThrowIfNull(subtree);
+        var shape = tree.Shape;
+        if (shape.SubtreeSteps != subtree.SubtreeSteps)
+        {
+            throw new ArgumentException(
+                $"The tree takes subtrees of {shape.SubtreeSteps} steps, the subtree runs {subtree.SubtreeSteps}.",
+                nameof(subtree));
+        }
+
+        _workspace = workspace;
+        _tree = tree;
+        _subtree = subtree;
+        _levels = tree.Levels;
+        _turns = 1 << _levels;
+        _windowWords = shape.SubtreeSteps / 32;
+        _entryWords = tree.EntryWords(0);
+        _uploadWords = 1 + (4 * _entryWords);
+        _downloadWords = (2 * _windowWords) + 1;
+        _maxDelta = (1L << 62) - (shape.SubtreeSteps - subtree.LeafSteps) - (shape.BlockSteps - shape.SubtreeSteps);
+        _f = new ulong[shape.SubtreeSteps / 64];
+        _g = new ulong[shape.SubtreeSteps / 64];
+        _entry = new ulong[subtree.EntryWords];
+        _graphs = new CapturedStreamGraph?[_levels + 1];
+
+        using (workspace.ActivateContext())
+        {
+            try
+            {
+                tree.WarmUp();
+                for (var nu = 0; nu <= _levels; nu++)
+                {
+                    var segment = nu;
+                    _graphs[nu] = CapturedStreamGraph.Capture(workspace, () => tree.IssueSegment(segment));
+                }
+
+                Check(CudaDriverApi.cuMemHostAlloc(out _upload, _uploadWords * sizeof(uint), CudaDriverApi.MemHostAllocPortable));
+                Check(CudaDriverApi.cuMemHostAlloc(out _download, _downloadWords * sizeof(uint), CudaDriverApi.MemHostAllocPortable));
+                Check(CudaDriverApi.cuEventCreate(out _turnEvent, EventDisableTiming));
+                Check(CudaDriverApi.cuEventCreate(out _abortEvent, EventDisableTiming));
+                Check(CudaDriverApi.cuStreamSynchronize(workspace.Stream));
+            }
+            catch
+            {
+                ReleaseResources();
+                throw;
+            }
+        }
+
+        _thread = new Thread(DriverMain) { IsBackground = true, Name = "DivstepBlockDriver" };
+        _thread.Start();
+    }
+
+    /// <summary>A hook of the tests on the pinned upload of a turn: the descriptor word, then the four entries.</summary>
+    internal delegate void UploadHook(int turn, Span<uint> upload);
+
+    /// <summary>A hook of the tests on the downloaded window <c>X(uS, S)</c>, the low <c>S</c> bits of f and g.</summary>
+    internal delegate void WindowHook(int u, ReadOnlySpan<uint> f, ReadOnlySpan<uint> g);
+
+    /// <summary>Gets or sets the hook of the tests on the upload, called before the turn is enqueued.</summary>
+    internal UploadHook? UploadWritten { get; set; }
+
+    /// <summary>Gets or sets the hook of the tests on each downloaded window, called after its turn ended.</summary>
+    internal WindowHook? WindowDownloaded { get; set; }
+
+    /// <summary>Gets or sets the hook of the tests on the points of a turn.</summary>
+    internal Action<DivstepDriverPoint, int>? PointReached { get; set; }
+
+    /// <summary>Gets or sets the hook of the tests that sees the current context at the first enqueue of the driver
+    /// thread.</summary>
+    internal Action<IntPtr>? ContextAtFirstEnqueue { get; set; }
+
+    /// <summary>
+    /// Gets or sets the hook of the tests that takes over each free of a pinned buffer: it receives the buffer's name
+    /// and whether a copy or a subtree was running, and the buffer is leaked instead of freed.
+    /// </summary>
+    internal Action<string, bool>? PinnedFreeTaken { get; set; }
+
+    /// <summary>Gets or sets how long the abort path waits for the stream to go idle (3 s; tests lower it).</summary>
+    internal TimeSpan AbortBound { get; set; } = TimeSpan.FromSeconds(3);
+
+    /// <summary>Gets or sets how long a turn may take before the driver gives up (3 s).</summary>
+    internal TimeSpan WaitBound { get; set; } = TimeSpan.FromSeconds(3);
+
+    /// <summary>Gets the number of turns the driver has enqueued since it was created.</summary>
+    internal int TurnsEnqueued => Volatile.Read(ref _turnsEnqueued);
+
+    /// <summary>
+    /// Gets whether an abort found the stream still busy after the abort bound. Work on the stream may then write to
+    /// the tree, the block node, the workspace's buffers and the buffers of background pieces: the caller must not
+    /// dispose any of them, and the driver has leaked its pinned buffers.
+    /// </summary>
+    public bool StreamAbandoned => Volatile.Read(ref _abandoned) != 0;
+
+    /// <summary>
+    /// Runs one block from <c>Window(Levels)</c> and <paramref name="delta"/>; <c>M(0, T)</c> is in
+    /// <c>tree.Matrix(Levels)</c> afterwards. Not thread-safe: one block at a time.
+    /// </summary>
+    /// <param name="delta">The start value, in <c>[-2^62, 2^62 - (S - L) - (T - S)]</c>.</param>
+    /// <param name="background">Work to enqueue behind each turn but the last, or <see langword="null"/>.</param>
+    /// <returns>The <c>delta</c> after the block.</returns>
+    /// <exception cref="ObjectDisposedException">The driver is disposed, before or during the block.</exception>
+    /// <exception cref="InvalidOperationException">The driver is poisoned by an earlier failure, the device reported a
+    /// fault, a subtree failed, or the stream was abandoned after a failure.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="delta"/> is out of range; the driver stays
+    /// usable.</exception>
+    public long RunBlock(long delta, IDivstepBackground? background = null)
+    {
+        if (_thread is { } own && Thread.CurrentThread == own)
+        {
+            throw new InvalidOperationException(
+                "A block cannot be run from the driver's own thread (from a background callback).");
+        }
+
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(_disposed != 0, this);
+            if (Volatile.Read(ref _poison) is { } first)
+            {
+                throw new InvalidOperationException(
+                    $"The block driver is poisoned by an earlier failure and accepts no further block: {first.Message}",
+                    first);
+            }
+
+            if (delta < -(1L << 62) || delta > _maxDelta)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(delta), delta, "delta must lie in [-2^62, 2^62 - (S - L) - (T - S)].");
+            }
+
+            if ((_blockIndex + 1) * _turns > uint.MaxValue)
+            {
+                throw new InvalidOperationException("The turn values of this driver would wrap; create a new driver.");
+            }
+
+            _requestDelta = delta;
+            _requestBackground = background;
+            Volatile.Write(ref _pending, 1);
+            Interlocked.Increment(ref _waiting);
+            _request.Release();
+        }
+
+        _done.Wait();
+        Interlocked.Decrement(ref _waiting);
+        if (_resultError is { } error)
+        {
+            ExceptionDispatchInfo.Throw(error);
+        }
+
+        return _resultDelta;
+    }
+
+    private void DriverMain()
+    {
+        IDisposable? context = null;
+        Exception? startup = null;
+        try
+        {
+            HostThreadAffinity.PinWorker(_subtree.Layout.CallerProcessor);
+            context = _workspace.ActivateContext();
+        }
+        catch (Exception failure)
+        {
+            // Every block, the one already handed over included, gets this failure
+            startup = failure;
+            Interlocked.CompareExchange(ref _poison, failure, null);
+        }
+
+        try
+        {
+            Serve(startup);
+        }
+        finally
+        {
+            context?.Dispose();
+        }
+    }
+
+    private void Serve(Exception? startup)
+    {
+        while (true)
+        {
+            _request.Wait();
+            if (Interlocked.Exchange(ref _pending, 0) == 0)
+            {
+                // Only Dispose releases without a request
+                return;
+            }
+
+            try
+            {
+                _resultDelta = startup is null
+                    ? RunTurns(_requestDelta, _requestBackground)
+                    : throw new InvalidOperationException("The block driver thread could not start.", startup);
+                _resultError = null;
+            }
+            catch (Exception failure)
+            {
+                _resultError = Fail(failure);
+            }
+            finally
+            {
+                _requestBackground = null;
+                _blockIndex++;
+            }
+
+            _done.Release();
+            if (Volatile.Read(ref _stop) != 0)
+            {
+                return;
+            }
+        }
+    }
+
+    private long RunTurns(long delta, IDivstepBackground? background)
+    {
+        ThrowIfAborting();
+        var stream = _workspace.Stream;
+        var download = new Span<uint>((void*)_download, _downloadWords);
+        var upload = new Span<uint>((void*)_upload, _uploadWords);
+
+        // X(0, S) from Window(Levels), behind whatever the caller enqueued before the block
+        ReportContext();
+        EnqueueWindowDownload(_levels, stream);
+        Check(CudaDriverApi.cuEventRecord(_turnEvent, stream));
+        _lastEvent = _turnEvent;
+        Wait(_turnEvent, -1);
+        WindowDownloaded?.Invoke(0, download[.._windowWords], download.Slice(_windowWords, _windowWords));
+
+        for (var t = 0; t < _turns; t++)
+        {
+            var u = t + 1;
+            var nu = BitOperations.TrailingZeroCount(u);
+
+            Volatile.Write(ref _hostTouchingPinned, 1);
+            MemoryMarshal.Cast<uint, ulong>(download[.._windowWords]).CopyTo(_f);
+            MemoryMarshal.Cast<uint, ulong>(download.Slice(_windowWords, _windowWords)).CopyTo(_g);
+            Volatile.Write(ref _hostTouchingPinned, 0);
+
+            Volatile.Write(ref _subtreeRunning, 1);
+            try
+            {
+                delta = _subtree.Run(delta, _f, _g);
+            }
+            finally
+            {
+                Volatile.Write(ref _subtreeRunning, 0);
+            }
+
+            Volatile.Write(ref _hostTouchingPinned, 1);
+            upload[0] = nu < _levels ? (uint)(u == 1 << nu ? _levels : BitOperations.TrailingZeroCount(u - (1 << nu))) : 0u;
+            for (var e = 0; e < 4; e++)
+            {
+                var negative = _subtree.CopyEntry(e >> 1, e & 1, _entry);
+                WriteTwosComplement(_entry, negative, upload.Slice(1 + (e * _entryWords), _entryWords));
+            }
+
+            UploadWritten?.Invoke(t, upload);
+            Volatile.Write(ref _hostTouchingPinned, 0);
+            ThrowIfAborting();
+
+            EnqueueTurn(t, nu, stream);
+            PointReached?.Invoke(DivstepDriverPoint.EventRecorded, t);
+            if (background is not null && t < _turns - 1)
+            {
+                background.EnqueueAfter(t);
+            }
+
+            Wait(_turnEvent, t);
+            if (download[2 * _windowWords] != 0)
+            {
+                throw new InvalidOperationException(
+                    $"The device divstep tree reported a fault in the segment of shape {nu} of turn {t} (turn value {TurnValue(t)}).");
+            }
+
+            if (nu < _levels)
+            {
+                WindowDownloaded?.Invoke(u, download[.._windowWords], download.Slice(_windowWords, _windowWords));
+            }
+        }
+
+        return delta;
+    }
+
+    private void EnqueueTurn(int t, int nu, IntPtr stream)
+    {
+        if (nu < _levels)
+        {
+            Check(CudaDriverApi.cuMemcpyHtoDAsync_v2(_tree.Descriptor.DevicePointer, _upload, sizeof(uint), stream));
+        }
+
+        var destination = t % 2 == 0 ? _tree.Matrix(0) : _tree.RightSubtreeMatrix;
+        Check(CudaDriverApi.cuMemcpyHtoDAsync_v2(
+            destination.DevicePointer, _upload + sizeof(uint), 4 * _entryWords * sizeof(uint), stream));
+        Graph(nu).Launch();
+        if (nu < _levels)
+        {
+            EnqueueWindowDownload(nu, stream);
+        }
+
+        Check(CudaDriverApi.cuMemcpyDtoHAsync_v2(
+            _download + (2 * _windowWords * sizeof(uint)), _tree.Fault.DevicePointer, sizeof(uint), stream));
+        Check(CudaDriverApi.cuEventRecord(_turnEvent, stream));
+        _lastEvent = _turnEvent;
+        Interlocked.Increment(ref _turnsEnqueued);
+    }
+
+    // The low S bits of f and g of Window(level) into the download buffer: one copy when they are adjacent (level 0)
+    private void EnqueueWindowDownload(int level, IntPtr stream)
+    {
+        var window = _tree.Window(level).DevicePointer;
+        var rowBytes = _windowWords * sizeof(uint);
+        if (_tree.WindowWords(level) == _windowWords)
+        {
+            Check(CudaDriverApi.cuMemcpyDtoHAsync_v2(_download, window, 2 * rowBytes, stream));
+            return;
+        }
+
+        Check(CudaDriverApi.cuMemcpyDtoHAsync_v2(_download, window, rowBytes, stream));
+        Check(CudaDriverApi.cuMemcpyDtoHAsync_v2(
+            _download + rowBytes, window + (_tree.WindowWords(level) * sizeof(uint)), rowBytes, stream));
+    }
+
+    private CapturedStreamGraph Graph(int nu) =>
+        _graphs[nu] ?? throw new InvalidOperationException("The segment graphs of the driver are released.");
+
+    private void ReportContext()
+    {
+        if (_contextReported)
+        {
+            return;
+        }
+
+        _contextReported = true;
+        if (ContextAtFirstEnqueue is { } hook)
+        {
+            Check(CudaDriverApi.cuCtxGetCurrent(out var current));
+            hook(current);
+        }
+    }
+
+    // The magnitude (S / 64 + 1 words) and sign of an entry as S / 32 + 1 words of two's complement
+    private static void WriteTwosComplement(ulong[] magnitude, bool negative, Span<uint> destination)
+    {
+        MemoryMarshal.Cast<ulong, uint>(magnitude.AsSpan())[..destination.Length].CopyTo(destination);
+        if (!negative)
+        {
+            return;
+        }
+
+        var carry = 1UL;
+        for (var i = 0; i < destination.Length; i++)
+        {
+            var sum = (ulong)~destination[i] + carry;
+            destination[i] = (uint)sum;
+            carry = sum >> 32;
+        }
+    }
+
+    private long TurnValue(int t) => (_blockIndex * _turns) + t + 1;
+
+    private void ThrowIfAborting()
+    {
+        if (Volatile.Read(ref _abort) != 0)
+        {
+            throw new ObjectDisposedException(nameof(DivstepBlockDriver), "The block driver was disposed during the block.");
+        }
+    }
+
+    // Spins on the event: the query also enters the CUDA driver, which submits batched launches. The end of a turn is
+    // reported at the query that saw it, so that nothing of the turn loop can run between the end and the report
+    private void Wait(IntPtr cudaEvent, int turn)
+    {
+        var deadline = Stopwatch.GetTimestamp() + (long)(WaitBound.TotalSeconds * Stopwatch.Frequency);
+        while (true)
+        {
+            var result = CudaDriverApi.cuEventQuery(cudaEvent);
+            if (result == CUresult.CudaSuccess)
+            {
+                if (turn >= 0)
+                {
+                    PointReached?.Invoke(DivstepDriverPoint.EndSeen, turn);
+                }
+
+                return;
+            }
+
+            if (result != CUresult.CudaErrorNotReady)
+            {
+                Check(result);
+            }
+
+            ThrowIfAborting();
+            if (Stopwatch.GetTimestamp() > deadline)
+            {
+                throw new TimeoutException(turn < 0
+                    ? $"The download of X(0, S) did not end within {WaitBound.TotalSeconds} s."
+                    : $"Turn {turn} (turn value {TurnValue(turn)}) did not end within {WaitBound.TotalSeconds} s.");
+            }
+        }
+    }
+
+    // Any throw from the hand-over on: poison, stop enqueuing and wait for the stream to go idle behind a new event
+    private Exception Fail(Exception failure)
+    {
+        Interlocked.CompareExchange(ref _poison, failure, null);
+        Volatile.Write(ref _hostTouchingPinned, 0);
+        var abandoned = AbortPath(failure);
+        if (Volatile.Read(ref _abort) == 0)
+        {
+            return abandoned ?? failure;
+        }
+
+        // Disposed during the block: the waiting RunBlock throws ObjectDisposedException, with the abort's own
+        // exception inside when the abort path threw
+        if (abandoned is null && failure is ObjectDisposedException)
+        {
+            return failure;
+        }
+
+        return new ObjectDisposedException("The block driver was disposed during the block.", abandoned ?? failure);
+    }
+
+    // The event of the last turn is not enough: a background piece may run behind it
+    private Exception? AbortPath(Exception failure)
+    {
+        var stream = _workspace.Stream;
+        var recorded = CudaDriverApi.cuEventRecord(_abortEvent, stream);
+        if (recorded != CUresult.CudaSuccess)
+        {
+            return Abandon(failure, $"recording the abort event failed ({recorded})");
+        }
+
+        _lastEvent = _abortEvent;
+        var deadline = Stopwatch.GetTimestamp() + (long)(AbortBound.TotalSeconds * Stopwatch.Frequency);
+        while (true)
+        {
+            var result = CudaDriverApi.cuEventQuery(_abortEvent);
+            if (result == CUresult.CudaSuccess)
+            {
+                return null;
+            }
+
+            if (result != CUresult.CudaErrorNotReady)
+            {
+                return Abandon(failure, $"querying the abort event failed ({result})");
+            }
+
+            if (Stopwatch.GetTimestamp() > deadline)
+            {
+                return Abandon(failure, $"it did not go idle within {AbortBound.TotalMilliseconds} ms");
+            }
+
+            Thread.Yield();
+        }
+    }
+
+    private InvalidOperationException Abandon(Exception failure, string why)
+    {
+        Volatile.Write(ref _abandoned, 1);
+        return new InvalidOperationException(
+            $"A divstep block failed and the stream was abandoned: {why}. The pinned upload and download buffers are leaked; do not dispose the tree, the block node, the workspace or the buffers of background pieces.",
+            failure);
+    }
+
+    // Whether a pinned buffer may still be read or written: by the host, by a subtree, or by a copy on the stream
+    private bool PinnedBusy()
+    {
+        if (Volatile.Read(ref _hostTouchingPinned) != 0 || Volatile.Read(ref _subtreeRunning) != 0)
+        {
+            return true;
+        }
+
+        return _lastEvent != IntPtr.Zero && CudaDriverApi.cuEventQuery(_lastEvent) == CUresult.CudaErrorNotReady;
+    }
+
+    /// <summary>
+    /// Stops the driver: a block in progress ends through the abort path and its <see cref="RunBlock"/> throws
+    /// <see cref="ObjectDisposedException"/>; then frees what no stream work can reach. After
+    /// <see cref="StreamAbandoned"/> it frees nothing the stream may reach. Does not dispose the tree or the subtree.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Called on the driver thread (from a background callback): the
+    /// driver cannot wait for its own thread.</exception>
+    public void Dispose()
+    {
+        if (_thread is { } own && Thread.CurrentThread == own)
+        {
+            throw new InvalidOperationException(
+                "The block driver cannot be disposed on its own thread (from a background callback).");
+        }
+
+        lock (_gate)
+        {
+            if (_disposed != 0)
+            {
+                return;
+            }
+
+            _disposed = 1;
+        }
+
+        Volatile.Write(ref _abort, 1);
+        Volatile.Write(ref _stop, 1);
+        _request.Release();
+        _thread?.Join();
+
+        // The driver thread released a waiting RunBlock before it ended; that RunBlock leaves the semaphore at once
+        var spin = default(SpinWait);
+        while (Volatile.Read(ref _waiting) != 0)
+        {
+            spin.SpinOnce();
+        }
+
+        _request.Dispose();
+        _done.Dispose();
+        ReleaseResources();
+    }
+
+    /// <summary>
+    /// Frees the pinned buffers, the events and the graphs of a driver that was abandoned, after the caller made the
+    /// stream idle; for the tests.
+    /// </summary>
+    internal void FreeAbandonedBuffers()
+    {
+        Volatile.Write(ref _abandoned, 0);
+        PinnedFreeTaken = null;
+        ReleaseResources();
+    }
+
+    private void ReleaseResources()
+    {
+        if (StreamAbandoned)
+        {
+            return;
+        }
+
+        using var context = _workspace.ActivateContext();
+        FreePinned(ref _upload, "upload");
+        FreePinned(ref _download, "download");
+        _lastEvent = IntPtr.Zero;
+        DestroyEvent(ref _turnEvent);
+        DestroyEvent(ref _abortEvent);
+        for (var nu = 0; nu < _graphs.Length; nu++)
+        {
+            _graphs[nu]?.Dispose();
+            _graphs[nu] = null;
+        }
+    }
+
+    private void FreePinned(ref IntPtr buffer, string name)
+    {
+        if (buffer == IntPtr.Zero)
+        {
+            return;
+        }
+
+        if (PinnedFreeTaken is { } hook)
+        {
+            hook(name, PinnedBusy());
+            buffer = IntPtr.Zero;
+            return;
+        }
+
+        Check(CudaDriverApi.cuMemFreeHost(buffer));
+        buffer = IntPtr.Zero;
+    }
+
+    private static void DestroyEvent(ref IntPtr cudaEvent)
+    {
+        if (cudaEvent == IntPtr.Zero)
+        {
+            return;
+        }
+
+        Check(CudaDriverApi.cuEventDestroy_v2(cudaEvent));
+        cudaEvent = IntPtr.Zero;
+    }
+
+    private static void Check(CUresult result) => CudaException.ThrowIfError(result);
+}
