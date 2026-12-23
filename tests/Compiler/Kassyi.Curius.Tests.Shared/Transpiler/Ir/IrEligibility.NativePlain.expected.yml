@@ -1951,6 +1951,11 @@
 - {file: "Differential/HarnessProbeKernels.cu.cs", method: "HarnessProbeKernels.RacingWriteThenThrowKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HarnessProbeKernels.cu.cs", method: "HarnessProbeKernels.TwoExceptionTypesKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HarnessProbeKernels.cu.cs", method: "HarnessProbeKernels.UInt32AddMatrixKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.InElementAndRefFieldKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.ReadOnlyMemoryInSliceAndInElementKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.RefReadonlyElementAndInSliceKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.TwoInElementsAndInArrayKernel", kind: "Kernel", count: 1}
+- {file: "Differential/HeldAliasDifferentialInStructKernels.cu.cs", method: "HeldAliasDifferentialInStructKernels.TwoInElementsAndRefFieldKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoArrayFieldAndArrayKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoArrayFieldAndSliceKernel", kind: "Kernel", count: 1}
 - {file: "Differential/HeldAliasDifferentialKernels.cu.cs", method: "HeldAliasDifferentialKernels.AutoMemoryFieldAndSliceKernel", kind: "Kernel", count: 1}

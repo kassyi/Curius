@@ -7533,6 +7533,41 @@
     "IrSequence/Plain": {matched: 2}
     "IrVariableReference/Local": {matched: 8}
     "IrVariableReference/Parameter": {matched: 7}
+"Differential/HeldAliasDifferentialInStructKernels.cu.cs":
+  "HeldAliasDifferentialInStructKernels.InElementAndRefFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 4, unobservable: 1}
+    "IrFieldReference/Field": {matched: 1, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "HeldAliasDifferentialInStructKernels.ReadOnlyMemoryInSliceAndInElementKernel":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 11}
+    "IrElementReference/NullChecked": {matched: 1, unobservable: 4}
+    "IrFieldReference/Field": {matched: 1, unobservable: 4}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "HeldAliasDifferentialInStructKernels.RefReadonlyElementAndInSliceKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 12}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 3}
+    "IrFieldReference/Field": {unobservable: 5}
+    "IrVariableReference/Parameter": {matched: 5}
+  "HeldAliasDifferentialInStructKernels.TwoInElementsAndInArrayKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 3, unobservable: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "HeldAliasDifferentialInStructKernels.TwoInElementsAndRefFieldKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 8}
+    "IrElementReference/NullChecked": {matched: 5, unobservable: 2}
+    "IrFieldReference/Field": {matched: 1, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 5}
+    "IrVariableReference/RefParameter": {matched: 1}
 "Differential/HeldAliasDifferentialKernels.cu.cs":
   "HeldAliasDifferentialKernels.AutoArrayFieldAndArrayKernel":
     "IrBinary/Plain": {unobservable: 1}
