@@ -29,6 +29,16 @@ import type { NamedChat } from "./plugin-api.ts";
 import type { PluginHost } from "./plugin-host.ts";
 import { describeExclusive } from "./exclusive.ts";
 import { describeGrantMode, type GrantModeName, type GrantModeStatus } from "./grant-mode.ts";
+import {
+  chosenBudget,
+  tunePrompt,
+  tunedModeLines,
+  tuneScreen,
+  tuneSetLines,
+  tuneStatusLines,
+  type TuneStatus,
+} from "./job-tuner.ts";
+import * as readline from "node:readline";
 
 function gigabytes(mb: number): string {
   return (mb / 1024).toFixed(1);
@@ -311,6 +321,9 @@ export async function status(port: number, id: number, json: boolean, here: stri
   }
   if (reply.grantMode !== undefined) {
     lines.push(`mode ${describeGrantMode(reply.grantMode)}`);
+    if (reply.tune !== undefined) {
+      lines.push(...tuneStatusLines(reply.tune, reply.grantMode.tuned === true));
+    }
   }
   if (reply.priorities !== undefined && reply.priorities.entries.length > 0) {
     lines.push(`priorities: ${describePriorities(reply.priorities)}`);
@@ -523,7 +536,7 @@ export async function releaseExclusive(
 }
 
 /** mode: switches how many jobs that take memory run at once, or with no mode shows it. */
-export async function changeMode(port: number, mode: GrantModeName | "", fixedJobs: number): Promise<void> {
+export async function changeMode(port: number, mode: GrantModeName | "tuned" | "", fixedJobs: number): Promise<void> {
   const reply = await request(port, {
     type: "mode",
     ...(mode !== "" ? { mode } : {}),
@@ -544,10 +557,88 @@ export async function changeMode(port: number, mode: GrantModeName | "", fixedJo
     return;
   }
   const verb = mode === "" ? "mode" : reply.changed === true ? "mode now" : "mode already";
-  process.stdout.write(`${verb} ${describeGrantMode(reply.grantMode as GrantModeStatus)}\n`);
+  const grantMode = reply.grantMode as GrantModeStatus;
+  const lines = [`${verb} ${describeGrantMode(grantMode)}`];
+  if (reply.tune !== undefined) {
+    lines.push(...tunedModeLines(reply.tune as TuneStatus, grantMode));
+  }
+  process.stdout.write(`${lines.join("\n")}\n`);
   if (reply.kept !== true) {
     process.stdout.write("the mode could not be saved (server.log says why): the next scheduler will not have it\n");
     process.exitCode = 1;
+  }
+}
+
+/** Asks the scheduler for its tune status, with a new budget when one is given; null when it was refused (printed). */
+async function askTune(port: number, budgetMinutes?: number): Promise<Incoming | null> {
+  const reply = await request(port, { type: "tune", ...(budgetMinutes !== undefined ? { budgetMinutes } : {}) });
+  if (reply?.type === "tune-result") {
+    return reply;
+  }
+  if (reply === null) {
+    process.stdout.write("no scheduler running; its record of this machine was not read\n");
+  } else if (isOlderSchedulerReply(reply)) {
+    process.stdout.write(`scheduler: ${String(reply.message)}; ${OlderSchedulerHint}\n`);
+  } else {
+    printReplyError(reply);
+  }
+  process.exitCode = 1;
+  return null;
+}
+
+/**
+ * tune: shows what each budget gives on this machine, and on a terminal asks for one; with `budget` it only sets that.
+ * The number is worked out by the scheduler and used after `mode tuned` alone.
+ */
+export async function tune(port: number, budget: number | null): Promise<void> {
+  let wanted = budget;
+  if (wanted === null) {
+    const shown = await askTune(port);
+    if (shown === null) {
+      return;
+    }
+    const status = shown.tune as TuneStatus;
+    process.stdout.write(`${tuneScreen(status).join("\n")}\n`);
+    if (!process.stdin.isTTY || !process.stdout.isTTY) {
+      process.stdout.write("\nSet it with: job-queue.js tune --budget <time>, such as 10m\n");
+      return;
+    }
+    process.stdout.write("\n");
+    wanted = await askBudget(status);
+    if (wanted === null || wanted === status.budgetMinutes) {
+      process.stdout.write(`the budget stays ${status.budgetMinutes} min a day\n`);
+      return;
+    }
+  }
+  const set = await askTune(port, wanted);
+  if (set === null) {
+    return;
+  }
+  const status = set.tune as TuneStatus;
+  process.stdout.write(`${tuneSetLines(status, set.grantMode as GrantModeStatus).join("\n")}\n`);
+  if (set.kept !== true) {
+    process.stdout.write("the budget could not be saved (server.log says why): the next scheduler will not have it\n");
+    process.exitCode = 1;
+  }
+}
+
+/** Asks until the answer is one of the offered lines or a time; null when the input ended. */
+async function askBudget(status: TuneStatus): Promise<number | null> {
+  const terminal = readline.createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    terminal.setPrompt(tunePrompt(status));
+    terminal.prompt();
+    for await (const answer of terminal) {
+      const minutes = chosenBudget(answer, status);
+      if (minutes !== null) {
+        return minutes;
+      }
+      process.stdout.write(`"${answer.trim()}" is neither a line above nor a time from 1m to 4h.\n`);
+      terminal.prompt();
+    }
+    return null;
+  } finally {
+    terminal.close();
   }
 }
 

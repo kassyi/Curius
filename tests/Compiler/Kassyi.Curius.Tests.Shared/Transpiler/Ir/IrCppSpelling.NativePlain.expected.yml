@@ -39923,6 +39923,9 @@
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 3}
     "IrVariableReference/Parameter": {matched: 1}
+  "SharedSpanWriteForms.NamedCreationKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedSpanWriteForms.PointerRootKernel":
     "IrConstant/Literal": {matched: 2}
   "SharedSpanWriteForms.ReverseKernel":
@@ -40031,6 +40034,10 @@
     "IrBinary/Plain": {unobservable: 2}
     "IrConstant/Literal": {matched: 4}
     "IrVariableReference/Local": {matched: 2}
+  "SharedSpanWriteSafe.NamedOwnCreationKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 1}
   "SharedSpanWriteSafe.OutArgumentKernel":
     "IrVariableReference/Parameter": {matched: 2}
   "SharedSpanWriteSafe.ParameterReassignedPerThreadKernel":
@@ -51121,6 +51128,56 @@
     "IrConstant/Literal": {matched: 1}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Layout/UnalignedValueReadSource.cu.cs":
+  "CopyKernels.AssignKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CopyKernels.BagKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CopyKernels.CoalesceAssignKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CopyKernels.EvenKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CopyKernels.NestedKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CopyKernels.OddKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CopyKernels.ReadByValue":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/None": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "CopyKernels.SumOfArr":
+    "IrConstant/Literal": {matched: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "CopyKernels.TemporaryKernel":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CopyKernels.ValueArgumentKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "CopyKernels.ValueOfPair":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "OddHolder.First":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
 "TestCases/Lowering/DeconstructionSetterTargetKernels.cu.cs":
   "DeconstructionSetterTargetKernels.ActiveMaskKernel":
     "IrBinary/Plain": {unobservable: 1}
