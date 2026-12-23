@@ -3030,6 +3030,56 @@
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.TwoLevels", unsupported: "Managed:IrBinary/-", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.TwoLevels", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analysis/ManagedVersionCases.cs", method: "Functions.TwoLevels", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", unsupported: "Managed:IrFieldReference/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.ByPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", reason: "UnsupportedForm", detail: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", unsupported: "Managed:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", reason: "UnsupportedForm", detail: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "Managed:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", unsupported: "Managed:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Peek", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Peek", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", reason: "UnsupportedForm", detail: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrBinary/-", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrConditional/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "Managed:IrVariableReference/ByReference", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekRef", reason: "UnsupportedForm", detail: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekRef", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", unsupported: "Managed:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumRos", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumRos", unsupported: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumSpan", reason: "UnsupportedForm", detail: "Managed:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumSpan", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.AdvanceWithoutBarrier", unsupported: "Managed:IrPropertyReference/Other", count: 1}

@@ -34,7 +34,9 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// and where it is live. Assigning it, passing it as an <c>out</c> or <c>ref</c> argument, naming it as an element of a
 /// deconstruction, taking a reference to it or its address, writing one of its fields, calling a method or property
 /// accessor that may change it (not <c>readonly</c>) or rebinding one of its <c>ref</c> fields changes it; a write through
-/// a <c>ref</c> field does not (<see cref="ParameterChanges"/>, CURI0039, #965).
+/// a <c>ref</c> field does not (<see cref="ParameterChanges"/>, CURI0039, #965). Writing an element of an inline array or
+/// of a fixed-size buffer inside it changes it as well, also through a local or a callee that takes a reference to the
+/// element (<see cref="ParameterPartChanges"/>, #3065).
 /// </para>
 /// </remarks>
 internal static class CrossBarrierLiveness

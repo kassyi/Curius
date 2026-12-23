@@ -44,19 +44,23 @@ internal sealed class LivenessRecorder : IFlowRecorder
     private readonly LivenessFrames _frames = new();
     private readonly LivenessEventLog _log;
     private readonly FlowCaptureTable _flowCaptures = new();
+    private readonly ParameterPartChanges _partChanges;
 
     private (SyntaxNode Body, int Carrier)? _pendingCarrier;
 
     private IOperation? _splitOperation;
 
     /// <param name="model">The semantic model of the method.</param>
-    /// <param name="method">The syntax of the method, where the carriers are looked for.</param>
+    /// <param name="method">
+    /// The syntax of the method, where the carriers and the changes of a part of a parameter are looked for.
+    /// </param>
     public LivenessRecorder(SemanticModel model, SyntaxNode method)
     {
         _model = model;
         _log = new LivenessEventLog(_frames);
         _log.PushStatement();
         DelegateCarrierScanner.ScanCarriers(model, method, _carriers);
+        _partChanges = ParameterPartChanges.Find(model, method);
     }
 
     /// <summary>The number of locals that have an index.</summary>
@@ -98,7 +102,10 @@ internal sealed class LivenessRecorder : IFlowRecorder
         } &&
         !parameter.Type.IsSharedMemoryType();
 
-    /// <summary>Records a read of the local variable unless it is captured on the left of a simple assignment.</summary>
+    /// <summary>
+    /// Records a read of the local variable unless it is captured on the left of a simple assignment, and the change of a
+    /// tracked parameter that the local refers to a part of.
+    /// </summary>
     public void OnLocalReference(ILocalReferenceOperation reference, int node)
     {
         if (!reference.Local.IsRef && LivenessAssignments.IsCapturedSimpleAssignmentLeft(reference))
@@ -107,6 +114,16 @@ internal sealed class LivenessRecorder : IFlowRecorder
         }
 
         _log.AddRead(reference.Local, reference.Syntax, node);
+        AddPartChanges(reference.Syntax, reference.Syntax, node);
+    }
+
+    // The changes of a part of a tracked parameter that the operation of <syntax> makes, at the place of <place>
+    private void AddPartChanges(SyntaxNode syntax, SyntaxNode place, int node)
+    {
+        foreach (var parameter in _partChanges.At(syntax))
+        {
+            _log.AddChange(_log.Index(parameter), place, node);
+        }
     }
 
     /// <summary>Records a read and possible change of a tracked parameter.</summary>
@@ -122,6 +139,8 @@ internal sealed class LivenessRecorder : IFlowRecorder
         {
             _log.AddChange(_log.Index(reference.Parameter), reference.Syntax, node);
         }
+
+        AddPartChanges(reference.Syntax, reference.Syntax, node);
     }
 
     /// <summary>Records reads and changes caused by referencing a captured flow target.</summary>
@@ -155,6 +174,7 @@ internal sealed class LivenessRecorder : IFlowRecorder
     {
         _pendingCarrier = null;
         LivenessAssignments.Record(_log, _flowCaptures, assignment, node);
+        AddPartChanges(assignment.Syntax, assignment.Target.Syntax, node);
     }
 
     /// <summary>Invoked for increment/decrement operations.</summary>

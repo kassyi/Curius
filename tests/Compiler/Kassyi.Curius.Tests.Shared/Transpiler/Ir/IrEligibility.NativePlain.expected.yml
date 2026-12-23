@@ -9317,6 +9317,156 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierGotoKernels.cu.cs", method: "CrossBarrierGotoKernels.ForwardGotoAcrossBarrierKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierLocalPointerKernels.cu.cs", method: "CrossBarrierLocalPointerKernels.CrossBarrierLocalAddressKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierLocalPointerKernels.cu.cs", method: "CrossBarrierLocalPointerKernels.CrossBarrierStackallocKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Assign", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.BackEdge", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.BufAssign", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.BufDeref", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.BufPlus", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.BufRefArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.BufRefLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Cast", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Compound", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.CondBuf", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.CondIndex", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.CondRefArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.CondValue", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.CopyInto", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Deconstruct", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Extension", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Field", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ForeachRef", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ForeachRefSpan", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Forward", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.FromEnd", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.FromEndArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Getter", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Increment", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ItemField", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ItemSetter", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ItemWhole", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Method", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Nested", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.NestedArray", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.OutArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Pointer", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.PointerArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.PointerCopy", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.PtrArrow", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.PtrArrowCall", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.PtrElem", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.RefArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.RefLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.RefLocalArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.RefLocalChain", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.RefLocalField", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.RefLocalItem", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.RefTernary", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanCopy", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanFill", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanLocalArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanSlice", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.WholeCells", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Get", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.GetPlain", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartFunctions.IncExt", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Broadcast", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.ByPtr", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.ByPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Into", unsupported: "NativePlain:IrPropertyReference/Other", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Peek", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Peek", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekDeep", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekPtr", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekRef", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekRef", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.PeekVia", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Set", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Step", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumRos", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumRos", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumRos", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumSpan", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumSpan", reason: "UnsupportedForm", detail: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.SumSpan", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AfterSuspend", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AfterSuspendTaken", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AfterSync", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AliasAfter", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AssignSuspend", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldElem", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldForeach", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldRefArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldRefLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldStep", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.Read", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadArrow", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadBefore", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadCopyTo", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadForeach", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadForeachRef", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadForward", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadGetter", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadIn", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadInto", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadMethod", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadPlainMethod", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadPlus", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadPointer", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadPointerArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadPtrElem", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadRecursive", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadRefArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadRefLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadRefReadonly", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadRos", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadRosArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadSlice", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadSpan", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadSpanArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanCond", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanElem", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanFillP", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanForeach", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanLocalCopy", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanRefArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanRefLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanSliceLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanStep", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.WriteCopy", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructKernels.cu.cs", method: "CrossBarrierRefStructKernels.CrossBarrierRefLocalKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructKernels.cu.cs", method: "CrossBarrierRefStructKernels.CrossBarrierSpanKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierRefStructParameterKernels.cu.cs", method: "CrossBarrierRefStructParameterKernels.Advance", kind: "DeviceFunction", count: 1}

@@ -143,4 +143,43 @@ public class CrossBarrierFlowAnalyzerTests : TranspilerTestBase
             ],
             actual);
     }
+
+    [Fact]
+    [Scenario(TestScenario.SadPath)]
+    public async Task CrossBarrierRefStructParameters_PartChangedBeforeSplit_ReportsEachChangingFunctionOnly()
+    {
+        const string TestCase = "Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs";
+
+        // The case binds: an invalid body builds no control flow graph and would report nothing
+        var (compilation, _, _) = RoslynTestUtility.GetTestCaseContext(TestCase);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), static d => d.Severity == DiagnosticSeverity.Error);
+
+        var diagnostics = await GeneratorTestRunner.TestAnalyzer(TestCase, s_analyzer).GetDiagnosticsAsync();
+
+        // Each function of ChangedParameterPartKernels is a form that changes its parameter c, and no other function is
+        var root = await compilation.SyntaxTrees
+            .Single(static t => t.ToString().Contains("class ChangedParameterPartKernels", StringComparison.Ordinal))
+            .GetRootAsync();
+        var expected = root.DescendantNodes()
+            .OfType<ClassDeclarationSyntax>()
+            .Single(static c => c.Identifier.Text == "ChangedParameterPartKernels")
+            .Members
+            .OfType<MethodDeclarationSyntax>()
+            .Select(static m => $"{CuriusDiagnostics.CrossBarrierRefStructProhibited.Id} {m.Identifier.Text}(c)")
+            .Order(StringComparer.Ordinal)
+            .ToList();
+        Assert.NotEmpty(expected);
+
+        var actual = diagnostics
+            .Select(d =>
+            {
+                var node = root.FindNode(d.Location.SourceSpan);
+                var method = node.FirstAncestorOrSelf<MethodDeclarationSyntax>()?.Identifier.Text;
+                return $"{d.Id} {method}({root.GetText().ToString(d.Location.SourceSpan)})";
+            })
+            .Order(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Equal(expected, actual);
+    }
 }
