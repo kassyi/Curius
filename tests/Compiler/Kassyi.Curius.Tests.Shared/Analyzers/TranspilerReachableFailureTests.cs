@@ -73,8 +73,36 @@ public class TranspilerReachableFailureTests
             }
         }
 
+        public struct ParamsDefaultCtor
+        {
+            public int S;
+
+            public ParamsDefaultCtor(int a, int b = 0, params int[] r)
+            {
+                S = a + b + r.Length;
+            }
+        }
+
         public static partial class ConstructorParamsKernels
         {
+            [GpuKernel]
+            public static void NamedAfterOmittedKernel(int[] d)
+            {
+                d[0] = new ParamsDefaultCtor(1, r: 23).S;
+            }
+
+            [GpuKernel]
+            public static void NamedFirstKernel(int[] d)
+            {
+                d[0] = new ParamsCtor(r: 24, a: 1).S;
+            }
+
+            [GpuKernel]
+            public static void NamedArrayFirstKernel(int[] d, int[] values)
+            {
+                d[0] = new ParamsCtor(r: values, a: 1).S;
+            }
+
             [GpuKernel]
             public static void SpanKernel(int[] d)
             {
@@ -107,6 +135,56 @@ public class TranspilerReachableFailureTests
         }
         """;
 
+    private const string ChainedConstructorParamsSource = """
+        using Kassyi.Curius.Core;
+
+        public struct Chained
+        {
+            public int S;
+
+            public Chained(int a, params int[] r)
+            {
+                S = a + r.Length;
+            }
+
+            public Chained(byte a)
+                : this(r: 25, a: 1)
+            {
+            }
+
+            public Chained(short a)
+                : this(1, 26, 3)
+            {
+            }
+
+            public Chained(int[] values)
+                : this(1, values)
+            {
+            }
+        }
+
+        public static partial class ChainedConstructorKernels
+        {
+            [GpuKernel]
+            public static void NamedKernel(int[] d)
+            {
+                d[0] = new Chained((byte)1).S;
+            }
+
+            [GpuKernel]
+            public static void ManyKernel(int[] d)
+            {
+                d[0] = new Chained((short)1).S;
+            }
+
+            [GpuKernel]
+            public static void ArrayKernel(int[] d, int[] values)
+            {
+                d[0] = new Chained(values).S;
+            }
+        }
+        """;
+
     private const string SuspendingParamsExpandedSource = """
         using Kassyi.Curius.Core;
 
@@ -123,6 +201,12 @@ public class TranspilerReachableFailureTests
             public static void ExpandedKernel(int[] d)
             {
                 d[ThreadIndex.X] = Suspending(1, 2, 3);
+            }
+
+            [GpuKernel]
+            public static void NamedFirstKernel(int[] d)
+            {
+                d[ThreadIndex.X] = Suspending(r: 2, a: 1);
             }
         }
         """;
@@ -297,12 +381,37 @@ public class TranspilerReachableFailureTests
         Assert.Equal(
             new[]
             {
-                FindPosition(ConstructorParamsSource, "20, 3).S"),
-                FindPosition(ConstructorParamsSource, "21).S"),
-                FindPosition(ConstructorParamsSource, "22, 3).S")
+                FindRange(ConstructorParamsSource, "20, 3).S", "20"),
+                FindRange(ConstructorParamsSource, "21).S", "21"),
+                FindRange(ConstructorParamsSource, "22, 3).S", "22"),
+                FindRange(ConstructorParamsSource, "r: 23).S", "r: 23"),
+                FindRange(ConstructorParamsSource, "r: 24, a: 1).S", "r: 24")
             }.Order().ToArray(),
-            reported.Select(static d => (d.StartLine, d.StartColumn)).Order().ToArray());
+            reported.Select(static d => (d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+                .Order()
+                .ToArray());
         Assert.All(reported, static d => Assert.Contains("'r'", d.Message, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task ConstructorInitializer_WithExpandedParams_ReportsCURI0034AtTheFirstExtraArgument(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunAsync(ChainedConstructorParamsSource, dialect);
+
+        AssertNoInternalError(diagnostics);
+        var reported = diagnostics.Where(static d => d.Id == CuriusDiagnostics.ParamsModifierNotSupported.Id).ToList();
+        Assert.Equal(
+            new[]
+            {
+                FindRange(ChainedConstructorParamsSource, "r: 25, a: 1)", "r: 25"),
+                FindRange(ChainedConstructorParamsSource, "26, 3)", "26")
+            }.Order().ToArray(),
+            reported.Select(static d => (d.StartLine, d.StartColumn, d.EndLine, d.EndColumn))
+                .Order()
+                .ToArray());
     }
 
     [Theory]
@@ -475,6 +584,15 @@ public class TranspilerReachableFailureTests
 
     private static void AssertNoInternalError(ImmutableArray<ReportedDiagnostic> diagnostics) =>
         Assert.DoesNotContain(diagnostics, static d => d.Id == CuriusDiagnostics.InternalCompilerError.Id);
+
+    // The range of the argument that starts where the text starts. The text goes on after it, so that it occurs once.
+    private static (int StartLine, int StartColumn, int EndLine, int EndColumn) FindRange(string source, string text,
+        string argument)
+    {
+        Assert.StartsWith(argument, text, StringComparison.Ordinal);
+        var (line, column) = FindPosition(source, text);
+        return (line, column, line, column + argument.Length);
+    }
 
     // The line and column of the character that is <paramref name="skip"/> characters into the first <paramref name="text"/>
     private static (int Line, int Column) FindPosition(string source, string text, int skip = 0)

@@ -534,6 +534,32 @@ public class ReadOnlyArrayWriteAliasDiagnosticsTests
     [Theory]
     [InlineData("Cpu")]
     [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StaticViewCall_NamedArgumentsInAnotherOrder_WriteIsReported(string dialect)
+    {
+        const string Source = """
+            using System;
+            using Kassyi.Curius.Core;
+
+            public static partial class StaticViewKernels
+            {
+                [GpuKernel]
+                public static void ViewKernel([GpuReadOnly] uint[] r)
+                {
+                    var s = MemoryExtensions.AsSpan(start: 1, array: r);
+                    s[0] = 1u;
+                }
+            }
+            """;
+
+        var diagnostics = await KernelDiagnostics.RunAsync(Source, dialect);
+
+        Assert.Equal([(Analyzer, 10, 9, 10, 13)], diagnostics.Ranges(CuriusDiagnostics.ReadOnlyArrayWritten.Id));
+    }
+
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
     [Scenario(TestScenario.Boundary)]
     public async Task RefLocal_WriteThroughAlias_IsNotReported(string dialect)
     {
