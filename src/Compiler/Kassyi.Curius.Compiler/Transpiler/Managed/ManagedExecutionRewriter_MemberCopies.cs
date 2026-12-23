@@ -245,6 +245,7 @@ internal sealed partial class ManagedExecutionRewriter
     {
         if (semanticModel.GetSymbol(node) is not ILocalSymbol { IsUsing: true } local ||
             !ReadsFieldOf(node) ||
+            EndsAtFixedBuffer(node) ||
             !TryGetDisposer(local.Type, out _, out var disposer))
         {
             return null;
@@ -258,6 +259,42 @@ internal sealed partial class ManagedExecutionRewriter
             SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
                 SyntaxFactory.Argument(node.WithoutTrivia())
                     .WithRefKindKeyword(SyntaxFactory.Token(SyntaxKind.InKeyword)))));
+    }
+
+    // <g>.B, <g>.F.B and <g>.F[i].B of a fixed-size buffer B, which C# reads as a pointer into <g>
+    // [WHY] C# takes the pointer of a variable that does not move only (CS1666), and a returned reference is none. No
+    // copy is lost: the elements of the buffer are primitive values, which have no method that changes them
+    private bool EndsAtFixedBuffer(ExpressionSyntax variable)
+    {
+        SyntaxNode node = variable;
+        while (true)
+        {
+            switch (node.Parent)
+            {
+                case ParenthesizedExpressionSyntax or PostfixUnaryExpressionSyntax
+                {
+                    RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+                }:
+                case ElementAccessExpressionSyntax element when element.Expression == node:
+                    node = node.Parent;
+                    break;
+                case MemberAccessExpressionSyntax access when access.Expression == node:
+                    if (semanticModel.GetSymbol(access) is not IFieldSymbol field)
+                    {
+                        return false;
+                    }
+
+                    if (field.IsFixedSizeBuffer)
+                    {
+                        return true;
+                    }
+
+                    node = access;
+                    break;
+                default:
+                    return false;
+            }
+        }
     }
 
     // <g>.F, (<g>).F, <g>!.F and <g>[i] of an inline array; a method, a property or an indexer runs on <g> itself

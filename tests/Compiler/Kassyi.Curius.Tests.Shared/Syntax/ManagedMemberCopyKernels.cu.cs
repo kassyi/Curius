@@ -458,4 +458,101 @@ public static partial class ManagedMemberCopyKernels
         var initialized = new MemberCopyHolder { Bumped = 10 };
         result[t] = holder.X + initialized.X * 100;
     }
+
+    // A call behind ?. runs the managed version of the device function, in the kernel and in a copied Dispose
+    [GpuKernel]
+    public static void ConditionalCallKernel(int[] result)
+    {
+        MemberCopyOptional? some = result[0] == 0 ? new MemberCopyOptional { V = 3 } : null;
+        MemberCopyOptional? none = result[0] == 0 ? null : new MemberCopyOptional { V = 3 };
+        result[1] = some?.Twice() ?? -5;
+        result[2] = none?.Twice() ?? -5;
+        some?.Store(result, 3);
+        none?.Store(result, 4);
+        result[5] = some?.Plus<int>(1) ?? -5;
+        using var scope = new MemberCopyOptionalScope { Log = result, Value = some };
+    }
+
+    // The buffer of a using variable is a pointer into the variable
+    [GpuKernel]
+    public static unsafe void UsingFixedBufferKernel(int[] result)
+    {
+        using (var scope = new MemberCopyBufferScope { Log = result })
+        {
+            int* values = scope.Values;
+            values[1] = 3;
+            int* inner = (scope).Inner.Values;
+            inner[2] = 4;
+            result[1] = scope.Values[1] + ReadThird(scope.Inner.Values);
+        }
+    }
+
+    [GpuDeviceFunction]
+    private static unsafe int ReadThird(int* values) => values[2] * 10;
+}
+
+/// <summary>A struct whose device functions expand an operator macro and are called behind <c>?.</c>.</summary>
+public partial struct MemberCopyOptional
+{
+    public int V;
+
+    [GpuDeviceFunction]
+    public int Twice()
+    {
+        MemberCopyValue a = default;
+        a.V = V;
+        MemberCopyValue c = default;
+        c = a + a;
+        return c.V;
+    }
+
+    [GpuDeviceFunction]
+    public void Store(int[] log, int slot) => log[slot] = Twice() + 1;
+
+    [GpuDeviceFunction]
+    public int Plus<T>(int value)
+        where T : unmanaged
+    {
+        MemberCopyValue a = default;
+        a.V = V;
+        MemberCopyValue b = default;
+        b.V = value;
+        MemberCopyValue c = default;
+        c = a + b;
+        return c.V;
+    }
+}
+
+/// <summary>A resource whose <c>Dispose</c> calls a device function behind <c>?.</c> and expands no macro itself.</summary>
+public partial struct MemberCopyOptionalScope : IDisposable
+{
+    public int[] Log;
+    public MemberCopyOptional? Value;
+
+    public void Dispose() => Log[6] = Value?.Twice() ?? -5;
+}
+
+/// <summary>A fixed-size buffer inside a field of <see cref="MemberCopyBufferScope"/>.</summary>
+public unsafe struct MemberCopyBuffer
+{
+    public fixed int Values[4];
+}
+
+/// <summary>A resource with a fixed-size buffer, whose <c>Dispose</c> expands an operator macro.</summary>
+public unsafe partial struct MemberCopyBufferScope : IDisposable
+{
+    public fixed int Values[4];
+    public MemberCopyBuffer Inner;
+    public int[] Log;
+
+    public void Dispose()
+    {
+        MemberCopyValue a = default;
+        a.V = Values[1];
+        MemberCopyValue b = default;
+        b.V = Inner.Values[2];
+        MemberCopyValue c = default;
+        c = a + b;
+        Log[0] = c.V;
+    }
 }

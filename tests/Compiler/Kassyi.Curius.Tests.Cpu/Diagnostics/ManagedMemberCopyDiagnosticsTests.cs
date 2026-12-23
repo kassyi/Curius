@@ -91,9 +91,11 @@ public class ManagedMemberCopyDiagnosticsTests
     }
 
     // P: every form in which C# runs a member without a name reports that member, and no other one. The conversions of a
-    // struct that is boxed through a correct interface, and a type argument without a constraint, are not run. A
-    // required property and a member with async code have no copy, and a float Sum needs none
+    // struct that is boxed through a correct interface, and the members of a type argument whose type parameter allows
+    // neither an interface member nor new T(), are not run; nor does a T? or a SharedMemory<T> create its T. A required
+    // property and a member with async code have no copy, and a float Sum needs none
     // mutant: HiddenMemberCalls.cs:AddCalls the case of the form removed
+    // mutant: HiddenMemberCalls.cs:OfTypeArguments without AddConstructors, or AddConstructors for every assembly
     [Theory]
     [Scenario(TestScenario.SadPath)]
     [InlineData("coalesce", "Wide.op_Implicit(Wide)")]
@@ -115,6 +117,11 @@ public class ManagedMemberCopyDiagnosticsTests
     [InlineData("constraint of an outer type", "Item.Price")]
     [InlineData("constraint that is a type parameter", "Item.Price")]
     [InlineData("constraint of a local function", "Item.Price")]
+    [InlineData("new under a constructor constraint", "Fresh constructor")]
+    [InlineData("new under an unmanaged constraint", "Fresh constructor")]
+    [InlineData("new in a property", "Fresh constructor")]
+    [InlineData("new behind another generic type", "Fresh constructor")]
+    [InlineData("new in a local function", "Fresh constructor")]
     [InlineData("tuple element of foreach", "Wide.op_Implicit(int)")]
     [InlineData("deconstruction in foreach", "Wide.Deconstruct(out int, out int)")]
     [InlineData("conversion in a deconstruction", "Wide.op_Implicit(int)")]

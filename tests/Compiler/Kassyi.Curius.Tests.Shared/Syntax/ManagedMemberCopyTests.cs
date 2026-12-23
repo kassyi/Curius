@@ -121,6 +121,28 @@ public class ManagedMemberCopyTests : TranspilerTestBase
 
         Assert.Equal(ManagedMemberCopyCases.Setter, result);
     }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void ConditionalCall_FunctionWithMacro_ComputesTheTarget()
+    {
+        var result = new int[ManagedMemberCopyCases.ConditionalCall.Length];
+
+        ManagedMemberCopyKernels.LaunchConditionalCallKernel(result, blockDimX: 1);
+
+        Assert.Equal(ManagedMemberCopyCases.ConditionalCall, result);
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_FixedBufferReadAsPointer_WritesTheVariable()
+    {
+        var result = new int[ManagedMemberCopyCases.UsingFixedBuffer.Length];
+
+        ManagedMemberCopyKernels.LaunchUsingFixedBufferKernel(result, blockDimX: 1);
+
+        Assert.Equal(ManagedMemberCopyCases.UsingFixedBuffer, result);
+    }
 }
 
 /// <summary>
@@ -155,4 +177,10 @@ internal static class ManagedMemberCopyCases
 
     // t + 7, and 100 times the 17 of an object initializer
     public static readonly int[] Setter = [1707, 1708, 1709, 1710];
+
+    // Twice 3, the default of a null, twice 3 plus 1 from Store, 3 + 1 from the generic function, and the Dispose
+    public static readonly int[] ConditionalCall = [0, 6, -5, 7, 0, 4, 6];
+
+    // 3 + 4 from the Dispose, and 3 + 4 * 10
+    public static readonly int[] UsingFixedBuffer = [7, 43];
 }

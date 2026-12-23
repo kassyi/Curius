@@ -14,7 +14,7 @@ public class ManagedMemberStopTests : TranspilerTestBase
     [Scenario(TestScenario.HappyPath)]
     public void Constructor_WithMacro_ComputesTheTarget()
     {
-        var results = new int[12][];
+        var results = new int[13][];
         for (var i = 0; i < results.Length; i++)
         {
             results[i] = new int[1];
@@ -32,6 +32,7 @@ public class ManagedMemberStopTests : TranspilerTestBase
         ManagedMemberStopKernels.LaunchGenericPropertyKernel(results[9], blockDimX: 1);
         ManagedMemberStopKernels.LaunchGenericDisposeKernel(results[10], blockDimX: 1);
         ManagedMemberStopKernels.LaunchGenericNestedKernel(results[11], blockDimX: 1);
+        ManagedMemberStopKernels.LaunchGenericNewKernel(results[12], blockDimX: 1);
 
         Assert.All(results, static result => Assert.Equal([6], result));
     }

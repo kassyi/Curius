@@ -7480,15 +7480,19 @@
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.UnrolledSum", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.UnrolledSumWithContext", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.UnrolledSumWithContext", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.ConditionalCallKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.DisposeFormKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.GetterKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.IteratorUsingBreakKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.IteratorUsingKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.LibraryUsingKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.PropertyKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.ReadThird", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.ReadThird", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.SetterKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.SortKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingFixedBufferKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.UsingVariableKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.YieldInUsing", kind: "Iterator", count: 1}
@@ -7500,6 +7504,21 @@
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "NativePlain:IrAssignment/-", count: 2}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "NativePlain:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "NativePlain:IrDefaultValue/Default", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "NativePlain:IrAssignment/-", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "NativePlain:IrDefaultValue/Default", count: 2}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", kind: "DeviceFunction", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", unsupported: "NativePlain:IrAssignment/-", count: 1}
@@ -7528,6 +7547,7 @@
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.GenericConstructorKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.GenericDisposeKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.GenericNestedKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.GenericNewKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.GenericPropertyKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.LibraryFunctionKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.LibraryMemberKernel", kind: "Kernel", count: 1}

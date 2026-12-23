@@ -47,7 +47,7 @@ internal static class HiddenMemberCalls
 
     /// <summary>
     /// The members that the method or type <paramref name="generic"/> can run on its own type arguments: the interface
-    /// members that its constraints name.
+    /// members that its constraints name, and the constructor that <c>new T()</c> runs.
     /// </summary>
     /// <param name="generic">A constructed method or type. The types that contain it are asked about separately.</param>
     /// <param name="site">Any syntax of the compilation; the answer does not depend on it.</param>
@@ -77,6 +77,14 @@ internal static class HiddenMemberCalls
 
         var walker = new Walker(compilation);
         walker.AddConstraintMembers(parameters, arguments, site);
+        // [WHY] By contract, no generic of .NET or Core that device code may use creates its type argument. Counting them
+        // would stop every kernel with a T? or a SharedMemory<T> of a struct whose constructor has no copy
+        if (generic.ContainingAssembly is not { Identity.Name: var assembly } ||
+            !ImportedStructMembers.IsFrameworkOrCore(assembly))
+        {
+            walker.AddConstructors(parameters, arguments, site);
+        }
+
         var members = ImmutableArray.CreateBuilder<IMethodSymbol>();
         foreach (var call in walker.ToImmutable())
         {
@@ -369,6 +377,24 @@ internal static class HiddenMemberCalls
                 }
 
                 AddConstraintMembers(parameters[i], argument, site);
+            }
+        }
+
+        // The constructor of each argument whose type parameter allows new T(). C# allows it for a constraint of new(),
+        // struct or unmanaged only; the constructor of a T? sets nothing
+        public void AddConstructors(ImmutableArray<ITypeParameterSymbol> parameters,
+            ImmutableArray<ITypeSymbol> arguments, SyntaxNode site)
+        {
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                if (parameters[i] is { HasConstructorConstraint: false, HasValueTypeConstraint: false,
+                        HasUnmanagedTypeConstraint: false } ||
+                    arguments[i] is not INamedTypeSymbol { TypeKind: TypeKind.Struct } argument)
+                {
+                    continue;
+                }
+
+                Add(OperationCalls.FindParameterlessConstructor(argument), site);
             }
         }
 

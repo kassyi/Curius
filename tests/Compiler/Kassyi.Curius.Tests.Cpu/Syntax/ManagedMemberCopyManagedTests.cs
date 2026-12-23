@@ -133,4 +133,28 @@ public class ManagedMemberCopyManagedTests : TranspilerTestBase
 
         Assert.Equal(ManagedMemberCopyCases.Setter, result);
     }
+
+    // mutant: ManagedExecutionRewriter_ConditionalAccess.cs:VisitMemberBindingExpression returns `visited`
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ConditionalCall_ManagedFunctionWithMacro_ComputesTheTarget()
+    {
+        var result = new int[ManagedMemberCopyCases.ConditionalCall.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchConditionalCallKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.ConditionalCall, result);
+    }
+
+    // mutant: ManagedExecutionRewriter_MemberCopies.cs:EndsAtFixedBuffer `return false;` first (CS1666)
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedFixedBufferReadAsPointer_WritesTheVariable()
+    {
+        var result = new int[ManagedMemberCopyCases.UsingFixedBuffer.Length];
+
+        ManagedKernelRun.Run(() => ManagedMemberCopyKernels.LaunchUsingFixedBufferKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberCopyCases.UsingFixedBuffer, result);
+    }
 }

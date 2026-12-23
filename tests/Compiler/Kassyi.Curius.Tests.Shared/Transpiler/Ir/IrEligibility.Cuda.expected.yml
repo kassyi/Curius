@@ -3269,12 +3269,25 @@
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.RunningSumByStride", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.UnrolledSum", reason: "OpaqueNode", detail: "UnsupportedOperation/SimpleLambdaExpression", count: 1}
 - {file: "Syntax/ManagedMacroLoopKernels.cu.cs", method: "ManagedMacroLoopKernels.UnrolledSumWithContext", reason: "OpaqueNode", detail: "UnsupportedOperation/ParenthesizedLambdaExpression", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "ManagedMemberCopyKernels.ReadThird", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyCounter.Bump", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyCounter.Bump", unsupported: "Cuda:IrIncrement/-", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Cuda:IrAssignment/-", count: 2}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyForms.Twice", unsupported: "Cuda:IrDefaultValue/Default", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Plus", unsupported: "Cuda:IrDefaultValue/Default", count: 3}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Cuda:IrCall/DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Store", unsupported: "Cuda:IrVariableReference/ImplicitThisNotField", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Cuda:IrAssignment/-", count: 2}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyOptional.Twice", unsupported: "Cuda:IrDefaultValue/Default", count: 2}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyProperties.Store", unsupported: "Cuda:IrCompoundAssignment/-", count: 1}

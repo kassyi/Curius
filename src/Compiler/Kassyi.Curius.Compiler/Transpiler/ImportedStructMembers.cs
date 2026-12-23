@@ -156,7 +156,8 @@ internal static class ImportedStructMembers
         return false;
     }
 
-    private static bool IsFrameworkOrCore(string name) =>
+    /// <summary>Whether <paramref name="name"/> is an assembly of .NET or <c>Kassyi.Curius.Core</c>.</summary>
+    public static bool IsFrameworkOrCore(string name) =>
         string.Equals(name, TypeConstants.CoreNamespace, StringComparison.Ordinal) ||
         string.Equals(name, "mscorlib", StringComparison.Ordinal) ||
         string.Equals(name, "netstandard", StringComparison.Ordinal) ||

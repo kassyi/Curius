@@ -126,6 +126,30 @@ public partial struct Later : IDisposable
     }
 }
 
+public partial struct Fresh
+{
+    public int V;
+    public Fresh() => V = Money.Twice(4);
+}
+
+public partial struct Maker<T> where T : struct
+{
+    public T Made => new T();
+}
+
+public partial struct MakerOfMaker<T> where T : struct
+{
+    public Maker<T> Inner;
+    public T Made => Inner.Made;
+}
+
+public static class Factory
+{
+    public static T New<T>() where T : new() => new T();
+    public static T Raw<T>() where T : unmanaged => new T();
+    public static int Keep<T>(T item) => 1;
+}
+
 public ref struct Total
 {
     public Span<float> Values;
@@ -207,6 +231,12 @@ public static partial class Kernels
         log[0] = default(Box<Item>.Nested).Total; // form: constraint of an outer type
         log[0] = Shop.Through<Item, IPrice>(item); // form: constraint that is a type parameter
         log[0] = Local(item); // form: constraint of a local function
+        log[0] = Factory.New<Fresh>().V; // form: new under a constructor constraint
+        log[0] = Factory.Raw<Fresh>().V; // form: new under an unmanaged constraint
+        log[0] = default(Maker<Fresh>).Made.V; // form: new in a property
+        log[0] = default(MakerOfMaker<Fresh>).Made.V; // form: new behind another generic type
+        log[0] = Made<Fresh>().V; // form: new in a local function
+        static T Made<T>() where T : struct => new T();
         static int Local<T>(T value) where T : struct, IPrice => 1;
     }
 
@@ -219,6 +249,10 @@ public static partial class Kernels
         Span<float> values = stackalloc float[4];
         log[1] = (int)new Total { Values = values }.Sum;
         log[2] = new Box<Convertible>(1).Total;
+        Fresh? none = null;
+        SharedMemory<Fresh> shared = new(4);
+        log[4] = none.HasValue ? 1 : Factory.Keep(shared[0]);
+        log[5] = Factory.New<Wide>().V + Factory.Raw<int>();
         foreach (var wide in Yielded())
         {
             log[3] = wide.V;

@@ -340,4 +340,28 @@ public static partial class ManagedMemberStopKernels
 #endregion
         result[1] = 0;
     }
+
+    // The property runs the constructor of its type argument, which gives 6
+    [GpuKernel]
+    public static void GenericNewKernel(int[] result) => result[0] = default(MemberStopMaker<MemberStopFresh>).Made.V;
+}
+
+/// <summary>A struct whose parameterless constructor expands an operator macro.</summary>
+public partial struct MemberStopFresh
+{
+    public int V;
+
+    public MemberStopFresh()
+    {
+        MemberStopValue c = default;
+        c = new MemberStopValue { V = 3 } + new MemberStopValue { V = 3 };
+        V = c.V;
+    }
+}
+
+/// <summary>A generic struct that creates its type argument.</summary>
+public partial struct MemberStopMaker<T>
+    where T : struct
+{
+    public T Made => new T();
 }

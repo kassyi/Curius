@@ -45,6 +45,8 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
         "MemberStopResource.Dispose")]
     [InlineData(nameof(ManagedMemberStopKernels.GenericNestedKernel), "MemberStopResource.Dispose",
         "MemberStopResource.Dispose")]
+    [InlineData(nameof(ManagedMemberStopKernels.GenericNewKernel), "MemberStopFresh constructor",
+        "MemberStopFresh constructor")]
     public void Launch_MemberWithoutCopy_ThrowsAndNamesTheMember(string kernel, string member,
         string plainReason)
     {
@@ -104,6 +106,9 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
                 break;
             case nameof(ManagedMemberStopKernels.GenericNestedKernel):
                 ManagedMemberStopKernels.LaunchGenericNestedKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.GenericNewKernel):
+                ManagedMemberStopKernels.LaunchGenericNewKernel(result, blockDimX: 1);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(kernel), kernel, "No such kernel.");
