@@ -1,0 +1,8 @@
+- issue: 12
+  title: T
+  entries:
+    - case: Kernels.FirstKernel
+      paths: [Native]
+      columns: [a]
+      hosts: [Unix]
+      compilers: [Msvc, Gcc]
