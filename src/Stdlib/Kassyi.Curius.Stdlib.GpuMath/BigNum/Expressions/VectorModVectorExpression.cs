@@ -24,6 +24,6 @@ internal sealed class VectorModVectorExpression(
         using var scratch = DivModScratch.Rent(workspace, ctx.Op, gridDimX);
         ctx.Scratch = scratch?.ToProxy() ?? default;
         GpuBigIntVectorKernels.LaunchVectorZipModKernelPtr(
-            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.Stream);
+            ctx, gridDimX, 1, 1, 32, 1, 1, 0, workspace.OperationStream);
     }
 }

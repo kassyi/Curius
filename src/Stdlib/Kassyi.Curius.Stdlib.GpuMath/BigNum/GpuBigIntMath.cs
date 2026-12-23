@@ -40,7 +40,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        AddCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), AddCore);
 
     // Add on the owned type; the public method above takes views and borrows them
     private static void AddCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -83,7 +84,8 @@ public static class GpuBigIntMath
     /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Add(scoped GpuBigUIntView leftOperand, uint rightOperand, scoped GpuBigUIntView resultBuffer) =>
-        AddCore(leftOperand.AsBorrowedBigUInt(), rightOperand, resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand,
+            resultBuffer.AsBorrowedBigUInt(), AddCore);
 
     // Add on the owned type; the public method above takes views and borrows them
     private static void AddCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer)
@@ -119,13 +121,8 @@ public static class GpuBigIntMath
         bool rightNegative,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        AddSignedMagnitudeCore(
-            leftOperand.AsBorrowedBigUInt(),
-            leftNegative,
-            rightOperand.AsBorrowedBigUInt(),
-            rightNegative,
-            resultBuffer.AsBorrowedBigUInt()
-        );
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), leftNegative,
+            rightOperand.AsBorrowedBigUInt(), rightNegative, resultBuffer.AsBorrowedBigUInt(), AddSignedMagnitudeCore);
 
     // AddSignedMagnitude on the owned type; the public method above takes views and borrows them
     private static bool AddSignedMagnitudeCore(GpuBigUInt leftOperand, bool leftNegative,
@@ -168,7 +165,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        SubCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), SubCore);
 
     // Sub on the owned type; the public method above takes views and borrows them
     private static void SubCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -210,7 +208,8 @@ public static class GpuBigIntMath
     /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Sub(scoped GpuBigUIntView leftOperand, uint rightOperand, scoped GpuBigUIntView resultBuffer) =>
-        SubCore(leftOperand.AsBorrowedBigUInt(), rightOperand, resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand,
+            resultBuffer.AsBorrowedBigUInt(), SubCore);
 
     // Sub on the owned type; the public method above takes views and borrows them
     private static void SubCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer)
@@ -241,7 +240,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        MulCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), MulCore);
 
     // Mul on the owned type; the public method above takes views and borrows them
     private static void MulCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -288,7 +288,8 @@ public static class GpuBigIntMath
     /// </remarks>
     /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void Mul(scoped GpuBigUIntView leftOperand, uint rightOperand, scoped GpuBigUIntView resultBuffer) =>
-        MulCore(leftOperand.AsBorrowedBigUInt(), rightOperand, resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand,
+            resultBuffer.AsBorrowedBigUInt(), MulCore);
 
     // Mul on the owned type; the public method above takes views and borrows them
     private static void MulCore(GpuBigUInt leftOperand, uint rightOperand, GpuBigUInt resultBuffer)
@@ -315,11 +316,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        MultiplyNttCore(
-            leftOperand.AsBorrowedBigUInt(),
-            rightOperand.AsBorrowedBigUInt(),
-            resultBuffer.AsBorrowedBigUInt()
-        );
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), MultiplyNttCore);
 
     // MultiplyNtt on the owned type; the public method above takes views and borrows them
     private static void MultiplyNttCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand, GpuBigUInt resultBuffer)
@@ -342,7 +340,7 @@ public static class GpuBigIntMath
                 resultBuffer.ToProxy(), resultBuffer.NumWords,
                 leftOperand.ToProxy(), leftOperand.NumWords,
                 rightOperand.ToProxy(), rightOperand.NumWords,
-                gridDimX: 1, blockDimX: 256, hStream: leftOperand.Workspace.Stream);
+                gridDimX: 1, blockDimX: 256, hStream: leftOperand.Workspace.OperationStream);
             return;
         }
 
@@ -365,7 +363,8 @@ public static class GpuBigIntMath
         uint divisor,
         scoped GpuBigUIntView quotientBuffer
     ) =>
-        DivideByUInt32Core(dividend.AsBorrowedBigUInt(), divisor, quotientBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(dividend.Workspace, dividend.AsBorrowedBigUInt(), divisor, quotientBuffer.AsBorrowedBigUInt(),
+            DivideByUInt32Core);
 
     // DivideByUInt32 on the owned type; the public method above takes views and borrows them
     private static uint DivideByUInt32Core(GpuBigUInt dividend, uint divisor, GpuBigUInt quotientBuffer)
@@ -411,7 +410,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        GcdCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), GcdCore);
 
     // Gcd on the owned type; the public method above takes views and borrows them
     private static void GcdCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -459,7 +459,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView modulus,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        ModInverseCore(value.AsBorrowedBigUInt(), modulus.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(value.Workspace, value.AsBorrowedBigUInt(), modulus.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), ModInverseCore);
 
     // ModInverse on the owned type; the public method above takes views and borrows them
     private static void ModInverseCore(GpuBigUInt value, GpuBigUInt modulus, GpuBigUInt resultBuffer)
@@ -517,7 +518,8 @@ public static class GpuBigIntMath
         int shiftBits,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        ShiftLeftCore(leftOperand.AsBorrowedBigUInt(), shiftBits, resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), shiftBits,
+            resultBuffer.AsBorrowedBigUInt(), ShiftLeftCore);
 
     /// <summary>
     /// <c>resultBuffer = leftOperand &lt;&lt; shiftBits</c> in the operand's width without the check of the bits
@@ -557,7 +559,7 @@ public static class GpuBigIntMath
             if (shiftBits == int.MinValue)
             {
                 resultBuffer.Workspace.Provider.ClearMemoryAsync(resultBuffer.DevicePointer, resultBuffer.NumWords,
-                    resultBuffer.Workspace.Stream);
+                    resultBuffer.Workspace.OperationStream);
                 return;
             }
 
@@ -603,7 +605,8 @@ public static class GpuBigIntMath
         int shiftBits,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        ShiftRightCore(leftOperand.AsBorrowedBigUInt(), shiftBits, resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), shiftBits,
+            resultBuffer.AsBorrowedBigUInt(), ShiftRightCore);
 
     // ShiftRight on the owned type; the public method above takes views and borrows them
     private static void ShiftRightCore(GpuBigUInt leftOperand, int shiftBits, GpuBigUInt resultBuffer)
@@ -649,7 +652,8 @@ public static class GpuBigIntMath
         int signedBitShift,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        ShiftAndResizeCore(source.AsBorrowedBigUInt(), signedBitShift, resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(source.Workspace, source.AsBorrowedBigUInt(), signedBitShift, resultBuffer.AsBorrowedBigUInt(),
+            ShiftAndResizeCore);
 
     // Waves of blocks per SM that the shift launch asks for; the kernel strides over the rest of the words
     private const int ShiftBlocksPerSm = 8;
@@ -684,12 +688,12 @@ public static class GpuBigIntMath
             if (DeviceRanges.Overlaps(source.Handle, resultBuffer.Handle))
             {
                 using var tempCopy = workspace.RentTemp(source.NumWords);
-                workspace.Provider.CopyDeviceToDevice(tempCopy.DevicePointer, source.DevicePointer, source.NumWords, workspace.Stream);
+                workspace.Provider.CopyDeviceToDevice(tempCopy.DevicePointer, source.DevicePointer, source.NumWords, workspace.OperationStream);
                 GpuBigFloatKernels.LaunchFloatNormalizeKernelPtr(
                     tempCopy.ToProxy(), source.NumWords,
                     resultBuffer.ToProxy(), resultBuffer.NumWords,
                     wordShift, bitShift,
-                    gridDimX: gridDim, blockDimX: blockDim, hStream: workspace.Stream);
+                    gridDimX: gridDim, blockDimX: blockDim, hStream: workspace.OperationStream);
             }
             else
             {
@@ -697,7 +701,7 @@ public static class GpuBigIntMath
                     source.ToProxy(), source.NumWords,
                     resultBuffer.ToProxy(), resultBuffer.NumWords,
                     wordShift, bitShift,
-                    gridDimX: gridDim, blockDimX: blockDim, hStream: workspace.Stream);
+                    gridDimX: gridDim, blockDimX: blockDim, hStream: workspace.OperationStream);
             }
 
             return;
@@ -707,13 +711,13 @@ public static class GpuBigIntMath
         var dstWords = ArrayPool<uint>.Shared.Rent(resultBuffer.NumWords);
         try
         {
-            workspace.Provider.CopyDeviceToHost(srcWords, source.DevicePointer, source.NumWords, workspace.Stream);
+            workspace.Provider.CopyDeviceToHost(srcWords, source.DevicePointer, source.NumWords, workspace.OperationStream);
             var val = BigIntExtensions.ToBigInteger(srcWords.AsSpan(0, source.NumWords));
             // -int.MinValue does not fit in an int; shifting by it moves every bit out
             var shifted = signedBitShift >= 0 ? val << signedBitShift
                 : signedBitShift == int.MinValue ? BigInteger.Zero : val >> -signedBitShift;
             shifted.WriteLimbs(dstWords.AsSpan(0, resultBuffer.NumWords));
-            workspace.Provider.CopyHostToDevice(resultBuffer.DevicePointer, dstWords, resultBuffer.NumWords, workspace.Stream);
+            workspace.Provider.CopyHostToDevice(resultBuffer.DevicePointer, dstWords, resultBuffer.NumWords, workspace.OperationStream);
         }
         finally
         {
@@ -735,8 +739,17 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView source,
         scoped GpuBigUIntView resultBuffer,
         out int actualBits
-    ) =>
-        NormalizeToMsbCore(source.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt(), out actualBits);
+    )
+    {
+        (actualBits, var shift) = CaptureGate.Run(source.Workspace, source.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(),
+            static (source, resultBuffer) =>
+            {
+                var shift = NormalizeToMsbCore(source, resultBuffer, out var actualBits);
+                return (actualBits, shift);
+            });
+        return shift;
+    }
 
     // NormalizeToMsb on the owned type; the public method above takes views and borrows them
     private static int NormalizeToMsbCore(GpuBigUInt source, GpuBigUInt resultBuffer, out int actualBits)
@@ -749,7 +762,7 @@ public static class GpuBigIntMath
         actualBits = source.GetBitLength();
         if (actualBits == 0)
         {
-            workspace.Provider.ClearMemoryAsync(resultBuffer.DevicePointer, resultBuffer.NumWords, workspace.Stream);
+            workspace.Provider.ClearMemoryAsync(resultBuffer.DevicePointer, resultBuffer.NumWords, workspace.OperationStream);
             return 0;
         }
 
@@ -775,11 +788,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        BitwiseAndCore(
-            leftOperand.AsBorrowedBigUInt(),
-            rightOperand.AsBorrowedBigUInt(),
-            resultBuffer.AsBorrowedBigUInt()
-        );
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), BitwiseAndCore);
 
     // BitwiseAnd on the owned type; the public method above takes views and borrows them
     private static void BitwiseAndCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -811,11 +821,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        BitwiseOrCore(
-            leftOperand.AsBorrowedBigUInt(),
-            rightOperand.AsBorrowedBigUInt(),
-            resultBuffer.AsBorrowedBigUInt()
-        );
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), BitwiseOrCore);
 
     // BitwiseOr on the owned type; the public method above takes views and borrows them
     private static void BitwiseOrCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -847,11 +854,8 @@ public static class GpuBigIntMath
         scoped GpuBigUIntView rightOperand,
         scoped GpuBigUIntView resultBuffer
     ) =>
-        BitwiseXorCore(
-            leftOperand.AsBorrowedBigUInt(),
-            rightOperand.AsBorrowedBigUInt(),
-            resultBuffer.AsBorrowedBigUInt()
-        );
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            resultBuffer.AsBorrowedBigUInt(), BitwiseXorCore);
 
     // BitwiseXor on the owned type; the public method above takes views and borrows them
     private static void BitwiseXorCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand,
@@ -877,7 +881,8 @@ public static class GpuBigIntMath
     /// buffer.</remarks>
     /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="resultBuffer"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static void BitwiseNot(scoped GpuBigUIntView leftOperand, scoped GpuBigUIntView resultBuffer) =>
-        BitwiseNotCore(leftOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), resultBuffer.AsBorrowedBigUInt(),
+            BitwiseNotCore);
 
     // BitwiseNot on the owned type; the public method above takes views and borrows them
     private static void BitwiseNotCore(GpuBigUInt leftOperand, GpuBigUInt resultBuffer)
@@ -915,7 +920,8 @@ public static class GpuBigIntMath
     /// <returns><see langword="true"/> if <paramref name="leftOperand"/> is strictly less than <paramref name="rightOperand"/>; otherwise, <see langword="false"/>.</returns>
     /// <exception cref="ArgumentException"><paramref name="leftOperand"/> and <paramref name="rightOperand"/> do not all belong to one <see cref="GpuWorkspace"/>; nothing is queued.</exception>
     public static bool IsLessThan(scoped GpuBigUIntView leftOperand, scoped GpuBigUIntView rightOperand) =>
-        IsLessThanCore(leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt());
+        CaptureGate.Run(leftOperand.Workspace, leftOperand.AsBorrowedBigUInt(), rightOperand.AsBorrowedBigUInt(),
+            IsLessThanCore);
 
     // IsLessThan on the owned type; the public method above takes views and borrows them
     private static bool IsLessThanCore(GpuBigUInt leftOperand, GpuBigUInt rightOperand)
@@ -935,7 +941,10 @@ public static class GpuBigIntMath
     /// <param name="exponent">The non-negative power of 10 to compute.</param>
     /// <returns>A new <see cref="GpuBigUInt"/> containing the result $10^{\text{exponent}}$.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="exponent"/> is negative or exceeds 50,000,000.</exception>
-    public static GpuBigUInt Pow10(GpuWorkspace workspace, int exponent)
+    public static GpuBigUInt Pow10(GpuWorkspace workspace, int exponent) =>
+        CaptureGate.Run(workspace, workspace, exponent, Pow10Core);
+
+    private static GpuBigUInt Pow10Core(GpuWorkspace workspace, int exponent)
     {
         const int MaxPow10Exponent = 50_000_000;
         if (exponent < 0 || exponent > MaxPow10Exponent)
