@@ -282,6 +282,8 @@ private unsafe delegate void __curius_delegate_GridSumKernel(uint gridDimX, uint
 public static unsafe void LaunchGridSumKernel(global::System.Int32[] data, global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
 global::System.Int32[] __curius_csharp_arg_0 = data;
@@ -459,6 +461,8 @@ public static unsafe void LaunchGridSumKernelPtr(global::Kassyi.Curius.Runtime.I
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(result, "result");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParallelAggregateGridKernels.GridSumKernel", "LaunchGridSumKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGridSumKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchGridSumKernelPtr", "LaunchGridSumKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateGridKernels__GridSumKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Runtime.ParallelAggregateGridKernels.__curius_host.__curius_sites.Table);
@@ -663,6 +667,8 @@ private unsafe delegate void __curius_delegate_GridLongSumKernel(uint gridDimX, 
 public static unsafe void LaunchGridLongSumKernel(global::System.Int64[] data, global::System.Int64[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLongSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLongSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLongSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
 global::System.Int64[] __curius_csharp_arg_0 = data;
@@ -840,6 +846,8 @@ public static unsafe void LaunchGridLongSumKernelPtr(global::Kassyi.Curius.Runti
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(result, "result");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLongSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLongSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLongSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParallelAggregateGridKernels.GridLongSumKernel", "LaunchGridLongSumKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGridLongSumKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchGridLongSumKernelPtr", "LaunchGridLongSumKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateGridKernels__GridLongSumKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Runtime.ParallelAggregateGridKernels.__curius_host.__curius_sites.Table);
@@ -1072,6 +1080,8 @@ private unsafe delegate void __curius_delegate_GridRepeatedSumKernel(uint gridDi
 public static unsafe void LaunchGridRepeatedSumKernel(global::System.Int32[] a, global::System.Int32[] b, global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridRepeatedSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridRepeatedSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridRepeatedSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
 global::System.Int32[] __curius_csharp_arg_0 = a;
@@ -1254,6 +1264,8 @@ global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(a, "a");
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(b, "b");
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(result, "result");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridRepeatedSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridRepeatedSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridRepeatedSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParallelAggregateGridKernels.GridRepeatedSumKernel", "LaunchGridRepeatedSumKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGridRepeatedSumKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchGridRepeatedSumKernelPtr", "LaunchGridRepeatedSumKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateGridKernels__GridRepeatedSumKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Runtime.ParallelAggregateGridKernels.__curius_host.__curius_sites.Table);
@@ -1462,6 +1474,8 @@ private unsafe delegate void __curius_delegate_GridSegmentSumKernel(uint gridDim
 public static unsafe void LaunchGridSegmentSumKernel(global::System.Int32[] data, global::System.Int32 m, global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSegmentSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSegmentSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSegmentSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
 global::System.Int32[] __curius_csharp_arg_0 = data;
@@ -1640,6 +1654,8 @@ public static unsafe void LaunchGridSegmentSumKernelPtr(global::Kassyi.Curius.Ru
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(result, "result");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSegmentSumKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSegmentSumKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridSegmentSumKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParallelAggregateGridKernels.GridSegmentSumKernel", "LaunchGridSegmentSumKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGridSegmentSumKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchGridSegmentSumKernelPtr", "LaunchGridSegmentSumKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::System.Int32, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateGridKernels__GridSegmentSumKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Runtime.ParallelAggregateGridKernels.__curius_host.__curius_sites.Table);
@@ -1848,6 +1864,8 @@ private unsafe delegate void __curius_delegate_GridLambdaBlockIndexKernel(uint g
 public static unsafe void LaunchGridLambdaBlockIndexKernel(global::System.Int32[] data, global::System.Int32[] result, uint gridDimX = 1, uint gridDimY = 1, uint gridDimZ = 1, uint blockDimX = 1, uint blockDimY = 1,uint blockDimZ = 1, uint sharedMemBytes = 0, global::System.IntPtr hStream = default, global::System.ReadOnlySpan<global::System.Collections.Generic.KeyValuePair<string, string>> macros = default)
 {
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLambdaBlockIndexKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLambdaBlockIndexKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLambdaBlockIndexKernel", "sm_121", 48, 24, 48, 1536, 102400);
 if (global::Kassyi.Curius.Runtime.GpuExecution.Current == global::Kassyi.Curius.Runtime.KernelExecution.CSharp)
 {
 global::System.Int32[] __curius_csharp_arg_0 = data;
@@ -2025,6 +2043,8 @@ public static unsafe void LaunchGridLambdaBlockIndexKernelPtr(global::Kassyi.Cur
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(data, "data");
 global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy.ThrowIfInvalid(result, "result");
 long __curius_launch_block_count = global::Kassyi.Curius.Runtime.LaunchLimits.CheckCpuLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLambdaBlockIndexKernel", 101376, "sm_86");
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLambdaBlockIndexKernel", "sm_86", 84, 16, 48, 1536, 102400);
+global::Kassyi.Curius.Runtime.LaunchLimits.CheckCooperativeLaunch(gridDimX, gridDimY, gridDimZ, blockDimX, blockDimY, blockDimZ, sharedMemBytes, "ParallelAggregateGridKernels.GridLambdaBlockIndexKernel", "sm_121", 48, 24, 48, 1536, 102400);
 global::Kassyi.Curius.Runtime.Aot.CSharpKernelRunner.ThrowIfCSharp("ParallelAggregateGridKernels.GridLambdaBlockIndexKernel", "LaunchGridLambdaBlockIndexKernelPtr takes the arguments in the form the device uses, and the C# execution runs only through LaunchGridLambdaBlockIndexKernel");
 global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.ThrowIfManagedForPointer(__curius_module.NativeLibraryPath, "LaunchGridLambdaBlockIndexKernelPtr", "LaunchGridLambdaBlockIndexKernel");
 delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void> __curius_hfunc = (delegate* unmanaged[Cdecl]<uint, uint, uint, uint, uint, uint, uint, long, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy, void>)global::Kassyi.Curius.Runtime.Aot.CpuKernelLoader.LoadAotKernelPtr("__curius_launch_Kassyi__Curius__Tests__Shared__Runtime__ParallelAggregateGridKernels__GridLambdaBlockIndexKernel", __curius_module.NativeLibraryPath, global::Kassyi.Curius.Tests.Shared.Runtime.ParallelAggregateGridKernels.__curius_host.__curius_sites.Table);

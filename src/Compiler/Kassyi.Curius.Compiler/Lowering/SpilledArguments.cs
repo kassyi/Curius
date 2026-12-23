@@ -126,6 +126,28 @@ internal static class SpilledArguments
             ));
 
     /// <summary>
+    /// Whether <paramref name="name"/>, the ref variable that the location at <paramref name="index"/> goes through, is
+    /// bound to another variable by what C# evaluates after it: a part of the same location
+    /// (<paramref name="laterParts"/>) or a later argument (<c>(r.F, (r = ref p).F) = ...</c>).
+    /// </summary>
+    public static bool IsReboundLater(IdentifierNameSyntax name, ImmutableArray<ExpressionSyntax> laterParts,
+        SeparatedSyntaxList<ArgumentSyntax> arguments, int index, SemanticModel model)
+    {
+        var location = ExpressionEffects.OfLocation(name, model);
+        return laterParts
+                   .AsStackEnumerable()
+                   .Any((Location: location, Model: model), static (later, s) =>
+                       s.Location.IsReboundBy(ExpressionEffects.Of(later, s.Model))
+                   ) ||
+               arguments
+                   .AsStackEnumerable()
+                   .Skip(index + 1)
+                   .Any((Location: location, Model: model), static (later, s) =>
+                       s.Location.IsReboundBy(ExpressionEffects.Of(later.Expression, s.Model))
+                   );
+    }
+
+    /// <summary>
     /// Whether the receiver of an element access is a value that selects the element: an array (a reference) or a
     /// pointer, which C# evaluates once when it evaluates the argument. A stack array, a span, an inline array or a
     /// fixed-size buffer holds the elements and is itself a location.

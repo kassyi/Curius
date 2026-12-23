@@ -169,7 +169,8 @@ public class NativeStackModelGeneratorTests
         Assert.Null(result.Exception);
         var output = Assert.Single(result.TrackedSteps[NativeStackPipeline.SwitchTrackingName]
             .SelectMany(static run => run.Outputs));
-        Assert.Equal(expected, Assert.IsType<bool>(output.Value));
+        var models = Assert.IsType<CpuBarrierModels>(output.Value);
+        Assert.Equal(expected, models.BuildsCpuPaths && models.Native == NativeBarrierModel.Stack);
     }
 
     [Fact]

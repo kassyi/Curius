@@ -2,8 +2,8 @@
 {
     // t -> __curius_id_1_t
     // n -> __curius_id_2_n
-    // __curius_warp_temp_2 -> __curius_warp_temp_2
     // __curius_warp_temp_0 -> __curius_warp_temp_0
+    // __curius_warp_temp_1 -> __curius_warp_temp_1
     public void LoweredMethod()
 {
     switch (__curius_state)
@@ -26,8 +26,8 @@
 
         case 2:
         {
-            __curius_ctx->__curius_warp_temp_2 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 2, "ReconvergenceGotoLoopInIf.cs(15,30)");
-            __curius_ctx->result[__curius_ctx->t + 32 * __curius_ctx->n] = __curius_ctx->__curius_warp_temp_2;
+            __curius_ctx->__curius_warp_temp_0 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 2, "ReconvergenceGotoLoopInIf.cs(15,30)");
+            __curius_ctx->result[__curius_ctx->t + 32 * __curius_ctx->n] = __curius_ctx->__curius_warp_temp_0;
             __curius_warp_region_enter(__curius_root, __curius_ctx, 1);
             if (!((__curius_ctx->t & 4) == 0))
                 goto case 5;
@@ -54,8 +54,8 @@
 
         case 4:
         {
-            __curius_ctx->__curius_warp_temp_0 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 3, "ReconvergenceGotoLoopInIf.cs(23,30)");
-            __curius_ctx->result[__curius_ctx->t + 96] = __curius_ctx->__curius_warp_temp_0;
+            __curius_ctx->__curius_warp_temp_1 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 3, "ReconvergenceGotoLoopInIf.cs(23,30)");
+            __curius_ctx->result[__curius_ctx->t + 96] = __curius_ctx->__curius_warp_temp_1;
             goto case 7;
             goto case 5;
         }
@@ -92,8 +92,8 @@
 
         case 9:
         {
-            var __curius_warp_temp_1 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 4, "ReconvergenceGotoLoopInIf.cs(26,27)");
-            __curius_ctx->result[__curius_ctx->t + 128] = __curius_warp_temp_1;
+            var __curius_warp_temp_2 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 4, "ReconvergenceGotoLoopInIf.cs(26,27)");
+            __curius_ctx->result[__curius_ctx->t + 128] = __curius_warp_temp_2;
             __curius_ctx->result[__curius_ctx->t + 160] = (uint)__curius_ctx->n;
             __curius_state = -1;
             return;

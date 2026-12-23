@@ -59,3 +59,6 @@ T:System.Text.StringBuilder;Emit code with SourceWriter, and build a name with +
 # 7. The model of a CPU path is decided in one place
 P:Kassyi.Curius.Compiler.Models.CpuBarrierModels.Native;Which model a method runs on is decided by CpuModelChoice (Decide, FindStateMachineReason, RunsOnStacksOnEveryPath) and the project switches are read only by CpuModelConfiguration; ask one of them instead of reading the switch.
 P:Kassyi.Curius.Compiler.Models.CpuBarrierModels.Managed;Which model a method runs on is decided by CpuModelChoice (Decide, FindStateMachineReason, RunsOnStacksOnEveryPath) and the project switches are read only by CpuModelConfiguration; ask one of them instead of reading the switch.
+P:Kassyi.Curius.Compiler.Models.GeneratorConfig.NativeBarrierModel;Which model a method runs on is decided by CpuModelChoice (Decide, FindStateMachineReason, RunsOnStacksOnEveryPath); ask it.
+P:Kassyi.Curius.Compiler.Models.GeneratorConfig.ManagedBarrierModel;Which model a method runs on is decided by CpuModelChoice (Decide, FindStateMachineReason, RunsOnStacksOnEveryPath); ask it.
+P:Kassyi.Curius.Compiler.Models.GeneratorConfig.RunsOnNativeStacks;Which model a method runs on is decided by CpuModelChoice (Decide, FindStateMachineReason, RunsOnStacksOnEveryPath); ask it.

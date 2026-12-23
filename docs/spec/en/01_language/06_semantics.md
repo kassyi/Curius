@@ -274,9 +274,9 @@ Markers defined by C# itself keep their C# meaning (`[SkipLocalsInit]` works as 
 
 The native CPU build and the managed path must produce the GPU result. They are also checkers: they report the undefined behavior of §6.3 instead of hiding it.
 
-The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects. That means the limits every GPU enforces, plus the shared memory per block of the GPUs targeted by `CuriusTargetArchitectures` ([launch limits](../02_architecture/01_aot_transpiler.md)). A kernel marked `[GpuKernel(AllowOversizedSharedMemory = true)]` is checked against the oversized limit of each target GPU that has one, and against the normal limit of the others.
+The CPU paths accept every launch that the GPU accepts and reject what any of the declared target GPUs rejects. That means the limits every GPU enforces, plus the shared memory per block and the cooperative capacity of the GPUs targeted by `CuriusTargetArchitectures` ([launch limits](../02_architecture/01_aot_transpiler.md)). A kernel marked `[GpuKernel(AllowOversizedSharedMemory = true)]` is checked against the oversized limit of each target GPU that has one, and against the normal limit of the others.
 
-Machine speed, run time, and host memory never define that contract. Single-device capacity (how many cooperative blocks fit at once, or how much device memory a GPU has) is also outside it. The CPU paths have no such capacity, so a program that must fit a specific device queries that device.
+Machine speed, run time, and host memory never define that contract. Single-device capacity (how many cooperative blocks fit at once on one GPU, or how much device memory it has) is also outside it. The CPU paths reject a cooperative grid only when not even the largest GPU of a target architecture holds it. A smaller GPU of that architecture may still reject a grid that they run, so a program that must fit a specific device queries that device.
 
 A form whose GPU result the CPU cannot reproduce exactly is not supported on the CPU. Curius works around technical obstacles, but not limits that come from the definition of the form itself.
 

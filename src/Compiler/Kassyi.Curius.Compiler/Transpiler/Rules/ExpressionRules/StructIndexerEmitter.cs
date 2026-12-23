@@ -37,16 +37,19 @@ internal static class StructIndexerEmitter
         // BeginCall leaves them in the order C++ picks. A copy of the receiver is a temporary in front of them instead:
         // an argument may write the variable it is taken from, and nvcc takes it after the arguments
         var arguments = node.ArgumentList.Arguments;
+        // A receiver that an argument binds to another variable (r[(r = ref p).X]) is found first, by its address.
         var copyType = PlanCopyType(node, indexer, ref context);
-        if (copyType is null &&
+        var isRebound = copyType is null && RefBindings.IsReceiverRebound(node, context.Query.SemanticModel);
+        if (copyType is null && !isRebound &&
             EvaluationOrder.LeavesArgumentsUnsequenced(node.Expression, arguments, getter, context.Query.SemanticModel))
         {
             DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerReceiverInterference, ref context);
             return true;
         }
 
-        var receiver = new ReceiverPlan(ReceiverForm.Copy, node.Expression, default, copyType, ReadOnlyCallee: false);
-        using var sequence = copyType is null
+        var receiver = new ReceiverPlan(isRebound ? ReceiverForm.Address : ReceiverForm.Copy, node.Expression, default,
+            copyType, ReadOnlyCallee: false);
+        using var sequence = copyType is null && !isRebound
             ? EvaluationOrder.BeginCall(ref context, node, arguments, getter, node.Expression, spillAll: false)
             : EvaluationOrder.BeginReceiverCall(ref context, node, in receiver, arguments, getter);
         if (!sequence.TryAppendReceiverObject(ref context))
@@ -90,6 +93,13 @@ internal static class StructIndexerEmitter
 
         if (ArgumentsInterfereWithValue(access, node.Right, ref context))
         {
+            // The order that a ref assignment makes visible (r[0] = F(ref (r = ref p))) is written out
+            if (RefBindings.HoldsRefAssignment(node))
+            {
+                AppendSequencedStore(node, access, indexer, setter, ref context);
+                return true;
+            }
+
             DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerInterference, ref context);
             return true;
         }
@@ -106,6 +116,25 @@ internal static class StructIndexerEmitter
         }
 
         return true;
+    }
+
+    // ([&]() { auto&& __curius_seq_0 = <receiver>; <P> __curius_seq_1 = <argument>;
+    //   __curius_seq_0.set_Item(__curius_seq_1,<value>); }())
+    private static void AppendSequencedStore(AssignmentExpressionSyntax node, ElementAccessExpressionSyntax access,
+        IPropertySymbol indexer, IMethodSymbol setter, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var receiver = EvaluationOrder.DeclareTemp(ref context, access.Expression, reference: true);
+        using var arguments = EvaluationOrder.DeclareArguments(ref context, access.ArgumentList.Arguments, setter);
+        EvaluationOrder.AppendTempName(writer, receiver);
+        writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(setter)));
+        using (writer.Parentheses())
+        {
+            AppendArguments(access, indexer, setter, in arguments, ref context);
+            writer.AppendIf(indexer.Parameters.Length > 0, ",");
+            context.Visitor.Visit(node.Right);
+        }
     }
 
     private static bool TryGetIndexer(ElementAccessExpressionSyntax access, ref TranspileContext context,
@@ -200,13 +229,14 @@ internal static class StructIndexerEmitter
     }
 
     // Whether two of the receiver (when it has effects of its own), the arguments and the value interfere: the call
-    // would evaluate them in an order C++ does not fix
+    // would evaluate them in an order C++ does not fix. The effect of finding a variable is the binding of a ref variable
     private static bool ArgumentsInterfereWithValue(ElementAccessExpressionSyntax access, ExpressionSyntax value,
         ref TranspileContext context)
     {
         var model = context.Query.SemanticModel;
         var arguments = access.ArgumentList.Arguments;
-        var hasReceiver = access.Expression.UnwrapParentheses() is not (IdentifierNameSyntax or ThisExpressionSyntax);
+        var isVariable = access.Expression.UnwrapParentheses() is IdentifierNameSyntax;
+        var hasReceiver = access.Expression.UnwrapParentheses() is not ThisExpressionSyntax;
         var count = arguments.Count + (hasReceiver ? 2 : 1);
         var effects = ArrayPool<ExpressionEffects>.Shared.Rent(count);
         try
@@ -214,7 +244,9 @@ internal static class StructIndexerEmitter
             var next = 0;
             if (hasReceiver)
             {
-                effects[next++] = ExpressionEffects.Of(access.Expression, model);
+                effects[next++] = isVariable
+                    ? ExpressionEffects.OfLocation(access.Expression, model)
+                    : ExpressionEffects.Of(access.Expression, model);
             }
 
             foreach (var argument in arguments)

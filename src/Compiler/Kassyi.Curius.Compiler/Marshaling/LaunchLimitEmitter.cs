@@ -27,6 +27,7 @@ internal static class LaunchLimitEmitter
         {
             writer.AppendLine(
                 $"long {GridBlockCount} = {LaunchLimitsType}.CheckLaunch({Dimensions}, {GetNameLiteral(kernel)});");
+            // Without a known target GPU there is no cooperative capacity to check either
             return;
         }
 
@@ -39,6 +40,28 @@ internal static class LaunchLimitEmitter
         }
 
         writer.AppendLine(";");
+        if (kernel.IsCooperative)
+        {
+            WriteCooperativeChecks(writer, limits.PlanCooperativeChecks(), kernel.MessageName);
+        }
+    }
+
+    /// <summary>
+    /// Emits <c>LaunchLimits.CheckCooperativeLaunch(...);</c> for each target GPU of <paramref name="architectures"/>
+    /// (<see cref="TargetLimits.PlanCooperativeChecks"/>), after the dimensions are checked.
+    /// </summary>
+    public static void WriteCooperativeChecks(SourceWriter writer, ImmutableArray<GpuArchitecture> architectures,
+        string kernelName)
+    {
+        var nameLiteral = SymbolDisplay.FormatLiteral(kernelName, quote: true);
+        foreach (var architecture in architectures)
+        {
+            var capacity = architecture.Cooperative;
+            var archLiteral = SymbolDisplay.FormatLiteral(architecture.Name, quote: true);
+            writer.Append($"{LaunchLimitsType}.CheckCooperativeLaunch({Dimensions}, sharedMemBytes, {nameLiteral}, ");
+            writer.Append($"{archLiteral}, {capacity.MaxMultiprocessors}, {capacity.Blocks}, {capacity.Warps}, ");
+            writer.AppendLine($"{capacity.Threads}, {capacity.SharedMemory});");
+        }
     }
 
     /// <summary>
@@ -70,15 +93,28 @@ internal static class LaunchLimitEmitter
         writer.AppendLine($"{LaunchLimitsType}.CheckLaunch({Dimensions}, {GetNameLiteral(kernel)});");
 
     /// <summary>
-    /// Managed CPU path: emits <c>int __curius_context_count = LaunchLimits.GetManagedContextCount(...);</c> and
+    /// Managed CPU path of a cooperative kernel: emits
+    /// <c>int __curius_context_count = LaunchLimits.GetManagedContextCount(...);</c> and
     /// <c>int __curius_total_blocks = (int)__curius_launch_block_count;</c>. The first throws when the contexts of
     /// the grid do not fit in one array, so the block count fits in an <see langword="int"/> after it.
     /// </summary>
-    public static void WriteManagedCounts(SourceWriter writer, in KernelHostModel kernel)
+    public static void WriteCooperativeCounts(SourceWriter writer, in KernelHostModel kernel)
     {
         writer.Append($"int {CuriusInternalNames.Launcher.ContextCount} = {LaunchLimitsType}.GetManagedContextCount");
         writer.AppendLine($"({GridBlockCount}, {BlockDimensions}, {GetNameLiteral(kernel)});");
         writer.AppendLine($"int {CuriusInternalNames.Launcher.TotalBlocks} = (int){GridBlockCount};");
+    }
+
+    /// <summary>
+    /// Managed CPU path of a kernel that is not cooperative: emits
+    /// <c>(int __curius_bx, int __curius_by, int __curius_bz) = LaunchLimits.GetBlockIndex(...);</c>, the coordinates
+    /// of the block, whose index is counted in 64 bits.
+    /// </summary>
+    public static void WriteBlockCoordinates(SourceWriter writer)
+    {
+        writer.Append($"(int {CuriusInternalNames.Launcher.BlockX}, int {CuriusInternalNames.Launcher.BlockY}, ");
+        writer.Append($"int {CuriusInternalNames.Launcher.BlockZ}) = {LaunchLimitsType}.GetBlockIndex");
+        writer.AppendLine($"({CuriusInternalNames.Launcher.BlockLoopIndex}, gridDimX, gridDimY);");
     }
 
     // "<Type.Method>", the kernel's name in the exception messages

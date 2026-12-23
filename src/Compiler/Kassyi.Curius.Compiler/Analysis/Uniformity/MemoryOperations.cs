@@ -136,6 +136,10 @@ internal static class MemoryOperations
                 case IDeclarationExpressionOperation declaration:
                     operation = declaration.Expression;
                     continue;
+                // (r = ref a[i]) is the location it binds
+                case ISimpleAssignmentOperation { IsRef: true } refAssignment:
+                    operation = refAssignment.Value;
+                    continue;
                 default:
                     return operation;
             }

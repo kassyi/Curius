@@ -4,7 +4,10 @@ namespace Kassyi.Curius.Compiler.Models;
 /// <summary>The execution model for block barriers on the managed CPU path.</summary>
 internal enum ManagedBarrierModel
 {
-    /// <summary>The default state-machine lowering and step-by-step launcher.</summary>
+    /// <summary>The property is empty: the model is chosen per kernel.</summary>
+    Auto,
+
+    /// <summary>The state-machine lowering and step-by-step launcher.</summary>
     StateMachine,
 
     /// <summary>One OS thread per GPU thread running the unlowered body with explicit block barriers.</summary>
@@ -18,13 +21,26 @@ internal static class ManagedBarrierModels
     public const string Property = "build_property.CuriusManagedBarrierModel";
 
     /// <summary>
-    /// Reads <see cref="Property"/> from <paramref name="options"/>: <see cref="ManagedBarrierModel.Stack"/> when the
-    /// value is <c>Stack</c> (case-insensitive), and <see cref="ManagedBarrierModel.StateMachine"/> otherwise.
+    /// Reads <see cref="Property"/> from <paramref name="options"/>: <see cref="ManagedBarrierModel.Stack"/> or
+    /// <see cref="ManagedBarrierModel.StateMachine"/> when the value names it (case-insensitive), and
+    /// <see cref="ManagedBarrierModel.Auto"/> otherwise.
     /// </summary>
-    public static ManagedBarrierModel Read(AnalyzerConfigOptions options) =>
-        options.TryGetValue(Property, out var value) &&
-        value.AsSpan().Trim().Equals("Stack".AsSpan(), StringComparison.OrdinalIgnoreCase)
-            ? ManagedBarrierModel.Stack
-            : ManagedBarrierModel.StateMachine;
+    public static ManagedBarrierModel Read(AnalyzerConfigOptions options)
+    {
+        if (!options.TryGetValue(Property, out var value))
+        {
+            return ManagedBarrierModel.Auto;
+        }
+
+        var name = value.AsSpan().Trim();
+        if (name.Equals("Stack".AsSpan(), StringComparison.OrdinalIgnoreCase))
+        {
+            return ManagedBarrierModel.Stack;
+        }
+
+        return name.Equals("StateMachine".AsSpan(), StringComparison.OrdinalIgnoreCase)
+            ? ManagedBarrierModel.StateMachine
+            : ManagedBarrierModel.Auto;
+    }
 }
 #pragma warning restore SA1402

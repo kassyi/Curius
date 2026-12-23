@@ -24,6 +24,107 @@ internal static class IrStatementBuilder
         return BuildBlock(body, context);
     }
 
+    /// <summary>
+    /// The statements that <paramref name="statement"/> keeps opaque and runs as part of the method: the sections of a
+    /// <see langword="switch"/> in their order, the body of a loop, the body of a macro lambda; empty for any other
+    /// statement, and for a <see langword="checked"/> or <see langword="unchecked"/> block, which the state machine
+    /// does not flatten (#3150).
+    /// </summary>
+    public static ImmutableArray<IOperation> StatementsInside(IrStatement statement)
+    {
+        switch (statement)
+        {
+            case IrOpaqueStatement opaque:
+                return StatementsInside(opaque.Operation);
+            case IrExpressionStatement { Expression: { } expression }:
+                foreach (var node in IrNodeChildren.DescendantsAndSelf(expression))
+                {
+                    if (node is IrOpaqueExpression { Operation: { } operation } &&
+                        MacroStatements(operation) is { IsEmpty: false } statements)
+                    {
+                        return statements;
+                    }
+                }
+
+                return ImmutableArray<IOperation>.Empty;
+            default:
+                return ImmutableArray<IOperation>.Empty;
+        }
+    }
+
+    // The statements of the lambda of the macro call that the statement of operation is; empty for any other statement
+    private static ImmutableArray<IOperation> MacroStatements(IOperation operation)
+    {
+        var statement = operation;
+        while (statement is not (null or IExpressionStatementOperation))
+        {
+            statement = statement.Parent;
+        }
+
+        if (statement is not IExpressionStatementOperation { Operation: IInvocationOperation invocation } ||
+            GpuMacroClassifier.Classify(invocation.TargetMethod) is not { HasBody: true } call)
+        {
+            return ImmutableArray<IOperation>.Empty;
+        }
+
+        foreach (var argument in invocation.Arguments)
+        {
+            if (argument.Parameter?.Ordinal == call.BodyOrdinal &&
+                argument.Value is IDelegateCreationOperation { Target: IAnonymousFunctionOperation lambda })
+            {
+                // [WHY] Roslyn ends the body of a void lambda with a return that is not in the source
+                var statements = ImmutableArray.CreateBuilder<IOperation>(lambda.Body.Operations.Length);
+                foreach (var inner in lambda.Body.Operations)
+                {
+                    if (inner is not IReturnOperation { IsImplicit: true, ReturnedValue: null })
+                    {
+                        statements.Add(inner);
+                    }
+                }
+
+                return statements.ToImmutable();
+            }
+        }
+
+        return ImmutableArray<IOperation>.Empty;
+    }
+
+    private static ImmutableArray<IOperation> StatementsInside(IOperation? statement)
+    {
+        switch (statement)
+        {
+            case ISwitchOperation @switch:
+                var sections = ImmutableArray.CreateBuilder<IOperation>();
+                foreach (var section in @switch.Cases)
+                {
+                    sections.AddRange(section.Body);
+                }
+
+                return sections.ToImmutable();
+            case ILoopOperation loop:
+                return [loop.Body];
+            default:
+                return ImmutableArray<IOperation>.Empty;
+        }
+    }
+
+    /// <summary>Builds <paramref name="statements"/> of an opaque statement as one block, with their labels.</summary>
+    public static IrBlock BuildNested(ImmutableArray<IOperation> statements, IrSource source, IrBuildContext context)
+    {
+        foreach (var statement in statements)
+        {
+            RegisterLabels(statement, context);
+        }
+
+        var built = ImmutableArray.CreateBuilder<IrStatement>(statements.Length);
+        foreach (var statement in statements)
+        {
+            AddTo(built, statement, context);
+        }
+
+        return new IrBlock(built.ToImmutable(), ImmutableArray<IrVariable>.Empty, source);
+    }
+
     /// <summary>Builds a block (a method body, a nested block) with the locals of its scope.</summary>
     public static IrBlock BuildBlock(IBlockOperation block, IrBuildContext context)
     {

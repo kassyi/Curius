@@ -63,7 +63,10 @@ internal sealed class GlobalNameSegment : IEquatable<GlobalNameSegment>
     /// <summary>A lowercase hex identity of the declaring file for a <c>file</c> type, or <see langword="null"/>.</summary>
     public string? FileId { get; }
 
-    /// <summary>The index of the method within its overload group, or -1 when the method is not overloaded.</summary>
+    /// <summary>
+    /// The index of the method within its overload group, or of a top-level type among the types with the same full name
+    /// in the compilation and its references, or -1 when there is no other.
+    /// </summary>
     public int OverloadOrdinal { get; }
 
     public bool Equals(GlobalNameSegment? other)
