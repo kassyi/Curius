@@ -140,23 +140,6 @@ internal static class KernelConstructChecks
         SuspensionAnalysis.IsSuspendingFunction(callee, compilation);
 
     /// <summary>Checks if a variable declarator is a ref struct, local pointer, or iterator local that needs cross-barrier tracking.</summary>
-    internal static void InspectLocalVariableDeclarator(KernelBarrierScan scan, VariableDeclaratorSyntax varDecl)
-    {
-        if (!TryClassifyLocalVariableDeclarator(varDecl, scan.SemanticModel, out var tracked, out var isPointer))
-        {
-            return;
-        }
-
-        if (isPointer)
-        {
-            scan.PointerLocals.Add((varDecl, tracked.Symbol));
-        }
-        else
-        {
-            scan.TrackedLocals.Add(tracked);
-        }
-    }
-
     internal static bool TryClassifyLocalVariableDeclarator(
         VariableDeclaratorSyntax varDecl,
         SemanticModel semanticModel,

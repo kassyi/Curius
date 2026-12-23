@@ -36,14 +36,6 @@ internal sealed class KernelBarrierScan(
     public ImmutableArray<LabeledStatementSyntax>.Builder Labels { get; } =
         ImmutableArray.CreateBuilder<LabeledStatementSyntax>();
 
-    /// <summary>The locals that must not be live across a split point.</summary>
-    public ImmutableArray<TrackedLocalInfo>.Builder TrackedLocals { get; } =
-        ImmutableArray.CreateBuilder<TrackedLocalInfo>();
-
-    /// <summary>The pointer locals declared in the method, checked for stack provenance when a split point is present.</summary>
-    public ImmutableArray<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)>.Builder PointerLocals { get; } =
-        ImmutableArray.CreateBuilder<(VariableDeclaratorSyntax Declarator, ILocalSymbol Symbol)>();
-
     public ImmutableArray<LocalFunctionStatementSyntax>.Builder LocalFunctionsWithBarrier { get; } =
         ImmutableArray.CreateBuilder<LocalFunctionStatementSyntax>();
 

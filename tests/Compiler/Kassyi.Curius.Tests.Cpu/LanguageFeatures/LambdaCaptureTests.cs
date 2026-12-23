@@ -455,9 +455,9 @@ public class LambdaCaptureTests : SpanKernelPathTestBase
         Assert.Equal(7, output[7]);
     }
 
-#if CURIUS_BOTH_STACKS
-    // Built with both barrier models set to Stack, which makes the delegate and the captured variable real locals
-    // across the barrier (just test-native-stack, just test-managed-stack)
+#if CURIUS_BOTH_STACKS || CURIUS_AUTO_STACKS
+    // Built where the kernel runs on CPU stacks, which makes the delegate and the captured variable real locals across
+    // the barrier
     [SkippableTheory]
     [MemberData(nameof(SpanWriteTestHelpers.Paths), MemberType = typeof(SpanWriteTestHelpers))]
     [TestTarget(ExecutionTarget.CpuExecution)]

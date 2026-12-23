@@ -30,6 +30,8 @@ internal static class OperationExtensions
         IPropertyReferenceOperation property => property.Property.RefKind != RefKind.None,
         IInvocationOperation invocation => invocation.TargetMethod.RefKind != RefKind.None,
         IConditionalOperation { IsRef: true } => true,
+        // [WHY] `r = ref p` is a ref assignment: it yields the variable it binds, as `ref p` does
+        ISimpleAssignmentOperation { IsRef: true } => true,
         IInlineArrayAccessOperation inlineArray => inlineArray.Instance.IsVariable(),
         IParenthesizedOperation parenthesized => parenthesized.Operand.IsVariable(),
         IConversionOperation => false,

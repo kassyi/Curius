@@ -51,8 +51,9 @@ public class FreestandingNativeBuildTests
         Assert.Equal(ToolchainPreparationResult.Ready, toolchain.PrepareEnvironment(["x64"], log));
         var source = ctx.CreateDummySource("kernel.cpp", "// source");
         var obj = Path.Combine(ctx.TempDir, "objs", "kernel.obj");
-        return toolchain.TryCompileToObject(source, obj, "x64", log) &&
-               toolchain.TryLinkSharedLibrary([obj], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", log);
+        return toolchain.TryCompileToObject(source, obj, "x64", runsOnNativeStacks: false, log) &&
+               toolchain.TryLinkSharedLibrary(
+                   [obj], Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", runsOnNativeStacks: false, log);
     }
 
     [Fact]
@@ -61,7 +62,8 @@ public class FreestandingNativeBuildTests
     {
         using var ctx = new CompileTaskTestContext();
 
-        var args = CreateFreestanding(ctx).BuildCompileObjectArguments("a.cpp", "a.obj", "x64");
+        var args = CreateFreestanding(ctx).BuildCompileObjectArguments(
+            "a.cpp", "a.obj", "x64", runsOnNativeStacks: false);
 
         Assert.StartsWith(TargetFlags + " /c ", args, StringComparison.Ordinal);
         foreach (var flag in new[]
@@ -190,9 +192,10 @@ public class FreestandingNativeBuildTests
         Assert.Equal(ToolchainPreparationResult.Ready, toolchain.PrepareEnvironment(["x64"], log));
         var source = ctx.CreateDummySource("kernel.cpp", "// source");
 
-        Assert.True(toolchain.TryCompileToObject(source, Path.Combine(ctx.TempDir, "k.o"), "x64", log));
+        Assert.True(toolchain.TryCompileToObject(
+            source, Path.Combine(ctx.TempDir, "k.o"), "x64", runsOnNativeStacks: false, log));
         Assert.True(toolchain.TryLinkSharedLibrary([Path.Combine(ctx.TempDir, "k.o")],
-            Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", log));
+            Path.Combine(ctx.TempDir, "mod_x64.dll"), "x64", runsOnNativeStacks: false, log));
 
         var compile = Assert.Single(
             ctx.Runner.Invocations, i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));
@@ -219,7 +222,8 @@ public class FreestandingNativeBuildTests
         Assert.Equal(ToolchainPreparationResult.Ready, toolchain.PrepareEnvironment([HostArchitecture], log));
         var source = ctx.CreateDummySource("kernel.cpp", "// source");
 
-        Assert.True(toolchain.TryCompileToObject(source, Path.Combine(ctx.TempDir, "k.o"), HostArchitecture, log));
+        Assert.True(toolchain.TryCompileToObject(
+            source, Path.Combine(ctx.TempDir, "k.o"), HostArchitecture, runsOnNativeStacks: false, log));
 
         var compile = Assert.Single(
             ctx.Runner.Invocations, i => i.Arguments.StartsWith("-c ", StringComparison.Ordinal));

@@ -35,6 +35,12 @@ internal readonly record struct CSharpExecutionPlan
     /// </summary>
     public TargetSharedMemoryPlan? TargetCheck { get; init; }
 
+    /// <summary>
+    /// The target GPUs whose cooperative capacity is checked after <see cref="TargetCheck"/>; empty for a kernel that
+    /// is not cooperative.
+    /// </summary>
+    public ImmutableArray<GpuArchitecture> CooperativeChecks { get; init; }
+
     /// <summary>Whether the kernel returns a value.</summary>
     public bool ReturnsValue => ReturnTypeName is not null;
 
@@ -71,7 +77,13 @@ internal readonly record struct CSharpExecutionPlan
         if (plan.CannotRunReason is null &&
             targetLimits.PlanSharedMemoryCheck(kernel.AllowsOversizedSharedMemory) is { } check)
         {
-            return plan with { TargetCheck = check };
+            return plan with
+            {
+                TargetCheck = check,
+                CooperativeChecks = kernel.IsCooperative
+                    ? targetLimits.PlanCooperativeChecks()
+                    : ImmutableArray<GpuArchitecture>.Empty
+            };
         }
 
         return plan;

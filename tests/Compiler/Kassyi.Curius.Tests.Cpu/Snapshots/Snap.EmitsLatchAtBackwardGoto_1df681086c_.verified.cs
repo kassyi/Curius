@@ -4,7 +4,7 @@
     // p -> __curius_id_3_p
     // __curius_warp_temp_0 -> __curius_warp_temp_0
     // i -> __curius_id_5_i
-    // __curius_warp_temp_2 -> __curius_warp_temp_2
+    // __curius_warp_temp_1 -> __curius_warp_temp_1
     public void LoweredMethod()
 {
     switch (__curius_state)
@@ -63,8 +63,8 @@
 
         case 6:
         {
-            __curius_ctx->__curius_warp_temp_2 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 4, "ReconvergenceGotoLoopThroughLoop.cs(24,48)");
-            __curius_ctx->result[__curius_ctx->t + 32 * (2 + 2 * __curius_ctx->p + __curius_ctx->i)] = __curius_ctx->__curius_warp_temp_2;
+            __curius_ctx->__curius_warp_temp_1 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 4, "ReconvergenceGotoLoopThroughLoop.cs(24,48)");
+            __curius_ctx->result[__curius_ctx->t + 32 * (2 + 2 * __curius_ctx->p + __curius_ctx->i)] = __curius_ctx->__curius_warp_temp_1;
             goto case 7;
         }
 
@@ -101,8 +101,8 @@
 
         case 11:
         {
-            var __curius_warp_temp_1 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 5, "ReconvergenceGotoLoopThroughLoop.cs(27,27)");
-            __curius_ctx->result[__curius_ctx->t + 192] = __curius_warp_temp_1;
+            var __curius_warp_temp_2 = __curius_warp_active_mask_read(__curius_root, __curius_ctx, 5, "ReconvergenceGotoLoopThroughLoop.cs(27,27)");
+            __curius_ctx->result[__curius_ctx->t + 192] = __curius_warp_temp_2;
             __curius_ctx->result[__curius_ctx->t + 224] = (uint)__curius_ctx->p;
             __curius_state = -1;
             return;

@@ -534,12 +534,12 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
     // Where the declarations of the out variables of a statement go: the list of the statements written so far, at the
     // position the statement starts; each declaration is inserted there, in the order of the calls.
     // [WHY] The declaration takes the scope C# gives the out variable of a statement: the block that holds the statement,
-    // or for the branch of an if without braces the block the printer gives it. When a nested scope of that block
-    // declares the name again (an input that C# rejects with CS0136), the declaration would widen the scope over it, and
-    // the statement is left to the syntax passes, which keep the declaration where the source has it. A lambda or local
-    // function of the block may declare the name again, and C# lets it shadow the out variable, so the names inside
-    // them are not read. Only the blocks and the branches of an if are rewritten (IrSplitLoweringPass.Descend); a
-    // statement with any other parent (a label, a switch section) is declined, so that its scope is never changed.
+    // or for the branch of an if or the body of a loop without braces the block IrSplitLoweringPass gives it, or all
+    // the sections of a switch for a statement of a section. When a nested scope of that block declares the name again
+    // (an input that C# rejects with CS0136), the declaration would widen the scope over it, and the statement is
+    // left to the syntax passes, which keep the declaration where the source has it. A lambda or local function of the
+    // block may declare the name again, and C# lets it shadow the out variable, so the names inside them are not read.
+    // A statement with any other parent (a label) is declined, so that its scope is never changed.
     // Known limit: only the block that holds the statement is read, not the blocks around it
     private struct OutDeclarationHead(
         ImmutableArray<StatementSyntax>.Builder output, int index, StatementSyntax statement)
@@ -572,20 +572,29 @@ internal sealed class IrLoweredSyntaxPrinter(IrSyntaxIndex index, LoweringTempNa
         private static HashSet<string>? NamesDeclaredBesides(StatementSyntax statement)
         {
             var names = new HashSet<string>();
-            if (statement.Parent is IfStatementSyntax or ElseClauseSyntax)
+            if (statement.Parent is IfStatementSyntax or ElseClauseSyntax or WhileStatementSyntax or DoStatementSyntax
+                or ForStatementSyntax or CommonForEachStatementSyntax)
             {
-                // A branch without braces gets a block of its own, so no name of the code around it is in that scope
+                // A branch or a body without braces gets a block of its own, so no name of the code around it is in
+                // that scope
                 return names;
             }
 
-            // Under a label or in a switch section the statement shares the scope of the statements around it, and a
-            // block the printer would write for it changes that scope: decline, also in a Release build
-            if (statement.Parent is not BlockSyntax block)
+            // The sections of a switch are one scope. Under a label the statement shares the scope of the statements
+            // around it, and a block the printer would write for it changes that scope: decline, also in a Release
+            // build
+            SyntaxNode? scope = statement.Parent switch
+            {
+                BlockSyntax block => block,
+                SwitchSectionSyntax section => section.Parent,
+                _ => null
+            };
+            if (scope is null)
             {
                 return null;
             }
 
-            foreach (var node in block.DescendantNodes(
+            foreach (var node in scope.DescendantNodes(
                          static node => node is not (AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax)))
             {
                 if (statement.FullSpan.Contains(node.FullSpan))

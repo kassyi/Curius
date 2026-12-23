@@ -30,10 +30,10 @@ internal static class CpuHostLaunchEmitter
     /// launcher (<see cref="TypedPointerLaunchEmitter"/>), as the CUDA dialect emits them.
     /// </summary>
     public static void WriteKernelMembers(SourceWriter writer, in KernelEmission kernel,
-        LauncherAccessibilities accessibilities, in TargetLimits targetLimits,
-        ManagedBarrierModel managedBarrierModel = ManagedBarrierModel.StateMachine)
+        LauncherAccessibilities accessibilities, in TargetLimits targetLimits)
     {
-        var useStack = managedBarrierModel == ManagedBarrierModel.Stack && kernel.Host.SupportsManagedStack;
+        // Set only where CpuModelChoice runs the kernel on stacks and its stack form was made
+        var useStack = kernel.Host.SupportsManagedStack;
         var managedSource = useStack ? kernel.ManagedStackSource : kernel.ManagedCSharpSource;
         // No copy for a kernel that runs as the user's method or not at all on the managed path (CURI0119)
         writer.AppendLineIf(managedSource.Length > 0, managedSource);

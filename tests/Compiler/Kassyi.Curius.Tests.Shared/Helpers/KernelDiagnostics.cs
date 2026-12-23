@@ -94,8 +94,15 @@ public static class KernelDiagnostics
     }
 
     /// <summary>Runs the analyzers and the generator on <paramref name="compilation"/> for <paramref name="dialect"/>.</summary>
+    /// <param name="compilation">The compilation.</param>
+    /// <param name="dialect">The dialect.</param>
+    /// <param name="additionalOptions">Build properties for the generator.</param>
+    /// <param name="parseOptions">
+    /// The parse options of the trees that the generator adds, when the trees of <paramref name="compilation"/> carry
+    /// features (every tree of a compilation has the same ones).
+    /// </param>
     public static async Task<KernelDiagnosticsRun> RunCompilationAsync(Compilation compilation, string dialect,
-        Dictionary<string, string>? additionalOptions = null)
+        Dictionary<string, string>? additionalOptions = null, CSharpParseOptions? parseOptions = null)
     {
         var options = new TestAnalyzerConfigOptionsProvider(dialect, additionalOptions);
 
@@ -107,7 +114,7 @@ public static class KernelDiagnostics
         GeneratorDriver driver = CSharpGeneratorDriver.Create(
             generators: [new GpuKernelGenerator().AsSourceGenerator()],
             additionalTexts: null,
-            parseOptions: new CSharpParseOptions(LanguageVersion.Preview),
+            parseOptions: parseOptions ?? new CSharpParseOptions(LanguageVersion.Preview),
             optionsProvider: options);
         driver.RunGeneratorsAndUpdateCompilation(compilation, out var output, out var generatorDiagnostics);
 
