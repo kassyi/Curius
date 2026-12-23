@@ -336,6 +336,164 @@ public class SplitAssignmentOrderDifferentialTests
             static (v, r, s) => K.LaunchCoalesceEmbeddedStatementWithMaskKernel(v, r, gridDimX: s.GridX,
                 blockDimX: s.BlockX)),
 
+        // Targets after one that stays in place, and elements of spans
+        ["RefConditionalBeforeAnIndexTheValueWrites"] = ValueResult(
+            nameof(K.RefConditionalBeforeAnIndexTheValueWritesKernel), 1205,
+            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalBeforeAnIndexTheValueWritesWithMask"] = ValueResult(
+            nameof(K.RefConditionalBeforeAnIndexTheValueWritesWithMaskKernel), 1205,
+            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalBeforeAnIndexItWrites"] = ValueResult(
+            nameof(K.RefConditionalBeforeAnIndexItWritesKernel), 1210,
+            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexItWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalBeforeAnIndexItWritesWithMask"] = ValueResult(
+            nameof(K.RefConditionalBeforeAnIndexItWritesWithMaskKernel), 1210,
+            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexItWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalOfLocalsBeforeAnIndexTheValueWrites"] = ValueResult(
+            nameof(K.RefConditionalOfLocalsBeforeAnIndexTheValueWritesKernel), 1205,
+            static (v, r, s) => K.LaunchRefConditionalOfLocalsBeforeAnIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMask"] = ValueResult(
+            nameof(K.RefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMaskKernel), 1205,
+            static (v, r, s) => K.LaunchRefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalBeforeAnIndexALaterTargetWrites"] = ValueResult(
+            nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesKernel), 1203,
+            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexALaterTargetWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalBeforeAnIndexALaterTargetWritesWithMask"] = ValueResult(
+            nameof(K.RefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel), 1203,
+            static (v, r, s) => K.LaunchRefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalReadsWhatALaterIndexWrites"] = ValueResult(
+            nameof(K.RefConditionalReadsWhatALaterIndexWritesKernel), 1051,
+            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalReadsWhatALaterIndexWritesWithMask"] = ValueResult(
+            nameof(K.RefConditionalReadsWhatALaterIndexWritesWithMaskKernel), 1051,
+            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalReadsWhatALaterIndexWritesBeforeTheValue"] = ValueResult(
+            nameof(K.RefConditionalReadsWhatALaterIndexWritesBeforeTheValueKernel), 1037,
+            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesBeforeTheValueKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMask"] = ValueResult(
+            nameof(K.RefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMaskKernel), 1037,
+            static (v, r, s) => K.LaunchRefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexTheValueWrites"] = ValueResult(
+            nameof(K.SpanIndexTheValueWritesKernel), 501,
+            static (v, r, s) => K.LaunchSpanIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexTheValueWritesWithMask"] = ValueResult(
+            nameof(K.SpanIndexTheValueWritesWithMaskKernel), 501,
+            static (v, r, s) => K.LaunchSpanIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexTheValueReads"] = ValueResult(
+            nameof(K.SpanIndexTheValueReadsKernel), 501,
+            static (v, r, s) => K.LaunchSpanIndexTheValueReadsKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexTheValueReadsWithMask"] = ValueResult(
+            nameof(K.SpanIndexTheValueReadsWithMaskKernel), 501,
+            static (v, r, s) => K.LaunchSpanIndexTheValueReadsWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexInAFunctionTheValueWrites"] = ValueResult(
+            nameof(K.SpanIndexInAFunctionTheValueWritesKernel), 501,
+            static (v, r, s) => K.LaunchSpanIndexInAFunctionTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanIndexInAFunctionTheValueWritesWithMask"] = ValueResult(
+            nameof(K.SpanIndexInAFunctionTheValueWritesWithMaskKernel), 501,
+            static (v, r, s) => K.LaunchSpanIndexInAFunctionTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalBeforeASpanIndexTheValueWrites"] = ValueResult(
+            nameof(K.RefConditionalBeforeASpanIndexTheValueWritesKernel), 1205,
+            static (v, r, s) => K.LaunchRefConditionalBeforeASpanIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefConditionalBeforeASpanIndexTheValueWritesWithMask"] = ValueResult(
+            nameof(K.RefConditionalBeforeASpanIndexTheValueWritesWithMaskKernel), 1205,
+            static (v, r, s) => K.LaunchRefConditionalBeforeASpanIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanElementsAfterARefCallTarget"] = ValueResult(
+            nameof(K.SpanElementsAfterARefCallTargetKernel), 735,
+            static (v, r, s) => K.LaunchSpanElementsAfterARefCallTargetKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanElementsAfterARefCallTargetWithMask"] = ValueResult(
+            nameof(K.SpanElementsAfterARefCallTargetWithMaskKernel), 735,
+            static (v, r, s) => K.LaunchSpanElementsAfterARefCallTargetWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanSetterIndexTheValueWrites"] = CellResult(
+            nameof(K.SpanSetterIndexTheValueWritesKernel), 9999,
+            static (v, r, s) => K.LaunchSpanSetterIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanSetterIndexTheValueWritesWithMask"] = CellResult(
+            nameof(K.SpanSetterIndexTheValueWritesWithMaskKernel), 9999,
+            static (v, r, s) => K.LaunchSpanSetterIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanIndexTheValueWrites"] = NullableResult(
+            nameof(K.CoalesceSpanIndexTheValueWritesKernel), 4999,
+            static (v, r, s) => K.LaunchCoalesceSpanIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanIndexTheValueWritesWithMask"] = NullableResult(
+            nameof(K.CoalesceSpanIndexTheValueWritesWithMaskKernel), 4999,
+            static (v, r, s) => K.LaunchCoalesceSpanIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanElementOfAValue"] = NullableResult(
+            nameof(K.CoalesceSpanElementOfAValueKernel), 30,
+            static (v, r, s) => K.LaunchCoalesceSpanElementOfAValueKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanElementOfAValueWithMask"] = NullableResult(
+            nameof(K.CoalesceSpanElementOfAValueWithMaskKernel), 30,
+            static (v, r, s) => K.LaunchCoalesceSpanElementOfAValueWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanFieldIndexTheValueWrites"] = CellResult(
+            nameof(K.CoalesceSpanFieldIndexTheValueWritesKernel), 4999,
+            static (v, r, s) => K.LaunchCoalesceSpanFieldIndexTheValueWritesKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["CoalesceSpanFieldIndexTheValueWritesWithMask"] = CellResult(
+            nameof(K.CoalesceSpanFieldIndexTheValueWritesWithMaskKernel), 4999,
+            static (v, r, s) => K.LaunchCoalesceSpanFieldIndexTheValueWritesWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["RefSpanElementAcrossAnArrayWrite"] = ValueResult(
+            nameof(K.RefSpanElementAcrossAnArrayWriteKernel), 501,
+            static (v, r, s) =>
+            {
+                Span<int> values = v;
+                K.LaunchRefSpanElementAcrossAnArrayWriteKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+            }),
+        ["RefSpanElementAcrossAnArrayWriteWithMask"] = ValueResult(
+            nameof(K.RefSpanElementAcrossAnArrayWriteWithMaskKernel), 501,
+            static (v, r, s) =>
+            {
+                Span<int> values = v;
+                K.LaunchRefSpanElementAcrossAnArrayWriteWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+            }),
+        ["RefSpanIndexTheValueWrites"] = ValueResult(
+            nameof(K.RefSpanIndexTheValueWritesKernel), 531,
+            static (v, r, s) =>
+            {
+                Span<int> values = v;
+                K.LaunchRefSpanIndexTheValueWritesKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+            }),
+        ["RefSpanIndexTheValueWritesWithMask"] = ValueResult(
+            nameof(K.RefSpanIndexTheValueWritesWithMaskKernel), 531,
+            static (v, r, s) =>
+            {
+                Span<int> values = v;
+                K.LaunchRefSpanIndexTheValueWritesWithMaskKernel(ref values, r, gridDimX: s.GridX, blockDimX: s.BlockX);
+            }),
+        ["SpanRewrittenByItsIndex"] = ValueResult(
+            nameof(K.SpanRewrittenByItsIndexKernel), 1,
+            static (v, r, s) => K.LaunchSpanRewrittenByItsIndexKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+        ["SpanRewrittenByItsIndexWithMask"] = ValueResult(
+            nameof(K.SpanRewrittenByItsIndexWithMaskKernel), 1,
+            static (v, r, s) => K.LaunchSpanRewrittenByItsIndexWithMaskKernel(v, r, gridDimX: s.GridX,
+                blockDimX: s.BlockX)),
+
         // A user-defined && or ||
         ["UserDefinedAndWritesIndex"] = TruthResult(
             nameof(K.UserDefinedAndWritesIndexKernel), 1200,
@@ -361,11 +519,13 @@ public class SplitAssignmentOrderDifferentialTests
     private static DifferentialCase CellResult(string kernel, int expected,
         Action<SplitAssignmentCell[], int[], LaunchShape> launch) => Result(kernel, expected, launch);
 
+    private static DifferentialCase NullableResult(string kernel, int expected,
+        Action<int?[], int[], LaunchShape> launch) => Result(kernel, expected, launch);
+
     private static DifferentialCase TruthResult(string kernel, int expected,
         Action<SplitAssignmentTruth[], int[], LaunchShape> launch) => Result(kernel, expected, launch);
 
-    private static DifferentialCase Result<T>(string kernel, int expected, Action<T[], int[], LaunchShape> launch)
-        where T : unmanaged =>
+    private static DifferentialCase Result<T>(string kernel, int expected, Action<T[], int[], LaunchShape> launch) =>
         new($"{nameof(SplitAssignmentOrderDifferentialKernels)}.{kernel}")
         {
             Shape = s_shape,

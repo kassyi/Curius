@@ -1810,6 +1810,45 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // A later target whose shuffle writes nothing the selection reads (SplitAssignmentOrderDifferentialTests,
     // RefConditionalBeforeALaterTargetSplit)
     [InlineData("((c ? ref a[0] : ref b[0]), b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    // The ref conditional gives the same variable after what follows it, so the index after it is bound
+    [InlineData("((c ? ref a[t] : ref b[t]), b[x], x) = (1, 2, Warp.ShuffleSync(0xFu, (x += 1) * 0, 0));", 0)]
+    [InlineData("((c ? ref a[t] : ref b[t]), b[x++], n) = (1, 2, Warp.ShuffleSync(0xFu, x, 0));", 0)]
+    [InlineData("((c ? ref a[t] : ref b[t]), b[x], b[Warp.ShuffleSync(0xFu, x++, 0)]) = (1, 2, 3);", 0)]
+    // The index after it writes what the condition reads, so neither is bound: the value moves in front of both, and
+    // must not read or write what they do. What it evaluates after its split stays behind them
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Warp.ShuffleSync(0xFu, 5, 0) + t);", 0)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (t, Warp.ShuffleSync(0xFu, 5, 0));", 0)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Warp.ShuffleSync(0xFu, t, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, t * 2 + Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (t * 2, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = x]) = (1, Warp.ShuffleSync(0xFu, x++, 0));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = 1]) = (1, Suspender(a));", 1)]
+    [InlineData("((t >= 0 ? ref a[0] : ref b[0]), b[t = b[0]]) = (1, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    [InlineData("(Slot(b, t), b[x = 1]) = (1, Warp.ShuffleSync(0xFu, 5, 0));", 1)]
+    // An element of a span: its index is bound, but the span itself is read after the split
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, (t += 1) * 0, 0), 1);", 0)]
+    [InlineData("(v[t], x) = (Warp.ShuffleSync(0xFu, (v = w)[0], 0), 1);", 1)]
+    [InlineData("(v[t], b[(v = w)[0]], b[Warp.ShuffleSync(0xFu, 0, 0)]) = (1, 2, 3);", 1)]
+    [InlineData("(v[(v = w)[0]], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 1)]
+    [InlineData("(v[(v = w).Length - 1], x) = (Warp.ShuffleSync(0xFu, 5, 0), 1);", 0)]
+    [InlineData("(v[Warp.ShuffleSync(0xFu, (v = w)[0], 0)], x) = (1, 2);", 1)]
+    [InlineData("(v[Warp.ShuffleSync(0xFu, t, 0)], x) = (1, (v = w)[0]);", 0)]
+    [InlineData("(w[t], x) = (Warp.ShuffleSync(0xFu, (v = w)[0], 0), 1);", 0)]
+    // A span with another name: a write to an element, or a span passed by value, leaves it alone. Only an assignment
+    // of a span and a ref argument can write it
+    [InlineData("(alias[t], x) = (Fill(a), 1);", 0)]
+    [InlineData("(alias[t], x) = (Fill(a) + (a[t] = 3), 1);", 0)]
+    [InlineData("(alias[t], x) = (FillSpan(alias) + Suspender(a), 1);", 0)]
+    [InlineData("(alias[t], x) = (Warp.ShuffleSync(0xFu, (alias = w)[0], 0), 1);", 1)]
+    [InlineData("(alias[t], x) = (Refill(ref alias) + Suspender(a), 1);", 1)]
+    [InlineData("(alias[t], x) = (Refill(ref v) + Suspender(a), 1);", 1)]
+    [InlineData("spans[t].N ??= Suspender(a);", 0)]
+    [InlineData("spans[t].N ??= (spans = cells)[0].X + Suspender(a);", 1)]
+    [InlineData("(Slot(a, t), v[x], b[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2, 3);", 0)]
+    [InlineData("(Slot(a, t), v[x], b[Warp.ShuffleSync(0xFu, x++, 0)]) = (1, 2, 3);", 1)]
+    [InlineData("(Slot(a, t), v[Warp.ShuffleSync(0xFu, t, 0)]) = (1, 2);", 0)]
+    [InlineData("(Slot(a, t), v[Warp.ShuffleSync(0xFu, (v = w)[0], 0)]) = (1, 2);", 1)]
     [Scenario(TestScenario.SadPath)]
     public async Task FrameUnholdableSplit_SplitAfterASelectedTargetOnTheStateMachine_IsReported(string statement,
         int expectedCount)
@@ -1947,6 +1986,7 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     // A kernel with one statement whose target or value holds a split
     private static string SplitTargetSource(string statement, bool readsMask) => $$"""
         #nullable enable
+        using System;
         using System.Runtime.CompilerServices;
         using Kassyi.Curius.Core;
 
@@ -2006,13 +2046,36 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             private static ref int Slot(int[] cells, int i) => ref cells[i];
 
             [GpuDeviceFunction]
+            private static int Fill(int[] cells)
+            {
+                cells[ThreadIndex.X] = 3;
+                Gpu.SyncThreads();
+                return 1;
+            }
+
+            [GpuDeviceFunction]
+            private static int FillSpan(Span<int> span)
+            {
+                span[ThreadIndex.X] = 3;
+                return 1;
+            }
+
+            [GpuDeviceFunction]
+            private static int Refill(ref Span<int> span)
+            {
+                span = span.Slice(1);
+                return 1;
+            }
+
+            [GpuDeviceFunction]
             private static ref Cell CellOf(Cell[] cells, int i) => ref cells[i];
 
             [GpuDeviceFunction]
             private static ref Truth TruthOf(Truth[] truths, int i) => ref truths[i];
 
             [GpuKernel]
-            public static void Pick(int[] a, int[] b, int[,] grid, Cell[] cells, Truth[] truths)
+            public static void Pick(int[] a, int[] b, int[,] grid, Cell[] cells, Truth[] truths, Span<int> v,
+                Span<int> w, Span<Cell> spans, ref Span<int> alias)
             {
                 {{(readsMask ? "if (Warp.ActiveMask() == 0u) { return; }" : "")}}
                 int t = ThreadIndex.X;

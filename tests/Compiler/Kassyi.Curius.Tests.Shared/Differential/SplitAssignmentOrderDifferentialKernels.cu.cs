@@ -1,12 +1,18 @@
 #nullable enable
+using System;
 using Kassyi.Curius.Core;
 
 namespace Kassyi.Curius.Tests.Shared.Differential;
 
-/// <summary>A struct with a field that <c>??=</c> assigns.</summary>
+/// <summary>A struct with a field that <c>??=</c> assigns and a setter that a deconstruction calls.</summary>
 public struct SplitAssignmentCell
 {
     public int? N;
+
+    public int Doubled
+    {
+        set => N = value * 2;
+    }
 }
 
 /// <summary>
@@ -74,6 +80,22 @@ public static partial class SplitAssignmentOrderDifferentialKernels
 
     [GpuDeviceFunction]
     public static ref int Slot(int[] values, int i) => ref values[i];
+
+    [GpuDeviceFunction]
+    public static int StoreElement(Span<int> values, int i, int value)
+    {
+        values[i] = value;
+        return value;
+    }
+
+    [GpuDeviceFunction]
+    public static int FillSpan(Span<int> values, int t)
+    {
+        int i = t;
+        int x;
+        (values[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
+        return x;
+    }
 
     [GpuDeviceFunction]
     public static (int, int) PairOf(int t)
@@ -1161,5 +1183,463 @@ public static partial class SplitAssignmentOrderDifferentialKernels
         int i = t;
         truths[i] = MakeTruth(1, i += 32) && SuspendTruth(2);
         result[t] = truths[t].Value * 100 + truths[t + 32].Value;
+    }
+
+    // A ref conditional that the split cannot change stays in place, and the index after it is read before the value
+    // writes it: result[t] is the 1, values[t] the 2, values[t + 32] keeps its 0 and x is 5
+    [GpuKernel]
+    public static void RefConditionalBeforeAnIndexTheValueWritesKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        bool c = t >= 0;
+        int i = t;
+        int x;
+        ((c ? ref result[t] : ref values[t]), values[i], x) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
+        result[t] = result[t] * 1000 + values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalBeforeAnIndexTheValueWritesWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        bool c = t >= 0;
+        int i = t;
+        int x;
+        ((c ? ref result[t] : ref values[t]), values[i], x) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
+        result[t] = result[t] * 1000 + values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    // The index after the ref conditional writes its variable, which the value reads: x is t + 1
+    [GpuKernel]
+    public static void RefConditionalBeforeAnIndexItWritesKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        bool c = t >= 0;
+        int i = t;
+        int x;
+        ((c ? ref result[t] : ref values[t]), values[i++], x) = (1, 2, Warp.ShuffleSync(Full, i, t));
+        result[t] = result[t] * 1000 + values[t] * 100 + (x - t) * 10;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalBeforeAnIndexItWritesWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        bool c = t >= 0;
+        int i = t;
+        int x;
+        ((c ? ref result[t] : ref values[t]), values[i++], x) = (1, 2, Warp.ShuffleSync(Full, i, t));
+        result[t] = result[t] * 1000 + values[t] * 100 + (x - t) * 10;
+    }
+
+    // The ref conditional names locals
+    [GpuKernel]
+    public static void RefConditionalOfLocalsBeforeAnIndexTheValueWritesKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        bool c = t >= 0;
+        int i = t, x = 0, y = 0;
+        int z;
+        ((c ? ref x : ref y), values[i], z) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
+        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + z;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalOfLocalsBeforeAnIndexTheValueWritesWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        bool c = t >= 0;
+        int i = t, x = 0, y = 0;
+        int z;
+        ((c ? ref x : ref y), values[i], z) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
+        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + z;
+    }
+
+    // The split stands in a target after the index, and writes its variable
+    [GpuKernel]
+    public static void RefConditionalBeforeAnIndexALaterTargetWritesKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        bool c = t >= 0;
+        int i = t, x = 0, y = 0;
+        ((c ? ref x : ref y), values[i], result[Warp.ShuffleSync(Full, (i += 32) * 0, t) + t]) = (1, 2, 3);
+        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + result[t];
+    }
+
+    [GpuKernel]
+    public static void RefConditionalBeforeAnIndexALaterTargetWritesWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        bool c = t >= 0;
+        int i = t, x = 0, y = 0;
+        ((c ? ref x : ref y), values[i], result[Warp.ShuffleSync(Full, (i += 32) * 0, t) + t]) = (1, 2, 3);
+        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + result[t];
+    }
+
+    // The index after the ref conditional writes what the condition reads, so both stay where they stand; the shuffle
+    // reads and writes neither
+    [GpuKernel]
+    public static void RefConditionalReadsWhatALaterIndexWritesKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t, x = 0, y = 0;
+        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x * 1000 + y * 5000 + values[t + 32] * 10 + (i - t) / 32;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalReadsWhatALaterIndexWritesWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t, x = 0, y = 0;
+        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t));
+        result[t] = x * 1000 + y * 5000 + values[t + 32] * 10 + (i - t) / 32;
+    }
+
+    // The value reads the variable after its split, so it gets what the index wrote
+    [GpuKernel]
+    public static void RefConditionalReadsWhatALaterIndexWritesBeforeTheValueKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t, x = 0, y = 0;
+        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t) + i);
+        result[t] = x * 1000 + y * 5000 + values[t + 32] - t;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalReadsWhatALaterIndexWritesBeforeTheValueWithMaskKernel(int[] values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t, x = 0, y = 0;
+        ((i >= 0 ? ref x : ref y), values[i = t + 32]) = (1, Warp.ShuffleSync(Full, 5, t) + i);
+        result[t] = x * 1000 + y * 5000 + values[t + 32] - t;
+    }
+
+    // An element of a span: the index is read before the value writes it, and the span is the same after the split
+    [GpuKernel]
+    public static void SpanIndexTheValueWritesKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        int x;
+        (values[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    [GpuKernel]
+    public static void SpanIndexTheValueWritesWithMaskKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        int x;
+        (values[i], x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    // The index writes its variable, which the value reads: x is t + 1
+    [GpuKernel]
+    public static void SpanIndexTheValueReadsKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        int x;
+        (values[i++], x) = (5, Warp.ShuffleSync(Full, i, t));
+        result[t] = values[t] * 100 + (x - t);
+    }
+
+    [GpuKernel]
+    public static void SpanIndexTheValueReadsWithMaskKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        int x;
+        (values[i++], x) = (5, Warp.ShuffleSync(Full, i, t));
+        result[t] = values[t] * 100 + (x - t);
+    }
+
+    // The span is a parameter of a device function that suspends
+    [GpuKernel]
+    public static void SpanIndexInAFunctionTheValueWritesKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x = FillSpan(values, t);
+        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    [GpuKernel]
+    public static void SpanIndexInAFunctionTheValueWritesWithMaskKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x = FillSpan(values, t);
+        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    // The element of a span stands after a ref conditional
+    [GpuKernel]
+    public static void RefConditionalBeforeASpanIndexTheValueWritesKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        bool c = t >= 0;
+        int i = t, x = 0, y = 0;
+        int z;
+        ((c ? ref x : ref y), values[i], z) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
+        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + z;
+    }
+
+    [GpuKernel]
+    public static void RefConditionalBeforeASpanIndexTheValueWritesWithMaskKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        bool c = t >= 0;
+        int i = t, x = 0, y = 0;
+        int z;
+        ((c ? ref x : ref y), values[i], z) = (1, 2, Warp.ShuffleSync(Full, (i += 32) * 0 + 5, t));
+        result[t] = x * 1000 + y * 5000 + values[t] * 100 + values[t + 32] * 10 + z;
+    }
+
+    // A call selects the first target, and the splits of the last one leave the call and both span elements alone
+    [GpuKernel]
+    public static void SpanElementsAfterARefCallTargetKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        (Slot(result, t), values[t], values[Warp.ShuffleSync(Full, t, t) + 32]) = (7, 3, 5);
+        result[t] = result[t] * 100 + values[t] * 10 + values[t + 32];
+    }
+
+    [GpuKernel]
+    public static void SpanElementsAfterARefCallTargetWithMaskKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        (Slot(result, t), values[t], values[Warp.ShuffleSync(Full, t, t) + 32]) = (7, 3, 5);
+        result[t] = result[t] * 100 + values[t] * 10 + values[t + 32];
+    }
+
+    // A setter that an element of a span receives
+    [GpuKernel]
+    public static void SpanSetterIndexTheValueWritesKernel(Span<SplitAssignmentCell> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        int x;
+        (cells[i].Doubled, x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1) * x;
+    }
+
+    [GpuKernel]
+    public static void SpanSetterIndexTheValueWritesWithMaskKernel(Span<SplitAssignmentCell> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        int x;
+        (cells[i].Doubled, x) = ((i += 32) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1) * x;
+    }
+
+    // ??= of an element of a span: the first store takes the index before the value writes it
+    [GpuKernel]
+    public static void CoalesceSpanIndexTheValueWritesKernel(Span<int?> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        cells[i] ??= (i += 32) * 0 + Warp.ShuffleSync(Full, 5, t);
+        result[t] = (cells[t] ?? -1) * 1000 + (cells[t + 32] ?? -1);
+    }
+
+    [GpuKernel]
+    public static void CoalesceSpanIndexTheValueWritesWithMaskKernel(Span<int?> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        cells[i] ??= (i += 32) * 0 + Warp.ShuffleSync(Full, 5, t);
+        result[t] = (cells[t] ?? -1) * 1000 + (cells[t + 32] ?? -1);
+    }
+
+    // The value does not run for an element that is not null
+    [GpuKernel]
+    public static void CoalesceSpanElementOfAValueKernel(Span<int?> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int k = 0;
+        cells[t * 2] = 3;
+        cells[t * 2] ??= (k = 1) + Warp.ShuffleSync(Full, 5, t);
+        result[t] = (cells[t * 2] ?? 0) * 10 + k;
+    }
+
+    [GpuKernel]
+    public static void CoalesceSpanElementOfAValueWithMaskKernel(Span<int?> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int k = 0;
+        cells[t * 2] = 3;
+        cells[t * 2] ??= (k = 1) + Warp.ShuffleSync(Full, 5, t);
+        result[t] = (cells[t * 2] ?? 0) * 10 + k;
+    }
+
+    // A field of an element of a span
+    [GpuKernel]
+    public static void CoalesceSpanFieldIndexTheValueWritesKernel(Span<SplitAssignmentCell> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        cells[i].N ??= (i += 32) * 0 + Warp.ShuffleSync(Full, 5, t);
+        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1);
+    }
+
+    [GpuKernel]
+    public static void CoalesceSpanFieldIndexTheValueWritesWithMaskKernel(Span<SplitAssignmentCell> cells, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        cells[i].N ??= (i += 32) * 0 + Warp.ShuffleSync(Full, 5, t);
+        result[t] = (cells[t].N ?? -1) * 1000 + (cells[t + 32].N ?? -1);
+    }
+
+    // The span is a ref parameter: the value writes an array and suspends, which leaves the span alone
+    [GpuKernel]
+    public static void RefSpanElementAcrossAnArrayWriteKernel(ref Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        (values[t], x) = (StoreSync(result, t, 3), 1);
+        result[t] = values[t] * 100 + x;
+    }
+
+    [GpuKernel]
+    public static void RefSpanElementAcrossAnArrayWriteWithMaskKernel(ref Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        (values[t], x) = (StoreSync(result, t, 3), 1);
+        result[t] = values[t] * 100 + x;
+    }
+
+    // The value writes the index and another element of the span, which it passes by value
+    [GpuKernel]
+    public static void RefSpanIndexTheValueWritesKernel(ref Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int i = t;
+        int x;
+        (values[i], x) = (StoreElement(values, i += 32, 3) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    [GpuKernel]
+    public static void RefSpanIndexTheValueWritesWithMaskKernel(ref Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = t;
+        int x;
+        (values[i], x) = (StoreElement(values, i += 32, 3) * 0 + Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = values[t] * 100 + values[t + 32] * 10 + x;
+    }
+
+    // The index writes the span that is read before it: result[t] keeps its 0
+    [GpuKernel]
+    public static void SpanRewrittenByItsIndexKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        int x;
+        (values[(values = result).Length * 0 + t], x) = (Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = result[t] * 10 + x;
+    }
+
+    [GpuKernel]
+    public static void SpanRewrittenByItsIndexWithMaskKernel(Span<int> values, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int x;
+        (values[(values = result).Length * 0 + t], x) = (Warp.ShuffleSync(Full, 5, t), 1);
+        result[t] = result[t] * 10 + x;
     }
 }
