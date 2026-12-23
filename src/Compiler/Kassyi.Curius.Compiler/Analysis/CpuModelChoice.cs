@@ -33,6 +33,12 @@ internal static class CpuModelChoice
         "this build has no native CPU stacks (they need a Windows or x86-64 Linux target, and x64 when " +
         "AddressSanitizer is on under Windows)";
 
+    // [WHY] Every device function asks for the decision of each kernel that reaches it, and a decision walks all that
+    // its kernel reaches: without the cache the work grows with functions x kernels x calls. A build has one set of
+    // models, so the outer dictionary stays small
+    private static readonly ConcurrentDictionary<(CpuBarrierModels Models, CpuPath Path, CpuAnalysisStage Stage),
+        PerCompilationSymbolCache<IMethodSymbol, CpuModelDecision>> s_kernelDecisions = new();
+
     /// <summary>
     /// What is asked of <paramref name="method"/> on <paramref name="path"/>, and whether its own attribute asks. A
     /// device function has no attribute of its own to ask with.
@@ -200,6 +206,20 @@ internal static class CpuModelChoice
     }
 
     private static CpuModelDecision DecideKernel(
+        GpuMember kernel,
+        CpuBarrierModels models,
+        CpuPath path,
+        CpuAnalysisStage stage)
+    {
+        var decisions = s_kernelDecisions
+            .GetOrAdd((models, path, stage), static _ => new())
+            .For(kernel.Model.Compilation);
+        return decisions.TryGetValue(kernel.Method, out var known)
+            ? known
+            : decisions.GetOrAdd(kernel.Method, ComputeKernelDecision(kernel, models, path, stage));
+    }
+
+    private static CpuModelDecision ComputeKernelDecision(
         GpuMember kernel,
         CpuBarrierModels models,
         CpuPath path,
