@@ -2454,6 +2454,109 @@
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.PatternVariableKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingStatementKernel", kind: "Kernel", count: 1}
 - {file: "Differential/IterationVariableReceiverKernels.cu.cs", method: "IterationVariableReceiverKernels.UsingVariableKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptCounter.Bump", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptCounter.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptCounter.Bump", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.AfterSuspendChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.AfterSuspendTakenChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.AliasChangeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.BackEdgeChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.Broadcast", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.ForeachRefChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.Inc", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.Inc", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.Inc", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.RefLocalArgChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.RefLocalChainChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.RefLocalChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.RefLocalCondChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.RefLocalFieldChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterAliasKernels.RefLocalItemChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.AssignChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.CompoundChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.CondIndexChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.CondRefArgChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.CondValueChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.DeconstructChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.ElementChangeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.FieldChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.ForwardChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.GetterChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc2", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc2", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Inc2", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", unsupported: "NativePlain:IrLocalDeclaration/Ref", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncVia", unsupported: "NativePlain:IrVariableReference/RefLocal", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.IncrementChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.ItemFieldChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.ItemFieldRefChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.ItemSetterChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.ItemWholeChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.MethodChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.NestedArrayChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.NestedChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.OutArgChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.RefArgChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.RefTernaryChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Set", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Set", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.Set", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterElementKernels.WholeCellsChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.ActiveMaskInABranch", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.ActiveMaskKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Add", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.AdvanceByReference", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.AdvanceByReference", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.AdvanceByReference", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Boxed", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.BufferBesideSpan", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.BufferBesideSpanKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.CalledInLoop", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.CalleeSuspends", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.ChangeOwnCopy", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Constructed", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.IncrementAroundABarrier", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.NestedRefStruct", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.NestedRefStructKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.PassOn", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.Reset", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.SpanBesideValues", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.SpanBesideValuesKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.SuspendingCalleeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.SuspendsInAnArgument", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.TwoParameters", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterMixedKernels.WholeValueKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.BufAssignChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.BufDerefChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.BufIncrementChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.BufPlusChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.BufRefArgChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.BufRefLocalChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.BufferChangeKernel", kind: "Kernel", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.ByPtr", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.ByPtr", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.CondBufChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.Inc", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.Inc", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.Inc", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.PointerArgChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.PointerChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.PointerCopyChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.PtrArrowCallChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.PtrArrowChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptParameterPointerKernels.PtrElemChange", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptReader.Advance", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptReader.Advance", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptReader.Sum", kind: "DeviceFunction", count: 1}
+- {file: "Differential/KeptParameterKernels.cu.cs", method: "KeptReader.Sum", reason: "OpaqueNode", detail: "UnsupportedOperation/ElementAccessExpression", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.ActiveMaskAfterALabeledBreak", kind: "Kernel", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.BarrierInTheOuterBodyOnly", kind: "Kernel", count: 1}
 - {file: "Differential/LabeledJumpDifferentialKernels.cu.cs", method: "LabeledJumpDifferentialKernels.BarrierLabeledKernel", kind: "Kernel", count: 1}
@@ -9928,6 +10031,7 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ItemField", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ItemSetter", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.ItemWhole", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.LibraryFill", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Method", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.Nested", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.NestedArray", kind: "SuspendingDeviceFunction", count: 1}
@@ -9951,7 +10055,11 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanLocal", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanLocalArg", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SpanSlice", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.SuspendingCallee", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "ChangedParameterPartKernels.WholeCells", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Add", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Add", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartCounter.Bump", unsupported: "NativePlain:IrIncrement/-", count: 1}
@@ -9971,6 +10079,7 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.Inc2", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncAndSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", kind: "DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", reason: "UnsupportedForm", detail: "NativePlain:IrLocalDeclaration/Ref", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "PartHelpers.IncVia", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
@@ -10010,6 +10119,8 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AfterSync", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AliasAfter", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.AssignSuspend", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.CallAfterConditionalSuspend", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.CallAfterSuspend", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldElem", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldForeach", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.HoldLocal", kind: "SuspendingDeviceFunction", count: 1}
@@ -10041,6 +10152,8 @@
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadSlice", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadSpan", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReadSpanArg", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReceiverAfterConditionalSuspend", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.ReceiverAfterSuspend", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanCond", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanElem", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/CrossBarrierParameterPartKernels.cu.cs", method: "UnchangedParameterPartKernels.SpanFillP", kind: "SuspendingDeviceFunction", count: 1}
@@ -10244,6 +10357,49 @@
 - {file: "TestCases/Analyzers/BarrierUsage/InterproceduralUniformityKernels.cu.cs", method: "InterproceduralUniformityKernels.SyncThrough", kind: "SuspendingDeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/InterproceduralUniformityKernels.cu.cs", method: "InterproceduralUniformityKernels.UnrolledBodyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/InterproceduralUniformityKernels.cu.cs", method: "InterproceduralUniformityKernels.UnsplitBodyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.NestedValueAssigned", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.SpanAssignedInACopy", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueAssigned", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueAssignedByReference", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "KeptParameterFunctions.ValueAssignedInAMethod", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.KernelParameter", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.KernelParameterWithoutASpan", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.NestedSpanAssigned", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAndValueAssigned", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAssigned", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAssignedByReference", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAssignedInAMethod", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAssignedInAMethodOfAMethod", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanAssignedThroughARefLocal", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.SpanFieldPassedByReference", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.ValueBesideARefField", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "LostParameterKernels.WholeValueAssigned", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Consume", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Consume", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Consume", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Consume", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Move", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Move", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.Move", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.MoveAndConsume", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.MoveAndConsume", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.MoveAndConsume", unsupported: "NativePlain:IrCall/DeviceFunction", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursor.MoveAndConsume", unsupported: "NativePlain:IrVariableReference/ImplicitThisNotField", count: 2}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeByReference", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeByReference", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeByReference", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeByReference", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeCopy", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeSpan", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeSpan", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeSpan", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.ConsumeSpan", unsupported: "NativePlain:IrCall/TargetNull", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.MoveByReference", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.MoveByReference", reason: "UnsupportedForm", detail: "NativePlain:IrCall/DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/BarrierUsage/KeptRefStructParameterKernels.cu.cs", method: "SpanCursorFunctions.MoveByReference", unsupported: "NativePlain:IrCall/DeviceFunction", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KernelParameterRefStructKernels.cu.cs", method: "KernelParameterRefStructKernels.KernelWithInParam", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KernelParameterRefStructKernels.cu.cs", method: "KernelParameterRefStructKernels.KernelWithOutParam", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/BarrierUsage/KernelParameterRefStructKernels.cu.cs", method: "KernelParameterRefStructKernels.KernelWithRefParam", kind: "Kernel", count: 1}
@@ -12367,6 +12523,16 @@
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterPathConsumer.cs", method: "ParameterPathKernels.ReadKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/ParameterlessDirectConsumer.cs", method: "ConsumerKernels.CountKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteConsumer.cs", method: "PartWriteKernels.ChangePart", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteConsumer.cs", method: "PartWriteKernels.PartKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteConsumer.cs", method: "PartWriteKernels.ReadPart", kind: "SuspendingDeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", reason: "UnsupportedForm", detail: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", unsupported: "NativePlain:IrCompoundAssignment/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.AddFirst", unsupported: "NativePlain:IrPropertyReference/Other", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "TestCases/Diagnostics/CrossAssembly/PartWriteLibrary.cs", method: "LibParts.Increment", unsupported: "NativePlain:IrIncrement/-", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/PlainRefMemberConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionIteratorConsumer.cs", method: "ConsumerKernels.ConvertKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Diagnostics/CrossAssembly/RefStructConversionIteratorConsumer.cs", method: "ConsumerKernels.Converted", kind: "Iterator", count: 1}
