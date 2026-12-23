@@ -96,7 +96,7 @@ internal static class CrossBarrierChecks
     /// </summary>
     internal static void ValidateCrossBarrierLocals(KernelBarrierScan scan)
     {
-        var locals = CrossBarrierLocals.Find(scan);
+        var locals = CrossBarrierLocals.Find(scan.Method, scan.SemanticModel, scan.Flow);
         if (locals.IsEmpty)
         {
             return;
@@ -117,7 +117,8 @@ internal static class CrossBarrierChecks
         }
 
         var models = CpuBarrierModels.Read(scan.Context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (CpuModelChoice.FindStateMachineReason(method, scan.Method, scan.SemanticModel, models) is not { } reason)
+        if (CpuModelChoice.FindStateMachineReason(
+                method, scan.Method, scan.SemanticModel, models, CpuAnalysisStage.Source) is not { } reason)
         {
             return;
         }
@@ -130,14 +131,14 @@ internal static class CrossBarrierChecks
                     CuriusDiagnostics.CrossBarrierRefStructProhibited,
                     finding.Location,
                     finding.Name,
-                    StackOnlyExecution.FormatRefStructReason(method, reason, models));
+                    StackOnlyExecution.FormatRefStructReason(method, reason));
             }
             else
             {
                 scan.Context.ReportDiagnostic(
                     CuriusDiagnostics.CrossBarrierLocalPointerProhibited,
                     finding.Location,
-                    StackOnlyExecution.FormatLocalPointerReason(method, reason, models));
+                    StackOnlyExecution.FormatLocalPointerReason(method, reason));
             }
         }
     }

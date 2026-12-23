@@ -26,7 +26,7 @@ internal record struct GeneratorConfig(
     /// <summary>
     /// The execution model for block barriers on the managed CPU path (<c>CuriusManagedBarrierModel</c>).
     /// </summary>
-    public ManagedBarrierModel ManagedBarrierModel { get; init; } = ManagedBarrierModel.StateMachine;
+    public ManagedBarrierModel ManagedBarrierModel { get; init; }
 
     /// <summary>Whether <c>CuriusTargetDialect</c> selects the CUDA dialect; any other value selects the C++ dialect.</summary>
     public readonly bool IsCuda => TranspilerDialects.IsCuda(TargetDialect);
@@ -35,7 +35,16 @@ internal record struct GeneratorConfig(
     public NativeBarrierModel NativeBarrierModel { get; init; }
 
     /// <summary>The barrier models of both CPU paths and whether this dialect builds them.</summary>
-    public readonly CpuBarrierModels Models => new(NativeBarrierModel, ManagedBarrierModel, !IsCuda);
+    public readonly CpuBarrierModels Models =>
+#pragma warning disable RS0030 // Hands the project switches to the predicate as one value
+        new(NativeBarrierModel, ManagedBarrierModel, !IsCuda)
+#pragma warning restore RS0030
+        {
+            NativeStacksAvailable = NativeStacksAvailable
+        };
+
+    /// <summary>Whether every native target of the build has CPU stacks (<c>CuriusNativeStacksAvailable</c>).</summary>
+    public bool NativeStacksAvailable { get; init; }
 
     /// <summary>
     /// The optional per-stack reservation size in bytes (<c>CuriusNativeStackBytes</c>), or <see langword="null"/>
@@ -44,11 +53,13 @@ internal record struct GeneratorConfig(
     public uint? NativeStackBytes { get; init; }
 
     /// <summary>
-    /// Whether the native C++ module runs the GPU threads of a block on their own stacks
-    /// (<c>CuriusNativeBarrierModel=Stack</c> on a C++ dialect). The CUDA dialect never does: the generator does not
-    /// even translate the stack form then.
+    /// Whether the project switch asks the native C++ module to run the GPU threads of a block on their own stacks
+    /// (<c>CuriusNativeBarrierModel=Stack</c> on a C++ dialect). A module also does when a kernel was written in its
+    /// stack form (<c>NativeModuleAssembler.DecideRunsOnNativeStacks</c>).
     /// </summary>
+#pragma warning disable RS0030 // The project switch alone, for the module that keeps the stack runtime under it
     public readonly bool RunsOnNativeStacks => !IsCuda && NativeBarrierModel == NativeBarrierModel.Stack;
+#pragma warning restore RS0030
 
     /// <summary>The generated class that holds the prelude source shared by every kernel.</summary>
     public readonly string SharedPreludeClassName => $"CuriusShared{TargetDialect}Prelude";
