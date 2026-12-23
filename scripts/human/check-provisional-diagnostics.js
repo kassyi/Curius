@@ -62,9 +62,10 @@ function findProblems(before, after, closing, stateOf) {
     return problems;
 }
 
-// The self-test replaces it
+// The self-test replaces both
 let gh = args =>
     execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+let lookUp = lookUpClosing;
 
 // The text of the list at a commit, or null when the commit has no such file
 function readList(repo, ref) {
@@ -89,7 +90,7 @@ function readState(repo, issue) {
 // The issues of this repository that the merge closes: those GitHub links to the body, and those a commit message names
 // with a closing keyword.
 function readClosing(repo, number) {
-    const pr = lookUpClosing(repo, number);
+    const pr = lookUp(repo, number);
     if (!pr.complete) throw new Error(`#${number} has more commits or closing links than one request reads.`);
     const own = pr.repo.toLowerCase();
     const keys = new Set(pr.closing.map(issue => `${issue.repo.toLowerCase()}#${issue.number}`));
@@ -151,11 +152,23 @@ function checkAllIssues(repo, apply) {
     return [...readDefaultList(repo)].flatMap(issue => checkClosedIssue(repo, issue, apply));
 }
 
+// Prints the problems; returns the exit code
+function report(problems) {
+    if (problems.length === 0) return 0;
+    console.log(problems.join('\n'));
+    return 1;
+}
+
 function selfTest() {
-    // Answers gh from a table: the lists by ref, the merge parents, and the states of the issues in the order of the calls
-    const withGh = (answers, run) => {
+    // Answers gh from a table: the lists by ref, the merge parents, and the states of the issues in the order of the calls.
+    // closing answers lookUp; without it a call is an error.
+    const withGh = (answers, run, closing) => {
         const calls = [];
-        const real = gh;
+        const real = { gh, lookUp };
+        lookUp = () => {
+            if (closing === undefined) throw new Error('The closing issues are not needed here.');
+            return { repo: 'o/n', complete: true, closing: [], commits: [], ...closing };
+        };
         gh = args => {
             const url = args.find(arg => arg.startsWith('repos/')) ?? args.slice(0, 3).join(' ');
             calls.push(url);
@@ -166,12 +179,27 @@ function selfTest() {
         try {
             return { result: run(), calls };
         } finally {
-            gh = real;
+            ({ gh, lookUp } = real);
         }
     };
     const pull = { base: { ref: 'main', repo: { default_branch: 'main' } }, head: { sha: 'new' } };
     const oldMerge = { sha: 'm', parents: [{ sha: 'b' }, { sha: 'old' }] };
     const entry = '- name: A\n  issue: 5\n';
+    // A whole check of pull request 1: the lists of the default branch and of the merge result, and what the merge closes
+    const checkMerge = (before, after, closing, issue = { state: 'open' }) => {
+        const answers = {
+            '/pulls/1': pull,
+            '/pull/1/merge': { sha: 'm', parents: [{ sha: 'b' }, { sha: 'new' }] },
+            '/issues/5': issue,
+        };
+        // The branch has the merge result as its own list; null is a commit without the file
+        for (const [ref, list] of [['main', before], ['b', before], ['new', after], ['m', after]]) {
+            if (list !== null) answers[`?ref=${ref}`] = list;
+        }
+        if (issue === null) delete answers['/issues/5'];
+        return withGh(answers, () => checkPullRequest('o/n', 1), closing).result;
+    };
+    const closes5 = { closing: [{ repo: 'O/N', number: 5 }] };
     const set = (...numbers) => new Set(numbers);
     const problems = (before, after, closing, open) =>
         findProblems(before, after, closing, issue => (open.includes(issue) ? 'OPEN' : 'CLOSED'));
@@ -214,6 +242,36 @@ function selfTest() {
                 const answers = { '/pulls/1': pull, '/pull/1/merge': oldMerge, [ref]: entry };
                 assert.throws(() => withGh(answers, () => checkPullRequest('o/n', 1)), /not up to date/);
             }
+        },
+        'a pull request that closes the issue and removes the entry passes': () =>
+            assert.deepStrictEqual(checkMerge(entry, '# none\n', closes5), []),
+        'a pull request that removes the entry of an open issue fails': () =>
+            assert.deepStrictEqual(checkMerge(entry, '# none\n', {}), ['Removes CTMP0005 but does not close #5']),
+        'a pull request that closes the issue but keeps the entry fails': () => {
+            const keeps = ['Closes #5 but keeps CTMP0005: remove its entry'];
+            assert.deepStrictEqual(checkMerge(entry, entry, closes5), keeps);
+            assert.deepStrictEqual(checkMerge(entry, entry, { commits: [{ message: 'fix: x\n\nFixes #5' }] }), keeps);
+        },
+        'closing the same number of another repository does not count': () =>
+            assert.deepStrictEqual(checkMerge(entry, entry, { closing: [{ repo: 'o/other', number: 5 }] }), []),
+        'a pull request that adds an entry needs an open issue': () => {
+            const missing = ['Adds CTMP0005 but #5 is not an open issue'];
+            assert.deepStrictEqual(checkMerge('# none\n', entry, {}), []);
+            assert.deepStrictEqual(checkMerge('# none\n', entry, {}, { state: 'open', pull_request: {} }), missing);
+            assert.deepStrictEqual(checkMerge('# none\n', entry, {}, null), missing);
+        },
+        'a pull request that deletes the list fails': () =>
+            assert.deepStrictEqual(checkMerge(entry, null, closes5), ['Deletes provisional.yml']),
+        'closing issues that one request does not read are an error': () =>
+            assert.throws(() => checkMerge(entry, '# none\n', { ...closes5, complete: false }), /more commits or closing links/),
+        'a pull request into another branch is not checked': () => {
+            const stacked = { ...pull, base: { ...pull.base, ref: 'feat' } };
+            const { result, calls } = withGh({ '/pulls/1': stacked }, () => checkPullRequest('o/n', 1));
+            assert.deepStrictEqual([result, calls.length], [[], 1]);
+        },
+        'a problem makes the exit code 1': () => {
+            assert.strictEqual(report([]), 0);
+            assert.strictEqual(report(['(a problem printed by the self-test)']), 1);
         },
         'a closed issue is opened again only while its entry is on the default branch': () => {
             const answers = { 'o/n': { default_branch: 'main' }, '/issues/5': { state: 'closed' }, 'issue reopen 5': '' };
@@ -290,10 +348,7 @@ function main() {
         console.error(String(error.stderr || error.stack || error).trim());
         process.exit(2);
     }
-    if (problems.length > 0) {
-        console.log(problems.join('\n'));
-        process.exit(1);
-    }
+    process.exitCode = report(problems);
 }
 
 main();
