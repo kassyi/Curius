@@ -293,10 +293,12 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/DivstepTreeKernels.cu.cs:DigitOf `long part2 = (int)high2 >> 6;` -> `long part2 = (int)high2 / 64;` (truncating split)
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/DivstepTreeKernels.cu.cs:DigitTable `table |= (uint)(q + 1L) << (2 * c);` -> `table |= (uint)(Math.Max(q, 0L) + 1L) << (2 * c);` (no state -1)
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/DivstepTreeKernels.cu.cs:DivstepFinishCarriesKernel `carry = (ctx.Tables[(y * ctx.Tiles) + t] >> (int)(2u * carry)) & 3u;` -> `carry = 1u;` (a thread that scans more than one tile drops the carry between them; only W >= 2^20 has more than 1024 tiles per output)
     // input: all coefficients -1
     [SkippableTheory]
     [InlineData(1 << 16)]
     [InlineData(1 << 11)]
+    [InlineData(1 << 20)]
     [Scenario(TestScenario.Boundary)]
     public void Finish_AllMinusOne_EqualsTheExactSum(int entryBits) =>
         CheckFinish(entryBits, "all -1", count => Enumerable.Repeat(BigInteger.MinusOne, count).ToList());

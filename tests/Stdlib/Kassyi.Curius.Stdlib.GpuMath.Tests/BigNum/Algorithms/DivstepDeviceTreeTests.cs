@@ -259,7 +259,8 @@ public class DivstepDeviceTreeTests(ITestOutputHelper output)
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/DivstepTreeKernels.cu.cs:DivstepGuardKernel `if (ctx.Nu < ctx.Levels && !inRange)` -> `if (ctx.Nu < ctx.Levels && !inRange && ctx.Nu > 1)` (guard skipped at tiled shapes)
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/DivstepTreeKernels.cu.cs:DivstepGuardKernel `bool inRange = source > ctx.Nu && source <= ctx.Levels;` -> `bool inRange = true;` (descriptor check removed; the clamp goes with it, so this one may fault the context instead)
-    // input: SourceLevel = nu, Levels + 1 and -1 at nu = 0, 1 and 2
+    // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/DivstepTreeKernels.cu.cs:DivstepGuardKernel `int count = (4 * ctx.Nu) + 4;` -> `int count = ctx.Nu == 0 ? 4 : 8;` (top words of the upload at nu 2 and of Matrix(2) at nu 3 unchecked)
+    // input: SourceLevel = nu, Levels + 1 and -1 at nu = 0, 1 and 2; an uploaded top word of 2 at nu = 0, 1 and 2; a top word of 2 in Matrix(2) at nu = 3
     [SkippableFact]
     [Scenario(TestScenario.SadPath)]
     public void IssueSegment_DescriptorOutOfRangeOrBadTopWord_SetsTheFaultAndTheNextBlockIsCorrect()
@@ -278,10 +279,18 @@ public class DivstepDeviceTreeTests(ITestOutputHelper output)
             }
         }
 
-        Upload(tree.Matrix(0), new uint[tree.Matrix(0).NumWords]);
-        Upload(tree.RightSubtreeMatrix, new uint[tree.RightSubtreeMatrix.NumWords]);
-        foreach (var nu in new[] { 0, 1 })
+        // A segment may write the matrices it composes, so every case starts from zero matrices
+        void ZeroMatrices()
         {
+            Upload(tree.Matrix(0), new uint[tree.Matrix(0).NumWords]);
+            Upload(tree.Matrix(1), new uint[tree.Matrix(1).NumWords]);
+            Upload(tree.Matrix(2), new uint[tree.Matrix(2).NumWords]);
+            Upload(tree.RightSubtreeMatrix, new uint[tree.RightSubtreeMatrix.NumWords]);
+        }
+
+        foreach (var nu in new[] { 0, 1, 2 })
+        {
+            ZeroMatrices();
             tree.ClearFault();
             Upload(tree.Descriptor, [(uint)tree.Levels]);
             tree.IssueSegment(nu);
@@ -292,8 +301,21 @@ public class DivstepDeviceTreeTests(ITestOutputHelper output)
             Upload(upload, host);
             tree.IssueSegment(nu);
             Assert.True(tree.Fault.ToHostArray()[0] != 0, $"nu {nu}: an uploaded top word of 2 sets no fault");
-            Upload(upload, new uint[upload.NumWords]);
         }
+
+        // nu = 3 checks the top words of Matrix(2), which the tiled compose of level 2 reads unchecked otherwise
+        ZeroMatrices();
+        tree.ClearFault();
+        Upload(tree.Descriptor, [(uint)tree.Levels]);
+        tree.IssueSegment(3);
+        Assert.True(tree.Fault.ToHostArray()[0] == 0, "nu 3: zero matrices and a valid descriptor set the fault");
+        var level2 = new uint[tree.Matrix(2).NumWords];
+        level2[(4 * tree.EntryWords(2)) - 1] = 2;
+        ZeroMatrices();
+        Upload(tree.Matrix(2), level2);
+        tree.IssueSegment(3);
+        Assert.True(tree.Fault.ToHostArray()[0] != 0, "nu 3: a top word of 2 in Matrix(2) sets no fault");
+        ZeroMatrices();
 
         tree.ClearFault();
         RunStates(output, tree, tree.IssueSegment, Seed + 3);
