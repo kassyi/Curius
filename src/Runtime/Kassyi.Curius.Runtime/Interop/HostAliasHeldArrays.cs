@@ -44,9 +44,12 @@ public sealed class HostAliasHeldArrays
     // The copies of groups whose elements still hold the caller's arrays (ShareCopies)
     private List<Action>? _elementCopies;
 
+    // The member number of the first entry (ShareCopies)
+    private int _firstMember;
+
     // Gives the held array or view the copy of its group, typed by its element type, and returns the pinned address of
     // the entry in that copy when its group is converted, whose conversion then reads the copy; otherwise 0
-    private delegate nint CopySharer(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
+    private delegate nint CopySharer(HostAliasHeldArrays owner, HostAliasGroups? groups, int member,
         ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry);
 
     private enum ShareEntryKind
@@ -268,7 +271,7 @@ public sealed class HostAliasHeldArrays
 
     // A copy that starts at the array and covers it is the array's copy; a group of writers and a writable array in no
     // group have none, and their holders then use the array itself, as they use the memory that the writer writes
-    private static nint ShareCopy<T>(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
+    private static nint ShareCopy<T>(HostAliasHeldArrays owner, HostAliasGroups? groups, int member,
         ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry)
     {
         if (entry.Array is not { } held)
@@ -276,7 +279,7 @@ public sealed class HostAliasHeldArrays
             return 0;
         }
 
-        if (!groups.IsMember(member))
+        if (groups is null || !groups.IsMember(member))
         {
             copies.Keep(held);
             return 0;
@@ -289,7 +292,7 @@ public sealed class HostAliasHeldArrays
             return 0;
         }
 
-        owner.CopyElementArrays(isFirst, copy, copies, entry.CopyArrays as HostArrayElementCopy<T>);
+        owner.CopyElementArrays(isFirst, groups, member, copy, copies, entry.CopyArrays as HostArrayElementCopy<T>);
         if (start != 0 || copy.Length != held.Length)
         {
             return 0;
@@ -311,29 +314,35 @@ public sealed class HostAliasHeldArrays
     // Gives the elements of a group's new copy copies of the arrays that they hold, once every group has its copy
     // [WHY] An array that the elements hold may be a member of a group itself, whose copy must be in the table first:
     // CopyArrays_ would make another one otherwise
-    private void CopyElementArrays<T>(bool isFirst, T[] copy, HostArrayCopies copies,
-        HostArrayElementCopy<T>? copyArrays)
+    // [WHY] The arrays of an element under a read-only view of a struct argument are the caller's, whose elements the
+    // kernel may write, though the element itself is copied with its group (CopiesElementArraysBack)
+    private void CopyElementArrays<T>(bool isFirst, HostAliasGroups groups, int member, T[] copy,
+        HostArrayCopies copies, HostArrayElementCopy<T>? copyArrays)
     {
         if (!isFirst || copyArrays is null)
         {
             return;
         }
 
+        var group = groups.GetGroup(member);
         (_elementCopies ??= []).Add(() =>
         {
             for (var i = 0; i < copy.Length; i++)
             {
-                copyArrays(ref copy[i], copies);
+                if (!CopiesElementArraysBack(groups, _firstMember, group, i))
+                {
+                    copyArrays(ref copy[i], copies);
+                }
             }
         });
     }
 
     // A view in a group of [In] arguments takes a view over the group's copy; a group with a writer and a writable view
     // in no group keep the original
-    private static nint ShareCopyView<T>(HostAliasHeldArrays owner, HostAliasGroups groups, int member,
+    private static nint ShareCopyView<T>(HostAliasHeldArrays owner, HostAliasGroups? groups, int member,
         ReadOnlySpan<nint> ranges, HostArrayCopies copies, ref HeldEntry entry)
     {
-        if (!groups.IsMember(member))
+        if (groups is null || !groups.IsMember(member))
         {
             copies.KeepView<T>(entry.Address, entry.Length);
             return 0;
@@ -362,7 +371,8 @@ public sealed class HostAliasHeldArrays
 
         if (groups.GroupAt(groups.GetGroup(member)).HostCopy is T[] whole)
         {
-            owner.CopyElementArrays(isFirst, whole, copies, entry.CopyArrays as HostArrayElementCopy<T>);
+            owner.CopyElementArrays(isFirst, groups, member, whole, copies,
+                entry.CopyArrays as HostArrayElementCopy<T>);
         }
 
         copies.ShareView(entry.Address, entry.Length, memory);
@@ -593,16 +603,18 @@ public sealed class HostAliasHeldArrays
     /// <summary>
     /// CPU: gives each held array or view that is a member of a group of [In] arguments the copy of its group in
     /// <paramref name="copies"/>, so that the copies of the struct arguments that hold it take it. One that a writable
-    /// argument holds and that is in no group is kept: no copy of an element that holds it as well replaces it.
+    /// argument holds and that is in no group is kept: no copy of an element that holds it as well replaces it. So is a
+    /// read-only view that such an argument holds, whose elements may hold the caller's arrays.
     /// </summary>
-    /// <param name="groups">The groups of the launch.</param>
+    /// <param name="groups">The groups of the launch, or <see langword="null"/> when no arguments overlap.</param>
     /// <param name="first">The number of arguments, which is the member number of the first held entry.</param>
     /// <param name="ranges">The combined range list, pinned.</param>
     /// <param name="copies">The launch's table of copies.</param>
-    public void ShareCopies(HostAliasGroups groups, int first, ReadOnlySpan<nint> ranges, HostArrayCopies copies)
+    public void ShareCopies(HostAliasGroups? groups, int first, ReadOnlySpan<nint> ranges, HostArrayCopies copies)
     {
         // T[] arrays and typed-array views (ArraySegment, ImmutableArray) establish the group's CLR array copy before
         // Memory/ReadOnlyMemory views attach to it, matching AliasGroupEmitter.WriteCpuTypedCopiesFirst
+        _firstMember = first;
         ShareCopiesPass(groups, first, ranges, copies, ShareEntryKind.WholeArray);
         ShareCopiesPass(groups, first, ranges, copies, ShareEntryKind.TypedArrayView);
         ShareCopiesPass(groups, first, ranges, copies, ShareEntryKind.MemoryView);
@@ -617,7 +629,7 @@ public sealed class HostAliasHeldArrays
         }
     }
 
-    private void ShareCopiesPass(HostAliasGroups groups, int first, ReadOnlySpan<nint> ranges,
+    private void ShareCopiesPass(HostAliasGroups? groups, int first, ReadOnlySpan<nint> ranges,
         HostArrayCopies copies, ShareEntryKind kind)
     {
         for (var i = 0; i < _entries.Count; i++)
@@ -625,7 +637,7 @@ public sealed class HostAliasHeldArrays
             ref var entry = ref CollectionsMarshal.AsSpan(_entries)[i];
             // [WHY] The arrays of an in struct are the caller's, whose elements the kernel may write, though the element
             // that the in argument refers to is copied with its group
-            if (!groups.IsMember(first + i) && !entry.CopiesBack)
+            if (groups?.IsMember(first + i) != true && !entry.CopiesBack && !entry.ElementArraysCopyBack)
             {
                 continue;
             }
@@ -640,8 +652,8 @@ public sealed class HostAliasHeldArrays
                 var address = entry.Sharer(this, groups, first + i, ranges, copies, ref entry);
                 if (address != 0)
                 {
-                    // [WHY] The holder passes the copy now, so the conversion of the group starts from the copy too: the
-                    // caller's elements hold the arrays that the kernel must not write
+                    // [WHY] The conversion of the group starts from the copy, not from the caller's elements, which hold
+                    // the arrays that the kernel must not write
                     _heldRanges[i * HostAliasGroups.RangeFields] = address;
                 }
             }

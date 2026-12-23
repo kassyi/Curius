@@ -109,6 +109,15 @@ internal readonly record struct KernelParameterShape
     public bool HoldsViewFields { get; init; }
 
     /// <summary>
+    /// Whether the parameter is a struct that holds a view that the kernel cannot write
+    /// (<c>ReadOnlyMemory&lt;T&gt;</c>, <c>ImmutableArray&lt;T&gt;</c>) at any depth.
+    /// </summary>
+    public bool HoldsReadOnlyViewFields { get; init; }
+
+    /// <summary>The converted element types that the parameter's structs hold in array-like fields, at any depth.</summary>
+    public EquatableArray<HeldElementConversion> HeldElements { get; init; }
+
+    /// <summary>
     /// Whether the parameter can hold two or more array-like values (arrays or views) across its fields, inline
     /// array elements, or elements of an array-like parameter.
     /// </summary>
@@ -526,6 +535,8 @@ internal readonly record struct KernelParameterShape
                 IsShadowStructElement(parameter.Type),
             HasArrayFields = hasArrayFields,
             HoldsViewFields = HostShadowStructs.HoldsViewFields(marshaledType),
+            HoldsReadOnlyViewFields = HostShadowStructs.HoldsReadOnlyViewFields(marshaledType),
+            HeldElements = hasArrayFields ? HeldElementConversion.Collect(marshaledType, kernelClass) : default,
             HoldsSeveralArrayLikes = HostShadowStructs.HoldsSeveralArrayLikes(marshaledType),
             CpuHoldsArrayMethodName = hasArrayFields
                 ? AotHostNames.GetQualifiedHoldsArrayMethodName(marshaledType, kernelClass)
@@ -558,6 +569,9 @@ internal readonly record struct KernelParameterShape
             IsShadowStructBuffer = !shape.IsArrayReference && IsShadowStructElement(elementType),
             HoldsViewFields = cpu.ConvertedElementHasArrayFields && HostShadowStructs.HoldsViewFields(elementType),
             HoldsSeveralArrayLikes = cpu.ConvertedElementHasArrayFields,
+            HeldElements = cpu.ConvertedElementHasArrayFields
+                ? HeldElementConversion.Collect(marshaledType, kernelClass)
+                : default,
             CpuHoldsArrayMethodName = cpu.ConvertedElementHasArrayFields
                 ? AotHostNames.GetQualifiedHoldsArrayMethodName(elementType, kernelClass)
                 : null,

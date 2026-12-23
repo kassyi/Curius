@@ -188,7 +188,8 @@ internal readonly struct ArraySharingPlan
 
     /// <summary>
     /// CPU: whether the launcher copies through a <c>HostArrayCopies</c> table: some argument that the kernel gets a
-    /// copy of has elements that hold arrays, which every holder of one array must share (#985).
+    /// copy of has elements that hold arrays, which every holder of one array must share (#985), or a struct passed by
+    /// value takes the copy of a group (<see cref="TakesGroupCopiesInViews"/>).
     /// </summary>
     public bool UsesCopyTable
     {
@@ -196,7 +197,8 @@ internal readonly struct ArraySharingPlan
         {
             for (var i = 0; i < _parameters.Length; i++)
             {
-                if (NeedsKernelCopy(i) && _parameters[i].Cpu.ConvertedElementCopyArraysMethodName is not null)
+                if ((NeedsKernelCopy(i) && _parameters[i].Cpu.ConvertedElementCopyArraysMethodName is not null) ||
+                    TakesGroupCopiesInViews(i))
                 {
                     return true;
                 }
@@ -204,6 +206,41 @@ internal readonly struct ArraySharingPlan
 
             return false;
         }
+    }
+
+    /// <summary>
+    /// CPU: whether parameter <paramref name="index"/> is a struct passed by value whose read-only views may overlap an
+    /// argument that takes the copy of its group. The views then take that copy as well, in the launcher's own value of
+    /// the struct: in C# both are one memory.
+    /// </summary>
+    /// <remarks>
+    /// A group without a writer has a copy only when a member of it is <c>[In]</c>, or when the kernel can write a
+    /// read-only member through a pointer (<see cref="KernelParameterShape.PointerEscapes"/>); read-only arguments alone
+    /// never form a group.
+    /// </remarks>
+    public bool TakesGroupCopiesInViews(int index)
+    {
+        if (_parameters[index] is not
+            {
+                IsCustomStruct: true, RefKind: RefKind.None, HoldsReadOnlyViewFields: true,
+                HeldArraysMethodName: not null, CpuCopyArraysMethodName: not null
+            } holder)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < _parameters.Length; i++)
+        {
+            var other = _parameters[i];
+            if (NeedsKernelCopy(i) ||
+                (((other.IsArray && other.IsReadOnlyContainer) || other.IsInReference) &&
+                 (holder.PointerEscapes || other.PointerEscapes)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

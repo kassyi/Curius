@@ -16,10 +16,16 @@ namespace Kassyi.Curius.Compiler.Marshaling;
 /// What <c>Marshal_</c> records its allocations in: the CUDA launch's <c>DeviceArrayRegions</c> (or <c>null</c>), or
 /// the CPU launch's list of pinned handles.
 /// </param>
+/// <param name="HeldArraysMethod">
+/// The <c>UnmarshalArrays_</c> method of an element that holds arrays, when a struct argument holds a read-only view of
+/// such elements, otherwise <see langword="null"/>: the view cannot change them, but the arrays that they hold are the
+/// caller's.
+/// </param>
 internal readonly record struct AliasConversion(
     int Key,
     string HostType,
     string ShadowType,
     string MarshalMethod,
     string UnmarshalMethod,
-    string Allocations);
+    string Allocations,
+    string? HeldArraysMethod = null);

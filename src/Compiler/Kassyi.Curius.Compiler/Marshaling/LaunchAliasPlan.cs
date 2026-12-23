@@ -23,9 +23,8 @@ internal readonly struct LaunchAliasPlan
 
     private LaunchAliasPlan(ImmutableArray<int> candidates, ImmutableArray<byte> traits,
         ImmutableArray<AliasRange> ranges, ImmutableArray<AliasConversion> conversions,
-        ImmutableArray<int> heldSources, bool holdsViews, bool checksAlignmentOnly)
+        ImmutableArray<int> heldSources, bool checksAlignmentOnly)
     {
-        HoldsViews = holdsViews;
         ChecksAlignmentOnly = checksAlignmentOnly;
         Candidates = candidates;
         Traits = traits;
@@ -44,12 +43,6 @@ internal readonly struct LaunchAliasPlan
     /// <summary>Whether the launcher compares the arrays that struct arguments hold.</summary>
     public bool HasHeldArrays => !HeldSources.IsDefaultOrEmpty;
 
-    /// <summary>
-    /// Whether a struct argument among <see cref="HeldSources"/> holds a view that is not an array
-    /// (<see cref="KernelParameterShape.HoldsViewFields"/>).
-    /// </summary>
-    public bool HoldsViews { get; }
-
     /// <summary>The parameters that the launcher compares, in parameter order; empty when it compares none.</summary>
     public ImmutableArray<int> Candidates { get; }
 
@@ -59,7 +52,10 @@ internal readonly struct LaunchAliasPlan
     /// <summary>The pins and ranges of the candidates, in the order of <see cref="Candidates"/>.</summary>
     public ImmutableArray<AliasRange> Ranges { get; }
 
-    /// <summary>The converted element types among the candidates, one per type.</summary>
+    /// <summary>
+    /// The converted element types, one per type: those of the candidates, and those that only struct arguments hold and
+    /// of which two holders may overlap.
+    /// </summary>
     public ImmutableArray<AliasConversion> Conversions { get; }
 
     /// <summary>
@@ -72,12 +68,12 @@ internal readonly struct LaunchAliasPlan
     /// <summary>Whether the launcher compares any arguments or held arrays/views.</summary>
     public bool IsActive => !Candidates.IsDefaultOrEmpty || HasHeldArrays;
 
-    /// <summary>Whether a candidate's elements are converted, so that its group may be converted as a whole.</summary>
+    /// <summary>Whether a group of converted elements may be converted as a whole.</summary>
     public bool HasConversions => !Conversions.IsDefaultOrEmpty;
 
     /// <summary>
     /// Whether a held array or view can be a member of a group of converted elements that the launcher converts as a
-    /// whole: some candidate gives the conversion of its element type.
+    /// whole.
     /// </summary>
     public bool MayConvertHeldArrays => HasHeldArrays && HasConversions;
 
@@ -115,7 +111,7 @@ internal readonly struct LaunchAliasPlan
     public static LaunchAliasPlan ForCpu(in ArraySharingPlan sharing)
     {
         var parameters = sharing.Parameters;
-        if (!HasPartialCandidate(parameters))
+        if (!HasPartialCandidate(parameters) && !HasHolderBesideCopies(sharing))
         {
             return default;
         }
@@ -188,6 +184,14 @@ internal readonly struct LaunchAliasPlan
                     .AsStackEnumerable()
                     .Any(parameters, static (index, ps) => ps[index].HoldsSeveralArrayLikes));
     }
+
+    // [WHY] The copies of [In] elements that hold arrays must leave out the arrays that a struct argument holds: the
+    // kernel gets those themselves. The launcher finds them through the held arrays (HostAliasHeldArrays.ShareCopies)
+    private static bool HasHolderBesideCopies(in ArraySharingPlan sharing) =>
+        sharing.UsesCopyTable &&
+        GetHeldSources(sharing.Parameters)
+            .AsStackEnumerable()
+            .Any(sharing.Parameters, static (index, ps) => !ps[index].IsArray);
 
     private static bool HoldsViewFields(ImmutableArray<int> heldSources,
         EquatableArray<KernelParameterShape> parameters) =>
@@ -270,10 +274,87 @@ internal readonly struct LaunchAliasPlan
         public LaunchAliasPlan ToPlan(bool checksAlignmentOnly = false)
         {
             var heldSources = GetHeldSources(parameters);
+            AddHeldConversions(heldSources);
             return new LaunchAliasPlan(_candidates.ToImmutable(), _traits.ToImmutable(), _ranges.ToImmutable(),
-                _conversions.ToImmutable(), heldSources, HoldsViewFields(heldSources, parameters),
-                checksAlignmentOnly);
+                _conversions.ToImmutable(), heldSources, checksAlignmentOnly);
         }
+
+        // The conversions of the elements that struct arguments hold
+        // [WHY] Two views that struct arguments hold may be one memory without an argument of that element type
+        // (all[0] by ref beside a span of all, whose elements hold a Memory<T>): the group needs the conversion of its
+        // elements all the same. Elements that one field holds once overlap nothing, and T[] fields alone share an array
+        // by its identity
+        private void AddHeldConversions(ImmutableArray<int> heldSources)
+        {
+            foreach (var index in heldSources)
+            {
+                foreach (var held in parameters[index].HeldElements)
+                {
+                    if (!held.IsConverted(dialect))
+                    {
+                        continue;
+                    }
+
+                    var traits = GetHeldTraits(heldSources, held.ShadowType);
+                    var at = FindConversion(held.ShadowType);
+                    if (at < 0)
+                    {
+                        const HeldElementTraits Shared = HeldElementTraits.Repeated | HeldElementTraits.View;
+                        if ((traits & Shared) != Shared)
+                        {
+                            continue;
+                        }
+
+                        at = _conversions.Count;
+                        _conversions.Add(CreateConversion(held, at + 1));
+                    }
+
+                    if ((traits & HeldElementTraits.ReadOnlyView) != 0)
+                    {
+                        _conversions[at] = _conversions[at] with { HeldArraysMethod = held.UnmarshalArraysMethod };
+                    }
+                }
+            }
+        }
+
+        // How the struct arguments together hold the elements of <shadowType>: two arguments that hold them repeat them
+        private HeldElementTraits GetHeldTraits(ImmutableArray<int> heldSources, string shadowType)
+        {
+            var traits = HeldElementTraits.None;
+            var holders = 0;
+            foreach (var index in heldSources)
+            {
+                foreach (var held in parameters[index].HeldElements)
+                {
+                    if (held.ShadowType == shadowType)
+                    {
+                        traits |= held.Traits;
+                        holders++;
+                    }
+                }
+            }
+
+            return holders > 1 ? traits | HeldElementTraits.Repeated : traits;
+        }
+
+        private int FindConversion(string shadowType)
+        {
+            for (var i = 0; i < _conversions.Count; i++)
+            {
+                if (_conversions[i].ShadowType == shadowType)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private AliasConversion CreateConversion(in HeldElementConversion held, int key) =>
+            new(key, held.HostType, held.ShadowType, held.MarshalMethod, held.UnmarshalMethod,
+                !dialect.IsCuda ? CuriusInternalNames.Launcher.AliasHandles
+                : held.UnmarshalArraysMethod is not null ? CuriusInternalNames.Launcher.DeviceArrays
+                : "null");
 
         private AliasElement GetElement(in KernelParameterShape shape)
         {
@@ -292,12 +373,13 @@ internal readonly struct LaunchAliasPlan
         // The conversion of the element type of <shape>, numbered on its first use
         private AliasConversion GetConversion(in KernelParameterShape shape, string host)
         {
-            foreach (var conversion in _conversions)
+            var transfer = dialect.IsCuda ? shape.Cuda : shape.Cpu;
+            var shadow = shape.IsArray
+                ? ConvertedArrayEmitter.GetElementShadowPath(shape, transfer)
+                : shape.AotStructPath ?? Missing(shape);
+            if (FindConversion(shadow) is var at and >= 0)
             {
-                if (conversion.HostType == host)
-                {
-                    return conversion;
-                }
+                return _conversions[at];
             }
 
             var added = CreateConversion(shape, host, _conversions.Count + 1);

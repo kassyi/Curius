@@ -28,7 +28,7 @@ internal static class HeldArrayGate
     /// <item>a <c>ref</c> / <c>out</c> array-like parameter whose element type is that of a <c>T[]</c> that another
     /// parameter holds, which the kernel may assign to it;</item>
     /// <item>a struct of any ref kind that holds an array or a view of elements that the CPU launcher converts, beside
-    /// another field or parameter of that element type (<see cref="ConvertedFields"/>): in C# the two may be one memory,
+    /// another field or parameter of that element type (<see cref="HeldElementWalk"/>): in C# the two may be one memory,
     /// so the kernel must see one shadow for both.</item>
     /// </list>
     /// The result is not one of them: a launchable result type is unmanaged and holds no array.
@@ -50,7 +50,7 @@ internal static class HeldArrayGate
             }
         }
 
-        return ConvertedFields.MayShareMemory(kernel);
+        return MayShareConvertedMemory(kernel);
     }
 
     /// <summary>
@@ -99,91 +99,43 @@ internal static class HeldArrayGate
         return false;
     }
 
-    // The element types that the CPU launcher converts and that the struct arguments of a kernel hold in array-like
-    // fields, and whether two holders of one of them may be one memory. A read-only view counts: it must see what the
-    // kernel writes through the other holder
-    private sealed class ConvertedFields
+    // Whether an element type that the CPU launcher converts and that a struct argument holds in an array-like field is
+    // held again by another field or parameter, or is the element of an array-like parameter or the type of a parameter
+    // passed by reference (one element of an array). A read-only view counts: it must see what the kernel writes through
+    // the other holder
+    private static bool MayShareConvertedMemory(IMethodSymbol kernel)
     {
-        private const int MaxDepth = 16;
-
-        private readonly HashSet<ITypeSymbol> _elements = new(SymbolEqualityComparer.Default);
-        private readonly HashSet<ITypeSymbol> _structs = new(SymbolEqualityComparer.Default);
-        private bool _repeats;
-        private bool _isCut;
-
-        // Whether a held element type is held again by another field, or is the element of an array-like parameter or the
-        // type of a parameter passed by reference (one element of an array)
-        public static bool MayShareMemory(IMethodSymbol kernel)
+        var held = new HashSet<ITypeSymbol>(RuntimeTypeComparer.Instance);
+        foreach (var parameter in kernel.Parameters)
         {
-            var fields = new ConvertedFields();
-            foreach (var parameter in kernel.Parameters)
-            {
-                var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
-                var isArray = type.TryGetArrayLikeElementType(out var element);
-                fields.Visit(isArray ? element : type, isRepeated: isArray, 0);
-            }
-
-            // A type that the depth bound cut off may hold anything
-            if (fields._isCut || (fields._repeats && fields._elements.Count > 0))
+            var walk = HeldElementWalk.Of(parameter.Type);
+            if (walk.IsCut)
             {
                 return true;
             }
 
-            foreach (var parameter in kernel.Parameters)
+            foreach (var element in walk.Elements)
             {
-                var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
-                if (type.TryGetArrayLikeElementType(out var element)
-                        ? fields._elements.Contains(element)
-                        : parameter.RefKind != RefKind.None && fields._elements.Contains(type))
+                if (KernelParameterShape.IsConverted(element.Key, HostDialects.Cpu) &&
+                    ((element.Value & HeldElementTraits.Repeated) != 0 || !held.Add(element.Key)))
                 {
                     return true;
                 }
             }
-
-            return false;
         }
 
-        // [WHY] Each struct type is walked once, which also ends the walk of a struct that holds itself. A type met again
-        // may hold a converted element a second time, so it counts as a repeat, whatever it holds: a repeat costs only
-        // the record of the launch's arrays, a missed one loses a write
-        private void Visit(ITypeSymbol? type, bool isRepeated, int depth)
+        foreach (var parameter in kernel.Parameters)
         {
-            if (type?.UnwrapNullable() is not INamedTypeSymbol { TypeKind: TypeKind.Struct } named ||
-                !TypeLayoutCalculator.IsUserStruct(named))
+            var type = parameter.Type.UnwrapNullableArrayLike() ?? parameter.Type;
+            if (type.TryGetArrayLikeElementType(out var element)
+                    ? held.Contains(element)
+                    : parameter.RefKind != RefKind.None && held.Contains(type))
             {
-                return;
-            }
-
-            if (depth > MaxDepth)
-            {
-                _isCut = true;
-                return;
-            }
-
-            if (!_structs.Add(named))
-            {
-                _repeats = true;
-                return;
-            }
-
-            foreach (var member in StructAbiMembers.Get(named))
-            {
-                var isMemberRepeated = isRepeated || member.Kind == StructAbiMemberKind.InlineArrayElement;
-                var memberType = member.Type.UnwrapNullableArrayLike() ?? member.Type;
-                if (!memberType.TryGetArrayLikeElementType(out var element))
-                {
-                    Visit(memberType, isMemberRepeated, depth + 1);
-                    continue;
-                }
-
-                if (KernelParameterShape.IsConverted(element, HostDialects.Cpu))
-                {
-                    _repeats |= !_elements.Add(element) || isMemberRepeated;
-                }
-
-                Visit(element, isRepeated: true, depth + 1);
+                return true;
             }
         }
+
+        return false;
     }
 
     // [WHY] Each query visits a struct type once per ofHolders value: a struct that holds itself (CS0523, which the IDE
@@ -240,7 +192,7 @@ internal static class HeldArrayGate
                             ? !InParameterAliasing.IsReadOnlyContainer(memberType) &&
                               Holds(memberElement, null, ofHolders: false, includeWritableViews, depth + 1)
                             : memberType is IArrayTypeSymbol &&
-                              (element is null || SymbolEqualityComparer.Default.Equals(memberElement, element)))
+                              (element is null || RuntimeTypeComparer.Instance.Equals(memberElement, element)))
                     {
                         return true;
                     }

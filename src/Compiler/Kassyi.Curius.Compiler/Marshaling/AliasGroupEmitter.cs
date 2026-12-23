@@ -133,8 +133,8 @@ internal static class AliasGroupEmitter
         }
 
         writer.AppendLine($"{Held} = new();");
-        // [WHY] A held array of an element type that no argument has keeps a number of its own (HeldConversionKey), and a
-        // group that holds it throws: the launcher has no conversion for it. So does every held array of converted
+        // [WHY] A held array of an element type without a conversion here (LaunchAliasPlan.Conversions) keeps a number of its
+        // own (HeldConversionKey), and a group that holds it throws. So does every held array of converted
         // elements in a CPU launch without the table in which its Marshal_ would find the group's buffer
         if (isCuda || SharesStagedHeldArrays(sharing))
         {
@@ -314,7 +314,7 @@ internal static class AliasGroupEmitter
     // else
     // { if (__curius_aliases.GetGroup(<k>) == g)
     //   { int i = (int)(__curius_aliases.GetOffset(<k>) / sizeof(E)); UnmarshalArrays_<E>(in host[i], ref native[i], ...); } }
-    // with one if per in struct of the converted type; nothing without one. When a struct argument holds a view, then
+    // with one if per in struct of the converted type, and when a struct argument holds a read-only view of the type
     // for (...) if (__curius_alias_held.CopiesElementArraysBack(__curius_aliases, <n>, g, i)) UnmarshalArrays_<E>(...);
     // [WHY] The arrays that an in struct holds are the caller's, and the kernel's writes to them go back, though the
     // group of the struct does not. The arrays of the other elements belong to [In] arguments, whose writes stay in the
@@ -324,7 +324,10 @@ internal static class AliasGroupEmitter
         bool isCuda, bool resolves, string? cpuArrays)
     {
         var key = conversion.Key;
-        if (!plan.Ranges
+        // [WHY] A CPU launch without the table of its arrays has no held view in a converted group
+        // (SharesStagedHeldArrays) and unpinned the views before the kernel ran
+        var heldArraysMethod = isCuda || resolves ? conversion.HeldArraysMethod : null;
+        if (heldArraysMethod is null && !plan.Ranges
                 .AsStackEnumerable()
                 .Any(key, static (range, k) => IsInStructWithArrays(range, k)))
         {
@@ -334,7 +337,6 @@ internal static class AliasGroupEmitter
         writer.AppendLine("else");
         using (writer.Scope())
         {
-            string? method = null;
             for (var k = 0; k < plan.Ranges.Length; k++)
             {
                 var range = plan.Ranges[k];
@@ -343,7 +345,6 @@ internal static class AliasGroupEmitter
                     continue;
                 }
 
-                method = range.UnmarshalArraysMethod;
                 writer.AppendLine($"if ({Aliases}.GetGroup({k}) == {Group})");
                 using (writer.Scope())
                 {
@@ -354,9 +355,7 @@ internal static class AliasGroupEmitter
                 }
             }
 
-            // [WHY] A CPU launch without the table of its arrays has no held view in a converted group
-            // (SharesStagedHeldArrays) and unpinned the views before the kernel ran
-            if (!plan.HoldsViews || !(isCuda || resolves))
+            if (heldArraysMethod is null)
             {
                 return;
             }
@@ -368,7 +367,7 @@ internal static class AliasGroupEmitter
                     $"if ({Held}.CopiesElementArraysBack({Aliases}, {plan.Ranges.Length}, {Group}, {Index}))");
                 using (writer.Scope())
                 {
-                    writer.AppendLine($"{method}(in {Host}[{Index}], ref {Native}[{Index}], " +
+                    writer.AppendLine($"{heldArraysMethod}(in {Host}[{Index}], ref {Native}[{Index}], " +
                         $"{UnmarshalTail(conversion, isCuda, resolves, cpuArrays)});");
                 }
             }
@@ -485,12 +484,18 @@ internal static class AliasGroupEmitter
         writer.AppendLine(";");
     }
 
-    // if (__curius_aliases != null)
-    // { __curius_alias_held.ShareCopies(__curius_aliases, <n>, <ranges>, __curius_array_copies); }
+    // __curius_alias_held.ShareCopies(__curius_aliases, <n>, <ranges>, __curius_array_copies);
+    // if (__curius_aliases != null) { CopyArrays_<S>(ref <struct>, __curius_array_copies); }   (TakesGroupCopiesInViews)
     // [WHY] A held array in a group of [In] arguments is copied once, with the group, and every holder of it takes that
     // copy (HostArrayCopies), so that a write through the field is seen through the slice (#1849). After the table of
-    // the launch is declared, before the arguments take their copies
-    /// <summary>CPU: gives the held arrays of the groups their group's copy in the launch's copy table.</summary>
+    // the launch is declared, before the arguments take their copies. Without a group the call still keeps the arrays that
+    // the struct arguments hold, which the elements of an [In] container may hold as well
+    // [WHY] The table holds every array and view of the struct by then: one in no group, or in a group with a writer,
+    // stays the caller's, so CopyArrays_ only moves the views of the [In] groups to their copies
+    /// <summary>
+    /// CPU: gives the held arrays of the groups their group's copy in the launch's copy table, and the structs passed by
+    /// value the copies that their views share.
+    /// </summary>
     public static void WriteCpuHeldCopies(SourceWriter writer, in ArraySharingPlan sharing)
     {
         var plan = sharing.Aliases;
@@ -500,11 +505,13 @@ internal static class AliasGroupEmitter
         }
 
         var ranges = AliasRangeEmitter.RangesSpan(plan.Ranges, heldArrays: true);
-        writer.AppendLine($"if ({Aliases} != null)");
-        using (writer.Scope())
+        const string Copies = CuriusInternalNames.Launcher.ArrayCopies;
+        writer.AppendLine($"{Held}.ShareCopies({Aliases}, {plan.Ranges.Length}, {ranges}, {Copies});");
+        foreach (var index in plan.HeldSources)
         {
-            var copies = CuriusInternalNames.Launcher.ArrayCopies;
-            writer.AppendLine($"{Held}.ShareCopies({Aliases}, {plan.Ranges.Length}, {ranges}, {copies});");
+            var shape = sharing.Parameters[index];
+            writer.AppendLineIf(sharing.TakesGroupCopiesInViews(index),
+                $"if ({Aliases} != null) {shape.CpuCopyArraysMethodName}(ref {shape.ReferenceExpression}, {Copies});");
         }
     }
 
