@@ -46,7 +46,7 @@ internal static class RecursionStackCheck
             return false;
         }
 
-        Write(entry.Declaration, entry.Identifier, entry.Member.Name,
+        Write(entry.Declaration, entry.Identifier, GetSourceName(entry.Member),
             RecursionCycles.GetReserve(entry.Member, context.Query.SemanticModel.Compilation), ref context);
         return true;
     }
@@ -67,7 +67,8 @@ internal static class RecursionStackCheck
         var compilation = context.Query.SemanticModel.Compilation;
         if (RecursionCycles.IsRecursive(member, compilation))
         {
-            Write(declaration, identifier, member.Name, RecursionCycles.GetReserve(member, compilation), ref context);
+            Write(declaration, identifier, GetSourceName(member), RecursionCycles.GetReserve(member, compilation),
+                ref context);
         }
     }
 
@@ -102,9 +103,15 @@ internal static class RecursionStackCheck
             : location;
     }
 
+    // The name the source has for <member>: the type of a constructor, the property of an accessor
+    private static string GetSourceName(IMethodSymbol member) => member.MethodKind == MethodKind.Constructor
+        ? member.ContainingType.Name
+        : member.AssociatedSymbol?.Name ?? member.Name;
+
     // __curius_ensure_stack(<site>u); or __curius_ensure_stack(<site>u, <bytes>u);
-    // [WHY] The start of a property is in no method, so the source gives no name there and the caller's is used. The
-    // name of the kernel would give one site ID two entries when two kernels use the struct (CURI0103)
+    // [WHY] The start of a property or a constructor is in no method, so the source gives no name there and the
+    // caller's is used. The name of the kernel would give one site ID two entries when two kernels use the struct
+    // (CURI0103)
     private static void Write(SyntaxNode declaration, SyntaxToken identifier, string memberName,
         RecursionStackReserve reserve, ref TranspileContext context)
     {

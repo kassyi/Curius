@@ -144,18 +144,19 @@ public class RecursionCyclesTests
         Assert.Equal(ring, RecursionCycles.Describe(Function("K"), compilation) != null);
     }
 
-    // What the check asks for beyond its margin: the deepest chain below the function and the next frame of its cycle
+    // What the check asks for beyond its margin: the deepest chain below the function and the next frame of its cycle.
+    // A frame that holds a stackalloc holds the 16 bytes of its span too
     [Theory]
     [Scenario(TestScenario.Boundary)]
     [InlineData("F", 0, 0)] // small frames stay with the margin
-    [InlineData("OverLeaf", 40_000, 40_000)] // the leaf it calls
-    [InlineData("OverChain", 80_000, 80_000)] // two frames in a row, not two calls side by side
-    [InlineData("OverSiblings", 40_000, 40_000)]
-    [InlineData("Own", 40_000, 80_000)] // the next level; on the managed path its own stackalloc too
+    [InlineData("OverLeaf", 40_016, 40_016)] // the leaf it calls
+    [InlineData("OverChain", 80_032, 80_032)] // two frames in a row, not two calls side by side
+    [InlineData("OverSiblings", 40_016, 40_016)]
+    [InlineData("Own", 40_016, 80_016)] // the next level; on the managed path its own stackalloc too
     [InlineData("OwnArray", 40_000, 0)] // new T[N] is on the heap of the managed path
     [InlineData("OverStruct", 40_000, 40_000)] // a struct local
     [InlineData("OverGeneric", 40_000, 40_000)] // a local of the type argument
-    [InlineData("OverRecursive", 40_000, 40_000)] // up to the check of the other recursion
+    [InlineData("OverRecursive", 40_016, 40_016)] // up to the check of the other recursion
     public void GetReserve_FramesUntilTheNextCheck_AddsTheDeepestChain(string name, long native, long managed)
     {
         const string Source = """
