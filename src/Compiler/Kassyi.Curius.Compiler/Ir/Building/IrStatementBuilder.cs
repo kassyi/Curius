@@ -26,8 +26,8 @@ internal static class IrStatementBuilder
 
     /// <summary>
     /// The statements that <paramref name="statement"/> keeps opaque and runs as part of the method: the sections of a
-    /// <see langword="switch"/> in their order, the body of a loop, the body of a macro lambda; empty for any other
-    /// statement.
+    /// <see langword="switch"/> in their order, the body of a loop, the block of a <see langword="checked"/> or
+    /// <see langword="unchecked"/> statement, the body of a macro lambda; empty for any other statement.
     /// </summary>
     public static ImmutableArray<IOperation> StatementsInside(IrStatement statement)
     {
@@ -102,6 +102,8 @@ internal static class IrStatementBuilder
                 return sections.ToImmutable();
             case ILoopOperation loop:
                 return [loop.Body];
+            case IBlockOperation { Syntax.Parent: CheckedStatementSyntax } block:
+                return block.Operations;
             default:
                 return ImmutableArray<IOperation>.Empty;
         }

@@ -13,7 +13,8 @@ namespace Kassyi.Curius.Compiler.Lowering;
 /// statement stays to them.
 /// </summary>
 /// <remarks>
-/// The unit is one statement of the source, reached through blocks, the branches of an <see langword="if"/>, the body
+/// The unit is one statement of the source, reached through blocks (those of <see langword="unsafe"/>,
+/// <see langword="checked"/> and <see langword="unchecked"/> too), the branches of an <see langword="if"/>, the body
 /// of a loop, a label and the sections of a <see langword="switch"/>. The header of a loop stays to the syntax passes
 /// (<see cref="IrSpillApplySkip.LoopCondition"/>), and so do the operand of a <see langword="switch"/> and every
 /// statement inside another opaque node of the IR (a <c>try</c>, a <c>using</c>, a <c>fixed</c>, a lambda). The body of
@@ -190,6 +191,8 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
             ForStatementSyntax @for => @for.WithStatement(RewriteEmbedded(@for.Statement)),
             CommonForEachStatementSyntax forEach => forEach.WithStatement(RewriteEmbedded(forEach.Statement)),
             UnsafeStatementSyntax @unsafe => @unsafe.WithBlock(RewriteBlock(@unsafe.Block)),
+            // What is written keeps the overflow context: it stays in the block, and OverflowContext reads the source
+            CheckedStatementSyntax @checked => @checked.WithBlock(RewriteBlock(@checked.Block)),
             // The statement of a label that still has one holds no split itself (LabeledStatementSplitter)
             LabeledStatementSyntax labeled => labeled.WithStatement(Descend(labeled.Statement)),
             SwitchStatementSyntax @switch => RewriteSections(@switch),
@@ -376,6 +379,13 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
         // null when it declares none
         private static SyntaxNode? WithMovedOutVariables(SyntaxNode source)
         {
+            if (source is ExpressionSyntax body)
+            {
+                // The expression body of a macro lambda is a statement of its own once the macro is expanded; the
+                // statement around it is the call of the macro, whose variables end at the lambda
+                source = SyntaxFactory.ExpressionStatement(body);
+            }
+
             var statement = source.FirstAncestorOrSelf<StatementSyntax>();
             if (statement is null)
             {
@@ -413,6 +423,10 @@ internal sealed class IrSplitLoweringPass(SemanticModel semanticModel, IMethodSy
                 VariableDeclaratorSyntax { Initializer: { } initializer } =>
                     prepared is ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax assignment } &&
                     assignment.Right.IsEquivalentTo(initializer.Value, false),
+                // [WHY] Only the condition is written out; the statements of the branches are compared on their own,
+                // so an expansion in a branch does not leave the condition to the syntax passes
+                IfStatementSyntax @if => prepared is IfStatementSyntax preparedIf &&
+                                         preparedIf.Condition.IsEquivalentTo(@if.Condition, false),
                 _ => prepared.IsEquivalentTo(source, topLevel: false)
             };
 

@@ -602,6 +602,262 @@ public static partial class SplitOperandOrderNestedDifferentialKernels
         });
     }
 
+    // The same in the expression body of a macro inside the body
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridBodyReturnOutExpressionKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            if (other.Length == 1)
+            {
+                return;
+            }
+
+            Gpu.ForUnroll(0, 2, k =>
+                data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12);
+        });
+    }
+
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridBodyReturnOutExpressionWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            if (other.Length == 1)
+            {
+                return;
+            }
+
+            Gpu.ForUnroll(0, 2, k =>
+                data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12);
+        });
+    }
+
+    // A section of a switch with an out variable, whose scope is all the sections
+    [GpuKernel]
+    public static void SwitchSectionOutKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        switch (other.Length)
+        {
+            case 32:
+                data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+                break;
+            default:
+                data[t] = -1;
+                break;
+        }
+    }
+
+    [GpuKernel]
+    public static void SwitchSectionOutWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        switch (other.Length)
+        {
+            case 32:
+                data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+                break;
+            default:
+                data[t] = -1;
+                break;
+        }
+    }
+
+    // A body without braces with an out variable, whose scope is the body
+    [GpuKernel]
+    public static void ForWithoutBracesOutKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        for (int k = 0; k < 2; k++)
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    }
+
+    [GpuKernel]
+    public static void ForWithoutBracesOutWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        for (int k = 0; k < 2; k++)
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    }
+
+    // The same for a while
+    [GpuKernel]
+    public static void WhileWithoutBracesOutKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        int k = 0;
+        while (k++ < 2)
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    }
+
+    [GpuKernel]
+    public static void WhileWithoutBracesOutWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        int k = 0;
+        while (k++ < 2)
+            data[t] = Combine(data[t], WriteAndWaitOut(data, t, out var written)) + written - 12;
+    }
+
+    // The block of a checked statement, and a loop in it
+    [GpuKernel]
+    public static void CheckedKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+            for (int k = 0; k < 2; k++)
+            {
+                data[t] = Combine(data[t], WriteAndWait(data, t));
+            }
+        }
+    }
+
+    [GpuKernel]
+    public static void CheckedWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        checked
+        {
+            data[t] = Combine(data[t], WriteAndWait(data, t));
+            for (int k = 0; k < 2; k++)
+            {
+                data[t] = Combine(data[t], WriteAndWait(data, t));
+            }
+        }
+    }
+
+    // The block of an unchecked statement in a loop
+    [GpuKernel]
+    public static void UncheckedInForKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        for (int k = 0; k < 2; k++)
+        {
+            unchecked
+            {
+                data[t] = Combine(data[t], WriteAndWait(data, t));
+            }
+        }
+    }
+
+    [GpuKernel]
+    public static void UncheckedInForWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        for (int k = 0; k < 2; k++)
+        {
+            unchecked
+            {
+                data[t] = Combine(data[t], WriteAndWait(data, t));
+            }
+        }
+    }
+
+    // The condition of an if whose branch holds a macro that is expanded
+    [GpuKernel]
+    public static void IfWithForUnrollBranchKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        if (Combine(data[t], WriteAndWait(data, t)) < 2000)
+        {
+            Gpu.ForUnroll(0, 2, k =>
+            {
+                data[t] = Combine(data[t], WriteAndWait(data, t));
+            });
+        }
+    }
+
+    [GpuKernel]
+    public static void IfWithForUnrollBranchWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        if (Combine(data[t], WriteAndWait(data, t)) < 2000)
+        {
+            Gpu.ForUnroll(0, 2, k =>
+            {
+                data[t] = Combine(data[t], WriteAndWait(data, t));
+            });
+        }
+    }
+
+    // The condition of an if with a return in the body of a phase
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridBodyReturnIfKernel(int[] data, int[] other)
+    {
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            if (Combine(data[t], WriteAndWait(data, t)) > 2000)
+            {
+                data[t] = -1;
+                return;
+            }
+
+            data[t] = 5;
+        });
+    }
+
+    [GpuKernel(Cooperative = true)]
+    public static void SyncGridBodyReturnIfWithMaskKernel(int[] data, int[] other)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int t = ThreadIndex.X;
+        Gpu.SyncGrid(() =>
+        {
+            if (Combine(data[t], WriteAndWait(data, t)) > 2000)
+            {
+                data[t] = -1;
+                return;
+            }
+
+            data[t] = 5;
+        });
+    }
+
     // A statement with a label that a goto jumps back to
     [GpuKernel]
     public static void LabeledKernel(int[] data, int[] other)

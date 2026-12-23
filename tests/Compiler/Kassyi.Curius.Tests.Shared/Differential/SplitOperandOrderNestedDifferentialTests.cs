@@ -10,8 +10,8 @@ namespace Kassyi.Curius.Tests.Shared.Differential;
 
 /// <summary>
 /// An operand that C# reads before a call that splits and writes it, in the body of every loop, behind a label, in a
-/// section of a switch, in an unsafe block and in the lambda of a macro (#2589), on the CPU paths and CUDA. The
-/// reference is the C# of each thread with every split replaced by what it returns.
+/// section of a switch, in an unsafe or checked block and in the lambda of a macro (#2589), on the CPU paths and
+/// CUDA. The reference is the C# of each thread with every split replaced by what it returns.
 /// </summary>
 [Category(TestCategory.Differential)]
 [TestTarget(ExecutionTarget.GpuExecution)]
@@ -136,6 +136,70 @@ public class SplitOperandOrderNestedDifferentialTests
             static (a, b, c) =>
                 K.LaunchSyncGridBodyReturnOutWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
             static (data, _, t) => Repeat(data, t, 2)),
+        ["SyncGridBodyReturnOutExpression"] = Case(nameof(K.SyncGridBodyReturnOutExpressionKernel),
+            static (a, b, c) =>
+                K.LaunchSyncGridBodyReturnOutExpressionKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["SyncGridBodyReturnOutExpressionWithMask"] = Case(nameof(K.SyncGridBodyReturnOutExpressionWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchSyncGridBodyReturnOutExpressionWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["SwitchSectionOut"] = Case(nameof(K.SwitchSectionOutKernel),
+            static (a, b, c) =>
+                K.LaunchSwitchSectionOutKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
+        ["SwitchSectionOutWithMask"] = Case(nameof(K.SwitchSectionOutWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchSwitchSectionOutWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 1)),
+        ["ForWithoutBracesOut"] = Case(nameof(K.ForWithoutBracesOutKernel),
+            static (a, b, c) =>
+                K.LaunchForWithoutBracesOutKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["ForWithoutBracesOutWithMask"] = Case(nameof(K.ForWithoutBracesOutWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchForWithoutBracesOutWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["WhileWithoutBracesOut"] = Case(nameof(K.WhileWithoutBracesOutKernel),
+            static (a, b, c) =>
+                K.LaunchWhileWithoutBracesOutKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["WhileWithoutBracesOutWithMask"] = Case(nameof(K.WhileWithoutBracesOutWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchWhileWithoutBracesOutWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["Checked"] = Case(nameof(K.CheckedKernel),
+            static (a, b, c) =>
+                K.LaunchCheckedKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 3)),
+        ["CheckedWithMask"] = Case(nameof(K.CheckedWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchCheckedWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 3)),
+        ["UncheckedInFor"] = Case(nameof(K.UncheckedInForKernel),
+            static (a, b, c) =>
+                K.LaunchUncheckedInForKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["UncheckedInForWithMask"] = Case(nameof(K.UncheckedInForWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchUncheckedInForWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => Repeat(data, t, 2)),
+        ["IfWithForUnrollBranch"] = Case(nameof(K.IfWithForUnrollBranchKernel),
+            static (a, b, c) =>
+                K.LaunchIfWithForUnrollBranchKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => { data[t] = 999; Repeat(data, t, 2); }),
+        ["IfWithForUnrollBranchWithMask"] = Case(nameof(K.IfWithForUnrollBranchWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchIfWithForUnrollBranchWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => { data[t] = 999; Repeat(data, t, 2); }),
+        ["SyncGridBodyReturnIf"] = Case(nameof(K.SyncGridBodyReturnIfKernel),
+            static (a, b, c) =>
+                K.LaunchSyncGridBodyReturnIfKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => data[t] = 5),
+        ["SyncGridBodyReturnIfWithMask"] = Case(nameof(K.SyncGridBodyReturnIfWithMaskKernel),
+            static (a, b, c) =>
+                K.LaunchSyncGridBodyReturnIfWithMaskKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
+            static (data, _, t) => data[t] = 5),
         ["Labeled"] = Case(nameof(K.LabeledKernel),
             static (a, b, c) => K.LaunchLabeledKernel(a, b, gridDimX: c.GridX, blockDimX: c.BlockX),
             static (data, _, t) => Repeat(data, t, 2)),

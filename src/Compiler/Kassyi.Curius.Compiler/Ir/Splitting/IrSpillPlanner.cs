@@ -31,8 +31,9 @@ namespace Kassyi.Curius.Compiler.Ir.Splitting;
 /// A <see langword="while"/> loop plans its condition and then its body. A <see langword="do"/>, <see langword="for"/>
 /// or <see langword="foreach"/> loop gets one plan without steps, keyed by the loop, when a part of its header holds
 /// a split; nothing applies it (<see cref="IrSpillApplySkip.LoopCondition"/>), since code moved out of the header
-/// would run in the wrong place for a <see langword="continue"/>. Its body is planned statement by statement. Switches
-/// and lambdas are opaque in the IR, so their statements are such fallbacks for now.
+/// would run in the wrong place for a <see langword="continue"/>. Its body is planned statement by statement. A
+/// statement that is opaque in the IR (a switch, a checked block, the call of a macro) is such a fallback itself; the
+/// statements inside it are built and planned on their own (<see cref="IrBuilder.TryBuildNested"/>).
 /// </para>
 /// </remarks>
 internal sealed class IrSpillPlanner
