@@ -35,7 +35,7 @@ internal static class ResultBuffers
         if (result.NumWords > words)
         {
             result.Workspace.Provider.ClearMemoryAsync(IntPtr.Add(result.DevicePointer, words * sizeof(uint)),
-                result.NumWords - words, result.Workspace.Stream);
+                result.NumWords - words, result.Workspace.OperationStream);
         }
     }
 }

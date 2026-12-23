@@ -14,11 +14,6 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Expressions;
 /// </remarks>
 internal static class ZeroDivisorCheck
 {
-    /// <summary>Refuses a CUDA graph capture before the zero test of a scalar divisor reads the scalar.</summary>
-    /// <exception cref="NotSupportedException">The workspace stream is capturing a CUDA graph.</exception>
-    public static void ThrowIfCapturingScalarTest(GpuWorkspace workspace) =>
-        CaptureChecks.ThrowIfCapturing(workspace, "The zero test of a scalar divisor");
-
     /// <summary>
     /// Throws for a zero scalar divisor when the vector has at least one element: reads the count, one synchronization
     /// of the workspace stream when it is on the device. A vector with no element divides nothing.
@@ -40,14 +35,10 @@ internal static class ZeroDivisorCheck
     }
 
     /// <summary>Lends the word the kernel writes, cleared on the workspace stream.</summary>
-    /// <exception cref="NotSupportedException">The workspace stream is capturing a CUDA graph.</exception>
     public static GpuBigUIntArrayView Open(GpuWorkspace workspace, VectorResultCache cache)
     {
-        CaptureChecks.ThrowIfCapturing(workspace, "A zero divisor of an element-wise division",
-            "Evaluate it directly.");
-
         var word = cache.Scan(workspace, 1);
-        workspace.Provider.ClearMemoryAsync(word.DevicePointer, 1, workspace.Stream);
+        workspace.Provider.ClearMemoryAsync(word.DevicePointer, 1, workspace.OperationStream);
         return word;
     }
 
@@ -57,7 +48,7 @@ internal static class ZeroDivisorCheck
     /// </exception>
     public static void ThrowIfFound(GpuWorkspace workspace, GpuBigUIntArrayView word, DeviceElementCount count)
     {
-        var mark = workspace.Provider.ReadWord(word.DevicePointer, 0, workspace.Stream);
+        var mark = workspace.Provider.ReadWord(word.DevicePointer, 0, workspace.OperationStream);
         if (mark != 0u && ~mark < (uint)count.Read(workspace))
         {
             PendingThrows.RecordOrThrow((int)~mark, new DivideByZeroException());

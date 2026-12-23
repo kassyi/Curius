@@ -219,6 +219,12 @@ internal static class StructConstructorEmitter
         var target = ResolveChainedConstructor(structSym, model.GetSymbol(initializer) as IMethodSymbol);
         if (target != null && IsEmittedStructConstructor(target, model.Compilation))
         {
+            if (ObjectCreationHelper.TryFailExpandedParams(initializer, initializer.ArgumentList, target, ref context))
+            {
+                context.Emitter.Writer.AppendLine($" {CuriusInternalNames.Lowering.ConstructorSelf}{{}};");
+                return;
+            }
+
             context.Emitter.Writer.Append($" {CuriusInternalNames.Lowering.ConstructorSelf} = ");
             ObjectCreationHelper.TranspileConstructorCall(structSym, target, initializer.ArgumentList, ref context);
             context.Emitter.Writer.AppendLine(";");

@@ -39,6 +39,15 @@ public readonly ref struct GpuBigIntExecutionContext(
     public IntPtr Stream { get; } = stream;
 
     /// <summary>
+    /// Gets the stream that GpuMath enqueues work on: the stream of <see cref="CaptureGate"/> for a context on the stream
+    /// of its workspace, and otherwise the stream the caller chose, whose captures GpuMath does not follow.
+    /// </summary>
+#pragma warning disable RS0030 // Banned API: the property that takes the place of the banned ones
+    internal IntPtr OperationStream =>
+        Stream == GpuWorkspace.BaseStream ? GpuWorkspace.OperationStream : Stream;
+#pragma warning restore RS0030
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="GpuBigIntExecutionContext"/> struct using a legacy adapter fallback for arithmetic operations.
     /// </summary>
     /// <param name="gpuWorkspace">The GPU workspace.</param>

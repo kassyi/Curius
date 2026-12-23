@@ -169,9 +169,8 @@ internal static class CooperativeMegaKernelLauncher
         var constant = new GpuBigUInt(workspace, words);
         try
         {
-            // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer. A new
-            // number is zero already; the clear is for a graph, whose next launch starts from what the last one left
-            constant.Clear();
+            // Memsets, not a copy: their values travel in the commands, so a CUDA graph records no host buffer. The other
+            // words are zero: the memory manager clears a buffer, and in a capture that clear is a node of the graph
             var end = lowestBit + bitCount;
             for (var bit = lowestBit; bit < end;)
             {
@@ -182,7 +181,7 @@ internal static class CooperativeMegaKernelLauncher
                     value |= 1u << (bit % 32);
                 }
 
-                workspace.Provider.WriteWord(constant.DevicePointer, wordIndex, value, workspace.Stream);
+                workspace.Provider.WriteWord(constant.DevicePointer, wordIndex, value, workspace.OperationStream);
             }
 
             return constant;
@@ -528,7 +527,7 @@ internal static class CooperativeMegaKernelLauncher
         GpuBigIntSqrtKernels.LaunchInverseSqrtNewtonRaphsonMegaKernelPtr(
             ctx,
             gridDimX: gridDimX, blockDimX: blockDimX, sharedMemBytes: sharedMemBytes,
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
     }
 
     internal static void LaunchReciprocalMegaKernel(
@@ -544,7 +543,7 @@ internal static class CooperativeMegaKernelLauncher
         GpuBigIntDivRemKernels.LaunchReciprocalNewtonRaphsonMegaKernelPtr(
             ctx,
             gridDimX: gridDimX, blockDimX: blockDimX, sharedMemBytes: sharedMemBytes,
-            hStream: workspace.Stream);
+            hStream: workspace.OperationStream);
     }
 
     private sealed class OverrideState(int[] candidates)

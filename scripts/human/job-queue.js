@@ -31,6 +31,8 @@
 // so it survives a restart, and `pause --until-idle` waits until no job runs. `mode fixed <n>` runs at most n jobs that
 // take memory at once; `mode auto` (the default) lets the free memory decide by what this machine's jobs were measured
 // to take, and runs the fixed number until enough is measured (grant-mode.json, kept across restarts).
+// `tune` works a fixed number out from this machine's record and a budget (minutes a day below the memory reserve,
+// tune.json); `mode tuned` runs that number.
 //
 // Shared GPU turns: a turn that asks to share (`share: "shared"`) runs beside other shared turns, up to `serve
 // --gpu-slots <n>` (default config resources.gpu.slots, 1). A second one starts only after the probe of
