@@ -188,7 +188,7 @@ new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(645406508u, "ManagedMember
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1838491202u, "ManagedMemberStopKernels.cs", 171, 25, "CountingSortKernel", "Index was outside the bounds of the array."),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1768623414u, "ManagedMemberStopKernels.cs", 187, 9, "UnscopedPropertyKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1559439810u, "ManagedMemberStopKernels.cs", 189, 9, "UnscopedPropertyKernel", "Curius: a null array is read"),
-new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(670286974u, "ManagedMemberStopKernels.cs", 208, 9, "DirectiveUsingKernel", "Curius: a null array is read"),
+new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1856910242u, "ManagedMemberStopKernels.cs", 209, 9, "DirectiveUsingKernel", "Curius: a null array is read"),
 new global::Kassyi.Curius.Runtime.Aot.CuriusErrorSite(1072970283u, "ManagedMemberStopKernels.cs", 53, 9, "Dispose", "Curius: a null array is read"),
 };
 }
@@ -2357,7 +2357,7 @@ __curius_ty_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope __curius_tmp{
 ());
 try
 {
-__curius_array_at(__curius_id_0_result, 1, 670286974u)=0;
+__curius_array_at(__curius_id_0_result, 1, 1856910242u)=0;
 __curius_state=-1;
 goto __curius_using_exit_2_0;
 goto __curius_using_done_2;
@@ -2549,6 +2549,7 @@ Slot = 1,
 X = 4
 };
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__Dispose __curius_using_resource_1 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopResource.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopResource__Dispose(ref second);
+#pragma warning disable CS0618
 using global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose __curius_using_resource_2 = new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope.__curius_managed_using_Kassyi__Curius__Tests__Shared__Syntax__MemberStopScope__Dispose(new global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope { Log = result, X = 5 });
 ref global::Kassyi.Curius.Tests.Shared.Syntax.MemberStopScope third = ref __curius_using_resource_2.GetValue();
 global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_write_ref(ref result[1], __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel) = 0;
@@ -2560,10 +2561,10 @@ return;
 }
 private static readonly global::Kassyi.Curius.Core.ManagedRaceSite[] __curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel = new global::Kassyi.Curius.Core.ManagedRaceSite[]
 {
-new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberStopKernels.cs", 208, 9, "DirectiveUsingKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
+new global::Kassyi.Curius.Core.ManagedRaceSite("ManagedMemberStopKernels.cs", 209, 9, "DirectiveUsingKernel", global::Kassyi.Curius.Core.ManagedRaceAccessKind.Write),
 };
 private static readonly int __curius_race_first_site_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel = global::Kassyi.Curius.Core.ManagedGpuContext.__curius_race_register_sites(__curius_race_sites_sm_Kassyi__Curius__Tests__Shared__Syntax__ManagedMemberStopKernels__DirectiveUsingKernel);
-#pragma warning restore CS0612
+#pragma warning restore CS0612, CS0618
 
 [global::System.Runtime.InteropServices.UnmanagedFunctionPointer(global::System.Runtime.InteropServices.CallingConvention.Cdecl, CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
 private unsafe delegate void __curius_delegate_DirectiveUsingKernel(uint gridDimX, uint gridDimY, uint gridDimZ, uint blockDimX, uint blockDimY, uint blockDimZ, uint sharedMemBytes, long __curius_launch_block_count, global::Kassyi.Curius.Runtime.Interop.CuriusArrayProxy result);

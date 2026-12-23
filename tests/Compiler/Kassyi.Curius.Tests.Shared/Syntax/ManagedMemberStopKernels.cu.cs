@@ -203,6 +203,7 @@ public static partial class ManagedMemberStopKernels
 #endregion
         using MemberStopScope third
 #region A ref struct
+#pragma warning disable CS0618
             = new MemberStopScope { Log = result, X = 5 };
 #endregion
         result[1] = 0;
