@@ -65,7 +65,7 @@ internal readonly ref struct KernelBarrierValidator(
 
     /// <summary>
     /// Visits every node of the body once: the syntax-only prohibitions are reported where they are found, and the
-    /// barriers, jumps, labels and tracked locals are collected for the later checks. A call that C# removes and its
+    /// barriers, jumps and labels are collected for the later checks. A call that C# removes and its
     /// arguments never run, so they hold no barrier (<see cref="RemovedCalls"/>).
     /// </summary>
     private void ScanKernelBody()
@@ -86,8 +86,6 @@ internal readonly ref struct KernelBarrierValidator(
                     _scan.HasSwitchJump = true;
                     break;
                 case LabeledStatementSyntax label: _scan.Labels.Add(label); break;
-                case VariableDeclaratorSyntax declarator:
-                    KernelConstructChecks.InspectLocalVariableDeclarator(_scan, declarator); break;
                 case InvocationExpressionSyntax invocation: KernelConstructChecks.InspectInvocation(_scan, invocation); break;
             }
         }

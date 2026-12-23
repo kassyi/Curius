@@ -54,6 +54,11 @@ public class PrivateFrameTypeManagedTests
 
     [Fact]
     [Scenario(TestScenario.HappyPath)]
+    public void PrivateStruct_UnsafeFunctionWithoutAKeptPointer_ComputesValues() =>
+        Run(PrivateFrameTypeCases.UnsafeStructFrame);
+
+    [Fact]
+    [Scenario(TestScenario.HappyPath)]
     public void PrivateStruct_ParameterAndReturnValue_ComputesValues() => Run(PrivateFrameTypeCases.StructParameter);
 
     [Fact]

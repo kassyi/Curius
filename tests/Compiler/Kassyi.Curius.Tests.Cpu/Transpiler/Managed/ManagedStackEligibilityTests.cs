@@ -12,6 +12,9 @@ namespace Kassyi.Curius.Tests.Cpu.Transpiler.Managed;
 [TestTarget(ExecutionTarget.CpuExecution)]
 public class ManagedStackEligibilityTests
 {
+    private static readonly CpuBarrierModels s_managedOnStacks =
+        new(NativeBarrierModel.StateMachine, ManagedBarrierModel.Stack, BuildsCpuPaths: true);
+
     private static readonly Compilation s_compilation = RoslynTestUtility.CreateCompilation(
         RoslynTestUtility.ReadTestCase("Analysis/ManagedStackEligibilityCases.cs")
     );
@@ -566,7 +569,7 @@ public class ManagedStackEligibilityTests
         Assert.Null(ManagedStackEligibility.FindKernelReason(kernel, compilation));
 
         var forms = ManagedStackFormCollector.Collect(
-            compilation, ManagedBarrierModel.Stack, exportDeviceCode: false, CancellationToken.None);
+            compilation, s_managedOnStacks, exportDeviceCode: false, CancellationToken.None);
         var fallback = Assert.Single(
             forms.Fallbacks,
             static f => f.MethodName == "Kernels.OperatorMacroWithBarrierKernel");
@@ -678,7 +681,7 @@ public class ManagedStackEligibilityTests
 
         var reason = ManagedStackEligibility.FindKernelReason(kernel, compilation);
         var forms = ManagedStackFormCollector.Collect(
-            compilation, ManagedBarrierModel.Stack, exportDeviceCode: false, CancellationToken.None);
+            compilation, s_managedOnStacks, exportDeviceCode: false, CancellationToken.None);
         if (expectedEligible)
         {
             Assert.Null(reason);
