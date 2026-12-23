@@ -18,7 +18,7 @@ public static partial class RefReturnArgumentKernels
     [SkipSnapshotConsistency("Sad Path")]
     public static void RefReturnArgumentKernel(int[] buffer)
     {
-        // CURI0062: the reference would be computed again on every resume
-        IncrementAcrossBarrier(ref Select(buffer, ThreadIndex.X));
+        // CURI0062: the reference would be computed again on every resume, with an index that the callee may have changed
+        IncrementAcrossBarrier(ref Select(buffer, buffer[ThreadIndex.X]));
     }
 }

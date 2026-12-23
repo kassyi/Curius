@@ -34,10 +34,10 @@ public static partial class RefReturnMemberArgumentKernels
     public static void RefReturnMemberArgumentKernel(RefReturnCell[] cells, int[] buffer, int[] result)
     {
         int j = ThreadIndex.X;
-        // CURI0062: a member of the result of a call, through a member access and through parentheses
+        // CURI0062: a member of the result of a call. Not on the next line, where nothing changes what it selects
         AddAfterBarrier(ref SelectCell(cells, j).F, j++);
         AddAfterBarrier(ref (SelectCell(cells, j)).F, 1);
-        // CURI0062: an in parameter takes the reference that the call returns, without the in keyword
+        // An in parameter takes the reference that the call returns, without the in keyword; it is stable as well
         ReadInAfterBarrier(Select(buffer, j), result);
         // A member of an element and a field of a local stay variables
         RefReturnCell local = cells[0];

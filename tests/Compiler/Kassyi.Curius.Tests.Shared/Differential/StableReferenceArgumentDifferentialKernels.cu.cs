@@ -69,6 +69,9 @@ public static partial class StableReferenceArgumentDifferentialKernels
     {
         int i = ThreadIndex.X;
         AddTo(ref Slot(result, i), Exchange(scratch, i));
+
+        // The next call writes the elements that this one read in other threads
+        Gpu.SyncThreads();
         Gpu.AtomicAdd(ref Slot(result, (i + 1) % BlockDimension.X), Exchange(scratch, i) * 100);
     }
 
@@ -77,6 +80,7 @@ public static partial class StableReferenceArgumentDifferentialKernels
     {
         int i = ThreadIndex.X;
         AddTo(ref result.AsSpan()[i], Exchange(scratch, i));
+        Gpu.SyncThreads();
         Gpu.AtomicAdd(ref result.AsSpan(i)[0], Exchange(scratch, i) * 100);
     }
 

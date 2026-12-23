@@ -576,8 +576,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
             actual);
     }
 
-    // A reference into the result of a call cannot be kept across a resume, also through a member access, parentheses or
-    // an in parameter without the keyword (#788 review), nor a ref conditional, with or without the keyword and in
+    // A reference into the result of a call that may select another variable on a resume cannot be kept across it, also
+    // through a member access (#788 review), nor a ref conditional, with or without the keyword and in
     // parentheses, nor an element of an inline array that a call returns (#1585; #927 is to keep the reference
     // instead). Variables stay allowed: an element of an inline array local, and what a pointer points to
     [Fact]
@@ -589,8 +589,6 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
         Assert.Equal(
             [
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 38, 25, 38, 51),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 39, 25, 39, 53),
-                (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 41, 28, 41, 45),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 52, 28, 52, 49),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 53, 28, 53, 51),
                 (CuriusDiagnostics.SuspendingCallInUnsupportedContext.Id, 54, 25, 54, 50),
