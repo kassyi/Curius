@@ -945,6 +945,14 @@
   defaultSeverity: Warning
   isEnabledByDefault: true
 
+- name: CooperativeGridAboveTarget
+  id: CURI0135
+  title: "A cooperative launch has more blocks than a target GPU holds at once"
+  messageFormat: "The cooperative launch of '{0}' has at least {1} blocks, but at most {2} fit at once on a target GPU {3} with {4} multiprocessors (CuriusTargetArchitectures); that GPU rejects the launch"
+  category: CuriusTranspiler
+  defaultSeverity: Warning
+  isEnabledByDefault: true
+
 - name: StackLinqChainTooDeep
   id: SLQ0001
   title: "StackLinq method chain is too deep"

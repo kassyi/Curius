@@ -96,8 +96,8 @@ public sealed class CapturedStreamGraphIsolationTests : IDisposable
             // -> `graphProvider.BeginCapture(workspace.BaseStream);`
             // mutant: CapturedStreamGraph.cs:NonBlockingStreamFlag `private const uint NonBlockingStreamFlag = 1;`
             // -> `private const uint NonBlockingStreamFlag = 0;`
-            // mutant: GpuWorkspace.cs:Stream `public IntPtr Stream => _manager?.Sessions.CurrentStream ?? _stream;`
-            // -> `public IntPtr Stream => _stream;`
+            // mutant: GpuWorkspace.cs:Stream `return _manager?.Sessions.CurrentStream ?? _stream;`
+            // -> `return _stream;`
             Assert.Null(legacyCopy.Error);
 
             graph.Execute();

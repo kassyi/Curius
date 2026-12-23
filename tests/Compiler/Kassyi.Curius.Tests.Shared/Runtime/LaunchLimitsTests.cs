@@ -302,4 +302,56 @@ public class LaunchLimitsTests
         Assert.Null(Record.Exception(() =>
             LaunchLimits.CheckCpuLaunch(1u, 1u, 1u, 1u, 1u, 1u, 101376u, Kernel, 101376, "sm_86")));
     }
+
+    // sm_86 with 84 multiprocessors: 16 blocks, 48 warps, 1536 threads and 100 KB of shared memory each. Each row is
+    // the largest grid of its block size, limited by the resource in the comment
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1u, 0u, 16)] // blocks
+    [InlineData(96u, 0u, 16)] // blocks, warps and threads at once
+    [InlineData(97u, 0u, 12)] // warps: 97 threads take four
+    [InlineData(128u, 0u, 12)]
+    [InlineData(129u, 0u, 9)]
+    [InlineData(1024u, 0u, 1)] // threads
+    [InlineData(1u, 6400u, 16)] // blocks and shared memory
+    [InlineData(1u, 6401u, 15)] // shared memory
+    [InlineData(1u, 101376u, 1)]
+    public void CheckCooperativeLaunch_LargestGridOfTheBlock_PassesAndOneMoreBlockThrows(uint blockX, uint sharedBytes,
+        int fits)
+    {
+        var largest = (uint)fits * 84;
+
+        CheckSm86(largest, 1, 1, blockX, sharedBytes);
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CheckSm86(largest + 1, 1, 1, blockX, sharedBytes));
+
+        Assert.Equal("gridDimX", exception.ParamName);
+        Assert.Contains($"at most {largest} fit at once", exception.Message);
+        Assert.Contains($"({fits} per multiprocessor, 84 multiprocessors", exception.Message);
+    }
+
+    // The blocks of the three dimensions are counted together, in 64 bits: 2^32 blocks do not wrap to 0
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(1u << 20, 1u << 12, 1u, 1L << 32)]
+    [InlineData(1u, 1345u, 1u, 1345L)]
+    [InlineData(2u, 1u, 673u, 1346L)]
+    public void CheckCooperativeLaunch_GridInEveryDimension_CountsAllBlocks(uint gridX, uint gridY, uint gridZ,
+        long blocks)
+    {
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => CheckSm86(gridX, gridY, gridZ, 1, 0));
+
+        Assert.Equal(
+            $"Curius: the cooperative launch has {blocks} blocks (gridDimX {gridX}, gridDimY {gridY}, " +
+            $"gridDimZ {gridZ}) " +
+            "of 1 threads, but at most 1344 fit at once on the largest GPU of the target architecture sm_86 (16 per " +
+            "multiprocessor, 84 multiprocessors; CuriusTargetArchitectures); every block of a cooperative kernel is " +
+            "resident until the launch ends, so the GPU rejects the launch with " +
+            $"CUDA_ERROR_COOPERATIVE_LAUNCH_TOO_LARGE ({Kernel}). (Parameter 'gridDimX')",
+            exception.Message);
+    }
+
+    private static void CheckSm86(uint gridX, uint gridY, uint gridZ, uint blockX, uint sharedBytes) =>
+        LaunchLimits.CheckCooperativeLaunch(gridX, gridY, gridZ, blockX, 1, 1, sharedBytes, Kernel, "sm_86", 84, 16, 48,
+            1536, 102400);
 }

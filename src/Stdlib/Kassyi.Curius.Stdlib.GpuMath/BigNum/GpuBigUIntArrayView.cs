@@ -62,7 +62,15 @@ public readonly ref struct GpuBigUIntArrayView
     /// </summary>
     /// <returns>The pointer and the word count of the device words.</returns>
     /// <exception cref="ObjectDisposedException">The owner of the buffer has been disposed.</exception>
-    public CuriusArrayProxy ToProxy() => new() { Data = DevicePointer, Length = TotalWords };
+    /// <exception cref="InvalidOperationException">
+    /// The workspace was created on the GPU and <see cref="GpuKernelLoader.IsCpuFallbackMode"/> is on now, or the
+    /// reverse.
+    /// </exception>
+    public CuriusArrayProxy ToProxy()
+    {
+        Workspace?.ThrowIfExecutionModeChanged();
+        return new CuriusArrayProxy { Data = DevicePointer, Length = TotalWords };
+    }
 
     /// <summary>
     /// Gets a value indicating whether this is the empty view (<see langword="default"/>).

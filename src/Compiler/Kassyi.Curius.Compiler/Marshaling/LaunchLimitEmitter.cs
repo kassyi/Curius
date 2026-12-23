@@ -27,6 +27,7 @@ internal static class LaunchLimitEmitter
         {
             writer.AppendLine(
                 $"long {GridBlockCount} = {LaunchLimitsType}.CheckLaunch({Dimensions}, {GetNameLiteral(kernel)});");
+            // Without a known target GPU there is no cooperative capacity to check either
             return;
         }
 
@@ -39,6 +40,28 @@ internal static class LaunchLimitEmitter
         }
 
         writer.AppendLine(";");
+        if (kernel.IsCooperative)
+        {
+            WriteCooperativeChecks(writer, limits.PlanCooperativeChecks(), kernel.MessageName);
+        }
+    }
+
+    /// <summary>
+    /// Emits <c>LaunchLimits.CheckCooperativeLaunch(...);</c> for each target GPU of <paramref name="architectures"/>
+    /// (<see cref="TargetLimits.PlanCooperativeChecks"/>), after the dimensions are checked.
+    /// </summary>
+    public static void WriteCooperativeChecks(SourceWriter writer, ImmutableArray<GpuArchitecture> architectures,
+        string kernelName)
+    {
+        var nameLiteral = SymbolDisplay.FormatLiteral(kernelName, quote: true);
+        foreach (var architecture in architectures)
+        {
+            var capacity = architecture.Cooperative;
+            var archLiteral = SymbolDisplay.FormatLiteral(architecture.Name, quote: true);
+            writer.Append($"{LaunchLimitsType}.CheckCooperativeLaunch({Dimensions}, sharedMemBytes, {nameLiteral}, ");
+            writer.Append($"{archLiteral}, {capacity.MaxMultiprocessors}, {capacity.Blocks}, {capacity.Warps}, ");
+            writer.AppendLine($"{capacity.Threads}, {capacity.SharedMemory});");
+        }
     }
 
     /// <summary>

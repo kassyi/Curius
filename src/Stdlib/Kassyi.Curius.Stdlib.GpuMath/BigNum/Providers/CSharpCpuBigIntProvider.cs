@@ -479,6 +479,8 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     /// </summary>
     internal void SqrtFloor(GpuBigUInt operand, GpuBigUInt root)
     {
+        // Called without CuriusKernelProvider, which checks the mode for the other operations
+        operand.Workspace?.ThrowIfExecutionModeChanged();
         var a = Read(operand.DevicePointer, operand.NumWords);
         Write(a.Sqrt(), root.DevicePointer, root.NumWords);
     }
@@ -562,6 +564,8 @@ public sealed class CSharpCpuBigIntProvider : IGpuExecutionProvider
     /// <exception cref="DivideByZeroException"><paramref name="modulus"/> is zero.</exception>
     internal void ModPow(GpuBigUInt baseValue, GpuBigUInt exponent, GpuBigUInt modulus, GpuBigUInt resultBuffer)
     {
+        // Called without CuriusKernelProvider, which checks the mode for the other operations
+        baseValue.Workspace?.ThrowIfExecutionModeChanged();
         var power = BigInteger.ModPow(
             Read(baseValue.DevicePointer, baseValue.NumWords),
             Read(exponent.DevicePointer, exponent.NumWords),
