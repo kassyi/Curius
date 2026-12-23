@@ -26,6 +26,7 @@ import { loadConfig, type QueueConfig } from "./config.ts";
 import { differingNames } from "./environment-hash.ts";
 import { FreeMemoryRecord, WarmupRatios } from "./free-memory.ts";
 import { JobTuner, stepTowards, type TuneStatus } from "./job-tuner.ts";
+import { UncountedMb } from "./memory-use.ts";
 import { PriorityShares, readPriorities, savePriorities, type PriorityEntry } from "./priority.ts";
 import { readGrantMode, saveGrantMode, type GrantMode, type GrantModeStatus } from "./grant-mode.ts";
 import type { EstimateLevel } from "./estimate-fallback.ts";
@@ -585,7 +586,7 @@ export class JobServer {
       if (mb === undefined) {
         return undefined;
       }
-      held.set(job.id, mb);
+      held.set(job.id, mb + UncountedMb);
     }
     return held;
   }

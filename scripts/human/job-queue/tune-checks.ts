@@ -37,8 +37,9 @@ import {
   tuneScreen,
   tuneStatusLines,
 } from "./job-tuner.ts";
-import { BlockMs, MemoryUseRecord, UseKeepMs } from "./memory-use.ts";
+import { BlockMs, MemoryUseRecord, UncountedMb, UseKeepMs } from "./memory-use.ts";
 import type { ClientMessage } from "./protocol.ts";
+import type { ServerJob } from "./server-job.ts";
 import { JobServer } from "./server.ts";
 
 type AssertModule = typeof Assert;
@@ -380,6 +381,16 @@ export async function checkTuneCommand(assert: AssertModule): Promise<void> {
       assert.deepStrictEqual(set?.grantMode, { mode: "fixed", fixedJobs: 5 }, "a budget never switches the mode");
       server["followTuner"]();
       assert.strictEqual(server.scheduler.fixedJobs, 5, "a number set by a person stays");
+
+      // Every counted job holds more than the tracker sees, also one of which it sees nothing (a script)
+      const { scheduler, memory } = server;
+      const seen = new Map<number, number | undefined>([[7, 1000], [8, 0]]); // prettier-ignore
+      scheduler.countedRunning = () => [...seen.keys()].map((id) => ({ id }) as ServerJob);
+      memory.tracker.holdsNowMb = (id) => seen.get(id);
+      assert.deepStrictEqual([...(server["heldByJob"](0) ?? [])], [[7, 1000 + UncountedMb], [8, UncountedMb]]); // prettier-ignore
+      seen.set(8, undefined);
+      assert.strictEqual(server["heldByJob"](0), undefined, "one is not known now, so none is");
+      seen.clear();
 
       assert.strictEqual((await ask({ type: "mode", mode: "tuned", fixedJobs: 3 }))?.code, "bad-mode");
       const tuned = await ask({ type: "mode", mode: "tuned" });

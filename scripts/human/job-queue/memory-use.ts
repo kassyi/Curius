@@ -15,6 +15,13 @@ const KeptRuns = 3000;
 /** A shorter run says little about a slowdown: its time is mostly the start of its programs. */
 const LeastRunMs = 60 * 1000;
 const SaveEvery = 10;
+/**
+ * What a running job holds beside the processes that the memory tracker counts (its test hosts, compilers and build
+ * server), in MB: `dotnet` itself, its MSBuild nodes, shells. Without it that memory looks like the rest of the
+ * machine, which does not grow with the number of jobs. Measured twice: 260 to 300 MB below a build, and 310 MB more
+ * held by the rest with each further job in a record of 33 hours (95 % interval 136 to 505 MB).
+ */
+export const UncountedMb = 320;
 const RecordVersion = 1;
 
 /** Counts per bin, as [bin, count] pairs in the file. */

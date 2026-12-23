@@ -461,6 +461,9 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
         jobs leave less than the reserve free. The largest n within the budget is the answer. No normal distribution is
         assumed: one job's memory has a long tail (half of them below 1 GB, some at 6 to 7 GB). Two assumptions stay: the
         jobs are independent of each other, and the queue is full all day.
+        The tracker sees test hosts, compilers and build servers. For `dotnet` itself, its MSBuild nodes and shells each
+        job is counted `UncountedMb` (320 MB) more: otherwise they look like the rest of the machine, which does not grow
+        with n. A job with other large processes (`nvcc`, `cl`) still holds more than is counted.
     -   *CPU.* The slope of ln(run time) over the number of jobs beside it, each command compared with its own runs,
         gives the slowdown `a` per extra job; n / (1 + a)^(n - 1) stops growing at some n, and more jobs are never run.
         Until 100 runs tell it from no slowdown, the slots limit. It is an upper bound: it is measured near the number
