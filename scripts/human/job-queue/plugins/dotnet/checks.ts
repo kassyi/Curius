@@ -605,7 +605,7 @@ function checkCompiles(assert: AssertModule): void {
     ["cd X && dotnet build A && dotnet test A --no-build", true],
   ];
   for (const [command, expected] of cases) {
-    assert.strictEqual(dotnetPlugin.compiles(command, "bash"), expected, `compiles: ${command}`);
+    assert.strictEqual(dotnetPlugin.compiles(command), expected, `compiles: ${command}`);
     assert.strictEqual(compilesCommand(command), expected, `compilesCommand: ${command}`);
   }
 }

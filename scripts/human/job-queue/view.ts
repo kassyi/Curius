@@ -52,11 +52,11 @@ function waitsForProbe(job: StatusJob, reply: StatusReply): boolean {
 /**
  * What a waiting job waits for, in words a person reads without the docs: "after j0821" (its --after job), "GPU busy"
  * (another job has the GPU), "GPU memory" (a shared turn waits for the probe of the free GPU memory), "CPU full"
- * (every slot in use), "big build" (another large build still compiles), "mem full" (the memory pool of the test runs), "mem low" (the machine's free memory, with the
- * compiler servers counted), "in line" (there is room, but an earlier job goes first), "paused" (the queue is paused;
- * start <id> still runs it), "alone j0821" (an exclusive job has the machine, or is about to), "draining" (that job,
- * while others still run), "away" (its client is gone for now) or "restart" (the scheduler waits for the running jobs
- * to re-register).
+ * (every slot in use), "big build" (another large build still compiles), "mem full" (the memory pool of the test
+ * runs), "mem low" (the machine's free memory, with the compiler servers counted), "in line" (there is room, but an
+ * earlier job goes first), "paused" (the queue is paused; start <id> still runs it), "alone j0821" (an exclusive job
+ * has the machine, or is about to), "draining" (that job, while others still run), "away" (its client is gone for now)
+ * or "restart" (the scheduler waits for the running jobs to re-register).
  */
 function waitReason(job: StatusJob, reply: StatusReply): string {
   // The scheduler's own answer (Scheduler.waitFor); the guesses below are for an older scheduler

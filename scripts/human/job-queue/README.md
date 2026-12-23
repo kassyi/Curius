@@ -399,12 +399,11 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     nothing otherwise; it is granted at the head of its resource only when it fits, and waits for `headroom` otherwise.
     Once the command of a running turn has registered as a GPU holder, the holder owes the compile memory and the turn
     owes none.
-    Whether a command compiles is the `compiles(command, shell, context)` hook of the plugins (the first boolean answer wins;
+    Whether a command compiles is the `compiles(command, shell)` hook of the plugins (the first boolean answer wins;
     sent to the scheduler as `compiles` in the request, kept in the state file): the dotnet plugin answers true for a
     `dotnet build|test|run|msbuild|pack|publish` step without `--no-build` (read with `readCommand`, the reader of the
     estimate keys), and false only when every step is such a step with `--no-build` or a test of an assembly
-    (`dotnet test A.dll`); any other step (`just build`, a tool) leaves the answer open, and so does a script, unless it
-    is seen to build a large project (below). A line with a pipe leaves the answer open (the stage
+    (`dotnet test A.dll`); any other step (`just build`, a tool, a script) leaves the answer open. A line with a pipe leaves the answer open (the stage
     after the pipe is not read). The Curius plugin answers true for the `just` test recipes and the scripts behind
     them (a script says true even with `--no-build`: its options are not read, so such a job may wait for headroom), and false only when every step is a bare recipe that passes its arguments on to `dotnet test` (`just test`,
     `just test-differential-cpu`, `just test-checked`, ... with `VAR=value` in front at most) with `--no-build` among them:
@@ -457,9 +456,11 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     takes several GB for a minute or two and gives most of it back while the job runs on, so jobs that start together
     reach their peaks together, and a pause of the queue comes too late for them. With this key in the configuration (an
     empty object switches it on) a job whose charge has at least `mb` (3000) of compile memory is not granted while
-    `atOnce` (1) other jobs are in a large compile. It waits for `large-build` (`big build` in the live view), as for a
-    slot: smaller jobs pass it by backfilling, and the wait drains nothing. A held job is logged once, with the jobs it
-    waits for.
+    `atOnce` (1) other jobs are in a large compile. It waits for `large-build` (`big build` in the live view)
+    and keeps its place in the order, but it is passed over, as a job whose predecessor still runs is: the jobs behind it
+    start as if it were not there, and nothing is reserved for it or drained. (As the first job it would stop the
+    grants, and backfilling starts nothing while a running job has no recorded time.) A held job is logged once, with the
+    jobs it waits for.
     -   *When a compile ends* (`nextPhase`, a pure function of the readings, updated before each grant). A job of which a
         large compile is expected counts as compiling from its grant, until its compile memory
         (`MemoryTracker.compileHeldMb`: the growth of the build servers of its worktree and its own compilers) fell to
@@ -469,10 +470,12 @@ not attributed`; later claims say `is ambiguous`). A build root read from a comm
     -   *A job that compiles later* (a script that builds several times, or that nobody expected to build) counts again
         once its compile memory is at least `mb` and has risen by half of `mb` since its lowest point.
     -   *Scripts.* `bash run.sh` does not tell what it starts. The dotnet plugin reads the script, and the shell scripts
-        that it starts, for a dotnet build without `--no-build` (`script-builds.ts`), and answers `compiles` true when they
-        or the command also name one of the plugin's `largeProjects`. Most scripts build a small probe project: of 347
+        that it starts, for a dotnet build without `--no-build` (`script-builds.ts`), and answers its `largeBuild` hook
+        with true when they or the command also name one of the plugin's `largeProjects`. The answer is a field of its own
+        in the request (`largeBuild`, not `compiles`): only this rule reads it, and the charge of a script in the memory
+        headroom stays what was learned for it. Most scripts build a small probe project: of 369
         recorded script commands whose script still existed, 95 held 3 GB or more at some time. The text named 66 of
-        these, and 44 that stayed below; the other 29 are seen by their memory alone.
+        these, and 45 that stayed below; the other 29 are seen by their memory alone.
     -   *What it does not do.* Two scripts that run already may still build at once: only starts are held. A GPU turn is
         not held, since the GPU would idle, but the command that it runs counts. `start <id>` overrides the rule. The
         forecast ignores it. Without the memory watch (another platform, `--no-memory-watch`) there is no rule, since the

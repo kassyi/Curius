@@ -1,6 +1,7 @@
 // Which running jobs are in the middle of a large compile, so that the scheduler starts the next large build only once
-// that compile gave its memory back. A large build takes several GB for a minute or two and then a fraction of it: builds
-// that start together reach their peaks together, and a pause of the queue comes too late, because it stops only new jobs.
+// that compile gave its memory back. A large build takes several GB for a minute or two and then a fraction of it:
+// builds that start together reach their peaks together, and a pause of the queue comes too late, because it stops only
+// new jobs.
 // Pure: the server feeds it what the tracker (memory-tracker.ts) read, a test or a replay feeds it recorded values.
 
 /** The rule of `compilerMemory.largeBuilds` in the configuration. */

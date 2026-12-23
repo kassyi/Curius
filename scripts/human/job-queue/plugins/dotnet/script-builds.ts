@@ -37,8 +37,11 @@ const Verbs = "build|test|run|msbuild|pack|publish";
 /** The interpreters whose first argument that is no option is a script. */
 const Shells = new Set(["bash", "sh"]);
 const Others = new Set(["node", "python", "python3", "py"]);
-/** The options of those interpreters that take no value; after any other option it is not known which word is the script. */
-const PlainOptions = /^(?:-[IuBEsSOxe]+|--no-warnings|--experimental-strip-types)$/;
+/**
+ * The options of those interpreters whose value is not the next word: flags, and any option that holds its value
+ * (`--max-old-space-size=8192`). After any other option it is not known which word is the script.
+ */
+const PlainOptions = /^(?:-[IuBEsSOxe]+|--no-warnings|--experimental-strip-types|--[\w-]+=.*)$/;
 
 /** A build as a shell line spells it, with `--no-build` looked for in the rest of the same command. */
 const ShellBuild = new RegExp(
@@ -60,11 +63,14 @@ function code(text: string): string {
     .join("\n");
 }
 
-/** True when the text of a script starts a dotnet build that is not told `--no-build`. */
+/** What follows the verb when nothing is built: `--no-build` anywhere, or an assembly as the first argument. */
+const RunsBuilt = /--no-build\b|^[\s,]*["'`]?[^\s"'`,]+\.(?:dll|exe)\b/i;
+
+/** True when the text of a script starts a dotnet build that is not told `--no-build` and names no built assembly. */
 export function textBuilds(text: string): boolean {
   const source = code(text);
   const builds = (pattern: RegExp): boolean =>
-    [...source.matchAll(pattern)].some((match) => !/--no-build\b/i.test(match.groups?.["rest"] ?? ""));
+    [...source.matchAll(pattern)].some((match) => !RunsBuilt.test(match.groups?.["rest"] ?? ""));
   return builds(ShellBuild) || (QuotedDotnet.test(source) && builds(QuotedVerb));
 }
 
@@ -102,26 +108,45 @@ function assignments(source: string): Map<string, string> {
   return values;
 }
 
-/** The scripts that a shell script starts line by line; a path with an unknown variable is left out. */
-function startedScripts(text: string, file: string): string[] {
+/** A script to read, and the directory it runs in. */
+interface ScriptRun {
+  file: string;
+  from: string;
+}
+
+/**
+ * The scripts that the shell script `file`, run in `from`, starts line by line; a path with an unknown variable is left
+ * out. A `cd` counts for what follows it, except when the script is not there: it may have been inside `( )`.
+ */
+function startedScripts(text: string, { file, from }: ScriptRun): ScriptRun[] {
   const source = code(text);
   const values = assignments(source);
   // The directory of the script itself, in its usual spellings
   const here = path.dirname(file).split("\\").join("/");
   const own = /\$\((?:cd\s+)?"?\$?\(?dirname\s+"?\$(?:0|\{BASH_SOURCE\[0\]\}|BASH_SOURCE)"?\)?"?(?:\s*&&\s*pwd)?\)/g;
-  const started: string[] = [];
+  const started: ScriptRun[] = [];
+  let directory = from;
   for (const line of source.replace(own, here).split("\n")) {
     for (const match of line.matchAll(
-      /(?:^|[\s;&|(])((?:bash|sh|source|\.|node|python3?|py)(?:\.exe)?(?:\s+-\w+)*\s+(?:"[^"]+"|'[^']+'|[^\s;&|)]+))/g,
+      /(?:^|[\s;&|(])((?:cd|(?:bash|sh|source|\.|node|python3?|py)(?:\.exe)?(?:\s+-[-\w]+(?:=[^\s;&|)]*)?)*)\s+(?:"[^"]+"|'[^']+'|[^\s;&|)]+))/g,
     )) {
       const step = (match[1] as string).replace(
         /\$(?:\{(\w+)\}|(\w+))/g,
         (whole, braced?: string, plain?: string) => values.get(braced ?? plain ?? "") ?? whole,
       );
       const words = step.split(/\s+/).map((word) => word.replace(/^["']|["']$/g, ""));
+      if (words.some((word) => word.includes("$"))) {
+        continue;
+      }
+      if (words[0] === "cd") {
+        directory = path.resolve(directory, nativePath(words[1] as string));
+        continue;
+      }
       const script = scriptOf(words);
-      if (script !== undefined && !script.file.includes("$")) {
-        started.push(script.file);
+      if (script !== undefined) {
+        const name = nativePath(script.file);
+        const there = fs.existsSync(path.resolve(directory, name)) ? directory : from;
+        started.push({ file: path.resolve(there, name), from: there });
       }
     }
   }
@@ -150,7 +175,7 @@ export function scriptBuilds(command: string, cwd: string, largeProjects: readon
   }
   let builds = false;
   let large = false;
-  const pending: { file: string; from: string }[] = [];
+  const pending: ScriptRun[] = [];
   let directory = cwd;
   for (const { words } of line.steps) {
     if (words[0] === "cd" && words.length === 2) {
@@ -180,9 +205,7 @@ export function scriptBuilds(command: string, cwd: string, largeProjects: readon
       return true;
     }
     if (!/\.(?:js|mjs|cjs|ts|mts|py)$/i.test(file)) {
-      for (const other of startedScripts(text, file)) {
-        pending.push({ file: other, from: next.from });
-      }
+      pending.push(...startedScripts(text, { file, from: next.from }));
     }
   }
   return undefined;

@@ -680,9 +680,11 @@ export class Scheduler<J extends SchedulerJob> {
 
   /**
    * True when the job is a large build and as many as may compile at once do (`chosen`: the jobs that this pass picked
-   * already and that do not run yet). It waits as for a slot: smaller jobs pass it by backfilling, and the wait drains
-   * nothing. Asked only of the jobs that take slots: a GPU turn is not held, since the GPU would idle, and the command
-   * that it runs is the job that counts as compiling.
+   * already and that do not run yet). A held job is passed over, as a blocked one is, and keeps its place in the order:
+   * the jobs behind it start as if it were not there, and nothing is reserved for it or drained. (As the first job it
+   * would stop the pass, and backfilling starts nothing while a running job has no recorded time.) Asked only of the
+   * jobs that take slots: a GPU turn is not held, since the GPU would idle, and the command that it runs is the job that
+   * counts as compiling.
    */
   private heldByLargeBuild(job: J, chosen: readonly J[] = []): boolean {
     const large = this.headroom?.largeBuilds;
@@ -1449,17 +1451,18 @@ export class Scheduler<J extends SchedulerJob> {
     for (;;) {
       const first = this.waiting.find(
         (job) =>
-          !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now),
+          !job.gpuTurn &&
+          !this.isBlocked(job) &&
+          !this.mustRunRemotely(job, now) &&
+          !this.awaitsRemoteProbe(job, now) &&
+          !this.heldByLargeBuild(job),
       );
       if (first === undefined) {
         break;
       }
       const lacksHeadroom = !this.fitsHeadroom(first, reading);
       const heldBySlots =
-        this.used + first.weight > this.capacity ||
-        this.atFixedLimit(first, reading) ||
-        this.heldByLargeBuild(first) ||
-        !this.fitsMemory(first);
+        this.used + first.weight > this.capacity || this.atFixedLimit(first, reading) || !this.fitsMemory(first);
       if (!lacksHeadroom) {
         fitting.add(first);
       } else if (!heldBySlots) {
@@ -1513,7 +1516,11 @@ export class Scheduler<J extends SchedulerJob> {
     }
     const grantable = this.waiting.filter(
       (job) =>
-        !job.gpuTurn && !this.isBlocked(job) && !this.mustRunRemotely(job, now) && !this.awaitsRemoteProbe(job, now),
+        !job.gpuTurn &&
+        !this.isBlocked(job) &&
+        !this.mustRunRemotely(job, now) &&
+        !this.awaitsRemoteProbe(job, now) &&
+        !this.heldByLargeBuild(job),
     );
     if (grantable.length < 2) {
       return [];

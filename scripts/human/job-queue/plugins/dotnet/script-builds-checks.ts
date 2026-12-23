@@ -24,6 +24,10 @@ function checkTexts(assert: AssertModule): void {
     ["# dotnet build A", false],
     ["  // dotnet build A", false],
     ["dotnet bin/A.dll", false],
+    ["dotnet test bin/A.dll --logger trx", false],
+    ['dotnet test "bin/A.dll"', false],
+    ["dotnet test A.csproj --logger x.dll", true],
+    ["run(['dotnet', 'test', 'bin/A.dll'])", false],
     ["dotnet restore A", false],
     ["dotnet build-server shutdown", false],
     ["echo build", false],
@@ -56,6 +60,12 @@ function checkCommands(assert: AssertModule, directory: string): void {
   write("sub/deep/inner.sh", "echo nothing\n");
   write("sub/next.sh", "source large.sh\n");
   write("loop.sh", "bash loop.sh\n");
+  write("moves.sh", "cd sub/deep\nbash moved.sh\n");
+  write("sub/deep/moved.sh", "cd .. && node --max-old-space-size=8192 down.mjs\n");
+  write("sub/down.mjs", 'spawnSync("dotnet", ["build", "tests/A.Tests.Big"]);\n');
+  write("nested.sh", "(cd sub; echo a)\nbash large.sh\n");
+  write("many.sh", `${Array.from({ length: 30 }, (_, i) => `bash $X/${i}.sh`).join("\n")}\nbash large.sh\n`);
+  write("lost.sh", 'cd "$1"\nbash large.sh\n');
   write("unknown.sh", "bash $1/large.sh\n");
   const cases: [string, true | undefined][] = [
     ["bash large.sh", true],
@@ -66,6 +76,12 @@ function checkCommands(assert: AssertModule, directory: string): void {
     ["echo a && bash large.sh", true],
     ["node run.mjs a b", true],
     ["python -I run.py", true],
+    ["node --max-old-space-size=8192 run.mjs", true],
+    ["node --require run.mjs other.mjs", undefined],
+    ["bash moves.sh", true],
+    ["bash nested.sh", true],
+    ["bash lost.sh", true],
+    ["bash many.sh", true],
     ["bash small.sh", undefined],
     ["bash argument.sh tests/A.Tests.Big", true],
     ["bash argument.sh tests/A.Tests.Big --no-build", undefined],
@@ -98,7 +114,7 @@ function checkCommands(assert: AssertModule, directory: string): void {
   assert.strictEqual(scriptBuilds("bash huge.sh", directory, ["Tests.Big"]), undefined, "too long to be a script");
 }
 
-/** Through the host: the plugin gets its options and the directory, and a known command is answered as before. */
+/** Through the host: the plugin gets its options and the directory, and `compiles` says nothing about a script. */
 function checkHost(assert: AssertModule, directory: string): void {
   const context = {
     cwd: directory,
@@ -110,12 +126,12 @@ function checkHost(assert: AssertModule, directory: string): void {
   };
   const warnings: string[] = [];
   const host = new PluginHost([dotnetPlugin], [{ largeProjects: ["Tests.Big"] }], directory, (m) => warnings.push(m));
-  assert.strictEqual(host.compiles("bash large.sh", "bash", context), true);
-  assert.strictEqual(host.compiles("bash large.sh", "bash"), undefined, "without a context no file is read");
-  assert.strictEqual(host.compiles("dotnet test A --no-build", "bash", context), false);
+  assert.strictEqual(host.largeBuild("bash large.sh", context), true);
+  assert.strictEqual(host.largeBuild("bash small.sh", context), false);
+  assert.strictEqual(host.compiles("bash large.sh", "bash"), undefined, "the memory headroom counts what it did");
   assert.deepStrictEqual(warnings, []);
   const plain = new PluginHost([dotnetPlugin], [{}], directory, () => {});
-  assert.strictEqual(plain.compiles("bash large.sh", "bash", context), undefined, "without the option");
+  assert.strictEqual(plain.largeBuild("bash large.sh", context), false, "without the option");
   assert.deepStrictEqual(largeProjectsOf({ largeProjects: ["A", 1, " ", "B"] }), ["A", "B"]);
   assert.deepStrictEqual(largeProjectsOf({ largeProjects: "A" }), []);
 }

@@ -403,9 +403,15 @@ export interface QueuePlugin {
    * for a command that builds, false for one that is known not to (`dotnet test --no-build`), undefined for a command
    * the plugin does not know. The scheduler counts the learned compile memory of a command that compiles in its memory
    * headroom; for one no plugin answers, only a value learned for that command or a similar one is counted.
-   * `context` is that of the job; without it (a question about the command alone) a plugin reads no files.
    */
-  compiles?(command: string, shell: ShellName, context?: ClientContext): boolean | undefined;
+  compiles?(command: string, shell: ShellName): boolean | undefined;
+
+  /**
+   * [any] True when the command is a script that is seen to build a large project (`compilerMemory.largeBuilds`). Asked
+   * only of a command for which no plugin answers `compiles`. It says when the job may start beside other large builds,
+   * and changes nothing in the memory headroom.
+   */
+  largeBuild?(command: string, context: ClientContext): boolean | undefined;
 
   /** [first] Returns the agent chat session id for the job. */
   session?(context: ClientContext): string | undefined;

@@ -12,7 +12,6 @@ import {
   type QueuePlugin,
   type ReadStep,
   type ResourceRequest,
-  type ShellName,
   type SplitPlan,
   type StepContext,
   type StepKeys,
@@ -116,11 +115,12 @@ const plugin = {
     return isDotnetTest(command) ? { test: true } : undefined;
   },
 
-  compiles(command: string, _shell: ShellName, context?: ClientContext): boolean | undefined {
-    const known = compilesCommand(command);
-    return known !== undefined || context === undefined
-      ? known
-      : scriptBuilds(command, context.cwd, largeProjectsOf(context.options));
+  compiles(command: string): boolean | undefined {
+    return compilesCommand(command);
+  },
+
+  largeBuild(command: string, context: ClientContext): boolean | undefined {
+    return scriptBuilds(command, context.cwd, largeProjectsOf(context.options));
   },
 
   shortName(command: string, short: string): string | undefined {

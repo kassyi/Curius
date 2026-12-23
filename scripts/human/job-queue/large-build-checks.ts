@@ -15,7 +15,7 @@ import { Scheduler, type MemoryHeadroom, type SchedulerJob } from "./scheduler.t
 import { job, times } from "./scheduler-checks.ts";
 import { registration } from "./self-test-support.ts";
 import { JobServer } from "./server.ts";
-import type { ServerJob } from "./server-job.ts";
+import { describeJob, type ServerJob } from "./server-job.ts";
 
 type AssertModule = typeof Assert;
 
@@ -238,6 +238,33 @@ export function checkLargeBuildGrants(assert: AssertModule): void {
   assert.deepStrictEqual(settle(95_000), [3], "the job that compiled ended");
 }
 
+/** A held large build stops nothing behind it, also while a running job has no recorded time: nothing is backfilled then. */
+export function checkLargeBuildPassed(assert: AssertModule): void {
+  const { state, scheduler: s, settle } = watched();
+  s.add(Object.assign(built(1, 5000), { estimate: null }));
+  assert.deepStrictEqual(settle(1000), [1]);
+  const held = built(2, 5000);
+  s.add(held);
+  s.add(built(3, 1000));
+  s.add(Object.assign(built(4, 0), { estimate: null }));
+  assert.deepStrictEqual(settle(2000), [3, 4], "the jobs behind it start");
+  assert.strictEqual(s.waitFor(held, 2000), "large-build");
+  s.add(built(5, 0, 6));
+  s.add(built(6, 0));
+  assert.deepStrictEqual(settle(3000), [], "a job that waits for slots still holds back the ones behind it");
+  state.readings.set(1, { heldMb: 5000, testing: true });
+  assert.deepStrictEqual(settle(4000), [2], "it kept its place: ahead of the job that came later");
+
+  // The slots are reserved for the first job that is not held, not for the held one
+  const wide = watched();
+  wide.scheduler.add(built(1, 5000, 4));
+  assert.deepStrictEqual(wide.settle(1000), [1]);
+  wide.scheduler.add(built(2, 5000));
+  wide.scheduler.add(built(3, 0, 8));
+  wide.scheduler.add(Object.assign(built(4, 0), { estimate: times(5000, 9000) }));
+  assert.deepStrictEqual(wide.settle(1001), [], "a long job would delay the one that needs every slot");
+}
+
 /** Jobs that compile without having been expected to hold a large build back too, and more than one may be allowed. */
 export function checkLargeBuildCounts(assert: AssertModule): void {
   const unexpected = watched();
@@ -351,19 +378,25 @@ export function checkLargeBuildServer(assert: AssertModule): void {
       compileHeldMb: () => readings.held,
       budgetTakenMb: () => readings.tests,
     });
-    const add = (id: number, compiles: boolean): ServerJob => {
+    const add = (id: number, says: { compiles?: boolean; largeBuild?: true }): ServerJob => {
       const made = server.createJob(
-        { ...registration(`node -e 1 # large ${id}`, 1, process.pid), cwd: directory, compiles },
+        { ...registration(`node -e 1 # large ${id}`, 1, process.pid), cwd: directory, ...says },
         id,
         "waiting",
       );
       made.detached = false;
-      made.estimate = times(100, 200); // nothing passes the first job while a running one has no recorded time
       server.records.set(id, made);
       server.scheduler.add(made);
       return made;
     };
-    const [first, second, light] = [add(1, true), add(2, true), add(3, false)];
+    const [first, second, light] = [add(1, { compiles: true }), add(2, { largeBuild: true }), add(3, {})];
+    const charge = (job: ServerJob): number | undefined => server.scheduler.headroom?.chargeMb(job);
+    assert.ok((charge(first) ?? 0) > 0);
+    assert.strictEqual(charge(second), 0, "a script that builds is large for this rule alone, not for the headroom");
+    const adopted = server.createJob({ ...describeJob(second) }, 9, "running");
+    assert.strictEqual(adopted.largeBuild, true, "kept over a restart of the scheduler");
+    adopted.remote = "worker";
+    assert.strictEqual(server.largeBuilds?.isLarge(adopted), false, "what a worker compiles takes no memory here");
     server.settle();
     assert.deepStrictEqual([first.phase, second.phase, light.phase], ["running", "waiting", "running"]);
     second.lastPosition = -1; // told to its client again, with the same reason
@@ -413,6 +446,7 @@ export function checkLargeBuildConfig(assert: AssertModule): void {
 export const LargeBuildChecks: Record<string, (assert: AssertModule) => void | Promise<void>> = {
   checkCompilePhase,
   checkLargeBuildGrants,
+  checkLargeBuildPassed,
   checkLargeBuildCounts,
   checkLargeBuildExceptions,
   checkLargeBuildRestart,

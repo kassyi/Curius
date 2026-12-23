@@ -489,10 +489,10 @@ export class JobServer {
   }
 
   /** The compile memory of the job's command in MB and where it came from (RunHistory.compileMemory). */
-  private compileMemoryOf(job: ServerJob): CompileMemory {
+  private compileMemoryOf(job: ServerJob, compiles = job.compiles): CompileMemory {
     const unknownMb = this.config.compilerMemory?.unknownMb ?? DefaultCompilerUnknownMb;
     const context = { cwd: job.cwd, worktree: job.worktree, places: job.places };
-    return this.history.compileMemory(job.command, context, unknownMb, job.keys, job.compiles);
+    return this.history.compileMemory(job.command, context, unknownMb, job.keys, compiles);
   }
 
   /**
@@ -556,7 +556,11 @@ export class JobServer {
       settleMs: (config.settleSeconds ?? DefaultLargeBuildSettleSeconds) * 1000,
     };
     return new LargeBuildWatch(rule, {
-      expectedMb: (job) => this.compileChargeMb(job),
+      // A script seen to build a large project counts as one; its charge in the headroom stays what was learned
+      expectedMb: (job) =>
+        job.largeBuild === true && job.remote === undefined
+          ? this.compileMemoryOf(job, true).mb
+          : this.compileChargeMb(job),
       read: (job, now) => ({
         heldMb: job.remote === undefined ? this.memory.tracker.compileHeldMb(job.id, now) : 0,
         testing: this.memory.tracker.budgetTakenMb(job.id, now) > 0,
@@ -803,6 +807,7 @@ export class JobServer {
       ...(places !== undefined ? { places } : {}),
       ...(keys !== undefined ? { keys } : {}),
       ...(compiles !== undefined ? { compiles } : {}),
+      ...(message.largeBuild === true ? { largeBuild: true as const } : {}),
       ...(resource !== undefined ? { resource } : {}),
       ...(share !== undefined ? { share } : {}),
       ...(shareReason !== undefined ? { shareReason } : {}),

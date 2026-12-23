@@ -495,20 +495,25 @@ export class PluginHost {
   }
 
   /** [first] The first boolean answer of a plugin's `compiles`; undefined when no plugin knows the command. */
-  compiles(command: string, shell: ShellName, context?: BaseClientContext): boolean | undefined {
+  compiles(command: string, shell: ShellName): boolean | undefined {
     for (let i = 0; i < this.plugins.length; i++) {
       const plugin = this.plugins[i] as QueuePlugin;
       if (typeof plugin.compiles !== "function") {
         continue;
       }
-      const res = this.callHook(i, "compiles", (p) =>
-        p.compiles?.(command, shell, context === undefined ? undefined : this.contextFor(i, context)),
-      );
+      const res = this.callHook(i, "compiles", (p) => p.compiles?.(command, shell));
       if (typeof res === "boolean") {
         return res;
       }
     }
     return undefined;
+  }
+
+  /** [any] Whether a plugin's `largeBuild` says that the command is a script that builds a large project. */
+  largeBuild(command: string, context: BaseClientContext): boolean {
+    return this.plugins.some(
+      (_, i) => this.callHook(i, "largeBuild", (p) => p.largeBuild?.(command, this.contextFor(i, context))) === true,
+    );
   }
 
   /** [first] Returns the first non-empty session identifier. */
