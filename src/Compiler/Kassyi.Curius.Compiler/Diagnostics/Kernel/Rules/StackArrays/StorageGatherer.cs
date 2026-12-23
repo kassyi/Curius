@@ -181,20 +181,21 @@ internal sealed class StorageGatherer(
 
     private void AddCallChildren(InvocationExpressionSyntax invocation, ChildList children)
     {
+        var callee = model.GetSymbol(invocation) as IMethodSymbol;
         if (invocation.Expression is MemberAccessExpressionSyntax method)
         {
-            children.Add((method.Expression, Carry.Value));
+            children.Add((method.Expression, CarryOf(ExtensionBlocks.GetReceiverRefKind(callee), callee)));
         }
 
         // A delegate that returns a delegate returns what its lambda returned, which may capture what the lambda
         // captures
-        if (model.GetSymbol(invocation) is IMethodSymbol { MethodKind: MethodKind.DelegateInvoke } &&
+        if (callee is { MethodKind: MethodKind.DelegateInvoke } &&
             invocation.Expression is not MemberAccessExpressionSyntax)
         {
             children.Add((invocation.Expression, Carry.Value));
         }
 
-        AddArguments(invocation.ArgumentList, children);
+        AddArguments(invocation.ArgumentList, callee, children);
     }
 
     // What the local function that an invocation calls returns: a delegate that it makes refers to the variables around
@@ -209,11 +210,11 @@ internal sealed class StorageGatherer(
         }
     }
 
-    private static void AddCreationChildren(BaseObjectCreationExpressionSyntax creation, ChildList children)
+    private void AddCreationChildren(BaseObjectCreationExpressionSyntax creation, ChildList children)
     {
         if (creation.ArgumentList is { } creationArguments)
         {
-            AddArguments(creationArguments, children);
+            AddArguments(creationArguments, model.GetSymbol(creation) as IMethodSymbol, children);
         }
 
         AddInitializer(creation.Initializer, children);
@@ -242,15 +243,30 @@ internal sealed class StorageGatherer(
     }
 
     // The arguments of a call or a constructor: what the callee may return. A ref or in argument passes the variable
-    // itself, whose address the callee may return (fixed (int* p = &x) return p;)
-    private static void AddArguments(ArgumentListSyntax arguments, ChildList children)
+    // itself, whose address the callee may return (fixed (int* p = &x) return p;). An in parameter takes the variable
+    // without a keyword as well
+    private static void AddArguments(ArgumentListSyntax arguments, IMethodSymbol? callee, ChildList children)
     {
-        foreach (var argument in arguments.Arguments)
+        for (var i = 0; i < arguments.Arguments.Count; i++)
         {
-            var carry = argument.RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.InKeyword) ? Carry.Address : Carry.Value;
+            var argument = arguments.Arguments[i];
+            var carry = argument.RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.InKeyword)
+                ? Carry.Address
+                : CarryOf(callee?.FindParameter(arguments.Arguments, i)?.RefKind ?? RefKind.None, callee);
             children.Add((argument.Expression, carry));
         }
     }
+
+    // How a call without a keyword carries a receiver or an argument: the variable itself when the parameter takes it by
+    // reference and the result can hold an address, its value otherwise
+    private static Carry CarryOf(RefKind kind, IMethodSymbol? callee) =>
+        kind is RefKind.Ref or RefKind.In or RefKind.RefReadOnlyParameter && callee != null &&
+        (callee.ReturnsByRef || callee.ReturnsByRefReadonly ||
+         CarrierTypes.CanHoldAddress(callee.MethodKind == MethodKind.Constructor
+             ? callee.ContainingType
+             : callee.ReturnType))
+            ? Carry.Address
+            : Carry.Value;
 
     // The members of an object initializer (X = a) or a collection initializer element
     private static void AddInitializer(InitializerExpressionSyntax? initializer, ChildList children)

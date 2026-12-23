@@ -24,6 +24,7 @@ public class StackArrayDiagnosticsTests
     private const string CollectionSpanSpread = "Analyzers/StackArrays/CollectionSpanSpreadWithBarrier.cu.cs";
     private const string SpreadAcrossJump = "Analyzers/StackArrays/SpreadAcrossJump.cu.cs";
     private const string RefLocalChain = "Analyzers/StackArrays/RefLocalChain.cu.cs";
+    private const string ReferenceReceivers = "Analyzers/StackArrays/ReferenceReceiverEscapes.cu.cs";
     private const string CarrierStructs = "Analyzers/CarrierStructs.cs";
     private const string RefArrayParameter = "Analyzers/StackArrays/RefArrayParameterStackArray.cu.cs";
 
@@ -83,6 +84,7 @@ public class StackArrayDiagnosticsTests
     [Theory]
     [InlineData(Escapes, new[] { 148, 296 })]
     [InlineData(RefLocalChain, new int[0])]
+    [InlineData(ReferenceReceivers, new int[0])]
     [Scenario(TestScenario.HappyPath)]
     public void StackArrayTestCase_CompiledAsCSharp_HasOnlyTheKnownErrors(string testCase, int[] knownErrorLines)
     {
@@ -94,6 +96,27 @@ public class StackArrayDiagnosticsTests
                 .Where(static d => d.Severity == DiagnosticSeverity.Error)
                 .Select(static d => d.Location.GetLineSpan().StartLinePosition.Line + 1)
                 .Order());
+    }
+
+    // A receiver of an extension method, and an argument of an in parameter, are passed by reference without a keyword
+    [Theory]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    [Scenario(TestScenario.SadPath)]
+    public async Task StackArrayThatOutlivesScope_ReferencePassedWithoutKeyword_ReportsCuri0091AtReturn(string dialect)
+    {
+        var diagnostics = await KernelDiagnostics.RunTestCaseAsync(ReferenceReceivers, dialect);
+
+        Assert.Equal(
+            [
+                (Analyzer, 43, 16, 43, 31),
+                (Analyzer, 50, 16, 50, 33),
+                (Analyzer, 57, 16, 57, 58),
+                (Analyzer, 64, 16, 64, 36),
+                (Analyzer, 126, 16, 126, 27),
+                (Analyzer, 133, 16, 133, 26)
+            ],
+            diagnostics.Ranges(CuriusDiagnostics.StackArrayEscapes.Id));
     }
 
     // The analysis of a chain of conditional refs must not grow with the number of paths through it

@@ -84,7 +84,8 @@ internal static class MacroLoopBodyChecks
         }
     }
 
-    // An assignment, an increment or decrement, or a ref / out argument of the loop variable
+    // An assignment, an increment or decrement, a ref / out argument of the loop variable, or a member of an extension
+    // that takes the loop variable by ref (i.Inc() of 'static void Inc(this ref int x)')
     private static bool IsWriteOfLoopVariable(SyntaxNode node, SemanticModel semanticModel, ISymbol loopSymbol) =>
         node switch
         {
@@ -99,15 +100,20 @@ internal static class MacroLoopBodyChecks
             ArgumentSyntax argument
                 when argument.RefKindKeyword.IsKind(SyntaxKind.RefKeyword, SyntaxKind.OutKeyword) =>
                 IsLoopVariable(argument.Expression, semanticModel, loopSymbol),
+            MemberAccessExpressionSyntax member =>
+                IsLoopVariable(member.Expression, semanticModel, loopSymbol) &&
+                ExtensionBlocks.GetReceiverRefKind(semanticModel.GetSymbol(member)) == RefKind.Ref,
             _ => false
         };
 
-    // The address of the loop variable, or the variable passed as an in argument
+    // The address of the loop variable, a ref expression of it (ref int r = ref i), or the variable passed as an in
+    // argument
     private static bool IsReferenceToLoopVariable(SyntaxNode node, SemanticModel semanticModel, ISymbol loopSymbol) =>
         node switch
         {
             PrefixUnaryExpressionSyntax unary when unary.IsKind(SyntaxKind.AddressOfExpression) =>
                 IsLoopVariable(unary.Operand, semanticModel, loopSymbol),
+            RefExpressionSyntax reference => IsLoopVariable(reference.Expression, semanticModel, loopSymbol),
             ArgumentSyntax argument when argument.RefKindKeyword.IsKind(SyntaxKind.InKeyword) =>
                 IsLoopVariable(argument.Expression, semanticModel, loopSymbol),
             _ => false
