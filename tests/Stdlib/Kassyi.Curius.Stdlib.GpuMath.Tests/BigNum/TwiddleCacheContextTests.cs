@@ -94,7 +94,10 @@ public class TwiddleCacheContextTests
         GpuKernelLoader.ForceCpuFallback = true;
         try
         {
-            Assert.NotSame(inShared, handler.Twiddles.GetOrCreate(shared, TransformLength, Columns));
+            using var onCpu = new GpuWorkspace(64);
+            var inCpuFallback = handler.Twiddles.GetOrCreate(onCpu, TransformLength, Columns);
+            Assert.NotSame(inShared, inCpuFallback);
+            Assert.Same(inCpuFallback, handler.Twiddles.GetOrCreate(onCpu, TransformLength, Columns));
         }
         finally
         {
