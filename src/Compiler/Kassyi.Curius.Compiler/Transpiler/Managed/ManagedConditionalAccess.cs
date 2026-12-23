@@ -264,7 +264,11 @@ internal static class ManagedConditionalAccess
             _ => false
         };
 
-    private static bool StartsWithBinding(ExpressionSyntax receiver) =>
+    /// <summary>
+    /// Whether the receiver chain starts at the part after <c>?.</c> or <c>?[</c> (<c>.A.B</c> in <c>x?.A.B.M()</c>), so
+    /// it is not an expression that can stand alone.
+    /// </summary>
+    public static bool StartsWithBinding(ExpressionSyntax receiver) =>
         receiver switch
         {
             MemberBindingExpressionSyntax or ElementBindingExpressionSyntax => true,
