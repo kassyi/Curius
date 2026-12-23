@@ -118,6 +118,7 @@ export async function runBuildStep(
     command: build,
     commandWords: null,
     gpu: false,
+    exclusive: undefined, // only what is measured runs alone
     local: true,
     remote: false,
     role,

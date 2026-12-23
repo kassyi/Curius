@@ -550,6 +550,8 @@ Prelude:
     StructRef: { Value: __curius_struct_ref, Prelude: ErrorChannel.hpp }
     ConsumeLastError: { Value: __curius_consume_last_error, Prelude: ErrorChannel.hpp }
     ConsumeLastErrorDetails: { Value: __curius_consume_last_error_details, Prelude: ErrorChannel.hpp }
+    # The name of the C++ compiler that built a native module, read by the differential harness
+    NativeCompiler: { Value: __curius_native_compiler, Prelude: Platform.hpp }
     TrapSite: { Value: __curius_trap_site, Prelude: ErrorChannel.hpp }
     # A failed check inside the scope of a using on CUDA: records, disposes the guards the check leaves, ends the thread
     TrapUnwind: { Value: __curius_trap_unwind, Prelude: ../Prelude.cu }

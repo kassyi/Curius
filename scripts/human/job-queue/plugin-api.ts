@@ -76,9 +76,12 @@ export interface ClientContext {
   log(text: string): void;
 }
 
+/** The resource name of an exclusive run without the GPU (run --exclusive), for splitBeforeTurn alone. */
+export const MachineResource = "machine";
+
 /** Resource requested by the user (e.g. run --gpu). */
 export interface ResourceRequest {
-  /** Resource name (e.g. "gpu"). */
+  /** Resource name (e.g. "gpu", or MachineResource). */
   readonly name: string;
   /** True when --gpu-exclusive was requested; overrides plugin share answers. */
   readonly forcedExclusive: boolean;
