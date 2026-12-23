@@ -109,11 +109,19 @@ public static partial class GetterCallEffectsDifferentialKernels
         r[row + 3] = ReadAfterBarrier(c, Peek(c.Next));
     }
 
+    // Writes the result, then reads left again, as an operator macro may
     [GpuDeviceFunction]
-    public static OperandCell TakeCell(ref GetterCellSource source)
+    public static void AddCells(ref GetterCell result, in GetterCell left, in GetterCell right)
+    {
+        result.V = left.V + right.V;
+        result.V = result.V + left.V * 100;
+    }
+
+    [GpuDeviceFunction]
+    public static GetterCell TakeCell(ref GetterCellSource source)
     {
         source.Value += 1;
-        return new OperandCell(source.Value);
+        return new GetterCell(source.Value);
     }
 
     [GpuKernel]
@@ -125,8 +133,8 @@ public static partial class GetterCallEffectsDifferentialKernels
 
         // The getter of the left operand writes what the right operand reads
         var source = new GetterCellSource { Value = x };
-        var sum = new OperandCell(0);
-        sum = source.NextCell + new OperandCell(source.Value);
+        var sum = new GetterCell(0);
+        sum = source.NextCell + new GetterCell(source.Value);
         r[row] = sum.V;
 
         // The getter of the left operand reads what the right operand writes
@@ -145,14 +153,25 @@ public struct GetterCursor
     public ref int Next => ref Data[At++];
 }
 
+/// <summary>A value that is added by an operator macro.</summary>
+public partial struct GetterCell
+{
+    public int V;
+
+    public GetterCell(int v) => V = v;
+
+    [GpuOperatorMacro(typeof(GetterCallEffectsDifferentialKernels), nameof(GetterCallEffectsDifferentialKernels.AddCells))]
+    public static GetterCell operator +(GetterCell left, GetterCell right) => throw new GpuOnlyException();
+}
+
 /// <summary>A struct with getters that return an operand of an operator macro; <see cref="NextCell"/> changes it.</summary>
 public struct GetterCellSource
 {
     public int Value;
 
-    public OperandCell Cell => new OperandCell(Value);
+    public GetterCell Cell => new GetterCell(Value);
 
-    public OperandCell NextCell => new OperandCell(++Value);
+    public GetterCell NextCell => new GetterCell(++Value);
 }
 
 /// <summary>A struct with getters that return by value; <see cref="Next"/> changes it.</summary>

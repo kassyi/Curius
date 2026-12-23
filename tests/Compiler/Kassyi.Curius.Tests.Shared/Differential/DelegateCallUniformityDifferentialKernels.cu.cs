@@ -49,7 +49,7 @@ public static partial class DelegateCallUniformityDifferentialKernels
     }
 
     /// <summary>Calls an action only when it is open.</summary>
-    public struct Gate
+    public partial struct Gate
     {
         /// <summary>Whether the action is called.</summary>
         public bool IsOpen;
