@@ -86,9 +86,45 @@ internal static class LocationPartSpiller
         DeconstructionTargetKind.InPlace or DeconstructionTargetKind.ValueParts =>
             SpillLocation(target, arguments, index, model, spill, laterOnly: true, visit, bindReference),
         DeconstructionTargetKind.Reference => bindReference(visit?.Invoke(target) ?? target, target),
+        DeconstructionTargetKind.SetterOnReference =>
+            BindSetter(target, arguments, index, model, spill, visit, bindReference),
         _ => throw new InvalidOperationException(
             $"An assignment target of kind {kind} has no lowering: {target.Kind()}.")
     };
+
+    // span[i].P or span[i][j]: ref var __curius_ref_<n> = ref span[i]; and then the indices of the accessor
+    private static ExpressionSyntax BindSetter(
+        ExpressionSyntax target,
+        SeparatedSyntaxList<ArgumentSyntax> arguments,
+        int index,
+        SemanticModel model,
+        Func<ExpressionSyntax, ExpressionSyntax> spill,
+        Func<ExpressionSyntax, ExpressionSyntax>? visit,
+        Func<ExpressionSyntax, ExpressionSyntax, ExpressionSyntax> bindReference)
+    {
+        var accessor = target.UnwrapParenthesesAndNullForgiving();
+        var receiver = DeconstructionTargets.AccessorReceiver(accessor, model)
+                       ?? throw new InvalidOperationException($"A {accessor.Kind()} is not a setter with a receiver.");
+        var reference = bindReference(visit?.Invoke(receiver) ?? receiver, receiver).WithTriviaFrom(receiver);
+        if (accessor is not ElementAccessExpressionSyntax element)
+        {
+            return target.ReplaceNode(receiver, reference);
+        }
+
+        var indices = element.ArgumentList.Arguments;
+        var rule = new Rule(arguments, index, model, spill, LaterOnly: true, visit, bindReference);
+        var spilled = ImmutableArray.CreateBuilder<ArgumentSyntax>(indices.Count);
+        for (var i = 0; i < indices.Count; i++)
+        {
+            spilled.Add(indices[i].WithExpression(
+                SpillPart(indices[i].Expression, SpilledArguments.PartsAfter(element, i, []), rule)));
+        }
+
+        return target.ReplaceNode(element, element
+            .WithExpression(reference)
+            .WithArgumentList(element.ArgumentList.WithArguments(
+                SyntaxFactory.SeparatedList(spilled, indices.GetSeparators()))));
+    }
 
     /// <summary>
     /// Evaluates the receiver and the indices of <paramref name="access"/>, whose receiver an index binds to another

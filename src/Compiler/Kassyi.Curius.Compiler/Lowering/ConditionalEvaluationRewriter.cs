@@ -218,12 +218,12 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
         AssignmentExpressionSyntax { Left: TupleExpressionSyntax targets } assignment when
             RefBindings.HoldsRefAssignment(assignment) => LeavesBefore(targets, conditional, model),
         AssignmentExpressionSyntax { Left: not TupleExpressionSyntax } assignment when
-            !IsBound(assignment.Left) &&
+            !DeconstructionTargets.IsBound(assignment.Left) &&
             IsDescendant(conditional, assignment.Right) && RefBindings.HoldsRefAssignment(assignment) &&
-            DeconstructionTargets.ClassifySingle(assignment.Left, model) != DeconstructionTargetKind.Unknown =>
+            DeconstructionTargets.ClassifyRebinding(assignment.Left, model) != DeconstructionTargetKind.Unknown =>
             [assignment.Left],
         ElementAccessExpressionSyntax access when
-            !IsBound(access) &&
+            !DeconstructionTargets.IsBound(access) &&
             IsDescendant(conditional, access.ArgumentList) && RefBindings.IsReceiverRebound(access, model) => [access],
         _ => []
     };
@@ -242,12 +242,12 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
                 break;
             }
 
-            if (IsBound(leaf))
+            if (DeconstructionTargets.IsBound(leaf))
             {
                 continue;
             }
 
-            if (DeconstructionTargets.ClassifySingle(leaf, model) == DeconstructionTargetKind.Unknown)
+            if (DeconstructionTargets.ClassifyRebinding(leaf, model) == DeconstructionTargetKind.Unknown)
             {
                 return [];
             }
@@ -257,9 +257,6 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
 
         return leaves.ToImmutable();
     }
-
-    private static bool IsBound(ExpressionSyntax location) =>
-        location.HasAnnotations(LoweringAnnotations.BoundTargetAnnotationKind);
 
     // ref var __curius_ref_<n> = ref r; and the location through it, with its parts in temporaries. holder is the
     // assignment or the element access that FindBoundBefore found the location in
@@ -272,7 +269,7 @@ public class ConditionalEvaluationRewriter(LoweringTempNames? names = null, Sema
                 var leaves = assignment.Left is TupleExpressionSyntax targets
                     ? DeconstructionTargets.Leaves(targets)
                     : [assignment.Left];
-                return LocationPartSpiller.BindTarget(location, DeconstructionTargets.ClassifySingle(location, model),
+                return LocationPartSpiller.BindTarget(location, DeconstructionTargets.ClassifyRebinding(location, model),
                     DeconstructionTargets.AsArguments(leaves, assignment.Right), leaves.IndexOf(location), model,
                     Declare, visit: null, DeclareReference);
             case ElementAccessExpressionSyntax access:

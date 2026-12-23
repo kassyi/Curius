@@ -220,13 +220,27 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             }
 
             if (model is null || !node.IsKind(SyntaxKind.SimpleAssignmentExpression) ||
-                node.Left is not TupleExpressionSyntax targets || !ContainsWarpPrimitive(node) ||
-                !DeconstructionTargets.BindsBeforeValue(node, model))
+                node.Left is not TupleExpressionSyntax targets || !ContainsWarpPrimitive(node))
             {
                 return base.VisitAssignmentExpression(node);
             }
 
             var leaves = DeconstructionTargets.Leaves(targets);
+            // Beside a ref assignment, a setter on a variable selected by reference is bound as well
+            var rebinds = parent.Form == IrSpillForm.Stack && RefBindings.HoldsRefAssignment(node);
+            var bindsAll = rebinds
+                ? leaves
+                    .AsStackEnumerable()
+                    .All(model, static (leaf, m) =>
+                        DeconstructionTargets.IsBound(leaf) ||
+                        DeconstructionTargets.ClassifyRebinding(leaf, m) != DeconstructionTargetKind.Unknown
+                    )
+                : DeconstructionTargets.BindsBeforeValue(node, model);
+            if (!bindsAll)
+            {
+                return base.VisitAssignmentExpression(node);
+            }
+
             // The leaves and the value as the arguments of a call: what a leaf may read after the next ones are bound
             var arguments = DeconstructionTargets.AsArguments(leaves, node.Right);
             var bound = new Dictionary<SyntaxNode, SyntaxNode>(leaves.Length);
@@ -237,8 +251,10 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
             var afterReferenceInPlace = false;
             for (var i = 0; i < leaves.Length; i++)
             {
-                var kind = DeconstructionTargets.Classify(leaves[i], model);
-                if (afterReferenceInPlace)
+                var kind = rebinds
+                    ? DeconstructionTargets.ClassifyRebinding(leaves[i], model)
+                    : DeconstructionTargets.Classify(leaves[i], model);
+                if (afterReferenceInPlace || (rebinds && DeconstructionTargets.IsBound(leaves[i])))
                 {
                     bound[leaves[i]] = VisitTarget(leaves[i]);
                     continue;
@@ -265,7 +281,7 @@ public class WarpInstructionRewriter(SemanticModel? semanticModel = null, Loweri
         // target of a deconstruction, so the target is bound by the same rule
         private SyntaxNode? VisitRebindingAssignment(AssignmentExpressionSyntax node, SemanticModel model)
         {
-            var kind = DeconstructionTargets.ClassifySingle(node.Left, model);
+            var kind = DeconstructionTargets.ClassifyRebinding(node.Left, model);
             if (kind == DeconstructionTargetKind.Unknown)
             {
                 return base.VisitAssignmentExpression(node);
