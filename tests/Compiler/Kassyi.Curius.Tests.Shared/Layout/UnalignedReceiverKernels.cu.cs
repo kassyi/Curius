@@ -69,6 +69,15 @@ public partial struct UnalignedInner
     [GpuDeviceFunction]
     public int Plus(int k) => X + k;
 
+    // Reads its own change through x when x is X
+    [GpuDeviceFunction]
+    public int BumpAndAddThrough(ref int x)
+    {
+        X += 1;
+        x += 10;
+        return X;
+    }
+
     [GpuDeviceFunction]
     public int BumpGet()
     {
@@ -117,30 +126,6 @@ public partial struct UnalignedInner
         value = X;
         X += 1;
     }
-}
-
-// A struct with a byte, which is aligned at every offset: a reference to it is accepted, unlike one to X
-public partial struct UnalignedMixed
-{
-    public int X;
-    public byte Low;
-
-    // Reads its own change through low when low is Low
-    [GpuDeviceFunction]
-    public int BumpAndAddThrough(ref byte low)
-    {
-        Low += 1;
-        low += 10;
-        return X + Low;
-    }
-}
-
-// UnalignedMixed at offset 1
-[StructLayout(LayoutKind.Sequential, Pack = 1)]
-public struct UnalignedMixedOuter
-{
-    public byte A;
-    public UnalignedMixed Inner;
 }
 
 // Two UnalignedOuter by value: an element of a buffer that a call returns is a value
@@ -603,20 +588,20 @@ public static partial class UnalignedReceiverKernels
         }
     }
 
-    // The callee may reach the receiver through its argument: not copied, so it still faults on CUDA (the CPU paths
-    // read the receiver's own change through the array, as C# does)
+    // The callee may reach the receiver through its argument: not copied, as C# reads the receiver's own
+    // change through the array. CUDA calls the unaligned form of the function
     [GpuKernel]
     public static void MayAliasArgumentKernel(UnalignedOuter[] d, int[] r)
     {
         r[0] = d[0].Inner.BumpAndReadThrough(d);
     }
 
-    // Low! is the variable Low of the receiver, so neither call is made on a copy (both still fault on CUDA)
+    // X! is the variable X of the receiver, so neither call is made on a copy
     [GpuKernel]
-    public static void SuppressedAliasArgumentKernel(UnalignedMixedOuter[] d, int[] r)
+    public static void SuppressedAliasArgumentKernel(UnalignedOuter[] d, int[] r)
     {
-        r[0] = d[0].Inner.BumpAndAddThrough(ref d[0].Inner.Low!);
-        r[1] = d[0].Inner!.BumpAndAddThrough(ref d[0].Inner.Low!);
+        r[0] = d[0].Inner.BumpAndAddThrough(ref d[0].Inner.X!);
+        r[1] = d[0].Inner!.BumpAndAddThrough(ref d[0].Inner.X!);
     }
 
     // The first call passes an out discard, the second a declared variable; each runs on a copy that is stored back

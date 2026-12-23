@@ -327,11 +327,6 @@ internal static class GpuOperatorMacroTranspiler
 
                     break;
                 case { Kind: MacroArgumentKind.Operand, Spills: true, Operand: { } operand }:
-                    if (argument.IsPassedByReference)
-                    {
-                        UnalignedReferenceEmitter.FailIfUnaligned(operand, ref context);
-                    }
-
                     temps[(int)argument.Role] = EvaluationOrder.DeclareTemp(ref context, operand,
                         argument.IsPassedByReference);
                     break;
@@ -373,8 +368,16 @@ internal static class GpuOperatorMacroTranspiler
     {
         var writer = context.Emitter.Writer;
 
-        // [WHY] The same resolver as the declaration, so the call names the renamed (and overload-numbered) function.
-        CppNameResolver.AppendSymbolName(call.Target, ref context);
+        if (PassesUnalignedReference(call, arguments, ref context))
+        {
+            UnalignedForms.AppendCalledName(call.Target, ref context);
+        }
+        else
+        {
+            // [WHY] The same resolver as the declaration, so the call names the renamed (and overload-numbered) function.
+            CppNameResolver.AppendSymbolName(call.Target, ref context);
+        }
+
         using (writer.Parentheses())
         {
             foreach (var argument in arguments)
@@ -383,6 +386,33 @@ internal static class GpuOperatorMacroTranspiler
                 AppendArgument(call, argument, temps, resultSlot, site, ref context);
             }
         }
+    }
+
+    // Whether an operand, the result or the context variable is passed by reference and may be unaligned
+    private static bool PassesUnalignedReference(in MacroCall call, ImmutableArray<MacroArgument> arguments,
+        ref TranspileContext context)
+    {
+        if (!UnalignedForms.HasForm(call.Target, ref context))
+        {
+            return false;
+        }
+
+        foreach (var argument in arguments)
+        {
+            if (argument is { IsPassedByReference: true, Operand: { } operand } &&
+                UnalignedForms.SelectsUnaligned(operand, ref context))
+            {
+                return true;
+            }
+
+            if (argument.Kind == MacroArgumentKind.Context && IsPassedByReference(argument.Parameter) &&
+                context.Emitter.UnalignedReferences.Contains(call.ContextVariable))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // One argument of the plan: the context variable, an operand in place or its temporary, or <resultSlot> (the
@@ -440,7 +470,7 @@ internal static class GpuOperatorMacroTranspiler
             // [WHY] An auto-property is stored directly as a field on device. Passing its storage address
             // preserves operator operand aliasing (when target and operand are the same property) and
             // avoids an unnecessary defensive copy on device, matching OperatorMacroArgumentTests.
-            RefSyntaxHelper.TranspileAsOperatorOperand(ref context, operand, argument.Parameter);
+            RefSyntaxHelper.TranspileAsOperatorOperand(ref context, operand);
             return;
         }
 
@@ -475,6 +505,12 @@ internal static class GpuOperatorMacroTranspiler
         if (context.Emitter.TryGetOverride(variable.Name, variable, out var overrideValue))
         {
             overrideValue.WriteTo(context.Visitor);
+            return;
+        }
+
+        if (context.Emitter.UnalignedReferences.Contains(variable))
+        {
+            UnalignedForms.AppendTargetOf(variable, ref context);
             return;
         }
 

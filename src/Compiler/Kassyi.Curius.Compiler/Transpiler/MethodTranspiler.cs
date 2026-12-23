@@ -70,7 +70,31 @@ public static class MethodTranspiler
     /// </param>
     internal static string GenerateCudaSource(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
         ITranspilerDialect dialect, out HashSet<string> requiredIncludes, StructSourceCollector? structSources = null,
-        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null, bool? checksImportsForCuda = null)
+        ErrorSiteTable? errorSites = null, ErrorSiteTable? throwSites = null, bool? checksImportsForCuda = null) =>
+        GenerateCudaSource(in plan, reportFailure, dialect, out requiredIncludes, structSources, errorSites, throwSites,
+            checksImportsForCuda, unalignedForms: null);
+
+    /// <summary>
+    /// Transpiles the unaligned form of the device function of <paramref name="plan"/>
+    /// (<see cref="UnalignedForms"/>), which the text of the method of <paramref name="caller"/> holds. Its includes, its
+    /// error sites and the forms that it calls are added to those of the caller.
+    /// </summary>
+    internal static string GenerateUnalignedSource(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
+        ref TranspileContext caller)
+    {
+        var source = GenerateCudaSource(in plan, reportFailure, caller.Emitter.Dialect, out var includes,
+            structSources: null, errorSites: null, caller.Emitter.ErrorSites ?? caller.Emitter.ThrowSites,
+            caller.Emitter.ChecksImportsForCuda, caller.Emitter.CalledUnalignedForms);
+        caller.Emitter.RequiredIncludes.UnionWith(includes);
+        return source;
+    }
+
+    // unalignedForms: the forms that the text of the caller holds when the unaligned form of the device function is
+    // written, null for any other method
+    private static string GenerateCudaSource(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
+        ITranspilerDialect dialect, out HashSet<string> requiredIncludes, StructSourceCollector? structSources,
+        ErrorSiteTable? errorSites, ErrorSiteTable? throwSites, bool? checksImportsForCuda,
+        ImmutableArray<IMethodSymbol>.Builder? unalignedForms)
     {
         if (plan.Kind == MethodEmissionKind.Iterator)
         {
@@ -107,6 +131,12 @@ public static class MethodTranspiler
             (lowered, resumeLocals) = ResumeLocalEmitter.Separate(lowered, in plan, context.Emitter.Dialect);
         }
 
+        context.Emitter.IsUnalignedForm = unalignedForms != null;
+        context.Emitter.UnalignedReferences = UnalignedReferences.Find(
+            context.Emitter.IsUnalignedForm ? plan.Symbol : null, plan.Declaration, plan.SemanticModel, dialect);
+        context.Emitter.LeavesUnalignedFormsToCaller = context.Emitter.IsUnalignedForm;
+        context.Emitter.CallsUnalignedForms = dialect.IsCuda;
+
         using var mainWriter = new SourceWriter();
         using var bodyWriter = new SourceWriter();
         using var disposeWriter = new SourceWriter();
@@ -139,6 +169,8 @@ public static class MethodTranspiler
         // outside the frame of the state machine: the statement prelude declares the storage of their stack arrays
         context.Emitter.DynamicSharedMemorySlotScope = null;
         context.Emitter.FrameStackStorages = null;
+        context.Emitter.CallsUnalignedForms = false;
+        context.Emitter.UnalignedReferences = UnalignedReferences.None;
 
         if (plan.Kind == MethodEmissionKind.Kernel && !context.Emitter.Dialect.IsCuda)
         {
@@ -146,6 +178,20 @@ public static class MethodTranspiler
         }
 
         WriteStructsAndDisposes(mainWriter, disposeWriter, structSources, ref context);
+        if (unalignedForms == null)
+        {
+            // After the structs and the Dispose definitions, which an export cuts off the front of the text
+            UnalignedForms.WriteDefinitions(disposeWriter, "", ref context);
+        }
+        else
+        {
+            // The text of the calling method holds the forms, this one among them
+            foreach (var form in context.Emitter.CalledUnalignedForms)
+            {
+                UnalignedForms.Add(unalignedForms, form);
+            }
+        }
+
         return mainWriter + disposeWriter.ToString() + bodyWriter.ToString();
     }
 
@@ -320,7 +366,19 @@ public static class MethodTranspiler
     /// </returns>
     /// <exception cref="ArgumentException">Thrown when <paramref name="plan"/> is a kernel, which has no forward declaration.</exception>
     internal static string GenerateCudaSignature(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
-        ITranspilerDialect dialect)
+        ITranspilerDialect dialect) =>
+        GenerateSignature(in plan, reportFailure, dialect, isUnalignedForm: false);
+
+    /// <summary>
+    /// The declaration of the unaligned form of the device function of <paramref name="plan"/>
+    /// (<see cref="UnalignedForms"/>), as <see cref="GenerateCudaSignature"/> writes the one of the function.
+    /// </summary>
+    internal static string GenerateUnalignedSignature(in MethodEmissionPlan plan,
+        Action<TranspileFailure>? reportFailure, ITranspilerDialect dialect) =>
+        GenerateSignature(in plan, reportFailure, dialect, isUnalignedForm: true);
+
+    private static string GenerateSignature(in MethodEmissionPlan plan, Action<TranspileFailure>? reportFailure,
+        ITranspilerDialect dialect, bool isUnalignedForm)
     {
         if (plan.Kind == MethodEmissionKind.Kernel)
         {
@@ -344,6 +402,7 @@ public static class MethodTranspiler
         using var sigWriter = new SourceWriter();
 
         context.Emitter.Writer = sigWriter;
+        context.Emitter.IsUnalignedForm = isUnalignedForm;
 
         // A suspending device function always has a symbol
         if (plan.IsSuspendingOn(dialect) && plan.Symbol is { } methodSymbol)
@@ -605,7 +664,9 @@ public static class MethodTranspiler
                 {
                     context.Visitor.Visit(activeMaskBody);
                 }
-                else if (IrCppMethodBodies.Create(in plan, ref context) is { } irBody)
+                else if (ReferenceEquals(context.Emitter.UnalignedReferences, UnalignedReferences.None) &&
+                         !context.Emitter.IsUnalignedForm &&
+                         IrCppMethodBodies.Create(in plan, ref context) is { } irBody)
                 {
                     irBody.WriteBody(ref context);
                 }

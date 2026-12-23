@@ -192,7 +192,6 @@ public class RoslynToCudaVisitor : CSharpSyntaxWalker, IDisposable
     {
         if (node.Parent is ReturnStatementSyntax or ArrowExpressionClauseSyntax)
         {
-            UnalignedReferenceEmitter.FailIfUnaligned(node.Expression, ref Context);
             // A ref return of a SharedMemory<T> field returns the field, which is the T* itself (T*&)
             Visit(node.Expression);
             return;

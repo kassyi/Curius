@@ -36,7 +36,11 @@ internal static class UnalignedValueReadEmitter
     {
         var writer = context.Emitter.Writer;
         writer.Append(GetAddressCast(path.Members[path.Members.Length - 1]));
-        if (path.Base is not { } holder)
+        if (path.StartsAtReference)
+        {
+            UnalignedForms.AppendReferenced(path.Base, ref context);
+        }
+        else if (path.Base is not { } holder)
         {
             Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
         }

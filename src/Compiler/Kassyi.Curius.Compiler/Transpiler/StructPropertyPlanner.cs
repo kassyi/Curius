@@ -41,13 +41,12 @@ internal static class StructPropertyPlanner
         declaration switch
         {
             // The getter of int P => <expression>;
-            ArrowExpressionClauseSyntax arrow => PropertyAccessorPlan.Written(null, arrow.Expression, arrow.SyntaxTree),
+            ArrowExpressionClauseSyntax arrow => PropertyAccessorPlan.Written(null, arrow.Expression),
             AccessorDeclarationSyntax { Body: null, ExpressionBody: null } =>
                 PropertyAccessorPlan.Implemented(implementedBody),
             AccessorDeclarationSyntax written => PropertyAccessorPlan.Written(
                 written.Body,
-                written.ExpressionBody?.Expression,
-                written.SyntaxTree
+                written.ExpressionBody?.Expression
             ),
             _ => PropertyAccessorPlan.None
         };

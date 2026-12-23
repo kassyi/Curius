@@ -5,8 +5,7 @@ namespace Kassyi.Curius.Tests.Shared.Layout;
 
 /// <summary>
 /// The scenarios of <see cref="UnalignedReceiverTests"/> on the managed fallback, which runs the C# body: the third
-/// path, next to the native CPU and CUDA ones, that must give the same values. The call whose callee may reach its
-/// receiver through an argument runs here and on the native path as C# defines it (CUDA still faults on it).
+/// path, next to the native CPU and CUDA ones, that must give the same values.
 /// </summary>
 [TestTarget(ExecutionTarget.CpuExecution)]
 [Category(TestCategory.Compiler)]
@@ -18,36 +17,6 @@ public class UnalignedReceiverManagedTests
     [MemberData(nameof(UnalignedReceiverScenarios.Names), MemberType = typeof(UnalignedReceiverScenarios))]
     public void UnalignedReceiver_ManagedExecution_GivesTheCSharpValues(string scenario) =>
         UnalignedReceiverScenarios.Run(scenario, ManagedKernelRun.Run);
-
-    // The callee bumps its receiver and reads it back through the array: C# sees 22
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void MayAliasArgument_NativeAndManaged_ReadTheReceiversOwnChange()
-    {
-        foreach (var run in new System.Action<System.Action>[] { UnalignedReceiverScenarios.RunDirect, ManagedKernelRun.Run })
-        {
-            var d = UnalignedReceiverScenarios.NewOuters();
-            var r = new int[1];
-            run(() => UnalignedReceiverKernels.LaunchMayAliasArgumentKernel(d, r, blockDimX: 1));
-            Assert.Equal(22, r[0]);
-            Assert.Equal(22, d[0].Inner.X);
-        }
-    }
-
-    // Each call adds 1 to Low, then 10 through the argument, which is Low as well: C# sees 21 + 11 and 32 + 11, and X
-    [Fact]
-    [Scenario(TestScenario.Boundary)]
-    public void SuppressedAliasArgument_NativeAndManaged_ReadTheChangeThroughTheArgument()
-    {
-        foreach (var run in new System.Action<System.Action>[] { UnalignedReceiverScenarios.RunDirect, ManagedKernelRun.Run })
-        {
-            var d = new[] { new UnalignedMixedOuter { A = 0xA0, Inner = new UnalignedMixed { X = 100, Low = 21 } } };
-            var r = new int[2];
-            run(() => UnalignedReceiverKernels.LaunchSuppressedAliasArgumentKernel(d, r, blockDimX: 1));
-            Assert.Equal([132, 143], r);
-            Assert.Equal((0xA0, 100, 43), (d[0].A, d[0].Inner.X, d[0].Inner.Low));
-        }
-    }
 
     // The getter of a compound assignment takes the address of X, which the setter keeps: in C# it is X's own address,
     // so a read through it after X changes gives 77 (on a copy it would read memory that no longer holds the struct)

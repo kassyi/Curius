@@ -88,6 +88,31 @@ __device__ __forceinline__ T __curius_divrem_out_plain(T a, T b, T* remainder) {
     *remainder = a % b;
     return a / b;
 }
+#if defined(__CUDACC__)
+// The remainder is a member of a packed struct at an address its alignment does not divide (UnalignedForms)
+template <typename S>
+__device__ __forceinline__ int __curius_divrem_out_i32(int a, int b, __curius_unaligned_ref<int> remainder, S site) {
+    int value;
+    int quotient = __curius_divrem_out_i32(a, b, &value, site);
+    (*remainder).__curius_target = value;
+    return quotient;
+}
+template <typename S>
+__device__ __forceinline__ long long __curius_divrem_out_i64(long long a, long long b,
+                                                             __curius_unaligned_ref<long long> remainder, S site) {
+    long long value;
+    long long quotient = __curius_divrem_out_i64(a, b, &value, site);
+    (*remainder).__curius_target = value;
+    return quotient;
+}
+template <typename T>
+__device__ __forceinline__ T __curius_divrem_out_plain(T a, T b, __curius_unaligned_ref<T> remainder) {
+    T value;
+    T quotient = __curius_divrem_out_plain<T>(a, b, &value);
+    (*remainder).__curius_target = value;
+    return quotient;
+}
+#endif
 
 // Math.Sign of a float or double throws ArithmeticException for NaN in C# (Math.cs). The CPU paths (native and managed)
 // and the checked CUDA build (CURIUS_CHECKED, defined for CUDA only) throw it; the release CUDA build does not test

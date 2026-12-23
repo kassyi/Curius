@@ -23,7 +23,8 @@ internal static class UnalignedInlineArrayForEach
             collectionType.GetAttribute(KnownAttributes.InlineArray) is not
                 { ConstructorArguments: [{ Value: int length }, ..] } ||
             GetElementType(collectionType) is not { } elementType ||
-            !UnalignedMemberPath.TryFind(node.Expression, model, context.Emitter.Dialect, out var path) ||
+            !UnalignedMemberPath.TryFind(node.Expression, model, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences, out var path) ||
             path.Base is { } holder && !model.GetSafeOperation(holder).IsVariable())
         {
             return false;

@@ -35,6 +35,19 @@ __device__ __forceinline__ long long __curius_bigmul_i64(long long a, long long 
     *low = __curius_mul_i64(a, b);
     return __mul64hi(a, b);
 }
+#if defined(__CUDACC__)
+// The low half is a member of a packed struct at an address its alignment does not divide (UnalignedForms)
+__device__ __forceinline__ unsigned long long __curius_bigmul_u64(unsigned long long a, unsigned long long b,
+                                                                  __curius_unaligned_ref<unsigned long long> low) {
+    (*low).__curius_target = a * b;
+    return __umul64hi(a, b);
+}
+__device__ __forceinline__ long long __curius_bigmul_i64(long long a, long long b,
+                                                         __curius_unaligned_ref<long long> low) {
+    (*low).__curius_target = __curius_mul_i64(a, b);
+    return __mul64hi(a, b);
+}
+#endif
 
 // A shift uses the low 5 (int, uint) or 6 (long, ulong) bits of its count (C# spec section 12.11). C++ leaves a count of the
 // width or more undefined (PTX shl gives 0), and C++17 a left shift of a negative value or into the sign bit. The

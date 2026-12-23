@@ -276,7 +276,7 @@ internal static class StructConversionEmitter
     public static void WriteOperatorFunction(IMethodSymbol method, BaseMethodDeclarationSyntax declaration,
         ref TranspileContext context, StructBodyPlacement placement = StructBodyPlacement.Inline)
     {
-        var saved = SemanticModelSwitch.Enter(ref context, declaration.SyntaxTree);
+        var saved = SemanticModelSwitch.Enter(ref context, declaration);
         var previousSelf = context.Emitter.StructSelf;
         var previousCallableDepth = context.Emitter.CallableDepth;
         context.Emitter.StructSelf = default;

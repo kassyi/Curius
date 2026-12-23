@@ -43,6 +43,12 @@ internal static class IdentifierNameTranspiler
             return;
         }
 
+        if (context.Emitter.UnalignedReferences.Contains(symbol))
+        {
+            AppendUnalignedTarget(node, ref context);
+            return;
+        }
+
         if (IsDereferencedReference(node, symbol, ref context))
         {
             using (context.Emitter.Writer.Parentheses())
@@ -64,7 +70,8 @@ internal static class IdentifierNameTranspiler
         // A view or a struct field of this that lies at an unaligned offset: its copy (the bare name of a field in a
         // member of a packed struct)
         if (IsSelfMember(node, symbol, ref context) &&
-            UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect, out var valueRead) &&
+            UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences, out var valueRead) &&
             valueRead.Base is null &&
             context.Query.SemanticModel.GetTypeSymbol(node) is { } valueType)
         {
@@ -73,6 +80,23 @@ internal static class IdentifierNameTranspiler
         }
 
         AppendName(node, symbol, ref context);
+    }
+
+    // (*<name>).__curius_target, the target of a reference that may be unaligned, or the copy of a view or a struct that
+    // is read from it
+    private static void AppendUnalignedTarget(IdentifierNameSyntax node, ref TranspileContext context)
+    {
+        var model = context.Query.SemanticModel;
+        if (UnalignedValueRead.TryPlan(node, model, context.Emitter.Dialect, context.Emitter.UnalignedReferences,
+                out var read) &&
+            model.GetTypeSymbol(node) is { } type)
+        {
+            UnalignedValueReadEmitter.Append(ref context, in read, type);
+            return;
+        }
+
+        UnalignedForms.AppendReferenced(node, ref context);
+        UnalignedForms.AppendTarget(ref context);
     }
 
     // A Core intrinsic named without its type (using static Kassyi.Curius.Core.Gpu) maps as Gpu.<name> does (#565);

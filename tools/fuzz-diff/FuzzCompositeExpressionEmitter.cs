@@ -242,10 +242,7 @@ public static class FuzzCompositeExpressionEmitter
             $"{i32.Name} = ((inA is not null && !(inB is null) && {rwSpan.Name}.Length > 0) ? ({roSpan.Name}[{idxExpr}] ^ {i32.Name}) : {i32.Name});");
     }
 
-    /// <summary>
-    /// Emits a <c>ref</c> ternary assignment or compound assignment. The unaligned <c>int</c> of the <c>Pack = 1</c>
-    /// struct, which a reference cannot name (CURI0003, <c>#877</c>), is written by name in an <c>if</c> instead.
-    /// </summary>
+    /// <summary>Emits a <c>ref</c> ternary assignment or compound assignment respecting <c>#877</c>.</summary>
     public static void EmitRefTernaryStatement(KernelGenerationState state)
     {
         var rng = state.Rng;
@@ -261,8 +258,7 @@ public static class FuzzCompositeExpressionEmitter
 
         if (rng.Chance(0.5))
         {
-            state.Statements.Add(
-                $"if ({cond}) {{ sPack1.MisalignedInt {op} {rhs}; }} else {{ {first.Name} {op} {rhs}; }}");
+            state.Statements.Add($"({cond} ? ref sPack1.MisalignedInt : ref {first.Name}) {op} {rhs};");
         }
         else if (rng.NextBool())
         {

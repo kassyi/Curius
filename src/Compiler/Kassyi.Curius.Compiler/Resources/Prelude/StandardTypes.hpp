@@ -85,6 +85,27 @@ template <class T> struct __curius_unaligned_store_guard {
     __device__ __host__ inline ~__curius_unaligned_store_guard() { __curius_store(); }
 };
 
+// A variable at an address its alignment does not divide, and a reference to it: a ref, out or in to a member of a packed
+// struct (UnalignedForms). The members of a packed struct are read and written with an alignment of 1, so
+// (*r).__curius_target is an lvalue of T that needs no alignment. A reference is made from the address of any T,
+// also a const or volatile one: C# has checked what is written through it.
+#pragma pack(push, 1)
+template <class T> struct __curius_unaligned { T __curius_target; };
+#pragma pack(pop)
+template <class T> struct __curius_unaligned_ref {
+    __curius_unaligned<T>* location;
+    __curius_unaligned_ref() = default;
+    __device__ __host__ inline __curius_unaligned_ref(const volatile T* address)
+        : location(reinterpret_cast<__curius_unaligned<T>*>(const_cast<T*>(address))) {}
+    __device__ __host__ inline __curius_unaligned<T>& operator*() const { return *location; }
+};
+template <class T> __device__ __host__ inline __curius_unaligned<T>& __curius_unaligned_at(T* address) {
+    return *reinterpret_cast<__curius_unaligned<T>*>(address);
+}
+template <class T> __device__ __host__ inline __curius_unaligned<T>& __curius_unaligned_at(const T* address) {
+    return *reinterpret_cast<__curius_unaligned<T>*>(const_cast<T*>(address));
+}
+
 // T is given explicitly and the location arrives as a void*, as for __curius_unaligned_copy. The caller converts the
 // address with static_cast, which cannot remove const: a const location stops the build here
 template <class T>

@@ -36,7 +36,8 @@ internal static class UnalignedReceiverEmitter
                receiver.Expression is { } expression &&
                UnalignedReceiver.TryPlanCall(expression, callee, node.ArgumentList.Arguments,
                    isDefensiveCopy: receiver.Form == ReceiverForm.Copy, readOnlyCallee: receiver.ReadOnlyCallee,
-                   context.Query.SemanticModel, context.Emitter.Dialect, HasSelf(ref context), out plan);
+                   context.Query.SemanticModel, context.Emitter.Dialect, context.Emitter.UnalignedReferences,
+                   HasSelf(ref context), out plan);
     }
 
     /// <summary>
@@ -46,7 +47,7 @@ internal static class UnalignedReceiverEmitter
     public static bool TryPlanGetter(ExpressionSyntax receiver, IPropertySymbol property, bool isDefensiveCopy,
         ref TranspileContext context, out UnalignedReceiver plan) =>
         UnalignedReceiver.TryPlanGetter(receiver, property, isDefensiveCopy, context.Query.SemanticModel,
-            context.Emitter.Dialect, HasSelf(ref context), out plan);
+            context.Emitter.Dialect, context.Emitter.UnalignedReferences, HasSelf(ref context), out plan);
 
     /// <summary>
     /// Plans a setter call (or, when <paramref name="readsFirst"/>, the getter and setter calls of a compound assignment
@@ -59,7 +60,7 @@ internal static class UnalignedReceiverEmitter
         return target.UnwrapParentheses() is MemberAccessExpressionSyntax { Expression: var receiver } &&
                PropertyAccessorCall.GetTargetProperty(target, context.Query.SemanticModel) is { } property &&
                UnalignedReceiver.TryPlanSetter(receiver, property, readsFirst, context.Query.SemanticModel,
-                   context.Emitter.Dialect, HasSelf(ref context), out plan);
+                   context.Emitter.Dialect, context.Emitter.UnalignedReferences, HasSelf(ref context), out plan);
     }
 
     /// <summary>Binds the aligned struct around the receiver: <c>auto&amp;&amp; __curius_seq_&lt;n&gt; = &lt;struct&gt;;</c>.</summary>

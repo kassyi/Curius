@@ -26,6 +26,11 @@ public sealed class ThisExpressionTranspilerRule : SyntaxNodeTranspilerRuleBase<
                 context.Emitter.Writer.Append("(*")
                     .Append(CuriusInternalNames.Lowering.ReceiverParameter)
                     .Append(')');
+                if (context.Emitter.UnalignedReferences.IncludesReceiver)
+                {
+                    UnalignedForms.AppendTarget(ref context);
+                }
+
                 break;
             default:
                 context.Emitter.Writer.Append("(*this)");

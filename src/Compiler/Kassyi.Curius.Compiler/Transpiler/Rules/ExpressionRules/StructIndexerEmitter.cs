@@ -133,7 +133,8 @@ internal static class StructIndexerEmitter
         // does not look at the index arguments, and the copy would be taken before they are evaluated. A field selected
         // through a pointer (p->Inner) sits at the same offset of the struct that the pointer points to
         if (reason == null &&
-            UnalignedMemberPath.LiesUnaligned(access.Expression, context.Query.SemanticModel, context.Emitter.Dialect))
+            UnalignedMemberPath.LiesUnaligned(access.Expression, context.Query.SemanticModel, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences))
         {
             reason = GpuCodeConstraints.UnalignedStructIndexer;
         }

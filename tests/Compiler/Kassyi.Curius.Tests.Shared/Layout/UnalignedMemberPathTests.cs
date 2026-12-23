@@ -63,7 +63,9 @@ public class UnalignedMemberPathTests
     {
         var (model, locations) = Parse();
 
-        var found = UnalignedMemberPath.TryFind(locations[0], model, s_cudaDialect, out var path);
+        var found = UnalignedMemberPath.TryFind(locations[0], model, s_cudaDialect,
+
+            UnalignedReferences.None, out var path);
 
         Assert.True(found);
         Assert.IsType<ElementAccessExpressionSyntax>(path.Base);
@@ -78,7 +80,7 @@ public class UnalignedMemberPathTests
     {
         var (model, locations) = Parse();
 
-        Assert.False(UnalignedMemberPath.TryFind(locations[index], model, s_cudaDialect, out _));
+        Assert.False(UnalignedMemberPath.TryFind(locations[index], model, s_cudaDialect, UnalignedReferences.None, out _));
     }
 
     // In a struct constructor the member is named without a receiver (I) or through this; both are members of this, whose
@@ -109,9 +111,13 @@ public class UnalignedMemberPathTests
         var model = compilation.GetSemanticModel(tree);
         var assignments = tree.GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
 
-        var bare = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect, out var barePath);
-        var viaThis = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect, out var thisPath);
-        var aligned = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect, out _);
+        var bare = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect,
+
+            UnalignedReferences.None, out var barePath);
+        var viaThis = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect,
+            UnalignedReferences.None, out var thisPath);
+        var aligned = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect,
+            UnalignedReferences.None, out _);
 
         Assert.Equal((true, true, false), (bare, viaThis, aligned));
         Assert.Null(barePath.Base);
@@ -147,9 +153,13 @@ public class UnalignedMemberPathTests
         var model = compilation.GetSemanticModel(tree);
         var assignments = tree.GetRoot().DescendantNodes().OfType<AssignmentExpressionSyntax>().ToArray();
 
-        var viaRef = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect, out var refPath);
-        var property = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect, out var propertyPath);
-        var component = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect, out var componentPath);
+        var viaRef = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect,
+
+            UnalignedReferences.None, out var refPath);
+        var property = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect,
+            UnalignedReferences.None, out var propertyPath);
+        var component = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect,
+            UnalignedReferences.None, out var componentPath);
 
         Assert.Equal((true, true, true), (viaRef, property, component));
         Assert.IsType<IdentifierNameSyntax>(refPath.Base);
@@ -166,7 +176,9 @@ public class UnalignedMemberPathTests
     {
         var (model, locations) = Parse();
 
-        var found = UnalignedMemberPath.TryFind(locations[3], model, s_cudaDialect, out var path);
+        var found = UnalignedMemberPath.TryFind(locations[3], model, s_cudaDialect,
+
+            UnalignedReferences.None, out var path);
 
         Assert.True(found);
         Assert.IsType<ElementAccessExpressionSyntax>(path.Base);
@@ -214,11 +226,15 @@ public class UnalignedMemberPathTests
             .Where(static access => access.Name.Identifier.Text is "Twice" or "Items")
             .ToArray();
 
-        var field = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect, out var fieldPath);
-        var setter = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect, out _);
-        var compound = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect, out _);
-        var readTwice = UnalignedMemberPath.TryFind(reads[0], model, s_cudaDialect, out _);
-        var readItems = UnalignedMemberPath.TryFind(reads[1], model, s_cudaDialect, out _);
+        var field = UnalignedMemberPath.TryFind(assignments[0].Left, model, s_cudaDialect,
+
+            UnalignedReferences.None, out var fieldPath);
+        var setter = UnalignedMemberPath.TryFind(assignments[1].Left, model, s_cudaDialect,
+            UnalignedReferences.None, out _);
+        var compound = UnalignedMemberPath.TryFind(assignments[2].Left, model, s_cudaDialect,
+            UnalignedReferences.None, out _);
+        var readTwice = UnalignedMemberPath.TryFind(reads[0], model, s_cudaDialect, UnalignedReferences.None, out _);
+        var readItems = UnalignedMemberPath.TryFind(reads[1], model, s_cudaDialect, UnalignedReferences.None, out _);
 
         Assert.Equal((true, false, false, false, false), (field, setter, compound, readTwice, readItems));
         Assert.Equal(["Inner", "X"], fieldPath.Members.Select(static member => member.Name));
@@ -291,7 +307,7 @@ public class UnalignedMemberPathTests
         var (model, reads) = ParsePropertyKinds(fromMetadata);
 
         var found = reads
-            .Select(access => UnalignedMemberPath.TryFind(access, model, s_cudaDialect, out _))
+            .Select(access => UnalignedMemberPath.TryFind(access, model, s_cudaDialect, UnalignedReferences.None, out _))
             .ToArray();
 
         Assert.Equal(s_propertyNames, reads.Select(static access => access.Name.Identifier.Text));

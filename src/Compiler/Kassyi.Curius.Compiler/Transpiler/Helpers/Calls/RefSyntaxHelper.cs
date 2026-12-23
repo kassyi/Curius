@@ -23,25 +23,9 @@ internal static class RefSyntaxHelper
 
     /// <summary>
     /// Transpiles the given expression as a reference/pointer argument, automatically appending the address-of operator if needed,
-    /// or wrapping a temporary rvalue in <c>__curius_temp_address</c>. A location that a reference must not be made to
-    /// is handled by <see cref="UnalignedReferenceEmitter"/>.
+    /// or wrapping a temporary rvalue in <c>__curius_temp_address</c>.
     /// </summary>
-    /// <param name="context">The transpile context.</param>
-    /// <param name="expression">The argument, or the operand of a <c>ref</c> expression.</param>
-    /// <param name="parameter">The parameter that receives it, when the caller knows one.</param>
-    public static void TranspileAsByRefArgument(ref TranspileContext context, ExpressionSyntax expression,
-        IParameterSymbol? parameter = null) =>
-        TranspileAsAddress(ref context, expression, parameter, isReceiver: false);
-
-    /// <summary>
-    /// Writes the address of <paramref name="receiver"/>, the struct that a device function is called on. An unaligned
-    /// one was offered to <see cref="UnalignedReceiverEmitter"/> before; one that it cannot copy is passed as it lies.
-    /// </summary>
-    public static void TranspileAsReceiver(ref TranspileContext context, ExpressionSyntax receiver) =>
-        TranspileAsAddress(ref context, receiver, parameter: null, isReceiver: true);
-
-    private static void TranspileAsAddress(ref TranspileContext context, ExpressionSyntax expression,
-        IParameterSymbol? parameter, bool isReceiver)
+    public static void TranspileAsByRefArgument(ref TranspileContext context, ExpressionSyntax expression)
     {
         if (DiscardOutArgument.TryAppend(expression, ref context))
         {
@@ -62,11 +46,6 @@ internal static class RefSyntaxHelper
         // C# it is a value: the callee receives a copy, not the location
         if (NamesLocation(expression, semanticModel) && !NeedsTemporaryValueCopy(expression, semanticModel))
         {
-            if (!isReceiver && UnalignedReferenceEmitter.TryAppend(expression, parameter, ref context))
-            {
-                return;
-            }
-
             // A SharedMemory<T> field is the T* itself (StructMemberEmitter), so its address is the T** that a
             // reference to it is (#2406)
             context.Emitter.Writer.Append("&");
@@ -144,8 +123,7 @@ internal static class RefSyntaxHelper
     /// Uses the backing field storage address for auto-properties (<see cref="CppLocation.AutoPropertyStorage"/>)
     /// to preserve aliasing without defensive copies.
     /// </summary>
-    public static void TranspileAsOperatorOperand(ref TranspileContext context, ExpressionSyntax expression,
-        IParameterSymbol parameter)
+    public static void TranspileAsOperatorOperand(ref TranspileContext context, ExpressionSyntax expression)
     {
         var semanticModel = context.Query.SemanticModel;
         if (!NeedsAddressOf(expression, semanticModel))
@@ -156,11 +134,6 @@ internal static class RefSyntaxHelper
 
         if (HasExplicitRefSyntax(expression) || ClassifyLocation(expression, semanticModel) is not CppLocation.None)
         {
-            if (UnalignedReferenceEmitter.TryAppend(expression, parameter, ref context))
-            {
-                return;
-            }
-
             context.Emitter.Writer.Append("&");
             context.Visitor.Visit(expression);
             return;

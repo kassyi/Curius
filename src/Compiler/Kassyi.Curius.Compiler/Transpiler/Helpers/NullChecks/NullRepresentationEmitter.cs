@@ -184,7 +184,8 @@ internal static class NullRepresentationEmitter
         // selected from it wherever it is read or written, as in a compound assignment. The value is a copy, for the
         // same reason
         var writer = context.Emitter.Writer;
-        var unaligned = UnalignedMemberPath.TryFind(node.Left, model, context.Emitter.Dialect, out var path) &&
+        var unaligned = UnalignedMemberPath.TryFind(node.Left, model, context.Emitter.Dialect,
+                            context.Emitter.UnalignedReferences, out var path) &&
                         (path.Base is not null || context.Emitter.StructSelf.Type is not null);
         using (writer.ImmediatelyInvokedLambda(isArray && !unaligned ? "decltype(auto)" : null))
         {

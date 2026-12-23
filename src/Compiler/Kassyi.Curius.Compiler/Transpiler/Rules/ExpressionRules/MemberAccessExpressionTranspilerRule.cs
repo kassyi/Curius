@@ -360,7 +360,8 @@ public sealed class MemberAccessExpressionTranspilerRule : SyntaxNodeTranspilerR
             return;
         }
 
-        if (UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect, out var valueRead) &&
+        if (UnalignedValueRead.TryPlan(node, context.Query.SemanticModel, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences, out var valueRead) &&
             context.Query.SemanticModel.GetTypeSymbol(node) is { } valueType)
         {
             // A view or a struct read out of a field at an unaligned offset of a packed struct: its copy

@@ -60,7 +60,9 @@ internal static class MethodSignatureTranspiler
             StackLinqParameterTemplate.AppendHeader(methodSymbol,
                 takesTable ? DynamicSharedMemoryEmitter.TableTypeParameter : null, ref context);
             WriteDeviceMethodPrefix(methodSymbol, ref context);
-            methodName = methodSymbol != null && CppNameResolver.IsEmittedDeviceFunction(methodSymbol, context.Emitter.Dialect)
+            methodName = methodSymbol != null && context.Emitter.IsUnalignedForm
+                ? UnalignedForms.GetName(methodSymbol)
+                : methodSymbol != null && CppNameResolver.IsEmittedDeviceFunction(methodSymbol, context.Emitter.Dialect)
                 ? GlobalCppNames.GetFunctionName(methodSymbol)
                 : method.Identifier.Text;
         }
@@ -90,9 +92,18 @@ internal static class MethodSignatureTranspiler
             if (receiver.Type is { } receiverType)
             {
                 StructOrdering.RegisterUsedStructIfApplicable(receiverType, ref context);
-                context.Emitter.Writer.AppendIf(receiver.IsConst, "const ");
-                context.Emitter.Dialect.AppendType(ref context, receiverType);
-                context.Emitter.Writer.Append($"* {CuriusInternalNames.Lowering.ReceiverParameter}");
+                if (context.Emitter.IsUnalignedForm)
+                {
+                    UnalignedForms.AppendReferenceType(receiverType, ref context);
+                }
+                else
+                {
+                    context.Emitter.Writer.AppendIf(receiver.IsConst, "const ");
+                    context.Emitter.Dialect.AppendType(ref context, receiverType);
+                    context.Emitter.Writer.Append('*');
+                }
+
+                context.Emitter.Writer.Append($" {CuriusInternalNames.Lowering.ReceiverParameter}");
                 context.Emitter.Writer.AppendIf(method.ParameterList.Parameters.Count > 0, ", ");
             }
 
@@ -271,6 +282,20 @@ internal static class MethodSignatureTranspiler
         ParameterSyntax p, ITypeSymbol? typeSymbol, IParameterSymbol? parameterSymbol, ref TranspileContext context,
         bool byConstReference = false)
     {
+        // The parameters of the unaligned form (its signature is also written without the body, for the declaration),
+        // and those of a local function that is called with an unaligned location
+        if (context.Emitter.UnalignedReferences.Contains(parameterSymbol) ||
+            (context.Emitter.IsUnalignedForm &&
+             parameterSymbol is
+             {
+                 RefKind: not RefKind.None,
+                 ContainingSymbol: IMethodSymbol { MethodKind: MethodKind.Ordinary }
+             }))
+        {
+            UnalignedForms.AppendReferenceType(typeSymbol, ref context);
+            return;
+        }
+
         var isKernel = parameterSymbol?.ContainingSymbol is IMethodSymbol method &&
                        method.HasAttribute(KnownAttributes.GpuKernel);
         var isReadOnlyRef = context.Emitter.IsParameterPassedByAddress(parameterSymbol) ||

@@ -1936,17 +1936,6 @@
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Managed:IrFieldReference/-", count: 3}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Managed:IrPropertyReference/Other", count: 1}
 - {file: "Layout/PackedViewFieldKernels.cu.cs", method: "PackedViewFieldKernels.ValueOfOptionalPair", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", unsupported: "Managed:IrBinary/-", count: 4}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", unsupported: "Managed:IrConversion/Cast", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", unsupported: "Managed:IrFieldReference/-", count: 2}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Sum", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Twice", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Twice", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "Layout/UnalignedInArgumentKernels.cu.cs", method: "UnalignedInArgumentKernels.Twice", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedConstInner.Bump", unsupported: "Managed:IrFieldReference/-", count: 2}
@@ -1975,6 +1964,11 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.Bump", unsupported: "Managed:IrVariableReference/This", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "Managed:IrCompoundAssignment/-", count: 2}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "Managed:IrFieldReference/-", count: 2}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
+- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndAddThrough", unsupported: "Managed:IrVariableReference/This", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.BumpAndReadThrough", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
@@ -2003,13 +1997,6 @@
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.TakeX", unsupported: "Managed:IrFieldReference/-", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.TakeX", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedInner.TakeX", unsupported: "Managed:IrVariableReference/This", count: 2}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", unsupported: "Managed:IrCompoundAssignment/-", count: 2}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", unsupported: "Managed:IrConversion/Transparent", count: 1}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", unsupported: "Managed:IrFieldReference/-", count: 3}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedMixed.BumpAndAddThrough", unsupported: "Managed:IrVariableReference/This", count: 3}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedOuter.BumpOwn", reason: "UnsupportedForm", detail: "Managed:IrCall/DeviceFunction", count: 1}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedOuter.BumpOwn", unsupported: "Managed:IrCall/DeviceFunction", count: 2}
 - {file: "Layout/UnalignedReceiverKernels.cu.cs", method: "UnalignedOuter.BumpOwn", unsupported: "Managed:IrFieldReference/-", count: 2}
@@ -3521,43 +3508,6 @@
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", unsupported: "Managed:IrFieldReference/-", count: 1}
 - {file: "TestCases/Analyzers/SuspendingCallFrameSadPath.cs", method: "SpillOwner.SpillMake", unsupported: "Managed:IrPropertyReference/DialectIntrinsic", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Add", reason: "UnsupportedForm", detail: "Managed:IrBinary/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Add", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Add", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddOperands", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddOperands", unsupported: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddOperands", unsupported: "Managed:IrBinary/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddOperands", unsupported: "Managed:IrFieldReference/-", count: 3}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddOperands", unsupported: "Managed:IrVariableReference/ByReference", count: 3}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddPacked", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddPacked", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddPacked", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddPacked", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddTo", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddTo", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddTo", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddWide", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddWide", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddWide", unsupported: "Managed:IrConversion/Transparent", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.AddWide", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Bump", reason: "UnsupportedForm", detail: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Bump", unsupported: "Managed:IrCompoundAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Bump", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Bump", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Poll", reason: "UnsupportedForm", detail: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Poll", unsupported: "Managed:IrFieldReference/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Poll", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Set", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Set", unsupported: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.Set", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.SetByte", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.SetByte", unsupported: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.SetByte", unsupported: "Managed:IrConversion/Cast", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.SetByte", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.StoreAndRead", reason: "UnsupportedForm", detail: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.StoreAndRead", unsupported: "Managed:IrAssignment/-", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.StoreAndRead", unsupported: "Managed:IrElementReference/NullChecked", count: 1}
-- {file: "TestCases/Analyzers/UnalignedReference.cu.cs", method: "UnalignedReference.StoreAndRead", unsupported: "Managed:IrVariableReference/ByReference", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", reason: "UnsupportedForm", detail: "Managed:IrStructCreation/-", count: 1}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "Managed:IrBinary/-", count: 3}
 - {file: "TestCases/Diagnostics/CSharp14And15UnsupportedForms.cs", method: "Scaled3Builder.Create", unsupported: "Managed:IrPropertyReference/Other", count: 3}

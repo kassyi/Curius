@@ -162,23 +162,26 @@ The bytes the member changed are stored back when it returns, except on a copy t
 
 ### References to Unaligned Members
 
-A `ref`, `out` or `in` to a member at such an offset (`ref p[i].I`, `ref p[i].Inner.X`) is
-[CURI0003](../03_bcl_api/diagnostics/CURI0003.md). The code that uses the reference reads and writes it with the
-alignment of its type, which faults on CUDA. This covers arguments, `ref` locals, `ref` returns and atomic operations.
+A `ref`, `out` or `in` to a member at such an offset (`ref p[i].I`, `ref p[i].Inner.X`) works as in C#. So do a `ref`
+local, a returned reference and the receiver of a struct method.
 
 ```csharp
-AddTo(ref p[i].I, 5);   // CURI0003
+AddTo(ref p[i].I, 5);        // reads and writes p[i].I itself
 
-int value = p[i].I;     // copy the member, pass the copy, assign it back
-AddTo(ref value, 5);
-p[i].I = value;
+ref int value = ref p[i].I;
+value += 1;
 ```
 
-An `in` argument is passed as an aligned copy instead when the callee writes nothing, takes no address and returns no
-reference, pointer or ref-like value, and no other argument of the call writes the member. An element of
-an inline array or a fixed-size buffer, and a member reached through a pointer, are not copied. A reference to a `byte`
-member, or to the packed struct itself, is not affected. Neither is a member of an element of an array parameter whose
-offset and element size are multiples of its alignment, such as the fields of three `float`s with `Pack = 1`.
+CUDA faults when an `int` is read with one instruction at an address that is not a multiple of 4. For a call that passes
+such a reference, Curius therefore emits a second version of the device function, which reads and writes through its
+references byte by byte. Every other call uses the ordinary version, whose code and speed do not change. A function gets
+the second version only when a call needs it, and at most one.
+
+A constructor with a `ref`, `out` or `in` parameter has a second version as well, and the members of a packed struct can
+pass references to its own fields. The target of an operator macro is a device function like any other.
+
+A device function of a referenced assembly and a delegate have no second version: they still fault on CUDA with error 716
+when they receive such a reference. Copy the member to a local, pass the local and assign it back.
 
 ## 6.4 The cost of following C#
 

@@ -21,6 +21,15 @@ public sealed class ConditionalExpressionTranspilerRule : SyntaxNodeTranspilerRu
     {
         if (node.WhenTrue is RefExpressionSyntax || node.WhenFalse is RefExpressionSyntax)
         {
+            if (UnalignedForms.SelectsUnaligned(node, ref context))
+            {
+                // __curius_unaligned_at((<condition>?<pointer>:<pointer>)).__curius_target
+                context.Emitter.Writer.Append(CuriusInternalNames.Prelude.UnalignedAt);
+                TranspileBranches(node, ref context);
+                UnalignedForms.AppendTarget(ref context);
+                return;
+            }
+
             if (context.Query.SemanticModel.GetSafeConstantValue(node.Condition) is { HasValue: true, Value: bool selected })
             {
                 // [WHY] Roslyn folds a constant-condition ref conditional to the selected branch, so an unselected

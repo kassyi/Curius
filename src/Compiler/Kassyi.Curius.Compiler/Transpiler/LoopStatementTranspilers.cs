@@ -155,12 +155,6 @@ internal static class LoopStatementTranspilers
             return;
         }
 
-        if (isRefElement && model.GetTypeSymbol(node.Expression)?.HasAttribute(KnownAttributes.InlineArray) == true)
-        {
-            // The variable refers to the elements, which are as unaligned as the inline array
-            UnalignedReferenceEmitter.FailIfUnaligned(node.Expression, ref context);
-        }
-
         context.Emitter.Writer.Append("for");
         using (context.Emitter.Writer.Parentheses())
         {

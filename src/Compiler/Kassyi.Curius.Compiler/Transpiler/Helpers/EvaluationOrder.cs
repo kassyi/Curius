@@ -107,7 +107,8 @@ internal static class EvaluationOrder
     public static LocationTemp DeclareLocation(ref TranspileContext context, ExpressionSyntax target,
         bool bindsMemberFunctionSelf = false)
     {
-        if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect, out var path) ||
+        if (!UnalignedMemberPath.TryFind(target, context.Query.SemanticModel, context.Emitter.Dialect,
+                context.Emitter.UnalignedReferences, out var path) ||
             (path.Base is null && context.Emitter.StructSelf.Type is null && !bindsMemberFunctionSelf))
         {
             return new LocationTemp(DeclareTemp(ref context, target, reference: true), null);
@@ -121,7 +122,11 @@ internal static class EvaluationOrder
             ? "auto"
             : "auto&&");
         var temp = AppendDeclaredName(ref context);
-        if (path.Base is { } holder)
+        if (path.StartsAtReference)
+        {
+            UnalignedForms.AppendReferenced(path.Base, ref context);
+        }
+        else if (path.Base is { } holder)
         {
             context.Visitor.Visit(holder);
         }
@@ -161,6 +166,7 @@ internal static class EvaluationOrder
     // resolves it: the mapping takes any member named Length or Count for an array length, and a tuple element with such
     // a name is the field Item1
     private static string GetMemberName(ISymbol member, ref TranspileContext context) =>
+        UnalignedMemberPath.IsReferenceTarget(member) ? CuriusInternalNames.Prelude.UnalignedTarget :
         UnalignedMemberPath.IsNullableValue(member)
             ? member.Name
             : MemberNameSpelling.Of(member, member.ContainingType, context.Emitter.Dialect);
@@ -601,7 +607,7 @@ internal static class EvaluationOrder
             case ReceiverForm.Address:
                 if (receiver.Expression != null)
                 {
-                    RefSyntaxHelper.TranspileAsReceiver(ref context, receiver.Expression);
+                    RefSyntaxHelper.TranspileAsByRefArgument(ref context, receiver.Expression);
                 }
 
                 break;
@@ -631,7 +637,7 @@ internal static class EvaluationOrder
                 {
                     if (receiver.Expression is { } readOnlyTempExpr)
                     {
-                        RefSyntaxHelper.TranspileAsReceiver(ref context, readOnlyTempExpr);
+                        RefSyntaxHelper.TranspileAsByRefArgument(ref context, readOnlyTempExpr);
                     }
 
                     break;
@@ -664,6 +670,11 @@ internal static class EvaluationOrder
             case ReceiverForm.Self:
                 switch (receiver.SelfForm)
                 {
+                    // &(*__curius_this).__curius_target: the callee may be one that takes a T*
+                    case SelfForm.ReceiverParameter when context.Emitter.UnalignedReferences.IncludesReceiver:
+                        context.Emitter.Writer.Append('&');
+                        Rules.ExpressionRules.ThisExpressionTranspilerRule.AppendSelf(ref context);
+                        break;
                     case SelfForm.ReceiverParameter:
                         context.Emitter.Writer.Append(CuriusInternalNames.Lowering.ReceiverParameter);
                         break;
@@ -695,7 +706,7 @@ internal static class EvaluationOrder
     {
         if (IsByReference(argument, parameter))
         {
-            RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression, parameter);
+            RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression);
             return;
         }
 
@@ -782,9 +793,6 @@ internal static class EvaluationOrder
         // itself, which auto&& would bind (RefSyntaxHelper.TranspileAsByRefArgument copies it for the same reason)
         if (IsPassedAsLocation(argument, parameter, model) && RefSyntaxHelper.NamesLocation(argument.Expression, model))
         {
-            // [WHY] No copy here, unlike for an argument written in the call: an argument after it may write the
-            // location
-            UnalignedReferenceEmitter.FailIfUnaligned(argument.Expression, ref context);
             writer.Append("auto&&");
         }
         // A SharedMemory<T> parameter is the pointer to the memory (T*), which auto keeps whatever the argument spells
@@ -987,6 +995,23 @@ internal static class EvaluationOrder
         public void AppendArgument(ArgumentSyntax argument, IParameterSymbol? parameter, ref TranspileContext context,
             bool convertToParameter = false)
         {
+            if (parameter is not null && UnalignedForms.IsUnalignedPreludeOut(argument, parameter, ref context))
+            {
+                UnalignedForms.AppendReferenceType(parameter.Type, ref context);
+                using (context.Emitter.Writer.Parentheses())
+                {
+                    AppendPlainArgument(argument, parameter, ref context, convertToParameter);
+                }
+
+                return;
+            }
+
+            AppendPlainArgument(argument, parameter, ref context, convertToParameter);
+        }
+
+        private void AppendPlainArgument(ArgumentSyntax argument, IParameterSymbol? parameter,
+            ref TranspileContext context, bool convertToParameter)
+        {
             var byReference = IsByReference(argument, parameter);
             if (TryGetTemp(argument, out var temp))
             {
@@ -1003,7 +1028,7 @@ internal static class EvaluationOrder
             {
                 // [WHY] An in or ref readonly parameter is a pointer in C++, as a ref parameter is, and C# accepts its
                 // argument with in, ref or no modifier; the C++ argument is the address whichever was written.
-                RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression, parameter);
+                RefSyntaxHelper.TranspileAsByRefArgument(ref context, argument.Expression);
                 return;
             }
 

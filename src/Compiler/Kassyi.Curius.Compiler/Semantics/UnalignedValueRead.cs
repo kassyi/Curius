@@ -21,7 +21,7 @@ internal static class UnalignedValueRead
     /// layouts of the chain of fields that <see cref="UnalignedMemberPath.TryFind"/> reads.
     /// </remarks>
     public static bool TryPlan(ExpressionSyntax node, SemanticModel model, ITranspilerDialect dialect,
-        out UnalignedMemberPath path)
+        UnalignedReferences references, out UnalignedMemberPath path)
     {
         path = default;
         if (node is not (MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression }
@@ -32,7 +32,7 @@ internal static class UnalignedValueRead
 
         var group = GetTypeGroup(model.GetTypeSymbol(node));
         if (group == TypeGroup.None ||
-            !UnalignedMemberPath.TryFind(node, model, dialect, out var found) ||
+            !UnalignedMemberPath.TryFind(node, model, dialect, references, out var found) ||
             !IsReadAsValue(node, model) ||
             (group == TypeGroup.Struct && !IsStructValueCopied(node, model)))
         {

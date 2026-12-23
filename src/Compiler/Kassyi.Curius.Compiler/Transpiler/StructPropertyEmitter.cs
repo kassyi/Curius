@@ -222,13 +222,12 @@ internal static class StructPropertyEmitter
     private static void TranspileWrittenBody(in PropertyAccessorPlan accessor, IMethodSymbol? accessorSymbol,
         bool isVoidExpression, ref TranspileContext context)
     {
-        // A written body always carries its tree (PropertyAccessorPlan.Written)
-        var syntaxTree = accessor.SyntaxTree ??
-                         throw new InvalidOperationException("A written accessor body has no syntax tree.");
+        SyntaxNode body = accessor.Block ?? (SyntaxNode?)accessor.Expression ??
+                          throw new InvalidOperationException("A written accessor has no body.");
 
         // [WHY] The struct may be declared in another file than the kernel, so its body is bound with a model of its
         // own tree.
-        var saved = SemanticModelSwitch.Enter(ref context, syntaxTree);
+        var saved = SemanticModelSwitch.Enter(ref context, body);
         try
         {
             LambdaTranspilerHelper.TranspileLambdaBody(

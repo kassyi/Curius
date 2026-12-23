@@ -273,6 +273,7 @@ internal static class StructTruthOperatorEmitter
                 continue;
             }
 
+            var forms = UnalignedFormScope.Begin(ref context);
             var guard = "__CURIUS_OPFN_" + GlobalCppNames.GetFunctionName(method) + "__";
             context.Emitter.Writer.AppendLine("#ifndef " + guard).AppendLine("#define " + guard);
 
@@ -282,13 +283,14 @@ internal static class StructTruthOperatorEmitter
             try
             {
                 StructConversionEmitter.WriteOperatorFunction(method, declaration, ref context);
+                context.Emitter.Writer.AppendLine("#endif").AppendLine();
+                forms.Complete(ref context);
             }
             finally
             {
+                forms.Restore(ref context);
                 context.Emitter.CurrentStructType = previousStructType;
             }
-
-            context.Emitter.Writer.AppendLine("#endif").AppendLine();
         }
     }
 
