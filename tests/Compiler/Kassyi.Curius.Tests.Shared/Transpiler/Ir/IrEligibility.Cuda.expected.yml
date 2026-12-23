@@ -569,6 +569,9 @@
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.ReturnDefaultUInt", reason: "UnsupportedForm", detail: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "Differential/DefaultValueDifferentialKernels.cu.cs", method: "DefaultValueDifferentialKernels.ReturnDefaultUInt", unsupported: "Cuda:IrConstant/Unwritten", count: 1}
 - {file: "Differential/DelegateAnonymousMethodKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.AnonymousMethodWithoutParameterListDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/AnonymousMethodExpression", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", reason: "UnsupportedForm", detail: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex", unsupported: "Cuda:IrPropertyReference/DialectIntrinsic", count: 1}
+- {file: "Differential/DelegateCallUniformityDifferentialKernels.cu.cs", method: "DelegateCallUniformityDifferentialKernels.Run", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunction", reason: "OpaqueNode", detail: "UnsupportedOperation/IdentifierName", count: 1}
 - {file: "Differential/DelegateInvokeCallKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.Square", reason: "None", count: 1}
 - {file: "Differential/DelegateNullInvocationKernels.cu.cs", method: "DelegateEmissionDifferentialKernels.ApplyNullable", reason: "OpaqueNode", detail: "UnsupportedShape/InvocationExpression", count: 1}

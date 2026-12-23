@@ -6361,6 +6361,79 @@
     "IrSequence/Plain": {unobservable: 1}
     "IrVariableReference/Local": {matched: 13}
     "IrVariableReference/Parameter": {matched: 7}
+"Differential/DelegateCallUniformityDifferentialKernels.cu.cs":
+  "DelegateCallUniformityDifferentialKernels.BranchInBodyKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 4}
+  "DelegateCallUniformityDifferentialKernels.CalledAfterUniformWriteKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.CalledInBranchKernel":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.CalledInLoopKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 4}
+  "DelegateCallUniformityDifferentialKernels.CalledThroughCopyKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.DelegateCallsDelegateKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.DeviceFunctionPredicateKernel":
+    "IrBinary/Helper": {unobservable: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "DelegateCallUniformityDifferentialKernels.IsAboveOwnIndex":
+    "IrBinary/Plain": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateCallUniformityDifferentialKernels.LambdaCallsLocalFunctionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.LocalFunctionMethodGroupKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.LocalFunctionPredicateKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.PassedToDeviceFunctionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.PredicateReadsLaterWriteKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityDifferentialKernels.ReadsVariantValueAtCallKernel":
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "DelegateCallUniformityDifferentialKernels.UniformWriteAfterCallKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 3}
 "Differential/DelegateInvokeCallKernels.cu.cs":
   "DelegateEmissionDifferentialKernels.InvokeCallDeviceFunctionKernel":
     "IrBinary/Helper": {unobservable: 2}
@@ -36140,6 +36213,38 @@
     "IrVariableReference/Parameter": {unobservable: 1}
   "CrossSuspendingCallRefStructKernels.CallerKernel":
     "IrVariableReference/Parameter": {matched: 1}
+"TestCases/Analyzers/BarrierUsage/DelegateCallUniformityKernels.cu.cs":
+  "DelegateCallUniformityKernels.OtherDelegateCalledKernel":
+    "IrBinary/Helper": {matched: 1}
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "DelegateCallUniformityKernels.ReadsValueAtCallKernel":
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 3}
+  "DelegateCallUniformityKernels.UniformAfterCallKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+  "DelegateCallUniformityKernels.UniformBodyKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 1}
+  "DelegateCallUniformityKernels.WrittenByCallKernel":
+    "IrBinary/Plain": {matched: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Analyzers/BarrierUsage/DelegateVarianceKernels.cu.cs":
   "DelegateVarianceKernels.DeviceFunctionKernel":
     "IrBinary/Plain": {unobservable: 1}

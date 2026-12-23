@@ -1,0 +1,190 @@
+// ReSharper disable All
+using System;
+using Kassyi.Curius.Core;
+using Kassyi.ZeroAlloc.Linq;
+
+namespace Kassyi.Curius.Tests.Shared.Differential;
+
+/// <summary>
+/// Kernels where a call through a delegate decides whether the local <c>k</c>, or what a predicate returns, is the same
+/// in every thread. Each sums the elements above <c>k</c> with <c>AsParallel()</c>, which the block may share only when
+/// it is.
+/// </summary>
+public static partial class DelegateCallUniformityDifferentialKernels
+{
+    /// <summary>The number of threads of one block.</summary>
+    public const int BlockSize = 32;
+
+    // Calls an action it is given
+    [GpuDeviceFunction]
+    public static void Run(Action action)
+    {
+        action();
+    }
+
+    [GpuDeviceFunction]
+    public static bool IsAboveOwnIndex(int x) => x > ThreadIndex.X;
+
+    // The assignment between the lambda and its call makes k uniform again; the call makes it thread-variant
+    [GpuKernel]
+    public static void CalledAfterUniformWriteKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = ThreadIndex.X;
+        k = n;
+        set();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    [GpuKernel]
+    public static void CalledThroughCopyKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = ThreadIndex.X;
+        Action copy = set;
+        k = n;
+        copy();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    [GpuKernel]
+    public static void LambdaCallsLocalFunctionKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        void Set() => k = ThreadIndex.X;
+        Action set = () => Set();
+        k = n;
+        set();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    [GpuKernel]
+    public static void LocalFunctionMethodGroupKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        void Set() => k = ThreadIndex.X;
+        Action set = Set;
+        k = n;
+        set();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    [GpuKernel]
+    public static void CalledInLoopKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = ThreadIndex.X;
+        for (int i = 0; i < n; i++)
+        {
+            k = n;
+            set();
+        }
+
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    [GpuKernel]
+    public static void PassedToDeviceFunctionKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = ThreadIndex.X;
+        k = n;
+        Run(set);
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The body copies j, which is thread-variant only where the delegate is called
+    [GpuKernel]
+    public static void ReadsVariantValueAtCallKernel(int[] s, int[] o, int n)
+    {
+        int j = n;
+        int k = n;
+        Action copy = () => k = j;
+        j = ThreadIndex.X;
+        copy();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // One delegate calls another
+    [GpuKernel]
+    public static void DelegateCallsDelegateKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action inner = () => k = ThreadIndex.X;
+        Action outer = () => inner();
+        k = n;
+        outer();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // Only the threads above 3 call it, and it writes a value that is the same in every thread
+    [GpuKernel]
+    public static void CalledInBranchKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = 5;
+        k = n;
+        if (ThreadIndex.X > 3)
+        {
+            set();
+        }
+
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The branch is inside the body, on a value that is thread-variant only at the call
+    [GpuKernel]
+    public static void BranchInBodyKernel(int[] s, int[] o, int n)
+    {
+        int j = n;
+        int k = 0;
+        Action set = () =>
+        {
+            if (j > 3)
+            {
+                k = 5;
+            }
+        };
+        k = n;
+        j = ThreadIndex.X;
+        set();
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+
+    // The predicate reads k where it runs, after k became thread-variant
+    [GpuKernel]
+    public static void PredicateReadsLaterWriteKernel(int[] s, int[] o, int n)
+    {
+        int k = n;
+        Func<int, bool> above = x => x > k;
+        k = ThreadIndex.X;
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(above).AsParallel().Sum();
+    }
+
+    // A method group as the predicate: of a local function that reads k, and of a device function that reads the index
+    [GpuKernel]
+    public static void LocalFunctionPredicateKernel(int[] s, int[] o, int n)
+    {
+        int k = n;
+        bool IsAbove(int x) => x > k;
+        k = ThreadIndex.X;
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(IsAbove).AsParallel().Sum();
+    }
+
+    [GpuKernel]
+    public static void DeviceFunctionPredicateKernel(int[] s, int[] o, int n)
+    {
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(IsAboveOwnIndex).AsParallel().Sum() + n - n;
+    }
+
+    // The uniform assignment comes after the call: every thread sums the same elements
+    [GpuKernel]
+    public static void UniformWriteAfterCallKernel(int[] s, int[] o, int n)
+    {
+        int k = 0;
+        Action set = () => k = ThreadIndex.X;
+        set();
+        k = n;
+        o[ThreadIndex.X] = s.AsStackEnumerable().Where(x => x > k).AsParallel().Sum();
+    }
+}

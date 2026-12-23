@@ -1,0 +1,148 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+
+namespace Kassyi.Curius.Tests.Shared.Differential;
+
+/// <summary>
+/// <c>AsParallel().Sum()</c> over a predicate whose captured local a call through a delegate writes, or whose own result
+/// depends on where it is called (<see cref="DelegateCallUniformityDifferentialKernels"/>). Each thread of the block must
+/// get the sum of the elements of 0..63 above its own value of the local.
+/// </summary>
+[Category(TestCategory.Differential)]
+[TestTarget(ExecutionTarget.GpuExecution)]
+public class DelegateCallUniformityDifferentialTests
+{
+    private const int Threads = DelegateCallUniformityDifferentialKernels.BlockSize;
+    private const int SourceLength = 64;
+    private const int Count = 4;
+
+    private static int[] Source() => Enumerable.Range(0, SourceLength).ToArray();
+
+    private static int[] PerThread(Func<int, int> valueOfK) =>
+        Enumerable.Range(0, Threads).Select(t => Source().Where(x => x > valueOfK(t)).Sum()).ToArray();
+
+    // Every thread holds its own index: 2016 - t (t + 1) / 2
+    private static int[] OwnValue() => PerThread(static t => t);
+
+    // Runs the launch on every path of the run and reports every thread that differs, not only the first
+    private static void AssertEveryPath(Action<int[], int[]> launch, int[] expected)
+    {
+        var failures = new List<string>();
+        foreach (var path in DiffPaths.Available)
+        {
+            path.Preflight?.Invoke();
+            var output = new int[Threads];
+            path.Run(() => launch(Source(), output));
+            for (var t = 0; t < Threads; t++)
+            {
+                if (output[t] != expected[t])
+                {
+                    failures.Add($"{path.Name}: thread {t} is {output[t]}, expected {expected[t]}");
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, string.Join("\n", failures));
+    }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_CalledAfterUniformWrite_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchCalledAfterUniformWriteKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_CalledThroughCopy_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchCalledThroughCopyKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_LambdaCallsLocalFunction_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchLambdaCallsLocalFunctionKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_LocalFunctionMethodGroup_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchLocalFunctionMethodGroupKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_CalledInLoop_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchCalledInLoopKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_PassedToDeviceFunction_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchPassedToDeviceFunctionKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_ReadsVariantValueAtCall_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchReadsVariantValueAtCallKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_DelegateCallsDelegate_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchDelegateCallsDelegateKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_CalledInBranch_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchCalledInBranchKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t > 3 ? 5 : Count));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_BranchInBody_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchBranchInBodyKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static t => t > 3 ? 5 : Count));
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_PredicateReadsLaterWrite_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchPredicateReadsLaterWriteKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_LocalFunctionPredicate_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchLocalFunctionPredicateKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_DeviceFunctionPredicate_StaysPerThread() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchDeviceFunctionPredicateKernel(s, o, Count, blockDimX: Threads),
+            OwnValue());
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void AsParallelSum_UniformWriteAfterCall_IsSharedValue() =>
+        AssertEveryPath(
+            static (s, o) => DelegateCallUniformityDifferentialKernels.LaunchUniformWriteAfterCallKernel(s, o, Count, blockDimX: Threads),
+            PerThread(static _ => Count));
+}

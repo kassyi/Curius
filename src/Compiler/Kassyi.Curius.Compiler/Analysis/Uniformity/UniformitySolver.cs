@@ -15,6 +15,13 @@ internal sealed class UniformitySolver(UniformityState state)
     // The values fixed as uniform during EvaluateWithUniformParameters
     private HashSet<int>? _uniformValues;
 
+    private UniformityDelegateReplay? _replay;
+
+    private UniformityDelegateReplay Replay => _replay ??= new UniformityDelegateReplay(state, this, _regions);
+
+    /// <summary>Whether the value <paramref name="index"/> is fixed as uniform (<see cref="EvaluateWithUniformParameters"/>).</summary>
+    public bool IsFixedAsUniform(int index) => _uniformValues != null && _uniformValues.Contains(index);
+
     /// <summary>The forward data flow and the influence regions, alternately until the regions stop growing; both only grow.</summary>
     public void Solve()
     {
@@ -41,12 +48,22 @@ internal sealed class UniformitySolver(UniformityState state)
     public void RunNode(int node, ThreadVariance[] current)
     {
         state.In[node].AsSpan().CopyTo(current);
+        RunEvents(node, current, isReplay: false);
+    }
+
+    /// <summary>
+    /// What the events of <paramref name="node"/> do to <paramref name="current"/>; while the bodies of a delegate call
+    /// are run again (<paramref name="isReplay"/>), a delegate call in them adds nothing but the results, as its bodies
+    /// are run with them, and the barrier sites and the memory are left alone.
+    /// </summary>
+    public void RunEvents(int node, ThreadVariance[] current, bool isReplay)
+    {
         foreach (var flowEvent in state.NodeAt(node).Events)
         {
             switch (flowEvent)
             {
                 case { Kind: UniformityEventKind.Define }:
-                    current[flowEvent.Value] = _uniformValues != null && _uniformValues.Contains(flowEvent.Value)
+                    current[flowEvent.Value] = IsFixedAsUniform(flowEvent.Value)
                         ? ThreadVariance.Uniform
                         : flowEvent.Variance;
                     break;
@@ -59,7 +76,7 @@ internal sealed class UniformitySolver(UniformityState state)
                     Opaque: { } lambda
                 }:
                     current[flowEvent.Value] = state.Reader.EvaluateWithUniformParameters(
-                        state.Recorder.GetLambdaParameters(lambda),
+                        state.Recorder.GetResultParameters(lambda),
                         returned,
                         returnedGraph,
                         current
@@ -72,15 +89,36 @@ internal sealed class UniformitySolver(UniformityState state)
                     when state.Observed != null:
                     state.Reader.Evaluate(observed, observedGraph, current);
                     break;
+                case { Kind: UniformityEventKind.DelegateCall, Operation: { } delegateCall }:
+                    RunDelegateCall(delegateCall, current, isReplay);
+                    break;
                 case { Kind: UniformityEventKind.Site, Operation: { } callOperation, Graph: { } callGraph }
-                    when state.SiteMasks != null:
+                    when state.SiteMasks != null && !isReplay:
                     state.Barriers.RecordSiteMasks(callOperation, callGraph, current,
                         flowEvent.Site ?? callOperation.Syntax);
                     break;
-                case { Kind: UniformityEventKind.MemoryWrite or UniformityEventKind.MemorySync or UniformityEventKind.MemoryCall }:
+                case { Kind: UniformityEventKind.MemoryWrite or UniformityEventKind.MemorySync or UniformityEventKind.MemoryCall }
+                    when !isReplay:
                     state.Recorder.Memory.Apply(flowEvent, current, state.Reader, state.Model.Compilation);
                     break;
             }
+        }
+    }
+
+    private void RunDelegateCall(IOperation operation, ThreadVariance[] current, bool isReplay)
+    {
+        if (!state.Recorder.DelegateCalls.TryGet(operation, out var call))
+        {
+            return;
+        }
+
+        if (isReplay)
+        {
+            UniformityDelegateReplay.AddToCarriers(call, current);
+        }
+        else
+        {
+            Replay.Run(call, current);
         }
     }
 
@@ -227,8 +265,8 @@ internal sealed class UniformitySolver(UniformityState state)
         } while (changed);
     }
 
-    // target |= values; whether target changed
-    private static bool Merge(ThreadVariance[] target, ThreadVariance[] values)
+    /// <summary>Adds <paramref name="values"/> to <paramref name="target"/>; whether <paramref name="target"/> changed.</summary>
+    public static bool Merge(ThreadVariance[] target, ThreadVariance[] values)
     {
         var changed = false;
         for (var value = 0; value < values.Length; value++)

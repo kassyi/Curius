@@ -80,9 +80,9 @@ internal sealed class UniformityRegions(UniformityState state)
         return changed;
     }
 
-    // The values that the nodes of the influence region of branch write, each once; the region does not change,
-    // only the variance of the branch grows
-    private ImmutableArray<int> GetWrittenInRegion(int branch)
+    /// <summary>The values that the nodes of the influence region of <paramref name="branch"/> write, each once.</summary>
+    // The region does not change, only the variance of the branch grows
+    public ImmutableArray<int> GetWrittenInRegion(int branch)
     {
         if (_writtenInRegion[branch] is { } cached)
         {
