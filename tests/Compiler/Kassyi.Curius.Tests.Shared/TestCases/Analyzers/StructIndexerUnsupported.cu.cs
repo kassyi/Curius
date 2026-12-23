@@ -117,7 +117,7 @@ public static partial class StructIndexerUnsupported
         aligned->Inner[0] = 2;
     }
 
-    // The value binds the receiver to another variable, which C# finds before the value
+    // Not reported: the value binds the receiver to another variable, and the store is written out in the order of C#
     [GpuKernel]
     public static void ReboundReceiverKernel(int[] output)
     {

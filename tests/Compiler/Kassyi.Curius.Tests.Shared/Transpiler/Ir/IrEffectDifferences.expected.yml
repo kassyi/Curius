@@ -147,6 +147,10 @@
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderFieldTarget", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderInArgument", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerReceiver", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetField", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndex", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetIndexRead", reason: "known, an initializer writes the new value", count: 2}
+- {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderIndexerTargetValue", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderReceiver", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefArgument", reason: "known, an initializer writes the new value", count: 2}
 - {file: "Differential/RefAssignmentDifferentialKernels.cu.cs", method: "RefAssignmentDifferentialKernels.OrderRefFieldArgument", reason: "known, an initializer writes the new value", count: 2}

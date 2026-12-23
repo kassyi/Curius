@@ -41,7 +41,6 @@ public class StructIndexerDiagnosticsTests
                 (Analyzer, 100, 21, 100, 39),
                 (Analyzer, 114, 21, 114, 37),
                 (Analyzer, 115, 9, 115, 25),
-                (Analyzer, 127, 9, 127, 29),
             ],
             diagnostics.Ranges(CuriusDiagnostics.UnsupportedSyntax.Id));
     }

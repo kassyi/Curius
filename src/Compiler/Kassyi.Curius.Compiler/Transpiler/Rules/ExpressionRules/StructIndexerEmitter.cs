@@ -93,6 +93,13 @@ internal static class StructIndexerEmitter
 
         if (ArgumentsInterfereWithValue(access, node.Right, ref context))
         {
+            // The order that a ref assignment makes visible (r[0] = F(ref (r = ref p))) is written out
+            if (RefBindings.HoldsRefAssignment(node))
+            {
+                AppendSequencedStore(node, access, indexer, setter, ref context);
+                return true;
+            }
+
             DeconstructionAssignment.Fail(node, GpuCodeConstraints.StructIndexerInterference, ref context);
             return true;
         }
@@ -109,6 +116,25 @@ internal static class StructIndexerEmitter
         }
 
         return true;
+    }
+
+    // ([&]() { auto&& __curius_seq_0 = <receiver>; <P> __curius_seq_1 = <argument>;
+    //   __curius_seq_0.set_Item(__curius_seq_1,<value>); }())
+    private static void AppendSequencedStore(AssignmentExpressionSyntax node, ElementAccessExpressionSyntax access,
+        IPropertySymbol indexer, IMethodSymbol setter, ref TranspileContext context)
+    {
+        var writer = context.Emitter.Writer;
+        using var sequence = EvaluationOrder.BeginSequence(writer);
+        var receiver = EvaluationOrder.DeclareTemp(ref context, access.Expression, reference: true);
+        using var arguments = EvaluationOrder.DeclareArguments(ref context, access.ArgumentList.Arguments, setter);
+        EvaluationOrder.AppendTempName(writer, receiver);
+        writer.Append('.').AppendCppName(CppName.Member(IndexerAccessorCall.GetAccessorName(setter)));
+        using (writer.Parentheses())
+        {
+            AppendArguments(access, indexer, setter, in arguments, ref context);
+            writer.AppendIf(indexer.Parameters.Length > 0, ",");
+            context.Visitor.Visit(node.Right);
+        }
     }
 
     private static bool TryGetIndexer(ElementAccessExpressionSyntax access, ref TranspileContext context,
