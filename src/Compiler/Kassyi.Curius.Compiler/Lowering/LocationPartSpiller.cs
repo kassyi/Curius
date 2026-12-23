@@ -37,7 +37,32 @@ internal static class LocationPartSpiller
         SpillLocation(location, ImmutableArray<ExpressionSyntax>.Empty,
             new Rule(arguments, index, model, spill, laterOnly, visit));
 
-    // laterParts are the parts of the whole location that C# evaluates after this one
+    /// <summary>
+    /// Whether the spiller evaluates a part of <paramref name="location"/> (an array, an index or a pointer), or
+    /// <see langword="null"/> when the location has a form the spiller does not list.
+    /// </summary>
+    /// <remarks>
+    /// It walks the same forms as the spiller, wrappers included, so a location it says has parts is one whose parts
+    /// the spiller evaluates. A form it does not list is not called partless: the caller has to refuse it.
+    /// </remarks>
+    public static bool? HasParts(ExpressionSyntax location) => location switch
+    {
+        ParenthesizedExpressionSyntax parenthesized => HasParts(parenthesized.Expression),
+        PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppressed =>
+            HasParts(suppressed.Operand),
+        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member =>
+            HasParts(member.Expression),
+        MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.PointerMemberAccessExpression } => true,
+        PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.PointerIndirectionExpression } => true,
+        ElementAccessExpressionSyntax => true,
+        // A name (a local, a parameter, a field, a type that qualifies a static member), this or base: nothing is
+        // evaluated to select it
+        SimpleNameSyntax or AliasQualifiedNameSyntax or PredefinedTypeSyntax or ThisExpressionSyntax
+            or BaseExpressionSyntax => false,
+        _ => null
+    };
+
+    // laterParts are the parts of the whole location that C# evaluates after this one. The forms are those of HasParts
     private static ExpressionSyntax SpillLocation(ExpressionSyntax location,
         ImmutableArray<ExpressionSyntax> laterParts, Rule rule)
     {
@@ -45,6 +70,12 @@ internal static class LocationPartSpiller
         {
             case ParenthesizedExpressionSyntax parenthesized:
                 return parenthesized.WithExpression(SpillLocation(parenthesized.Expression, laterParts, rule));
+            // [WHY] x! is the variable x: the parts of x are evaluated as those of x would be
+            case PostfixUnaryExpressionSyntax
+            {
+                RawKind: (int)SyntaxKind.SuppressNullableWarningExpression
+            } suppressed:
+                return suppressed.WithOperand(SpillLocation(suppressed.Operand, laterParts, rule));
             case MemberAccessExpressionSyntax { RawKind: (int)SyntaxKind.SimpleMemberAccessExpression } member:
                 return member.WithExpression(SpillLocation(member.Expression, laterParts, rule));
             case MemberAccessExpressionSyntax
@@ -75,6 +106,8 @@ internal static class LocationPartSpiller
                     .WithArgumentList(elementAccess.ArgumentList.WithArguments(
                         SyntaxFactory.SeparatedList(spilledIndices, indices.GetSeparators())));
             default:
+                // A name, this or base, or a variable that a call or a ref conditional selects: its operands are
+                // evaluated where it stays. A deconstruction never binds a target of a form HasParts does not list
                 return rule.Visit?.Invoke(location) ?? location;
         }
     }

@@ -1726,33 +1726,8 @@ public class BarrierUsageAnalyzerTests : TranspilerTestBase
     public async Task FrameUnholdableSplit_DeconstructionInAStackKernelWithTheMask_IsReportedForAConditionalSplit(
         string value, int expectedCount)
     {
-        var source = $$"""
-            using Kassyi.Curius.Core;
-
-            namespace FrameUnholdableDeconstruction;
-
-            public static partial class Kernels
-            {
-                [GpuDeviceFunction]
-                private static int Suspender(int[] cells)
-                {
-                    Gpu.SyncThreads();
-                    return cells[0];
-                }
-
-                [GpuDeviceFunction]
-                private static ref int Slot(int[] cells, int i) => ref cells[i];
-
-                [GpuKernel]
-                public static void Pick(int[] a, int[] b)
-                {
-                    if (Warp.ActiveMask() == 0u) { return; }
-                    int x;
-                    (Slot(b, ThreadIndex.X), x) = ({{value}}, 1);
-                    b[ThreadIndex.X] += x;
-                }
-            }
-            """;
+        var source = RoslynTestUtility.ReadTestCase("Analyzers/BarrierUsage/StackDeconstructionValueKernels.cu.cs")
+            .Replace("= (Suspender(a), 1);", "= (" + value + ", 1);", StringComparison.Ordinal);
 
         var curi0062 = await GetCuri0062OnBothStacksAsync(source);
 
