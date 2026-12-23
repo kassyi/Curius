@@ -29,9 +29,10 @@ Agents settle a question without the user when one of these holds:
 
 - the semantics charter, a rule, or the specification answers it;
 - a past decision answers it (an issue, a pull request, `tmp/evidence/`, a recorded answer of the user);
-- only one option has any advantage.
+- the advantages and the drawbacks of every option are listed, and one option is clearly right. A drawback alone does not
+  make it a question: eating too much makes you fat, but a hungry person should still eat.
 
-The manager cites the source with the answer. When sources conflict, measure first; do not pick the convenient one.
+The manager cites the source, or gives that list, with the answer. When sources conflict, measure first; do not pick the convenient one.
 
 These go to the user, with a recommendation, the reason, and code or numbers that make the choice concrete:
 
