@@ -25,13 +25,17 @@ public class MemoryBudgetBreachTests
         $"{typeof(MemoryBudgetFixtureTests).FullName}." +
         nameof(MemoryBudgetFixtureTests.Allocate_PastBudget_TouchesAllBytes);
 
+    private static readonly string s_blockedPoolTest =
+        $"{typeof(MemoryBudgetFixtureTests).FullName}." +
+        nameof(MemoryBudgetFixtureTests.Snapshot_WhileThePoolIsBlocked_IsTaken);
+
     [Fact]
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.SadPath)]
     public void Run_AboveBudget_FailsWithPeakBudgetAndItsName()
     {
-        (int exitCode, string output) = RunFixture(SmallBudgetMegabytes);
+        (int exitCode, string output) = RunFixture(SmallBudgetMegabytes, blockedPoolResult: null);
 
         Assert.NotEqual(0, exitCode);
         Assert.Contains($"Failed {s_fixtureTest}", output, StringComparison.Ordinal);
@@ -59,15 +63,32 @@ public class MemoryBudgetBreachTests
     [Scenario(TestScenario.HappyPath)]
     public void SameRunWithRaisedBudget_Passes()
     {
-        (int exitCode, string output) = RunFixture(RaisedBudgetMegabytes);
+        string blockedPoolResult = Path.Combine(Path.GetTempPath(), $"curius-blocked-pool-{Guid.NewGuid():N}.txt");
+        int exitCode;
+        string output;
+        string? snapshot;
+        try
+        {
+            (exitCode, output) = RunFixture(RaisedBudgetMegabytes, blockedPoolResult);
+            snapshot = File.Exists(blockedPoolResult) ? File.ReadAllText(blockedPoolResult) : null;
+        }
+        finally
+        {
+            File.Delete(blockedPoolResult);
+        }
 
         Assert.True(exitCode == 0, output);
         Assert.Contains($"Passed {s_fixtureTest}", output, StringComparison.Ordinal);
+        Assert.Contains($"Passed {s_blockedPoolTest}", output, StringComparison.Ordinal);
+        // The test passes without doing anything when the variable does not reach it
+        Assert.Contains("Heap snapshot", snapshot, StringComparison.Ordinal);
         Assert.Contains($"Passed {FinalCheck}", output, StringComparison.Ordinal);
         Assert.DoesNotContain("exceeded its memory budget", output, StringComparison.Ordinal);
     }
 
-    private static (int ExitCode, string Output) RunFixture(int budgetMegabytes)
+    // Only the run without a breach blocks the pool: the other one takes a snapshot already, and two of them can need
+    // more than s_timeout
+    private static (int ExitCode, string Output) RunFixture(int budgetMegabytes, string? blockedPoolResult)
     {
         string configuration = typeof(MemoryBudgetBreachTests).Assembly
             .GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration ?? "Debug";
@@ -100,6 +121,9 @@ public class MemoryBudgetBreachTests
         startInfo.Environment[MemoryBudget.BudgetVariable] = budgetMegabytes.ToString(CultureInfo.InvariantCulture);
         startInfo.Environment[MemoryBudgetFixtureTests.AllocationVariable] =
             AllocationMegabytes.ToString(CultureInfo.InvariantCulture);
+        startInfo.Environment[MemoryBudgetFixtureTests.BlockPoolVariable] = blockedPoolResult ?? string.Empty;
+        // The caller may have turned the snapshots off or asked for full dumps
+        startInfo.Environment.Remove(MemoryDump.DumpVariable);
         startInfo.Environment.Remove(MemoryBudget.ReportVariable);
         startInfo.Environment["MSBUILDDISABLENODEREUSE"] = "1";
         startInfo.Environment["DiffEngine_Disabled"] = "true";
