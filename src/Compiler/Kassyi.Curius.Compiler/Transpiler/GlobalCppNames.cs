@@ -142,17 +142,9 @@ internal static class GlobalCppNames
                 var m = (IMethodSymbol)symbol;
                 return m.DeclaringSyntaxReferences.IsEmpty && DeviceExportTable.TryFind(m, out var imported) &&
                        imported.Record.Kind == DeviceExportRecord.FunctionKind
-                    ? GetRecordedBody(imported.Record)
+                    ? GetRecordedPath(imported.Record)
                     : CuriusNameEncoding.Encode(GetFunctionPath(m));
             });
-
-    private static string GetRecordedBody(DeviceExportRecord record)
-    {
-        var full = record.Names.CppFullName.Length > 0 ? record.Names.CppFullName : record.Names.CppName;
-        return full.StartsWith(CuriusNameEncoding.FunctionPrefix, StringComparison.Ordinal)
-            ? full[CuriusNameEncoding.FunctionPrefix.Length..]
-            : full;
-    }
 
     /// <summary>The C# path of <paramref name="method"/>: the path of its containing type and the method.</summary>
     public static GlobalNamePath GetFunctionPath(IMethodSymbol method)
@@ -386,9 +378,11 @@ internal static class GlobalCppNames
     // reference) would share one C++ name and one include guard, and values would be read through the layout of the
     // other. The type of the source is the one numbered, after the types of the references that declare the same full
     // name, so the ordinal is the number of those and does not depend on the order of the references or on what the
-    // kernels use. A type of metadata keeps the name its assembly recorded (GetTypeName), so only a source type, which
-    // has its compilation and its references, is numbered. Nested types and constructed generics follow the segment of
-    // their top-level type; a file type has its own identity (_f). -1 when no reference declares the full name.
+    // kernels use. A referenced type can be numbered itself, in the build of its own assembly: the ordinal is also above
+    // every recorded one. A type of metadata keeps the name its assembly recorded (GetTypeName), so only a source type,
+    // which has its compilation and its references, is numbered. Nested types and constructed generics follow the
+    // segment of their top-level type; a file type has its own identity (_f). -1 when no reference declares the full
+    // name.
     private static int GetCollisionOrdinal(INamedTypeSymbol definition)
     {
         if (definition.ContainingSymbol is not INamespaceSymbol ||
@@ -399,7 +393,7 @@ internal static class GlobalCppNames
         }
 
         var count = s_collisionOrdinals.GetValue(definition, static type => new StrongBox<int>(
-            CountReferencedDeclarations(type, ((ISourceAssemblySymbol)type.ContainingAssembly).Compilation))).Value;
+            FindFreeOrdinal(type, ((ISourceAssemblySymbol)type.ContainingAssembly).Compilation))).Value;
         return count > 0 ? count : -1;
     }
 
@@ -429,9 +423,10 @@ internal static class GlobalCppNames
         !reference.Properties.Aliases.Contains(MetadataReferenceProperties.GlobalAlias);
 
     // The number of distinct types that the references of the compilation declare with the full metadata name of
-    // type, 0 when none does. Only an extern-aliased assembly counts: the source type hides any other (as in C#), while
-    // an aliased one stays reachable next to it, with or without device export records (a plain library has none).
-    private static int CountReferencedDeclarations(INamedTypeSymbol type, Compilation compilation)
+    // type, or the number after the highest one that their assemblies gave them; 0 when none declares it. Only an
+    // extern-aliased assembly counts: the source type hides any other (as in C#), while an aliased one stays reachable
+    // next to it, with or without device export records (a plain library has none).
+    private static int FindFreeOrdinal(INamedTypeSymbol type, Compilation compilation)
     {
         var name = type.ContainingNamespace.IsGlobalNamespace
             ? type.MetadataName
@@ -462,7 +457,62 @@ internal static class GlobalCppNames
             }
         }
 
-        return found.Count;
+        var ordinal = found.Count;
+        foreach (var candidate in found)
+        {
+            ordinal = Math.Max(ordinal, FindRecordedOrdinal(candidate) + 1);
+        }
+
+        return ordinal;
+    }
+
+    // The ordinal that the assembly of a top-level type of metadata gave it, or -1. The type may have no record of its
+    // own (a static class, a generic definition), so it is read from the name of any record under the type
+    private static int FindRecordedOrdinal(INamedTypeSymbol type)
+    {
+        var path = GetTypePath(type).Segments;
+        foreach (var imported in DeviceExportTable.ForAssembly(type.ContainingAssembly).Records)
+        {
+            if (CuriusNameEncoding.TryDecodePath(GetRecordedPath(imported.Record), out var recorded) &&
+                recorded is not null &&
+                StartsWith(recorded.Segments, path) &&
+                recorded.Segments[path.Count - 1].OverloadOrdinal is >= 0 and var ordinal)
+            {
+                return ordinal;
+            }
+        }
+
+        return -1;
+    }
+
+    // Whether the first segments of recorded name the type of path; a constructed type (T<int>) names its definition
+    private static bool StartsWith(IReadOnlyList<GlobalNameSegment> recorded, IReadOnlyList<GlobalNameSegment> path)
+    {
+        if (recorded.Count < path.Count)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < path.Count; i++)
+        {
+            var arity = recorded[i].TypeArguments.Count > 0 ? recorded[i].TypeArguments.Count : recorded[i].Arity;
+            if (!string.Equals(recorded[i].Name, path[i].Name, StringComparison.Ordinal) || arity != path[i].Arity)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // The encoded path in the recorded name: the full one when it was shortened, without the prefix of its kind
+    private static string GetRecordedPath(DeviceExportRecord record)
+    {
+        var full = record.Names.CppFullName.Length > 0 ? record.Names.CppFullName : record.Names.CppName;
+        var prefix = record.Kind == DeviceExportRecord.StructKind
+            ? CuriusNameEncoding.TypePrefix
+            : CuriusNameEncoding.FunctionPrefix;
+        return full.StartsWith(prefix, StringComparison.Ordinal) ? full[prefix.Length..] : full;
     }
 
     // [WHY] A file type is identified by its position among the file types with the same name and arity, ordered by

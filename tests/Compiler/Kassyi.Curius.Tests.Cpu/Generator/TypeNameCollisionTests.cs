@@ -210,6 +210,78 @@ public class TypeNameCollisionTests
         Assert.Equal(xy, GeneratedText(outputYx, inputYx));
     }
 
+    // The aliased library was itself built against an aliased library that declares the same full names, so its types are
+    // numbered (_o1) in its records, and the source does not reference that other library: the types of the source come
+    // after the recorded number, or the two would share _o1 and one include guard
+    // mutant: GlobalCppNames.FindFreeOrdinal without FindRecordedOrdinal
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData("Cpu")]
+    [InlineData("Cuda")]
+    public async Task Generate_AliasedTypeIsNumberedInItsLibrary_NumbersTheSourceTypeAfterIt(string dialect)
+    {
+        const string Numbered = """
+            using Kassyi.Curius.Core;
+            namespace N
+            {
+                public struct T { public int V; }
+                public struct G<U> { public U V; }
+                public static partial class F
+                {
+                    [GpuDeviceFunction] public static int Next(int i) => i + 5678;
+                    [GpuDeviceFunction] public static int Use(T t, G<int> g) => t.V + g.V;
+                }
+            }
+            """;
+        const string Source = """
+            extern alias X;
+            using Kassyi.Curius.Core;
+            namespace N
+            {
+                public struct T { public long V; }
+                public struct G<U> { public U V; public long W; }
+                public static partial class F { [GpuDeviceFunction] public static int Next(int i) => i + 1234; }
+            }
+            namespace CollisionRun
+            {
+                public static partial class RecordedOrdinalKernels
+                {
+                    [GpuKernel]
+                    public static void RecordedOrdinalKernel(long[] o)
+                    {
+                        var a = new N.T { V = 1L << 40 };
+                        var b = new N.G<int> { V = 3, W = 1L << 42 };
+                        int c = X::N.F.Use(new X::N.T { V = 7 }, new X::N.G<int> { V = 4 });
+                        o[ThreadIndex.X] = a.V + b.V + b.W + c + N.F.Next(1) + X::N.F.Next(1);
+                    }
+                }
+            }
+            """;
+        const string First = """
+            namespace N
+            {
+                public struct T { public short V; }
+                public struct G<U> { public U V; public short W; }
+                public static class F { }
+            }
+            """;
+        var first = DeviceLibraryBuilder.Build("FirstLib", null, First).WithAliases(["E"]);
+        var numbered = DeviceLibraryBuilder.BuildWithReferences("NumberedLib", null, [first], Numbered)
+            .WithAliases(["X"]);
+        var input = RoslynTestUtility.CreateCompilation(Source).AddReferences(numbered);
+
+        var run = await KernelDiagnostics.RunCompilationAsync(input, dialect);
+
+        Assert.Empty(run.Analyzer.Concat(run.Generator).Where(static d => d.Severity == DiagnosticSeverity.Error));
+        var text = GeneratedText(run.Output, input);
+        Assert.Contains("__curius_ty_N__T_o1", text, StringComparison.Ordinal);
+        Assert.Contains("__curius_ty_N__T_o2", text, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_N__F_o1__Next", text, StringComparison.Ordinal);
+        Assert.Contains("__curius_fn_N__F_o2__Next", text, StringComparison.Ordinal);
+        Assert.Contains("_e_o1", text, StringComparison.Ordinal);
+        Assert.Contains("_e_o2", text, StringComparison.Ordinal);
+    }
+
     // Two referenced types with one full name that one kernel uses have no source side to number
     [Theory]
     [Scenario(TestScenario.SadPath)]
