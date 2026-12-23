@@ -29,6 +29,7 @@ public class UniformityMemoryAndGapDiagnosticsTests
     [InlineData("Cpu", "MutatingMethodKernel", 185)]
     [InlineData("Cpu", "SetterKernel", 233)]
     [InlineData("Cpu", "IndexerSetterKernel", 312)]
+    [InlineData("Cpu", "RefAssignmentKernel", 327)]
     [InlineData("Cuda", "ArrayFieldKernel", 26)]
     [InlineData("Cuda", "CompoundFieldKernel", 39)]
     [InlineData("Cuda", "IncrementFieldKernel", 52)]
@@ -40,6 +41,7 @@ public class UniformityMemoryAndGapDiagnosticsTests
     [InlineData("Cuda", "MutatingMethodKernel", 185)]
     [InlineData("Cuda", "SetterKernel", 233)]
     [InlineData("Cuda", "IndexerSetterKernel", 312)]
+    [InlineData("Cuda", "RefAssignmentKernel", 327)]
     [Scenario(TestScenario.SadPath)]
     public async Task BarrierUniformity_PartOfAnElementWritten_ReportsCuri0083AtTheBarrier(
         string dialect,

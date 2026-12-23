@@ -163,7 +163,7 @@ A segment may carry markers after the name:
 | :--- | :--- |
 | `_a{n}` | Generic arity (`G<T>` and `G<T, U>` differ) |
 | `_f{n}` | A `file` type: its position among same-named `file` types, ordered by file path |
-| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type |
+| `_o{n}` | An overloaded method: its position in declaration order among the methods with that name in the type. On a type segment: a type of the source whose full name an extern-aliased reference also declares; it is numbered after those types (`_o1` for one), so that the two never share a C++ name |
 
 Each overload therefore has its own C++ name, and the overload that C# selected is the one that runs. C++ overload resolution, which differs from C# (an `int` argument is ambiguous between `long` and `double`), never applies.
 

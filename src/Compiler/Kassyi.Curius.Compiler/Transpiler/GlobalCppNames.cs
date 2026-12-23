@@ -30,6 +30,7 @@ internal static class GlobalCppNames
     private static readonly ConditionalWeakTable<ISymbol, string> s_functionNames = new();
     private static readonly ConditionalWeakTable<ISymbol, string> s_functionPathBodies = new();
     private static readonly ConditionalWeakTable<ISymbol, string> s_constructorNames = new();
+    private static readonly ConditionalWeakTable<INamedTypeSymbol, StrongBox<int>> s_collisionOrdinals = new();
 
     /// <summary>
     /// Whether a reference to <paramref name="type"/> or to one of its instance members uses the encoded name: an
@@ -46,7 +47,11 @@ internal static class GlobalCppNames
     /// </remarks>
     public static string GetTypeName(INamedTypeSymbol type) =>
         s_typeNames.GetValue(type, static symbol =>
-            Shorten(CuriusNameEncoding.TypePrefix, CuriusNameEncoding.Encode(GetTypePath((INamedTypeSymbol)symbol))));
+            // A struct of metadata has no declaration order; its assembly recorded the name it gave it, which a collision
+            // ordinal (_o{n}) may be part of
+            DeviceExportTable.TryGetRecordedName(symbol, out var recorded)
+                ? recorded
+                : Shorten(CuriusNameEncoding.TypePrefix, CuriusNameEncoding.Encode(GetTypePath((INamedTypeSymbol)symbol))));
 
     /// <summary>
     /// Whether <see cref="GetTypeName"/> has a name for <paramref name="type"/>: the name grammar has no form for the
@@ -341,11 +346,12 @@ internal static class GlobalCppNames
                     }
 
                     segments.Add(new GlobalNameSegment(definition.Name, typeArguments: args.MoveToImmutable(),
-                        arity: 0, fileId: fileId));
+                        arity: 0, fileId: fileId, overloadOrdinal: GetCollisionOrdinal(definition)));
                 }
                 else
                 {
-                    segments.Add(new GlobalNameSegment(definition.Name, arity: definition.Arity, fileId: fileId));
+                    segments.Add(new GlobalNameSegment(definition.Name, arity: definition.Arity, fileId: fileId,
+                        overloadOrdinal: GetCollisionOrdinal(definition)));
                 }
             }
             else
@@ -374,6 +380,89 @@ internal static class GlobalCppNames
         }
 
         return false;
+    }
+
+    // [WHY] Two types with one full name in one output (a struct N.T of the source and the N.T of an extern-aliased
+    // reference) would share one C++ name and one include guard, and values would be read through the layout of the
+    // other. The type of the source is the one numbered, after the types of the references that declare the same full
+    // name, so the ordinal is the number of those and does not depend on the order of the references or on what the
+    // kernels use. A type of metadata keeps the name its assembly recorded (GetTypeName), so only a source type, which
+    // has its compilation and its references, is numbered. Nested types and constructed generics follow the segment of
+    // their top-level type; a file type has its own identity (_f). -1 when no reference declares the full name.
+    private static int GetCollisionOrdinal(INamedTypeSymbol definition)
+    {
+        if (definition.ContainingSymbol is not INamespaceSymbol ||
+            definition.IsFileLocal ||
+            definition.ContainingAssembly is not ISourceAssemblySymbol)
+        {
+            return -1;
+        }
+
+        var count = s_collisionOrdinals.GetValue(definition, static type => new StrongBox<int>(
+            CountReferencedDeclarations(type, ((ISourceAssemblySymbol)type.ContainingAssembly).Compilation))).Value;
+        return count > 0 ? count : -1;
+    }
+
+    /// <summary>
+    /// Whether the C++ name of <paramref name="symbol"/>, a type of the source or a member of one, differs from the
+    /// name of every declaration of a reference with the same path: its top-level type is numbered or is a file type.
+    /// </summary>
+    public static bool HasOwnIdentity(ISymbol symbol)
+    {
+        var type = symbol as INamedTypeSymbol ?? symbol.ContainingType;
+        while (type?.ContainingType is { } outer)
+        {
+            type = outer;
+        }
+
+        return type?.OriginalDefinition is { } definition &&
+               (definition.IsFileLocal || GetCollisionOrdinal(definition) >= 0);
+    }
+
+    /// <summary>
+    /// Whether the types of <paramref name="reference"/> are reachable only through an extern alias. A type of the
+    /// source then shares its full name with a type that the source can still use (<c>X::N.T</c> next to <c>N.T</c>);
+    /// without an alias the source type hides the other one, as in C#.
+    /// </summary>
+    public static bool IsAliasedOnly(MetadataReference reference) =>
+        !reference.Properties.Aliases.IsDefaultOrEmpty &&
+        !reference.Properties.Aliases.Contains(MetadataReferenceProperties.GlobalAlias);
+
+    // The number of distinct types that the references of the compilation declare with the full metadata name of
+    // type, 0 when none does. Only an extern-aliased assembly counts: the source type hides any other (as in C#), while
+    // an aliased one stays reachable next to it, with or without device export records (a plain library has none).
+    private static int CountReferencedDeclarations(INamedTypeSymbol type, Compilation compilation)
+    {
+        var name = type.ContainingNamespace.IsGlobalNamespace
+            ? type.MetadataName
+            : type.ContainingNamespace.ToDisplayString() + "." + type.MetadataName;
+        var found = new List<INamedTypeSymbol>();
+        foreach (var reference in compilation.References)
+        {
+            if (!IsAliasedOnly(reference) ||
+                compilation.GetAssemblyOrModuleSymbol(reference) is not IAssemblySymbol assembly ||
+                assembly.GetTypeByMetadataName(name) is not { } candidate)
+            {
+                continue;
+            }
+
+            var isNew = true;
+            foreach (var other in found)
+            {
+                if (other.IsEqualTo(candidate))
+                {
+                    isNew = false;
+                    break;
+                }
+            }
+
+            if (isNew)
+            {
+                found.Add(candidate);
+            }
+        }
+
+        return found.Count;
     }
 
     // [WHY] A file type is identified by its position among the file types with the same name and arity, ordered by

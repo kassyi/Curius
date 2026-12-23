@@ -138,31 +138,19 @@ public class SplitOperandOrderStackDifferentialTests
         ["SpanReceiverReassignedByArgumentWithMask"] = LogAndResult(nameof(K.SpanReceiverReassignedByArgumentWithMaskKernel),
             static (l, r, c) => K.LaunchSpanReceiverReassignedByArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                 blockDimX: c.BlockX),
-            static _ => 5, static _ => 0,
-            new Dictionary<DiffPath, string>
-            {
-                [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
-            }),
+            static _ => 5, static _ => 0),
 
         ["FieldReceiverReassignedByArgumentWithMask"] =
             LogAndResult(nameof(K.FieldReceiverReassignedByArgumentWithMaskKernel),
                 static (l, r, c) => K.LaunchFieldReceiverReassignedByArgumentWithMaskKernel(l, r, gridDimX: c.GridX,
                     blockDimX: c.BlockX),
-                static _ => 5, static _ => 0,
-                new Dictionary<DiffPath, string>
-                {
-                    [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
-                }),
+                static _ => 5, static _ => 0),
 
         ["RefLocalSpanReceiverWrittenByArgumentWithMask"] =
             LogAndResult(nameof(K.RefLocalSpanReceiverWrittenByArgumentWithMaskKernel),
                 static (l, r, c) => K.LaunchRefLocalSpanReceiverWrittenByArgumentWithMaskKernel(l, r,
                     gridDimX: c.GridX, blockDimX: c.BlockX),
-                static _ => 5, static _ => 0,
-                new Dictionary<DiffPath, string>
-                {
-                    [DiffPath.Cuda] = "#2733 (CUDA copies a span variable receiver before the arguments)"
-                }),
+                static _ => 5, static _ => 0),
 
         // C# selects the element of the span, the nested tuple's too, before the value reassigns the span: the log
         // keeps 0, and the result gets the 5
@@ -204,14 +192,12 @@ public class SplitOperandOrderStackDifferentialTests
 
     // A kernel with the log of each thread and a result: the C# of one thread writes the log and the result of its row
     private static DifferentialCase LogAndResult(string kernel, Action<int[], int[], LaunchShape> launch,
-        Func<int, int> log, Func<int, int> result,
-        IReadOnlyDictionary<DiffPath, string>? skippedPaths = null)
+        Func<int, int> log, Func<int, int> result)
     {
         return new DifferentialCase($"{nameof(SplitOperandOrderStackDifferentialKernels)}.{kernel}")
         {
             Shape = s_shape,
             Seeds = [0],
-            SkippedPaths = skippedPaths,
             Inputs = static (_, shape) => new DiffBuffers()
                 .Out<int>("log", shape.Rows, OutputPolicy.Exact)
                 .Out<int>("result", shape.Rows, OutputPolicy.Exact),
