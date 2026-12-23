@@ -49,7 +49,7 @@ public class GeneratedWarningPragmaTests
         foreach (var declaration in tree.GetRoot().DescendantNodes().OfType<ClassDeclarationSyntax>())
         {
             var name = declaration.Identifier.ValueText;
-            if (name == NonHeaderClass)
+            if (name is NonHeaderClass or LeftDisabledClass)
             {
                 continue;
             }
@@ -64,6 +64,8 @@ public class GeneratedWarningPragmaTests
     }
 
     private const string NonHeaderClass = "NonHeaderCodeStaysScoped";
+
+    private const string LeftDisabledClass = "NonHeaderCodeLeftDisabled";
 
     [Theory]
     [MemberData(nameof(Cases))]
@@ -118,18 +120,21 @@ public class GeneratedWarningPragmaTests
         Assert.DoesNotContain(restores, static line => line.EndsWith(',') || line == "#pragma warning restore");
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(NonHeaderClass)]
+    [InlineData(LeftDisabledClass)]
     [Scenario(TestScenario.Boundary)]
-    public void GeneratedFiles_NonHeaderCodeDisabledInOneBody_StillWarnsInTheNextBody()
+    public void GeneratedFiles_NonHeaderCodeDisabledInOneBody_StillWarnsInTheNextBody(string className)
     {
         var run = s_runs["Cpu"].Value;
 
         var warned = run.AllWarnings
-            .Where(static w => w.Case == NonHeaderClass && w.Id == "CS0168")
+            .Where(w => w.Case == className && w.Id == "CS0168")
             .Select(static w => w.Text)
             .ToList();
 
-        // The second body declares a local that it never uses; the first one disables CS0168 around the same line
+        // The second body declares a local that it never uses; the first one disables CS0168 before the same line, and
+        // restores it or leaves that to the end of the generated body
         Assert.Contains(warned, static text => text.Contains("unusedSecond", StringComparison.Ordinal));
         Assert.DoesNotContain(warned, static text => text.Contains("unusedFirst", StringComparison.Ordinal));
     }

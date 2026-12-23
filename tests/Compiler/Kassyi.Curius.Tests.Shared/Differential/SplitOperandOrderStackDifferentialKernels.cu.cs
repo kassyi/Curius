@@ -488,5 +488,87 @@ public static partial class SplitOperandOrderStackDifferentialKernels
         ref Span<int> r = ref s;
         r.Slice((s = log.AsSpan(t, 1)).Length - Warp.ShuffleSync(Full, 1, 0), 1)[0] = 5;
     }
+
+    // An element of a span is a target of a deconstruction whose value reassigns the span: C# selects the element
+    // (result[t]) before the value, so the log keeps its 0 and the result gets the 5
+    [GpuKernel]
+    public static void SpanDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        (v[0], x) = ((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    [GpuKernel]
+    public static void SpanDeconstructionTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        (v[0], x) = ((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1);
+        log[t] += x - 1;
+    }
+
+    // The same element in a nested tuple of targets
+    [GpuKernel]
+    public static void NestedSpanDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        int y;
+        ((v[0], x), y) = (((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1), 2);
+        log[t] += x + y - 3;
+    }
+
+    [GpuKernel]
+    public static void NestedSpanDeconstructionTargetWithMaskKernel(int[] log, int[] result)
+    {
+        int t = ThreadIndex.X;
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        Span<int> v = result.AsSpan(t, 1);
+        int x;
+        int y;
+        ((v[0], x), y) = (((v = log.AsSpan(t, 1)).Length * Warp.ShuffleSync(Full, 5, 0), 1), 2);
+        log[t] += x + y - 3;
+    }
+
+    // A reference returned by a call is a target of a deconstruction whose value holds a split: GetSlot (1) runs
+    // before ReduceLog (2), and the slot gets the 7
+    [GpuKernel]
+    public static void RefCallDeconstructionTargetKernel(int[] log, int[] result)
+    {
+        int i = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, i), x) = (ReduceLog(log, i), 1);
+        result[i] = slot + x - 1;
+    }
+
+    [GpuKernel]
+    public static void RefCallDeconstructionTargetWithMaskKernel(int[] log, int[] result)
+    {
+        if (Warp.ActiveMask() == 0u)
+        {
+            return;
+        }
+
+        int i = ThreadIndex.X;
+        int slot = 0;
+        int x;
+        (GetSlot(ref slot, log, i), x) = (ReduceLog(log, i), 1);
+        result[i] = slot + x - 1;
+    }
 #endif
 }

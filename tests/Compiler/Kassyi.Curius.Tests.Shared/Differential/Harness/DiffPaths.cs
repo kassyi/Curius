@@ -49,6 +49,32 @@ public enum DiffHost
     Any = Windows | Unix,
 }
 
+/// <summary>
+/// The C++ compilers that build the native path. C++ leaves some orders unspecified that C# fixes, such as the order of
+/// the arguments of a call, and the compilers choose differently, even on one host.
+/// </summary>
+[Flags]
+public enum DiffCompiler
+{
+    /// <summary>No compiler, or one the harness does not know.</summary>
+    None = 0,
+
+    /// <summary>MSVC (<c>cl.exe</c>).</summary>
+    Msvc = 1,
+
+    /// <summary>GCC (<c>g++</c>).</summary>
+    Gcc = 2,
+
+    /// <summary>Clang for a target other than MSVC (<c>clang++</c> on Linux or macOS).</summary>
+    Clang = 4,
+
+    /// <summary>Clang for the MSVC target (<c>clang-cl</c>), which follows the MSVC ABI.</summary>
+    ClangCl = 8,
+
+    /// <summary>Every compiler.</summary>
+    Any = Msvc | Gcc | Clang | ClangCl,
+}
+
 /// <summary>Runs a launch on one path.</summary>
 /// <param name="Path">The path, as the report and <see cref="KnownDivergence"/> name it.</param>
 /// <param name="Run">Runs the launch it is given on the path.</param>
@@ -56,7 +82,16 @@ public enum DiffHost
 /// Checks, once before any seed runs, that the path really is the one it names; throws
 /// <see cref="DifferentialHarnessException"/> when it is not. <see langword="null"/> when there is nothing to check.
 /// </param>
-public sealed record DiffPathRunner(DiffPath Path, Action<Action> Run, Action? Preflight = null)
+/// <param name="Compiler">
+/// Returns the C++ compiler that built the path; <see cref="DiffCompiler.None"/> when the path has none or it is
+/// unknown. Read only when an entry for the case names compilers.
+/// </param>
+public sealed record DiffPathRunner(
+    DiffPath Path,
+    Action<Action> Run,
+    Action? Preflight = null,
+    Func<DiffCompiler>? Compiler = null
+)
 {
     /// <summary>Gets the name the report prints: <c>managed</c>, <c>native</c> or <c>cuda</c>.</summary>
     public string Name => DiffPaths.Format(Path);
@@ -126,7 +161,55 @@ public static partial class DiffPaths
     /// "native" path would only repeat the managed one.
     /// </summary>
     /// <param name="dllPath">The native kernel library, as <see cref="NativeLibraryPath"/> returns it.</param>
-    public static DiffPathRunner Native(string dllPath) => new(DiffPath.Native, RunDirect, () => EnsureNativeLibrary(dllPath));
+    public static DiffPathRunner Native(string dllPath) =>
+        new(DiffPath.Native, RunDirect, () => EnsureNativeLibrary(dllPath), () => NativeCompilerOf(dllPath));
+
+    /// <summary>
+    /// Returns the C++ compiler that built <paramref name="dllPath"/>, as the library names it
+    /// (<c>__curius_native_compiler</c>); <see cref="DiffCompiler.None"/> when the library is missing, has no such
+    /// export or names a compiler the harness does not know.
+    /// </summary>
+    /// <param name="dllPath">The native kernel library.</param>
+    public static unsafe DiffCompiler NativeCompilerOf(string dllPath)
+    {
+        if (!File.Exists(dllPath) || !NativeLibrary.TryLoad(dllPath, out nint handle))
+        {
+            return DiffCompiler.None;
+        }
+
+        // TryLoad adds a reference to the library; free it once the name is copied out of the library's memory
+        try
+        {
+            if (!NativeLibrary.TryGetExport(handle, NativeCompilerExport, out nint export))
+            {
+                return DiffCompiler.None;
+            }
+
+            var name = Marshal.PtrToStringUTF8(((delegate* unmanaged[Cdecl]<nint>)export)());
+            return ParseCompiler(name);
+        }
+        finally
+        {
+            NativeLibrary.Free(handle);
+        }
+    }
+
+    /// <summary>
+    /// Returns the compiler that <paramref name="name"/> (the value of <c>__curius_native_compiler</c>) names.
+    /// </summary>
+    /// <param name="name">
+    /// The name; <see langword="null"/> or an unknown name gives <see cref="DiffCompiler.None"/>.
+    /// </param>
+    public static DiffCompiler ParseCompiler(string? name) => name switch
+    {
+        "msvc" => DiffCompiler.Msvc,
+        "gcc" => DiffCompiler.Gcc,
+        "clang" => DiffCompiler.Clang,
+        "clang-cl" => DiffCompiler.ClangCl,
+        _ => DiffCompiler.None,
+    };
+
+    private const string NativeCompilerExport = "__curius_native_compiler";
 
     /// <summary>
     /// Returns the path of the native kernel library that the generated launchers of <paramref name="assembly"/> load:

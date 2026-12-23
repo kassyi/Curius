@@ -25,7 +25,16 @@ import {
   type ViewState,
 } from "./view.ts";
 import { describeResult, reduceKey, splitKeys } from "./watch.ts";
-import { Campbell, CellWidth, LineHeight, Padding, Screenshots, terminalSvg, writeScreenshots } from "./screenshot.ts";
+import {
+  Campbell,
+  CellWidth,
+  LineHeight,
+  Padding,
+  Screenshots,
+  terminalSvg,
+  TuneScreenshots,
+  writeScreenshots,
+} from "./screenshot.ts";
 import { Minute, Now, job, samplePanel, sampleReply } from "./view-sample.ts";
 import { chatLegend } from "./plugins/agents/view-chats.ts";
 
@@ -748,12 +757,13 @@ function checkScreenshots(plugins: ShortNameProvider): void {
     const files = writeScreenshots(dir, plugins);
     assert.deepStrictEqual(
       files.map((file) => path.basename(file)),
-      Screenshots.map((shot) => shot.file),
+      [...Screenshots.map((shot) => shot.file), ...TuneScreenshots],
     );
     for (const file of files) {
       const text = fs.readFileSync(file, "utf8");
       assert.ok(text.startsWith("<svg ") && text.trimEnd().endsWith("</svg>"), `${file} is an SVG`);
-      assert.ok(text.includes(">14:32:00</tspan>"), `${file} shows the sample at its fixed time and zone`);
+      const live = !TuneScreenshots.includes(path.basename(file));
+      assert.ok(!live || text.includes(">14:32:00</tspan>"), `${file} shows the sample at its fixed time and zone`);
     }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

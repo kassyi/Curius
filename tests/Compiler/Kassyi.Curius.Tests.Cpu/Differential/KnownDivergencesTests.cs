@@ -82,7 +82,7 @@ public class KnownDivergencesTests
             {
                 var a = entries[i];
                 var b = entries[j];
-                if (a.Case == b.Case && a.Column == b.Column && (a.Paths & b.Paths) != 0 && (a.Hosts & b.Hosts) != 0)
+                if (a.Overlaps(b))
                 {
                     problems.Add(
                         $"{a.Case} \"{a.Column}\" is listed under #{a.Issue} and #{b.Issue} " +
@@ -165,10 +165,11 @@ public class KnownDivergencesTests
     [TestTarget(ExecutionTarget.CpuExecution)]
     [Category(TestCategory.Unit)]
     [Scenario(TestScenario.HappyPath)]
-    public void KnownDivergences_Parse_ExpandsColumnsAndReadsPathsAndHosts()
+    public void KnownDivergences_Parse_ExpandsColumnsAndReadsPathsHostsAndCompilers()
     {
         // mutant: KnownDivergences.cs ParsePaths `paths |= ...` -> `paths = ...` (keeps only the last path)
         // mutant: KnownDivergences.cs ParseHosts returns DiffHost.Any when hosts is given
+        // mutant: KnownDivergences.cs ParseCompilers `compilers |= ...` -> `compilers = ...` (keeps only the last one)
         string yaml = RoslynTestUtility.ReadTestCase(TestCaseFolder + "PathsAndHosts.yaml");
 
         var list = KnownDivergences.Parse(yaml);
@@ -181,6 +182,29 @@ public class KnownDivergencesTests
                 new KnownDivergence("Kernels.FirstKernel", "a", firstPaths, 12),
                 new KnownDivergence("Kernels.FirstKernel", KnownDivergence.ExceptionColumn, firstPaths, 12),
                 new KnownDivergence("Kernels.SecondKernel", "b", DiffPath.Native, 12, DiffHost.Windows),
+                new KnownDivergence(
+                    "Kernels.ThirdKernel",
+                    "c",
+                    DiffPath.Native,
+                    12,
+                    Compilers: DiffCompiler.Msvc | DiffCompiler.Gcc
+                ),
+                new KnownDivergence(
+                    "Kernels.FourthKernel",
+                    "d",
+                    DiffPath.Native,
+                    12,
+                    DiffHost.Unix,
+                    Compilers: DiffCompiler.Clang
+                ),
+                new KnownDivergence(
+                    "Kernels.FifthKernel",
+                    "e",
+                    DiffPath.Native,
+                    12,
+                    DiffHost.Windows,
+                    Compilers: DiffCompiler.ClangCl
+                ),
             },
             list.Entries
         );
@@ -192,6 +216,11 @@ public class KnownDivergencesTests
     [Scenario(TestScenario.SadPath)]
     [InlineData("EntryUnknownPath.yaml", "line 4: Unknown path 'Gpu'")]
     [InlineData("EntryUnknownHost.yaml", "line 4: Unknown host 'Linux'")]
+    [InlineData("EntryUnknownCompiler.yaml", "line 4: Unknown compiler 'Icc'")]
+    [InlineData("EntryCompilersOnTwoPaths.yaml",
+        "line 4: An entry that names compilers must name the Native path alone")]
+    [InlineData("EntryCompilerOfAnotherHost.yaml",
+        "line 4: An entry names a compiler that does not build the native path on its hosts")]
     [InlineData("EntryEmptyColumns.yaml", "line 4: 'columns' must be a non-empty list")]
     [InlineData("EntryWithoutColumns.yaml", "line 4: 'columns' must be a non-empty list")]
     [InlineData("EntryWithoutPaths.yaml", "line 4: 'paths' must be a non-empty list")]

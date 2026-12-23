@@ -870,3 +870,22 @@ public static partial class NonHeaderCodeStaysScoped
         o[ThreadIndex.X] = 2;
     }
 }
+
+// The same without the restore: the state that the first body leaves must not reach the next one
+public static partial class NonHeaderCodeLeftDisabled
+{
+    [GpuKernel]
+    public static void First(int[] o)
+    {
+#pragma warning disable CS0168
+        int unusedFirst;
+        o[ThreadIndex.X] = 1;
+    }
+
+    [GpuKernel]
+    public static void Second(int[] o)
+    {
+        int unusedSecond;
+        o[ThreadIndex.X] = 2;
+    }
+}

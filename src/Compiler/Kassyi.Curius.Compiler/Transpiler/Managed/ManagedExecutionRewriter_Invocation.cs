@@ -159,13 +159,13 @@ internal sealed partial class ManagedExecutionRewriter
         var expandedFrom = ArgumentMatchingHelper.FindExpandedParamsArgument(written, callee, call, semanticModel) is null
             ? -1
             : callee.Parameters.Length - 1;
-        var argumentsByParameter = ArgumentMatchingHelper.MatchArgumentsToParameters(
-            expandedFrom < 0 ? written : GetFirst(written, expandedFrom), callee);
+        var (single, expanded) = SplitExpandedArguments(written, callee, expandedFrom);
+        var argumentsByParameter = ArgumentMatchingHelper.MatchArgumentsToParameters(single, callee);
         for (var i = 0; i < argumentsByParameter.Length; i++)
         {
             if (i == expandedFrom)
             {
-                callArguments = callArguments.Add(SyntaxFactory.Argument(CollectExpandedArguments(written, i)));
+                callArguments = callArguments.Add(SyntaxFactory.Argument(CollectExpandedArguments(expanded)));
                 continue;
             }
 
@@ -205,24 +205,40 @@ internal sealed partial class ManagedExecutionRewriter
             SyntaxFactory.ArgumentList(callArguments));
     }
 
-    private static SeparatedSyntaxList<ArgumentSyntax> GetFirst(SeparatedSyntaxList<ArgumentSyntax> arguments, int count)
+    // The arguments that the expanded params parameter at paramsOrdinal receives, and the others; all of them are
+    // others when paramsOrdinal is -1. C# lets the call name the parameter, so its arguments need not be the last ones
+    private static (SeparatedSyntaxList<ArgumentSyntax> Single, SeparatedSyntaxList<ArgumentSyntax> Expanded)
+        SplitExpandedArguments(SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol callee, int paramsOrdinal)
     {
-        var first = SyntaxFactory.SeparatedList<ArgumentSyntax>();
-        for (var i = 0; i < count; i++)
+        var expanded = SyntaxFactory.SeparatedList<ArgumentSyntax>();
+        if (paramsOrdinal < 0)
         {
-            first = first.Add(arguments[i]);
+            return (arguments, expanded);
         }
 
-        return first;
+        var single = SyntaxFactory.SeparatedList<ArgumentSyntax>();
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            if (callee.FindParameter(arguments, i)?.Ordinal == paramsOrdinal)
+            {
+                expanded = expanded.Add(arguments[i]);
+            }
+            else
+            {
+                single = single.Add(arguments[i]);
+            }
+        }
+
+        return (single, expanded);
     }
 
-    // [<arguments from <paramref name="start"/> on, each visited>]
-    private CollectionExpressionSyntax CollectExpandedArguments(SeparatedSyntaxList<ArgumentSyntax> arguments, int start)
+    // [<the arguments, each visited>]
+    private CollectionExpressionSyntax CollectExpandedArguments(SeparatedSyntaxList<ArgumentSyntax> arguments)
     {
         var elements = SyntaxFactory.SeparatedList<CollectionElementSyntax>();
-        for (var i = start; i < arguments.Count; i++)
+        foreach (var argument in arguments)
         {
-            var expression = arguments[i].Expression;
+            var expression = argument.Expression;
             elements = elements.Add(SyntaxFactory.ExpressionElement(Visit(expression) as ExpressionSyntax ?? expression));
         }
 

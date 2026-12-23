@@ -307,7 +307,7 @@ public class CuriusKernelFloatProviderTests : IDisposable
         }
 
         // 0 / 0 is a division by zero, not the early return for a zero dividend.
-        // mutant: CuriusKernelFloatProvider.cs:Divide `throw` removed
+        // mutant: CuriusKernelFloatProvider.cs:DivideCore `throw` removed
         Assert.Throws<DivideByZeroException>(() =>
         {
             var context = CreateContext(workspace);
@@ -316,7 +316,7 @@ public class CuriusKernelFloatProviderTests : IDisposable
         });
 
         // 0 / -3 is +0 and clears every word of a result that held garbage.
-        // mutant: CuriusKernelFloatProvider.cs:Divide ClearMemoryAsync removed, :Divide `false` -> `true`
+        // mutant: CuriusKernelFloatProvider.cs:DivideCore ClearMemoryAsync removed, :DivideCore `false` -> `true`
         {
             using var dirty = new GpuBigUInt(workspace, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]);
             var context = CreateContext(workspace);
@@ -328,7 +328,7 @@ public class CuriusKernelFloatProviderTests : IDisposable
         }
 
         // Sqrt(0) is +0 and clears the result.
-        // mutant: CuriusKernelFloatProvider.cs:Sqrt ClearMemoryAsync removed, :Sqrt `return new GpuFloatResult(0, false)` -> `true`
+        // mutant: CuriusKernelFloatProvider.cs:SqrtCore ClearMemoryAsync removed, :SqrtCore `return new GpuFloatResult(0, false)` -> `true`
         {
             using var dirty = new GpuBigUInt(workspace, [0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu]);
             var context = CreateContext(workspace);
@@ -348,7 +348,7 @@ public class CuriusKernelFloatProviderTests : IDisposable
         });
 
         // (-2)^3: a negative base is not supported.
-        // mutant: CuriusKernelFloatProvider.cs:Pow `throw` removed (GpuBigFloatTranscendentals.Pow ignores the sign of the
+        // mutant: CuriusKernelFloatProvider.cs:PowCore `throw` removed (GpuBigFloatTranscendentals.Pow ignores the sign of the
         // base and would return 8)
         var powError = Assert.Throws<InvalidOperationException>(() =>
         {
@@ -430,7 +430,7 @@ public class CuriusKernelFloatProviderTests : IDisposable
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `- 32L * (words + marginWords)` -> `... + 1` (4 and 16, inverse)
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtCore `- 32L * (words + marginWords)` -> `... + 1` (4 and 16, inverse)
     // mutant: GpuBigIntDivRem.Sqrt.cs:CorrectSqrtFloor `SqrtFloorCorrection(...)` removed (9: the estimate 3 - 2^-126 is kept)
     [InlineData(4u, false, 2, 1)]
     [InlineData(9u, false, 3, 1)]
@@ -459,7 +459,7 @@ public class CuriusKernelFloatProviderTests : IDisposable
     [TestTarget(ExecutionTarget.GpuExecution)]
     [Category(TestCategory.Stdlib)]
     [Scenario(TestScenario.Boundary)]
-    // mutant: CuriusKernelFloatProvider.cs:Rsqrt `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
+    // mutant: CuriusKernelFloatProvider.cs:RsqrtCore `resultSig.NumWords - words / 2` -> `resultSig.NumWords - words`
     //         (2 and 3, inverse: 113 bits)
     [InlineData(2u, false)]
     [InlineData(2u, true)]

@@ -108,7 +108,7 @@ public class GpuBigUFloatTests : IDisposable
 
     // a - b with a < b has no unsigned value; like checked uint subtraction it throws OverflowException, through the
     // method and through the implicit evaluation of the deferred expression (#629).
-    // mutant: GpuBigFloatExpressionVisitor.cs:Execute `if (!left.CanBeNegative && res.IsNegative)` -> `if (false)` (all three;
+    // mutant: GpuBigFloatExpressionVisitor.cs:ExecuteCore `if (!left.CanBeNegative && res.IsNegative)` -> `if (false)` (all three;
     // GpuBigUFloat.Create then throws ArgumentOutOfRangeException instead)
     [SkippableTheory]
     [Category(TestCategory.Stdlib)]
@@ -214,17 +214,17 @@ public class GpuBigUFloatTests : IDisposable
     public static TheoryData<uint, int, int, bool, uint, int> NormalizeCases => new()
     {
         // No carry and no shift keeps the value and its exponent.
-        // mutant: GpuBigUFloat.cs:Normalize `IsZero() && !carryOut` -> `IsZero() || !carryOut` / `!(...)`
+        // mutant: GpuBigUFloat.cs:NormalizeCore `IsZero() && !carryOut` -> `IsZero() || !carryOut` / `!(...)`
         //         (returns exponent 0)
         { 10u, 5, 0, false, 10u, 5 },
         // Zero without a carry becomes the canonical zero with exponent 0.
-        // mutant: GpuBigUFloat.cs:Normalize `!carryOut` -> `carryOut`, :Normalize block removed
+        // mutant: GpuBigUFloat.cs:NormalizeCore `!carryOut` -> `carryOut`, :NormalizeCore block removed
         { 0u, 7, 0, false, 0u, 0 },
         // A carry out halves the significand and raises the exponent by one.
-        // mutant: GpuBigUFloat.cs:Normalize `>> 1` -> `<< 1`, :Normalize `Exponent + 1` -> `Exponent - 1`
+        // mutant: GpuBigUFloat.cs:NormalizeCore `>> 1` -> `<< 1`, :NormalizeCore `Exponent + 1` -> `Exponent - 1`
         { 10u, 5, 0, true, 5u, 6 },
         // Leading zeros shift the significand left and lower the exponent by the same amount.
-        // mutant: GpuBigUFloat.cs:Normalize `<< leadingZeros` -> `>> leadingZeros`, :Normalize `Exponent - leadingZeros` -> `+`
+        // mutant: GpuBigUFloat.cs:NormalizeCore `<< leadingZeros` -> `>> leadingZeros`, :NormalizeCore `Exponent - leadingZeros` -> `+`
         { 10u, 5, 3, false, 80u, 2 },
     };
 
@@ -268,7 +268,7 @@ public class GpuBigUFloatTests : IDisposable
         using var sig = new GpuBigUInt(Context, [10u]);
         using var value = new GpuBigUFloat(sig.AsBorrowed(), 3);
 
-        // mutant: GpuBigUFloat.cs:DivideByUInt32 body removed / `Exponent` replaced
+        // mutant: GpuBigUFloat.cs:DivideByUInt32Core body removed / `Exponent` replaced
         var (quotient, remainder) = value.DivideByUInt32(3);
         using (quotient)
         {

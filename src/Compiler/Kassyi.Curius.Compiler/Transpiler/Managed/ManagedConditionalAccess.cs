@@ -41,8 +41,9 @@ internal static class ManagedConditionalAccess
     /// Whether the managed copy of <paramref name="node"/> needs the pattern variable: its <c>WhenNotNull</c> (not
     /// that of an access nested in it) calls an extension method on a binding of <paramref name="node"/>, uses a
     /// property or an indexer of a generic struct that declares <c>SharedMemory&lt;T&gt;</c> on one
-    /// (<see cref="ManagedTypeKeyedMembers"/>, whose type-key scope wraps the use), or holds an access that needs one,
-    /// whose receiver starts with a binding of <paramref name="node"/>.
+    /// (<see cref="ManagedTypeKeyedMembers"/>, whose type-key scope wraps the use), passes a location that starts with
+    /// one to a function (a reported location, the result of a method that returns a reference included), or holds an
+    /// access that needs one, whose receiver starts with a binding of <paramref name="node"/>.
     /// </summary>
     public static bool NeedsReceiverVariable(ConditionalAccessExpressionSyntax node, SemanticModel semanticModel) =>
         node.WhenNotNull
@@ -52,15 +53,21 @@ internal static class ManagedConditionalAccess
                 n switch
                 {
                     InvocationExpressionSyntax call =>
-                        IsCallOnBinding(call) &&
-                        FindOwner(call) == state.Access &&
-                        state.Model.GetSymbol(call) is IMethodSymbol { ReducedFrom: not null },
+                        IsExtensionCallOnBinding(call, state.Access, state.Model) ||
+                        IsWrappedLocationOnBinding(call, state.Access, state.Model),
                     ConditionalAccessExpressionSyntax nested =>
                         FindOwner(nested) == state.Access && NeedsReceiverVariable(nested, state.Model),
                     ExpressionSyntax use => IsTypeKeyedUseOnBinding(use, state.Access, state.Model) ||
                                             IsWrappedLocationOnBinding(use, state.Access, state.Model),
                     _ => false
                 });
+
+    // ?.M() or ?[i].M() with an extension method: the static call takes the binding as its first argument
+    private static bool IsExtensionCallOnBinding(InvocationExpressionSyntax call,
+        ConditionalAccessExpressionSyntax access, SemanticModel semanticModel) =>
+        IsCallOnBinding(call) &&
+        FindOwner(call) == access &&
+        semanticModel.GetSymbol(call) is IMethodSymbol { ReducedFrom: not null };
 
     // ?.Cell, ?[i].Cell or ?.Inner.Cell = v with a member of a generic struct that declares SharedMemory<T>: the use
     // enters the type-key scope of its closed struct through a call that wraps it (ManagedTypeKeyedMembers), and a
@@ -72,9 +79,9 @@ internal static class ManagedConditionalAccess
         FindOwner(target) == access &&
         ManagedTypeKeyedMembers.FindScopeStruct(use, semanticModel) != null;
 
-    // ?.Items[1], ?[i].Tag = v, ?[i] /= v: the managed copy passes the location by reference to a function (the race
-    // entries that report it, the helper of a division), and a binding cannot stand in that call outside its access,
-    // so the location is written on the variable. A location that is only a binding (?[i]) is not reported and stays
+    // ?.Items[1], ?[i].Tag = v, ?[i] /= v, ?.At(1) of a method that returns a reference: the managed copy passes the
+    // location by reference to a function (the race entries that report it, the helper of a division), and a binding
+    // cannot stand in that call outside its access, so the location is written on the variable. A location that is only a binding (?[i]) is not reported and stays
     // as written
     private static bool IsWrappedLocationOnBinding(ExpressionSyntax use, ConditionalAccessExpressionSyntax access,
         SemanticModel semanticModel)
