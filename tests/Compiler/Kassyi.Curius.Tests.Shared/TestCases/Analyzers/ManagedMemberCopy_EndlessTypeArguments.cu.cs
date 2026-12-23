@@ -32,6 +32,22 @@ public partial struct Wrap<T> : IMark where T : struct, IMark
     public int K => Inner.K + 1;
 }
 
+// The interface of Once is named for a larger type than IStep<Once>, whose members lead back to Once
+public interface IStep<T> : IMark where T : struct, IMark
+{
+    int IMark.K => 4;
+}
+
+public partial struct Once : IStep<Wrap<Once>>
+{
+    public int V;
+}
+
+public partial struct Start : IStep<Once>
+{
+    public int V;
+}
+
 public partial struct Holder<T> where T : struct, IMark
 {
     public T Inner;
@@ -46,4 +62,7 @@ public static partial class Kernels
 
     [GpuKernel, SkipSnapshotConsistency("Sad Path")]
     public static void Finite(int[] result) => result[0] = default(Holder<Wrap<Wrap<Wrap<Wrap<Wrap<Wrap<Leaf>>>>>>>).Next;
+
+    [GpuKernel, SkipSnapshotConsistency("Sad Path")]
+    public static void GrowsOnce(int[] result) => result[0] = default(Holder<Start>).Next;
 }

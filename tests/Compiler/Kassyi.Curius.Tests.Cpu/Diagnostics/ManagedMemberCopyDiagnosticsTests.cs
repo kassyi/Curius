@@ -164,7 +164,9 @@ public class ManagedMemberCopyDiagnosticsTests
     }
 
     // .NET cannot load a type whose interface names larger and larger constructions of it: only the managed path stops
+    // Types that grow a few times and end are not reported.
     // mutant: ManagedMemberCopies.cs:IsEndless `=> false` does not end; run it with a memory limit
+    // mutant: ManagedMemberCopies.cs:MaxGrowths `= 1` reports GrowsOnce as well
     [Fact]
     [Scenario(TestScenario.Boundary)]
     public async Task HiddenCall_OfTypeArgumentsWithoutEnd_WarnsAndCompiles()

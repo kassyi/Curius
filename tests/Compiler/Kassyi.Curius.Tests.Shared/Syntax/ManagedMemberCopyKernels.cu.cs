@@ -56,6 +56,15 @@ public partial struct MemberCopyScope : IDisposable
         X = x;
     }
 
+    public int this[int step]
+    {
+        get
+        {
+            X += step;
+            return X;
+        }
+    }
+
     [GpuDeviceFunction]
     public void Raise() => X++;
 
@@ -318,6 +327,7 @@ public static partial class ManagedMemberCopyKernels
             var copy = scope.Shared;
             copy.Bump();
             result[2] = copy.N;
+            result[3] = scope[2];
         }
     }
 

@@ -10816,6 +10816,7 @@
 - {file: "TestCases/Analyzers/MacroArgumentSadPath.cs", method: "GEN_36_MacroArgumentSadPath.MyKernel", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Endless", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.Finite", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_EndlessTypeArguments.cu.cs", method: "Kernels.GrowsOnce", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.NotReported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.Reported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", kind: "DeviceFunction", count: 1}

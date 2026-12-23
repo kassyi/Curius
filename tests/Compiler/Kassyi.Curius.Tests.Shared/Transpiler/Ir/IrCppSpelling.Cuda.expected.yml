@@ -40210,6 +40210,10 @@
     "IrConstant/Literal": {matched: 1}
     "IrElementReference/NullChecked": {matched: 1}
     "IrVariableReference/Parameter": {matched: 1}
+  "Kernels.GrowsOnce":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
 "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs":
   "Kernels.NotReported":
     "IrBinary/Helper": {unobservable: 1}

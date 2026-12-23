@@ -164,7 +164,7 @@ internal static class ManagedMemberCopyCases
 {
     public static readonly int[] Using = [1202, 3, 4020, 1260, 2442, 4];
 
-    public static readonly int[] UsingVariable = [1620, 40, 1];
+    public static readonly int[] UsingVariable = [2420, 40, 1, 6];
 
     public static readonly int[] UsingBarrier = [1202, 1202, 1202, 1203];
 
