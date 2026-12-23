@@ -14,7 +14,7 @@ public class ManagedMemberStopTests : TranspilerTestBase
     [Scenario(TestScenario.HappyPath)]
     public void Constructor_WithMacro_ComputesTheTarget()
     {
-        var results = new int[5][];
+        var results = new int[6][];
         for (var i = 0; i < results.Length; i++)
         {
             results[i] = new int[1];
@@ -25,6 +25,7 @@ public class ManagedMemberStopTests : TranspilerTestBase
         ManagedMemberStopKernels.LaunchThroughCopyKernel(results[2], blockDimX: 1);
         ManagedMemberStopKernels.LaunchLibraryMemberKernel(results[3], blockDimX: 1);
         ManagedMemberStopKernels.LaunchLibraryFunctionKernel(results[4], blockDimX: 1);
+        ManagedMemberStopKernels.LaunchThroughFunctionKernel(results[5], blockDimX: 1);
 
         Assert.All(results, static result => Assert.Equal([6], result));
     }
@@ -44,10 +45,28 @@ public class ManagedMemberStopTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     public void Property_UnscopedRef_GivesTheField()
     {
-        var result = new int[1];
+        var result = new int[2];
 
         ManagedMemberStopKernels.LaunchUnscopedPropertyKernel(result, blockDimX: 1);
 
-        Assert.Equal([12], result);
+        Assert.Equal([12, 26], result);
     }
+
+    [SkippableFact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_RegionInsideDeclaration_RunsEveryDispose()
+    {
+        var result = new int[2];
+
+        ManagedMemberStopKernels.LaunchDirectiveUsingKernel(result, blockDimX: 1);
+
+        Assert.Equal(ManagedMemberStopCases.DirectiveUsing, result);
+    }
+}
+
+/// <summary>The results that the native and the managed path share.</summary>
+internal static class ManagedMemberStopCases
+{
+    // Twice 3 in the first slot; in the second one, twice 5 of the last resource and then twice 4
+    public static readonly int[] DirectiveUsing = [6, 18];
 }

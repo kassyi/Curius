@@ -54,7 +54,7 @@ public static partial class Kernels
     {
         Wide wide = default;
         Wide? maybe = wide;
-        log[0] = maybe ?? 1;
+        log[0] = maybe ?? log[1];
         (int, int) numbers = (3, 4);
         (Wide, int) converted = numbers;
         wide++;

@@ -462,6 +462,8 @@ internal static class ManagedMemberCopies
     }
 
     // The helper type that another assembly wrote next to its copy
+    // [WHY] The device code refuses a Sort with a key or a comparer of another assembly and a call of its comparison by
+    // name, so no launch reaches these two helpers. Without them, such a member would count as one that runs correctly
     private static bool HasImportedHelper(IMethodSymbol definition) =>
         definition is { AssociatedSymbol: null, ContainingType: { TypeKind: TypeKind.Struct } type } &&
         ((definition.Parameters.Length == 0 && HasNestedType(type, GetHelperName(DisposerPrefix, definition))) ||

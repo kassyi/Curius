@@ -29675,6 +29675,63 @@
     "IrFieldReference/Field": {matched: 2}
     "IrVariableReference/Parameter": {matched: 2}
     "IrVariableReference/RefParameter": {matched: 1}
+"Syntax/ManagedMemberStopKernels.cu.cs":
+  "ManagedMemberStopKernels.ConstructorBarrierKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedMemberStopKernels.ConstructorKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedMemberStopKernels.CountingSortKernel":
+    "IrBinary/Plain": {matched: 2}
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 3}
+    "IrFieldReference/Field": {unobservable: 2}
+    "IrVariableReference/Local": {matched: 14}
+    "IrVariableReference/Parameter": {matched: 3}
+  "ManagedMemberStopKernels.DirectiveUsingKernel":
+    "IrConstant/Literal": {matched: 2}
+    "IrElementReference/NullChecked": {matched: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedMemberStopKernels.LibraryFunctionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedMemberStopKernels.LibraryMemberKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedMemberStopKernels.ScopedUsingKernel":
+    "IrVariableReference/Local": {matched: 1}
+  "ManagedMemberStopKernels.ThroughCopyKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedMemberStopKernels.ThroughFunctionKernel":
+    "IrConstant/Literal": {matched: 1}
+    "IrElementReference/NullChecked": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "ManagedMemberStopKernels.UnscopedPropertyKernel":
+    "IrConstant/Literal": {matched: 4}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrVariableReference/Local": {matched: 4}
+    "IrVariableReference/Parameter": {matched: 2}
+  "MemberStopBox.Box":
+    "IrFieldReference/Field": {unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 1}
+  "MemberStopScope.Raise":
+    "IrFieldReference/Field": {matched: 1}
+  "MemberStopValue.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
 "Syntax/MathFloorCeilingKernels.cu.cs":
   "MathFloorCeilingKernels.FloorCeilingKernel":
     "IrElementReference/NullChecked": {matched: 8}
@@ -39405,6 +39462,51 @@
   "GEN_36_MacroArgumentSadPath.MyKernel":
     "IrConstant/Literal": {matched: 3}
     "IrVariableReference/Local": {matched: 1}
+"TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs":
+  "Kernels.NotReported":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 6}
+    "IrElementReference/NullChecked": {matched: 2, unobservable: 1}
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 3, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 4}
+  "Kernels.Reported":
+    "IrConstant/Literal": {matched: 3}
+    "IrElementReference/NullChecked": {matched: 1, unobservable: 1}
+    "IrVariableReference/Local": {matched: 2, unobservable: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Money.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "Money.Twice":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+"TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs":
+  "Kernels.NotReported":
+    "IrBinary/Helper": {unobservable: 1}
+    "IrConstant/Literal": {matched: 2}
+    "IrConversion/FloatToInteger": {unobservable: 1}
+    "IrElementReference/NullChecked": {matched: 2}
+    "IrSequence/Plain": {unobservable: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
+  "Kernels.Reported":
+    "IrConstant/Literal": {matched: 9}
+    "IrElementReference/NullChecked": {matched: 4, unobservable: 4}
+    "IrVariableReference/Local": {matched: 6, unobservable: 1}
+    "IrVariableReference/Parameter": {matched: 8}
+  "Money.Add":
+    "IrBinary/Helper": {matched: 1}
+    "IrFieldReference/Field": {matched: 3}
+    "IrVariableReference/Parameter": {matched: 2}
+    "IrVariableReference/RefParameter": {matched: 1}
+  "Money.Twice":
+    "IrFieldReference/Field": {matched: 1}
+    "IrVariableReference/Local": {matched: 2}
+    "IrVariableReference/Parameter": {matched: 2}
 "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs":
   "ExtensionPropertyKernels.Reported":
     "IrConstant/Literal": {matched: 2}

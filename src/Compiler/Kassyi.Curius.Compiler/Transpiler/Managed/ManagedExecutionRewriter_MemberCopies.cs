@@ -258,6 +258,7 @@ internal sealed partial class ManagedExecutionRewriter
             typeArguments = typeArguments.Add(i == replaced ? helper : method.TypeArguments[i].ToCsharpTypeSyntax());
         }
 
+        // In the order of the parameters: MemoryExtensionsTranspilerRule refuses named arguments in another one
         var arguments = call.ArgumentList.Arguments;
 
         return call
@@ -268,8 +269,8 @@ internal sealed partial class ManagedExecutionRewriter
                     SyntaxFactory.Identifier(method.Name),
                     SyntaxFactory.TypeArgumentList(typeArguments))))
             .WithArgumentList(call.ArgumentList.WithArguments(hasComparer
-                ? WrapComparer(arguments, FindArgument(arguments, method, method.Parameters.Length - 1), helper)
-                : WrapKeys(arguments, FindArgument(arguments, method, 0), helper)));
+                ? WrapComparer(arguments, arguments[method.Parameters.Length - 1], helper)
+                : WrapKeys(arguments, arguments[0], helper)));
     }
 
     // new <comparer>(<argument>)
@@ -289,19 +290,4 @@ internal sealed partial class ManagedExecutionRewriter
     private static ArgumentListSyntax CreateArgumentList(ArgumentSyntax argument) =>
         SyntaxFactory.ArgumentList(SyntaxFactory.SingletonSeparatedList(
             SyntaxFactory.Argument(argument.Expression.WithoutTrivia())));
-
-    // The argument of the parameter at <index>: the one with its name, or the one at its place
-    private static ArgumentSyntax FindArgument(SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol method,
-        int index)
-    {
-        foreach (var argument in arguments)
-        {
-            if (argument.NameColon?.Name.Identifier.ValueText == method.Parameters[index].Name)
-            {
-                return argument;
-            }
-        }
-
-        return arguments[index];
-    }
 }

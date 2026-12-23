@@ -25,6 +25,8 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
         "Gpu.SyncThreads()")]
     [InlineData(nameof(ManagedMemberStopKernels.ThroughCopyKernel), "MemberStopBox constructor",
         "MemberStopHolder.Boxed")]
+    [InlineData(nameof(ManagedMemberStopKernels.ThroughFunctionKernel), "MemberStopBox constructor",
+        "MemberStopBox constructor")]
     [InlineData(nameof(ManagedMemberStopKernels.LibraryMemberKernel), "LibMacroBox constructor",
         "LibMacroBox constructor")]
     [InlineData(nameof(ManagedMemberStopKernels.LibraryFunctionKernel), "LibMacroBox.Box",
@@ -61,6 +63,9 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
                 break;
             case nameof(ManagedMemberStopKernels.ThroughCopyKernel):
                 ManagedMemberStopKernels.LaunchThroughCopyKernel(result, blockDimX: 1);
+                break;
+            case nameof(ManagedMemberStopKernels.ThroughFunctionKernel):
+                ManagedMemberStopKernels.LaunchThroughFunctionKernel(result, blockDimX: 1);
                 break;
             case nameof(ManagedMemberStopKernels.LibraryMemberKernel):
                 ManagedMemberStopKernels.LaunchLibraryMemberKernel(result, blockDimX: 1);
@@ -123,10 +128,22 @@ public class ManagedMemberStopManagedTests : TranspilerTestBase
     [Scenario(TestScenario.Boundary)]
     public void Property_ManagedUnscopedRef_GivesTheField()
     {
-        var result = new int[1];
+        var result = new int[2];
 
         ManagedKernelRun.Run(() => ManagedMemberStopKernels.LaunchUnscopedPropertyKernel(result, blockDimX: 1));
 
-        Assert.Equal([12], result);
+        Assert.Equal([12, 26], result);
+    }
+
+    // mutant: ManagedExecutionRewriter_MemberCopies.cs:GetDirectives `return default;`
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void Using_ManagedRegionInsideDeclaration_RunsEveryDispose()
+    {
+        var result = new int[2];
+
+        ManagedKernelRun.Run(() => ManagedMemberStopKernels.LaunchDirectiveUsingKernel(result, blockDimX: 1));
+
+        Assert.Equal(ManagedMemberStopCases.DirectiveUsing, result);
     }
 }

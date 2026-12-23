@@ -18,6 +18,9 @@ public class ManagedMemberCopyDiagnosticsTests
     private static readonly string s_hiddenSource =
         RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs");
 
+    private static readonly string s_formsSource =
+        RoslynTestUtility.ReadTestCase("Analyzers/ManagedMemberCopy_HiddenForms.cu.cs");
+
     [Fact]
     [Scenario(TestScenario.SadPath)]
     public async Task Member_WithoutCopy_WarnsAtItsUse()
@@ -85,6 +88,45 @@ public class ManagedMemberCopyDiagnosticsTests
         Assert.Contains(diagnostics, d => d.Id == s_id && d.StartLine == line &&
                                           d.Message.Contains(member, StringComparison.Ordinal));
         Assert.DoesNotContain(diagnostics, static d => d.Id == s_id && d.StartLine is < 57 or > 63);
+    }
+
+    // P: every form in which C# runs a member without a name reports that member, and no other one. The conversions of a
+    // struct that is boxed through a correct interface, and a type argument without a constraint, are not run. A
+    // required property and a member with async code have no copy, and a float Sum needs none
+    // mutant: HiddenMemberCalls.cs:AddCalls the case of the form removed
+    [Theory]
+    [Scenario(TestScenario.SadPath)]
+    [InlineData("coalesce", "Wide.op_Implicit(Wide)")]
+    [InlineData("positional pattern", "Wide.Deconstruct(out int, out int)")]
+    [InlineData("length of a list pattern", "CountedList.Length")]
+    [InlineData("element of a list pattern", "IndexedList.this[]")]
+    [InlineData("slice pattern", "SlicedList.Slice(int, int)")]
+    [InlineData("length of an index", "CountedList.Length")]
+    [InlineData("element of an index", "IndexedList.this[]")]
+    [InlineData("length of a range", "CountedList.Length")]
+    [InlineData("slice of a range", "SlicedList.Slice(int, int)")]
+    [InlineData("constraint of a method", "Item.Price")]
+    [InlineData("constraint that inherits", "Item.Price")]
+    [InlineData("constraint of a type", "Item.Price")]
+    [InlineData("tuple element of foreach", "Wide.op_Implicit(int)")]
+    [InlineData("deconstruction in foreach", "Wide.Deconstruct(out int, out int)")]
+    [InlineData("conversion in a deconstruction", "Wide.op_Implicit(int)")]
+    [InlineData("nested deconstruction", "Wide.Deconstruct(out int, out int)")]
+    [InlineData("checked conversion", "Narrow.op_CheckedExplicit(Narrow)")]
+    [InlineData("boxed override", "Named.GetHashCode()")]
+    [InlineData("truth of a tuple comparison", "Truth.op_True(Truth)")]
+    [InlineData("required property", "Demanded.Price")]
+    [InlineData("async local function", "Later.Dispose()")]
+    public async Task HiddenCall_OfForm_NamesTheMemberItRuns(string form, string member)
+    {
+        var lines = s_formsSource.Split('\n');
+        var line = Array.FindIndex(lines, text => text.TrimEnd().EndsWith("// form: " + form, StringComparison.Ordinal));
+        var diagnostics = await KernelDiagnostics.RunAsync(s_formsSource, "Cpu");
+
+        var diagnostic = Assert.Single(diagnostics, d => d.Id == s_id && d.StartLine == line + 1);
+        Assert.Contains($"'MemberCopyForms.{member}'", diagnostic.Message, StringComparison.Ordinal);
+        Assert.All(diagnostics.Where(static d => d.Id == s_id),
+            d => Assert.Contains("// form: ", lines[d.StartLine - 1], StringComparison.Ordinal));
     }
 
     // The CUDA dialect copies no C#

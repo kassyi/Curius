@@ -3254,6 +3254,12 @@
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Cuda:IrInitializedObject/-", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", reason: "UnsupportedForm", detail: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", unsupported: "Cuda:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", reason: "UnsupportedForm", detail: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "Cuda:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "Syntax/MethodAttributesKernels.cu.cs", method: "MethodAttributesKernels.InlinedAdd", reason: "None", count: 1}
 - {file: "Syntax/MethodAttributesKernels.cu.cs", method: "MethodAttributesKernels.MultiAttributeMultiply", reason: "None", count: 1}
 - {file: "Syntax/MixedSignPromotionKernels.cu.cs", method: "MixedSignPromotionKernels.ConstantOperators", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
@@ -5009,6 +5015,24 @@
 - {file: "TestCases/Analyzers/IteratorShape_SadPath.cs", method: "IteratorShapeSadPathKernels.Recursive", reason: "OpaqueNode", detail: "UnsupportedShape/ForEachStatement", count: 1}
 - {file: "TestCases/Analyzers/IteratorShape_SadPath.cs", method: "IteratorShapeSadPathKernels.SpanElementIterator", reason: "OpaqueNode", detail: "UnsupportedOperation/YieldReturnStatement", count: 1}
 - {file: "TestCases/Analyzers/KernelReservedLaunchParameter_SadPath.cs", method: "KernelReservedLaunchParameter_SadPath.DeviceHelper", reason: "None", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrStructCreation/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrFieldReference/InitializerTarget", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "Cuda:IrStructCreation/-", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Money.Add", unsupported: "Cuda:IrAssignment/-", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "Sums.Twice", reason: "UnsupportedForm", detail: "Cuda:IrDefaultValue/Default", count: 1}

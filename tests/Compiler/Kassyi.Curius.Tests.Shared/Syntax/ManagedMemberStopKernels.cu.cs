@@ -39,6 +39,21 @@ public ref partial struct MemberStopScope
     }
 }
 
+/// <summary>A resource whose <c>Dispose</c> expands an operator macro and adds twice its value to its slot.</summary>
+public partial struct MemberStopResource : IDisposable
+{
+    public int[] Log;
+    public int Slot;
+    public int X;
+
+    public void Dispose()
+    {
+        MemberStopValue c = default;
+        c = new MemberStopValue { V = X } + new MemberStopValue { V = X };
+        Log[Slot] += c.V;
+    }
+}
+
 /// <summary>A struct whose constructor expands an operator macro, which no copy can replace.</summary>
 public partial struct MemberStopBox
 {
@@ -94,12 +109,24 @@ public partial struct MemberUnscopedHolder
             return ref _value;
         }
     }
+
+    public ref int Other
+    {
+        [UnscopedRef]
+        get
+        {
+            MemberStopValue c = default;
+            c = new MemberStopValue { V = _value } + new MemberStopValue { V = 2 };
+            _value = c.V;
+            return ref _value;
+        }
+    }
 }
 
 /// <summary>
 /// Kernels that run a struct member without a managed copy, directly or through other code: the managed path and plain
-/// C# must refuse them, because the operator of a macro may compute another value there (#1073). The last three kernels
-/// run forms whose copy must behave as the member does.
+/// C# must refuse them, because the operator of a macro may compute another value there (#1073). From
+/// <see cref="CountingSortKernel"/> on, the kernels run forms whose copy must behave as the member does.
 /// </summary>
 public static partial class ManagedMemberStopKernels
 {
@@ -117,6 +144,9 @@ public static partial class ManagedMemberStopKernels
     [GpuKernel]
     public static void ThroughCopyKernel(int[] result) =>
         result[ThreadIndex.X] = new MemberStopHolder { X = 3 }.Boxed;
+
+    [GpuKernel]
+    public static void ThroughFunctionKernel(int[] result) => result[ThreadIndex.X] = MemberStopBox.Box(3);
 
     [GpuKernel]
     public static void LibraryMemberKernel(int[] result) => result[ThreadIndex.X] = new LibMacroBox(3).V;
@@ -155,5 +185,23 @@ public static partial class ManagedMemberStopKernels
         MemberUnscopedHolder holder = default;
         holder.Value += 10;
         result[0] = holder.Value;
+        holder.Other += 10;
+        result[1] = holder.Other;
+    }
+
+    // Each region starts inside a using declaration and ends after it, so its start must stay, once
+    [GpuKernel]
+    public static void DirectiveUsingKernel(int[] result)
+    {
+        using MemberStopResource first
+#region Two resources
+            = new MemberStopResource { Log = result, Slot = 0, X = 3 },
+            second = new MemberStopResource { Log = result, Slot = 1, X = 4 };
+#endregion
+        using MemberStopScope third
+#region A ref struct
+            = new MemberStopScope { Log = result, X = 5 };
+#endregion
+        result[1] = 0;
     }
 }

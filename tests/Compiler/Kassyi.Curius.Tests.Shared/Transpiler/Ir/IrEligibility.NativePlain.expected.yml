@@ -7412,6 +7412,25 @@
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "NativePlain:IrFieldReference/InitializerTarget", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "NativePlain:IrInitializedObject/-", count: 1}
 - {file: "Syntax/ManagedMemberCopyKernels.cu.cs", method: "MemberCopyValue.AddNew", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.ConstructorBarrierKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.ConstructorKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.CountingSortKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.DirectiveUsingKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.LibraryFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.LibraryMemberKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.ScopedUsingKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.ThroughCopyKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.ThroughFunctionKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "ManagedMemberStopKernels.UnscopedPropertyKernel", kind: "Kernel", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", reason: "UnsupportedForm", detail: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopBox.Box", unsupported: "NativePlain:IrStructCreation/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", reason: "UnsupportedForm", detail: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopScope.Raise", unsupported: "NativePlain:IrIncrement/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", kind: "DeviceFunction", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "Syntax/ManagedMemberStopKernels.cu.cs", method: "MemberStopValue.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.FloorCeilingKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.PowKernel", kind: "Kernel", count: 1}
 - {file: "Syntax/MathFloorCeilingKernels.cu.cs", method: "MathFloorCeilingKernels.RoundKernel", kind: "Kernel", count: 1}
@@ -10600,6 +10619,32 @@
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollVariableFactor", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/LoopUnrollStatements.cs", method: "SYN_156_LoopUnrollStatements.StatementUnrollWhile", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/MacroArgumentSadPath.cs", method: "GEN_36_MacroArgumentSadPath.MyKernel", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.NotReported", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Kernels.Reported", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrFieldReference/InitializerTarget", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenCalls.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrStructCreation/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Kernels.NotReported", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Kernels.Reported", kind: "Kernel", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", reason: "UnsupportedForm", detail: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Add", unsupported: "NativePlain:IrAssignment/-", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", kind: "DeviceFunction", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", reason: "UnsupportedForm", detail: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrAssignment/-", count: 3}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrBinary/UserDefined", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrDefaultValue/Default", count: 1}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrFieldReference/InitializerTarget", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrInitializedObject/-", count: 2}
+- {file: "TestCases/Analyzers/ManagedMemberCopy_HiddenForms.cu.cs", method: "Money.Twice", unsupported: "NativePlain:IrStructCreation/-", count: 2}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "AsynchronousKernels.Reported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "ExtensionPropertyKernels.Reported", kind: "Kernel", count: 1}
 - {file: "TestCases/Analyzers/ManagedMemberCopy_Uncopied.cu.cs", method: "InitializedKernels.Reported", kind: "Kernel", count: 1}
