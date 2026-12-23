@@ -130,9 +130,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // and is translated in place as on CUDA; it never falls back to the state machine, whose frame cannot carry them
     // (#2105). A device function stays reported: one that is eligible itself still runs as a state machine when a kernel
     // that falls back calls it, which only the generator sees (HeldRefLocalReports). Asked only once a report is found,
-    // as the eligibility walks the body
+    // as the eligibility walks the body. A Gpu.SyncGrid() has no form: it returns nothing, so no operand holds it
     private static bool IsStackOnlyKernel(SyntaxNodeAnalysisContext context, CpuBarrierModels models,
-        StateMachineOnlyForm form) =>
+        StateMachineOnlyForm? form) =>
         CpuModelConfiguration.MayRunOnStacksOnEveryPath(models) &&
         context.Node.FirstAncestorOrSelf<MethodDeclarationSyntax>() is { } declaration &&
         context.SemanticModel.GetDeclaredSymbol<IMethodSymbol>(declaration) is { } method &&
@@ -150,7 +150,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
     // The syntax passes bind the targets of a deconstruction before its value on the stack form, so such an assignment
     // keeps the order too (DeconstructionTargets, WarpInstructionRewriter). A split on one branch of ?:, && or || is moved
     // in front of the statement by an earlier pass, before the targets are bound, so it stays reported
-    private static bool KeepsOrderOnStacks(SyntaxNode node, StateMachineOnlyForm form, IMethodSymbol kernel,
+    private static bool KeepsOrderOnStacks(SyntaxNode node, StateMachineOnlyForm? form, IMethodSymbol kernel,
         MethodDeclarationSyntax declaration, SemanticModel model, bool buildsCpuPaths) =>
         !SuspensionAnalysis.ReachesActiveMaskOnStack(kernel, model.Compilation) ||
         (node is AssignmentExpressionSyntax assignment && DeconstructionTargets.BindsBeforeValue(assignment, model) &&
@@ -346,7 +346,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         }
 
         var models = CpuBarrierModels.Read(context.Options.AnalyzerConfigOptionsProvider.GlobalOptions);
-        if (models.BuildsCpuPaths && !(isGridBarrier && IsStackOnlyKernel(context, models)))
+        if (models.BuildsCpuPaths && !(isGridBarrier && IsStackOnlyKernel(context, models, form: null)))
         {
             var calleeText = isGridBarrier
                 ? SplitPointPlacement.GridBarrierCallee
