@@ -65,8 +65,19 @@ public partial class EmissionShapeTests
         Assert.DoesNotContain("_read()", kernel, StringComparison.Ordinal);
     }
 
-    // The gaps: a lambda with a use other than a call, or whose caller can run in another way than by a call, takes no mask
-    // anywhere, so no call misses the argument and no closure reads the parameter of a function that has returned
+    [Fact]
+    [Scenario(TestScenario.Boundary)]
+    public void ActiveMaskIterations_LambdaHoldsClosureWithoutRead_TakesTheMask()
+    {
+        var kernel = KernelSource(Generate(DirectLambdaCases, "Cuda"), "LambdaHoldsClosureWithoutReadKernel");
+
+        Assert.Contains("_read = [&](" + HiddenMaskParameter + ")", kernel, StringComparison.Ordinal);
+        Assert.Contains("_read(__curius_iteration_set(", kernel, StringComparison.Ordinal);
+    }
+
+    // The gaps: a lambda with a use other than a call, whose caller can run in another way than by a call, or that holds a
+    // closure that reads the mask, takes no mask anywhere, so no call misses the argument and no closure reads the parameter
+    // of a function that has returned
     [Theory]
     [InlineData("PassedLambdaKernel")]
     [InlineData("CopiedLambdaKernel")]
@@ -74,6 +85,8 @@ public partial class EmissionShapeTests
     [InlineData("ConvertedCallerOfLambdaKernel")]
     [InlineData("ReturnedCallerOfCallerKernel")]
     [InlineData("ConvertedCallerOfCallerKernel")]
+    [InlineData("LambdaReturnsClosureKernel")]
+    [InlineData("LambdaReturnsClosureOfCallsKernel")]
     [Scenario(TestScenario.Boundary)]
     public void ActiveMaskIterations_LambdaThatIsNotDirect_TakesNoMask(string name)
     {

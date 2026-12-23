@@ -135,6 +135,46 @@ public static partial class ActiveMaskDirectLambdaKernels
         result[t] = Call(Outer);
     }
 
+    // The gap: the lambda is only called, but it returns a closure that reads the mask after the call has ended
+    [GpuKernel]
+    public static void LambdaReturnsClosureKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> Wrap(Func<uint> f) => f;
+        Func<Func<uint>> make = () => Wrap(() => Warp.ActiveMask());
+        Func<uint> made = make();
+        result[t] = made();
+    }
+
+    // The same, where the closure reads the mask through a lambda that is copied and through a local function
+    [GpuKernel]
+    public static void LambdaReturnsClosureOfCallsKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask();
+        Func<uint> copy = read;
+        Func<uint> Wrap(Func<uint> f) => f;
+        Func<Func<uint>> make = () =>
+        {
+            uint Via() => read();
+            return Wrap(() => Via());
+        };
+        Func<uint> made = make();
+        result[t] = made() + copy();
+    }
+
+    // A lambda in the body that never reads the mask changes nothing: the lambda around it is still direct
+    [GpuKernel]
+    public static void LambdaHoldsClosureWithoutReadKernel(uint[] result)
+    {
+        int t = ThreadIndex.X;
+        Func<uint> read = () => Warp.ActiveMask() + Call(() => 1u);
+        for (int i = 0; i < 1 + (t & 3); i++)
+        {
+            result[t + 32 * i] = read();
+        }
+    }
+
     // The body of a macro is written in place: the lambda that it calls is still direct
     [GpuKernel]
     public static void LambdaCalledInMacroBodyKernel(uint[] result)

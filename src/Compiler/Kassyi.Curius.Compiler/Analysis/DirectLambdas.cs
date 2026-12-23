@@ -4,8 +4,8 @@ namespace Kassyi.Curius.Compiler.Analysis;
 
 /// <summary>
 /// The lambdas that the code around them calls directly: every call of a direct lambda is a call that is written there, with
-/// that lambda as its only possible target, and each callable that holds such a call is only called itself. Such a lambda
-/// can take a hidden parameter, as a local function does.
+/// that lambda as its only possible target, and each callable that holds such a call is only called itself. No lambda in its
+/// body that can read the mask outlives the call. Such a lambda can take a hidden parameter, as a local function does.
 /// </summary>
 /// <remarks>
 /// The tables are closed: a form that they do not list makes the lambda not direct, so a lambda is never half direct (a
@@ -34,9 +34,16 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <item><term>A local function that is converted to a delegate, a returned lambda, an argument, anything
 /// else</term><description>no</description></item>
 /// </list>
-/// [WHY] A callable that calls <c>f</c> takes the hidden parameter as well, to pass it on. One that also runs through a
-/// delegate would be called without the argument, and a closure that outlives the callable would read a parameter that has
-/// ended.
+/// <list type="table">
+/// <listheader><term>A lambda in the body of <c>f</c>, at any depth</term><description>Direct</description></listheader>
+/// <item><term>A direct lambda, or the body of a macro</term><description>yes</description></item>
+/// <item><term>One that cannot reach <c>Warp.ActiveMask()</c></term><description>yes</description></item>
+/// <item><term>Any other: an argument (of a LINQ query too), a returned value, a copied one</term><description>no</description></item>
+/// </list>
+/// [WHY] The hidden parameter is read only while the call that received it runs. A callable that calls <c>f</c> takes the
+/// parameter as well, to pass it on: one that also runs through a delegate would be called without the argument. A lambda in
+/// the body of <c>f</c> without a parameter of its own reads that of <c>f</c>: a closure that outlives the call would read a
+/// parameter that has ended.
 /// <para>
 /// <see cref="DelegateSingleTarget"/> asks less: that nothing writes the local again. The lambda that it gives may also run
 /// through a copy of the delegate, so its calls are not all known.
@@ -98,7 +105,8 @@ internal static class DirectLambdas
         return GetHeld(local, compilation) is { } held &&
                compilation.GetCachedSemanticModel(held.Lambda.SyntaxTree) is var model &&
                TryAddCalls(local, held.Scope, model, calls) &&
-               AreCallersOnlyCalled(calls, held.Scope, model)
+               AreCallersOnlyCalled(calls, held.Scope, model) &&
+               !HoldsEscapingRead(held.Lambda, model)
             ? held.Lambda
             : null;
     }
@@ -138,6 +146,40 @@ internal static class DirectLambdas
         return true;
     }
 
+    /// <summary>
+    /// The lambda that the local of <paramref name="call"/>, <c>f(...)</c> or <c>f.Invoke(...)</c>, is declared with, whatever
+    /// else the local is used for.
+    /// </summary>
+    public static bool TryGetCalledHeld(InvocationExpressionSyntax call, SemanticModel semanticModel,
+        [NotNullWhen(true)] out AnonymousFunctionExpressionSyntax? lambda)
+    {
+        lambda = semanticModel.GetSafeOperation(call) is IInvocationOperation operation &&
+                 GetCalledLocal(operation) is { } local &&
+                 GetHeld(local, semanticModel.Compilation) is { } held
+            ? held.Lambda
+            : null;
+        return lambda is not null;
+    }
+
+    // Whether a lambda in the body of the lambda, other than a direct one, may read the mask. It has no hidden parameter of
+    // its own, so it would read that of the lambda around it, and nothing says that it runs only during the call
+    private static bool HoldsEscapingRead(AnonymousFunctionExpressionSyntax lambda, SemanticModel model) =>
+        lambda.Body
+            .DescendantNodesAndSelf()
+            .AsStackEnumerable()
+            .Any(model, static (node, semanticModel) =>
+                node is AnonymousFunctionExpressionSyntax inner &&
+                !GpuMacroClassifier.ClassifyBody(inner, semanticModel).HasBody &&
+                !IsHeldAndDirect(inner, semanticModel) &&
+                SuspensionAnalysis.LambdaMayReachActiveMask(inner, semanticModel.Compilation)
+            );
+
+    private static bool IsHeldAndDirect(AnonymousFunctionExpressionSyntax lambda, SemanticModel model) =>
+        GetDeclarator(lambda) is { } declarator &&
+        model.GetDeclaredSymbol(declarator) is ILocalSymbol local &&
+        TryGetHeld(local, model.Compilation, out var held) &&
+        held == lambda;
+
     // Adds the calls of a local function or of a lambda that a local holds; false when it can run in another way
     private static bool TryAddCallsOf(SyntaxNode callable, SemanticModel model, List<SimpleNameSyntax> calls) =>
         callable is LocalFunctionStatementSyntax function
@@ -155,9 +197,11 @@ internal static class DirectLambdas
     {
         foreach (var node in scope.DescendantNodes())
         {
+            // A name without one symbol (nameof of a local function) counts as a use
             if (node is not SimpleNameSyntax name ||
                 name.Identifier.ValueText != callable.Name ||
-                !SymbolEqualityComparer.Default.Equals(model.GetSymbolInfo(name).Symbol?.OriginalDefinition, callable))
+                model.GetSymbolInfo(name).Symbol is { } symbol &&
+                !SymbolEqualityComparer.Default.Equals(symbol.OriginalDefinition, callable))
             {
                 continue;
             }
