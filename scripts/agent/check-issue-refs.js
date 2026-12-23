@@ -1335,4 +1335,7 @@ function main() {
     if (problems.length > 0) fail(problems.join('\n'));
 }
 
-main();
+// scripts/human/check-provisional-diagnostics.js reads what a merge closes with the same rules
+module.exports = { keyedRefs, keywordWords, lookUpClosing };
+
+if (require.main === module) main();

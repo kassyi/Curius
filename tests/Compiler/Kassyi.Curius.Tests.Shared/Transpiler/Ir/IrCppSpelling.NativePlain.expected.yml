@@ -13409,6 +13409,15 @@
     "IrElementReference/NullChecked": {matched: 2}
     "IrVariableReference/Local": {matched: 6}
     "IrVariableReference/Parameter": {matched: 3}
+  "NullableSwitchDifferentialKernels.ConversionCallsAcrossABarrierKernel":
+    "IrBinary/Helper": {matched: 9, unobservable: 2}
+    "IrBinary/Plain": {matched: 13}
+    "IrConditional/Plain": {matched: 5}
+    "IrConstant/Literal": {matched: 26}
+    "IrElementReference/NullChecked": {matched: 7}
+    "IrUnary/Folded": {matched: 4}
+    "IrVariableReference/Local": {matched: 34}
+    "IrVariableReference/Parameter": {matched: 17}
   "NullableSwitchDifferentialKernels.ConvertedSubjectAcrossABarrierKernel":
     "IrBinary/Helper": {unobservable: 2}
     "IrBinary/Plain": {matched: 5}

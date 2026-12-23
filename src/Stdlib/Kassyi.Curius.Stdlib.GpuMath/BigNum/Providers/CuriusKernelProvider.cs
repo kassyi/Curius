@@ -16,6 +16,10 @@ namespace Kassyi.Curius.Stdlib.GpuMath.BigNum.Providers;
 /// <para>
 /// <b>Thread Safety:</b> Thread-safe across concurrent stream executions and kernel dispatches.
 /// </para>
+/// <para>
+/// <b>Execution mode:</b> an operation on a workspace that was created in the other execution mode throws
+/// <see cref="InvalidOperationException"/>. The methods that take only a pointer cannot check it.
+/// </para>
 /// </remarks>
 public sealed class CuriusKernelProvider : IGpuExecutionProvider
 {
@@ -36,11 +40,19 @@ public sealed class CuriusKernelProvider : IGpuExecutionProvider
     private IGpuMemoryProvider MemoryProvider =>
         GpuKernelLoader.IsCpuFallbackMode ? CSharpCpuBigIntProvider.Instance : _memory;
 
-    private IGpuBasicMathProvider BasicMathProvider =>
-        GpuKernelLoader.IsCpuFallbackMode ? CSharpCpuBigIntProvider.Instance : _basicMath;
+    // The provider of an operation on the numbers of workspace. The provider is a singleton that a caller can hold, so
+    // the execution mode is checked here and not only where the workspace hands the provider out
+    private IGpuBasicMathProvider BasicMath(GpuWorkspace workspace)
+    {
+        workspace.ThrowIfExecutionModeChanged();
+        return GpuKernelLoader.IsCpuFallbackMode ? CSharpCpuBigIntProvider.Instance : _basicMath;
+    }
 
-    private IGpuAdvancedMathProvider AdvancedMathProvider =>
-        GpuKernelLoader.IsCpuFallbackMode ? CSharpCpuBigIntProvider.Instance : _advancedMath;
+    private IGpuAdvancedMathProvider AdvancedMath(GpuWorkspace workspace)
+    {
+        workspace.ThrowIfExecutionModeChanged();
+        return GpuKernelLoader.IsCpuFallbackMode ? CSharpCpuBigIntProvider.Instance : _advancedMath;
+    }
 
     private IGpuGraphProvider GraphProvider =>
         GpuKernelLoader.IsCpuFallbackMode ? CSharpCpuBigIntProvider.Instance : _graph;
@@ -190,76 +202,76 @@ public sealed class CuriusKernelProvider : IGpuExecutionProvider
 
     /// <inheritdoc />
     public void Add(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
-        GpuBigUInt resultBuffer) => BasicMathProvider.Add(workspace, leftOperand, rightOperand, resultBuffer);
+        GpuBigUInt resultBuffer) => BasicMath(workspace).Add(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void Sub(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
-        GpuBigUInt resultBuffer) => BasicMathProvider.Sub(workspace, leftOperand, rightOperand, resultBuffer);
+        GpuBigUInt resultBuffer) => BasicMath(workspace).Sub(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void Add(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
-        GpuBigUInt resultBuffer) => BasicMathProvider.Add(workspace, leftOperand, rightOperand, resultBuffer);
+        GpuBigUInt resultBuffer) => BasicMath(workspace).Add(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void Sub(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
-        GpuBigUInt resultBuffer) => BasicMathProvider.Sub(workspace, leftOperand, rightOperand, resultBuffer);
+        GpuBigUInt resultBuffer) => BasicMath(workspace).Sub(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void BitwiseAnd(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer) =>
-        BasicMathProvider.BitwiseAnd(workspace, leftOperand, rightOperand, resultBuffer);
+        BasicMath(workspace).BitwiseAnd(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void BitwiseOr(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer) =>
-        BasicMathProvider.BitwiseOr(workspace, leftOperand, rightOperand, resultBuffer);
+        BasicMath(workspace).BitwiseOr(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void BitwiseXor(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
         GpuBigUInt resultBuffer) =>
-        BasicMathProvider.BitwiseXor(workspace, leftOperand, rightOperand, resultBuffer);
+        BasicMath(workspace).BitwiseXor(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void BitwiseNot(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt resultBuffer) =>
-        BasicMathProvider.BitwiseNot(workspace, leftOperand, resultBuffer);
+        BasicMath(workspace).BitwiseNot(workspace, leftOperand, resultBuffer);
 
     /// <inheritdoc />
     public void ShiftLeft(GpuWorkspace workspace, GpuBigUInt leftOperand, int shiftBits,
-        GpuBigUInt resultBuffer) => BasicMathProvider.ShiftLeft(workspace, leftOperand, shiftBits, resultBuffer);
+        GpuBigUInt resultBuffer) => BasicMath(workspace).ShiftLeft(workspace, leftOperand, shiftBits, resultBuffer);
 
     /// <inheritdoc />
     public void ShiftRight(GpuWorkspace workspace, GpuBigUInt leftOperand, int shiftBits,
         GpuBigUInt resultBuffer) =>
-        BasicMathProvider.ShiftRight(workspace, leftOperand, shiftBits, resultBuffer);
+        BasicMath(workspace).ShiftRight(workspace, leftOperand, shiftBits, resultBuffer);
 
     /// <inheritdoc />
     public bool Square(GpuWorkspace workspace, IntPtr devicePointer, int logicalWords) =>
-        BasicMathProvider.Square(workspace, devicePointer, logicalWords);
+        BasicMath(workspace).Square(workspace, devicePointer, logicalWords);
 
     /// <inheritdoc />
     public bool IsZero(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
-        BasicMathProvider.IsZero(workspace, leftOperand);
+        BasicMath(workspace).IsZero(workspace, leftOperand);
 
     /// <inheritdoc />
     public bool IsOne(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
-        BasicMathProvider.IsOne(workspace, leftOperand);
+        BasicMath(workspace).IsOne(workspace, leftOperand);
 
     /// <inheritdoc />
     public int GetBitLength(GpuWorkspace workspace, GpuBigUInt leftOperand) =>
-        BasicMathProvider.GetBitLength(workspace, leftOperand);
+        BasicMath(workspace).GetBitLength(workspace, leftOperand);
 
     /// <inheritdoc />
     public void ReadLeadingBits(GpuWorkspace workspace, GpuBigUInt value, out int bitLength, out ulong leadingBits) =>
-        BasicMathProvider.ReadLeadingBits(workspace, value, out bitLength, out leadingBits);
+        BasicMath(workspace).ReadLeadingBits(workspace, value, out bitLength, out leadingBits);
 
     /// <inheritdoc />
     public int CompareTo(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand) =>
-        BasicMathProvider.CompareTo(workspace, leftOperand, rightOperand);
+        BasicMath(workspace).CompareTo(workspace, leftOperand, rightOperand);
 
     /// <inheritdoc />
     public uint DivideByUInt32(GpuWorkspace workspace, GpuBigUInt dividend, uint divisor,
         GpuBigUInt quotientBuffer) =>
-        BasicMathProvider.DivideByUInt32(workspace, dividend, divisor, quotientBuffer);
+        BasicMath(workspace).DivideByUInt32(workspace, dividend, divisor, quotientBuffer);
 
     #endregion
 
@@ -267,51 +279,54 @@ public sealed class CuriusKernelProvider : IGpuExecutionProvider
 
     /// <inheritdoc />
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
-        GpuBigUInt resultBuffer) => AdvancedMathProvider.Mul(workspace, leftOperand, rightOperand, resultBuffer);
+        GpuBigUInt resultBuffer) => AdvancedMath(workspace).Mul(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void Mul(GpuWorkspace workspace, GpuBigUInt leftOperand, uint rightOperand,
-        GpuBigUInt resultBuffer) => AdvancedMathProvider.Mul(workspace, leftOperand, rightOperand, resultBuffer);
+        GpuBigUInt resultBuffer) => AdvancedMath(workspace).Mul(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void InverseSqrtMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
-        int marginWords, int actualBits, int iterations) => AdvancedMathProvider.InverseSqrtMega(workspace,
+        int marginWords, int actualBits, int iterations) => AdvancedMath(workspace).InverseSqrtMega(workspace,
         targetOperand, resultBuffer, marginWords, actualBits, iterations);
 
     /// <inheritdoc />
     void IGpuAdvancedMathProvider.ApproximateInverseSqrtMega(GpuWorkspace workspace, GpuBigUInt targetOperand,
         GpuBigUInt resultBuffer, int marginWords, int actualBits, int iterations) =>
-        AdvancedMathProvider.ApproximateInverseSqrtMega(workspace, targetOperand, resultBuffer, marginWords, actualBits,
-            iterations);
+        AdvancedMath(workspace).ApproximateInverseSqrtMega(workspace, targetOperand, resultBuffer, marginWords,
+            actualBits, iterations);
 
     /// <inheritdoc />
-    bool IGpuAdvancedMathProvider.SupportsInverseSqrtLadder => AdvancedMathProvider.SupportsInverseSqrtLadder;
+    bool IGpuAdvancedMathProvider.SupportsInverseSqrtLadder =>
+        GpuKernelLoader.IsCpuFallbackMode
+            ? ((IGpuAdvancedMathProvider)CSharpCpuBigIntProvider.Instance).SupportsInverseSqrtLadder
+            : ((IGpuAdvancedMathProvider)_advancedMath).SupportsInverseSqrtLadder;
 
     /// <inheritdoc />
     bool IGpuAdvancedMathProvider.TryApproximateInverseSqrtLadderMega(GpuWorkspace workspace,
         GpuBigUInt targetOperand, GpuBigUInt resultBuffer, InverseSqrtLadderSchedule schedule, int marginWords,
         BigInteger seed, ReadOnlySpan<uint> topWords) =>
-        AdvancedMathProvider.TryApproximateInverseSqrtLadderMega(workspace, targetOperand, resultBuffer, schedule,
+        AdvancedMath(workspace).TryApproximateInverseSqrtLadderMega(workspace, targetOperand, resultBuffer, schedule,
             marginWords, seed, topWords);
 
     /// <inheritdoc />
     public void SqrtFloorCorrection(GpuWorkspace workspace, GpuBigUInt operand, GpuBigUInt rootSquared,
         GpuBigUInt root, GpuBigUInt slack, GpuBigUInt trial) =>
-        AdvancedMathProvider.SqrtFloorCorrection(workspace, operand, rootSquared, root, slack, trial);
+        AdvancedMath(workspace).SqrtFloorCorrection(workspace, operand, rootSquared, root, slack, trial);
 
     /// <inheritdoc />
     public void ReciprocalMega(GpuWorkspace workspace, GpuBigUInt targetOperand, GpuBigUInt resultBuffer,
         int marginWords, int iterations, int targetBits) =>
-        AdvancedMathProvider.ReciprocalMega(workspace, targetOperand, resultBuffer,
+        AdvancedMath(workspace).ReciprocalMega(workspace, targetOperand, resultBuffer,
             marginWords, iterations, targetBits);
 
     /// <inheritdoc />
     public void Gcd(GpuWorkspace workspace, GpuBigUInt leftOperand, GpuBigUInt rightOperand,
-        GpuBigUInt resultBuffer) => AdvancedMathProvider.Gcd(workspace, leftOperand, rightOperand, resultBuffer);
+        GpuBigUInt resultBuffer) => AdvancedMath(workspace).Gcd(workspace, leftOperand, rightOperand, resultBuffer);
 
     /// <inheritdoc />
     public void ModInverse(GpuWorkspace workspace, GpuBigUInt value, GpuBigUInt modulus, GpuBigUInt resultBuffer) =>
-        AdvancedMathProvider.ModInverse(workspace, value, modulus, resultBuffer);
+        AdvancedMath(workspace).ModInverse(workspace, value, modulus, resultBuffer);
 
     #endregion
 
