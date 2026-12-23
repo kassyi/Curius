@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using Kassyi.Curius.Tests.Shared.Runtime;
 using Xunit;
 
 namespace Kassyi.Curius.Tests.Shared.Core;
@@ -523,5 +524,32 @@ public partial class GridSyncPhaseTests
             exception.Message
         );
         Assert.All(a, static value => Assert.Equal(0, value));
+    }
+
+    // The default targets hold 1152 blocks at once (the GB10, sm_121): the CPU paths run that grid and reject one more
+    // block before any thread runs, as the GPU does
+    [Theory]
+    [Scenario(TestScenario.Boundary)]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CooperativeGrid_MoreBlocksThanATargetGpuHolds_ThrowsBeforeAnyThreadRuns(bool forceManaged)
+    {
+        const int Largest = 1152;
+        var values = new int[Largest + 1];
+        var result = new int[Largest + 1];
+
+        Run(forceManaged, () => GridBarrierKernels.LaunchCrossBlockVisibilityKernel(values, result, gridDimX: Largest,
+            blockDimX: 1));
+        Assert.Equal(1, result[Largest - 1]);
+        Array.Clear(values);
+        Array.Fill(result, -7);
+
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => Run(forceManaged, () =>
+            GridBarrierKernels.LaunchCrossBlockVisibilityKernel(values, result, gridDimX: Largest + 1, blockDimX: 1)));
+
+        Assert.Equal("gridDimX", exception.ParamName);
+        Assert.Contains("the cooperative launch has 1153 blocks", exception.Message);
+        Assert.Contains("target architecture sm_121", exception.Message);
+        Assert.All(result, static value => Assert.Equal(-7, value));
     }
 }

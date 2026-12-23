@@ -17,6 +17,8 @@ public class StateMachineOnlyFormsTests
     {
         [StateMachineOnlyForm.HeldRefStruct] = Lifted(),
         [StateMachineOnlyForm.HeldStackPointer] = Lifted(),
+        [StateMachineOnlyForm.HeldRefLocal] = AutoModel("ReboundRefLocalKernel_EveryPath_GivesTheValuesOfTheCSharp"),
+        [StateMachineOnlyForm.StackOnlyImport] = AutoModel("StackOnlyImportKernel_EveryPath_GivesTheValuesOfTheCSharp"),
         [StateMachineOnlyForm.CapturedVariableOutlivesScope] = new TestReference(
             "tests/Compiler/Kassyi.Curius.Tests.Cpu/LanguageFeatures/LambdaCaptureTests.cs",
             "LambdaCaptureTests",
@@ -105,6 +107,9 @@ public class StateMachineOnlyFormsTests
         Shared + "Differential/StackLiftedLocalsDifferentialTests.cs",
         "StackLiftedLocalsDifferentialTests",
         "LocalKeptAcrossBarrier_EveryPath_GivesTheValuesOfTheCSharp");
+
+    private static TestReference AutoModel(string method) => new(
+        "tests/Compiler/Kassyi.Curius.Tests.Cpu/Runtime/AutoCpuModelTests.cs", "AutoCpuModelTests", method);
 
     private static TestReference SplitOrder() => new(
         Shared + "Differential/SplitOperandOrderStackDifferentialTests.cs",

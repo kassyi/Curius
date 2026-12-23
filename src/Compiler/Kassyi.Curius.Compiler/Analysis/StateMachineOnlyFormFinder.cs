@@ -18,12 +18,12 @@ namespace Kassyi.Curius.Compiler.Analysis;
 /// <param name="Name">
 /// What the message names: the variable (<see cref="StateMachineOnlyForm.HeldRefStruct"/>,
 /// <see cref="StateMachineOnlyForm.CapturedVariableOutlivesScope"/>), the function of another assembly
-/// (<see cref="StateMachineOnlyForm.StackOnlyImport"/>) or the callee that splits (the two CURI0062 forms). Empty for
+/// (<see cref="StateMachineOnlyForm.StackOnlyImport"/>) or the callee that splits (the CURI0062 forms). Empty for
 /// the forms whose message names nothing.
 /// </param>
 /// <param name="Detail">
 /// The assembly that declares the function (<see cref="StateMachineOnlyForm.StackOnlyImport"/>) or the placement text
-/// of the split (the two CURI0062 forms); empty for the others.
+/// of the split (the CURI0062 forms); empty for the others.
 /// </param>
 /// <param name="Node">
 /// For a form found after the lowering, the node of the lowered body that the finding stands for: the declarator of a
@@ -57,7 +57,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 
 /// <summary>
 /// Finds the forms that only the CPU state machine cannot keep and that a stack form keeps, in one method, as data: the
-/// seven rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
+/// nine rows of <see cref="StateMachineOnlyForms"/> whose <see cref="StateMachineOnlyFormInfo.LiftedOnStacks"/> is
 /// true. The report of each form reads what is found here; whether it is reported (the model of the method,
 /// <see cref="CpuModelChoice"/>) is decided where it was.
 /// </summary>
@@ -79,7 +79,7 @@ internal readonly record struct StateMachineOnlySourceContext(
 /// differ: a body that does not bind has no liveness, and <see cref="StateMachineOnlyForm.HeldRefStruct"/> and
 /// <see cref="StateMachineOnlyForm.HeldStackPointer"/> are then not found (only the <c>foreach (ref ...)</c> loops that
 /// need no liveness are), while <see cref="StateMachineOnlyForm.CapturedVariableOutlivesScope"/> counts every copy as
-/// in the frame. The two CURI0062 forms need an operation tree and are not found without one. Closing the first
+/// in the frame. The CURI0062 forms need an operation tree and are not found without one. Closing the first
 /// two is a change of what is reported, not of where it is found.
 /// </para>
 /// </remarks>
@@ -106,30 +106,50 @@ internal static class StateMachineOnlyFormFinder
     ];
 
     /// <summary>
-    /// The forms of <see cref="SourceForms"/> in <paramref name="declaration"/>, a kernel or a device function: the
-    /// held ref structs and stack pointers first, then the captured copies, the stack-only imports, and the
-    /// suspending call forms, each group in source order.
+    /// The forms of <see cref="SourceForms"/> in <paramref name="member"/>, a kernel, a device function or another
+    /// member that is GPU code: the held ref structs and stack pointers first, then the captured copies, the stack-only
+    /// imports, and the suspending call forms, each group in source order.
     /// </summary>
+    /// <param name="member">
+    /// A method, an operator, an accessor, an expression-bodied property or indexer, or a finalizer. Only a method has
+    /// a state machine, so only a method has held locals and captured copies.
+    /// </param>
+    /// <param name="model">The semantic model of <paramref name="member"/>.</param>
+    /// <param name="context">What the project builds, which decides whether some forms exist.</param>
+    /// <exception cref="InvalidOperationException">A member of another kind.</exception>
     public static ImmutableArray<StateMachineOnlyFinding> FindInSource(
-        MethodDeclarationSyntax declaration,
+        SyntaxNode member,
         SemanticModel model,
         in StateMachineOnlySourceContext context)
     {
         var found = ImmutableArray.CreateBuilder<StateMachineOnlyFinding>();
-        found.AddRange(FindHeldLocals(declaration, model));
-        if (declaration.GetBodyNode() is { } body)
+        switch (member)
         {
-            var plans = LambdaCaptureEscapes.Analyze(body, model.Compilation);
-            found.AddRange(FindCapturedCopies(declaration, plans, model));
+            case MethodDeclarationSyntax method:
+                found.AddRange(FindHeldLocals(method, model));
+                if (method.GetBodyNode() is { } body)
+                {
+                    var plans = LambdaCaptureEscapes.Analyze(body, model.Compilation);
+                    found.AddRange(FindCapturedCopies(method, plans, model));
+                }
+
+                break;
+            case OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax or AccessorDeclarationSyntax
+                or PropertyDeclarationSyntax { ExpressionBody: not null }
+                or IndexerDeclarationSyntax { ExpressionBody: not null }
+                or DestructorDeclarationSyntax:
+                break;
+            default:
+                throw new InvalidOperationException($"Not a member that holds GPU code: {member.Kind()}");
         }
 
         foreach (var use in ImportedDeviceCodeRule.FindStackOnlyUses(
-                     declaration, model, context.IsCuda, context.NeedsManagedStateMachines))
+                     member, model, context.IsCuda, context.NeedsManagedStateMachines))
         {
             found.Add(StackOnlyImportOf(use));
         }
 
-        foreach (var node in declaration.DescendantNodes())
+        foreach (var node in member.DescendantNodes())
         {
             switch (node)
             {

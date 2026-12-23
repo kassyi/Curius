@@ -525,7 +525,7 @@ The compiler accepts `record struct`, `with`, lambdas with natural types, `requi
 | Instance member through the type name in `nameof` (`nameof(S.Items.Length)`) | 12 | Supported |
 | `ref readonly` parameter of a device function (called with `ref` and `in`) and of a kernel | 12 | Supported |
 | `[Experimental]` on a device function or a struct used in device code | 12 | Broken: generated C# of the CPU dialect fails to compile (#2506) |
-| Interceptors (`[InterceptsLocation]`) | 12 | Broken: the CPU paths run the original method (#1727) |
+| Interceptors (`[InterceptsLocation]`) | 12 | Not supported: [CURI0133](../03_bcl_api/diagnostics/CURI0133.md) - Curius cannot see the interceptor that another generator writes |
 
 ## C# 13 to 15
 

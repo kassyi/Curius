@@ -223,7 +223,7 @@ internal static class WrapperEmitter
             else
             {
                 CpuHostLaunchEmitter.WriteKernelMembers(writer, kernel, accessibilities,
-                    config.TargetLimits, config.ManagedBarrierModel);
+                    config.TargetLimits);
             }
         }
     }

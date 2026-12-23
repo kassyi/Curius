@@ -21,6 +21,17 @@ internal static class SwitchGoverningType
             : model.GetTypeSymbol(statement.Expression);
 
     /// <summary>
+    /// Gets the governing type when a user-defined conversion converts the switch expression to it, or
+    /// <see langword="null"/> when the switch dispatches on the value of the expression itself.
+    /// </summary>
+    public static ITypeSymbol? GetConverted(SwitchStatementSyntax statement, SemanticModel model) =>
+        Get(statement, model) is { } governingType &&
+        model.GetTypeSymbol(statement.Expression) is { } expressionType &&
+        !governingType.IsEqualTo(expressionType)
+            ? governingType
+            : null;
+
+    /// <summary>
     /// Whether <paramref name="statement"/> switches on a <c>Nullable&lt;T&gt;</c>.
     /// </summary>
     public static bool IsNullable(SwitchStatementSyntax statement, SemanticModel model) =>
