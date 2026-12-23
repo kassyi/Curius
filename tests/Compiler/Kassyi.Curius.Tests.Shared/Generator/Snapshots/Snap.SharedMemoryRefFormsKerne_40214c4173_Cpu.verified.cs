@@ -945,8 +945,7 @@ case 0:
 __curius_switch_1_state_0:
 {
 int __curius_id_1_tid = (int)threadIdx.x;
-int* __curius_smem_0 = (int*)__curius_allocate_smem_static(0xf2eb87cbff859ab3ull, (8) * sizeof(int), alignof(int));
-__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1837179881u)=__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn(__curius_temp_address<int*>(__curius_smem_0),__curius_id_1_tid,__curius_add_i32(__curius_id_1_tid,51));
+__curius_array_at(__curius_id_0_output, __curius_id_1_tid, 1837179881u)=__curius_fn_Kassyi__Curius__Tests__Shared__Core__SharedMemoryRefFormsKernels__StoreAndLoadThroughIn(__curius_temp_address<int*>((int*)__curius_allocate_smem_static(0xf2eb87cbff859ab3ull, (8) * sizeof(int), alignof(int))),__curius_id_1_tid,__curius_add_i32(__curius_id_1_tid,51));
 __curius_state=-1;
 return;
 }

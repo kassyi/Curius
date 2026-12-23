@@ -11,7 +11,7 @@ public static class Program
     private const string Usage =
         """
         Usage: Kassyi.Curius.Compiler.Generators <mode> <arguments>
-          diagnostics <diagnostics.yml> <output directory>
+          diagnostics <diagnostics.yml> <provisional.yml> <output directory>
           dialects <dialect YAML directory> <output directory>
           native-api <native API YAML directory> <output directory>
           prelude <resources directory> <output directory>
@@ -48,7 +48,8 @@ public static class Program
 
         Action? generator = args switch
         {
-            ["diagnostics", var input, var output] => () => DiagnosticGenerator.Run(input, output),
+            ["diagnostics", var input, var provisional, var output] =>
+                () => DiagnosticGenerator.Run(input, provisional, output),
             ["dialects", var input, var output] => () => YamlDialectGenerator.Run(input, output),
             ["native-api", var input, var output] => () => YamlApiGenerator.Run(input, output),
             ["prelude", var input, var output] => () => PreludeGenerator.Run(input, output),
