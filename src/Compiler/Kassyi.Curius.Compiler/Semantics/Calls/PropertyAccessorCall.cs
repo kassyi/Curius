@@ -156,10 +156,11 @@ internal static class PropertyAccessorCall
             : model.GetSymbol(left);
 
     // The target of an assignment (compound included) or of an increment or decrement, inside parentheses or not
-    // (an element of the left side of a deconstruction, nested or not, as well)
+    // (an element of the left side of a deconstruction, nested or not, as well, which may be written x!)
     internal static bool IsAssignmentTarget(SyntaxNode node)
     {
-        while (node.Parent is ParenthesizedExpressionSyntax or ArgumentSyntax { Parent: TupleExpressionSyntax })
+        while (node.Parent is ParenthesizedExpressionSyntax or ArgumentSyntax { Parent: TupleExpressionSyntax }
+               or PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression })
         {
             node = node.Parent is ArgumentSyntax { Parent: { } tuple } ? tuple : node.Parent;
         }
