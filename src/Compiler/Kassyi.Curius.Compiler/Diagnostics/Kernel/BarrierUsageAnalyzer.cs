@@ -127,9 +127,9 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
 
     // [WHY] A kernel that both CPU paths run on stacks keeps the reference or the span in a local of the thread's stack
     // and is translated in place as on CUDA; it never falls back to the state machine, whose frame cannot carry them
-    // (#2105). Under a project switch of Stack a device function stays reported: one that is eligible itself still runs
-    // as a state machine when a kernel that falls back calls it, which only the generator sees (HeldRefLocalReports).
-    // With no switch no kernel falls back, so the kernels that reach the function decide. Asked only once a report is
+    // (#2105). A device function that a kernel under a project switch of Stack reaches stays reported: one that is
+    // eligible itself still runs as a state machine when that kernel falls back, which only the generator sees
+    // (HeldRefLocalReports). No other kernel falls back, so the kernels that reach the function decide. Asked only once a report is
     // found, as the eligibility walks the body
     private static bool IsStackOnly(SyntaxNodeAnalysisContext context, CpuBarrierModels models)
     {
@@ -142,8 +142,7 @@ public class BarrierUsageAnalyzer : DiagnosticAnalyzer
         var isKernel = method.HasAttribute(KnownAttributes.GpuKernel);
         if (!isKernel &&
             (!method.HasDeviceFunctionAttribute() ||
-             CpuModelConfiguration.ProjectRequest(models, CpuPath.Native) != CpuModelRequest.Auto ||
-             CpuModelConfiguration.ProjectRequest(models, CpuPath.Managed) != CpuModelRequest.Auto))
+             CpuModelChoice.MayFallBackToStateMachine(method, context.SemanticModel.Compilation, models)))
         {
             return false;
         }

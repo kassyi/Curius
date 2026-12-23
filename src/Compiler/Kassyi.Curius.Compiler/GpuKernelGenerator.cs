@@ -230,13 +230,14 @@ public class GpuKernelGenerator : IIncrementalGenerator
 
         // [WHY] A ref local that the CPU state machine would keep in its frame and CURI0039 does not report is the
         // generator's own finding, from the lowering (#1640); reported for the CPU dialect only, which lowers (#929).
-        // CURI0121 rides along, also on a CUDA build that exports device code (ReportHeldRefLocals). When both CPU
-        // paths run on stacks, the safety net also reports lifted cross-barrier locals for any fallback kernel.
+        // CURI0121 rides along, also on a CUDA build that exports device code (ReportHeldRefLocals). When the
+        // project asks for stacks on a CPU path, the safety net also reports lifted cross-barrier locals for any kernel
+        // that falls back there.
         var stackSafetyNetInput = kernelsWithStackForms
             .Combine(stackForms.Select(static (forms, _) => forms.Fallbacks))
             .Combine(configProvider)
             .Select(static (input, _) =>
-                CpuModelConfiguration.MayRunOnStacksOnEveryPath(input.Right.Models)
+                CpuModelConfiguration.MayFallBackToStateMachine(input.Right.Models)
                     ? (KernelStatuses: HeldRefLocalReports.CreateKernelStackStatuses(input.Left.Left),
                         ManagedFallbacks: input.Left.Right)
                     : default);

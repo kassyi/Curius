@@ -137,9 +137,10 @@ internal static class CpuModelChoice
                  DecideKernel(kernel, state.models, state.path, CpuAnalysisStage.Lowered).Model == CpuModel.Stack));
 
     /// <summary>
-    /// Whether the module leaves out the state machine form of the device function on <paramref name="path"/>: a state
-    /// machine cannot keep it, and no kernel that reaches it runs it as one. Under the project switch <c>Stack</c> both
-    /// forms stay.
+    /// Whether the module leaves out the state machine form of the device function on <paramref name="path"/>: it, or a
+    /// device function it reaches, holds a form that a state machine cannot keep, and no kernel runs that one as a state
+    /// machine. A caller is left out with its callee, whose state machine it would name. This holds under the project
+    /// switch <c>Stack</c> too: a kernel that falls back to a state machine there is reported at the form.
     /// </summary>
     public static bool OmitsStateMachineForm(
         IMethodSymbol function,
@@ -147,24 +148,53 @@ internal static class CpuModelChoice
         SemanticModel model,
         CpuBarrierModels models,
         CpuPath path) =>
-        CpuModelConfiguration.ProjectRequest(models, path) != CpuModelRequest.Stack &&
-        !StateMachineKeeping.Keeps(
-            new GpuMember(function, declaration, model), !models.BuildsCpuPaths, CpuAnalysisStage.Lowered) &&
-        Decide(function, declaration, model, models, path, CpuAnalysisStage.Lowered).Model == CpuModel.Stack;
+        StateMachineKeeping.FindNotKept(
+                new GpuMember(function, declaration, model), !models.BuildsCpuPaths, CpuAnalysisStage.Lowered)
+            .AsStackEnumerable()
+            .Any((models, path), static (member, state) =>
+                Decide(member.Method, member.Declaration, member.Model, state.models, state.path,
+                    CpuAnalysisStage.Lowered).Model == CpuModel.Stack);
 
     /// <summary>
-    /// Whether the export records of the device function leave out its state machines: with no project switch, another
-    /// assembly must not run a state machine that cannot keep the function, whatever the kernels of this one do.
+    /// Whether the export records of the device function leave out its state machines: another assembly must not run a
+    /// state machine that cannot keep the function, or one it reaches, unless the build of this assembly reports the
+    /// form as an error. Nothing reports it where every path of this assembly runs that function on stacks.
     /// </summary>
     public static bool OmitsExportedStateMachines(
         IMethodSymbol function,
         MethodDeclarationSyntax declaration,
         SemanticModel model,
         CpuBarrierModels models) =>
-        CpuModelConfiguration.ProjectRequest(models, CpuPath.Native) == CpuModelRequest.Auto &&
-        CpuModelConfiguration.ProjectRequest(models, CpuPath.Managed) == CpuModelRequest.Auto &&
-        !StateMachineKeeping.Keeps(
-            new GpuMember(function, declaration, model), !models.BuildsCpuPaths, CpuAnalysisStage.Lowered);
+        StateMachineKeeping.FindNotKept(
+                new GpuMember(function, declaration, model), !models.BuildsCpuPaths, CpuAnalysisStage.Lowered)
+            .AsStackEnumerable()
+            .Any(models, static (member, state) =>
+                FindStateMachineReason(member.Method, member.Declaration, member.Model, state,
+                    CpuAnalysisStage.Lowered) is null);
+
+    /// <summary>
+    /// Whether a kernel that reaches the device function <paramref name="function"/> may fall back to the state machine
+    /// after the decision: the project switch <c>Stack</c> moved it to stacks, and only the generator sees that its
+    /// stack form cannot be written. A kernel whose attribute asks for stacks does not fall back. A function that no
+    /// kernel reaches may be run by a kernel of another assembly.
+    /// </summary>
+    public static bool MayFallBackToStateMachine(
+        IMethodSymbol function,
+        Compilation compilation,
+        CpuBarrierModels models)
+    {
+        if (!CpuModelConfiguration.MayFallBackToStateMachine(models))
+        {
+            return false;
+        }
+
+        var kernels = KernelCallClosure.KernelsReaching(function, compilation);
+        return kernels.IsEmpty || kernels
+            .AsStackEnumerable()
+            .Any(models, static (kernel, state) =>
+                GetRequest(kernel.Method, state, CpuPath.Native) == (CpuModelRequest.Stack, false) ||
+                GetRequest(kernel.Method, state, CpuPath.Managed) == (CpuModelRequest.Stack, false));
+    }
 
     private static CpuModelDecision DecideKernel(
         GpuMember kernel,
@@ -232,27 +262,15 @@ internal static class CpuModelChoice
     {
         var request = CpuModelConfiguration.ProjectRequest(models, path);
         var compilation = function.Model.Compilation;
-        if (request == CpuModelRequest.Stack)
+        if (request == CpuModelRequest.Stack && models.BuildsCpuPaths &&
+            FindStackObstacle(function, path) is { } obstacle)
         {
-            if (models.BuildsCpuPaths && FindStackObstacle(function, path) is { } obstacle)
-            {
-                return new CpuModelDecision(CpuModel.StateMachine, obstacle);
-            }
-
-            // Only a kernel whose attribute asks for the state machine runs it as one under this switch
-            foreach (var kernel in KernelCallClosure.KernelsReaching(function.Method, compilation))
-            {
-                if (GetRequest(kernel.Method, models, path) == (CpuModelRequest.StateMachine, true))
-                {
-                    return OnStateMachine(function, models, stage, OfStateMachineKernel(kernel, path));
-                }
-            }
-
-            return new CpuModelDecision(CpuModel.Stack, null);
+            return new CpuModelDecision(CpuModel.StateMachine, obstacle);
         }
 
-        var isAuto = request == CpuModelRequest.Auto &&
-                     (path != CpuPath.Native || models.NativeStacksAvailable);
+        var defaultsToStacks = request == CpuModelRequest.Stack ||
+                               (request == CpuModelRequest.Auto &&
+                                (path != CpuPath.Native || models.NativeStacksAvailable));
         var kernels = KernelCallClosure.KernelsReaching(function.Method, compilation);
         StateMachineReason? failed = null;
         StateMachineReason? onStateMachine = null;
@@ -264,9 +282,13 @@ internal static class CpuModelChoice
                 continue;
             }
 
-            var reason = GetRequest(kernel.Method, models, path) == (CpuModelRequest.StateMachine, true)
-                ? OfStateMachineKernel(kernel, path)
-                : decision.Reason ?? StackOnlyExecution.DefaultStateMachine;
+            var reason = GetRequest(kernel.Method, models, path) switch
+            {
+                (CpuModelRequest.StateMachine, true) => OfStateMachineKernel(kernel, path),
+                (CpuModelRequest.Stack, false) when decision.Reason is { } fallback =>
+                    OfFallbackKernel(kernel, fallback),
+                _ => decision.Reason ?? StackOnlyExecution.DefaultStateMachine
+            };
             if (decision.Model == CpuModel.Error)
             {
                 failed ??= reason;
@@ -284,7 +306,7 @@ internal static class CpuModelChoice
 
         // Every kernel that reaches it runs it on stacks. A function that no kernel reaches (a library export) is
         // reported only when the state machine is what the path runs
-        return isAuto || !kernels.IsEmpty
+        return defaultsToStacks || !kernels.IsEmpty
             ? new CpuModelDecision(CpuModel.Stack, null)
             : OnStateMachine(function, models, stage, StackOnlyExecution.DefaultStateMachine);
     }
@@ -292,6 +314,13 @@ internal static class CpuModelChoice
     private static StateMachineReason OfStateMachineKernel(GpuMember kernel, CpuPath path) =>
         new(path, "CpuExecutionModel",
             $"kernel '{KernelHostNames.GetMessageName(kernel.Method)}' specifies CpuExecutionModel.StateMachine");
+
+    // The sentence of the reason is about the kernel, and the diagnostic is at the device function
+    private static StateMachineReason OfFallbackKernel(GpuMember kernel, StateMachineReason fallback) => fallback with
+    {
+        Lead = $"kernel '{KernelHostNames.GetMessageName(kernel.Method)}' runs on the CPU state machine",
+        Sentence = $"{fallback.PathName} path, {fallback.Sentence}"
+    };
 
     // Why the stack form of the path cannot run the method, or null when it can. A barrier-free method has no native
     // obstacle here and a managed one of its own (NativeStackObstacle.NoBlockBarrier)

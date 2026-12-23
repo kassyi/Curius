@@ -27,13 +27,31 @@ internal static class StateMachineKeeping
     {
         foreach (var member in KernelCallClosure.Of(root, root.Model.Compilation))
         {
-            if (HasSourceForm(member, isCuda) || (stage == CpuAnalysisStage.Lowered && HasLoweredForm(member)))
+            if (HasForm(member, isCuda, stage))
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Those of <paramref name="root"/> and what it reaches whose own body holds a form that the state machine cannot
+    /// keep; empty when <see cref="Keeps"/>.
+    /// </summary>
+    public static ImmutableArray<GpuMember> FindNotKept(GpuMember root, bool isCuda, CpuAnalysisStage stage)
+    {
+        var notKept = ImmutableArray<GpuMember>.Empty;
+        foreach (var member in KernelCallClosure.Of(root, root.Model.Compilation))
+        {
+            if (HasForm(member, isCuda, stage))
+            {
+                notKept = notKept.Add(member);
+            }
+        }
+
+        return notKept;
     }
 
     /// <summary>
@@ -75,6 +93,9 @@ internal static class StateMachineKeeping
 
         return null;
     }
+
+    private static bool HasForm(GpuMember member, bool isCuda, CpuAnalysisStage stage) =>
+        HasSourceForm(member, isCuda) || (stage == CpuAnalysisStage.Lowered && HasLoweredForm(member));
 
     private static bool HasSourceForm(GpuMember member, bool isCuda)
     {

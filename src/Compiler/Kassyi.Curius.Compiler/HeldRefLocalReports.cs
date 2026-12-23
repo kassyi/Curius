@@ -7,8 +7,8 @@ using Kassyi.Curius.Compiler.Transpiler.Managed;
 namespace Kassyi.Curius.Compiler;
 
 // The generator's own reports of the ref locals and spans that the CPU state machines would keep in their frames
-// (HeldRefLocalSite), and, when both CPU paths run on stacks, of the cross-barrier locals of the kernels that fall back
-// to a state machine (the safety net of CrossBarrierLocals)
+// (HeldRefLocalSite), and, when a CPU path is set to stacks, of the cross-barrier locals of the kernels that fall back
+// to a state machine there (the safety net of CrossBarrierLocals)
 internal static class HeldRefLocalReports
 {
     internal readonly record struct KernelStackStatus(
@@ -50,7 +50,7 @@ internal static class HeldRefLocalReports
     // function's sites once, however many results it has. A CUDA build emits managed state machines only for the
     // device functions it exports, so it reports only their CURI0121 (ChainedLabelJumpChecks.FindReported). A held ref
     // or span site of a method that no path runs as a state machine (CpuModelChoice.FindStateMachineReason) is not
-    // reported. When the project switches ask for stacks on every CPU path, a method that belongs to a fallback kernel
+    // reported. When a project switch asks for stacks on a CPU path, a method that belongs to a fallback kernel
     // closure is reported all the same, and any kernel falling back to the state machine triggers the safety net.
     internal static void ReportHeldRefLocals(SourceProductionContext context,
         ImmutableArray<EquatableArray<HeldRefLocalSite>> kernels,
@@ -65,7 +65,7 @@ internal static class HeldRefLocalReports
             return;
         }
 
-        var fallbackClosures = CpuModelConfiguration.MayRunOnStacksOnEveryPath(config.Models) &&
+        var fallbackClosures = CpuModelConfiguration.MayFallBackToStateMachine(config.Models) &&
                                !kernelStatuses.IsDefaultOrEmpty
             ? CollectFallbackClosures(config.Models, compilation, kernelStatuses, managedFallbacks)
             : default;
@@ -134,9 +134,13 @@ internal static class HeldRefLocalReports
             EquatableArray<KernelStackStatus> kernelStatuses,
             EquatableArray<StateMachineFallback> managedFallbacks)
     {
+        // Only a path set to stacks falls back; what the other paths run is reported by the decision (CpuModelChoice)
+        var onNative = CpuModelConfiguration.ProjectRequest(models, CpuPath.Native) == CpuModelRequest.Stack;
+        var onManaged = CpuModelConfiguration.ProjectRequest(models, CpuPath.Managed) == CpuModelRequest.Stack;
         var hasFallback = kernelStatuses
             .AsStackEnumerable()
-            .Any(static status => !status.RunsOnNativeStack || !status.RunsOnManagedStack);
+            .Any((onNative, onManaged), static (status, paths) =>
+                (paths.onNative && !status.RunsOnNativeStack) || (paths.onManaged && !status.RunsOnManagedStack));
         if (!hasFallback)
         {
             return (null, default);
@@ -160,7 +164,8 @@ internal static class HeldRefLocalReports
 
         foreach (var status in kernelStatuses)
         {
-            if (status.RunsOnNativeStack && status.RunsOnManagedStack)
+            var nativeFallsBack = onNative && !status.RunsOnNativeStack;
+            if (!nativeFallsBack && (!onManaged || status.RunsOnManagedStack))
             {
                 continue;
             }
@@ -172,7 +177,7 @@ internal static class HeldRefLocalReports
 
             string pathLabel;
             string whySentence;
-            if (!status.RunsOnNativeStack)
+            if (nativeFallsBack)
             {
                 pathLabel = "native";
                 whySentence = status.NativeFallback.HasValue

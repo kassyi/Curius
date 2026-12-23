@@ -68,10 +68,12 @@ internal static class CpuModelConfiguration
         ProjectRequest(models, CpuPath.Managed) == CpuModelRequest.Stack;
 
     /// <summary>
-    /// The project-wide pre-check of <see cref="CpuModelChoice.RunsOnStacksOnEveryPath"/>: the project builds the CPU
-    /// paths and asks for stacks on all of them, so a method may run on stacks everywhere. Cheap; ask it before the
-    /// work that finds the method.
+    /// Whether a kernel may fall back to the state machine without a diagnostic of its own: the project builds the CPU
+    /// paths and asks for stacks on one of them, which keeps the state machine where the stack form cannot be written.
+    /// Cheap; ask it before the work that finds such a kernel.
     /// </summary>
-    public static bool MayRunOnStacksOnEveryPath(CpuBarrierModels models) =>
-        models.BuildsCpuPaths && EveryPathConfiguredForStacks(models);
+    public static bool MayFallBackToStateMachine(CpuBarrierModels models) =>
+        models.BuildsCpuPaths &&
+        (ProjectRequest(models, CpuPath.Native) == CpuModelRequest.Stack ||
+         ProjectRequest(models, CpuPath.Managed) == CpuModelRequest.Stack);
 }

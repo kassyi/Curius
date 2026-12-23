@@ -104,8 +104,7 @@ internal enum FormSupport
 /// <param name="LiftedOnStacks">
 /// Whether the diagnostic is dropped today when the CPU paths run the method on stacks. Most rows ask
 /// <see cref="CpuModelChoice.RunsOnStacksOnEveryPath"/> for the method. <see cref="StateMachineOnlyForm.StackOnlyImport"/>
-/// (CURI0089) is dropped when both paths are configured for stacks, whatever the method, or when the method runs on
-/// stacks on every path.
+/// (CURI0089) asks the same, and the project switches where no CPU path is built or the member has no model of its own.
 /// </param>
 /// <param name="NativeStack">What the native stack form does with it.</param>
 /// <param name="ManagedStack">What the managed stack form does with it.</param>
@@ -183,10 +182,10 @@ internal static class StateMachineOnlyForms
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // Dropped by HeldRefLocalReports when the method runs on stacks on every path
-        // (StackModelLiftDiagnosticsTests); no test runs a rebound ref local or one used in another switch section on
-        // stacks
+        // (StackModelLiftDiagnosticsTests). Tests: AutoCpuModelTests.ReboundRefLocalKernel_EveryPath_GivesTheValuesOfTheCSharp;
+        // no test runs one used in another switch section on stacks
         StateMachineOnlyForm.HeldRefLocal => new(UnsupportedSyntaxId, null, true,
-            FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // Tests: the same test (LocalAddressAcrossBarrier, StackallocAcrossBarrier)
         StateMachineOnlyForm.HeldStackPointer => new(LocalPointerId, null, true,
@@ -197,10 +196,9 @@ internal static class StateMachineOnlyForms
         StateMachineOnlyForm.CapturedVariableOutlivesScope => new(CapturedVariableId, null, true,
             FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
-        // No test runs an import that has only a stack form; CrossAssemblyDiagnosticsTests shows only that CURI0089 is
-        // dropped when both CPU paths are on stacks
+        // Tests: AutoCpuModelTests.StackOnlyImportKernel_EveryPath_GivesTheValuesOfTheCSharp; no test runs it on CUDA
         StateMachineOnlyForm.StackOnlyImport => new(DeviceExportUnusableId, null, true,
-            FormSupport.Unknown, FormSupport.Unknown, FormSupport.Unknown),
+            FormSupport.Runs, FormSupport.Runs, FormSupport.Unknown),
 
         // Reported on every dialect and model, also on stacks and on CUDA; no test runs it
         StateMachineOnlyForm.RecursiveLocalFunctionWithBarrier => new(RecursiveBarrierId, null, false,
@@ -255,7 +253,7 @@ internal static class StateMachineOnlyForms
             "in the initializer of a creation with a collection initializer, where C# evaluates another value, an Add " +
             "call or a constructor before it"),
 
-        // Dropped when every CPU path runs the kernel on stacks (BarrierUsageAnalyzer.IsStackOnlyKernel). Tests: the
+        // Dropped when every CPU path runs the kernel on stacks (BarrierUsageAnalyzer.IsStackOnly). Tests: the
         // SplitOperandOrderStackDifferentialTests test above (RefCallTarget, RefCallFieldTarget, RefCallCompoundTarget)
         StateMachineOnlyForm.SuspendingCallInRefReturnTargetValue => new(SuspendingCallId,
             "in a value assigned to a variable that a call or a property selects by reference", true,
