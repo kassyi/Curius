@@ -10,6 +10,8 @@ description: "Comprehensive catalog of compiler errors, warnings, and analyzer r
 
 The Curius compiler and Roslyn analyzers enforce GPU safety and memory management rules at compile-time. When a constraint is violated, the build system reports one of the following diagnostic codes.
 
+Some forms are stopped only until Curius supports them. They are reported as `CTMPxxxx` and listed in [Provisional Diagnostics](provisional.md).
+
 ## Diagnostic Codes
 
 | ID | Severity | Title |
