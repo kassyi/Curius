@@ -162,23 +162,12 @@ public sealed class HeldAliasDifferentialTests
         }
     }
 
-    // No argument has the element type of the two views, so the launcher has no conversion of the memory they share: it
-    // reports the overlap instead of giving each view a copy of its own
     [SkippableFact]
-    [Scenario(TestScenario.SadPath)]
-    public void OverlapOfTwoMemoryFields_ElementsWithArrays_ThrowsNotSupported()
-    {
-        foreach (var path in Paths())
-        {
-            path.Preflight?.Invoke();
-            var bags = NewBags();
-            var exception = Assert.Throws<NotSupportedException>(() => path.Run(() => K.LaunchTwoRefMemoryFieldsKernel(
-                new HeldRefBagMemoryTwin { First = bags, Second = bags }, new int[2], blockDimX: 1)));
-
-            Assert.Contains("converted between the host and device layouts", exception.Message,
-                StringComparison.Ordinal);
-        }
-    }
+    [Scenario(TestScenario.Boundary)]
+    public void WriteThroughSecondField_SameMemoryOfElementsWithArrays_OneMemory() =>
+        RunRef(static (bags, seen) => K.LaunchTwoRefMemoryFieldsKernel(
+            new HeldRefBagMemoryTwin { First = bags, Second = bags }, seen, blockDimX: 1),
+            [1, 12, 3, 4], [12]);
 
     [SkippableFact]
     [Scenario(TestScenario.Boundary)]

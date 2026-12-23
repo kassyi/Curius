@@ -34,6 +34,20 @@ public static partial class HeldAliasDifferentialInStructKernels
     }
 
     [GpuKernel]
+    public static void ThreeInElementsAndRefFieldKernel(in HeldRefBag first, in HeldRefBag second,
+        in HeldRefBag third, [In] HeldRefBag[] bags, ref int[] items, int[] other, [Out] int[] observed)
+    {
+        if (ThreadIndex.X == 0)
+        {
+            items = other;
+            observed[0] = first.Data[0];
+            observed[1] = second.Data[0];
+            observed[2] = third.Data[0];
+            observed[3] = bags[2].Data[0];
+        }
+    }
+
+    [GpuKernel]
     public static void ReadOnlyMemoryInSliceAndInElementKernel(HeldRefBagReadOnlyMemory holder,
         [In] Span<HeldRefBag> slice, in HeldRefBag element, [Out] int[] observed)
     {

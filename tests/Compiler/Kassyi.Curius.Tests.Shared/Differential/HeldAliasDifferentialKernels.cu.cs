@@ -220,7 +220,7 @@ public static partial class HeldAliasDifferentialKernels
         }
     }
 
-    // Only fields hold the elements: no argument gives the launcher their conversion
+    // Only fields hold the elements: no argument has their type
     [GpuKernel]
     public static void TwoRefMemoryFieldsKernel(HeldRefBagMemoryTwin t, [Out] int[] observed)
     {
