@@ -242,11 +242,7 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
             harness.ComposeOut, outBase: 0, outFirst: 0, outWords: node.ComposeWords, outStride: node.ComposeWords,
             checkWords: 0);
         var words = harness.ComposeOut.ToHostArray();
-        var expected = BigInteger.Zero;
-        for (var k = 0; k < coefficients.Count; k++)
-        {
-            expected += (lift ?? (static c => c))(coefficients[k]) << (35 * k);
-        }
+        var expected = DigitSum(coefficients, lift ?? (static c => c), 0, coefficients.Count);
 
         var got = Unsigned(words, 0, node.ComposeWords);
         var want = Mod(expected, 32 * node.ComposeWords);
@@ -255,6 +251,27 @@ public class DivstepNodeLevelTests(ITestOutputHelper output)
             var diff = got ^ want;
             Assert.Fail($"{what} (W = {entryBits}, m = {node.M}): the finish differs from sum c_k 2^(35k) from word {(int)(BigInteger.Log(diff & -diff, 2) / 32)} of {node.ComposeWords}");
         }
+    }
+
+    // sum c_k 2^(35 (k - first)) over [first, end), split in halves: a term-by-term loop shifts a number of up to
+    // 35 * count bits for every term, which at W = 2^20 allocates gigabytes and breaches the test host's memory budget
+    private static BigInteger DigitSum(
+        IReadOnlyList<BigInteger> coefficients, Func<BigInteger, BigInteger> lift, int first, int end)
+    {
+        if (end - first <= 16)
+        {
+            var sum = BigInteger.Zero;
+            for (var k = end - 1; k >= first; k--)
+            {
+                sum = (sum << 35) + lift(coefficients[k]);
+            }
+
+            return sum;
+        }
+
+        var middle = first + ((end - first) / 2);
+        return DigitSum(coefficients, lift, first, middle)
+            + (DigitSum(coefficients, lift, middle, end) << (35 * (middle - first)));
     }
 
     // mutant: src/Stdlib/Kassyi.Curius.Stdlib.GpuMath/BigNum/Kernels/DivstepTreeKernels.cu.cs:CenterLift `(mid == HMid && lo > HLo)` -> `(mid == HMid && lo > HLo + 1u)` (center threshold H + 1)
