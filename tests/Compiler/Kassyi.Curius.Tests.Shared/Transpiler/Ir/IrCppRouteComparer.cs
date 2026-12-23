@@ -105,8 +105,8 @@ internal static class IrCppRouteComparer
         }
 
         Assert.True(allowThrowAfterIr || thrown is null || writes.Count == 0,
-            $"{plan.Symbol?.ToDisplayString()}: the generation threw after the IR route wrote the body, so there is " +
-            $"no text to compare: {thrown}");
+            $"{plan.Symbol?.ContainingType?.Name}.{plan.Symbol?.Name}: the generation threw after the IR route " +
+            $"wrote the body, so there is no text to compare: {thrown}");
         return new IrRouteGeneration(
             source,
             writes.Count > 0,
